@@ -4,11 +4,16 @@ import pytest
 
 from trader_safebox.codes import GuardCode
 from trader_safebox.gate.weight import (
+    G13_BUCKETS,
+    OKX_BUCKETS,
+    OKX_DOC,
+    Bucket,
     Drawer,
     RateBook,
     WeightBook,
     WeightEvent,
     cancel_terminal,
+    g13_pool,
 )
 from trader_safebox.guard.rules import Lane
 from trader_safebox.wire import Venue
@@ -89,6 +94,34 @@ def test_418_and_bybit_403_alarm_and_kraken_blocks_hold_600_s() -> None:
     assert admit(book, Venue.KRAKEN, Lane.BACKSTOP, 10, T0 + 1) == (None, None)
 
 
+@pytest.mark.parametrize("venue", [Venue.BINANCE, Venue.BYBIT])
+def test_core_reduce_counts_a_whole_minute_on_every_pool(venue: Venue) -> None:
+    """Bybit's pool sums 5 s; CORE_REDUCE's own frozen 300 still sums 60 s (G18)."""
+    book = WeightBook()
+    for _ in range(300):
+        assert admit(book, venue, Lane.CORE_REDUCE, 1, T0) == (None, None)
+    assert admit(book, venue, Lane.CORE_REDUCE, 1, T0 + 6_000) == (GuardCode.WEIGHT, 60_000)
+    assert admit(book, venue, Lane.CORE_REDUCE, 1, T0 + 60_000) == (None, None)
+    assert book.guard_room(venue, now_ms=T0 + 6_000) == 240
+
+
+def test_bybit_core_lane_sums_its_five_second_pool() -> None:
+    book = WeightBook()
+    for _ in range(300):
+        assert admit(book, Venue.BYBIT, Lane.CORE, 1, T0) == (None, None)
+    assert admit(book, Venue.BYBIT, Lane.CORE, 1, T0 + 4_999)[0] is GuardCode.WEIGHT
+    assert admit(book, Venue.BYBIT, Lane.CORE, 1, T0 + 5_000) == (None, None)
+
+
+@pytest.mark.parametrize("venue", [Venue.KRAKEN, Venue.OKX])
+def test_after_a_block_kraken_and_okx_hold_only_the_core_lane(venue: Venue) -> None:
+    book = WeightBook()
+    book.note_response(venue, status=429, headers={}, now_ms=T0)
+    assert admit(book, venue, Lane.CORE, 10, T0 + 1)[0] is GuardCode.WEIGHT
+    assert admit(book, venue, Lane.CORE_REDUCE, 10, T0 + 1) == (None, None)
+    assert admit(book, venue, Lane.BACKSTOP, 10, T0 + 1) == (None, None)
+
+
 def test_backstop_is_never_refused_but_its_cap_is_sbox_unstable() -> None:
     book = WeightBook()
     for _ in range(120):
@@ -155,6 +188,40 @@ def test_kraken_derivatives_pool_and_unpinned_rows() -> None:
     assert rate(book, "OK-ORDER", drawer=Drawer.CORE, increasing=False) is GuardCode.RATE
     assert rate(book, "BY-SET-LEVERAGE", drawer=Drawer.CORE, increasing=False) is GuardCode.RATE
     assert rate(book, "BN-UM-ORDER-CANCEL", drawer=Drawer.CORE, increasing=False) is None
+
+
+def test_okx_buckets_are_the_doc_values_per_instrument() -> None:
+    assert dict(OKX_BUCKETS) == {
+        "OK-ORDER": (Bucket(60, 2_000),),
+        "OK-AMEND": (Bucket(60, 2_000),),
+        "OK-CANCEL": (Bucket(60, 2_000),),
+        "OK-ALGO": (Bucket(20, 2_000),),
+        "OK-CANCEL-ALGOS": (Bucket(20, 2_000),),
+    }
+    assert OKX_DOC.endswith("bb863fc767303c52d6029a004b8b6ed9cbb8c82f3f1598d86e466f2456aaffbe")
+    book = RateBook()
+    btc = g13_pool("OK-ORDER", {"instId": "BTC-USDT-SWAP"})
+    eth = g13_pool("OK-ORDER", {"instId": "ETH-USDT-SWAP"})
+    assert btc is not None
+    assert eth is not None
+
+    def okx(pool: tuple[str, tuple[Bucket, ...]], *, increasing: bool, now: int = T0) -> bool:
+        code, _ = book.check(
+            "OK-ORDER", 1, drawer=Drawer.CORE, risk_increasing=increasing, now_ms=now, pool=pool
+        )
+        if code is None:
+            book.charge("OK-ORDER", 1, drawer=Drawer.CORE, now_ms=now, pool=pool)
+        return code is None
+
+    assert sum(okx(btc, increasing=True) for _ in range(40)) == 21  # 35% of 60 per 2 s
+    assert sum(okx(btc, increasing=False) for _ in range(40)) == 9  # risk-reducing up to 50%
+    assert okx(eth, increasing=True)  # another instrument: its own counter
+    assert okx(btc, increasing=False, now=T0 + 2_000)
+    algo = g13_pool("OK-ALGO", {"instId": "BTC-USDT-SWAP"})
+    assert algo is not None
+    assert algo[1] == (Bucket(20, 2_000),)
+    assert g13_pool("OK-ORDER", {}) is None  # no instrument, no bucket: GUARD.RATE
+    assert g13_pool("BN-UM-ORDER-NEW", {"instId": "x"}) == G13_BUCKETS["BN-UM-ORDER-NEW"]
 
 
 def test_three_cancels_per_client_id_a_minute_and_the_rate_storm() -> None:

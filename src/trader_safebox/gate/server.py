@@ -11,7 +11,9 @@ The order of one gate.write, each step refusing before the next one runs:
    id with no guard role and equal the row's client-id parameter (the journal key);
 2. the guard: until SI6 lands, ``RiskIncreasingRefused`` refuses every request it cannot prove
    risk-reducing from the request alone (GUARD.LIVE_OFF, a race kind: no LIVE consent exists);
-3. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets) and G18;
+3. G13 (cancels: CANCEL_UNKNOWN, CANCEL_TERMINAL, 3 per id a minute; then the buckets, OKX per
+   instrument) and G18 with the lane chosen by the row: a cancel is CORE_REDUCE; a reduce-only
+   placement or a risk-reducing amend is costed and never refused by G18; the rest is CORE;
 4. the key (NOT_READY KEY_MISSING) and the exchange clock (NOT_READY CLOCK, or the 2,000 ms hold
    of a risk-reducing request, journal state WAITING_CLOCK);
 5. the journal row, written with write(2) before anything is signed (a journal failure closes
@@ -36,13 +38,15 @@ from trader_safebox.codes import GuardCode, RefusalKind, kind_of
 from trader_safebox.gate.admission import AcceptedConnection, Admission, AdmissionError
 from trader_safebox.gate.clock import CLOCK_HOLD_MS, ClockError, ClockVerdict, ExchangeClocks
 from trader_safebox.gate.conn import FrameError, read_write, send_reply
-from trader_safebox.gate.journal import Journal, JournalError, WriteKey, WriteState
+from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.weight import (
+    Bucket,
     Drawer,
     RateBook,
     WeightBook,
     WeightEvent,
     cancel_terminal,
+    g13_pool,
 )
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
@@ -66,6 +70,18 @@ CANCEL_ROWS: Final = frozenset(
     }
 )  # fmt: skip
 ALGO_CANCEL_ROWS: Final = frozenset({"BN-UM-ALGO-CANCEL", "BN-CM-ALGO-CANCEL", "OK-CANCEL-ALGOS"})
+AMEND_ROWS: Final = frozenset(
+    {"BN-UM-ORDER-AMEND", "BN-CM-ORDER-AMEND", "BY-ORDER-AMEND", "OK-AMEND", "KR-W2"}
+)
+"""Rows that change a resting order under its client id: an amend's reduce-only flag says nothing
+about the order it changes."""
+PLACEMENT_ROWS: Final = frozenset(
+    {
+        "BN-UM-ORDER-NEW", "BN-CM-ORDER-NEW", "BN-UM-ALGO-NEW", "BN-CM-ALGO-NEW",
+        "BY-ORDER-CREATE", "OK-ORDER", "OK-ALGO", "KR-W1",
+    }
+)  # fmt: skip
+"""The order placements: the only rows whose own reduce-only flag can prove them risk-reducing."""
 OPEN_STATES: Final = frozenset({"NEW", "PARTIALLY_FILLED", "OPEN"})
 """What sbox's own view calls a resting order (G13 CANCEL_UNKNOWN, G18 open-entry cancels)."""
 REDUCE_ONLY_PARAMS: Final = ("reduceOnly", "closePosition", "closeOnTrigger")
@@ -185,21 +201,30 @@ class Guard(Protocol):
 class RiskIncreasingRefused:
     """SI5's guard stub until SI6: refuses every request it cannot prove risk-reducing.
 
-    Provably risk-reducing from the request alone: a reduce-only or close-position order whose
-    envelope, if any, also declares RISK_REDUCING. A cancel may remove cover, so it is not proven
-    here. Everything else is GUARD.LIVE_OFF (race kind: no LIVE consent can exist before SI6/SI7).
+    Provably risk-reducing from the request alone: a NEW placement (PLACEMENT_ROWS) carrying a
+    reduce-only or close-position flag whose envelope, if any, also declares RISK_REDUCING. An
+    amend or edit (its flag says nothing about the order it changes), a cancel (it may remove
+    cover) and every setting are not proven here. Everything else is GUARD.LIVE_OFF (race kind: no
+    LIVE consent can exist before SI6/SI7).
     """
 
     def decide(
         self,
         request: wire.WriteRequest,
-        canonical: venues.CanonicalRequest,  # noqa: ARG002 - the seam's signature
+        canonical: venues.CanonicalRequest,
     ) -> tuple[GateEffect, GuardCode | None]:
-        reducing = any(request.params.get(name) == "true" for name in REDUCE_ONLY_PARAMS)
         envelope = request.envelope
-        if reducing and (envelope is None or envelope.effect is GateEffect.RISK_REDUCING):
+        if (
+            canonical.row_id in PLACEMENT_ROWS
+            and _reduce_only(request)
+            and (envelope is None or envelope.effect is GateEffect.RISK_REDUCING)
+        ):
             return GateEffect.RISK_REDUCING, None
         return GateEffect.RISK_INCREASING, GuardCode.LIVE_OFF
+
+
+def _reduce_only(request: wire.WriteRequest) -> bool:
+    return any(request.params.get(name) == "true" for name in REDUCE_ONLY_PARAMS)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -267,9 +292,24 @@ class _Planned:
     canonical: venues.CanonicalRequest
     key: WriteKey
     effect: GateEffect
-    cancel: bool
+    action: WriteAction
     lane: Lane
+    weight_free: bool
+    """A reduce-only placement or a risk-reducing amend: costed, never refused by G18."""
     g13_cost: int
+    g13_pool: tuple[str, tuple[Bucket, ...]] | None
+
+    @property
+    def cancel(self) -> bool:
+        return self.action is WriteAction.CANCEL
+
+
+def _action(row_id: str | None) -> WriteAction:
+    if row_id in CANCEL_ROWS:
+        return WriteAction.CANCEL
+    if row_id in AMEND_ROWS:
+        return WriteAction.AMEND
+    return WriteAction.PLACE
 
 
 class GateWrite:
@@ -305,26 +345,40 @@ class GateWrite:
         for event in events:
             self._events.record(event.value, {"venue": venue.value})
 
-    @staticmethod
-    def _key(request: wire.WriteRequest, canonical: venues.CanonicalRequest) -> WriteKey | None:
+    def _key(
+        self, request: wire.WriteRequest, canonical: venues.CanonicalRequest, action: WriteAction
+    ) -> WriteKey | GuardCode:
         client_id = request.client_id
         if (
             venues.OWN_CLIENT_ID_RE.fullmatch(client_id) is None
             or client_id[:ROLE_LENGTH] in venues.GUARD_ROLES
             or canonical.row_id is None
         ):
-            return None
+            return GuardCode.ALLOWLIST
         row = venues.table(request.venue).rows[canonical.row_id]
         schema = row.params
         if schema is None:
-            return None
+            return GuardCode.ALLOWLIST
         names = [name for name, spec in schema.specs.items() if spec.kind is ParamType.CLIENT_ID]
         if names and all(request.params.get(name) != client_id for name in names):
-            return None
+            return GuardCode.ALLOWLIST
         symbol = next(
-            (request.params[name] for name in SYMBOL_PARAMS if name in request.params), ""
+            (request.params[name] for name in SYMBOL_PARAMS if name in request.params), None
         )
-        return WriteKey(request.venue.value, request.segment, symbol, client_id)
+        if symbol is None and action is not WriteAction.PLACE:
+            # Kraken's edit and cancel carry no symbol: the key is the placement's, which must be
+            # exactly one in the journal (G13: keyed by venue, segment, symbol and client id).
+            symbols = self._journal.placement_symbols(
+                request.venue.value, request.segment, client_id
+            )
+            if len(symbols) != 1:
+                return (
+                    GuardCode.CANCEL_UNKNOWN
+                    if action is WriteAction.CANCEL
+                    else GuardCode.ALLOWLIST
+                )
+            (symbol,) = symbols
+        return WriteKey(request.venue.value, request.segment, symbol or "", client_id)
 
     def _plan(self, request: wire.WriteRequest, role: str) -> _Planned | GuardCode:
         if role != CORE_ROLE:
@@ -339,20 +393,27 @@ class GateWrite:
             )
         except (venues.AllowlistRefusedError, venues.AllowlistDataError):
             return GuardCode.ALLOWLIST
-        key = self._key(request, canonical)
-        if key is None:
-            return GuardCode.ALLOWLIST
+        action = _action(canonical.row_id)
+        key = self._key(request, canonical, action)
+        if isinstance(key, GuardCode):
+            return key
         effect, code = self._guard.decide(request, canonical)
         if code is not None:
             return code
+        row_id = canonical.row_id or ""
         reducing = effect is GateEffect.RISK_REDUCING
+        weight_free = reducing and (
+            (row_id in PLACEMENT_ROWS and _reduce_only(request)) or row_id in AMEND_ROWS
+        )
         return _Planned(
             canonical=canonical,
             key=key,
             effect=effect,
-            cancel=canonical.row_id in CANCEL_ROWS,
-            lane=Lane.CORE_REDUCE if reducing else Lane.CORE,
+            action=action,
+            lane=Lane.CORE_REDUCE if action is WriteAction.CANCEL else Lane.CORE,
+            weight_free=weight_free,
             g13_cost=canonical.weight if request.venue is Venue.KRAKEN else 1,
+            g13_pool=g13_pool(row_id, request.params),
         )
 
     def _limits(
@@ -379,9 +440,12 @@ class GateWrite:
             drawer=Drawer.CORE,
             risk_increasing=plan.effect is not GateEffect.RISK_REDUCING,
             now_ms=now_ms,
+            pool=plan.g13_pool,
         )
         if code is not None:
             return code, retry
+        if plan.weight_free:
+            return None, None  # G18: bounded only by G13's reduce-only share, never refused
         open_entry_cancel = (
             plan.cancel
             and facts is not None
@@ -398,7 +462,7 @@ class GateWrite:
 
     def _write(self, request: wire.WriteRequest, plan: _Planned, state: WriteState) -> None:
         try:
-            self._journal.record(plan.key, request.request_id, state, cancel=plan.cancel)
+            self._journal.record(plan.key, request.request_id, state, action=plan.action)
         except (JournalError, OSError):
             self._events.record("JOURNAL_FAILED", {"venue": request.venue.value})
             raise GateWriteAbortedError("journal row not written") from None
@@ -418,7 +482,7 @@ class GateWrite:
                 plan.key,
                 request.request_id,
                 state,
-                cancel=plan.cancel,
+                action=plan.action,
                 status=status,
                 body=body,
                 phase=phase,
@@ -477,6 +541,7 @@ class GateWrite:
             drawer=Drawer.CORE,
             now_ms=now_ms,
             cancel_of=(venue, plan.key.client_id) if plan.cancel else None,
+            pool=plan.g13_pool,
         )
         self._event(
             venue, self._weights.charge(venue, plan.lane, plan.canonical.weight, now_ms=now_ms)

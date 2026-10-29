@@ -170,18 +170,29 @@ class Ledger:
 
     # --- SBOX_UNSTABLE (4.4 rule 6) -------------------------------------------------------
 
-    def _unclean_exits(self) -> list[int]:
+    def _unclean_exits(self) -> tuple[list[int], bool]:
+        """When each unclean exit was seen, and whether the last run ended unclean: a run with
+        no SBOX_STOP (killed), or one whose SBOX_STOP says clean false (an exception exit)."""
         found = self._db.execute(
-            "SELECT at_ns, kind FROM ledger WHERE kind IN (?, ?) ORDER BY seq",
+            "SELECT at_ns, kind, fields FROM ledger WHERE kind IN (?, ?) ORDER BY seq",
             (LedgerKind.SBOX_START.value, LedgerKind.SBOX_STOP.value),
         ).fetchall()
         exits: list[int] = []
         running = False
-        for at_ns, kind in found:
-            if kind == LedgerKind.SBOX_START and running:
+        last_unclean = False
+        for at_ns, kind, fields in found:
+            if kind == LedgerKind.SBOX_START:
+                last_unclean = running
+                if running:
+                    exits.append(at_ns)
+                running = True
+                continue
+            clean = json.loads(fields).get("clean") is True
+            last_unclean = not clean
+            if running and not clean:
                 exits.append(at_ns)
-            running = kind == LedgerKind.SBOX_START
-        return exits
+            running = False
+        return exits, running or last_unclean
 
     def start_run(self, *, boot_id: str) -> bool:
         """Record SBOX_START; latch SBOX_UNSTABLE (and trigger S1) on the second unclean exit
@@ -189,14 +200,11 @@ class Ledger:
         now = self._clock.now_utc_ns()
         with self._lock:
             seq, _ = self._last()
-            running = self._db.execute(
-                "SELECT kind FROM ledger WHERE kind IN (?, ?) ORDER BY seq DESC LIMIT 1",
-                (LedgerKind.SBOX_START.value, LedgerKind.SBOX_STOP.value),
-            ).fetchone()
-        unclean_now = running is not None and running[0] == LedgerKind.SBOX_START
+            _, unclean_now = self._unclean_exits()
         self.record(LedgerKind.SBOX_START, {"boot_id": boot_id, "after_seq": seq})
         with self._lock:
-            exits = [at for at in self._unclean_exits() if now - at <= UNSTABLE_WINDOW_NS]
+            found, _ = self._unclean_exits()
+        exits = [at for at in found if now - at <= UNSTABLE_WINDOW_NS]
         if unclean_now and len(exits) >= UNSTABLE_EXITS:
             self.record(
                 LedgerKind.SBOX_UNSTABLE, {"until_ns": now + UNSTABLE_HOLD_NS, "exits": len(exits)}
@@ -204,8 +212,9 @@ class Ledger:
             self.record(LedgerKind.ROLLBACK_S1, {"trigger": "SBOX_UNSTABLE"})
         return self.unstable()
 
-    def stop_run(self) -> None:
-        self.record(LedgerKind.SBOX_STOP, {"clean": True})
+    def stop_run(self, *, clean: bool) -> None:
+        """SBOX_STOP; ``clean`` false for an exit by an exception (4.4 rule 6 counts it)."""
+        self.record(LedgerKind.SBOX_STOP, {"clean": clean})
 
     def unstable(self) -> bool:
         """True while an SBOX_UNSTABLE latch holds (refuse risk-increasing on all venues)."""

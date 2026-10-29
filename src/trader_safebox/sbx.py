@@ -146,6 +146,7 @@ def serve(
         return EXIT_FAILED
     (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
     ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    clean = False
     try:
         ledger.start_run(boot_id=boot_id)
         journal = Journal(layout.state / "journal", boot_id=boot_id, clock=clock)
@@ -156,11 +157,14 @@ def serve(
                 {"file": cut.file, "offset": cut.offset, "bytes": cut.cut_bytes},
             )
         try:
-            return _run(layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal)
+            code = _run(layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal)
         finally:
             journal.close()
+        clean = True
+        return code
     finally:
-        ledger.stop_run()
+        # An exit by an exception is unclean: it counts towards SBOX_UNSTABLE (4.4 rule 6).
+        ledger.stop_run(clean=clean)
         ledger.close()
 
 

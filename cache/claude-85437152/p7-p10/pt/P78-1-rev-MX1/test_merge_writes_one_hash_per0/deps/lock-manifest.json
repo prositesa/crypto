@@ -1,0 +1,108 @@
+{
+  "tool": "scripts/lock.py",
+  "installer": "pip",
+  "targets": {
+    "x86_64": {
+      "image": "sha256:x86_64",
+      "python": "3.14.8",
+      "pip": "26.2.1",
+      "glibc": "2.41"
+    },
+    "aarch64": {
+      "image": "sha256:aarch64",
+      "python": "3.14.8",
+      "pip": "26.2.1",
+      "glibc": "2.41"
+    }
+  },
+  "uploaded_prior_to": "2026-10-12T00:00:00Z",
+  "locks": {
+    "deps/locks/core.lock": [
+      {
+        "name": "binpkg",
+        "version": "1.0",
+        "wheels": [
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_aarch64.whl",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "arch": "aarch64"
+          }
+        ]
+      },
+      {
+        "name": "purepkg",
+        "version": "2.0",
+        "wheels": [
+          {
+            "wheel": "purepkg-2.0-py3-none-any.whl",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "arch": "any"
+          }
+        ]
+      }
+    ],
+    "requirements-dev.lock": [
+      {
+        "name": "binpkg",
+        "version": "1.0",
+        "wheels": [
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_aarch64.whl",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "arch": "aarch64"
+          }
+        ]
+      },
+      {
+        "name": "purepkg",
+        "version": "2.0",
+        "wheels": [
+          {
+            "wheel": "purepkg-2.0-py3-none-any.whl",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "arch": "any"
+          }
+        ]
+      }
+    ],
+    "requirements.lock": [
+      {
+        "name": "binpkg",
+        "version": "1.0",
+        "wheels": [
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_x86_64.whl",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "arch": "x86_64"
+          },
+          {
+            "wheel": "binpkg-1.0-cp314-cp314-manylinux_2_17_aarch64.whl",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "arch": "aarch64"
+          }
+        ]
+      },
+      {
+        "name": "purepkg",
+        "version": "2.0",
+        "wheels": [
+          {
+            "wheel": "purepkg-2.0-py3-none-any.whl",
+            "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "arch": "any"
+          }
+        ]
+      }
+    ]
+  }
+}

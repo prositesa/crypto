@@ -1,0 +1,155 @@
+
+LR-10 CORRECTIONS AFTER REVIEW (same day; the test-strength review of this amendment, round 1)
+Each item corrects or completes LR-1..LR-9, the IMPLEMENTATION MAP and the LR-1 ADDENDUM above; where it differs from
+them, LR-10 wins. Code read on origin/main 08b9fcd36 (src and tests identical to 449b605f0). Observed probes and
+mutants: .cache/claude-85437152/p7-p10/P10-1-readings/round2/ (this round) and review-test-strength/ (the review).
+1. FRAMING AND MAP.
+   (a) OP6-R and OP7-R are NOT adopted by this amendment. The lead's order of 2026-10-29 puts OP6 and OP7 after the
+   LE1/LE2 PR (now PR #44). OP6-R/OP7-R is the engineer's proposal to land the L0 decisions earlier (op-order.md,
+   step 1a). Until the lead records its adoption on the HANDOFF board, every OP6-R item of this amendment (LR-1..LR-10
+   and the map) belongs to OP6-C and every OP7-R item to OP7-C, unchanged otherwise; no further amendment is needed
+   either way.
+   (b) The preamble's "No decision raises a limit, loosens a guard or waives a gate" does not hold for LR-5 (item 4).
+   (c) Map completions: OP6-R also carries the brain_pack.py:17 docstring (LR-1 ADDENDUM), the LR-4 upper bound in
+   TriggerParams (item 3) and items 4-9 below as marked; OP6-C carries the ParamSpec binding of btc_state_max_age_ms
+   with hi = 70,000 (item 3). The updated rows are at the end of LR-10.
+2. S5 DONCHIAN_BREAK (LR-2).
+   (a) PLAN:1706 (crp3_breakout_volume: "S5 close > the max high of n bars + k_f x ATR14") is NOT amended. S5's token
+   stays the plain close break of the 20 closed bars before the evaluated bar (LR-2); it carries neither crp3's
+   lookback n nor its k_f x ATR14 margin, which stay crp3's own ParamSpecs. OP12's crp3 RuleSpec evaluates the whole
+   condition with n and k_f; S5 IS UP alone never stands for it. (6.6's P1 closed-bar confirm already carries the
+   filter max(k_f x ATR14_tf, 1 tick) with the same k_f; OP12 chooses the template.) Reason: a published state token
+   cannot hold a per-lineage parameter, and an S5 with a margin grid would be the E13 BREAK_UP filter of
+   .cache/knowledge/BATCH-4.md B4-R02 (close > L + max(p x L, k x ATR14)). OP12 test: a crp3 instance does not fire
+   on a bar whose close is above the n-bar high by less than k_f x ATR14. Mutations: "crp3 margin dropped"; "crp3
+   reads S5 only".
+   (b) LR-2 cites docs/MARKET_INTELLIGENCE.md MI-DET02 only for "close-based, never wick-based". S5 is not MI-DET02's
+   BREAKOUT_DETECTED (lookback key, k_atr x ATR margin, volume ratio, failed-break rule); MI-DET02 is unchanged.
+   (c) E13. S5 is one of the 34 pinned kinds of 6.6 (PLAN:1112); pinning its refs {UP, DOWN} closes an existing kind's
+   enum and adds no grammar primitive. It is not E13's BREAK_UP/BREAK_DOWN (B4-R02's level break over any level with
+   a filter grid, TIME and INTRABAR variants and FAILED_BREAK). This amendment does not settle the two readings of E13
+   (.cache/knowledge/CANON.md:431 "OPEN (user/human approval)"; PLAN:2446 "a reviewed code release by the development
+   lead"): no Phase 10 task adds an E13 primitive, and a task that wants one asks the user first. The same holds for
+   the later producers that pin S4, S6 and S8 (LR-2).
+   (d) Tokens. S5's closed token set is {UP, DOWN, INSIDE}; its refs stay {UP, DOWN}. INSIDE is a known token that
+   reads FALSE for both refs; UNKNOWN or any other token reads UNKNOWN. (plan_eval._token_holds today reads every
+   token outside a kind's refs as UNKNOWN, so OP7-C gives S5 its token set: otherwise an INVALIDATION on S5 would
+   suspend its plan on almost every bar.) OP7-C tests: (1) a bar whose high is above the 20-bar high but whose close
+   is not gives INSIDE; (2) a close equal to the 20-bar high gives INSIDE; (3) a close above the 20 prior highs but
+   below the evaluated bar's own high gives UP; (4) an INVALIDATION S5 IS DOWN with token INSIDE gives FALSE and the
+   plan lives. Mutations, beside LR-2's: a wick-based break; ">=" at the extreme; the evaluated bar inside its own
+   channel; INSIDE read as UNKNOWN.
+3. LR-4 (S1/S2).
+   (a) S2 is derived from the published S1 token, not from a BtcState member: TRUE for CALM; FALSE for NORMAL,
+   SHOCK_UP, SHOCK_DOWN and SHOCK_BOTH; the token UNKNOWN for UNKNOWN. SHOCK_BOTH is the tape's token
+   (plan_eval.btc_shock_token, BTC_LATCHES), not a member of btc_state.BtcState (CALM, NORMAL, SHOCK_DOWN, SHOCK_UP,
+   UNKNOWN). LR-4's OP11 test enumerates exactly these six S1 tokens.
+   (b) The upper bound is enforced in code: OP6-R makes TriggerParams.__post_init__ raise ValueError when
+   btc_state_max_age_ms > 70,000 (today TriggerParams(btc_state_max_age_ms=7_200_000) constructs; observed); OP6-C's
+   ParamSpec binding has hi = 70,000. Test: test_parameters_refuse_what_their_ranges_forbid gains
+   pytest.raises(ValueError) for TriggerParams(btc_state_max_age_ms=70_001). Mutations: "upper bound dropped" (OP6-R);
+   "S1/S2 bound to state_max_age_ms" (OP6-C).
+   (c) Publisher (OP9 BtcWatch and the OP11 wiring): CALM then UNKNOWN publishes S1 UNKNOWN and S2 UNKNOWN at that E,
+   and the next entry edge SKIPs with G6_BTC_UNKNOWN. Mutations: "S2 FALSE for UNKNOWN"; "a change to UNKNOWN not
+   published".
+4. LR-5 (stale-symbol cross cadence).
+   (a) LR-5 amends PLAN:1128 ("UNKNOWN means a missing input, an input older than its max age, or incomplete warm-up")
+   for CROSS sides only: a known side on a continuous stream does not age. Every level read keeps its max age: P2,
+   P3's NEWEST endpoint, V4, the marks, the facts and the states. LR-5's "P3's endpoints" reads "P3's newest endpoint":
+   the R-3 window reference has no age (plan_eval._Pass.price and the oracle's _eval_return age the newest endpoint
+   only).
+   (b) LR-5 turns a fail-closed UNKNOWN into a decided FALSE, in an INVALIDATION too, so it does loosen the staleness
+   guard for crosses. It is kept because the crossing observation itself is always fresh, silence on a continuous
+   stream is the market's silence, G1 judges the symbol's health at the fire, and the CONTINUITY RULE turns every loss
+   of continuity into a gap. Its safety rests on that rule, so OP11 acceptance adds: plan_eval is not wired into the
+   TriggerEngine until the OP4 continuity tests of (c) and OP11's demotion-gap test are green.
+   (c) OP4 continuity tests, one per source: for a disconnect, a resubscribe, a dropped (undecodable) trade frame and
+   an aggTrade id jump (a, then a + 2), the stream publishes StreamGap(E of the loss), and a cross plan whose side was
+   set before reads MISSED_GAP or UNKNOWN on the next opposite-side trade, never FIRE. Mutations: "no gap on
+   reconnect", "no gap on resubscribe", "no gap on decoder drop", "no gap on id jump" (OP11 keeps "a demotion without
+   a gap").
+   (d) OP6-R direct test of R-3: a 300 s RETURN on an illiquid stream whose reference trade lies 20 min before
+   t - 300 s reads TRUE or FALSE, never UNKNOWN. Probe: passes on main; fails under "age added to the window
+   reference" (observed).
+5. LOWER-BOUND FACTS (LR-7 item 4 (b)), decided in every block.
+   (a) RULE: a fact that is a lower bound b of the true value decides only what b proves: GE x is TRUE when b >= x
+   and UNKNOWN otherwise; LE x is FALSE when b > x and UNKNOWN otherwise; in every block. This replaces item 4 (b)'s
+   "decides GE on the bound" (which gave FALSE from a bound) and "a lower-bound V5 reads UNKNOWN for LE". Reason: in an
+   INVALIDATION a FALSE means "do not kill", so a FALSE drawn from a bound fails open; observed on main: a plan whose
+   INVALIDATION is V6 LIQ_FLOW GE 1,000,000 USD FIRES while the V6 sample reads 400,000.
+   (b) V6 (always a lower bound) is admitted only as GE in ARM and TRIGGER: V6 LE stays refused (OP_NOT_FOR_KIND; it
+   can never be TRUE) and V6 in an INVALIDATION is refused with either op (KIND_NOT_IN_BLOCK: GE would suspend the
+   plan whenever the sample is below x, LE never kills). V5 follows the RULE when DepthFact.exact is false and is read
+   as any level when it is true (OP4).
+   (c) OP6-R tests: the probe's plan is refused at admission; a non-exact V5 INVALIDATION LE x suspends when b <= x
+   and lives when b > x. Mutations: "lower-bound GE FALSE trusted"; "lower-bound LE TRUE trusted"; "V6 admitted in
+   INVALIDATION".
+   (d) Found while settling (a), not in the review: crp2_liq_cascade_fade (PLAN:1704, "proxy lineage") states V6
+   conditions that LR-7 item 4 (b) and this RULE do not admit as TV v1 predicates ("No entry while ON"; "V6 <
+   q_liq/4 for quiet_s"). OP12 settles how crp2 carries them: neither as V6 LE or V6 INVALIDATION predicates nor by
+   dropping them (that would loosen crp2's entry filter), and the lineage's evidence keeps the SAMPLE label.
+6. CROSS CONSUMPTION IN plan_eval._Pass.advance.
+   (a) The filter "seen_ms > self.now" (plan_eval.py:1155; the oracle's "if e > t", fraction_eval.py:811) cannot be
+   reached under the per-event contract: run_plans ingests an event and then evaluates every concerned plan at it,
+   and a late observation never enters the log. OP6-R deletes both; the mutation table records P14 (the filter
+   removed: 386 passed) as an equivalent mutant with this reason. Binding on OP11: the TriggerEngine evaluates every
+   plan concerned by an event at that event, in ingest order (R-2 needs it: a cross is TRUE only at its own crossing
+   observation); an OP11 composition test asserts the engine's decisions equal run_plans' on the same events.
+   (b) NEW, found while checking (a), not in the review: a trade with E before activated_at_ms that arrives after the
+   plan's first evaluation enters the log (its E is newer than the log's last), is skipped by run_plans
+   (plan_eval.py:1580, E before activation), and is then counted as a cross at the plan's next observation
+   (plan_eval.py:1162): run_plans FIREs at a trade that crossed nothing, for a price already beyond the level at
+   activation, against 6.6 "CROSS_* are relative to the side at activation", "a plan activated while TRUE waits for
+   FALSE first" and "time is E". Observed: the probe (activation T0 + 1 s; trade T0 + 0.5 s at 2000; tick T0 + 1.5 s;
+   trade T0 + 0.9 s at 2011 arriving next; trade T0 + 2 s at 2012; cross_up 2010) gives [FIRE] on main. DECISION: an
+   observation at or before activated_at_ms updates the side and never counts as a cross. With that change on a
+   scratch copy the probe passes and tests/unit/trigger stays green (386 passed). The oracle has the same code: OP6-R
+   changes product and oracle independently and adds the probe as a named golden. Mutation: "a pre-activation
+   observation counted as a cross" (today's code).
+7. C5 COVERAGE (LR-7 item 1). The mutation "an empty calendar read as outside" is renamed "no coverage
+   (covered_until_ms None) read as outside": an empty calendar with a future covered_until_ms IS outside every window.
+   OP6-R tests: windows () with covered_until_ms = now + 1 h: IS 0 TRUE; covered_until_ms == now: IS 0 and IS 1
+   UNKNOWN; covered_until_ms None: both UNKNOWN; an INVALIDATION C5 IS 1 past the coverage: SUSPEND. Mutations: ">"
+   instead of ">=" at covered_until_ms; "only IS 0 goes UNKNOWN".
+8. PINS THE REVIEW FOUND MISSING.
+   (a) S1 ref (LR-7 item 3): OP6-R adds a test over blocks ARM, ALL and INVALIDATION and values "1" and "0":
+   validate_predicate(BTC_SHOCK IS v, block) gives exactly {REF_REQUIRED}. Today only the kind-table digest pins it
+   (S1 ref made optional with the digest test deselected: 385 passed). When OP6-R re-pins KIND_TABLE_SHA256 it keeps
+   the previous table as test data and asserts that the changed kinds are exactly {C6, S5, V6} (C6 refs; S5 ref, refs
+   and tf; V6 ops and blocks, item 5 (b)), so the re-pin cannot absorb another row.
+   (b) Retention (LR-7 item 8): OP6-R adds test_a_late_evaluation_inside_the_hour_of_margin_still_finds_its_4h_reference
+   (6 x 4096 LastTrades one a second at rising prices; a tick 50 min behind the newest; RETURN GE 0 BPS, LAST,
+   window_s 14,400 reads TRUE). Mutation: RETENTION_MS 18,000,000 -> 14,400,000 (survives today's suite: 386 passed;
+   fails the probe; observed).
+   (c) FORMULA_TAG (LR-8 (a)): OP7-R adds test_the_formula_tag_and_default_classifier_are_pinned: FORMULA_TAG ==
+   "regime_v1.labels.3" and classifier_version(RegimeParams()) == the new rgm_ id (today "regime_v1.labels.2" and
+   rgm_K8CV2F1AVTWD1WGDGFZZNNCYNB). Mutation: "FORMULA_TAG not bumped" (a tag change survives test_regime_v1, SP and
+   the goldens today: 51 passed; it fails the pin; observed).
+   (d) Hot V1 (LR-7 item 5, OP6-C): mutations "window_s / 60 scaling dropped" and "current minute inside the 60-bar
+   baseline".
+9. LR-2 SUBSTITUTES AND PRODUCERS.
+   (a) No Phase 10 task and no L0 function on main produces S7 COMPRESSION or P5 RANGE_POSITION (this plan names them
+   only in 6.6's kind list; scan_features, regime_v1 and scan_vocab hold no producer). LR-2's last sentence is
+   replaced: Phase 10 plans use S3 REGIME_IS and P3 RETURN in SIGMA instead of S4, S6 and S8. S3's refs are all of
+   plan_vocab.REGIME_REFS: TREND_UP, TREND_DOWN, RANGE, EXPANSION, STRESS, EVENT and THIN (TREND_UP or TREND_DOWN in
+   place of S4, RANGE of S6, EXPANSION or STRESS of S8).
+   (b) The producer half of LR-2's RULE holds for every kind: a kind whose producer is not wired into the tape never
+   fires. OP11, which wires the producers (plans_wiring.py), adds a production admission check: a plan naming a kind
+   with no producer wired in that release is refused (a new fault code, NO_PRODUCER), and a test enumerates the 34
+   kinds against the wiring table. By this plan's text S7 and P5 have no producer, S4, S6 and S8 are refused, and no
+   Phase 10 task names a producer for S9 CHANGE_ALARM or S11 LIQ_CLUSTER_DIST (SL-C6 is SPEC); OP11's table states
+   each. The L0 grammar (validate_predicate) keeps the 34 kinds as built.
+   (c) C6: the L0 test "a crypto symbol's C6 reads UNKNOWN" stays but proves little; OP9 adds: a crypto symbol gets no
+   C6 state (or UNKNOWN), and C6 is republished within one hour with no session change. Mutations: "crypto C6 =
+   REGULAR"; "C6 only at session change".
+IMPLEMENTATION MAP ADDITIONS (LR-10; OP6-R/OP7-R rows read as OP6-C/OP7-C until adopted, item 1 (a))
+| Task | Adds |
+|---|---|
+| OP6-R | brain_pack.py:17 docstring; LR-4 upper bound in TriggerParams (3 (b)); 4 (d); 5 (a)-(c); 6 (a)-(b) with the oracle; 7; 8 (a)-(b); 9 (c) L0 test |
+| OP7-R | 8 (c) |
+| OP6-C | 3 (b) ParamSpec hi = 70,000; 8 (d) |
+| OP7-C | 2 (d); GLOSSARY rgm_ after PR #42 (op-order.md) |
+| OP4 | 4 (c); 5 (b) DepthFact.exact read by the RULE |
+| OP9 | 3 (c); 9 (c) |
+| OP11 | 3 (a) six S1 tokens; 4 (b) wiring precondition; 6 (a) engine equals run_plans; 9 (b) NO_PRODUCER |
+| OP12 | 2 (a) crp3 n and k_f margin; 5 (d) crp2 proxy conditions |

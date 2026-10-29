@@ -158,7 +158,7 @@ def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_
     assert observed[0].checksum == migration(SchemaKind.CORE).checksum
     logs = [json.loads(line) for line in stream.getvalue().splitlines()]
     preflight = next(item for item in logs if item["event"] == "preflight")
-    assert preflight["schema"] == "core.db:v1:***"
+    assert preflight["schema"] == f"core.db:v{migration(SchemaKind.CORE).version}:***"
     assert migration(SchemaKind.CORE).checksum not in stream.getvalue()
     assert preflight["sqlite_version"]
     assert preflight["sqlite_grade"] in {"PASS", "WARN"}

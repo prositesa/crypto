@@ -32,6 +32,9 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   The exported-source runner has no Git checkout. Its real commit binding is the ZIP
   commit comment and all 1631 Git blob identities plus SHA256 before/after controls
   (`git-archive-source-binding.json`); an unknown runner head is not silently relabelled.
+  On 2026-10-30 the same live run was confirmed after a UI-turn interruption. A pytest
+  120-second slow-test stack in risk replay/evaluation was preserved as an in-flight
+  diagnostic, not a failure or acceptance result; the original gate timeout stays unchanged.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

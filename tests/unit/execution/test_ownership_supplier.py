@@ -700,7 +700,20 @@ def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_econo
         )
         clock = owner.clock
         assert isinstance(clock, ManualClock)
+        clock_source = rig.risk.durable.repository.clock_source()
+        financial_clock = clock_source._clock  # original injected fixture port
+        assert isinstance(financial_clock, ManualClock)
+        assert (clock.now_utc_ns(), clock.monotonic_ns()) == (
+            financial_clock.now_utc_ns(),
+            financial_clock.monotonic_ns(),
+        )
         clock.advance_ns(1)
+        if financial_clock is not clock:
+            financial_clock.advance_ns(1)
+        assert (clock.now_utc_ns(), clock.monotonic_ns()) == (
+            financial_clock.now_utc_ns(),
+            financial_clock.monotonic_ns(),
+        )
         refreshed = rig.publisher.outcome(
             rig.fill.dispatch.key,
             canceled.order,

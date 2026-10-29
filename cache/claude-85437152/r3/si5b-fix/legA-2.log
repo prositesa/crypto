@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_senders.py tests/safebox/gate/test_websock.py tests/safebox/gate/test_listenkey.py tests/safebox/frozen/test_boundary.py
+....................................................F................... [ 79%]
+...................                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_bybit_authenticates_subscribes_pings_and_relays _____________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs1/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs1/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs1/leaf.key'))
+relay = <trader_safebox.gate.relay.Relay object at 0x747cb596bb10>
+bybit_ws = <tests.safebox.gate.loopback.WsFake object at 0x747cb5f32660>
+
+    def test_bybit_authenticates_subscribes_pings_and_relays(
+        certs: Certs, relay: Relay, bybit_ws: WsFake
+    ) -> None:
+        collected = Collected(relay.attach(Venue.BYBIT))
+        stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, ping_s=0.2))
+        try:
+>           assert bybit_ws.subscribed.wait(10)
+E           assert False
+E            +  where False = wait(10)
+E            +    where wait = <threading.Event at 0x747cb60e5790: unset>.wait
+E            +      where <threading.Event at 0x747cb60e5790: unset> = <tests.safebox.gate.loopback.WsFake object at 0x747cb5f32660>.subscribed
+
+tests/safebox/gate/test_websock.py:299: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays
+1 failed, 90 passed in 41.45s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T22:19:31.865459+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 305904, "steps": {"snapshot": {"exit": 0, "seconds": 43.9, "tail": "{\"files\": 1737, \"directories\": 168, \"skipped\": 0}", "files": 1737, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 42.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 90}, "deselected": 0, "failures": [{"id": "gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays", "kind": "failed", "fingerprint": "db87565c194d0d75761d47d8aaafb9ca6dac8b4ccbf4d39e7efaf0725808326a", "lines": ["E           assert False", "E            +  where False = wait(10)", "E            +    where wait = <threading.Event at 0x?: unset>.wait", "E            +      where <threading.Event at 0x?: unset> = <tests.safebox.gate.loopback.WsFake object at 0x?>.subscribed"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays
+RED adhoc: pytest-A: 2 finding(s)

@@ -1,0 +1,38 @@
+{
+  "status": "OPEN_READONLY_PURE_CODE_FINDINGS",
+  "native": 0,
+  "source_edits": 0,
+  "source_pins": {
+    "src/trader_domain/venue_gap.py": "8cf90564b2f2cc89c7b10efa4af26a91eae205f99e5a9c934422064fc3c60413",
+    "src/trader_domain/venue_core.py": "f607056bb2d3f689a1300a31eb7bbd38cfaeb1b975c450ec29390f23607dcf19",
+    "tests/unit/paper/test_gap_matching.py": "0de540e89a499d237cf0045921800e0b37f8e7678284bef6d722b34964cf2720"
+  },
+  "findings": [
+    {
+      "id": "GAP-R1",
+      "severity": "P1",
+      "status": "CONFIRMED_BY_CODE_PATH_NOT_NATIVE",
+      "location": "venue_core.py:818,879-883;venue_gap.py:323-336",
+      "condition": "MARKET with nativequantity0.001, profile.minimum_notional10, contractopen100/markopen100, availablecontractvolume1, fundedwallet/collateral, originalscope/tick/quantity valid",
+      "cause": "Emptybook is correct OHLC representation, but base_execute localbest remainsNone. Override_initial_refusal passes actualOHLCreference only to base_initial_refusal. Base minimum_notional reference staysNone and guard is skipped before actual_fill.",
+      "minimal_proposal": "Within owned gap_initial_refusal mirror exact native minimum_notional MARKET/nonreduceonly predicate with self.notional and namedOHLCreference; same native rejection_code=-2019; no inventedbook or newfinancialmath. Add one otherwise-valid literalexpected refusal case.",
+      "source_action": "WAIT_ROOT_AGREEMENT"
+    },
+    {
+      "id": "GAP-R2",
+      "severity": "P1",
+      "status": "CONCRETE_CODE_ORDER_TRACE_ROOT_SEMANTIC_DISPOSITION_REQUIRED",
+      "location": "venue_gap.py:272-275 and inheritedadvance→execute iteration",
+      "condition": "Existinglong1entry100, sourceobservedmark104/contract100/bookbid99ask100. ExistingreduceonlySELLLIMIT103 resting; existingSELLSTOPMARKET103 isnottriggered atoldmark104. Wholebarcontractopen104, high106, low99, close104; markopen102, high104, low100, close102; volume10, fees/currentfilters unchanged, priceProtectfalse.",
+      "trace": [
+        "move previousmark104→actualopen102 constructs first symbolicframe mark104/contract104",
+        "advance executes existingreduceonlyTP LIMIT103 before any gapstop/liquidation event; nativeexecutionprice103, quantityflat",
+        "later modeledthreshold103 triggersstop but closePosition quantity0; stop EXPIRED withoutchild",
+        "actualpairedopen104/102 is within original5%marketbound/10%percentband, so a stop-first marketchild wouldbeotherwisevalid atcontractopen104"
+      ],
+      "required_disposition": "Does mandatory stop-beforeTP include existingnative reduceonlyLIMIT profitorders? LiteralPLAN8 hasnoAlgo-onlyrestriction. Do not runexploratorynative tochoosepolicy.",
+      "minimal_proposal_if_accepted": "Process knownopening stop/liquidation crossings before generalreduceonlyexit eligibility, while still allowing newentry beforeitsstop; stopchild accept→advance mustalso defer preexistingTP toavoid recursiveadvance priority leak. Keep all original nativeexecute financial/latency/filters; source/testpaths unchanged.",
+      "source_action": "WAIT_ROOT_AGREEMENT"
+    }
+  ]
+}

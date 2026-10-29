@@ -1,0 +1,53 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\B-NEW-APK-11-EXACT-MESSAGE\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:33:52.955667+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86592,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.0,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_public_rfc8032_fixture_reaches_fixed_producer_without_private_export",
+              "kind": "failed",
+              "fingerprint": "fc608cd10052ca9044733ff4689419b45567b3bbd236062b22a94b1e33ea3663",
+              "lines": [
+                "E       AssertionError: assert '4f6e31a6bf1fe1ce59c4d1a240c22d0f592e253ca691f29d50229ef389c0a1d2c61da0d25728b624fceb1c75aab2df38b486c54cee3a36eb2f9224778185c102' == 'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'",
+                "E",
+                "E         - e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e065224901555fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b",
+                "E         + 4f6e31a6bf1fe1ce59c4d1a240c22d0f592e253ca691f29d50229ef389c0a1d2c61da0d25728b624fceb1c75aab2df38b486c54cee3a36eb2f9224778185c102"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

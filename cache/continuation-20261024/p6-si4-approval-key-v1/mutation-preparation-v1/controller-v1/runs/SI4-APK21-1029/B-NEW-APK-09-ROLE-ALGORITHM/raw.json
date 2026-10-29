@@ -1,0 +1,52 @@
+{
+  "name": "trader-linux-slot-0",
+  "exit_code": 1,
+  "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\mutation-preparation-v1\\controller-v1\\runs\\SI4-APK21-1029\\B-NEW-APK-09-ROLE-ALGORITHM\\container.log",
+  "result": {
+    "started_utc": "2026-10-29T00:33:05.624421+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86280,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 13.9,
+        "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}",
+        "files": 1560,
+        "directories": 161,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder",
+              "kind": "failed",
+              "fingerprint": "3956d35057e161db20c2236f5764c3c1bd0356da645baecc23b8fcbc44775eb6",
+              "lines": [
+                "E               assert False",
+                "E                +  where False = isinstance(None, KeyMismatchError)",
+                "E                +    where None = refusal(<function test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder.<locals>.<lambda> at 0x?>)"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "timed_out": false
+}

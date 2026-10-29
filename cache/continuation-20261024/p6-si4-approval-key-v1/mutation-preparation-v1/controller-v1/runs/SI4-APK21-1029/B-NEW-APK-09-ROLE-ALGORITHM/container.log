@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml -o pythonpath=. /si5-control -p observer --si5-trial=/si5-evidence/trial.json --si5-trial-sha=1c75b61e2d1e4eab6c4e7962e8a65a40c46ab38bdd5b8701097c9708c9518707 tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder ________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_non_ed25519_role_refuses_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x702e51b75940>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x702e5182c510>
+
+    def test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder(
+        world: World, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        manager = KeyManager(world.vault, world.clock)
+        manager.generate(_LABEL, KeyAlgorithm.RSA_2048)
+        producer = ApprovalKeyProducer(manager)
+        observed = observe_signers(monkeypatch)
+        before = (world.directory / "vault.tv1").read_bytes()
+        try:
+            for action in (producer.public_key, lambda: producer.sign(b"PUBLIC")):
+>               assert isinstance(refusal(action), KeyMismatchError)
+E               assert False
+E                +  where False = isinstance(None, KeyMismatchError)
+E                +    where None = refusal(<function test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder.<locals>.<lambda> at 0x702e5181bcc0>)
+
+tests/safebox/vault/test_approval_keys.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder
+1 failed in 1.50s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T00:33:05.624421+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86280, "steps": {"snapshot": {"exit": 0, "seconds": 13.9, "tail": "{\"files\": 1560, \"directories\": 161, \"skipped\": 0}", "files": 1560, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/safebox/vault/test_approval_keys.py::test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder", "kind": "failed", "fingerprint": "3956d35057e161db20c2236f5764c3c1bd0356da645baecc23b8fcbc44775eb6", "lines": ["E               assert False", "E                +  where False = isinstance(None, KeyMismatchError)", "E                +    where None = refusal(<function test_non_ed25519_role_refuses_and_wipes_actual_borrowed_holder.<locals>.<lambda> at 0x?>)"]}], "skips": {}}}}}

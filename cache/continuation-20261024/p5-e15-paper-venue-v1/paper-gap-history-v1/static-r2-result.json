@@ -1,0 +1,29 @@
+{
+  "utc": "2026-10-29T00:33:31.642234+00:00",
+  "status": "RED_SOURCE_WIP_NATIVE0",
+  "source_pins": {
+    "src/trader_domain/paper_gap.py": "d4ca7900d08724e0b2c4b6af7ecb761412c23d23f9173ff0613068e84c3ce10a",
+    "src/trader/adapters/paper/gap_replay.py": "163dd4cfe70f8416a505bc57ddf4854898bbe5d010e731810975221661cc7fec",
+    "tests/unit/paper/test_gap_replay.py": "78f767d83cf30062a8e486e07cffa4f6a1ead5ced451e8a9c14640f2692d99e9"
+  },
+  "steps": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--fix",
+        "src/trader_domain/paper_gap.py",
+        "src/trader/adapters/paper/gap_replay.py",
+        "tests/unit/paper/test_gap_replay.py"
+      ],
+      "exit": 1,
+      "stdout": "line-too-long: Line too long (102 > 100)\n  --> src\\trader\\adapters\\paper\\gap_replay.py:67:101\n   |\n65 |                     or bar.open_time_ms > cursor\n66 |                 ):\n67 |                     raise PaperGapHistoryUnavailableError(f\"{kind} history is outside requested page\")\n   |                                                                                                     ^^\n68 |                 if bar.open_time_ms >= window.start_open_ms:\n69 |                     found.append(bar)\n   |\n\nline-too-long: Line too long (104 > 100)\n   --> src\\trader_domain\\paper_gap.py:100:101\n    |\n 98 |             replace(bar)\n 99 |             if bar.contract.open_time_ms != self.window.start_open_ms + index * GAP_MINUTE_MS:\n100 |                 raise PaperGapHistoryUnavailableError(\"gap history has a duplicate, hole or regression\")\n    |                                                                                                     ^^^^\n\nFound 2 errors.\n",
+      "stderr": ""
+    }
+  ],
+  "native_runs": 0
+}

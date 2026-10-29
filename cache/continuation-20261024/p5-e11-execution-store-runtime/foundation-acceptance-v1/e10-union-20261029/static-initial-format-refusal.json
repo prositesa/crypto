@@ -1,0 +1,28 @@
+{
+  "status": "STATIC_REFUSAL_NO_READINESS",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 1,
+      "stdout": "unformatted: File would be reformatted\n    --> tests\\architecture\\test_tripwires.py:2846:1\n     |\n2845 |\n2846 +\n2847 | # E10: independently literal-pinned DATA contexts, never a private stream capability.\n     |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "stderr": ""
+    }
+  ]
+}

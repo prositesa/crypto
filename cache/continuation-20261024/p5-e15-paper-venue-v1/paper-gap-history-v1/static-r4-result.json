@@ -1,0 +1,93 @@
+{
+  "utc": "2026-10-29T00:35:15.087113+00:00",
+  "status": "GREEN",
+  "source_pins": {
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader/adapters/paper/gap_replay.py": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+    "tests/unit/paper/test_gap_replay.py": "dd79edffa74cfb65191ba3aebbe35cfabf04b21a6ef850dfbfcac61cc7cda310"
+  },
+  "steps": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_domain/paper_gap.py",
+        "-"
+      ],
+      "exit": 0,
+      "mode": "supported stdin formatter, Python writes exact authorized file bytes; no ACL change",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader/adapters/paper/gap_replay.py",
+        "-"
+      ],
+      "exit": 0,
+      "mode": "supported stdin formatter, Python writes exact authorized file bytes; no ACL change",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/paper/test_gap_replay.py",
+        "-"
+      ],
+      "exit": 0,
+      "mode": "supported stdin formatter, Python writes exact authorized file bytes; no ACL change",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/paper_gap.py",
+        "src/trader/adapters/paper/gap_replay.py",
+        "tests/unit/paper/test_gap_replay.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\paper-gap-history-v1\\mypy-cache",
+        "src/trader_domain/paper_gap.py",
+        "src/trader/adapters/paper/gap_replay.py",
+        "tests/unit/paper/test_gap_replay.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "native_runs": 0,
+  "prior": "Original static rules/line failures and Ruff atomic-write ACL error preserved; supported stdin formatter used without permission or rule changes."
+}

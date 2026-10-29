@@ -1,0 +1,121 @@
+from pathlib import Path
+from hashlib import sha256
+import asyncio
+import importlib
+import inspect
+import itertools
+import json
+import subprocess
+import sys
+import time
+import traceback
+
+APP = Path('C:/Users/NSDAA/.codex/worktrees/p5-dispatch-runtime/CRYPTO')
+OUT = Path('C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/native-paper-joint-host-preflight-v1')
+MODULES = ('test_paper_native_inputs', 'test_paper_native_context', 'test_paper_native_boundaries', 'test_paper_native_engine_context')
+NATIVE_ONLY = {'test_actual_reader_captures_one_native_full_store_cut'}
+
+def snapshot():
+    return {p.relative_to(APP).as_posix(): sha256(p.read_bytes()).hexdigest() for root in ('src', 'tests', 'scripts', 'tools') for p in (APP / root).rglob('*.py')} | {'pyproject.toml': sha256((APP / 'pyproject.toml').read_bytes()).hexdigest()}
+
+def save(name, value):
+    (OUT / name).write_bytes((json.dumps(value, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+
+before = snapshot()
+save('source-before.json', before)
+results = {'qualification': 'HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE', 'python': sys.version, 'steps': [], 'controls': [], 'native_only_required_unrun': sorted(NATIVE_ONLY), 'root_native_fixture_note': 'Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.'}
+try:
+    # Only this Root test changed since the individually qualified style receipts.
+    args = [sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'ruff', 'check', '--no-cache', 'tests/unit/risk/test_paper_native_engine_context.py']
+    r = subprocess.run(args, cwd=APP, capture_output=True, text=True, encoding='utf-8')
+    save('root-new-final-style.json', {'argv': args, 'exit': r.returncode, 'stdout': r.stdout, 'stderr': r.stderr})
+    results['steps'].append({'step': 'changed-root-test-style', 'exit': r.returncode})
+    if r.returncode:
+        raise RuntimeError('changed Root test style failed before dependent checks')
+    args = [sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'mypy', '--strict', '--cache-dir', str(OUT / 'mypy-cache')]
+    print('BEGIN_ORIGINAL_WHOLE_STRICT_AUTHORING_MYPY', flush=True)
+    r = subprocess.run(args, cwd=APP, capture_output=True, text=True, encoding='utf-8')
+    save('whole-strict.json', {'argv': args, 'exit': r.returncode, 'stdout': r.stdout, 'stderr': r.stderr})
+    results['steps'].append({'step': 'original-whole-strict-mypy', 'exit': r.returncode})
+    if r.returncode:
+        raise RuntimeError('whole strict failed; full functional controls NOTRUN')
+    print('WHOLE_STRICT_PASS_BEGIN_NEW_FUNCTIONAL_CONTROLS', flush=True)
+    sys.path[:0] = [str(APP / 'src'), str(APP)]
+    import pytest
+    from tests.unit.risk.test_paper_native_inputs import paper_native_case
+    for short in MODULES:
+        module = importlib.import_module('tests.unit.risk.' + short)
+        expected = APP / 'tests/unit/risk' / (short + '.py')
+        if Path(module.__file__).resolve() != expected.resolve():
+            raise RuntimeError('imported test source is not the exact worktree: ' + short)
+        functions = [(n, f) for n, f in vars(module).items() if n.startswith('test_') and inspect.isfunction(f) and f.__module__ == module.__name__]
+        for name, fn in sorted(functions, key=lambda pair: pair[1].__code__.co_firstlineno):
+            if name in NATIVE_ONLY:
+                continue
+            if inspect.isgeneratorfunction(fn):
+                raise RuntimeError('a generator body cannot be counted as an executed control')
+            parameter_rows = [{}]
+            for mark in getattr(fn, 'pytestmark', ()):
+                if mark.name != 'parametrize':
+                    raise RuntimeError('unexpected test mark needs explicit scope disposition: ' + mark.name)
+                argnames, argvalues = mark.args[:2]
+                argnames = [s.strip() for s in argnames.split(',')] if isinstance(argnames, str) else list(argnames)
+                if 'request' in argnames:
+                    raise RuntimeError('reserved parametrize name before first functional run')
+                expanded = []
+                for raw in argvalues:
+                    if hasattr(raw, 'values') and hasattr(raw, 'marks'):
+                        if raw.marks:
+                            raise RuntimeError('parameter marks cannot be silently bypassed')
+                        values = raw.values
+                    else:
+                        values = (raw,) if len(argnames) == 1 else raw
+                    if len(values) != len(argnames):
+                        raise RuntimeError('literal parameter arity mismatch')
+                    for row in parameter_rows:
+                        expanded.append(row | dict(zip(argnames, values, strict=True)))
+                parameter_rows = expanded
+            for params in parameter_rows:
+                label = module.__name__ + '::' + name
+                item = {'selector': label, 'params': {k: repr(v) for k, v in params.items()}, 'status': 'RUNNING'}
+                results['controls'].append(item)
+                print('CONTROL_BEGIN', label, item['params'], flush=True)
+                kwargs = dict(params)
+                with pytest.MonkeyPatch.context() as mp:
+                    for arg, spec in inspect.signature(fn).parameters.items():
+                        if arg in kwargs:
+                            continue
+                        if arg == 'monkeypatch':
+                            kwargs[arg] = mp
+                        elif arg == 'native_case':
+                            kwargs[arg] = paper_native_case()
+                        elif spec.default is not inspect.Parameter.empty:
+                            continue
+                        else:
+                            raise RuntimeError('unhandled actual fixture, do not fabricate: ' + label + ':' + arg)
+                    returned = fn(**kwargs)
+                    if inspect.isawaitable(returned):
+                        asyncio.run(returned)
+                item['status'] = 'PASS'
+                save('progress.json', results)
+                print('CONTROL_PASS', label, flush=True)
+    results['status'] = 'HOST_PREFLIGHT_PASS_NOT_NATIVE_ACCEPTANCE'
+except BaseException as exc:
+    results['status'] = 'FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE'
+    results['error_type'] = type(exc).__name__
+    results['error'] = str(exc)
+    results['traceback'] = traceback.format_exc()
+finally:
+    after = snapshot()
+    save('source-after.json', after)
+    changed = [n for n in before.keys() | after.keys() if before.get(n) != after.get(n)]
+    results['source_identity_held'] = not changed
+    results['changed_sources'] = changed
+    if changed:
+        results['status'] = 'SOURCE_IDENTITY_UNQUALIFIED_NO_NATIVE_RELEASE'
+    results['passed_controls'] = sum(x['status'] == 'PASS' for x in results['controls'])
+    save('result.json', results)
+    print('HOST_PREFLIGHT_RESULT', results['status'], 'FUNCTIONAL_PASS', results['passed_controls'], 'SOURCE_HELD', not changed, flush=True)
+    if 'traceback' in results:
+        print(results['traceback'], flush=True)
+raise SystemExit(0 if results['status'] == 'HOST_PREFLIGHT_PASS_NOT_NATIVE_ACCEPTANCE' else 1)

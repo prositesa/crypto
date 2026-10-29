@@ -1,0 +1,147 @@
+{
+  "status": "CLOSED0",
+  "open_findings": [],
+  "review_kind": "Independent integrated SOURCE review only, excluding all eight self-authored test paths",
+  "base": "c6532217eb905bbd33faa6f0d84bbc765484a545",
+  "start_pins": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-integrated-review-by-si4-v1\\start-pins.json",
+    "sha256": "74b8fc0aa6638bb6efd76b64d94810c7a340aeab4c8558e32dbb152f43367210"
+  },
+  "preserved_OPEN1": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-integrated-review-by-si4-v1\\review-OPEN1.json",
+    "sha256": "4d7982a61a1b83bfe27407e5bcc7ef087bbfd17f578417b604c20e26140d960f"
+  },
+  "final_reviewed_pins": {
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "src/trader/risk/durable_state.py": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+    "src/trader/risk/engine.py": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+    "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+    "src/trader/risk/memory_store.py": "cbc517c05e336ee65c5b13bf800a17396d913ceace59172c59e14b6ae5c44843",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+    "src/trader/risk/settlement.py": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+    "src/trader/risk/stage_a.py": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+    "src/trader_domain/paper_financial.py": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429",
+    "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+    "src/trader_domain/risk_book.py": "adda06edb8a09ab369864034b9df6b954e8dc28ea845d09dfabc8a56e652f131",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/risk_evaluate.py": "81b97b13482353811f9dc5d1ddfeb941ada1ef7c9fbb8ea92b34dd7b965cdcd4",
+    "src/trader_domain/risk_inputs.py": "83b004827470075e4789ea524d50db70f43188664794a13a7f72de6daf0ca82c",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader_domain/risk_replay.py": "38544108601767a387108afd5c40c95de44005e8ba911ff610e4ee8318ee9c58",
+    "src/trader_domain/risk_verify.py": "b678ef28f86fead6f83f48e224b8af83408cd72f154db3f66e0e341d27b10480",
+    "tests/unit/ctl/test_risk_command.py": "bd13ef3ed56b6d9a62af1b3e81c80ef355497d97bf344e033c87dda40514fd4e",
+    "tests/unit/risk/engine_support.py": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+    "tests/unit/risk/fakes.py": "3733ef3b318694e02392c450bfba068bb646ce5d144cd87c0ffd386cb77595c8",
+    "tests/unit/risk/gate_support.py": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151",
+    "tests/unit/risk/strategies.py": "734c90410a94baf892de8ffbde246ee98fd82292508a86438f9a973d4e8cab13",
+    "tests/unit/risk/test_cash_memory.py": "b6978d36946232d45a103f1098c169edac672bea5243420719d91ec68df2eab1",
+    "tests/unit/risk/test_cash_requirement.py": "79827a679614056034eb1bdf71e3b42b0b4053d74d2020847b5b300f7bfeca89",
+    "tests/unit/risk/test_engine_boundaries.py": "a068d9d75ca30c1be9934f06f66049bb1f37b5ea92a39b0d1d51c0cec739916b",
+    "tests/unit/risk/test_engine_budget_controls.py": "d5acb06964172def01f54e248faf9a9f8ffe0ad93f9922b47716953657ea08f8",
+    "tests/unit/risk/test_engine_final_controls.py": "4ec72dfaa02b269e80cd21166476b3b1eb4e406e9c928e3db7513f23a067584e",
+    "tests/unit/risk/test_engine_limit_properties.py": "96a67021c44b4197c2838bb135c6dc126d478e6fccf02a90922d7b457f368076",
+    "tests/unit/risk/test_engine_mutation_guards.py": "645149f0d87f8db937ba2db7d126d79d92ec803ca6f66ec9920c2d86c45649b7",
+    "tests/unit/risk/test_engine_recheck.py": "ac7b0fdba7829acdfbde8656348fd0d53f3a09ac83bb5146ce8ed067e32d1e0d",
+    "tests/unit/risk/test_families.py": "99d4e3a78866414ad36a2fbbf93eea195ed741585b7f5a288ce3173fef744284",
+    "tests/unit/risk/test_hardening_arithmetic.py": "4a2a694e85b83152a72a47c7c4310576fd3746bbab8494121fc73996e62ddc68",
+    "tests/unit/risk/test_memory_store.py": "001adebfc0313dd59edde81c8c76ecfe7f19f94e22ca8cfbf24ca9eb28547d01",
+    "tests/unit/risk/test_paper_fee_model.py": "53b24b706c15f4b4d2a1094bb94138eb4ef20125721d8e7b8379aacb7e017b40",
+    "tests/unit/risk/test_paper_native_context.py": "cd6590dae87c82c468a727f1308ac56b7a48a6aa7383d1afa7aff4892a65f149",
+    "tests/unit/risk/test_paper_native_engine_context.py": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382",
+    "tests/unit/risk/test_paper_native_inputs.py": "d4d8e003caeded09c60b764fb30174150140507352f9ff14b9d7941db96d9b28",
+    "tests/unit/risk/test_r10_gate_contracts.py": "ecc41d53f69609eec001e6365ae77aa89b7077b8461f540ca5c28b737d6b2d60",
+    "tests/unit/risk/test_r11_context_v2.py": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+    "tests/unit/risk/test_reservation_factory.py": "85784f2c3e0857ce29d3aa4d3dddfdf7b3a596c87b6d1f058ae5e7952080d0d3",
+    "tests/unit/risk/test_stage_a.py": "78cc2f2caacd2982a157c752f5f3cedfaceb86d58273ad9b0894c5704263d0e6",
+    "tests/unit/risk/test_verify_gates.py": "575727ff2d76c28a90494c4d9e374cc10b76cb7a2beefb4dd7e499b151bca241",
+    "tests/unit/risk/test_verify_independence.py": "719c8075a1e7216e4285c1d9ad5d65b97317d91c17f028eb82d98614ff831dd2"
+  },
+  "self_authored8_excluded": [
+    "tests/unit/ctl/test_paper_fee_wiring.py",
+    "tests/unit/ctl/test_paper_guard_wiring.py",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/unit/risk/test_collector.py",
+    "tests/unit/risk/test_guard_selection.py",
+    "tests/unit/risk/test_paper_native_boundaries.py",
+    "tests/unit/risk/test_portfolio.py",
+    "tests/unit/risk/test_virtual_account.py"
+  ],
+  "scope_counts": {
+    "product_files": 19,
+    "other_authored_test_files": 26
+  },
+  "post_start_changes": {
+    "src/trader/risk/inputs.py": {
+      "before": "8b758968959ca63e7b643bb490bdfae3515057591a30b6b09637dc68f9aa147a",
+      "after": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb"
+    },
+    "tests/unit/risk/test_paper_native_context.py": {
+      "before": "0940403b5279fa56580d3f6a54937cb6e07d66646459b148dcb0db5c9cdf8c1d",
+      "after": "cd6590dae87c82c468a727f1308ac56b7a48a6aa7383d1afa7aff4892a65f149"
+    },
+    "tests/unit/risk/test_paper_native_inputs.py": {
+      "before": "851d49ae4097f3e0d235ffbb79a4ed5428e438d552d43b51ded6bcba6c5806a4",
+      "after": "d4d8e003caeded09c60b764fb30174150140507352f9ff14b9d7941db96d9b28"
+    }
+  },
+  "R1_disposition": {
+    "status": "CLOSED_SOURCE",
+    "cause": "collect_book bypassed explicitly configured native source and silently read legacy virtual accounts.",
+    "repair": "One native capture, exact financial/risk reservation-view equality, native accounts, and explicit native source to _inputs; legacy no-native behavior and all original stamp/method/fullStageA checks retained. _account only docstring changed; no native account may enter the legacy reader slot without its complete source.",
+    "regression": "The actual Store Reader test now drives both collect_book and collect on the same real committed source, counts exactly one actual financial capture each, compares complete source/accounts/ledger and retains nondurable risk owner. All initial reader assertions retained. Regression functional status UNRUN."
+  },
+  "reviewed_contracts": [
+    "Existing financial derive/codecs/history models unchanged: all68 old domain financial definitions,20 old cash definitions and original account class AST exact. CashText edge copies exact original strict nonempty/noNUL alias validator; no financial math or canonical serializer changed.",
+    "Closed native PAPER models retain full cash graph/source/units/root/UTC, signed collateral and derived400 position fields. Ordinary REAL PoolBalance/HeldPosition/WorkingEntry definitions remain unchanged. RiskInputs binds native accounts and complete reservation views back to one canonical cut/policy and refuses cross-book/source substitutions.",
+    "Native LIMIT retains actual order price; native MARKET retains price=None plus explicitly named bound reference from unchanged original pending-price endpoints. Book and independent verifier read that reference only for native valuation, preserving all original arithmetic/rounding/budget logic.",
+    "Native GR1 reuses original _paper_evaluate/_paper_venue_calculation, retains exact Fraction NAV operands, and hashes an explicit canonical source record distinct from unchanged SafeBox wire. GuardOrigin/native source binding is checked by evaluator and independent verifier.",
+    "V3 keeps complete source/accounts/GR1 and original Decimal engine reference policy; context hash, opaque release reference and exact canonical external record remain independent. Dispatcher accepts explicit integer2/3, never falls back; direct old payload readers reject native data. All old replay definitions AST exact after removing only the literal new native-data refusal; existing V1/V2 byte goldens/hash constants retained.",
+    "H1 original reservation factory and cash algorithms route through checked dispatcher. Credit is only min(unique source pendingIM, retained chargedH), tested with unequalH/IM, partial/UNKNOWN/foreign/later epochs. Raw available stays intact; posted/filled-position margin is never credited. Prior cash requirements still require actual owner receipt/context/audit/history indexes and rederive at new epoch using max(old,new).",
+    "Engine/StageA/durable changes route context only. StageA retains complete original bars/method/clock/mappings checks and full output comparison. Durable _checked_book/encode_root/restore_root remain LIVE-only byte-identical guards; native PAPER executable memory publication explicitly refuses absent owner. PreparedEntry/issuer/state/signing/key/SQL boundaries remain unchanged.",
+    "Root/agent1/agent2 contract-test bodies read, including actual Store Reader/engine-StageA/durable negatives/native context-H1. Legacy compatibility edits only type narrowing/typed alias reads and exact explicit payload-guard AST normalization, retaining original expected values/assertions/limits/IDs/parametrize counts. Own8 files were not independently reviewed."
+  ],
+  "protected_byte_held": [
+    "src/trader_domain/risk_sizing.py",
+    "src/trader_domain/risk_records.py",
+    "src/trader_domain/risk_state.py",
+    "src/trader_domain/guard_wire.py",
+    "src/trader_domain/contract_family.py",
+    "src/trader/risk/prepared.py",
+    "src/trader_domain/venue_core.py",
+    "src/trader_domain/paper_ports.py"
+  ],
+  "reuse": {
+    "R1_delta": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-collect-book-r1\\source-delta-proof.json",
+      "sha256": "251ddbfc2186bd1a532a6bbfa6916a868aebcbc18e66e4a8cbd87f16ae5b23e6"
+    },
+    "R1_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-collect-book-r1\\static-qualified.json",
+      "sha256": "d788e7de28c047978a2d5b469e7348cae6a7c566faae4f42b02bcbac41188614"
+    },
+    "H1_final_style": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\actual-owned-history-source-quiet-v1.json",
+      "sha256": "56a3527e2d83ef667e964a6a5a8ee9210be2e399ae0f3f0793ae2a73baf0e81e"
+    },
+    "source_owner_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\phase-closure-owned-source-ready-for-joint-pure-v1.json",
+      "sha256": "3066d9becda753db6e14bb7c245773211231096ff74436383bdff994b09f9e37"
+    },
+    "v7_financial": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\independent-financial-review-by-si4-v7.json",
+      "sha256": "0f6cc7bdcdfe681b449e9794001e36586c8c2f13e05006a1d1506f5e44d9bc59"
+    }
+  },
+  "reviewer_actions": {
+    "source_Git_HANDOFF_edits": 0,
+    "static_pure_functional_native_runs": 0
+  },
+  "limits": [
+    "All new integrated functional/native witnesses remain UNRUN; author static evidence was read, not replayed. No whole-phase/gate/verified merge/release acceptance.",
+    "Canonical source/hash is integrity evidence, not runtime issuer or freshness authority. PAPER native publication owner/S9/PreparedEntry and complete deployment remain separate required work.",
+    "Aggregate Core position trade_ref=None is honest unavailable ownership; pending overlap proves only unique pending-source association and gives no filled-position/posted-collateral credit.",
+    "Final immutable source inventory/ZIP and all effective input qualification remain required before authoritative acceptance. Root separately covers all self-authored8 files."
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "changed-root-test-style",
+      "exit": 0
+    },
+    {
+      "step": "original-whole-strict-mypy",
+      "exit": 0
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "RUNNING"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "status": "FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE",
+  "error_type": "ValidationError",
+  "error": "2 validation errors for RiskInputs\nbrackets.0.tiers.0.cap\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]\nbrackets.0.tiers\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v1\\run_preflight.py\", line 96, in <module>\n    returned = fn(**kwargs)\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_inputs.py\", line 294, in test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy\n    assert RiskInputs.model_validate_json(inputs.model_dump_json(), strict=True) == inputs\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 782, in model_validate_json\n    return cls.__pydantic_validator__.validate_json(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        json_data, strict=strict, extra=extra, context=context, by_alias=by_alias, by_name=by_name\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 2 validation errors for RiskInputs\nbrackets.0.tiers.0.cap\n  a Decimal or its text, never a float or an int [type=exact_decimal, input_value='1E+12', input_type=str]\nbrackets.0.tiers\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'floor': '0', 'cap': '1...0', 'max_leverage': 50}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.13/v/too_short\n",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "passed_controls": 0
+}

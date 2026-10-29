@@ -1,12 +1,18 @@
 """Pure restart-resume, arming and plan-gap contracts (Phase 19 FN25).
 
+Owner document: .cache/p17-design/PLAN.md section 3 C1 (the resume predicate), C9 (UPDATE_HOLD
+    leaves through the same predicate) and task FN25 (S13 gap rules, S14 resume, CRASH_LOOP).
+
 Every required fact is supplied by its producer. Missing evidence blocks resumption;
 no outage-length bound is invented and >10 crashes in one hour is HUMAN-only ENGINE_FAULT.
+Each pending HUMAN-only stop is named in the decision, so WAITING_FOR_YOU shows its reason.
 """
 
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
+
+from trader_domain.guard_wire import HumanResumeKind
 
 ARMING_MAX_GAP_S: Final = 120
 PLAN_MAX_GAP_S: Final = 900
@@ -50,8 +56,19 @@ def _nonnegative(value: object, what: str) -> int:
     return value
 
 
+def _human_kinds(value: object, container: type[object], what: str) -> None:
+    if (
+        type(value) is not container
+        or not isinstance(value, frozenset | tuple)
+        or any(type(kind) is not HumanResumeKind for kind in value)
+    ):
+        raise TypeError(f"{what} must be a {container.__name__} of HumanResumeKind rows")
+
+
 @dataclass(frozen=True, slots=True)
 class ResumeFacts:
+    """The C1 predicate inputs; human_trips holds every HUMAN-only stop still pending."""
+
     reconciliation_clean: bool = False
     positions_verified: bool = False
     clock_usable: bool = False
@@ -60,27 +77,39 @@ class ResumeFacts:
     same_limit_set: bool = False
     same_account: bool = False
     same_key: bool = False
-    human_trip_pending: bool = False
+    human_trips: frozenset[HumanResumeKind] = frozenset()
     crashes_in_hour: int = 0
 
     def __post_init__(self) -> None:
         for _, field in _FACTS:
             _bool(getattr(self, field), field)
-        _bool(self.human_trip_pending, "human_trip_pending")
+        _human_kinds(self.human_trips, frozenset, "human_trips")
         _nonnegative(self.crashes_in_hour, "crashes_in_hour")
 
 
 @dataclass(frozen=True, slots=True)
 class ResumeDecision:
+    """allowed resumes LIVE; otherwise WAITING_FOR_YOU with every reason, urgent."""
+
     allowed: bool
     reasons: tuple[ResumeBlock, ...]
     urgent: bool
+    human_trips: tuple[HumanResumeKind, ...] = ()
 
     def __post_init__(self) -> None:
         _bool(self.allowed, "allowed")
         _bool(self.urgent, "urgent")
-        if any(type(reason) is not ResumeBlock for reason in self.reasons):
-            raise TypeError("reasons must contain only ResumeBlock rows")
+        if type(self.reasons) is not tuple or any(
+            type(reason) is not ResumeBlock for reason in self.reasons
+        ):
+            raise TypeError("reasons must be a tuple of ResumeBlock rows")
+        if len(set(self.reasons)) != len(self.reasons):
+            raise ValueError("reasons must not repeat")
+        _human_kinds(self.human_trips, tuple, "human_trips")
+        if self.human_trips != tuple(kind for kind in HumanResumeKind if kind in self.human_trips):
+            raise ValueError("human_trips must be unique and in HumanResumeKind order")
+        if (ResumeBlock.HUMAN_TRIP in self.reasons) != bool(self.human_trips):
+            raise ValueError("HUMAN_TRIP and human_trips are inconsistent")
         if self.allowed == bool(self.reasons):
             raise ValueError("allowed and reasons are inconsistent")
         if self.allowed == self.urgent:
@@ -95,9 +124,12 @@ def evaluate_resume(facts: ResumeFacts) -> ResumeDecision:
     for block, field in _FACTS:
         if not getattr(facts, field):
             reasons.append(block)
-    if facts.human_trip_pending:
+    pending = tuple(kind for kind in HumanResumeKind if kind in facts.human_trips)
+    if pending:
         reasons.append(ResumeBlock.HUMAN_TRIP)
-    return ResumeDecision(allowed=not reasons, reasons=tuple(reasons), urgent=bool(reasons))
+    return ResumeDecision(
+        allowed=not reasons, reasons=tuple(reasons), urgent=bool(reasons), human_trips=pending
+    )
 
 
 class ArmingDecision(StrEnum):

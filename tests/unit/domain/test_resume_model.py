@@ -1,11 +1,13 @@
 """FN25 resume and plan-gap contracts; no runtime restart is performed."""
 
 import ast
+import itertools
 from dataclasses import replace
 
 import pytest
 
 from tests.conftest import PROJECT_ROOT
+from trader_domain.guard_wire import HumanResumeKind
 from trader_domain.resume_model import (
     ArmingDecision,
     InvalidationState,
@@ -19,67 +21,90 @@ from trader_domain.resume_model import (
     fresh_transition,
 )
 
+_FACT_BLOCKS = (
+    ("reconciliation_clean", ResumeBlock.RECONCILIATION),
+    ("positions_verified", ResumeBlock.PROTECTION),
+    ("clock_usable", ResumeBlock.CLOCK),
+    ("quick_check_ok", ResumeBlock.QUICK_CHECK),
+    ("emergency_journal_merged", ResumeBlock.EMERGENCY_JOURNAL),
+    ("same_limit_set", ResumeBlock.LIMIT_SET),
+    ("same_account", ResumeBlock.ACCOUNT),
+    ("same_key", ResumeBlock.KEY),
+)
+_GOOD = ResumeFacts(
+    reconciliation_clean=True,
+    positions_verified=True,
+    clock_usable=True,
+    quick_check_ok=True,
+    emergency_journal_merged=True,
+    same_limit_set=True,
+    same_account=True,
+    same_key=True,
+)
+
 
 def test_all_good_facts_resume_without_an_outage_length_rule() -> None:
-    facts = ResumeFacts(
-        reconciliation_clean=True,
-        positions_verified=True,
-        clock_usable=True,
-        quick_check_ok=True,
-        emergency_journal_merged=True,
-        same_limit_set=True,
-        same_account=True,
-        same_key=True,
-        crashes_in_hour=10,
-    )
+    facts = replace(_GOOD, crashes_in_hour=10)
     assert evaluate_resume(facts) == ResumeDecision(allowed=True, reasons=(), urgent=False)
-    assert evaluate_resume(replace(facts, crashes_in_hour=10)).allowed
+    assert evaluate_resume(_GOOD).allowed
 
 
-@pytest.mark.parametrize(
-    ("field", "reason"),
-    [
-        ("reconciliation_clean", ResumeBlock.RECONCILIATION),
-        ("positions_verified", ResumeBlock.PROTECTION),
-        ("clock_usable", ResumeBlock.CLOCK),
-        ("quick_check_ok", ResumeBlock.QUICK_CHECK),
-        ("emergency_journal_merged", ResumeBlock.EMERGENCY_JOURNAL),
-        ("same_limit_set", ResumeBlock.LIMIT_SET),
-        ("same_account", ResumeBlock.ACCOUNT),
-        ("same_key", ResumeBlock.KEY),
-    ],
-)
+@pytest.mark.parametrize(("field", "reason"), _FACT_BLOCKS)
 def test_every_missing_fact_blocks(field: str, reason: ResumeBlock) -> None:
-    good = ResumeFacts(
-        reconciliation_clean=True,
-        positions_verified=True,
-        clock_usable=True,
-        quick_check_ok=True,
-        emergency_journal_merged=True,
-        same_limit_set=True,
-        same_account=True,
-        same_key=True,
-    )
-    facts = replace(good, **{field: False})
+    facts = replace(_GOOD, human_trips=frozenset(), **{field: False})
     decision = evaluate_resume(facts)
     assert not decision.allowed
     assert decision.urgent
     assert decision.reasons == (reason,)
+    assert decision.human_trips == ()
+
+
+def test_resume_predicate_truth_table() -> None:
+    """Every combination: LIVE resumes only when every input is clean (FN25 test 1)."""
+    cases = itertools.product(
+        itertools.product((False, True), repeat=len(_FACT_BLOCKS)),
+        (frozenset(), frozenset({HumanResumeKind.LIQUIDATION})),
+        (10, 11),
+    )
+    for values, trips, crashes in cases:
+        rows = tuple(zip(_FACT_BLOCKS, values, strict=True))
+        facts = replace(
+            _GOOD,
+            **{field: value for (field, _), value in rows},
+            human_trips=trips,
+            crashes_in_hour=crashes,
+        )
+        expected = (
+            ((ResumeBlock.CRASH_LOOP,) if crashes > 10 else ())
+            + tuple(block for (_, block), value in rows if not value)
+            + ((ResumeBlock.HUMAN_TRIP,) if trips else ())
+        )
+        decision = evaluate_resume(facts)
+        assert decision.reasons == expected
+        assert decision.allowed is (not expected)
+        assert decision.urgent is bool(expected)
+        assert decision.human_trips == tuple(trips)
+
+
+@pytest.mark.parametrize("kind", list(HumanResumeKind))
+def test_each_human_only_stop_blocks_and_is_named(kind: HumanResumeKind) -> None:
+    decision = evaluate_resume(replace(_GOOD, human_trips=frozenset({kind})))
+    assert not decision.allowed
+    assert decision.urgent
+    assert decision.reasons == (ResumeBlock.HUMAN_TRIP,)
+    assert decision.human_trips == (kind,)
+
+
+def test_every_pending_human_stop_is_named_in_a_stable_order() -> None:
+    decision = evaluate_resume(replace(_GOOD, human_trips=frozenset(HumanResumeKind)))
+    assert decision.reasons == (ResumeBlock.HUMAN_TRIP,)
+    assert decision.human_trips == tuple(HumanResumeKind)
 
 
 def test_human_trip_and_crash_loop_block() -> None:
-    good = ResumeFacts(
-        reconciliation_clean=True,
-        positions_verified=True,
-        clock_usable=True,
-        quick_check_ok=True,
-        emergency_journal_merged=True,
-        same_limit_set=True,
-        same_account=True,
-        same_key=True,
-    )
-    assert evaluate_resume(replace(good, human_trip_pending=True)).allowed is False
-    decision = evaluate_resume(replace(good, crashes_in_hour=11))
+    tripped = evaluate_resume(replace(_GOOD, human_trips=frozenset({HumanResumeKind.STOP_LIVE})))
+    assert tripped.allowed is False
+    decision = evaluate_resume(replace(_GOOD, crashes_in_hour=11))
     assert not decision.allowed
     assert decision.reasons == (ResumeBlock.CRASH_LOOP,)
 
@@ -90,6 +115,10 @@ def test_arming_exact_120_and_plan_exact_900_boundaries() -> None:
     assert evaluate_plan_gap(900, InvalidationState.NOT_CROSSED) is PlanGapDecision.RELOADABLE
     invalidated = evaluate_plan_gap(901, InvalidationState.NOT_CROSSED)
     assert invalidated is PlanGapDecision.INVALIDATED_IN_GAP
+
+
+def test_arming_after_a_ten_minute_gap_is_disarmed() -> None:
+    assert evaluate_arming(10 * 60) is ArmingDecision.DISARMED_AFTER_GAP
 
 
 @pytest.mark.parametrize("state", [InvalidationState.CROSSED, InvalidationState.UNKNOWN])
@@ -113,21 +142,60 @@ def test_invalid_native_values_are_refused() -> None:
         fresh_transition(previous=0, current=True)  # type: ignore[arg-type]
 
 
+@pytest.mark.parametrize(
+    "trips",
+    [
+        {HumanResumeKind.STOP_LIVE},
+        (HumanResumeKind.STOP_LIVE,),
+        frozenset({"STOP_LIVE"}),
+        True,
+    ],
+)
+def test_human_trips_must_be_a_frozenset_of_kinds(trips: object) -> None:
+    with pytest.raises(TypeError, match="human_trips"):
+        ResumeFacts(human_trips=trips)  # type: ignore[arg-type]
+
+
 def test_decision_cannot_be_inconsistent() -> None:
     with pytest.raises(ValueError, match="allowed and reasons"):
         ResumeDecision(allowed=True, reasons=(ResumeBlock.CLOCK,), urgent=False)
+    with pytest.raises(ValueError, match="HUMAN_TRIP and human_trips"):
+        ResumeDecision(allowed=False, reasons=(ResumeBlock.HUMAN_TRIP,), urgent=True)
+    with pytest.raises(ValueError, match="HUMAN_TRIP and human_trips"):
+        ResumeDecision(
+            allowed=False,
+            reasons=(ResumeBlock.CLOCK,),
+            urgent=True,
+            human_trips=(HumanResumeKind.TOTAL_LOSS,),
+        )
+    with pytest.raises(ValueError, match="HumanResumeKind order"):
+        ResumeDecision(
+            allowed=False,
+            reasons=(ResumeBlock.HUMAN_TRIP,),
+            urgent=True,
+            human_trips=(HumanResumeKind.TOTAL_LOSS, HumanResumeKind.STOP_LIVE),
+        )
+    with pytest.raises(ValueError, match="must not repeat"):
+        ResumeDecision(allowed=False, reasons=(ResumeBlock.KEY, ResumeBlock.KEY), urgent=True)
+    with pytest.raises(TypeError, match="tuple of ResumeBlock"):
+        ResumeDecision(
+            allowed=False,
+            reasons=[ResumeBlock.KEY],  # type: ignore[arg-type]
+            urgent=True,
+        )
 
 
-def test_resume_model_is_stdlib_only() -> None:
+def test_resume_model_is_pure() -> None:
+    """Standard library plus the L0 HumanResumeKind vocabulary only; no file access."""
     path = PROJECT_ROOT / "src" / "trader_domain" / "resume_model.py"
     tree = ast.parse(path.read_bytes(), filename=str(path))
     imported: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
-            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+            imported.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
-            imported.add(node.module.split(".", 1)[0])
-    assert imported <= {"dataclasses", "enum", "typing"}
+            imported.add(node.module)
+    assert imported <= {"dataclasses", "enum", "typing", "trader_domain.guard_wire"}
     assert not any(
         isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open"
         for node in ast.walk(tree)

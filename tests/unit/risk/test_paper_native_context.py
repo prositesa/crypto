@@ -1,5 +1,6 @@
 """Native same-cut replay/H1 calculations; no native PAPER issuer is installed."""
 
+from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
@@ -35,16 +36,22 @@ from trader.risk.memory_store import (
 from trader.risk.reservations import Dispatch, reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ClockOffsetPolicy, ManualClock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Side, TimeInForce
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.paper_financial import (
     PaperFinancialInputs,
+    PaperFinancialPolicy,
+    PaperFundingForecast,
+    PaperInstrumentGenesis,
     PaperIntentFinancial,
+    PaperNativeProjection,
     derive_financial,
     encode_financial,
     native_paper_projection,
 )
 from trader_domain.paper_ports import (
+    PaperEngineRecord,
     PaperIntentContext,
     PaperState,
     PaperTransition,
@@ -53,7 +60,7 @@ from trader_domain.paper_ports import (
 )
 from trader_domain.risk_ceilings import PaperNativeGuardFacts, native_guard_record
 from trader_domain.risk_evaluate import EvaluationPolicy, evaluate
-from trader_domain.risk_inputs import NativePaperSource, pool_fraction
+from trader_domain.risk_inputs import NativePaperSource, pool_fraction, synthetic_paper_table
 from trader_domain.risk_intent import OrderKind, RiskBook
 from trader_domain.risk_records import GENESIS_HASH, content_hash, plain_object
 from trader_domain.risk_replay import (
@@ -68,6 +75,7 @@ from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
     ReservationItem,
+    ReservationLedger,
     ReservationSpec,
     apply_fill,
     empty_ledger,
@@ -76,16 +84,32 @@ from trader_domain.risk_reservations import (
     reserve,
 )
 from trader_domain.risk_verify import verify_approval
+from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import OrderRequest, RespType, StpMode
-from trader_domain.venues import VenueId
+from trader_domain.venue_profile import VenueProfile
+from trader_domain.venues import InstrumentKey, VenueId
 
 D = Decimal
 RELEASE = "c" * 64
+BTC_KEY = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+ETH_KEY = InstrumentKey(ContractVenue.USD_M, "ETHUSDT")
+TWO_BASE_ASSETS = {BTC_KEY: "BTC", ETH_KEY: "ETH"}
 
 
-def paper_native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+def paper_native_case(
+    source: NativePaperSource | None = None,
+    *,
+    serial: int = 1,
+    target_key: InstrumentKey | None = None,
+    base_assets: Mapping[InstrumentKey, str] | None = None,
+) -> EngineCase:
     """Fix the original memory-fixture reservation identity before any calculation."""
-    case = _source_paper_native_case(source, serial=serial)
+    if target_key is None and base_assets is None:
+        case = _source_paper_native_case(source, serial=serial)
+    else:
+        case = _source_paper_native_case(
+            source, serial=serial, target_key=target_key, base_assets=base_assets
+        )
     return (*case[:5], replace(case[5], reservation_id=f"memory-{serial}"))
 
 
@@ -120,6 +144,178 @@ def anchors(context: DecisionContextV2 | DecisionContextV3) -> _Anchors:
     }
 
 
+def _captured_cores(
+    cores: Mapping[InstrumentKey, VenueCore], clock: ManualClock
+) -> tuple[PaperEngineRecord, ...]:
+    records = []
+    for core in cores.values():
+        observed = core.frame
+        records.append(
+            capture_engine(
+                core,
+                book_update_id=None if observed is None else observed.sequence,
+                mark_event_ms=None if observed is None else observed.utc_ns // 1_000_000,
+                captured_utc_ns=clock.now_utc_ns(),
+            )
+        )
+    return tuple(records)
+
+
+def _two_instrument_source() -> NativePaperSource:
+    """Actual two-Core GENESIS; mirrored baselines are not summed pool capital."""
+    original = native_paper_projection(native_source())
+    btc = original.policy.instruments[0]
+    assert btc.profile.key == BTC_KEY
+    table = synthetic_paper_table(ETH_KEY, btc.profile.family)
+    assert table is not None
+    eth_profile = VenueProfile.model_validate(
+        {
+            **{name: getattr(btc.profile, name) for name in type(btc.profile).model_fields},
+            "key": ETH_KEY,
+            "brackets": table,
+        },
+        strict=True,
+    )
+    eth = PaperInstrumentGenesis(
+        profile=eth_profile,
+        initial_wallet=btc.initial_wallet,
+        isolated_collateral=btc.isolated_collateral,
+        leverage=btc.leverage,
+    )
+    policy = PaperFinancialPolicy.model_validate(
+        {
+            **{name: getattr(original.policy, name) for name in type(original.policy).model_fields},
+            "instruments": (btc, eth),
+        },
+        strict=True,
+    )
+    clock = ManualClock(original.cut.inputs.utc_ns)
+    cores = {
+        row.profile.key: VenueCore(
+            row.profile,
+            clock,
+            wallet=row.initial_wallet,
+            isolated_collateral=row.isolated_collateral,
+            leverage=row.leverage,
+        )
+        for row in policy.instruments
+    }
+    state = PaperState.model_validate(
+        {
+            **{name: getattr(original.cut.states[0], name) for name in PaperState.model_fields},
+            "engines": _captured_cores(cores, clock),
+        },
+        strict=True,
+    )
+    transition = PaperTransition(
+        format_version=1,
+        scope=state.scope,
+        operation_id="PUBLIC-NATIVE-H1-TWO-GENESIS",
+        operation="GENESIS",
+        input_digest=sha256(encode_state(state)).hexdigest(),
+        expected_revision=0,
+        utc_ns=clock.now_utc_ns(),
+        state=state,
+        orders=(),
+        fills=(),
+        events=(),
+        wire_fault="NONE",
+        reply_kind="NONE",
+        reply_json="null",
+    )
+    btc_forecast = original.cut.inputs.funding[0]
+    inputs = PaperFinancialInputs.model_validate(
+        {
+            **{
+                name: getattr(original.cut.inputs, name)
+                for name in PaperFinancialInputs.model_fields
+            },
+            "registered_authorities": dict(original.cut.inputs.registered_authorities),
+            "funding": (
+                btc_forecast,
+                PaperFundingForecast(
+                    key=ETH_KEY,
+                    predicted_rate=btc_forecast.predicted_rate,
+                    last_rate=btc_forecast.last_rate,
+                    utc_ns=clock.now_utc_ns(),
+                    source=btc_forecast.source,
+                ),
+            ),
+        },
+        strict=True,
+    )
+    cut = derive_financial(policy, None, transition, inputs)
+    source = NativePaperSource(
+        version=1,
+        cut_json=encode_financial(cut).decode("utf-8"),
+        policy_json=encode_financial(policy).decode("utf-8"),
+    )
+    assert len(cut.pools) == 1
+    assert cut.pools[0].wallet_terms.fraction() == Fraction(10000)
+    assert cut.pools[0].margin_terms.fraction() == Fraction(10000)
+    assert native_paper_projection(source).reference_equity == original.reference_equity == 10000
+    assert not cut.inputs.flows
+    assert not cut.fill_ids
+    assert not cut.income_ids
+    assert {row.profile.key for row in state.engines} == set(TWO_BASE_ASSETS)
+    return source
+
+
+def _restored_cores(
+    projection: PaperNativeProjection, clock: ManualClock
+) -> dict[InstrumentKey, VenueCore]:
+    genesis = {row.profile.key: row for row in projection.policy.instruments}
+    return {
+        record.profile.key: restore_engine(
+            record,
+            clock,
+            genesis[record.profile.key].profile,
+            initial_wallet=genesis[record.profile.key].initial_wallet,
+            initial_collateral=genesis[record.profile.key].isolated_collateral,
+            initial_leverage=genesis[record.profile.key].leverage,
+        )
+        for state in projection.cut.states
+        for record in state.engines
+    }
+
+
+def _pending_state(
+    original: PaperState,
+    cores: Mapping[InstrumentKey, VenueCore],
+    clock: ManualClock,
+    context: PaperIntentContext,
+) -> PaperState:
+    return PaperState(
+        format_version=original.format_version,
+        fill_model_version=original.fill_model_version,
+        calibration=original.calibration,
+        scope=original.scope,
+        wire_counter=original.wire_counter + 1,
+        contexts=(*original.contexts, context),
+        engines=_captured_cores(cores, clock),
+    )
+
+
+def _pending_inputs(
+    original: PaperFinancialInputs,
+    utc_ns: int,
+    intent: PaperIntentFinancial,
+    ledger: ReservationLedger,
+) -> PaperFinancialInputs:
+    fields = {name: getattr(original, name) for name in PaperFinancialInputs.model_fields}
+    fields.update(
+        utc_ns=utc_ns,
+        intents=(*original.intents, intent),
+        reservation_ledger=ledger,
+        registered_authorities=dict(original.registered_authorities),
+        prices=tuple(row.model_copy(update={"utc_ns": utc_ns}) for row in original.prices),
+        funding=tuple(row.model_copy(update={"utc_ns": utc_ns}) for row in original.funding),
+    )
+    inputs = PaperFinancialInputs.model_validate(fields, strict=True)
+    assert inputs.registered_authorities == original.registered_authorities
+    return inputs
+
+
 def pending_native_source(
     *,
     partial: bool = False,
@@ -127,35 +323,33 @@ def pending_native_source(
     foreign: bool = False,
     advance_ns: int = 0,
     original_owner: tuple[DecisionContextV2, MemoryRiskRepository] | None = None,
+    base_source: NativePaperSource | None = None,
 ) -> tuple[NativePaperSource, ReservationItem, DecisionContextV2 | DecisionContextV3]:
     """Actual approved H1 -> native LIMIT -> full financial derivation, without Store."""
     if original_owner is None:
-        first: DecisionContextV2 | DecisionContextV3 = native_context(paper_native_case())
+        first: DecisionContextV2 | DecisionContextV3 = native_context(
+            paper_native_case()
+            if base_source is None
+            else paper_native_case(base_source, base_assets=TWO_BASE_ASSETS)
+        )
         assert isinstance(first, DecisionContextV3)
         original = native_paper_projection(first.payload.native_paper)
     else:
         if partial or unknown or foreign:
             raise ValueError("the original-owner fixture declares one direct pending operation")
         first = original_owner[0]
-        original = native_paper_projection(native_source())
+        original = native_paper_projection(native_source() if base_source is None else base_source)
     spec = reservation_spec_from_context(first.to_bytes(), **anchors(first))
-    genesis = original.policy.instruments[0]
     clock = ManualClock(original.cut.inputs.utc_ns)
-    core = restore_engine(
-        original.cut.states[0].engines[0],
-        clock,
-        genesis.profile,
-        initial_wallet=genesis.initial_wallet,
-        initial_collateral=genesis.isolated_collateral,
-        initial_leverage=genesis.leverage,
-    )
+    cores = _restored_cores(original, clock)
+    core = cores[spec.original.key]
     dispatch = DispatchKey(spec.original.intent_id, DispatchPurpose.PRIMARY, 0, 0)
     if foreign:
         dispatch = DispatchKey(
             paper_native_case(serial=2)[0].intent_id, DispatchPurpose.PRIMARY, 0, 0
         )
     request = OrderRequest(
-        scope=genesis.profile.capabilities.scope,
+        scope=core.profile.capabilities.scope,
         key=spec.original.key,
         dispatch_key=dispatch,
         envelope=None,
@@ -232,31 +426,20 @@ def pending_native_source(
         ).ledger
     if advance_ns:
         clock.advance_ns(advance_ns)
-        core.advance()
-    state = PaperState(
-        format_version=1,
-        fill_model_version=1,
-        calibration="UNCALIBRATED",
-        scope=request.scope,
-        wire_counter=1,
-        contexts=(
-            PaperIntentContext(
-                dispatch_key=dispatch,
-                origin="MANUAL",
-                limit_set_hash=None,
-                verdict_id=None,
-                reservation_id=None if foreign else spec.original.reservation_id,
-                strategy_version_id=None,
-                decision_id=None,
-            ),
-        ),
-        engines=(
-            capture_engine(
-                core,
-                book_update_id=2 if partial else 1,
-                mark_event_ms=clock.now_utc_ns() // 1_000_000,
-                captured_utc_ns=clock.now_utc_ns(),
-            ),
+        for engine in cores.values():
+            engine.advance()
+    state = _pending_state(
+        original.cut.states[0],
+        cores,
+        clock,
+        PaperIntentContext(
+            dispatch_key=dispatch,
+            origin="MANUAL",
+            limit_set_hash=None,
+            verdict_id=None,
+            reservation_id=None if foreign else spec.original.reservation_id,
+            strategy_version_id=None,
+            decision_id=None,
         ),
     )
     orders, fills = native_facts(state)
@@ -276,29 +459,14 @@ def pending_native_source(
         reply_kind="NONE",
         reply_json="null",
     )
-    fields = {
-        name: getattr(original.cut.inputs, name) for name in type(original.cut.inputs).model_fields
-    }
-    fields.update(
-        utc_ns=clock.now_utc_ns(),
-        intents=(
-            PaperIntentFinancial(
-                dispatch_key=dispatch, is_fast=False, declared_stop=spec.original.stop_price
-            ),
+    inputs = _pending_inputs(
+        original.cut.inputs,
+        clock.now_utc_ns(),
+        PaperIntentFinancial(
+            dispatch_key=dispatch, is_fast=False, declared_stop=spec.original.stop_price
         ),
-        reservation_ledger=ledger,
-        registered_authorities=dict(original.cut.inputs.registered_authorities),
-        prices=tuple(
-            row.model_copy(update={"utc_ns": clock.now_utc_ns()})
-            for row in original.cut.inputs.prices
-        ),
-        funding=tuple(
-            row.model_copy(update={"utc_ns": clock.now_utc_ns()})
-            for row in original.cut.inputs.funding
-        ),
+        ledger,
     )
-    inputs = PaperFinancialInputs.model_validate(fields, strict=True)
-    assert inputs.registered_authorities == original.cut.inputs.registered_authorities
     cut = derive_financial(original.policy, original.cut, transition, inputs)
     return (
         NativePaperSource(
@@ -522,15 +690,18 @@ def test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit()
 
 
 def test_valid_later_cut_rederives_h_without_lowering_original_requirement() -> None:
-    source, _, first = pending_native_source(advance_ns=1)
-    next_case = paper_native_case(source, serial=2)
+    source, _, first = pending_native_source(
+        advance_ns=1_000_000, base_source=_two_instrument_source()
+    )
+    next_case = paper_native_case(source, serial=2, target_key=ETH_KEY, base_assets=TWO_BASE_ASSETS)
     context = native_context(next_case)
     current = opening_cash_requirement_from_context(context.to_bytes(), **anchors(context))
     old = opening_cash_requirement_from_context(first.to_bytes(), **anchors(first))
     assert current.financial_projection != old.financial_projection
     assert max(old.native_amount, rederived_native_amount(old, current)) >= old.native_amount
     assert (
-        context.payload.decision.inputs.now_utc_ns == first.payload.decision.inputs.now_utc_ns + 1
+        context.payload.decision.inputs.now_utc_ns
+        == first.payload.decision.inputs.now_utc_ns + 1_000_000
     )
 
 
@@ -610,8 +781,10 @@ def test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_pu
     assert isinstance(committed, Committed)
     assert owner.is_durable() is False
     assert owner.load_context(old_record.record_hash) is not None
-    source, retained, _ = pending_native_source(original_owner=(first, owner))
-    supplied = paper_native_case(source, serial=2)
+    source, retained, _ = pending_native_source(
+        original_owner=(first, owner), base_source=_two_instrument_source()
+    )
+    supplied = paper_native_case(source, serial=2, target_key=ETH_KEY, base_assets=TWO_BASE_ASSETS)
     case: EngineCase = (*supplied[:5], replace(supplied[5], reservation_id="PUBLIC-NATIVE-NEXT-H1"))
     current = owner.read(RiskBook.PAPER)
     assert current is not None

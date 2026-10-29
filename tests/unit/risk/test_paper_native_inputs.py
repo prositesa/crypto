@@ -6,6 +6,7 @@ separate Linux-only test using the existing financial rig.
 """
 
 import json
+from collections.abc import Mapping
 from dataclasses import replace
 from decimal import Decimal
 from fractions import Fraction
@@ -59,7 +60,7 @@ from trader_domain.risk_state import RiskState
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_profile import VenueProfile
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 
 D = Decimal
 
@@ -187,7 +188,13 @@ def native_source() -> NativePaperSource:
     )
 
 
-def native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+def native_case(
+    source: NativePaperSource | None = None,
+    *,
+    serial: int = 1,
+    target_key: InstrumentKey | None = None,
+    base_assets: Mapping[InstrumentKey, str] | None = None,
+) -> EngineCase:
     """Original risk fixture over native accounts/GR1; no native owner or ENTRY.
 
     The declared synthetic market price is independent of the flat GENESIS
@@ -207,6 +214,19 @@ def native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> 
         )
     ):
         raise ValueError("the native calculation fixture declares original Binance profiles")
+    declared = {p.key for p in instruments}
+    if target_key is not None and (
+        type(target_key) is not InstrumentKey or target_key not in declared
+    ):
+        raise ValueError("the target must be an actual declared native instrument")
+    if base_assets is not None and (
+        type(base_assets) is not dict
+        or set(base_assets) != declared
+        or any(
+            type(value) is not str or not value or "\x00" in value for value in base_assets.values()
+        )
+    ):
+        raise ValueError("explicit base assets must exactly cover the native fixture instruments")
     records = {row.profile.key: row for state in projection.cut.states for row in state.engines}
     prices = {
         p.key: D(100) if (observed := records[p.key].frame) is None else observed.mark_price
@@ -233,15 +253,30 @@ def native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> 
             "family": instrument.family,
             "margin_asset": instrument.margin_asset,
         }
+        if base_assets is not None:
+            fields["base_asset"] = base_assets[instrument.key]
         if instrument.qty_unit is QuantityUnit.CONTRACT_INVERSE:
             fields["contract_size"] = instrument.contract_value
         specs.append(factory(**fields))
-    original = family_case(
-        specs[0],
-        price=prices[instruments[0].key],
-        extra_specs=tuple(specs[1:]),
-        prices={spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)},
-    )
+    if target_key is None:
+        original = family_case(
+            specs[0],
+            price=prices[instruments[0].key],
+            extra_specs=tuple(specs[1:]),
+            prices={
+                spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)
+            },
+        )
+    else:
+        primary = next(spec for spec in specs if spec.key == target_key)
+        original = family_case(
+            primary,
+            price=prices[target_key],
+            extra_specs=tuple(spec for spec in specs if spec.key != target_key),
+            prices={
+                spec.base_asset: prices[p.key] for spec, p in zip(specs, instruments, strict=True)
+            },
+        )
     intent, inputs, limits, state, derived, policy = retimed_entry_case(
         original, now_utc_ns=projection.cut.inputs.utc_ns
     )
@@ -283,9 +318,17 @@ def native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> 
     return intent, inputs, limits, state, derived, policy
 
 
-def paper_native_case(source: NativePaperSource | None = None, *, serial: int = 1) -> EngineCase:
+def paper_native_case(
+    source: NativePaperSource | None = None,
+    *,
+    serial: int = 1,
+    target_key: InstrumentKey | None = None,
+    base_assets: Mapping[InstrumentKey, str] | None = None,
+) -> EngineCase:
     """The same source-aware factory used by the Root decoder witness."""
-    return native_case(source, serial=serial)
+    if target_key is None and base_assets is None:
+        return native_case(source, serial=serial)
+    return native_case(source, serial=serial, target_key=target_key, base_assets=base_assets)
 
 
 def test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy() -> None:

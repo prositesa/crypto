@@ -326,11 +326,15 @@ def test_k38_the_verifier_derives_the_fast_class_itself() -> None:
 
 def test_k38_the_lab_assumed_arming_draws_on_the_fast_budget() -> None:
     """The lab's assumption of an arming stands for one (H-5): on SIMULATION it takes the FAST
-    share and meets the FAST gates, recorded or not."""
+    share and meets the FAST gates, recorded or not; the verifier reads the lab's kind as FAST
+    on its own (0.010, above half the normal risk, refused; 0.008 verified)."""
     lab = authorised(budget=False, book="SIMULATION", authority_kind="LAB_ASSUMED_ARMED")
     case = on_book(lab, RiskBook.SIMULATION)
     assert case[0].authority_kind is AuthorityKind.LAB_ASSUMED_ARMED
-    assert _quantity(case) == FAST_QUANTITY
+    answer = decide(*case)
+    assert answer.verdict.approved_quantity == FAST_QUANTITY
+    assert verify_approval(*case, _requantified(answer, D("0.008")))
+    assert not verify_approval(*case, _requantified(answer, D("0.010")))
     assert _codes(_with_use(case, fast_use(open_trades=2))) == (RiskCode.FAST_POSITIONS_MAX,)
 
 

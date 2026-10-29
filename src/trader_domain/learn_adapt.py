@@ -152,6 +152,25 @@ STATE_FACTOR: Final[Mapping[RuleState, Decimal]] = MappingProxyType(
         RuleState.RETIRED: D(0),
     }
 )
+# PLAN 5.4 exactly (LE6 follows it): every legal rule-state move with its direction. THROTTLED
+# recovers straight to ACTIVE; OFF recovers only to half-size PROBATION (C14); RETIRED is final
+# (a retired lineage returns only as a new version). A missing pair is not a 5.4 transition: it
+# classifies as LOOSEN (G1, like an unregistered key) and apply_change refuses it.
+RULE_STATE_TRANSITIONS: Final[Mapping[tuple[RuleState, RuleState], Direction]] = MappingProxyType(
+    {
+        (RuleState.ACTIVE, RuleState.THROTTLED): Direction.TIGHTEN,
+        (RuleState.ACTIVE, RuleState.OFF): Direction.TIGHTEN,
+        (RuleState.ACTIVE, RuleState.RETIRED): Direction.TIGHTEN,
+        (RuleState.THROTTLED, RuleState.ACTIVE): Direction.LOOSEN,
+        (RuleState.THROTTLED, RuleState.OFF): Direction.TIGHTEN,
+        (RuleState.THROTTLED, RuleState.RETIRED): Direction.TIGHTEN,
+        (RuleState.OFF, RuleState.PROBATION): Direction.LOOSEN,
+        (RuleState.OFF, RuleState.RETIRED): Direction.TIGHTEN,
+        (RuleState.PROBATION, RuleState.ACTIVE): Direction.LOOSEN,
+        (RuleState.PROBATION, RuleState.OFF): Direction.TIGHTEN,
+        (RuleState.PROBATION, RuleState.RETIRED): Direction.TIGHTEN,
+    }
+)
 
 
 class CellBinding(LabModel):
@@ -173,8 +192,10 @@ class ChampionBinding(LabModel):
 
 
 class ChallengerBinding(LabModel):
+    """Registered challengers of one lineage; a lineage without any is simply not listed."""
+
     lineage_id: Ref
-    rule_version_ids: Annotated[tuple[RuleId, ...], Field(max_length=MAX_CHALLENGERS)]
+    rule_version_ids: Annotated[tuple[RuleId, ...], Field(min_length=1, max_length=MAX_CHALLENGERS)]
 
     @model_validator(mode="after")
     def _unique(self) -> Self:
@@ -339,6 +360,14 @@ class CellChange(LabModel):
             self.old_state is not None
         ):
             raise ValueError("only a state change carries its exact new state")
+        if (
+            self.old_state is not None
+            and self.new_state is not None
+            and (
+                self.old != STATE_FACTOR[self.old_state] or self.new != STATE_FACTOR[self.new_state]
+            )
+        ):
+            raise ValueError("a state change carries the exact factors of its two states")
         return self
 
 
@@ -462,16 +491,11 @@ def _factor_direction(payload: CellChange | ExecChange | SymbolChange) -> Direct
     checked = type(payload).model_validate(payload)
     if (
         isinstance(checked, CellChange)
-        and checked.field == "STATE"
-        and checked.old_state is not checked.new_state
+        and checked.old_state is not None
+        and checked.new_state is not None
     ):
-        if checked.new_state is RuleState.PROBATION and checked.old_state is not RuleState.ACTIVE:
-            return Direction.LOOSEN
-        if (
-            checked.new_state in (RuleState.OFF, RuleState.RETIRED, RuleState.THROTTLED)
-            and checked.new <= checked.old
-        ):
-            return Direction.TIGHTEN
+        # Only a STATE change carries states; its direction is the 5.4 row, never the factors.
+        return RULE_STATE_TRANSITIONS.get((checked.old_state, checked.new_state), Direction.LOOSEN)
     return (
         Direction.TIGHTEN
         if checked.new < checked.old
@@ -620,17 +644,13 @@ def _cell_update(current: AdaptationSet, payload: CellChange) -> tuple[CellBindi
     if payload.field == "STATE":
         if payload.new_state is None or found.state is not payload.old_state:
             raise ValueError("cell old state is stale or new state is absent")
+        if found.state is RuleState.RETIRED:
+            raise ValueError("retired lineages need a new major version, not a state resurrection")
+        if (found.state, payload.new_state) not in RULE_STATE_TRANSITIONS:
+            raise ValueError("rule state moves only along the PLAN 5.4 transitions")
         changed = CellBinding(
             cell=found.cell, state=payload.new_state, m_state=payload.new, m_regime=found.m_regime
         )
-        if found.state is RuleState.RETIRED and payload.new_state is not RuleState.RETIRED:
-            raise ValueError("retired lineages need a new major version, not a state resurrection")
-        if (
-            found.state is not RuleState.PROBATION
-            and payload.new_state is RuleState.ACTIVE
-            and payload.new > found.m_state
-        ):
-            raise ValueError("recovery first enters half-size PROBATION")
     else:
         changed = CellBinding(
             cell=found.cell, state=found.state, m_state=found.m_state, m_regime=payload.new
@@ -665,9 +685,9 @@ def _symbol_update(
     in_force = _symbol_in_force(found, p.effect_ns)
     if payload.old != in_force:
         raise ValueError("symbol old value is stale; an absent or expired throttle is one")
-    shortened = (
-        found is not None and p.effect_ns < found.until_ns and payload.until_ns < found.until_ns
-    )
+    # Only a throttle actually in force (m < 1, not yet expired) can be shortened; an m = 1 entry
+    # or an expired one restricts nothing, so a new throttle over it is a plain addition.
+    shortened = found is not None and in_force < 1 and payload.until_ns < found.until_ns
     if classify_change(payload) is Direction.LOOSEN or shortened:
         raise ValueError("per-symbol learned LOOSEN or shortened throttle is forbidden")
     if in_force == 1 and payload.new == 1:
@@ -679,6 +699,18 @@ def _symbol_update(
     return tuple(sorted((*others, changed), key=lambda x: x.symbol))
 
 
+def _promoted_out(current: AdaptationSet, lineage: str, new: str) -> tuple[ChallengerBinding, ...]:
+    """L9: a promoted challenger leaves the lineage's challenger list (it is now the champion)."""
+    kept: list[ChallengerBinding] = []
+    for binding in current.challengers:
+        remaining = tuple(x for x in binding.rule_version_ids if x != new)
+        if binding.lineage_id != lineage or remaining == binding.rule_version_ids:
+            kept.append(binding)
+        elif remaining:
+            kept.append(ChallengerBinding(lineage_id=lineage, rule_version_ids=remaining))
+    return tuple(kept)
+
+
 def _version_updates(current: AdaptationSet, lineage: str, old: str, new: str) -> dict[str, object]:
     incumbent = next((x for x in current.champions if x.lineage_id == lineage), None)
     if incumbent is None or incumbent.rule_version_id != old:
@@ -688,6 +720,7 @@ def _version_updates(current: AdaptationSet, lineage: str, old: str, new: str) -
             ChampionBinding(lineage_id=x.lineage_id, rule_version_id=new) if x == incumbent else x
             for x in current.champions
         ),
+        "challengers": _promoted_out(current, lineage, new),
         "cells": tuple(
             CellBinding(
                 cell=x.cell, state=RuleState.PROBATION, m_state=D("0.5"), m_regime=x.m_regime
@@ -792,10 +825,11 @@ def apply_change(
     updates, new_rule = _payload_updates(current, p, specs, versions)
     values = {name: getattr(current, name) for name in type(current).model_fields}
     values.update(updates)
+    # The id hashes the before digest, which covers change_ids, so it cannot already be listed
+    # there (that would be a SHA-256 fixed point); the candidate's own validation below still
+    # refuses any repeated change identity.
     identity = {"before": current.digest(), "proposal": p.digest()}
     change_id = content_id("chg_", identity)
-    if change_id in current.change_ids:
-        raise ValueError("a change identity is applied at most once")
     values.update(
         adapt_set_id=content_id("ads_", identity),
         parent_ads_id=current.adapt_set_id,

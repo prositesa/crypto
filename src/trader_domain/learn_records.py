@@ -614,13 +614,42 @@ class FrozenPlan(LabModel):
         return self
 
 
+def fill_vwap(
+    margin_model: MarginModel, legs: tuple[EntryLeg, ...] | tuple[ExitLeg, ...]
+) -> Fraction:
+    """The one price at which the legs' total quantity has the same economics as the legs.
+
+    Weighted in the contract's PnL coordinate, as in shortfall: by quantity for linear contracts,
+    and by coin volume for inverse (COIN-M) ones, which is the harmonic mean in contracts. Kept
+    as an exact ratio: a VWAP of unequal legs is often recurring (1 at 100 and 2 at 101 is 302/3).
+    """
+    if not legs:
+        raise ValueError("a VWAP needs at least one fill")
+    quantity = sum((Fraction(leg.quantity) for leg in legs), Fraction())
+    if margin_model is MarginModel.BINANCE_COINM:
+        coins = sum((Fraction(leg.quantity) / Fraction(leg.fill_price) for leg in legs), Fraction())
+        return quantity / coins
+    return sum((Fraction(leg.quantity) * Fraction(leg.fill_price) for leg in legs), Fraction()) / (
+        quantity
+    )
+
+
 class ExecutionRecord(LabModel):
     shortfall_input: ShortfallInput
-    entry_vwap: Positive
-    exit_vwap: Positive
+    entry_vwap: ExactRatio
+    exit_vwap: ExactRatio
     rejects: tuple[Ref, ...]
     latency_segment_refs: tuple[Ref, ...]
     protection_incident_refs: tuple[Ref, ...] | None
+
+    @model_validator(mode="after")
+    def _bound_vwaps(self) -> Self:
+        data = self.shortfall_input
+        if self.entry_vwap.fraction() != fill_vwap(
+            data.margin_model, data.entries
+        ) or self.exit_vwap.fraction() != fill_vwap(data.margin_model, data.exits):
+            raise ValueError("recorded VWAPs are the exact quantity-weighted fills of the legs")
+        return self
 
 
 class TradePath(LabModel):

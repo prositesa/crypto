@@ -15,6 +15,7 @@ from pydantic import (
     ConfigDict,
     Field,
     StrictInt,
+    StrictStr,
     field_validator,
     model_validator,
 )
@@ -25,7 +26,15 @@ from trader_domain.paper_money import (
     paper_decimal_text,
 )
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_models import Text
+
+
+def _text(value: str) -> str:
+    if not value or "\x00" in value:
+        raise ValueError("native text is nonempty and contains no NUL")
+    return value
+
+
+Text = Annotated[StrictStr, AfterValidator(_text)]
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Dimensions = tuple[tuple[Text, StrictInt], ...]

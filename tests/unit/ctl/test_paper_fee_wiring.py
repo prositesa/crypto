@@ -32,6 +32,7 @@ from trader.risk.paper_config import PaperConfigurationOwner
 from trader.risk.virtual_account import VirtualGenesisCommitted
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_intent import IntentEffect, OrderKind, RiskBook
 from trader_domain.risk_replay import DecisionContextV2
@@ -531,6 +532,8 @@ def _synthetic_protection_case(
     intent = original[0].model_copy(update={"created_utc_ns": flat[0].created_utc_ns})
     assert flat[5].guard is not None
     assert original[5].guard is not None
+    assert type(flat[5].guard) is GuardFacts
+    assert type(original[5].guard) is GuardFacts
     guard = replace(
         flat[5].guard,
         venues={

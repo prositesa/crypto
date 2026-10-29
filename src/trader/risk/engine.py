@@ -21,11 +21,10 @@ the EmergencyJournal default are Phase 4 memory sinks; the durable store is Phas
 Nothing here sends, dispatches or reads a host clock, id or random source.
 """
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass, replace
-from hashlib import sha256
-from typing import Annotated, Final, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Annotated, Final, Protocol, runtime_checkable
 
 from pydantic import Field, StrictStr, TypeAdapter
 
@@ -51,8 +50,8 @@ from trader.risk.memory_store import (
 from trader.risk.prepared import PreparedEntry, _issue_prepared_entry, _retire_prepared_entry
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.candles import parse_timeframe
-from trader_domain.guard_wire import encode
 from trader_domain.risk_book import RiskScope
+from trader_domain.risk_ceilings import guard_snapshot_hash
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -74,7 +73,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
 from trader_domain.risk_records import RiskCheckRecord, Sha256Hex, content_hash
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import capture_decision_context, decode_decision_context
 from trader_domain.risk_reservations import (
     ReservationLedger,
     ReservationPhase,
@@ -94,6 +93,11 @@ from trader_domain.risk_verdict import (
 )
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import venue_of
+
+if TYPE_CHECKING:
+    from trader_domain.guard_wire import VenueGuardFacts
+    from trader_domain.risk_ceilings import PaperNativeVenueFacts
+    from trader_domain.venues import VenueId
 
 ENGINE_VERSION: Final = "p4-r11"
 """The label of the verdicts this engine makes itself (faults, duplicates); L0 labels its own."""
@@ -588,8 +592,7 @@ def _refused(answer: GateAnswer, code: RiskCode) -> GateAnswer:
 
 
 def _citations(policy: EvaluationPolicy | None) -> _Citations:
-    """The references a v2 context cites for the same policy (risk_replay _v2_references):
-    the ceiling set's own hash, the hash of the guard facts' wire bytes and their sequence."""
+    """The context's ceiling hash, exact guard snapshot hash and facts sequence."""
     if policy is None:
         return _Citations()
     ceiling, guard = policy.ceiling, policy.guard
@@ -603,7 +606,7 @@ def _citations(policy: EvaluationPolicy | None) -> _Citations:
         return _Citations(ceiling_hash)
     return _Citations(
         ceiling_hash,
-        sha256(encode(guard)).hexdigest(),
+        guard_snapshot_hash(guard),
         None if guard.facts_seq < 0 else guard.facts_seq,
     )
 
@@ -713,6 +716,7 @@ def _guard_kill(
     if facts is None:
         return None
     rest = facts.drawdown_rest_until_ns
+    venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
     return (
         policy.fast,
         None
@@ -733,7 +737,7 @@ def _guard_kill(
         facts.canary.evidence_venue,
         tuple(
             (venue, item.canary.active, item.withdrawal_permission)
-            for venue, item in sorted(guard.venues.items())
+            for venue, item in sorted(venues.items())
         ),
     )
 
@@ -744,6 +748,7 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
     guard = policy.guard
     steps = None
     if guard is not None:
+        venues: Mapping[VenueId, VenueGuardFacts | PaperNativeVenueFacts] = guard.venues
         steps = (
             guard.ceiling_set_sha256,
             guard.steps.fast,
@@ -758,7 +763,7 @@ def _guard_terms(policy: EvaluationPolicy) -> tuple[object, ...]:
                     facts.b3_steps.daily_loss,
                     facts.b3_steps.drawdown,
                 )
-                for venue, facts in sorted(guard.venues.items())
+                for venue, facts in sorted(venues.items())
             ),
         )
     return _citations(policy).ceiling_set_sha256, steps
@@ -791,7 +796,7 @@ def _moved(
         or policy is None
     ):
         return True
-    context = DecisionContextV2.from_bytes(
+    context = decode_decision_context(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
     then, then_policy = context.payload.decision, context.evaluation_policy()
@@ -1422,7 +1427,7 @@ class RiskEngine:
             and release is not None
         ):
             try:
-                context = DecisionContextV2.capture(
+                context = capture_decision_context(
                     original,
                     view.inputs,
                     limits,

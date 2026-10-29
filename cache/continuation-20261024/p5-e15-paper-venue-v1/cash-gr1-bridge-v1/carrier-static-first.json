@@ -1,0 +1,33 @@
+{
+  "status": "WIP_NEW_CARRIER_STATIC_ONLY_NATIVE0",
+  "source_sha256": "5b1128a6fe0a31284d3b87eedb94a12d9e1ac191a7e833ce719a4aeedab1900d",
+  "results": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "src/trader_domain/paper_cash.py"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PLR0912\",\n    \"end_location\": {\n      \"column\": 14,\n      \"row\": 122\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\src\\\\trader_domain\\\\paper_cash.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 122\n    },\n    \"message\": \"Too many branches (13 > 12)\",\n    \"name\": \"too-many-branches\",\n    \"noqa_row\": 122,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-branches\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLW2901\",\n    \"end_location\": {\n      \"column\": 25,\n      \"row\": 278\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p5-dispatch-runtime\\\\CRYPTO\\\\src\\\\trader_domain\\\\paper_cash.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 21,\n      \"row\": 278\n    },\n    \"message\": \"`for` loop variable `node` overwritten by assignment target\",\n    \"name\": \"redefined-loop-name\",\n    \"noqa_row\": 278,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/redefined-loop-name\"\n  }\n]",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\mypy-first",
+        "src/trader_domain/paper_cash.py"
+      ],
+      "exit": 1,
+      "stdout": "src\\trader_domain\\paper_cash.py:205: error: Left operand of \"or\" is always false  [redundant-expr]\nFound 1 error in 1 file (checked 1 source file)\n",
+      "stderr": ""
+    }
+  ]
+}

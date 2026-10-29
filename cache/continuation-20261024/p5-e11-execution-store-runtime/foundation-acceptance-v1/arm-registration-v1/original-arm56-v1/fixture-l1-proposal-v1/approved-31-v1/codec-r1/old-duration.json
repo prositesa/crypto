@@ -1,0 +1,213 @@
+{
+  "status": "BOUNDED_READONLY_HISTORICAL_DURATION_LOOKUP_NO_NEW_TESTS",
+  "qualified_A35_B18_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\first-repair-v1\\native-qualified.json",
+  "qualified_sha256": "ffacc1057bb248b0db5ccb41f3920e7e9b76ed95d6a98aadcaa3ce88eba1abfa",
+  "count_semantics": "A35=20retained+15fresh;B18=3retained+15fresh, notfresh35/18",
+  "fresh15_each_original_pytest_seconds": {
+    "A": 355.3,
+    "B": 355.9
+  },
+  "typed_final7_each_pytest_seconds": {
+    "A": 134.7,
+    "B": 134.8
+  },
+  "records": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\native-result.json",
+      "sha256": "e30e8ca495902562cac38e683925a065306bd5831dda6bd41f55941046dd3b15",
+      "source_head": "e54266eeea9fed9e7bbcd7c15354887f4474f5d6",
+      "status": "RED_OR_UNQUALIFIED",
+      "legs": {
+        "A": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 13.9,
+            "install": 3.3,
+            "pytest-A": 205.9
+          },
+          "outcomes": {
+            "pytest-A": {
+              "failed": 14,
+              "passed": 20
+            }
+          }
+        },
+        "B": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 13.6,
+            "install": 3.4,
+            "pytest-B": 147.7
+          },
+          "outcomes": {
+            "pytest-B": {
+              "failed": 14,
+              "passed": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\first-repair-v1\\native-result.json",
+      "sha256": "0739a1d3e10eb26ef84ee7864e37511665354642ba2daaf918869a6a23dc4068",
+      "source_head": "7bf65414b2cb11b203d6454776c006740eacd3d6",
+      "status": "BOUNDED_LINUX_NATIVE_OMS_OUTCOME_GREEN",
+      "legs": {
+        "A": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.3,
+            "install": 3.2,
+            "pytest-A": 355.3
+          },
+          "outcomes": {
+            "pytest-A": {
+              "passed": 15
+            }
+          }
+        },
+        "B": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.2,
+            "install": 3.2,
+            "pytest-B": 355.9
+          },
+          "outcomes": {
+            "pytest-B": {
+              "passed": 15
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\native-result.json",
+      "sha256": "40f429d386e4875d0ceda780dd50af09d088568aa309d9d778b81b89ebe6d992",
+      "source_head": "a132c272fd7f9392585bd7c7f0da694ea47c0218",
+      "status": "RED_OR_UNQUALIFIED",
+      "legs": {
+        "A": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.1,
+            "install": 3.6,
+            "pytest-A": 335.8
+          },
+          "outcomes": {
+            "pytest-A": {
+              "failed": 1,
+              "passed": 31
+            }
+          }
+        },
+        "B": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.0,
+            "install": 3.7,
+            "pytest-B": 284.7
+          },
+          "outcomes": {
+            "pytest-B": {
+              "failed": 1,
+              "passed": 13
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\native-result.json",
+      "sha256": "d3e406dde788ed360b348d9be1d8885a6b33884c5c90ef5ca76843815f8e38f7",
+      "source_head": "c7df969ca60e5bd29a7710ff3493ad95fd9d5dd2",
+      "status": "RED_OR_UNQUALIFIED",
+      "legs": {
+        "A": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 13.8,
+            "install": 1.8,
+            "pytest-A": 106.0
+          },
+          "outcomes": {
+            "pytest-A": {
+              "failed": 6,
+              "passed": 13
+            }
+          }
+        },
+        "B": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.1,
+            "install": 1.8,
+            "pytest-B": 56.9
+          },
+          "outcomes": {
+            "pytest-B": {
+              "failed": 6,
+              "passed": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\native-oms-outcome-v1\\terminal-unknown-v1\\first-repair-v1\\typed-seal-repair-v2\\native-result.json",
+      "sha256": "818935f05687ea2169e4b5308a8937c228d64715752e957903a53344efc9048c",
+      "source_head": "6bf9bb28e26291b4d1da80aaab876a1753d46c2b",
+      "status": "BOUNDED_LINUX_OMS_TYPED_SEAL_GREEN",
+      "legs": {
+        "A": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 14.1,
+            "install": 2.2,
+            "pytest-A": 134.7
+          },
+          "outcomes": {
+            "pytest-A": {
+              "passed": 7
+            }
+          }
+        },
+        "B": {
+          "python": "3.14.8",
+          "machine": "x86_64",
+          "timed_out": false,
+          "steps_seconds": {
+            "snapshot": 13.9,
+            "install": 2.2,
+            "pytest-B": 134.8
+          },
+          "outcomes": {
+            "pytest-B": {
+              "passed": 7
+            }
+          }
+        }
+      }
+    }
+  ],
+  "comparison_limit": "Currentfresh31cases/sourceL1/native31scope differ; historicalfresh15 alreadytook~6min andtyped7~2.25min. No regression/speed/deadlock inference orphasecredit."
+}

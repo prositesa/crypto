@@ -273,7 +273,6 @@ class Connection:
     ) -> Delivered | Undelivered:
         if (
             type(signed) is not SignedRequest
-            or signed.host != self._host
             or not (signed.method.isascii() and signed.method.isalpha() and signed.method.isupper())
         ):
             return Undelivered(FaultPhase.CONNECT)

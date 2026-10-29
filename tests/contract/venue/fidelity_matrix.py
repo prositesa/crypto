@@ -146,6 +146,49 @@ _SPEC: dict[str, tuple[str, tuple[tuple[str, str, int], ...]]] = {
             ("ban-418", "BAN_418", -1003),
         ),
     ),
+    "price_protect": (
+        (
+            "BX-ALG; SafeBox allow-list BN-UM/CM-ALGO-NEW priceProtect enum TRUE|FALSE "
+            "(src/trader_safebox/data/allowlist/binance.json, pinned by "
+            "tests/safebox/frozen/test_allowlist_pins_binance.py)"
+        ),
+        (
+            ("upper-false", "FALSE", 200),
+            ("upper-true", "TRUE", 200),
+            ("lower-false", "false", -1100),
+            ("lower-true", "true", -1100),
+            ("title-false", "False", -1100),
+            ("empty", "", -1100),
+        ),
+    ),
+    "algo_filter": (
+        "BX-FLT at algoOrder placement; captured exchangeInfo SHA pinned in fixtures.py",
+        (
+            ("trigger-tick", "STOP_MARKET:triggerPrice:59000.01", -1013),
+            ("trigger-min", "STOP_MARKET:triggerPrice:500", -1013),
+            ("quantity-step", "STOP_MARKET:quantity:0.0101", -1013),
+            ("quantity-min", "STOP_MARKET:quantity:0.0001", -1013),
+            ("market-lot-max", "STOP_MARKET:quantity:121", -1013),
+            ("limit-tick", "STOP:price:58999.99", -1013),
+            ("limit-lot-max", "STOP:quantity:1001", -1013),
+            ("activate-tick", "TRAILING_STOP_MARKET:activatePrice:60000.05", -1013),
+            ("on-grid", "STOP_MARKET:triggerPrice:59000.1", 200),
+        ),
+    ),
+    "sapi": (
+        (
+            "PLAN E6 / AMENDMENT 5 section 4: /sapi writes, transfer and withdraw answer 405; "
+            "GET apiRestrictions is the gate's permission read (si-design 4.5, PLAN 4.5)"
+        ),
+        (
+            ("get-api-restrictions", "GET /sapi/v1/account/apiRestrictions", 200),
+            ("post-api-restrictions", "POST /sapi/v1/account/apiRestrictions", 405),
+            ("delete-api-restrictions", "DELETE /sapi/v1/account/apiRestrictions", 405),
+            ("get-withdraw-history", "GET /sapi/v1/capital/withdraw/history", 405),
+            ("get-transfer", "GET /sapi/v1/asset/transfer", 405),
+            ("get-unknown-sapi", "GET /sapi/v1/account/status", -1100),
+        ),
+    ),
     "trigger": (
         "BX-ALG-04; explicit immediate trigger code RV",
         tuple(

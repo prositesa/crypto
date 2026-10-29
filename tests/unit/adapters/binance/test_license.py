@@ -84,6 +84,56 @@ def test_native_capability_never_normalizes_truthy_values(value: object) -> None
         LiveLockOpen(cast("bool", value))
 
 
+class FirstFivePhases:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+        assert deadline_ns > 0
+        self.calls += 1
+        return (1, 2, 3, 4, 5)
+
+
+@pytest.mark.parametrize("phases", [(1, 2, 3, 4, 5), tuple(range(1, 19)), tuple(range(2, 20))])
+def test_licence_is_never_minted_without_every_phase_the_settings_require(
+    phases: tuple[int, ...],
+) -> None:
+    """LG-6 / E8 mutation "licence minted without phase_gate": Settings say 19, so phases
+    1..5, 1..18 or 2..19 never mint LiveLockOpen and never open the admission port."""
+
+    class Phases:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+            assert deadline_ns > 0
+            self.calls += 1
+            return phases
+
+    producer = Phases()
+    settings = SettingsData(build_settings(valid_bootstrap()))
+    checker = software_live_lock(software_phase_check(producer, live_requires=19), settings)
+    assert checker is not None
+    with pytest.raises(SoftwareLockRefusedError):
+        asyncio.run(checker.mint(deadline_ns=100))
+    with pytest.raises(SoftwareLockRefusedError):
+        asyncio.run(checker.require_open(deadline_ns=101))
+    assert producer.calls == 2
+
+
+def test_only_first_five_phases_close_the_licence_while_all_nineteen_open_it() -> None:
+    settings = SettingsData(build_settings(valid_bootstrap()))
+    first_five = FirstFivePhases()
+    closed = software_live_lock(software_phase_check(first_five, live_requires=19), settings)
+    opened = software_live_lock(software_phase_check(PhaseData(), live_requires=19), settings)
+    assert closed is not None
+    assert opened is not None
+    with pytest.raises(SoftwareLockRefusedError):
+        asyncio.run(closed.require_open(deadline_ns=100))
+    assert first_five.calls == 1
+    assert asyncio.run(opened.require_open(deadline_ns=100)) is True
+
+
 def test_software_admission_port_keeps_native_capability_inside_producer() -> None:
     data = SettingsData(build_settings(valid_bootstrap()))
     checker = software_live_lock(software_phase_check(PhaseData(), live_requires=19), data)

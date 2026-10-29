@@ -1,0 +1,270 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 37f2ad2ff..792993b19 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -14,7 +14,7 @@ commit. History stays in git; this file says only what is true now.
+ - دخول الحسابات الستة مؤكد في سياق trader على الراوتر. بريد الحساب المعروض بالبورتال منفصل عن بريد مرسل التنبيهات ومستقبلها؛ واجهة البورتال وتوصيلها لم يكتملَا.
+ - السابعة إلى العاشرة: PR31 محفوظ؛ تجميع التوقعات مؤهل58حالة مميزة مع تثبيت سياسة الدورة في السجل الدائم. تحوّل مالك المهمة لمفاتيح وتوقيع SI4 لإتمام الخامسة والسادسة؛ الربط والقبول والتشغيل الكامل للمراحل لم يكتمل.
+ - الحادية عشرة إلى السادسة عشرة: PR28 محفوظ؛ BT7 مؤهل58حالة مميزة وBT9 مؤهل40 وBT6 مؤهل27 دون إعادة الحزم السابقة. تحوّل مالك المهمة لاسترجاع SI2 لإتمام الخامسة والسادسة؛ مورّدات البيانات والربط والقبول والنشر الكامل مفتوحة.
+-- السابعةعشرة: بدأت Kimi Code الجلسة الأصلية/session_bf64e024/win-naji العمل علىفرعPR26، ودُمجPR36 داخله بعد حل تعارضات التوثيق مع حفظ حالةROOT؛ التالي عقودFN0. الحجز .cache/p17-full-closure/claim.json يحفظ بوابةPR26 الحمراء وإثباتPR36 المستقل غيرالمدموج فيPR35. بوابة17 الكاملة تنتظر نافذةمنسقة معROOT أثناءPR39/ARM؛ لا بوابتان كاملتان بالتوازي ولا قبول شامل أو نشر قبل اكتمال النطاق والقبول.
++- السابعةعشرة: بدأت Kimi Code الجلسة الأصلية/session_bf64e024/win-naji العمل علىفرعPR26، ودُمجPR36 داخله بعد حل تعارضات التوثيق مع حفظ حالةROOT؛ تحقق اتحاد التاريخ48/48 بكل ساق، وأضيف guard_view بنجاح7/7 والأدوات؛ التالي فحصها فيLinux ثم عقودFN0. الحجز .cache/p17-full-closure/claim.json يحفظ بوابةPR26 الحمراء وإثباتPR36 المستقل غيرالمدموج فيPR35. بوابة17 الكاملة تنتظر نافذةمنسقة معROOT أثناءPR39/ARM؛ لا بوابتان كاملتان بالتوازي ولا قبول شامل أو نشر قبل اكتمال النطاق والقبول.
+ - الثامنة عشرة: البوابة الأصليةc1ca310ba ما زالتRED لغيابtrader.obs من قوائم العقود. أُصلح التسجيل فيc702e0075 وPR27؛ نجح241متأثرًا بالساقB، والحالة المصلحةA، والأدوات. البوابة الجديدة تعمل الآن؛ المراجعة وبقيةFN15 مفتوحة ولا دمج.
+ - التاسعة عشرة: بوابةoutage_model الأصليةc79908a1 نجحتA/B37898. أُصلح حد النهاية في1780e1987 وPR29؛ نجح14اختبارًا بكل ساق والأدوات، والمصدر الجديد يحتاج بوابة أخرى. resume_model في88f60dc83 وPR33؛ نجح17بكل ساق و105معماريًا والأدوات. لا heartbeat أو استرجاع فعلي أو قبول بعد.
+ - العشرون: wizard_model في87d3b4415 وPR30؛ نجح21اختبارًا بكل ساق و105معماريًا والأدوات. قواعدrelease_model في4ed9cd1d4 وPR34 تمنعACTIVE بلاG1-G8 وتفعيل العقل المسلّح؛ نجح24اختبارًا بكل ساق والأدوات. البوابة الكاملة والمراجعة والإصدار الفعلي والنشر مفتوحة؛ لا قبول بعد.
+@@ -42,7 +42,7 @@ commit. History stays in git; this file says only what is true now.
+ - **P5 E10 VenueCore and SimExchange producer:** E10 final54f4fa35d/1595/ZIP9ef34a06/manifest43b35edd currentfreshA4+B4GREEN0other/sourceZIPimageheld, native2d57e90c; prior312A14/B14eae6 retainedONLYinput9ec25414, notfresh18/wholearchitecture. BothROOT8407findings CLOSED: walletvetoeffect-sensitiveforpurehealthydebtRO, originalentry/flip/limitsheld; Core+Sim completionflag/finallyfullrollback includingactualpost-emitCancelledError, noEXC1waiver. Userfundingbankruptcyexplicitobservedmark/UNCALIBRATED/debt andnormalboundary preserved. ONE integratedsource/catalogreviewacd4a05040f7 CLOSED0; exactfinitev3prepared3bc32044/bundle870ca693/catalogd72e/controller aa4d release13fd90adf08d authorizesONLY9processes=baseline5+4M5faults+4freshrestored. FINITEv3 actualEXIT0:9processes/4mutants/5namedAssertionErrorCALLs+10baseline/restoredPASS; qualified6ee5b152/native5b780d7c andRoot36rawstrictacceptanceddbc9257889f2e3f26663fe444524c6436e233f79c32b2f0db19b8063c400b1e. FIRSTrequiredOP3thorough actualGREEN: originalmax10000profile exhaustedall1440possibleexamples/0fail/0invalid,1pytestPASS2.65s, qualificationc006f5ec7952/raweeb3adad; oldOP1/OP2notreplayed. ONEcurrentwhole8 final54f Bdev100 actual8PASS in1.95s strictly<3, allsourceZIP/image/limitsheld,0warmup/0retry; currentqualificationec7c54e0bcf2/raw9424b236. NEXT actualPR20dependencyintegration/ownE10PR/currentfullgate+ARM/verifiedmerge Bdev100<3 withreviewedhelper93370/prep71bbaa; olda8742.06 appliesonlyoldsource, noalias/no performancehunt. Dependencyintegration/fullgate/ARM/ownPR/verifiedmerge andwholeE10/P5/P6OPEN; actualPAPERfinancialroot/restore/guard prerequisite explicit.
+ 
+ - **P5 E2 timing attribution successor:** CURRENT finalproducer54f4fa35d/1595/ZIP9ef34a06 actualwholePfile8PASS in1.95s, strictly<3 dev100; Rootqualificationec7c54e0bcf2a25b966c145d0f418b2ee248ee8a148cd0f0e44dc2a5f9dc5884 atdev-timing-preparation/whole-pfile-v2-final-qualified.json, originalresulthashbd0825c74de6/raw9424b236/allpinsheld. EXACT8wholefiledc4d/argv/profile/seeds/database/nativeGate/image/limits unchanged; ONEprocess,0warmup/0retry, no filter/performancegainclaim. FirstnewOP3thorough nativeprofilemax10000 exhaustedall1440possible0fail0invalid, qualificationc006f5ec; oldOP1/OP2notreplayed. Originala8748PASS2.06 old1.5RED4aa048 and3sdecisionqualificationec9b unchangedhistorical; no crosssourcealias. User3sdecision/readme/P5amendmentheld. Actualfundingexpansionreviewacd4CLOSED0/finite4Rootddbcaccepted. NEXT remainingactualE2/E10/E11scope/wholegates/ARM/dependencyintegration/verifiedmerge/release, fullE2/P5/P6OPEN; no more timingruns onunchanged54f.
+-- **Phase 17 full final closure:** ACTIVE KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji on kimi/p17-portal-view, CLAIM .cache/p17-full-closure/claim.json P17PLAN6f25a24f/coordinationacb4d0ba. PR36 INTEGRATED intoPR26 with ordinarymerge after docs-only conflicts resolved preservingROOT; NEXT completeFN0 contracts listedthere; otherphasefilesremainROOT-owned. OriginalPR26RED A37938/B37937+1 andPR36independentfullA/B37886 retained; PR35 isdifferentSI2, not fixturecarrier. Phase16V/producers andROOT configfiles remainOPEN dependencies, no inventedREADY. FULL17gatePENDING ROOT-coordinatedwindow whilePR39/foundationARMrun; no secondfullgate. NEXT completeFN0typedcontracts and affectedchecks; fullscope/gates/review/merge/releaseOPEN. No sourceeditbeforeclaim, noLIVE/paid/secrets/deploy.
++- **Phase 17 full final closure:** ACTIVE KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af/win-naji on kimi/p17-portal-view, CLAIM .cache/p17-full-closure/claim.json P17PLAN6f25a24f/coordinationacb4d0ba. PR36 INTEGRATED intoPR26 with ordinarymerge after docs-only conflicts resolved preservingROOT; NEXT completeFN0 contracts listedthere; otherphasefilesremainROOT-owned. OriginalPR26RED A37938/B37937+1 andPR36independentfullA/B37886 retained; PR35 isdifferentSI2, not fixturecarrier. Phase16V/producers andROOT configfiles remainOPEN dependencies, no inventedREADY. FULL17gatePENDING ROOT-coordinatedwindow whilePR39/foundationARMrun; no secondfullgate. ACTUAL merged-source history A/B48PASS0fail/error/skip/deselected, rawA89ccc759/B786b0e73; history-qualified.json. guard_view 7HOSTPASS+staticGREEN, initial6+1fixtureFAIL preserved. NEXT native7new+7affected on new frozen commit, thenFN0typedcontracts; fullscope/gates/review/merge/releaseOPEN. No sourceeditbeforeclaim, noLIVE/paid/secrets/deploy.
+ 
+ - **ROOT closure and merge priority:** ROOT01a18144/win-naji continues5/6; USER2026-10-29 explicitlyresumes KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af forWHOLE Phase17onlythroughfinalacceptance/review/verifiedmerge/requiredrelease, supersedingitsstopONLYforthis17scope. Laterotherphasebranchesremaininactive. ExistingKimiCode appreopened/originalsessionselected; oldpending5/6requestinterrupted, exact17promptprepared, DISPATCH confirmationpending (notyetRUNNINGclaim). Kimi mustnoteditRoot20/E15/SI4claims; main/mergequeue remainsROOTowned. ActualPR26portaloriginalwholegateRED/PR36historyfixtureseparate/source1ae52788+48A48B notwholephase17; PR35mergedSI2 isdifferent, neverclose36asalias. Actualfullscope/dependencies/plangates/review/verifiedmerges/release needevidence, no partialascomplete. Currentbounded35/37/38VERIFIED/FROZEN,39finite72Root28c andoriginalfull78292tools7GREEN/A_Bpending;20finite14authorf5bcGREEN/Rootrawauditpending/ARM3812running thenactual39mainunionbeforefull20. E15approved400/1024codecWIP, RootMarkfirstA140PASS2clockfixtureFAIL/only2next. No source/gate/LIVE/paidwaiver.
+ - **P5 E8 gate trade face claim:** ACTUAL FIRST36PASS0fail/error/skip/deselected on920249407985191ff5ca4704a4a6b85e83b9520b/all1513/ZIPac7d2588/raw ec6c39027cc9f31fbaa3c3d0e09ab68024c5a0c16d20c9b7621985d5365aa553/Python3.14.8/x86_64/allpinsheld/session68902CONSUMED:31NEW SQLcounter/restart/concurrency/rollback/nativebuilder +5affected knownamendrefusal/normalbuilder/runtime/wholegraph/E0. PriorE8FIXED8PASS96b08314/94retained and runtime23PASS6348a820 heldwithinputproof, no oldcohort replay. OWN6 source/pins ready1410f8ff/proof34ed20f6/staticGREEN/api/native-result at p5-e8-trade-face/amend-counter-v1. Actual existing FULL order_event/auditseq persistentid, exactrequest binding, no schema/counter/opener/authority change; requirednormalentry amend params/no unsupportedSTP/protective-reduce-only refusal/CMentryHELD C11. Runtime.amendments actualrepo consumer, no None callback; originaloldfunctionsASTexact except2specifiedpurebuilderhelpers/1506otherinputs held. Owner phase9_ensemble/win-naji SAMEPR20foundation/source/Git/HANDOFF/native; ROOTmain/app-owner/integratedreview/merge. PR20draft title/body nowsingle foundationgoal perRoot, no branch/historychange. NEXT actual production_ports and dispatcher/currentobservedorder binding using qualified API then remaining E11 production path; registry/profile/rate/SI5/read/PA1positive/P0/remaining E8/P5/ARM/mutations/timingqualification/wholegates/integratedreview/merge/release OPEN.
+@@ -119,7 +119,7 @@ commit. History stays in git; this file says only what is true now.
+ | P5 E15 actual keyless PaperVenue | ROOT01a18144 / si2_acceptance_audit / win-naji; ONLY5/6 | SAME codex/p5-e15-paper-venue/reusedWT p5-dispatch-runtime, ownerROOT/si2_acceptance_audit/win-naji. Immutable dc1ab6c33/1611/ZIP2ae392 actualA13PASS2FAIL/Bnotrun/raw23d8bdac/official6b64b91e/allidentitiesheld. PriorA18PASS17FAIL/4PASS14FAIL REDs retained; no aliases. Remainingactualderivedmoneyboundary: Corecurrent400coefficientdigits vscommoncanonical exchange40/30, actualSQLtextlimit1024. USER APPROVED exactcustomderivedPAPER persistence up to400/current1024chars, coveringencode/decode/effectkey/effecthash/audit/replay/restart, globalreal40/30/Core400/schemaheld/no rounding/None/guessedderivedexp30. Source-policy cca2b32c, exactclaim4c0c9e27/branch0f9aa481 pushedBEFOREcodecproductedit; decisionbelongs existingbranchreadme inSAMEeventualcodeccommit, canonicaleffectiveinputbytesheld while39full/20ARMfinite run. NativeHOLD onfinancialcodec untilqualifiedimplementation. Equal-fill ordinaryfixtureownedWIPd323/proof72726669: restingGTC100,20msestablish, twoactualnewbooksbid98ask99 sameUTC, alloldassertsheld+maker; no financial/Core/latencychange. Root6markpathsdisjoint baaf844f; childownsoriginalPaper/Corepaths andbranchGit/HANDOFFagain. NEXT actualcodec/realStoregenericreplay qualification andfocused affectednative; actualPAPERfinancialroot/virtualcash/GuardRESTORED/contractprints/fullgap/suppliers/currentfullgates/verifiedmerge/release/fullE15/P5OPEN. |
+ | P5 E15 mark-price history supplier | ROOT01a18144 / win-naji; ONLY5/6 | ROOT SAMEE15branch/WT, canonicalclaim9ff8b827 publishedmain00786882a BEFOREsource. Sourcebaaf844f1d77667aed33a6551005b111e3f1bfd8 PUSHED: actualunsignedFAPI/DAPI markPriceKlines throughoriginalsharedWeightBudget/error/ownedclock; distinctnativeprice-onlyOHLCbars, no fabricatedvolume. Exact6files source/staticproofc3ba728b, completeoldclient/endpoints ASTinverse exceptONEnewread/8rows/helpers/imports/exports; pinnedreadABIheld. Integratedpeerread found2actualnewsourceissuesBEFOREnative: arbitrary64charprice bound excludesvalid40coefficient/adjustedExp-30 canonical71; raw/returnedopenTime mustnot exceedendTime (close maystraddle). Rootcorrectednewscopeonly; successor4e05e61fb176f7fd154e6b52591995db1b1153606ef6d853e631726786d26aa9 all6pins/static4changedGREENv8/other2retained. Old50ASTheld+3newcausalGETcases=53(API32/domain21), native0. RepairsWIP awaitownerexact4pathcommit/HANDOFF andfinalintegratedreviewclosure. NEXT immutableGitarchiveFIRSTnew53+affectedendpointtable/architecture native, actualgapreplay/contractsupplier/integratedwholeE15/P5acceptanceOPEN. |
+ | P5 E2 timing attribution successor | ROOT01a18144 / win-naji; ONLY5/6 | CURRENT finalproducer54f4fa35d/1595/ZIP9ef34a06 actualwholePfile8PASS in1.95s, strictly<3 dev100; Rootqualificationec7c54e0bcf2a25b966c145d0f418b2ee248ee8a148cd0f0e44dc2a5f9dc5884 atdev-timing-preparation/whole-pfile-v2-final-qualified.json, originalresulthashbd0825c74de6/raw9424b236/allpinsheld. EXACT8wholefiledc4d/argv/profile/seeds/database/nativeGate/image/limits unchanged; ONEprocess,0warmup/0retry, no filter/performancegainclaim. FirstnewOP3thorough nativeprofilemax10000 exhaustedall1440possible0fail0invalid, qualificationc006f5ec; oldOP1/OP2notreplayed. Originala8748PASS2.06 old1.5RED4aa048 and3sdecisionqualificationec9b unchangedhistorical; no crosssourcealias. User3sdecision/readme/P5amendmentheld. Actualfundingexpansionreviewacd4CLOSED0/finite4Rootddbcaccepted. NEXT remainingactualE2/E10/E11scope/wholegates/ARM/dependencyintegration/verifiedmerge/release, fullE2/P5/P6OPEN; no more timingruns onunchanged54f. |
+-| Phase 17 full final closure | win-naji; KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af; ROOT main/merge queue | ACTIVE on kimi/p17-portal-view, claim .cache/p17-full-closure/claim.json P17PLAN6f25a24f/packetacb4d0ba. PR36 INTEGRATED intoPR26 after docs-only conflicts resolved preservingROOT; NEXT completeFN0typedcontracts listedthere; noROOT/5/6fileedits. PR26originalRED A37938/B37937+1 retained; PR36fullA/B37886 independent fixture evidence, not phase acceptance. Phase16V/producers andROOT config dependencies OPEN. FULL17gatePENDING coordinatedwindow whilePR39/foundationARMrun; no secondfullgate. NEXT mergePR36 thencompleteFN0types/checks. Fullscope/gates/review/merge/releaseOPEN. |
++| Phase 17 full final closure | win-naji; KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af; ROOT main/merge queue | ACTIVE on kimi/p17-portal-view, claim .cache/p17-full-closure/claim.json P17PLAN6f25a24f/packetacb4d0ba. PR36 INTEGRATED intoPR26 after docs-only conflicts resolved preservingROOT; NEXT completeFN0typedcontracts listedthere; noROOT/5/6fileedits. PR26originalRED A37938/B37937+1 retained; PR36fullA/B37886 independent fixture evidence, not phase acceptance. Phase16V/producers andROOT config dependencies OPEN. FULL17gatePENDING coordinatedwindow whilePR39/foundationARMrun; no secondfullgate. ACTUAL merged-source history A/B48PASS0fail/error/skip/deselected; guard_view 7HOSTPASS+staticGREEN, initial6+1FAIL retained. NEXT native7new+7affected on new frozen commit, thenFN0typedcontracts/checks. Fullscope/gates/review/merge/releaseOPEN. |
+ | ROOT closure and merge coordination | ROOT01a18144 / win-naji; ONLY5/6 | ROOT01a18144/win-naji continues5/6; USER2026-10-29 explicitlyresumes KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af forWHOLE Phase17onlythroughfinalacceptance/review/verifiedmerge/requiredrelease, supersedingitsstopONLYforthis17scope. Laterotherphasebranchesremaininactive. ExistingKimiCode appreopened/originalsessionselected; oldpending5/6requestinterrupted, exact17promptprepared, DISPATCH confirmationpending (notyetRUNNINGclaim). Kimi mustnoteditRoot20/E15/SI4claims; main/mergequeue remainsROOTowned. ActualPR26portaloriginalwholegateRED/PR36historyfixtureseparate/source1ae52788+48A48B notwholephase17; PR35mergedSI2 isdifferent, neverclose36asalias. Actualfullscope/dependencies/plangates/review/verifiedmerges/release needevidence, no partialascomplete. Currentbounded35/37/38VERIFIED/FROZEN,39finite72Root28c andoriginalfull78292tools7GREEN/A_Bpending;20finite14authorf5bcGREEN/Rootrawauditpending/ARM3812running thenactual39mainunionbeforefull20. E15approved400/1024codecWIP, RootMarkfirstA140PASS2clockfixtureFAIL/only2next. No source/gate/LIVE/paidwaiver. |
+ | P5 E8 gate trade face | win-naji; phase9_ensemble autonomous SAME PR20 foundation | ACTUAL FIRST36PASS0fail/error/skip/deselected on920249407985191ff5ca4704a4a6b85e83b9520b/all1513/ZIPac7d2588/raw ec6c39027cc9f31fbaa3c3d0e09ab68024c5a0c16d20c9b7621985d5365aa553/Python3.14.8/x86_64/allpinsheld/session68902CONSUMED:31NEW SQLcounter/restart/concurrency/rollback/nativebuilder +5affected knownamendrefusal/normalbuilder/runtime/wholegraph/E0. PriorE8FIXED8PASS96b08314/94retained and runtime23PASS6348a820 heldwithinputproof, no oldcohort replay. OWN6 source/pins ready1410f8ff/proof34ed20f6/staticGREEN/api/native-result at p5-e8-trade-face/amend-counter-v1. Actual existing FULL order_event/auditseq persistentid, exactrequest binding, no schema/counter/opener/authority change; requirednormalentry amend params/no unsupportedSTP/protective-reduce-only refusal/CMentryHELD C11. Runtime.amendments actualrepo consumer, no None callback; originaloldfunctionsASTexact except2specifiedpurebuilderhelpers/1506otherinputs held. Owner phase9_ensemble/win-naji SAMEPR20foundation/source/Git/HANDOFF/native; ROOTmain/app-owner/integratedreview/merge. PR20draft title/body nowsingle foundationgoal perRoot, no branch/historychange. NEXT actual production_ports and dispatcher/currentobservedorder binding using qualified API then remaining E11 production path; registry/profile/rate/SI5/read/PA1positive/P0/remaining E8/P5/ARM/mutations/timingqualification/wholegates/integratedreview/merge/release OPEN. |
+ | Phases 11-16 position and research runtime | win-naji; Codex01a16a93 phase8_gemini/e2_nested_review | P11-16 / PR28 preserved DRAFT/FROZEN by new userpriority2026-10-27: finish5and6first, retainparallel narrowone-goalPRs. NoBT4/BT11source opened; allcurrentcode/evidencecommitted+pushed/clean, actualBT7extension76029c7b3faab49358f94d4988617da48d94b2b19a1972d1a48ef052770f6b09 sourcecc0b34d4e94500b1e633f24d4d1570bb56ef1082/1527/ZIP3382044f FIRST11PASSraw1cbb73c5+old47held=58distinct(unit56/arch2) NOTfresh58; alloldfunctionclassbytes/68asserts/moduleedgesexact. BT9readydca8/40PASS+BT6edca/27distinct held, originalBT6RED97200/fixed0d1b preserved. No native queued/running. Nextwriter for thisgroup WAIT userpriority/dependencyrelease; no fullphase/merge/release acceptance. Owner e2_nested_review/win-naji nowretargetedSI2readonlypreflight underROOT, managedtree/PRnarrow afterexactclaim. Marketwiring2parentfiles neveredited/neverclaimed, exclusivecoordination returnsROOT. DeferredBT4typedSourcehook/D19/firstseen andBT11streamingcodec+metadata gaps remainOPEN; do notinventproducer orcopyprivateparser. ActualStore/config/ARM/thorough/mutations/fullgates/integratedreview/ordinarydependencymerges/release remainOPEN. Allcanonicalcaches/sharedmemory originalonly; no cache/memorycopiesinWT. |
+diff --git a/src/trader_domain/guard_view.py b/src/trader_domain/guard_view.py
+new file mode 100644
+index 000000000..b4b508a56
+--- /dev/null
++++ b/src/trader_domain/guard_view.py
+@@ -0,0 +1,118 @@
++"""Typed protection evidence for the portal's router-down view; no runtime I/O."""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++
++from trader_domain.portal_view import AgeState
++from trader_domain.venues import InstrumentKey
++
++
++class ProtectionState(StrEnum):
++    VERIFIED = "VERIFIED"
++    PENDING = "PENDING"
++    MISSING = "MISSING"
++    UNKNOWN = "UNKNOWN"
++
++
++def _positive_decimal(value: object, name: str) -> Decimal:
++    if type(value) is not Decimal or not value.is_finite() or value <= 0:
++        raise ValueError(f"{name} must be a positive finite Decimal")
++    return value
++
++
++def _time(value: object, name: str) -> int:
++    if type(value) is not int or value < 0:
++        raise ValueError(f"{name} must be a non-negative integer timestamp")
++    return value
++
++
++def _text(value: object, name: str, *, required: bool = False) -> str | None:
++    if value is None and not required:
++        return None
++    if type(value) is not str or not value.strip():
++        raise ValueError(f"{name} must be non-empty text")
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class ProtectionView:
++    instrument: InstrumentKey
++    state: ProtectionState
++    as_of_ms: int
++    source_version: str
++    stop_price: Decimal | None = None
++    take_profit_prices: tuple[Decimal, ...] = ()
++    verified_at_utc_ns: int | None = None
++    exchange_order_id: str | None = None
++    reason: str | None = None
++
++    def __post_init__(self) -> None:
++        if type(self.instrument) is not InstrumentKey:
++            raise TypeError("a native instrument key is required")
++        if type(self.state) is not ProtectionState:
++            raise TypeError("a native protection state is required")
++        _time(self.as_of_ms, "as_of_ms")
++        _text(self.source_version, "source_version", required=True)
++        if self.stop_price is not None:
++            _positive_decimal(self.stop_price, "stop_price")
++        for price in self.take_profit_prices:
++            _positive_decimal(price, "take_profit_price")
++        if self.verified_at_utc_ns is not None:
++            _time(self.verified_at_utc_ns, "verified_at_utc_ns")
++        if self.exchange_order_id is not None:
++            _text(self.exchange_order_id, "exchange_order_id")
++        if self.reason is not None:
++            _text(self.reason, "reason")
++        if self.state is ProtectionState.VERIFIED and (
++            self.stop_price is None
++            or self.verified_at_utc_ns is None
++            or self.exchange_order_id is None
++        ):
++            raise ValueError("verified protection requires a stop, verification time and order id")
++        if self.state is ProtectionState.PENDING and self.verified_at_utc_ns is not None:
++            raise ValueError("pending protection cannot have a verification time")
++        if self.state is ProtectionState.MISSING and (
++            self.reason is None
++            or self.stop_price is not None
++            or self.take_profit_prices
++            or self.verified_at_utc_ns is not None
++            or self.exchange_order_id is not None
++        ):
++            raise ValueError("missing protection needs a reason and no claimed protective order")
++        if self.state is ProtectionState.UNKNOWN and self.reason is None:
++            raise ValueError("unknown protection needs an explicit reason")
++
++
++@dataclass(frozen=True, slots=True)
++class RouterDownView:
++    rows: tuple[ProtectionView, ...]
++    as_of_ms: int
++    source_version: str
++    last_protect_verified_ns: int | None = None
++
++    def __post_init__(self) -> None:
++        _time(self.as_of_ms, "as_of_ms")
++        _text(self.source_version, "source_version", required=True)
++        if any(type(row) is not ProtectionView for row in self.rows):
++            raise TypeError("every router-down row must be a ProtectionView")
++        instruments = [row.instrument for row in self.rows]
++        if len(set(instruments)) != len(instruments):
++            raise ValueError("duplicate instrument protection rows")
++        if any(row.as_of_ms > self.as_of_ms for row in self.rows):
++            raise ValueError("a protection fact is later than its view")
++        verified = [
++            row.verified_at_utc_ns for row in self.rows if row.verified_at_utc_ns is not None
++        ]
++        expected = max(verified, default=None)
++        if self.last_protect_verified_ns != expected:
++            raise ValueError("last_protect_verified_ns must equal the latest actual verification")
++        if self.last_protect_verified_ns is not None:
++            _time(self.last_protect_verified_ns, "last_protect_verified_ns")
++
++    @property
++    def verified_count(self) -> int:
++        return sum(row.state is ProtectionState.VERIFIED for row in self.rows)
++
++    def freshness(self, now_ms: int, stale_ms: int) -> AgeState:
++        return AgeState.of(self.as_of_ms, now_ms, stale_ms)
+diff --git a/tests/unit/domain/test_guard_view.py b/tests/unit/domain/test_guard_view.py
+new file mode 100644
+index 000000000..f81daeae9
+--- /dev/null
++++ b/tests/unit/domain/test_guard_view.py
+@@ -0,0 +1,109 @@
++"""Router-down protection evidence remains factual and never grants readiness."""
++
++from decimal import Decimal
++
++import pytest
++
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_view import ProtectionState, ProtectionView, RouterDownView
++from trader_domain.portal_view import AgeStatus
++from trader_domain.venues import InstrumentKey
++
++
++def instrument() -> InstrumentKey:
++    return InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
++
++
++def verified() -> ProtectionView:
++    return ProtectionView(
++        instrument(),
++        ProtectionState.VERIFIED,
++        40,
++        "fixture-v1",
++        stop_price=Decimal("81518.60"),
++        take_profit_prices=(Decimal("82760.00"),),
++        verified_at_utc_ns=42,
++        exchange_order_id="stop-fixture-1",
++    )
++
++
++def test_verified_protection_preserves_actual_evidence_and_freshness() -> None:
++    view = RouterDownView((verified(),), 40, "fixture-v1", 42)
++    assert view.verified_count == 1
++    assert view.last_protect_verified_ns == 42
++    assert view.freshness(41, 2).status is AgeStatus.FRESH
++    assert view.freshness(42, 2).status is AgeStatus.STALE
++    assert view.freshness(39, 2).status is AgeStatus.FUTURE
++
++
++def test_pending_protection_does_not_invent_verification_or_ready_state() -> None:
++    row = ProtectionView(
++        instrument(),
++        ProtectionState.PENDING,
++        40,
++        "fixture-v1",
++        stop_price=Decimal("81518.60"),
++        exchange_order_id="stop-pending",
++    )
++    view = RouterDownView((row,), 40, "fixture-v1")
++    assert row.verified_at_utc_ns is None
++    assert view.last_protect_verified_ns is None
++    assert view.verified_count == 0
++    assert not hasattr(view, "ready")
++
++
++def test_missing_and_unknown_protection_require_explicit_reasons() -> None:
++    missing = ProtectionView(
++        instrument(), ProtectionState.MISSING, 40, "fixture-v1", reason="no stop read"
++    )
++    unknown = ProtectionView(
++        instrument(), ProtectionState.UNKNOWN, 40, "fixture-v1", reason="unavailable"
++    )
++    assert missing.reason == "no stop read"
++    assert unknown.reason == "unavailable"
++    with pytest.raises(ValueError, match="missing protection needs a reason"):
++        ProtectionView(instrument(), ProtectionState.MISSING, 40, "fixture-v1")
++    with pytest.raises(ValueError, match="unknown protection needs an explicit reason"):
++        ProtectionView(instrument(), ProtectionState.UNKNOWN, 40, "fixture-v1")
++
++
++def test_verified_protection_requires_all_actual_fields() -> None:
++    with pytest.raises(ValueError, match="verified protection requires"):
++        ProtectionView(instrument(), ProtectionState.VERIFIED, 40, "fixture-v1")
++    with pytest.raises(ValueError, match="pending protection cannot have a verification time"):
++        ProtectionView(
++            instrument(),
++            ProtectionState.PENDING,
++            40,
++            "fixture-v1",
++            verified_at_utc_ns=42,
++        )
++
++
++def test_last_verified_timestamp_must_match_the_actual_latest_row() -> None:
++    with pytest.raises(ValueError, match="latest actual verification"):
++        RouterDownView((verified(),), 40, "fixture-v1", 41)
++    with pytest.raises(ValueError, match="latest actual verification"):
++        RouterDownView((), 40, "fixture-v1", 42)
++
++
++def test_duplicate_instruments_and_future_rows_are_refused() -> None:
++    with pytest.raises(ValueError, match="duplicate instrument"):
++        RouterDownView((verified(), verified()), 40, "fixture-v1", 42)
++    with pytest.raises(ValueError, match="later than its view"):
++        RouterDownView((verified(),), 39, "fixture-v1", 42)
++
++
++def test_invalid_decimal_time_and_source_values_are_refused() -> None:
++    with pytest.raises(ValueError, match="positive finite Decimal"):
++        ProtectionView(
++            instrument(),
++            ProtectionState.PENDING,
++            40,
++            "fixture-v1",
++            stop_price=Decimal(0),
++        )
++    with pytest.raises(ValueError, match="non-negative integer timestamp"):
++        ProtectionView(instrument(), ProtectionState.PENDING, -1, "fixture-v1")
++    with pytest.raises(ValueError, match="source_version"):
++        ProtectionView(instrument(), ProtectionState.PENDING, 40, " ")

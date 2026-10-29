@@ -9,7 +9,11 @@ Owner document: GLOSSARY.md 0.5 (decimal strings for money, canonical JSON), 2.1
 Filled in: Phase 4 (AR-P-04), task R2; multi-venue task MV1 added ``venue`` (the listing segment)
     and ``reference_symbol`` to the intent, ``venue`` to the id (version 2) and
     ``TradeIntent.authority_covers``; the chunk-B residual of hand-off H-5 (Phase 4 plan,
-    amendment 4) added ``AuthorityKind.LAB_ASSUMED_ARMED`` and ``REGISTERED_KIND``.
+    amendment 4) added ``AuthorityKind.LAB_ASSUMED_ARMED`` and ``REGISTERED_KIND``; Phase 10 task
+    OP2 (.cache/p10-design/PLAN.md, OP2 item 1, K38 and K39; the learning plan's LE5 line
+    "TradeIntent gains adapt_set_id, recorded and NOT an input of trade_intent_id") appended the
+    recorded block ``lineage_id``, ``plan_id``, ``budget_class``, ``authority_size_factor``,
+    ``not_after_utc_ns``, ``fire_ref_price`` and ``adapt_set_id`` with ``BudgetClass``.
 
 A ``TradeIntent`` is what reaches the engine: the AI's body, completed by Core (book, ids, the
 trigger reference and the leg of GLOSSARY 2.13, the brains' authority, and, after the routing step
@@ -41,6 +45,22 @@ included); the brains' authority is checked on ``reference_symbol``, never on th
 The same decision routed to two segments is two intents with two ids (``venue`` is part of the
 id since version 2; the version 1 id of GLOSSARY 2.13 is retired). No I/O, no clock:
 ``created_utc_ns`` is given by the caller.
+
+THE RECORDED BLOCK (Phase 10 task OP2): what Core knows of a plan's fire and records with the
+intent, never an input of the id (``trigger_ref`` already names the fire): ``lineage_id`` (the
+code-rule lineage of the catalogue), ``plan_id`` (``pln_``), ``budget_class`` (NORMAL or FAST),
+``authority_size_factor`` (the brains' size factor, in (0, 1]), ``not_after_utc_ns`` (the earlier
+of the plan's and the authority's valid_until, K39), ``fire_ref_price`` (the price the trigger
+fired on, recorded only) and ``adapt_set_id`` (the learning plan's ``ads_`` set, or ``genesis``).
+LEGACY BYTES (as KR1's fields of ``risk_inputs``): these seven fields are the only ones with a
+default, None, and a None is left out of the dump, so every intent written before OP2 parses and
+hashes exactly as before (every Phase 4 golden byte-identical) and the brains' own body, which
+never carries them, is unchanged. None means "not recorded", never a safe value: Core derives
+``budget_class`` from ``authority_kind`` (K38: an ARMING, and the lab's assumed arming that stands
+for one, draws on the FAST budget; a brain PLAN on the NORMAL one), and the schema refuses a class
+that disagrees with the kind, a size factor without an authority, and a ``not_after_utc_ns`` after
+the authority's valid_until. What a class or a factor does to the size is the engine's
+(``risk_evaluate``: the FAST hard limits ``risk.limits.fast.*`` and the clip chain).
 """
 
 import json
@@ -110,6 +130,14 @@ NEW_TRADE: Final = "NEW"
 """``trade_ref`` of an entry that opens a new trade (GLOSSARY 2.13)."""
 NO_TARGET: Final = "NONE"
 """``target_ref`` of every action that does not name an order (GLOSSARY 2.13)."""
+PLAN_ID_PREFIX: Final = "pln_"
+"""GLOSSARY 2.13 and P10 plan 4.2: a plan id is ``pln_`` + 26 Crockford characters. The trigger
+vocabulary (``plan_vocab.PLAN_ID_PREFIX``) imports this module, so the prefix is restated here and
+a test pins that both agree."""
+GENESIS_ADAPT_SET: Final = "genesis"
+"""The adaptation set in force before any learned set (learning plan, ``adapt.active_set``)."""
+ADAPT_SET_PREFIX: Final = "ads_"
+"""The id prefix of an AdaptationSet (learning plan LE5)."""
 
 _ULID: Final = "[0-9A-HJKMNP-TV-Z]{26}"
 _STRATEGY_VERSION_RE: Final = re.compile(
@@ -122,6 +150,11 @@ _CLIENT_ORDER_RE: Final = re.compile(rf"^[a-z]{{3}}-{_ULID}$")
 _REF_RE: Final = re.compile(r"^[!-~]+$")
 _PLAIN_DECIMAL: Final = re.compile(r"^-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")
 _CLUSTER_NAME_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+_LINEAGE_RE: Final = re.compile(r"^[a-z][a-z0-9_]{2,39}$")
+"""A catalogue lineage id such as ``crp1_pump_follow`` (``plan_vocab.is_lineage_id``, restated
+for the import direction; a test pins that both agree)."""
+_PLAN_ID_RE: Final = re.compile(rf"^{PLAN_ID_PREFIX}{_ULID}$")
+_ADAPT_SET_RE: Final = re.compile(rf"^(?:{GENESIS_ADAPT_SET}|{ADAPT_SET_PREFIX}{_ULID})$")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -234,6 +267,30 @@ AUTHORITY_PREFIX: Final = MappingProxyType(
 )
 """The id prefix of each authority kind: a conditional plan ``dec_``, an arming ``arm_``; the lab's
 assumed arming stands for an arming and carries its prefix."""
+
+class BudgetClass(StrEnum):
+    """Which budget an entry draws on (Phase 10 plan OP2 item 1, K38).
+
+    FAST: the smaller budget of the user's hard limits ``risk.limits.fast.*`` (brain plan
+    AMENDMENT 4: half the risk, at most two open trades, a daily loss cap); every ARMING-authorized
+    entry draws on it (K38, the conservative reading: all code rule plans). NORMAL: every other
+    entry (a brain conditional plan, authority PLAN).
+    """
+
+    NORMAL = "NORMAL"
+    FAST = "FAST"
+
+
+BUDGET_CLASS_OF: Final = MappingProxyType(
+    {
+        AuthorityKind.PLAN: BudgetClass.NORMAL,
+        AuthorityKind.ARMING: BudgetClass.FAST,
+        AuthorityKind.LAB_ASSUMED_ARMED: BudgetClass.FAST,
+    }
+)
+"""The budget class Core derives from each authority kind (K38); the lab's assumed arming stands
+for an arming, so it draws on the FAST budget too."""
+
 
 REGISTERED_KIND: Final = MappingProxyType(
     {
@@ -371,6 +428,14 @@ EvidenceRef = Annotated[StrictStr, _matching(_REF_RE, "evidence reference")]
 AuthorityRefText = Annotated[StrictStr, _matching(_REF_RE, "authority reference")]
 """Any short printable reference: a malformed one reaches the engine, which rejects it with
 ``RISK.NO_BRAIN_AUTHORITY`` (``authority_ref_valid``)."""
+LineageId = Annotated[StrictStr, _matching(_LINEAGE_RE, "lineage id")]
+PlanId = Annotated[StrictStr, _matching(_PLAN_ID_RE, "plan id (pln_)")]
+AdaptSetId = Annotated[StrictStr, _matching(_ADAPT_SET_RE, "adaptation set id")]
+
+
+def _absent(value: object) -> bool:
+    """True for None: a field of the recorded block (module docstring) is left out of the dump."""
+    return value is None
 
 
 def _trade_ref(value: str) -> str:
@@ -701,7 +766,9 @@ class TradeIntent(_Spec):
     all); the account settings it would like (``leverage_request``, ``margin_type_pref``: requests
     only, the engine chooses); ``protection``; recorded analysis (``invalidation_price``,
     ``timeframe``, ``raw_confidence``, ``risk_reward``, ``expected_value_r``,
-    ``evidence_refs``); the brains' authority (plan amendment 3); and ``created_utc_ns``.
+    ``evidence_refs``); the brains' authority (plan amendment 3); ``created_utc_ns``; and the
+    recorded block of Phase 10 task OP2 (module docstring: optional, left out of the dump when
+    None, never an input of the id).
     """
 
     book: RiskBook
@@ -736,13 +803,40 @@ class TradeIntent(_Spec):
     authority_valid_until_utc_ns: NonNegativeInt | None
     authority_scope: AuthorityScope | None
     created_utc_ns: NonNegativeInt
+    # The recorded block (Phase 10 task OP2; LEGACY BYTES, module docstring).
+    lineage_id: LineageId | None = Field(default=None, exclude_if=_absent)
+    plan_id: PlanId | None = Field(default=None, exclude_if=_absent)
+    budget_class: BudgetClass | None = Field(default=None, exclude_if=_absent)
+    authority_size_factor: ShareText | None = Field(default=None, exclude_if=_absent)
+    not_after_utc_ns: NonNegativeInt | None = Field(default=None, exclude_if=_absent)
+    fire_ref_price: PriceText | None = Field(default=None, exclude_if=_absent)
+    adapt_set_id: AdaptSetId | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def _shaped_for_its_action(self) -> Self:
-        problems = [*self._identity_problems(), *self._shape_problems(_SHAPES[self.action])]
+        problems = [
+            *self._identity_problems(),
+            *self._shape_problems(_SHAPES[self.action]),
+            *self._recorded_problems(),
+        ]
         if problems:
             raise ValueError("; ".join(problems))
         return self
+
+    def _recorded_problems(self) -> list[str]:
+        """The recorded block agrees with the authority it was derived from (OP2, K38, K39)."""
+        problems: list[str] = []
+        kind = self.authority_kind
+        if self.budget_class is not None and (
+            kind is None or BUDGET_CLASS_OF[kind] is not self.budget_class
+        ):
+            problems.append("budget_class is the class of the authority kind (K38)")
+        if self.authority_size_factor is not None and kind is None:
+            problems.append("authority_size_factor belongs to a brain authority")
+        until = self.authority_valid_until_utc_ns
+        if self.not_after_utc_ns is not None and until is not None and self.not_after_utc_ns > until:
+            problems.append("not_after_utc_ns is at most the authority's valid_until (K39)")
+        return problems
 
     def _identity_problems(self) -> list[str]:
         problems: list[str] = []
@@ -817,6 +911,13 @@ class TradeIntent(_Spec):
         """LONG for ENTER_LONG, SHORT for ENTER_SHORT; None for every other action (the
         direction of an ADD is the trade's, which only the position says)."""
         return _ENTRY_DIRECTIONS.get(self.action)
+
+    @property
+    def fast_budget(self) -> bool:
+        """True when the recorded budget class is FAST (OP2): the engine then applies the FAST
+        hard limits ``risk.limits.fast.*`` to a risk-increasing intent. The schema has already
+        checked that the class is the one of the authority kind (K38)."""
+        return self.budget_class is BudgetClass.FAST
 
 
 _ENTRY_DIRECTIONS: Final[Mapping[IntentAction, PositionDirection]] = MappingProxyType(

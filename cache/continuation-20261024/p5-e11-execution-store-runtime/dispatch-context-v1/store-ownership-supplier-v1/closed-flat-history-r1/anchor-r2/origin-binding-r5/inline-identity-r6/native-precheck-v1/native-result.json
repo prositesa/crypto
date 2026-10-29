@@ -1,0 +1,66 @@
+{
+  "source_head": "900137f8cdd614c97e72f048458abb42983d07a4",
+  "source_manifest_sha256": "27e3862fbbb6450bb47a794cf29b09cd901f476be6edc4d646710b1e2fc8c470",
+  "source_zip_sha256": "e1af2a2b2096ea899f2d0cb9cf79030710cb265e389231c2fb4ee72d6445cee8",
+  "files": 1705,
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_key": "c4c2f8cdce5c",
+  "status": "RED_OR_UNQUALIFIED",
+  "legs": {
+    "A": {
+      "exit": 1,
+      "timed_out": false,
+      "summary": {
+        "started_utc": "2026-10-29T09:14:29.647736+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 133016,
+        "steps": {
+          "snapshot": {
+            "exit": 0,
+            "seconds": 16.3,
+            "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}",
+            "files": 1705,
+            "directories": 168,
+            "skipped": 0
+          },
+          "install": {
+            "exit": 0,
+            "seconds": 2.2,
+            "tail": ""
+          },
+          "pytest-A": {
+            "exit": 1,
+            "seconds": 57.6,
+            "tail": "",
+            "report": {
+              "exit_status": 1,
+              "outcomes": {
+                "failed": 1,
+                "passed": 1
+              },
+              "deselected": 0,
+              "failures": [
+                {
+                  "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+                  "kind": "failed",
+                  "fingerprint": "6f59809e0f0dedabbef8b800657166b55889b4462248e196b53dbc7291c72ec2",
+                  "lines": [
+                    "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED"
+                  ]
+                }
+              ],
+              "skips": {}
+            }
+          }
+        }
+      },
+      "log_sha256": "1ed2d9bc2d3fcf6c88ccf4b0f5ff0fa332ee0a643bf721ca200844b527275689"
+    }
+  },
+  "issues": [
+    "A failed/infra"
+  ],
+  "all_source_ZIP_manifest_image_before_after_exact": true
+}

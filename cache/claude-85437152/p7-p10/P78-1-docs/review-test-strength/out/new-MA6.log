@@ -1,0 +1,23 @@
+..................................F..............                        [100%]
+================================== FAILURES ===================================
+_____ test_every_m80_status_list_names_all_five_statuses[ARCHITECTURE.md] _____
+
+document = 'ARCHITECTURE.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_every_m80_status_list_names_all_five_statuses(document: str) -> None:
+        short = []
+        for hit in re.finditer(r"Connected(, | / )Authentication Required", _read(document)):
+            window = _read(document)[hit.start() : hit.start() + 120]
+            if not all(status in window for status in M80):
+                short.append(window[:90])
+>       assert short == []
+E       AssertionError: assert ['Connected, ...gs) and the '] == []
+E         
+E         Left contains one more item: 'Connected, Authentication Required, Unavailable or Error, with no secret in logs) and the '
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:215: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_every_m80_status_list_names_all_five_statuses[ARCHITECTURE.md]
+1 failed, 48 passed in 0.94s

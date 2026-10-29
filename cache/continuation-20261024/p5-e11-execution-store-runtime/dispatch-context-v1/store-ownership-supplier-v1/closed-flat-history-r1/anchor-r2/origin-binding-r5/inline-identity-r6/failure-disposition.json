@@ -1,0 +1,59 @@
+{
+  "status": "ACTUAL_R6_A2_ONE_PASS_ONE_FAIL_B_NOTRUN_CLOCK_FIXTURE_CAUSE_SOURCE_HELD",
+  "result_sha256": "74c2e9824e0af5c73e796d8ea0097f641f41e350d23dc4e257255b47043d5323",
+  "raw_sha256": "1ed2d9bc2d3fcf6c88ccf4b0f5ff0fa332ee0a643bf721ca200844b527275689",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1
+  },
+  "no_errors_skips_deselection": true,
+  "pytest_seconds": 57.6,
+  "all_source_ZIP_image_controls_held": true,
+  "failed": [
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "kind": "failed",
+      "fingerprint": "6f59809e0f0dedabbef8b800657166b55889b4462248e196b53dbc7291c72ec2",
+      "lines": [
+        "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED"
+      ]
+    }
+  ],
+  "actual_tail_before_failure_verified": "Native refreshed nonduplicate/row changed exactly revision+hostts/current audit seq advanced/economic anchor equal all passed before line730 observation-age guard. No timestamp-metadata product defect.",
+  "clock_cause": "handoff_rig Runtime creates ManualClock A; clock_config creates distinct ManualClock B retained by financial clock_source()._clock. Metadata test advances only A1ns; observation writer UTC=A=N+1, Source.now=B=N => delta -1ns, rejected future observation. World has no clock field. No source policy/age-bound bug proven.",
+  "next_trace_required": "All actual injected clock/time/state/account/root inputs, native ManualClock constructor arithmetic and currentmaxage policy, complete remaining economic-tail path. No standalone native or source patch until exact claim.",
+  "protected": "production105a/servicef733/alllimits/issuer/RESTORED/observation rows/schema unchanged",
+  "wrong_running_doc_commit_preserved": "b403a4cea464828ca097378fc867f745ba717d4b recorded Rootlaunch after result had become terminal; author did not failfast on status read, corrected immediately by this disposition/HANDOFF commit.",
+  "source_refs": [
+    {
+      "path": "tests/unit/execution/test_reservations_handoff.py",
+      "name": "handoff_rig",
+      "line": 128,
+      "AST_sha256": "fdaaf896597994a501551bacb588d6bf593625db97e25fbd60e396aa601de04d",
+      "file_sha256": "7f93d9202e58aaaad8ee3b4d8254fdd043e2ad6f3748f93946f3931d44b52242"
+    },
+    {
+      "path": "tests/unit/execution/test_reservations_handoff.py",
+      "name": "clock_config",
+      "line": 84,
+      "AST_sha256": "5b825924a95c27556cf0b52f0d3865dab8490171dc74d1809cf683b276de8a94",
+      "file_sha256": "7f93d9202e58aaaad8ee3b4d8254fdd043e2ad6f3748f93946f3931d44b52242"
+    },
+    {
+      "path": "src/trader/sys/service/trade_wiring.py",
+      "name": "occupied",
+      "line": 443,
+      "AST_sha256": "7505acfc68f0774a463decb09b88f56006c16c9357bbc26744cef6e0ebf4cb6c",
+      "file_sha256": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b"
+    },
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "name": "ownership_snapshot",
+      "line": 910,
+      "AST_sha256": "2f73114d595272990ac85c35bc11eeab1b98a6a2d4079f222c1b8082c2fe5f1e",
+      "file_sha256": "105a3bb38ce638e0d12a4f22ba221f797186bacc2240ecd0a4e0020237fde17c"
+    }
+  ],
+  "native_retries": 0,
+  "source_edits_after_terminal": false
+}

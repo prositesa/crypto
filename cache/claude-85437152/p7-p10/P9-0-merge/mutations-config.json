@@ -1,0 +1,83 @@
+[
+  {
+    "mutant": "BASELINE",
+    "test": "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "exit": 0,
+    "tail": "1 passed in 1.15s"
+  },
+  {
+    "mutant": "BASELINE",
+    "test": "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+    "exit": 0,
+    "tail": "1 passed in 1.32s"
+  },
+  {
+    "mutant": "BASELINE",
+    "test": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+    "exit": 0,
+    "tail": "1 passed in 1.40s"
+  },
+  {
+    "mutant": "M4 a brain default drifts from the plan (ai.pack.bars.1h 48 -> 47)",
+    "file": "src/trader/config/brain_keys.py",
+    "test": "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "exit": 1,
+    "tail": "1 failed in 0.95s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M5 the local weekly cap gains a value (none -> 0)",
+    "file": "src/trader/config/brain_keys.py",
+    "test": "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "exit": 1,
+    "tail": "1 failed in 0.92s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M5 the local weekly cap gains a value (none -> 0)",
+    "file": "src/trader/config/brain_keys.py",
+    "test": "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+    "exit": 1,
+    "tail": "1 failed in 1.42s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M6 a model key gains a seed value",
+    "file": "src/trader/config/brain_keys.py",
+    "test": "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "exit": 1,
+    "tail": "1 failed in 0.78s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M6 a model key gains a seed value",
+    "file": "src/trader/config/brain_keys.py",
+    "test": "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+    "exit": 1,
+    "tail": "1 failed in 1.15s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M7 a brain key loses its decision row (ensemble.pool.min_ok dropped)",
+    "file": "tests/unit/config/test_brain_keys.py",
+    "test": "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "exit": 1,
+    "tail": "1 failed in 0.93s",
+    "killed": true,
+    "restored_byte_exact": true
+  },
+  {
+    "mutant": "M7 a brain key loses its decision row (ensemble.pool.min_ok dropped)",
+    "file": "tests/unit/config/test_brain_keys.py",
+    "test": "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+    "exit": 1,
+    "tail": "1 failed in 1.59s",
+    "killed": true,
+    "restored_byte_exact": true
+  }
+]

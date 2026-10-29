@@ -1,0 +1,140 @@
+{
+ "label": "P5-E15-CAUSAL9-UNION-A50-20261029",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+  "failed: tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen"
+ ],
+ "started_utc": "2026-10-29T09:29:58.147769+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132680,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 101.8,
+   "tail": "{\"files\": 1739, \"directories\": 169, \"skipped\": 0}",
+   "files": 1739,
+   "directories": 169,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 135.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 48
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "c5c0265affdc2bc80e347229032b92203a80d5525b96d8825151790094608895",
+      "lines": [
+       "E       assert (('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/algoOrder'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/leverage'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/marginType'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v",
+       "E",
+       "E         Left contains 2 more items, first extra item: ('src/trader/adapters/paper/venue.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired')",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/dapi/v1/algoOrder'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/dapi/v1/leverage'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/dapi/v1/marginType'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/dapi/v1/order'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/fapi/v1/algoOrder'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/fapi/v1/leverage'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/fapi/v1/marginType'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal '/fapi/v1/order'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal 'DELETE'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal 'POST'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_endpoints.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal 'PUT'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader/adapters/binance/trade_face.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal 'newOrderRespType'\",",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader_domain/recon_model.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   'identifier ListenKeyExpired',",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader_domain/user_events.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   'identifier ListenKeyExpired',",
+       "E               ),",
+       "E               (",
+       "E                   'src/trader_domain/user_events.py',",
+       "E                   'SCOPE-STREAM',",
+       "E                   \"literal 'ListenKeyExpired'\","
+      ]
+     },
+     {
+      "id": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen",
+      "kind": "failed",
+      "fingerprint": "c9ed9ef10dcd3318cfe70efef651e11f5cea7bf5cf6d7cfe9e2afd6c4307055e",
+      "lines": [
+       "E           ValueError: original complete Paper configuration changed across restart"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

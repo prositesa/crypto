@@ -1,0 +1,18 @@
+........................................................................ [  5%]
+............F
+================================== FAILURES ===================================
+_ test_the_glossary_provider_table_lists_exactly_the_provider_ids_and_their_families _
+
+    def test_the_glossary_provider_table_lists_exactly_the_provider_ids_and_their_families() -> None:
+        """The removed id and family cannot come back into the glossary's list of live providers."""
+>       assert glossary_provider_findings(GLOSSARY.read_text(encoding="utf-8")) == []
+E       assert ["families ['... ['agy_cli']"] == []
+E         
+E         Left contains one more item: "families ['google'] for ids ['agy_cli']"
+E         Use -v to get more diff
+
+tests\unit\brain\test_catalog.py:528: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_catalog.py::test_the_glossary_provider_table_lists_exactly_the_provider_ids_and_their_families
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 84 passed in 3.29s

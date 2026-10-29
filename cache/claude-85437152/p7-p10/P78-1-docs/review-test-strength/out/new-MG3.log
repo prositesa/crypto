@@ -1,0 +1,19 @@
+........................................F........                        [100%]
+================================== FAILURES ===================================
+_______ test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv ________
+
+    def test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv() -> None:
+        row = _row("GLOSSARY.md", "| `agy_cli` |")
+        form_a = row.split("|")[3]
+        flags = re.findall(r"--[a-z][a-z-]*", form_a)
+        assert flags
+>       assert set(flags) <= set(AGY_ARGV)
+E       AssertionError: assert {'--output-fo..., '--sandbox'} <= {'--json-sche..., 'json', ...}
+E         
+E         Extra items in the left set:
+E         '--sandbox'
+
+tests\unit\brain\test_provider_doc_alignment.py:223: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv
+1 failed, 48 passed in 0.91s

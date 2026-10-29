@@ -1,0 +1,15 @@
+{
+  "status": "INCOMPLETE_OR_RED",
+  "steps": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 1,
+      "stdout": "unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n   --> tests\\unit\\execution\\test_ownership_supplier.py:704:48\n    |\n702 |         assert isinstance(clock, ManualClock)\n703 |         clock_source = rig.risk.durable.repository.clock_source()\n704 |         financial_clock = clock_source._clock  # noqa: SLF001 - actual injected fixture port\n    |                                                ^^^^^^^^^^^^^^\n705 |         assert isinstance(financial_clock, ManualClock)\n706 |         assert (clock.now_utc_ns(), clock.monotonic_ns()) == (\n    |\nhelp: Remove unused `noqa` directive\n    |\n703 |         clock_source = rig.risk.durable.repository.clock_source()\n    -         financial_clock = clock_source._clock  # noqa: SLF001 - actual injected fixture port\n704 +         financial_clock = clock_source._clock\n705 |         assert isinstance(financial_clock, ManualClock)\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  ]
+}

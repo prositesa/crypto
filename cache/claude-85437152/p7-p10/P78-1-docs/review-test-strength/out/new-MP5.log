@@ -1,0 +1,32 @@
+.................................F...............                        [100%]
+================================== FAILURES ===================================
+_____ test_the_claude_and_gemini_chips_in_ai_providers_match_the_register _____
+
+    def test_the_claude_and_gemini_chips_in_ai_providers_match_the_register() -> None:
+        text = _read("AI_PROVIDERS.md")
+        claude = re.search(r"the Claude Pro and Max chip is ([A-Z_]+)", text)
+        gemini = re.search(r"every consumer Gemini plan \([^)]*\) is therefore ([A-Z_]+)", text)
+        assert claude is not None
+        assert gemini is not None
+        for plan in (VendorPlan.CLAUDE_PRO, VendorPlan.CLAUDE_MAX):
+            record = terms_of(ProviderId.CLAUDE_CLI, plan)
+            assert record is not None
+            assert record.status.value == claude.group(1)
+        for plan in (
+            VendorPlan.GEMINI_FREE,
+            VendorPlan.GEMINI_AI_PLUS,
+            VendorPlan.GEMINI_AI_PRO,
+            VendorPlan.GEMINI_AI_ULTRA,
+        ):
+            record = terms_of(ProviderId.AGY_CLI, plan)
+            assert record is not None
+>           assert record.status.value == gemini.group(1)
+E           AssertionError: assert 'NOT_ALLOWED' == 'UNCLEAR'
+E             
+E             - UNCLEAR
+E             + NOT_ALLOWED
+
+tests\unit\brain\test_provider_doc_alignment.py:205: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_claude_and_gemini_chips_in_ai_providers_match_the_register
+1 failed, 48 passed in 1.03s

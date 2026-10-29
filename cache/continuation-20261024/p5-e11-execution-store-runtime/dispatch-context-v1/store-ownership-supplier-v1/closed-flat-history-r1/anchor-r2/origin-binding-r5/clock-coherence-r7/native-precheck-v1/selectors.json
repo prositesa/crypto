@@ -1,0 +1,488 @@
+{
+  "source_head": "79cb9423cb836811a64306ff34224e4c48f0026f",
+  "failed_A": [
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "cases": 1,
+      "AST_sha256": "f746499f7fd83303fa0593314318e27f222e8c1998d1f5f6ca1c676d16a6bf77",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    }
+  ],
+  "first_B": [
+    {
+      "selector": "tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff",
+      "cases": 1,
+      "AST_sha256": "a8addd2e97c55caae384621da674f2e8622a0d15d58b78f7ade1e56142e149e5",
+      "source_file_sha256": "82c18a2e7c637c955f9608172cc1e0d900cb1bfac1b94460bfad8a41bc0d30ad",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack",
+      "cases": 1,
+      "AST_sha256": "ecf4d00d62126ae5a4af38cd58fceb5d71dbeacea80aacbecd47d0f6b0482e9b",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations",
+      "cases": 1,
+      "AST_sha256": "1f1c3fa53ad4be7fdc3f42406f078f33c99859b700ef4b042d347634f9664f78",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps",
+      "cases": 4,
+      "AST_sha256": "ea2d462d24d926d9cd0d0565dbea04dc27bff99247b27009b1c58fce7d9a7f1e",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "stage"
+          ],
+          "values_AST": [
+            "'fill'",
+            "'order'",
+            "'outbox'",
+            "'last_financial_checkpoint'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state",
+      "cases": 3,
+      "AST_sha256": "537c2384c298b172c72203e89673d8d7a49626e07b35c873e0ce4e2ddeda261f",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "stage"
+          ],
+          "values_AST": [
+            "'order'",
+            "'outbox'",
+            "'last_checkpoint'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill",
+      "cases": 1,
+      "AST_sha256": "126a527fec2adb5cc3b5321237eb8d1368c5dd38e28d81317acf1c8b19e02dfe",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write",
+      "cases": 1,
+      "AST_sha256": "2c753550ceb381358516575c60563d9b9e1c2050796fd07f1f52dcc9548b9268",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay",
+      "cases": 2,
+      "AST_sha256": "4211ac43f5e0ea93111262639ee9660cc8630294fb53b25b67db2df544ea2d91",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "mode"
+          ],
+          "values_AST": [
+            "'terminal'",
+            "'unknown'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome",
+      "cases": 1,
+      "AST_sha256": "010943f0701a0e5fb8635de40ab7267bb9b44bd4e0573b036bb49c197ecf9c7a",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome",
+      "cases": 1,
+      "AST_sha256": "862a3438bda0dd6b53a1d2305a6b517b45ee396d701de4bfae8272379a97c4ea",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication",
+      "cases": 1,
+      "AST_sha256": "0a6256e6d66012d5fd3d3af59d01f2c01f6fa498abfc15c0c60b19adcb95fb7a",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay",
+      "cases": 2,
+      "AST_sha256": "c6367a2e59f63aec370176f7191ab06e73cf6bcbfe59d7cdc5da93c88b4771c7",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "later_receive"
+          ],
+          "values_AST": [
+            "False",
+            "True"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors",
+      "cases": 2,
+      "AST_sha256": "12a9cb343ca49f8c38363bc31fb1d0c6fab28080bb078725668d86e2d46323f5",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "complete"
+          ],
+          "values_AST": [
+            "False",
+            "True"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation",
+      "cases": 1,
+      "AST_sha256": "c7a529c06218bc575f93a948a1afe9a9f32cb25d79ad2dc62246b067140f9405",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction",
+      "cases": 3,
+      "AST_sha256": "8dfbd17e8e447c14c2e0aba323c0f08c6d678925da4f30b609fae6b59143435c",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "status"
+          ],
+          "values_AST": [
+            "OrderStatus.CANCELED",
+            "OrderStatus.EXPIRED",
+            "OrderStatus.REJECTED"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically",
+      "cases": 1,
+      "AST_sha256": "b0664710250b0ae4f43b01561a3bbf26ad495ae03cc5b2a937350c14cf5a4abc",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused",
+      "cases": 1,
+      "AST_sha256": "054078f19e34f0fe4122afeb72e30dfe547051ac9d15687c8a6cdf0a1348baf8",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects",
+      "cases": 1,
+      "AST_sha256": "128f7454d7e51e3b56851be71003770a9a41ed7101a2ea5a5a59293bae79dba3",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay",
+      "cases": 1,
+      "AST_sha256": "2fae9aae6194401abdafc2b9075f63e4954608bab98d724983f16e6922af8f95",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity",
+      "cases": 1,
+      "AST_sha256": "cb9d9c21402b79ed9a74b81920dbd16c0e65f504d807fede53d00a256b9d1f34",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect",
+      "cases": 1,
+      "AST_sha256": "1b469ed08b8db25c4d4b666563a6ec4be6d23955de21e33f04464302fa7c0be1",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority",
+      "cases": 1,
+      "AST_sha256": "130282278d37e4ae8ef86c9a9cb8ffded5341101f03604d66399d6cfeaae8123",
+      "source_file_sha256": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect",
+      "cases": 1,
+      "AST_sha256": "93ed0fb32ada5406343241e0ec778e22c7b2b1f8013add1b9d1631ece125b7d4",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_actual_mismatched_dispatch_origin_rolls_back_native_tx1",
+      "cases": 1,
+      "AST_sha256": "3927d0874b3f2126d6648f3f7824f4b70da19b8260cecb2f154a3b096628352a",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes",
+      "cases": 1,
+      "AST_sha256": "5d6a8d0eb872237302df83ca24510108386c843c47dc014b5af5219681e153c5",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback",
+      "cases": 1,
+      "AST_sha256": "bc844c9b9b226e78a9cef8fa82f2e2328f0ad3cf73806d7c9ff03ecc24d0e1e6",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused",
+      "cases": 2,
+      "AST_sha256": "13890cef5a46fdee57d293861ea5eb5040a990e31ffdd22862ae36e43bb00d12",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "target"
+          ],
+          "values_AST": [
+            "'owner'",
+            "'backend'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit",
+      "cases": 1,
+      "AST_sha256": "e0b4864e52442892d0382c22179fd672a729772eb172a55c060321f00c088f39",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1",
+      "cases": 4,
+      "AST_sha256": "569aa13dc231b7a82b5758302d51fe629a2100f5eff8c7bca0790be8edd98f92",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "stage"
+          ],
+          "values_AST": [
+            "'intent'",
+            "'dispatch'",
+            "'order'",
+            "'final_checkpoint'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority",
+      "cases": 1,
+      "AST_sha256": "b60ce01f5bf477c4b8b553068719f448bdfccc37cfbf3547ef74578ed88314be",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch",
+      "cases": 1,
+      "AST_sha256": "f928bb77ec84a066099928ab454ecb9d98c812c7b832abfee22eb3f19b565fac",
+      "source_file_sha256": "fb660412028df4036f72dc3591eadd773badac1b3ae3b7e0a6ddc0b8d55dda56",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "cases": 1,
+      "AST_sha256": "f746499f7fd83303fa0593314318e27f222e8c1998d1f5f6ca1c676d16a6bf77",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "cases": 1,
+      "AST_sha256": "1797447710105ff34114370886bd9c95237af1448242606ade31befaa22e5398",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "cases": 1,
+      "AST_sha256": "268b8c98a7e2c0a1d27af9f712af75e436656b2ee02c2686c27129e827a67015",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+      "cases": 1,
+      "AST_sha256": "36c6912c8f914d7b53df2a921b97958f9f18904d2943f623298ecca4811b6a59",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+      "cases": 1,
+      "AST_sha256": "6286eed78b67e8a723a69c2658761d2401362efafa1eb617df6a86df756cb6e3",
+      "source_file_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer; actual remaining R4 failed case",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease",
+      "cases": 1,
+      "AST_sha256": "6eb41ac86b22b6e3283f0e28fd8e288ba3d21182d3b9a7b4ee0a1d1c73bafca1",
+      "source_file_sha256": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease",
+      "cases": 2,
+      "AST_sha256": "c72e4eeaaffb6f9c95a0d58b2db9fb1c1c8143ca91f6f560d45a79ad3efe7b73",
+      "source_file_sha256": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "caller"
+          ],
+          "values_AST": [
+            "'task'",
+            "'thread'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope",
+      "cases": 1,
+      "AST_sha256": "5b370d0b3b19dc48fa7c8458c1cca6707d8788b0ee897fa3bc343c4239d14b9a",
+      "source_file_sha256": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned",
+      "cases": 2,
+      "AST_sha256": "f2f6d2dda2aad8659dacc83d964bdaa4d5dbe304a166bb6f7c445274cfc3597e",
+      "source_file_sha256": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": [
+        {
+          "names": [
+            "field"
+          ],
+          "values_AST": [
+            "'registry'",
+            "'lock'"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes",
+      "cases": 1,
+      "AST_sha256": "41c2916231c4de8bc9bf8087b2cd53802f0b330107b5873990516e8a9d09f48d",
+      "source_file_sha256": "772d74aa1c8b08134bc8bd571410fd7f66dc0f4dace66f055a5d1470687c2755",
+      "reason": "actual transitive changed dispatch_data helper/guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_duplicate_receipt_matches_committed_dispatched_ledger_not_original_caller",
+      "cases": 1,
+      "AST_sha256": "5daf090b20d26746699f408abae8dad489bd02ae9d0f85d073b934b3be8a3833",
+      "source_file_sha256": "4f36cb9aabed3bfdbb20e8a754efcf1223526ebaa56410e1683766c8d5da7c1f",
+      "reason": "actual direct public TX1 guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority",
+      "cases": 1,
+      "AST_sha256": "bc4ac0c2304143bcb5e3c41b557ef61ee6138beaba47ff066c379778e80051e5",
+      "source_file_sha256": "4f36cb9aabed3bfdbb20e8a754efcf1223526ebaa56410e1683766c8d5da7c1f",
+      "reason": "actual direct public TX1 guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit",
+      "cases": 1,
+      "AST_sha256": "74c10c042f555afd5b8fb9a4189f86ae85b6d9742842e179b7acf0954e024872",
+      "source_file_sha256": "4f36cb9aabed3bfdbb20e8a754efcf1223526ebaa56410e1683766c8d5da7c1f",
+      "reason": "actual direct public TX1 guard consumer",
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_requires_actual_durable_approval_and_current_ledger",
+      "cases": 1,
+      "AST_sha256": "f9374396cd6471387c6cb10c7bbd399403f304267c5f0f5bb9279659566011c8",
+      "source_file_sha256": "4f36cb9aabed3bfdbb20e8a754efcf1223526ebaa56410e1683766c8d5da7c1f",
+      "reason": "actual direct public TX1 guard consumer",
+      "parametrize": []
+    }
+  ],
+  "expected_counts": {
+    "A": 1,
+    "B": 61
+  },
+  "all_other44functions60cases_AST_held": true,
+  "reserved_request": false,
+  "native_runs": 0
+}

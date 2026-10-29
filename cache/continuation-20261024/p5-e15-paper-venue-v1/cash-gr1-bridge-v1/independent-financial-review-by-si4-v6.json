@@ -1,0 +1,64 @@
+{
+  "status": "CLOSED0",
+  "reviewer": "/root/si4_acceptance_audit",
+  "findings": [],
+  "scope": "Integrated PR41 financialtest3 delta on combinedsource, reusing prior producer/Root2 reviews; source/oracle/faultsetup review only.",
+  "source_head": "b35f7fb296a0cfca34dfec4b0e80add516d79914",
+  "source_file_count": 1739,
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E15-CAUSAL9-UNION-SOURCE-20261029\\source",
+  "source_zip_sha256": "3f48b095790be702cec205e114afb775a08f52d82285c92fdea55178a1a89fcc",
+  "source_manifest_sha256": "0bdc03c8f2ef326456c0377b6bf41ede2115b601b72e7819b4ea6d8f69f7aa3e",
+  "reviewed_test_pins": {
+    "tests/unit/paper/test_financial_root.py": "5efd17aef16fb0c01bdd43c1f1d781febbe1b3072b3b9b422d717266d103d4ac",
+    "tests/unit/paper/test_financial_guard.py": "3ba3c9572995cffe2d40bcd1197f83b7e3425d1f2350332e1aac5ce0ae9d52fc",
+    "tests/unit/paper/test_financial_restart.py": "2ea4c2a962d5c92e8d3bac6d7bf79fd1e27be690ec3f9e9a5909cf11c78e32d9"
+  },
+  "batch_base": "02494205eb004e8b34df14c79e85acb2685c75ec",
+  "actual_batch_changes": [
+    "docs/HANDOFF.md",
+    "tests/unit/paper/test_financial_guard.py",
+    "tests/unit/paper/test_financial_restart.py",
+    "tests/unit/paper/test_financial_root.py"
+  ],
+  "other1735_Git_blobs_modes_types_held_to_batch_base": true,
+  "all1739ZIP_fileSHA_verified_in_review": true,
+  "protected_reused_pins": {
+    "src/trader_domain/venue_core.py": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+    "tests/unit/sim/test_venue_core.py": "50131aad5e048a718feb581c685c490d7cc112c63b275a78fcbc5d74f1865fbf",
+    "src/trader_domain/paper_financial.py": "e3b40780c5836308e11b53f4a0293b80cdcad5b419850d0ceb929bd26a42d782",
+    "src/trader/store/repos/paper_financial.py": "e830b803407e23a71bc17a61be26d75c543ddfd451eb74ededebc6956b79b22a"
+  },
+  "source_scope": {
+    "added_helper": "expected_up8 independent integerceil1e-8",
+    "changed_existing_defs": [
+      "test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store",
+      "test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint",
+      "test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding",
+      "test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen"
+    ],
+    "financial_literal_case_count": 54,
+    "no_reserved_request": true,
+    "pooled403_whole_function_AST_held": true,
+    "inverse403_tail_encode_metadata_outbox_audit_reopen_balances_AST_held": true,
+    "metadata_helper_AST_held": true,
+    "both_original_AuditIntegrityError_context_AST_held": true
+  },
+  "oracle_review": "All6 explicit Fraction expressions plusbaseline match independent73e788/originalP4: fee6/10000, slip2/1000, wholewalletK forinverseLONG, funding0. Expected_up8 uses integerceil, no producthelper. FoursemanticIDs preserveinverse/side/entry inputs. NoGraph403scalar/limits/LIVEformula change.",
+  "corruption_review": "Actual0002_paper trigger68-70 is RAISE(ABORT,'append-only row'). SameUPDATE mustfirstraiseIntegrityError, provingguard/row. ThenfixedtriggerDROP, payloadfault, exactcapturedsqlite_masterDDLrestore in finally withinoriginalwriter.transaction, andquerysameDDL. Writer.execute onlytranslatesauthorizererrors; caughtstatementABORT doesnotpoison wrappertransaction; anyescapingfault rollsback. ExistingE4samefixedtriggerpattern retained; productionunchanged.",
+  "actual_validation_contexts": "capture→financial_cut→auditednative+financialreplay. restart→PaperVenueconstructor→store.latest→_validated_read→native+financialvalidation. Original malformedpayload{} contexts expectAuditIntegrityError unchanged; no fixture exception accepted asproductkill.",
+  "reused_reviews": {
+    "Root2time83055": "83055d7e6d7c4f26a7a88d0049b7b9b1cb69fb6fd43d07cdedaa05774bc5349a",
+    "GR1cause73e788": "73e788e557d13c28f66e749f95e9cb33ecedfe12b0523a30a4b9aa638c28aeec",
+    "403tail7a22": "7a22fb218fb661cc196ca5c52151a82af32d383b43379373acee011fdc4ccb4c",
+    "capturev5": "6f9bebcab4fc17087754254f2343c63b250a99ebabc999a7ecbd0f7d607b9d69"
+  },
+  "saved_author_evidence_read": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\failed9-oracle-and-corruption-repair-v1\\source-static-qualified.json": "e89e6a2e28ea83ea5f4c8399479b92a0f92f57a8cbb9712163cf2548dd87ad74",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\failed9-oracle-and-corruption-repair-v1\\pure-literal-and-source-scope-qualified.json": "c91c0d90d3ef1efc4277f184f4e236b8368034aa940943d0bbf8ea5a39b9b549",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\failed9-oracle-and-corruption-repair-v1\\static-qualified.json": "c3e1ebd0d660b60d415dd1b0a2be28e834435de604e51e75e72d1d1a9cf310ed"
+  },
+  "static_boundary": "c3e1 retains unchangedroot/guard checks andfreshrestart check afterpublicwriter.queryAPIrepair; alloldstatic failures preserved. No reviewer checkreplay orwholetools acceptance.",
+  "known_limits": "D4source622=30PASS9FAIL/Bnotrun held. Post-firstfailure403/audit/reopen/corruption tails still needactualfinalexecution. Dependencyunion/retainedpasses needexactpacket inputqualification. No whole1739source/gate/phaseacceptance.",
+  "reviewer_source_Git_native_test_import_pure_replays": 0,
+  "next": "Root exactcurrentbundle release for failed9+newRoot4+concretelyaffectedarchitecture, thenFIRSTB114; no routineGREEN replay."
+}

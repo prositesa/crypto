@@ -1,0 +1,27 @@
+...........F.....................................                        [100%]
+================================== FAILURES ===================================
+_____ test_no_line_claims_a_voided_state_without_any_marker[SECURITY.md] ______
+
+document = 'SECURITY.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['SECURITY.md...uirements re'] == []
+E         
+E         Left contains one more item: 'SECURITY.md:384: **Historical platform record (Windows-specific mechanism/evidence only; non-platform requirements re'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[SECURITY.md]
+1 failed, 48 passed in 1.00s

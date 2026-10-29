@@ -1,0 +1,20 @@
+..........................F......................                        [100%]
+================================== FAILURES ===================================
+_____________ test_every_cited_spec_file_exists[ARCHITECTURE.md] ______________
+
+document = 'ARCHITECTURE.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_every_cited_spec_file_exists(document: str) -> None:
+        cited = set(SPEC_REF.findall(_read(document)))
+>       assert {name for name in cited if not (DOCS / "spec" / name).is_file()} == set()
+E       AssertionError: assert {'gemini-prio...026-10-32.md'} == set()
+E         
+E         Extra items in the left set:
+E         'gemini-priority-2026-10-32.md'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:176: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_every_cited_spec_file_exists[ARCHITECTURE.md]
+1 failed, 48 passed in 1.06s

@@ -1,0 +1,32 @@
+..F..............................................                        [100%]
+================================== FAILURES ===================================
+_ test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[DEPLOYMENT_DESKTOP.md] _
+
+document = 'DEPLOYMENT_DESKTOP.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause(
+        document: str,
+    ) -> None:
+        unmarked = []
+        for number, line in enumerate(_read(document).splitlines(), 1):
+            if line.startswith(LEFT_AS_IS):
+                continue
+            for segment in line.split(ALIGNED)[1:]:
+                end = CURRENT_END.search(segment)
+                current = segment[: end.start()] if end else segment
+                unmarked += [
+                    f"{document}:{number}: {clause.strip()[:120]}"
+                    for clause in re.split(r";|\. ", current)
+                    if VOIDED.search(clause) and not MARKER.search(clause)
+                ]
+>       assert unmarked == []
+E       assert ['DEPLOYMENT_...t, journaled'] == []
+E         
+E         Left contains one more item: "DEPLOYMENT_DESKTOP.md:97: the wizard blocks Enable until the terms-gate acceptance is recorded, and enabling is the user's explicit act, journaled"
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:92: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[DEPLOYMENT_DESKTOP.md]
+1 failed, 48 passed in 0.90s

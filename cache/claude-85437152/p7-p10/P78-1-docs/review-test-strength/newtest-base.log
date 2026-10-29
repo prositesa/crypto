@@ -1,0 +1,337 @@
+......FFFFFFFFFFFFFF............FF......F......F.                        [100%]
+================================== FAILURES ===================================
+___ test_no_line_claims_a_voided_state_without_any_marker[ARCHITECTURE.md] ____
+
+document = 'ARCHITECTURE.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['ARCHITECTUR...12 not reque'] == []
+E         
+E         Left contains 3 more items, first extra item: 'ARCHITECTURE.md:357: | AR-P-07 | 7 Claude provider | `providers/claude`; flag sets for Form A and T | PRB-01..07, 18; VP-'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+___ test_no_line_claims_a_voided_state_without_any_marker[AI_PROVIDERS.md] ____
+
+document = 'AI_PROVIDERS.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['AI_PROVIDER... requested; '] == []
+E         
+E         Left contains 3 more items, first extra item: 'AI_PROVIDERS.md:181: - Shipped state: `providers/gemini` is an interface-conforming stub: `probe` returns DISABLED (POLIC'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+_ test_no_line_claims_a_voided_state_without_any_marker[DEPLOYMENT_DESKTOP.md] _
+
+document = 'DEPLOYMENT_DESKTOP.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       assert ['DEPLOYMENT_... requested |'] == []
+E         
+E         Left contains 2 more items, first extra item: 'DEPLOYMENT_DESKTOP.md:100: | DP-W6 Test Gemini (`agy_cli`) | Reads the card | none run | UNAVAILABLE (POLICY): "Subscription in'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+______ test_no_line_claims_a_voided_state_without_any_marker[README.md] _______
+
+document = 'README.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['README.md:1...d | RD-Q-24 '] == []
+E         
+E         Left contains 4 more items, first extra item: 'README.md:150: | RD-P-03 | Gemini: Antigravity CLI `agy`; the consumer Gemini CLI is retired | DISABLE_UNTIL_VERIFI'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+_____ test_no_line_claims_a_voided_state_without_any_marker[GLOSSARY.md] ______
+
+document = 'GLOSSARY.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['GLOSSARY.md...5, 1.2 (`agy'] == []
+E         
+E         Left contains 4 more items, first extra item: 'GLOSSARY.md:109: | D-05 | Provider matrix (verdicts from providers.md §9, VERIFIED/REQUIRES_VERIFICATION carried ther'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+_____ test_no_line_claims_a_voided_state_without_any_marker[SECURITY.md] ______
+
+document = 'SECURITY.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_no_line_claims_a_voided_state_without_any_marker(document: str) -> None:
+        bare = [
+            f"{document}:{number}: {line[:100]}"
+            for number, line in enumerate(_read(document).splitlines(), 1)
+            if STALE_STATE.search(line)
+            and not MARKER.search(line)
+            and ALIGNED not in line
+            and "status 2026-10-29" not in line.lower()
+            and not line.startswith(LEFT_AS_IS)
+        ]
+>       assert bare == []
+E       AssertionError: assert ['SECURITY.md..., PRB-12 not'] == []
+E         
+E         Left contains 3 more items, first extra item: 'SECURITY.md:370: Terms gate (AP-40), as amended. USER DEPARTURE 2026-10-09 (RD-Q-22, RD-Q-23, RD-Q-25): the user acce'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:106: AssertionError
+_ test_a_voided_definition_row_opens_with_the_voiding[AI_PROVIDERS.md-| AP-40 |] _
+
+document = 'AI_PROVIDERS.md', prefix = '| AP-40 |'
+
+    @pytest.mark.parametrize(("document", "prefix"), VOIDED_ROWS)
+    def test_a_voided_definition_row_opens_with_the_voiding(document: str, prefix: str) -> None:
+        rows = [line for line in _read(document).splitlines() if line.startswith(prefix)]
+        assert rows
+>       assert all(row[len(prefix) :].lstrip().startswith("VOID") for row in rows)
+E       assert False
+E        +  where False = all(<generator object test_a_voided_definition_row_opens_with_the_voiding.<locals>.<genexpr> at 0x000001D99E0785E0>)
+
+tests\unit\brain\test_provider_doc_alignment.py:113: AssertionError
+_ test_a_voided_definition_row_opens_with_the_voiding[README.md-| RD-P-07 |] __
+
+document = 'README.md', prefix = '| RD-P-07 |'
+
+    @pytest.mark.parametrize(("document", "prefix"), VOIDED_ROWS)
+    def test_a_voided_definition_row_opens_with_the_voiding(document: str, prefix: str) -> None:
+        rows = [line for line in _read(document).splitlines() if line.startswith(prefix)]
+        assert rows
+>       assert all(row[len(prefix) :].lstrip().startswith("VOID") for row in rows)
+E       assert False
+E        +  where False = all(<generator object test_a_voided_definition_row_opens_with_the_voiding.<locals>.<genexpr> at 0x000001D99E079300>)
+
+tests\unit\brain\test_provider_doc_alignment.py:113: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-07 |] _
+
+document = 'ARCHITECTURE.md', prefix = '| AR-P-07 |'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+        row = _row(document, prefix)
+        for hit in EXIT_KEYS_AND_PROBES.finditer(row):
+            before = row[: hit.start()]
+>           assert "VOID" in before or "former" in before[-60:], f"{prefix} {hit.group()}"
+E           AssertionError: | AR-P-07 | PRB-01
+E           assert ('VOID' in '| AR-P-07 | 7 Claude provider | `providers/claude`; flag sets for Form A and T | ' or 'former' in 'provider | `providers/claude`; flag sets for Form A and T | ')
+
+tests\unit\brain\test_provider_doc_alignment.py:131: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-08 |] _
+
+document = 'ARCHITECTURE.md', prefix = '| AR-P-08 |'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+        row = _row(document, prefix)
+        for hit in EXIT_KEYS_AND_PROBES.finditer(row):
+            before = row[: hit.start()]
+>           assert "VOID" in before or "former" in before[-60:], f"{prefix} {hit.group()}"
+E           AssertionError: | AR-P-08 | PRB-14
+E           assert ('VOID' in '| AR-P-08 | 8 Gemini slot, local model | `providers/gemini` (DISABLED, M§4 text); `providers/local`, bridge, D-33 limits | ' or 'former' in 'SABLED, M§4 text); `providers/local`, bridge, D-33 limits | ')
+
+tests\unit\brain\test_provider_doc_alignment.py:131: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 7 | Claude provider |] _
+
+document = 'README.md', prefix = '| 7 | Claude provider |'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+        row = _row(document, prefix)
+        for hit in EXIT_KEYS_AND_PROBES.finditer(row):
+            before = row[: hit.start()]
+>           assert "VOID" in before or "former" in before[-60:], f"{prefix} {hit.group()}"
+E           AssertionError: | 7 | Claude provider | PRB-01
+E           assert ('VOID' in '| 7 | Claude provider | `providers/claude`, flag sets for Form A and T | ' or 'former' in 'provider | `providers/claude`, flag sets for Form A and T | ')
+
+tests\unit\brain\test_provider_doc_alignment.py:131: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 8 | Gemini provider] _
+
+document = 'README.md', prefix = '| 8 | Gemini provider'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+>       row = _row(document, prefix)
+              ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\brain\test_provider_doc_alignment.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = 'README.md', prefix = '| 8 | Gemini provider'
+
+    def _row(document: str, prefix: str) -> str:
+>       return next(line for line in _read(document).splitlines() if line.startswith(prefix))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests\unit\brain\test_provider_doc_alignment.py:72: StopIteration
+_____________ test_ar_d_05_builds_gemini_as_a_connected_provider ______________
+
+    def test_ar_d_05_builds_gemini_as_a_connected_provider() -> None:
+        line = next(text for text in _read("ARCHITECTURE.md").splitlines() if text.startswith("AR-D-05"))
+        decision = line.split(ALIGNED, 1)[0]
+>       assert "as a real, connected provider" in decision
+E       AssertionError: assert 'as a real, connected provider' in 'AR-D-05 (PROPOSED). Phase 6 builds the shared harness (first consumer). Phase 8 adds the local model (M§84 has no pha...1, ratified) and one download from sqlite.org for AR-VP-02 (allowed once); everything else to download stayed NOT RUN.'
+
+tests\unit\brain\test_provider_doc_alignment.py:137: AssertionError
+_____ test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names ______
+
+    def test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names() -> None:
+        text = _read("ARCHITECTURE.md")
+        claim = re.search(r"`keys\.PHASE_EXIT_NAMES` holds phases ([0-9, and]+) only", text)
+>       assert claim is not None
+E       assert None is not None
+
+tests\unit\brain\test_provider_doc_alignment.py:144: AssertionError
+_________ test_the_terms_chip_line_lists_every_terms_status_in_order __________
+
+    def test_the_terms_chip_line_lists_every_terms_status_in_order() -> None:
+>       line = next(t for t in _read("GLOSSARY.md").splitlines() if t.startswith("- terms chip:"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests\unit\brain\test_provider_doc_alignment.py:179: StopIteration
+_____ test_the_claude_and_gemini_chips_in_ai_providers_match_the_register _____
+
+    def test_the_claude_and_gemini_chips_in_ai_providers_match_the_register() -> None:
+        text = _read("AI_PROVIDERS.md")
+        claude = re.search(r"the Claude Pro and Max chip is ([A-Z_]+)", text)
+        gemini = re.search(r"every consumer Gemini plan \([^)]*\) is therefore ([A-Z_]+)", text)
+>       assert claude is not None and gemini is not None
+E       assert (None is not None)
+
+tests\unit\brain\test_provider_doc_alignment.py:189: AssertionError
+_______ test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv ________
+
+    def test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv() -> None:
+        row = _row("GLOSSARY.md", "| `agy_cli` |")
+        form_a = row.split("|")[3]
+        flags = re.findall(r"--[a-z][a-z-]*", form_a)
+>       assert flags
+E       assert []
+
+tests\unit\brain\test_provider_doc_alignment.py:217: AssertionError
+__________ test_gl_brain_terms_keep_the_canary_repair_and_seat_rules __________
+
+    def test_gl_brain_terms_keep_the_canary_repair_and_seat_rules() -> None:
+        text = _read("GLOSSARY.md")
+>       canary = next(t for t in text.splitlines() if t.startswith("- canary:"))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+tests\unit\brain\test_provider_doc_alignment.py:230: StopIteration
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[ARCHITECTURE.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[AI_PROVIDERS.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[DEPLOYMENT_DESKTOP.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[README.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[GLOSSARY.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_no_line_claims_a_voided_state_without_any_marker[SECURITY.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_a_voided_definition_row_opens_with_the_voiding[AI_PROVIDERS.md-| AP-40 |]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_a_voided_definition_row_opens_with_the_voiding[README.md-| RD-P-07 |]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-07 |]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-08 |]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 7 | Claude provider |]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 8 | Gemini provider]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_ar_d_05_builds_gemini_as_a_connected_provider
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_terms_chip_line_lists_every_terms_status_in_order
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_claude_and_gemini_chips_in_ai_providers_match_the_register
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_agy_row_of_gl_1_2_uses_only_flags_of_the_shipped_argv
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_gl_brain_terms_keep_the_canary_repair_and_seat_rules
+18 failed, 31 passed in 5.69s

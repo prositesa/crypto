@@ -1,0 +1,16 @@
+...............................................F.                        [100%]
+================================== FAILURES ===================================
+__________ test_gl_brain_terms_keep_the_canary_repair_and_seat_rules __________
+
+    def test_gl_brain_terms_keep_the_canary_repair_and_seat_rules() -> None:
+        text = _read("GLOSSARY.md")
+        canary = next(t for t in text.splitlines() if t.startswith("- canary:"))
+        assert CANARY in canary
+        seat = next(t for t in text.splitlines() if t.startswith("- seat fallback:"))
+>       assert "ever decides alone" in seat
+E       AssertionError: assert 'ever decides alone' in '- seat fallback: the seat of an abstaining brain may pass to the next brain for the role, so Gemini may decide alone when every other brain abstains.'
+
+tests\unit\brain\test_provider_doc_alignment.py:238: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_gl_brain_terms_keep_the_canary_repair_and_seat_rules
+1 failed, 48 passed in 1.12s

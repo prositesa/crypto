@@ -1,0 +1,113 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_dispatch_runtime.py::test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff tests/unit/execution/test_native_oms_outcome.py::test_actual_definitive_no_snapshot_rejection_releases_no_fill_without_fake_ack tests/unit/execution/test_native_oms_outcome.py::test_actual_indeterminate_observation_keeps_whole_h1_and_durable_unknown_obligations tests/unit/execution/test_native_oms_outcome.py::test_actual_sql_failure_rolls_back_order_h1_effects_and_all_financial_steps tests/unit/execution/test_native_oms_outcome.py::test_actual_unknown_sql_failure_rolls_back_whole_outcome_and_financial_state tests/unit/execution/test_native_oms_outcome.py::test_aggregate_terminal_cumulative_cannot_create_an_unwitnessed_fill tests/unit/execution/test_native_oms_outcome.py::test_changed_native_trade_fact_refuses_before_any_financial_write tests/unit/execution/test_native_oms_outcome.py::test_committed_order_outcome_and_obligations_survive_duplicate_and_reopen_without_replay tests/unit/execution/test_native_oms_outcome.py::test_foreign_actual_writer_cannot_publish_prepared_native_order_outcome tests/unit/execution/test_native_oms_outcome.py::test_foreign_real_store_with_matching_native_state_cannot_publish_outcome tests/unit/execution/test_native_oms_outcome.py::test_legacy_fill_cannot_split_an_existing_native_financial_publication tests/unit/execution/test_native_oms_outcome.py::test_native_duplicate_uses_committed_effects_without_financial_or_sql_replay tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors tests/unit/execution/test_native_oms_outcome.py::test_native_partial_fill_then_cancel_retains_known_filled_units_pending_reconciliation tests/unit/execution/test_native_oms_outcome.py::test_native_zero_fill_terminal_releases_only_original_h1_in_one_financial_transaction tests/unit/execution/test_native_oms_outcome.py::test_partial_then_final_unique_fill_publishes_original_delta_and_terminal_atomically tests/unit/execution/test_native_oms_outcome.py::test_postprepare_replacement_of_actual_oms_writer_is_refused tests/unit/execution/test_native_oms_outcome.py::test_prepared_fill_loses_actual_native_ledger_cas_without_replaying_effects tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_order_outcome_loses_ledger_cas_without_effect_replay tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_retains_exact_subtype_metadata_and_canonical_journal_identity tests/unit/execution/test_native_oms_outcome.py::test_prepared_native_write_seal_covers_subtype_only_metadata_before_any_store_effect tests/unit/execution/test_native_oms_outcome.py::test_restart_recovers_financial_fill_and_original_effects_without_fresh_authority tests/unit/execution/test_native_tx1.py::test_actual_clock_root_change_makes_preparation_stale_without_effect tests/unit/execution/test_native_tx1.py::test_actual_mismatched_dispatch_origin_rolls_back_native_tx1 tests/unit/execution/test_native_tx1.py::test_expired_preparation_lease_never_publishes tests/unit/execution/test_native_tx1.py::test_original_fee_operations_are_held_before_the_actual_source_callback tests/unit/execution/test_native_tx1.py::test_postprepare_foreign_real_store_replacement_is_refused tests/unit/execution/test_native_tx1.py::test_real_prepared_decision_and_dispatch_commit_as_one_full_native_unit tests/unit/execution/test_native_tx1.py::test_real_sql_failure_rolls_back_whole_native_tx1 tests/unit/execution/test_native_tx1.py::test_restart_reuses_actual_committed_native_tx1_without_fresh_authority tests/unit/execution/test_native_tx1.py::test_twenty_actual_concurrent_preparations_publish_one_dispatch tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts tests/unit/risk/test_prepared_entry_leases.py::test_cancelled_admission_retires_only_its_actual_native_owner_lease tests/unit/risk/test_prepared_entry_leases.py::test_foreign_task_and_thread_cannot_publish_an_active_actual_owner_lease tests/unit/risk/test_prepared_entry_leases.py::test_real_native_publication_lease_expires_after_its_actual_scope tests/unit/risk/test_prepared_entry_leases.py::test_replaced_owner_registry_is_refused_and_original_registry_is_cleaned tests/unit/risk/test_prepared_entry_leases.py::test_separate_actual_owners_keep_independent_live_preparation_lifetimes tests/unit/store/test_e4_tx1.py::test_duplicate_receipt_matches_committed_dispatched_ledger_not_original_caller tests/unit/store/test_e4_tx1.py::test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority tests/unit/store/test_e4_tx1.py::test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit tests/unit/store/test_e4_tx1.py::test_tx1_requires_actual_durable_approval_and_current_ledger
+.............................................FF..............            [100%]
+=================================== FAILURES ===================================
+_ test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_fresh_terminal_met0')
+
+    def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            original = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, original)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            filled = rig.publisher.fill(
+                rig.fill.dispatch.key,
+                rig.fill.order,
+                fill_evidence(rig.fill, delta=rig.fill.order.quantity / 2),
+            )
+            canceled = rig.publisher.outcome(
+                rig.fill.dispatch.key,
+                filled.order,
+                native(
+                    filled.order,
+                    OrderStatus.CANCELED,
+                    filled.order.cumulative_quantity,
+                    exchange_ms=1200,
+                ),
+            )
+            assert canceled.order.state is OrderState.CANCELED
+            _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
+            candidate = make_intent(book=RiskBook.LIVE, origin=IntentOrigin.AI)
+            assert source.occupied(candidate).owner(candidate.instrument_key) is None
+>           rig.risk.runtime.intents.receive(candidate)
+
+tests/unit/execution/test_ownership_supplier.py:678: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/execution.py:360: in receive
+    return Repository(self.owner, AuditContext(row.origin, "intent.receive", row.book)).insert(
+src/trader/store/repos/base.py:322: in insert
+    return self.owner.call(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:88: in call
+    return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+writer = <trader.store.connection.WriterConnection object at 0x763e2d341550>
+
+    def apply(writer: WriterConnection) -> R:
+        require_full(writer)
+        with writer.transaction():
+            prior = load_row(writer, type(record), key, self.clock)
+            if prior is not None:
+                if prior != record:
+>                   raise RepositoryConflictError("ROW_CONTENT_CONFLICT")
+E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT
+
+src/trader/store/repos/base.py:304: RepositoryConflictError
+_ test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_terminal_filled_re0')
+
+    def test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            intent = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, intent)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            event = fill_evidence(rig.fill, OrderStatus.FILLED, rig.fill.order.quantity)
+            rig.publisher.fill(rig.fill.dispatch.key, rig.fill.order, event)
+            assert source.occupied(intent).owner(intent.instrument_key) is intent.origin
+            _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID)
+            financial_before = rig.risk.durable.repository.financial_snapshot()
+            count_before = rig.fill.journal.owner.call(
+                lambda writer: writer.query("SELECT count(*) FROM audit_log")
+            )
+            replacement = make_intent(
+                book=RiskBook.LIVE, origin=IntentOrigin.AI, created_utc_ns=intent.created_utc_ns - 1
+            )
+>           assert replacement.intent_id != intent.intent_id
+E           AssertionError: assert 'ti_21CNG6TWEPVSY8HKW443R09SSR' != 'ti_21CNG6TWEPVSY8HKW443R09SSR'
+E            +  where 'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.005')), reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000.00'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref='dec_01JA0000000000000000000000', authority_kind=<AuthorityKind.PLAN: 'PLAN'>, authority_valid_until_utc_ns=1791622800000000000, authority_scope=AuthorityScope(symbols=('BTCUSDT',), clusters=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619199999999999).intent_id
+E            +  and   'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>, trade_ref='NEW', target_ref='NONE', trigger_ref='opp_01JC0000000000000000000000', leg=0, order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760'), time_in_force=<TimeInForce.GTC: 'GTC'>, sizing=SizingSpec(basis=<SizingBasis.RISK_FRACTION: 'RISK_FRACTION'>, value=Decimal('0.00015')), reduce_fraction=None, leverage_request=1, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('81518.6'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=Decimal('81000'), timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1791619200000000000).intent_id
+
+tests/unit/execution/test_ownership_supplier.py:582: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat
+2 failed, 59 passed in 869.78s (0:14:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T08:27:45.717758+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143576, "steps": {"snapshot": {"exit": 0, "seconds": 15.6, "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}", "files": 1705, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 871.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 59}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do", "kind": "failed", "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388", "lines": ["E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"]}, {"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat", "kind": "failed", "fingerprint": "3d5908f81a1ee3b7b556df6000eb375ca267ee61d3faff476cde5144cb2f8ce3", "lines": ["E           AssertionError: assert 'ti_21CNG6TWEPVSY8HKW443R09SSR' != 'ti_21CNG6TWEPVSY8HKW443R09SSR'", "E            +  where 'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTER_LONG'>", "E            +  and   'ti_21CNG6TWEPVSY8HKW443R09SSR' = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.ENTER_LONG: 'ENTE"]}], "skips": {}}}}}

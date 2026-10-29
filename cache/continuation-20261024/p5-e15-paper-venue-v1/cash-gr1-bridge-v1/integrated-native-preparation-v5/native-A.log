@@ -1,0 +1,334 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -c pyproject.toml tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/paper_financial.py] tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/paper_cash.py] tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark tests/architecture/test_risk_static.py::test_set_1_real_risk_and_venue_helpers_never_add_different_units tests/architecture/test_exec_static.py::test_l0_execution_vocabulary_is_covered[src/trader_domain/venue_gap.py] tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_tripwires.py::test_nothing_that_trades_is_granted tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant tests/architecture/test_tripwires.py::test_e3_expiry_consumer_grant_is_exactly_the_four_native_data_contexts tests/architecture/test_tripwires.py::test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding tests/unit/scaffold/test_linux_gate.py::test_arm64_spot_list_pins_atomic_batch_keys_and_signers tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls tests/architecture/test_exec_static.py::test_real_native_prepared_entry_has_only_the_three_owned_origin_calls tests/architecture/test_exec_static.py::test_real_native_fill_issuers_have_only_four_exact_owned_calls tests/architecture/test_exec_static.py::test_real_native_order_outcome_issuers_have_only_four_exact_owned_calls tests/unit/sim/test_venue_core.py::test_funding_owned_time_survives_native_snapshot_and_restore tests/unit/sim/test_venue_core.py::test_funding_regressed_owned_clock_refuses_before_any_native_money_change tests/unit/sim/test_venue_core.py::test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry tests/unit/paper/test_financial_root.py::test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_TRANSITION_V1] tests/unit/paper/test_financial_restart.py::test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen[PAPER_FINANCIAL_V1] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[linear-buy] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[linear-sell] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[inverse-buy] tests/unit/paper/test_financial_guard.py::test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint[inverse-sell] tests/unit/paper/test_financial_guard.py::test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding
+..................F.......................F.......                       [100%]
+=================================== FAILURES ===================================
+________ test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant _________
+
+    def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+        """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
+        exempt = pinned_kraken_stream_grants()
+        phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+>       assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/order'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/order'",
+            ),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+            ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+            ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        )
+E       assert (('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/algoOrder'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/leverage'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/marginType'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/order'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/leverage'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/marginType'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'DELETE'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'PUT'"), ('src/trader/adapters/binance/trade_face.py', 'SCOPE-STREAM', "literal 'newOrderRespType'"), ('src/trader_domain/recon_model.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'ListenKeyExpired'"), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"), ('src/trader_domain/exec_journal.py', 'SCOPE-STREAM', "literal 'listenkey'"), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', 'identifier LISTENKEY_EXPIRE'), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"), ('src/trader/adapters/sim/scripts.py', 'SCOPE-STREAM', 'identifier LISTENKEY_EXPIRE'), ('src/trader/adapters/sim/scripts.py', 'SCOPE-STREAM', "literal 'LISTENKEY_EXPIRE'"), ('src/trader/adapters/paper/venue.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader/adapters/paper/venue.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'")) == (('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/algoOrder'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/leverage'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/marginType'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/dapi/v1/order'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/algoOrder'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/leverage'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/marginType'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal '/fapi/v1/order'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'DELETE'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', "literal 'PUT'"), ('src/trader/adapters/binance/trade_face.py', 'SCOPE-STREAM', "literal 'newOrderRespType'"), ('src/trader_domain/recon_model.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'ListenKeyExpired'"), ('src/trader_domain/user_events.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"), ('src/trader_domain/exec_journal.py', 'SCOPE-STREAM', "literal 'listenkey'"), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', 'identifier LISTENKEY_EXPIRE'), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired'), ('src/trader/adapters/sim/exchange.py', 'SCOPE-STREAM', "literal 'listenKeyExpired'"), ('src/trader/adapters/sim/scripts.py', 'SCOPE-STREAM', 'identifier LISTENKEY_EXPIRE'), ('src/trader/adapters/sim/scripts.py', 'SCOPE-STREAM', "literal 'LISTENKEY_EXPIRE'"))
+E         
+E         Left contains 2 more items, first extra item: ('src/trader/adapters/paper/venue.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired')
+E         
+E         Full diff:
+E           (
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/dapi/v1/algoOrder'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/dapi/v1/leverage'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/dapi/v1/marginType'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/dapi/v1/order'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/fapi/v1/algoOrder'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/fapi/v1/leverage'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/fapi/v1/marginType'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/fapi/v1/order'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'DELETE'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'POST'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_endpoints.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'PUT'",
+E               ),
+E               (
+E                   'src/trader/adapters/binance/trade_face.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'newOrderRespType'",
+E               ),
+E               (
+E                   'src/trader_domain/recon_model.py',
+E                   'SCOPE-STREAM',
+E                   'identifier ListenKeyExpired',
+E               ),
+E               (
+E                   'src/trader_domain/user_events.py',
+E                   'SCOPE-STREAM',
+E                   'identifier ListenKeyExpired',
+E               ),
+E               (
+E                   'src/trader_domain/user_events.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'ListenKeyExpired'",
+E               ),
+E               (
+E                   'src/trader_domain/user_events.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'listenKeyExpired'",
+E               ),
+E               (
+E                   'src/trader_domain/exec_journal.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'listenkey'",
+E               ),
+E               (
+E                   'src/trader/adapters/sim/exchange.py',
+E                   'SCOPE-STREAM',
+E                   'identifier LISTENKEY_EXPIRE',
+E               ),
+E               (
+E                   'src/trader/adapters/sim/exchange.py',
+E                   'SCOPE-STREAM',
+E                   'identifier ListenKeyExpired',
+E               ),
+E               (
+E                   'src/trader/adapters/sim/exchange.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'listenKeyExpired'",
+E               ),
+E               (
+E                   'src/trader/adapters/sim/scripts.py',
+E                   'SCOPE-STREAM',
+E                   'identifier LISTENKEY_EXPIRE',
+E               ),
+E               (
+E                   'src/trader/adapters/sim/scripts.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'LISTENKEY_EXPIRE'",
+E               ),
+E         +     (
+E         +         'src/trader/adapters/paper/venue.py',
+E         +         'SCOPE-STREAM',
+E         +         'identifier ListenKeyExpired',
+E         +     ),
+E         +     (
+E         +         'src/trader/adapters/paper/venue.py',
+E         +         'SCOPE-STREAM',
+E         +         "literal 'listenKeyExpired'",
+E         +     ),
+E           )
+
+tests/architecture/test_tripwires.py:1000: AssertionError
+_ test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_pooled_wallet_marg0')
+
+    def test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen(
+        tmp_path: Path,
+    ) -> None:
+        async def scenario() -> None:
+            with financial_rig(
+                tmp_path / "pooled403",
+                wallet="0.01",
+                collateral="0.01",
+                inverse=True,
+                two_instruments=True,
+            ) as f:
+                cores = tuple(
+                    VenueCore(
+                        p, f.r.clock, wallet=D("0.01"), isolated_collateral=D("0.01"), leverage=10
+                    )
+                    for p in f.r.settings.profiles
+                )
+                await persist_pooled_cores(f, cores, "GENESIS", 0, ())
+                contexts = []
+                for index, core in enumerate(cores, 1):
+                    core.observe(
+                        frame(
+                            now=f.r.clock.now_utc_ns(),
+                            mark="20000",
+                            contract="20000",
+                            bids=(("19999", "100"),),
+                            asks=(("20000", "100"),),
+                        )
+                    )
+                    req = order(core.profile, serial=index)
+                    f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                        dispatch_key=req.dispatch_key, is_fast=False, declared_stop=D(18000)
+                    )
+                    contexts.append(Intents().context(req.dispatch_key))
+                    assert core.accept(req).executed_quantity == 1
+                    await persist_pooled_cores(f, cores, "SUBMIT_ORDER", index, tuple(contexts))
+                for index, core in enumerate(cores, 1):
+                    f.r.clock.advance_ns(1)
+                    income = core.funding(
+                        "PUBLIC-POOLED-FUNDING-" + str(index),
+                        D("1.9995"),
+                        utc_ns=f.r.clock.now_utc_ns(),
+                    )
+                    assert income.amount == D("-0.0099975")
+                    assert core.quantity == 0
+                    assert core.fills[-1].liquidation
+                    await persist_pooled_cores(f, cores, "FUNDING", 2 + index, tuple(contexts))
+                cut = f.account().capture()
+                expected = sum((Fraction(core.wallet) for core in cores), Fraction(0)) - Fraction(
+                    "0.01"
+                )
+                assert exact_coefficient_digits(expected) == 403
+                assert all(len(core.wallet.as_tuple().digits) == 400 for core in cores)
+                pool = cut.pools[0]
+                assert pool.wallet_terms.fraction() == pool.margin_terms.fraction() == expected
+                assert cash_fraction(cut.account_graph.venues[0].pools[0].wallet_balance) == expected
+                assert pool.funding_terms.fraction() == Fraction("-0.019995")
+                assert (
+                    sum(part.component_id.startswith("SEED:") for part in pool.wallet_terms.parts) == 1
+                )
+                assert all(
+                    len(part.native_amount.as_tuple().digits) <= 400 for part in pool.wallet_terms.parts
+                )
+                assert cut.account_graph.total_latch
+                assert cut.account_graph.venues[0].daily_latch
+                with pytest.raises(
+                    PaperCashScalarUnavailableError, match="PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED"
+                ):
+                    _ = pool.wallet
+                saved = encode_financial(cut)
+                payloads = [
+                    event.payload
+                    for event in Outbox(f.r.owner).read(after=0, limit=256)
+                    if event.kind == "PAPER_FINANCIAL_V1"
+                ]
+                assert payloads[-1]["cut_json"] == saved.decode("ascii")
+                f.r.owner.call(lambda w: AuditLog(w, f.r.clock).verify())
+                f.restart()
+                restored = f.account().capture()
+                assert encode_financial(restored) == saved
+                assert restored.pools[0].wallet_terms.fraction() == expected
+                assert restored.account_graph.total_latch
+                rows = counts(f)
+                with pytest.raises(PaperCashScalarUnavailableError):
+                    await f.r.venue.balances(deadline_ns=DEADLINE)
+                assert counts(f) == rows
+    
+>       asyncio.run(scenario())
+
+tests/unit/paper/test_financial_root.py:836: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/paper/test_financial_root.py:826: in scenario
+    f.restart()
+tests/unit/paper/test_financial_root.py:169: in restart
+    self.r.venue = PaperVenue(
+src/trader/adapters/paper/venue.py:154: in __init__
+    self._install(self._saved)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.paper.venue.PaperVenue object at 0x76879469b950>
+saved = PaperSaved(transition=PaperTransition(format_version=1, scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<Ven... revision=5, sequence=9, audit_sequence=9, event_id='0953a95b489eecec7fb4fb859deab30cb969bf0a5a8ced88e33fb9e972920b9d')
+
+    def _install(self, saved: PaperSaved) -> None:
+        state = decode_state(encode_state(saved.transition.state))
+        if state.scope != self.scope or {r.profile.key for r in state.engines} != {
+            r.key for r in self.settings.profiles
+        }:
+            raise ValueError("restored configuration scope/instrument set changed")
+        genesis = self.store.operation(self.scope, "GENESIS")
+        expected = sha256(_model_json(self.settings).encode("ascii")).hexdigest()
+        if genesis is None or genesis.transition.input_digest != expected:
+>           raise ValueError("original complete Paper configuration changed across restart")
+E           ValueError: original complete Paper configuration changed across restart
+
+src/trader/adapters/paper/venue.py:183: ValueError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+FAILED tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen
+2 failed, 48 passed in 133.31s (0:02:13)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T09:29:58.147769+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132680, "steps": {"snapshot": {"exit": 0, "seconds": 101.8, "tail": "{\"files\": 1739, \"directories\": 169, \"skipped\": 0}", "files": 1739, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 135.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 48}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant", "kind": "failed", "fingerprint": "c5c0265affdc2bc80e347229032b92203a80d5525b96d8825151790094608895", "lines": ["E       assert (('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/algoOrder'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/leverage'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v1/marginType'\"), ('src/trader/adapters/binance/trade_endpoints.py', 'SCOPE-STREAM', \"literal '/dapi/v", "E", "E         Left contains 2 more items, first extra item: ('src/trader/adapters/paper/venue.py', 'SCOPE-STREAM', 'identifier ListenKeyExpired')", "E", "E         Full diff:", "E           (", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/dapi/v1/algoOrder'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/dapi/v1/leverage'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/dapi/v1/marginType'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/dapi/v1/order'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/fapi/v1/algoOrder'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/fapi/v1/leverage'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/fapi/v1/marginType'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/fapi/v1/order'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'DELETE'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'POST'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_endpoints.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'PUT'\",", "E               ),", "E               (", "E                   'src/trader/adapters/binance/trade_face.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'newOrderRespType'\",", "E               ),", "E               (", "E                   'src/trader_domain/recon_model.py',", "E                   'SCOPE-STREAM',", "E                   'identifier ListenKeyExpired',", "E               ),", "E               (", "E                   'src/trader_domain/user_events.py',", "E                   'SCOPE-STREAM',", "E                   'identifier ListenKeyExpired',", "E               ),", "E               (", "E                   'src/trader_domain/user_events.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'ListenKeyExpired'\","]}, {"id": "tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen", "kind": "failed", "fingerprint": "c9ed9ef10dcd3318cfe70efef651e11f5cea7bf5cf6d7cfe9e2afd6c4307055e", "lines": ["E           ValueError: original complete Paper configuration changed across restart"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+  - failed: tests/unit/paper/test_financial_root.py::test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen
+RED P5-E15-CAUSAL9-UNION-A50-20261029: pytest-A: 3 finding(s)

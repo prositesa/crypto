@@ -1,0 +1,19 @@
+.............................................F...                        [100%]
+================================== FAILURES ===================================
+___ test_the_status_probe_accepts_only_the_methods_b5_accepts[GLOSSARY.md] ____
+
+document = 'GLOSSARY.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_the_status_probe_accepts_only_the_methods_b5_accepts(document: str) -> None:
+        named = re.findall(r"`authMethod`(?: must be| must show)? `([a-z_.]+)`", _read(document))
+>       assert set(named) <= ACCEPTED_AUTH_METHODS
+E       AssertionError: assert {'oauth_token'} <= frozenset({'claude.ai'})
+E         
+E         Extra items in the left set:
+E         'oauth_token'
+
+tests\unit\brain\test_provider_doc_alignment.py:230: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_status_probe_accepts_only_the_methods_b5_accepts[GLOSSARY.md]
+1 failed, 48 passed in 1.17s

@@ -1,0 +1,29 @@
+........................F........................                        [100%]
+================================== FAILURES ===================================
+____________ test_every_brain_code_reference_resolves[GLOSSARY.md] ____________
+
+document = 'GLOSSARY.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_every_brain_code_reference_resolves(document: str) -> None:
+        missing = []
+        for match in CODE_REF.finditer(_read(document)):
+            dotted = match.group(1)
+            if dotted.startswith("keys."):
+                module, name = "trader.config.keys", dotted.split(".", 1)[1]
+            else:
+                parts = dotted.removeprefix("trader_domain.").split(".")
+                module, name = f"trader_domain.{parts[0]}", (parts[1] if len(parts) > 1 else None)
+            loaded = importlib.import_module(module)
+            if name is not None and not hasattr(loaded, name):
+                missing.append(dotted)
+>       assert missing == []
+E       AssertionError: assert ['brain_specs.AGY_ARGS'] == []
+E         
+E         Left contains one more item: 'brain_specs.AGY_ARGS'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:170: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_every_brain_code_reference_resolves[GLOSSARY.md]
+1 failed, 48 passed in 1.06s

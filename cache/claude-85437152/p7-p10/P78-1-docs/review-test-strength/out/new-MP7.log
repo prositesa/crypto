@@ -1,0 +1,20 @@
+...............................................F.                        [100%]
+================================== FAILURES ===================================
+__________ test_gl_brain_terms_keep_the_canary_repair_and_seat_rules __________
+
+    def test_gl_brain_terms_keep_the_canary_repair_and_seat_rules() -> None:
+        text = _read("GLOSSARY.md")
+        canary = next(t for t in text.splitlines() if t.startswith("- canary:"))
+        assert CANARY in canary
+        seat = next(t for t in text.splitlines() if t.startswith("- seat fallback:"))
+        assert "ever decides alone" in seat
+        assert "may decide alone" not in seat
+        for document in ("GLOSSARY.md", "AI_PROVIDERS.md"):
+            body = _read(document)
+>           assert "at most one repair call" in body
+E           AssertionError: assert 'at most one repair call' in '# AI_PROVIDERS - Provider layer, Provider Manager, router, performance learning\n\n> **Current runtime placement (use... PRB-10 and the C-1 and C-2 rule of P-3) belongs to the Phase 6 lane; the AP-40 voiding above applies to it as well.\n'
+
+tests\unit\brain\test_provider_doc_alignment.py:242: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_gl_brain_terms_keep_the_canary_repair_and_seat_rules
+1 failed, 48 passed in 1.14s

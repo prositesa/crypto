@@ -1,0 +1,339 @@
+{
+ "baseline": {
+  "exit": 0,
+  "s": 30.9,
+  "tail": "........................................................................ [ 35%]\n........................................................................ [ 70%]\n............................................................             [100%]\n204 passed in 29.65s"
+ },
+ "rows": [
+  {
+   "id": "LM05",
+   "category": "engineer",
+   "title": "fixed-n LCB swapped in for the EB e-process",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control",
+   "tail": "E        +  where Decimal('143') = D(143)\nE        +  and   Decimal('400') = D(400)\n\ntests\\unit\\learn\\test_worlds.py:66: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 201 passed in 38.66s",
+   "s": 40.2
+  },
+  {
+   "id": "LM17",
+   "category": "engineer",
+   "title": "EB sigma from the last 20 observations",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap",
+   "tail": "E            +    where Decimal('0.7350438328724901948842851982093543') = EbEProcess(alpha=Decimal('0.05'), lambda_cap=Decimal('0.75'), null_mean=Decimal('0.5'), observations=29, sum_x=Decimal...ecimal('0.264222228609'), upper=Decimal('0.784086852711'), last_lambda=Decimal('0.7350438328724901948842851982093543')).last_lambda\nE            +  and   Decimal('0.750000000000') = quantize(Decimal('0.75'))\n\ntests\\unit\\learn\\test_seq.py:223: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_predictable_lambda_matches_the_prefix_moments_after_it_leaves_its_cap\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 169 passed in 22.82s",
+   "s": 24.3
+  },
+  {
+   "id": "LM20",
+   "category": "engineer",
+   "title": "winsorisation removed from DecayedMoments",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "E         - c4459199686a8cf8f1b276f7462798132a99fc6ee25b2bea42e299a3b57f3d19\nE         + c1bd81bca33628bea11565181fded64923a4890844d4c255704da604fe768d99\n\ntests\\unit\\learn\\test_seq.py:272: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 171 passed in 22.98s",
+   "s": 24.4
+  },
+  {
+   "id": "LE1-k",
+   "category": "engineer",
+   "title": "CUSUM k sign flipped",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]",
+   "tail": ">               raise ValueError(\"CUSUM state exceeds its clipped-increment bound\")\nE               ValueError: CUSUM state exceeds its clipped-increment bound\n\nsrc\\trader_domain\\learn_seq.py:126: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 149 passed in 22.72s",
+   "s": 24.1
+  },
+  {
+   "id": "LE1-h",
+   "category": "engineer",
+   "title": "h not from Siegmund (textbook h = 5)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio",
+   "tail": "E        +    where Decimal('0.05769230769230769230769230769230769') = CusumState(reference_mean=Decimal('0.1'), sigma_ref=Decimal('1.3'), k=Decimal('0.05769230769230769230769230769230769'), h=Decimal('5'), upper=False, score=Decimal('0'), observations=0).k\nE        +    and   Decimal('600') = D(600)\n\ntests\\unit\\learn\\test_seq.py:233: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_registration_takes_h_from_siegmund_and_the_clip_from_the_class_c_ratio\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 170 passed in 10.36s",
+   "s": 12.0
+  },
+  {
+   "id": "LM08",
+   "category": "engineer",
+   "title": "e-LOND discoveries D not counted",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit",
+   "tail": "E        +  where Decimal('60.000000000000') = ELondBudget(alpha=Decimal('0.1'), tests=1, discoveries=1).next_threshold\nE        +  and   Decimal('30') = D(30)\n\ntests\\unit\\learn\\test_seq.py:145: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_e_lond_exact_threshold_table_and_discovery_credit\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 165 passed in 16.12s",
+   "s": 17.5
+  },
+  {
+   "id": "LE1-kish",
+   "category": "engineer",
+   "title": "Kish weights ignored in n_eff",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "E         - c4459199686a8cf8f1b276f7462798132a99fc6ee25b2bea42e299a3b57f3d19\nE         + d429f59657027e4093c3adb4c4ad3c8c57de7ea8069be50a28bb812eb30421ec\n\ntests\\unit\\learn\\test_seq.py:272: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 171 passed in 16.20s",
+   "s": 17.7
+  },
+  {
+   "id": "LE1-kish-w",
+   "category": "engineer",
+   "title": "Kish weights ignored in DecayedMoments",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process",
+   "tail": "E         - c4459199686a8cf8f1b276f7462798132a99fc6ee25b2bea42e299a3b57f3d19\nE         + 77af133f25782e61c953a0cf753d824d3c5774d3b0fa5f40a172ec9028f10aeb\n\ntests\\unit\\learn\\test_seq.py:272: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_kernel_golden_hash_in_this_process\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 171 passed in 15.30s",
+   "s": 16.9
+  },
+  {
+   "id": "LM20-clip",
+   "category": "engineer",
+   "title": "CUSUM increment clip removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_clipped_cusum",
+   "tail": "E               \nE               You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEHr') as a decorator on your test function\n\nsrc\\trader_domain\\learn_seq.py:126: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_single_observation_cannot_cross_clipped_cusum\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 65 passed in 8.45s",
+   "s": 9.9
+  },
+  {
+   "id": "LE1-pen",
+   "category": "engineer",
+   "title": "EB variance penalty dropped from log E",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix",
+   "tail": "E                   \nE                   You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAAA=') as a decorator on your test function\n\nsrc\\trader_domain\\learn_seq.py:240: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_eb_e_process_is_nonnegative_for_every_bounded_prefix\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 66 passed in 11.26s",
+   "s": 12.7
+  },
+  {
+   "id": "LE1-cs",
+   "category": "engineer",
+   "title": "CS running intersection removed",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens",
+   "tail": "E            +  where Decimal('0E-12') = Bounds(lower=Decimal('0E-12'), upper=Decimal('0.956247438690')).lower\nE            +    where Bounds(lower=Decimal('0E-12'), upper=Decimal('0.956247438690')) = EbEProcess(alpha=Decimal('0.05'), lambda_cap=Decimal('0.75'), null_mean=Decimal('0.5'), observations=21, sum_x=Decimal...30'), lower=Decimal('0'), upper=Decimal('0.956247438690'), last_lambda=Decimal('0.7191870306736919723894348108231054')).confidence_sequence\n\ntests\\unit\\learn\\test_seq.py:106: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_seq.py::test_predictable_lambda_adapts_from_the_prefix_and_cs_intersection_never_widens\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 156 passed in 12.66s",
+   "s": 14.1
+  },
+  {
+   "id": "LM02",
+   "category": "engineer",
+   "title": "a multiplier above 1 (factor ceiling 1 -> 2)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValidationError\n\ntests\\unit\\learn\\test_adapt.py:562: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_change_payloads_refuse_any_factor_above_the_class_c_ceiling_of_one[<lambda>0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 35 passed in 1.02s",
+   "s": 2.2
+  },
+  {
+   "id": "LM03",
+   "category": "engineer",
+   "title": "structural clamp removed (cell discrete-set check)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValidationError\n\ntests\\unit\\learn\\test_adapt.py:576: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_bound_factors_take_only_their_discrete_values[<lambda>0]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 39 passed in 1.03s",
+   "s": 2.2
+  },
+  {
+   "id": "LM03-min",
+   "category": "engineer",
+   "title": "m_learn_of defensive min() removed (expected equivalent)",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "SURVIVED",
+   "exit": 0,
+   "first": "204 passed in 41.42s",
+   "tail": "........................................................................ [ 35%]\n........................................................................ [ 70%]\n............................................................             [100%]\n204 passed in 41.42s",
+   "s": 43.0
+  },
+  {
+   "id": "LE2-bench",
+   "category": "engineer",
+   "title": "a bench field accepted in TradeOutcome",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively",
+   "tail": "E                 'bench' is contained here:\nE                   bench_daily\n\ntests\\unit\\learn\\test_learn_properties_authority.py:108: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_authority.py::test_training_example_field_names_exclude_balance_and_bench_recursively\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 58 passed in 2.67s",
+   "s": 4.5
+  },
+  {
+   "id": "LM26",
+   "category": "engineer",
+   "title": "per-symbol LOOSEN accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:369: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_symbol_downward_only_including_time_extension_and_human_restore\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 15 passed in 0.91s",
+   "s": 2.3
+  },
+  {
+   "id": "LM27",
+   "category": "engineer",
+   "title": "direction-register miss treated as NEUTRAL",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply",
+   "tail": "E        +  where <Direction.NEUTRAL: 'NEUTRAL'> = classify_change(ParamChange(kind='PARAM', rule_version_id='rv_00000000000000000000000000', new_rule_version_id='rv_1111111111111111111...ld=Decimal('10'), new=Decimal('11'), predicted_frequency_before=Decimal('10'), predicted_frequency_after=Decimal('10')))\nE        +  and   <Direction.LOOSEN: 'LOOSEN'> = Direction.LOOSEN\n\ntests\\unit\\learn\\test_adapt.py:483: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_missing_parameter_register_is_loosen_not_neutral_and_cannot_apply\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 27 passed in 0.90s",
+   "s": 2.2
+  },
+  {
+   "id": "LE2-gate",
+   "category": "engineer",
+   "title": "LOOSEN accepted without a gate reference",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:310: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 13 passed in 1.38s",
+   "s": 3.0
+  },
+  {
+   "id": "LM28",
+   "category": "engineer",
+   "title": "HOLD lets NEUTRAL through",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:252: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_hold_allows_tighten_but_blocks_neutral\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 5 passed in 0.80s",
+   "s": 2.1
+  },
+  {
+   "id": "LM30",
+   "category": "engineer",
+   "title": "unreadable freeze state treated as OFF",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]",
+   "tail": "E         Expected regex: 'freeze state refuses the candidate'\nE         Actual message: '1 validation error for ChangeRecord\\nfreeze\\n  Input should be an instance of FreezeMode [type=is_instance_of, input_value=None, input_type=NoneType]\\n    For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of'\n\ntests\\unit\\learn\\test_adapt.py:239: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_unreadable_full_and_restore_freeze_refuse_changes[None]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 2 passed in 0.83s",
+   "s": 2.0
+  },
+  {
+   "id": "LE2-layer",
+   "category": "engineer",
+   "title": "layer outside its payload accepted",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:290: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_missing_or_mismatched_capabilities_are_explicitly_refused[WORKING_LIMITS]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 9 passed in 0.94s",
+   "s": 2.2
+  },
+  {
+   "id": "LE2-class",
+   "category": "engineer",
+   "title": "declared direction trusted over computed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:308: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_declared_direction_cannot_disguise_a_loosen\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 13 passed in 0.85s",
+   "s": 2.4
+  },
+  {
+   "id": "LE2-step",
+   "category": "engineer",
+   "title": "20 percent relative step cap removed",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:477: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_parameter_bounds_grid_step_relative_and_frequency_caps[updates3]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 24 passed in 1.02s",
+   "s": 2.3
+  },
+  {
+   "id": "LE2-absent",
+   "category": "engineer",
+   "title": "unlisted symbol makes m_learn UNKNOWN again",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry",
+   "tail": "E        +      where CellKey(lineage_id='lineage', family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, regime_bucket=<RegimeBucket.RANGE_NORMAL: 'RANGE_NORMAL'>) = cell()\nE        +  and   Decimal('0.125') = D('0.125')\n\ntests\\unit\\learn\\test_adapt.py:597: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_adapt_view_book_scope_missing_factors_and_expiry\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 43 passed in 0.89s",
+   "s": 2.1
+  },
+  {
+   "id": "LE2-expired",
+   "category": "engineer",
+   "title": "expired throttle keeps its stored factor as old",
+   "file": "src/trader_domain/learn_adapt.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_adapt.py:427: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_an_expired_symbol_throttle_is_factor_one_and_a_new_one_is_a_tighten\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 19 passed in 1.19s",
+   "s": 2.7
+  },
+  {
+   "id": "LE2-delay",
+   "category": "engineer",
+   "title": "shortfall delay sign flipped",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]",
+   "tail": "E         Value error, economic net equals the exact component sum [type=value_error, input_value={'risk_unit': ExactRatio(...rator=0, denominator=1)}, input_type=dict]\nE           For further information visit https://errors.pydantic.dev/2.13/v/value_error\n\nsrc\\trader_domain\\learn_records.py:274: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp[1-BINANCE_USDM-LONG]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 88 passed in 12.04s",
+   "s": 13.6
+  },
+  {
+   "id": "LR-11",
+   "category": "engineer",
+   "title": "good-loss overrun allowance sign flipped",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]",
+   "tail": "E        +      where AutopsyPolicy(policy_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', slip_excess_fraction=Dec...e.TREND_REVERSAL: 'TREND_REVERSAL'>, <CauseCode.NEWS: 'NEWS'>, <CauseCode.ABNORMAL_VOLATILITY: 'ABNORMAL_VOLATILITY'>)) = policy()\nE        +    and   AutopsyPolicy(policy_hash='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', slip_excess_fraction=Dec...e.TREND_REVERSAL: 'TREND_REVERSAL'>, <CauseCode.NEWS: 'NEWS'>, <CauseCode.ABNORMAL_VOLATILITY: 'ABNORMAL_VOLATILITY'>)) = policy()\n\ntests\\unit\\learn\\test_records.py:340: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_good_bad_loss_truth_table[score0-realised0-NORMAL_LOSS-False-GOOD_LOSS]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 130 passed in 15.01s",
+   "s": 16.5
+  },
+  {
+   "id": "N10",
+   "category": "engineer",
+   "title": "manual trades not forced out of learning",
+   "file": "src/trader_domain/learn_records.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded",
+   "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\ntests\\unit\\learn\\test_records.py:500: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_records.py::test_manual_and_missing_quality_still_record_everything_but_are_excluded\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 141 passed in 13.24s",
+   "s": 15.0
+  },
+  {
+   "id": "BASE-extra",
+   "category": "engineer",
+   "title": "record base ignores unknown fields",
+   "file": "src/trader_domain/lab_vocab.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot",
+   "tail": "                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE           Failed: DID NOT RAISE ValidationError\n\ntests\\unit\\learn\\test_adapt.py:624: Failed\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_adapt.py::test_closed_manifest_has_no_generic_config_or_hard_limit_slot\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 49 passed in 1.24s",
+   "s": 2.9
+  },
+  {
+   "id": "BASE-bound",
+   "category": "engineer",
+   "title": "derived decimal allocation bound off by one",
+   "file": "src/trader_domain/lab_vocab.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges",
+   "tail": "E         Value error, derived decimal text exceeds its allocation bound [type=value_error, input_value=Decimal('-1E-4093'), input_type=Decimal]\nE           For further information visit https://errors.pydantic.dev/2.13/v/value_error\n\ntests\\unit\\learn\\test_record_base.py:35: ValidationError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_record_base.py::test_derived_decimal_text_is_bounded_by_its_allocation_not_by_exchange_ranges\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 86 passed in 10.82s",
+   "s": 12.0
+  }
+ ]
+}

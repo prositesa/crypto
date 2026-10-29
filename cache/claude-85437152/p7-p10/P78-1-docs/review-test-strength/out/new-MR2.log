@@ -1,0 +1,57 @@
+...F............F................................                        [100%]
+================================== FAILURES ===================================
+_ test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[README.md] _
+
+document = 'README.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause(
+        document: str,
+    ) -> None:
+        unmarked = []
+        for number, line in enumerate(_read(document).splitlines(), 1):
+            if line.startswith(LEFT_AS_IS):
+                continue
+            for segment in line.split(ALIGNED)[1:]:
+                end = CURRENT_END.search(segment)
+                current = segment[: end.start()] if end else segment
+                unmarked += [
+                    f"{document}:{number}: {clause.strip()[:120]}"
+                    for clause in re.split(r";|\. ", current)
+                    if VOIDED.search(clause) and not MARKER.search(clause)
+                ]
+>       assert unmarked == []
+E       AssertionError: assert ['README.md:2...k_days` = 14'] == []
+E         
+E         Left contains one more item: 'README.md:220: Exit keys: `lockdown_violations` = 0, `auth_soak_days` = 14'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:92: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 7 | Claude provider |] _
+
+document = 'README.md', prefix = '| 7 | Claude provider |'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+        row = _row(document, prefix)
+        for hit in EXIT_KEYS_AND_PROBES.finditer(row):
+            before = row[: hit.start()]
+>           assert "VOID" in before or "former" in before[-60:], f"{prefix} {hit.group()}"
+E           AssertionError: | 7 | Claude provider | `lockdown_violations`
+E           assert ('VOID' in '| 7 | Claude provider | `providers/claude` for `claude_cli`, signed in only through the official `claude auth login` ...lls and B6 fake-CLI runner tests, each with its mutations; gates (a) and (b) GREEN; B12 router acceptance. Exit keys: ' or 'former' in ' gates (a) and (b) GREEN; B12 router acceptance. Exit keys: ')
+
+tests\unit\brain\test_provider_doc_alignment.py:131: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[README.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[README.md-| 7 | Claude provider |]
+2 failed, 47 passed in 1.16s

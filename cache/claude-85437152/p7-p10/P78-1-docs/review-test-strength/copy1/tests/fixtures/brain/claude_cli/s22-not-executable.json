@@ -1,0 +1,27 @@
+{
+ "scenario": "S22",
+ "provider": "claude_cli",
+ "title": "the pinned binary cannot be executed",
+ "provenance": "SYNTHETIC",
+ "source": "POSIX: exit 127 is 'command not found' (setpriv cannot execute the binary)",
+ "derivation": "no stdout, exit 127, setpriv's message on stderr",
+ "redactions": "none",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": 127,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": [
+   "setpriv: failed to execute /data/bin/claude_cli/2.1.292/bin/claude: No such file or directory"
+  ]
+ },
+ "expect": {
+  "reason": "PROV.SPAWN_FAILED",
+  "detail_code": "exit:127",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

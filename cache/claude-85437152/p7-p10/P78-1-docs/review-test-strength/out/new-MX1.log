@@ -1,0 +1,21 @@
+................................................F                        [100%]
+================================== FAILURES ===================================
+______ test_rules_precedence_is_dated_2026_10_10_in_the_alignment_notes _______
+
+    def test_rules_precedence_is_dated_2026_10_10_in_the_alignment_notes() -> None:
+        for document in OWNER_DOCUMENTS:
+            for line in _read(document).splitlines():
+                for hit in re.finditer(r"[Ss]ince (20\d\d-\d\d-\d\d) the PRB-nn", line):
+>                   assert hit.group(1) == "2026-10-10", document
+E                   AssertionError: AI_PROVIDERS.md
+E                   assert '2026-10-01' == '2026-10-10'
+E                     
+E                     - 2026-10-10
+E                     ?          -
+E                     + 2026-10-01
+E                     ?         +
+
+tests\unit\brain\test_provider_doc_alignment.py:250: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_rules_precedence_is_dated_2026_10_10_in_the_alignment_notes
+1 failed, 48 passed in 0.85s

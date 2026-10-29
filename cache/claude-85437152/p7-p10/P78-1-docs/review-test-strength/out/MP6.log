@@ -1,0 +1,20 @@
+........................................................................ [  5%]
+.............F
+================================== FAILURES ===================================
+_ test_the_provider_documents_name_the_removed_provider_only_in_its_removal_note _
+
+    def test_the_provider_documents_name_the_removed_provider_only_in_its_removal_note() -> None:
+        """The decision removes the documentation of its switch too."""
+        providers_document = PROVIDERS_DOCUMENT.read_text(encoding="utf-8")
+        glossary = GLOSSARY.read_text(encoding="utf-8")
+>       assert removed_provider_document_findings(providers_document, glossary) == []
+E       AssertionError: assert ['AI_PROVIDERS.md: DeepSeek'] == []
+E         
+E         Left contains one more item: 'AI_PROVIDERS.md: DeepSeek'
+E         Use -v to get more diff
+
+tests\unit\brain\test_catalog.py:535: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_catalog.py::test_the_provider_documents_name_the_removed_provider_only_in_its_removal_note
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 85 passed in 3.09s

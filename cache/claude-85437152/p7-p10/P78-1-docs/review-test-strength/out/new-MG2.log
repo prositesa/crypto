@@ -1,0 +1,18 @@
+................................F................                        [100%]
+================================== FAILURES ===================================
+_________ test_the_terms_chip_line_lists_every_terms_status_in_order __________
+
+    def test_the_terms_chip_line_lists_every_terms_status_in_order() -> None:
+        line = next(t for t in _read("GLOSSARY.md").splitlines() if t.startswith("- terms chip:"))
+        listed = re.search(r"\(([A-Z_, ]+(?: or [A-Z_]+)?)\)", line)
+        assert listed is not None
+>       assert re.findall(r"[A-Z_]{4,}", listed.group(1)) == [status.value for status in TermsStatus]
+E       AssertionError: assert ['ALLOWED', '...'NOT_ALLOWED'] == ['ALLOWED', '...'UNAVAILABLE']
+E         
+E         Right contains one more item: 'UNAVAILABLE'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:184: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_the_terms_chip_line_lists_every_terms_status_in_order
+1 failed, 48 passed in 1.05s

@@ -1,0 +1,18 @@
+.............F...................................                        [100%]
+================================== FAILURES ===================================
+_ test_a_voided_definition_row_opens_with_the_voiding[README.md-| RD-P-07 |] __
+
+document = 'README.md', prefix = '| RD-P-07 |'
+
+    @pytest.mark.parametrize(("document", "prefix"), VOIDED_ROWS)
+    def test_a_voided_definition_row_opens_with_the_voiding(document: str, prefix: str) -> None:
+        rows = [line for line in _read(document).splitlines() if line.startswith(prefix)]
+        assert rows
+>       assert all(row[len(prefix) :].lstrip().startswith("VOID") for row in rows)
+E       assert False
+E        +  where False = all(<generator object test_a_voided_definition_row_opens_with_the_voiding.<locals>.<genexpr> at 0x00000230E3947970>)
+
+tests\unit\brain\test_provider_doc_alignment.py:113: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_a_voided_definition_row_opens_with_the_voiding[README.md-| RD-P-07 |]
+1 failed, 48 passed in 0.90s

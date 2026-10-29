@@ -1,0 +1,31 @@
+{
+  "status": "PURE_EXACT_FIXTURE_CLOCK_BLOCK_DISTINCT_AND_SHARED_PORTS_PASS",
+  "source_test_sha256": "d82419b1fbbd195871b4f79c5fe0d3eac5d13d782b46e6818bd1cc543b02b9cb",
+  "source_time_fact_sha256": "e739cb90b3da7ebf646ae1807f8066394761e458755f91104a3b4221f94dbd8d",
+  "actual_block_AST_sha256": "e365f553b1c094e29ff8c33fb74e75804a437829ec99c0153ea41552d35a64e4",
+  "cases": [
+    {
+      "same_actual_object": false,
+      "writer_delta_ns": 1,
+      "financial_delta_ns": 1,
+      "both_monotonic_ns": 1,
+      "source_now_minus_observed_ns": 0,
+      "actual_original_ports_retained": true
+    },
+    {
+      "same_actual_object": true,
+      "writer_delta_ns": 1,
+      "financial_delta_ns": 1,
+      "both_monotonic_ns": 1,
+      "source_now_minus_observed_ns": 0,
+      "actual_original_ports_retained": true
+    }
+  ],
+  "no_new_clock_constructor_or_port_attribute_assignment": true,
+  "remaining_tail_does_not_advance_step_or_probe_clocks": true,
+  "maxages_root_sample_RESTORED_accountSQL_or_timestamps_changed": false,
+  "Store_Risk_pytest_Docker_or_native_runs": 0,
+  "test_modules_imported": false,
+  "Store_runtime_imported": false,
+  "qualification": "Actual current fixture statement AST, actual ManualClock objects; repository/controller wiring is synthetic for this pure block check. Full actual original collaborator construction and all clock/freshness inputs are independently bound by prior frozen e739 facts; no native Store acceptance claimed."
+}

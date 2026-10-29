@@ -1,0 +1,16 @@
+..................F..............................                        [100%]
+================================== FAILURES ===================================
+_____________ test_ar_d_05_builds_gemini_as_a_connected_provider ______________
+
+    def test_ar_d_05_builds_gemini_as_a_connected_provider() -> None:
+        line = next(
+            text for text in _read("ARCHITECTURE.md").splitlines() if text.startswith("AR-D-05")
+        )
+        decision = line.split(ALIGNED, 1)[0]
+>       assert "as a real, connected provider" in decision
+E       AssertionError: assert 'as a real, connected provider' in 'AR-D-05 (PROPOSED). Phase 6 builds the shared harness (first consumer). Phase 8 keeps the Gemini provider (`agy_cli`, `providers/gemini`) DISABLED in v1 until PRB-12 passes. '
+
+tests\unit\brain\test_provider_doc_alignment.py:139: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_ar_d_05_builds_gemini_as_a_connected_provider
+1 failed, 48 passed in 1.10s

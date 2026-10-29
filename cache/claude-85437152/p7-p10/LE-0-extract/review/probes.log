@@ -1,0 +1,7 @@
+﻿direction THROTTLED->ACTIVE: LOOSEN
+THROTTLED->ACTIVE with gate: REFUSED -> ValueError: recovery first enters half-size PROBATION
+promote registered challenger: REFUSED -> ValidationError: 1 validation error for AdaptationSet
+add 0.5 throttle until 500 over stored m=1 until 1000: REFUSED -> ValueError: per-symbol learned LOOSEN or shortened throttle is forbidden
+zero-duration throttle on a map without the symbol: REFUSED -> ValueError: symbol throttle must expire within 14 days
+OFF->THROTTLED direction: LOOSEN
+OFF->THROTTLED with gate: ACCEPTED -> THROTTLED 0.5

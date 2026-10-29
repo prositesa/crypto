@@ -1,0 +1,14 @@
+...................F.............................                        [100%]
+================================== FAILURES ===================================
+_____ test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names ______
+
+    def test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names() -> None:
+        text = _read("ARCHITECTURE.md")
+        claim = re.search(r"`keys\.PHASE_EXIT_NAMES` holds phases ([0-9, and]+) only", text)
+>       assert claim is not None
+E       assert None is not None
+
+tests\unit\brain\test_provider_doc_alignment.py:146: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_ar_p_rows_say_exactly_which_phases_have_registered_exit_names
+1 failed, 48 passed in 1.10s

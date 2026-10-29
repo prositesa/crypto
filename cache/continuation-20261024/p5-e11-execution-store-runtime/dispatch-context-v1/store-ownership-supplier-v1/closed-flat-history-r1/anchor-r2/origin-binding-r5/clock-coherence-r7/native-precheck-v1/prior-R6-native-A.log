@@ -1,0 +1,107 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_fresh_terminal_met0')
+
+    def test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do(
+        tmp_path: Path,
+    ) -> None:
+        with native_fill_rig(tmp_path) as rig:
+            original = rig.risk.world.intents[0]
+            balance(rig.risk.runtime, original)
+            source = StoreOccupiedInstruments(
+                rig.risk.runtime.intents, rig.risk.durable, book_terms=rig.risk.world.policy.book_terms
+            )
+            filled = rig.publisher.fill(
+                rig.fill.dispatch.key,
+                rig.fill.order,
+                fill_evidence(rig.fill, delta=rig.fill.order.quantity / 2),
+            )
+            canceled = rig.publisher.outcome(
+                rig.fill.dispatch.key,
+                filled.order,
+                native(
+                    filled.order,
+                    OrderStatus.CANCELED,
+                    filled.order.cumulative_quantity,
+                    exchange_ms=1200,
+                ),
+            )
+            assert canceled.order.state is OrderState.CANCELED
+            _project_history(rig.risk.runtime, rig.fill.dispatch, TRADE_ID, preserve_terminal=True)
+            candidate = make_intent(
+                book=RiskBook.LIVE,
+                origin=IntentOrigin.AI,
+                opportunity_id=f"opp_{ULID_B}",
+                trigger_ref=f"opp_{ULID_B}",
+            )
+            assert source.occupied(candidate).owner(candidate.instrument_key) is None
+            rig.risk.runtime.intents.receive(candidate)
+            second = descriptor(candidate, seed=3)
+            rig.risk.runtime.journal.reserve(second)
+            _project_history(
+                rig.risk.runtime, second, TRADE_ID + "-metadata-next", closed=False, flat=False
+            )
+            assert source.occupied(candidate).owner(candidate.instrument_key) is IntentOrigin.AI
+            owner = rig.fill.journal.owner
+            repository = Repository(owner, AuditContext("SYSTEM", "ownership.metadata", RiskBook.LIVE))
+            before = repository.get(OrderRow, canceled.order.client_id)
+            assert before is not None
+            prior = rig.risk.runtime.intents.ownership_snapshot(
+                RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()
+            )
+            clock = owner.clock
+            assert isinstance(clock, ManualClock)
+            clock.advance_ns(1)
+            refreshed = rig.publisher.outcome(
+                rig.fill.dispatch.key,
+                canceled.order,
+                native(
+                    canceled.order,
+                    OrderStatus.CANCELED,
+                    canceled.order.cumulative_quantity,
+                    exchange_ms=1201,
+                ),
+            )
+            assert refreshed.duplicate is False
+            after = repository.get(OrderRow, canceled.order.client_id)
+            assert after is not None
+            changed = {
+                name for name in OrderRow.model_fields if getattr(before, name) != getattr(after, name)
+            }
+            assert changed == {"revision", "ts_utc_ns"}
+            current = rig.risk.runtime.intents.ownership_snapshot(
+                RiskBook.LIVE, rig.risk.durable.repository.financial_snapshot()
+            )
+            client = canceled.order.client_id
+            assert dict(current.order_sequences)[client] > dict(prior.order_sequences)[client]
+            assert (
+                dict(current.order_economic_sequences)[client]
+                == (dict(prior.order_economic_sequences)[client])
+            )
+>           assert source.occupied(candidate).owner(candidate.instrument_key) is IntentOrigin.AI
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ownership_supplier.py:730: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/trade_wiring.py:473: in occupied
+    _require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False, reason = 'OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED'
+
+    def _require(*, value: bool, reason: str) -> None:
+        if not value:
+>           raise OwnershipUnavailableError(reason)
+E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED
+
+src/trader/sys/service/trade_wiring.py:59: OwnershipUnavailableError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do
+1 failed, 1 passed in 55.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T09:14:29.647736+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 133016, "steps": {"snapshot": {"exit": 0, "seconds": 16.3, "tail": "{\"files\": 1705, \"directories\": 168, \"skipped\": 0}", "files": 1705, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 57.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do", "kind": "failed", "fingerprint": "6f59809e0f0dedabbef8b800657166b55889b4462248e196b53dbc7291c72ec2", "lines": ["E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_OBSERVATION_CLOCK_OR_AGE_CHANGED"]}], "skips": {}}}}}

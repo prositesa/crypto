@@ -1,0 +1,14 @@
+...............................................F.                        [100%]
+================================== FAILURES ===================================
+__________ test_gl_brain_terms_keep_the_canary_repair_and_seat_rules __________
+
+    def test_gl_brain_terms_keep_the_canary_repair_and_seat_rules() -> None:
+        text = _read("GLOSSARY.md")
+        canary = next(t for t in text.splitlines() if t.startswith("- canary:"))
+>       assert CANARY in canary
+E       assert '{"ok": true, "echo": "<nonce>"}' in '- canary: a two-field call answering {"ok": true}, run after sign-in, after a version change, after a quota reset, on the user\'s click or daily when idle; the only health check of agy.'
+
+tests\unit\brain\test_provider_doc_alignment.py:236: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_gl_brain_terms_keep_the_canary_repair_and_seat_rules
+1 failed, 48 passed in 1.12s

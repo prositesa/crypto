@@ -1,0 +1,65 @@
+{
+  "status": "PURE_ACTUAL_CLOCK_CONSTRUCTORS_AND_SOURCE_FUTURE_GUARD_CAUSE_PROVEN",
+  "source_head": "900137f8cdd614c97e72f048458abb42983d07a4",
+  "facts": [
+    {
+      "phase": "both_constructed",
+      "writer_UTC": 1791619201000000000,
+      "financial_UTC": 1791619201000000000,
+      "writer_monotonic": 0,
+      "financial_monotonic": 0,
+      "now_minus_observed_ns": 0,
+      "actual_age_predicate": true
+    },
+    {
+      "phase": "actual_current_fixture_advances_writer_only",
+      "writer_UTC": 1791619201000000001,
+      "financial_UTC": 1791619201000000000,
+      "writer_monotonic": 1,
+      "financial_monotonic": 0,
+      "now_minus_observed_ns": -1,
+      "actual_age_predicate": false
+    },
+    {
+      "phase": "proposal_advances_actual_second_injected_port_coherently",
+      "writer_UTC": 1791619201000000001,
+      "financial_UTC": 1791619201000000001,
+      "writer_monotonic": 1,
+      "financial_monotonic": 1,
+      "now_minus_observed_ns": 0,
+      "actual_age_predicate": true
+    }
+  ],
+  "actual_account_max_age_ns": 10000000000,
+  "actual_default_clock_max_sample_age_s": 900,
+  "state_account_source_ages_after_coherent_1ns": {
+    "native_RESTORED_last_observed_age_ns": 1,
+    "materialized_account_age_ns": 1,
+    "clock_sample_monotonic_age_ns": 1,
+    "all_less_than_existing_bounds": true
+  },
+  "shared_actual_port_proposal_advances_once": true,
+  "world_clock_field": "Absent; World has intents/inputs/limits/state/derived/policy/bounds only",
+  "probe_alone": "OwnedClockController/estimator only READ injectedManualClock B and fixedFixtureTime; noadvance API called. It cannot repair writerA future1ns. No probe/root replacement needed for this1ns fixture coherence change.",
+  "root_financial_snapshot": "Clock capture copies retained actualroot snapshot without reading time. Advancing realinjectedports doesnot assign root, RESTORED, SQLtimestamps or agebounds; actualNativeOmsPublication remains responsible for its complete nativeFULLcommit. Native subsequent source compares exact financial predecessor asbefore.",
+  "full_remaining_tail": "Current actualnative alreadypassed refreshedFRESH, row changed exactlyrevision/ts, realauditseq advanced/economicanchor equality. Aftercoherentports, currentobservationdelta0; bookstate/account ages1ns within10s, retainedsample1ns within900s. Subsequent two genuine economic mutations do not advance eitherclock; bothcontinueN+1 soagecannot mask economic refusal. Their positive source.occupied immediatelybefore economic loop remains mandatory unchanged.",
+  "source_pins": {
+    "tests/unit/execution/test_reservations_handoff.py": "7f93d9202e58aaaad8ee3b4d8254fdd043e2ad6f3748f93946f3931d44b52242",
+    "tests/unit/execution/test_native_oms_outcome.py": "b3f9c7e2433800c72850a3063257c1528158997a55f36b40197d63dcf0ad585a",
+    "tests/unit/execution/test_ownership_supplier.py": "7147d571cdd2cbcfeeaae3a30f01e88d1571ede7c4c3203b502eedbe9f5fe29c",
+    "tests/unit/risk/test_engine_evaluate.py": "f76e57c656f902d8ba86d56e5ccc5a1e529daf4db7b479392c8b3a9509cf3d76",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "src/trader/store/audit_db.py": "ce608efaee3c7586cdafcc18aacf19380c8d0288af682fe56c0a9ca7ed69b1c2",
+    "src/trader/store/repos/execution.py": "105a3bb38ce638e0d12a4f22ba221f797186bacc2240ecd0a4e0020237fde17c",
+    "src/trader/sys/service/trade_wiring.py": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+    "src/trader/risk/memory_store.py": "83e6c6818b01e331edb17e30671fb4506d79cc6c3803c2ca5a96a40257c50b1d",
+    "src/trader/risk/durable_repository.py": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+    "src/trader/risk/clock_source.py": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+  },
+  "store_risk_pytest_Docker_or_native_runs": 0,
+  "test_modules_imported": false,
+  "Store_runtime_imported": false,
+  "qualification": "Exact frozen constructor/read/predicate AST with actualManualClock objects and deterministic currentfixturetime. Source-derived facts, not newlyobservedNativeStore runtime or acceptance. No sourceedits."
+}

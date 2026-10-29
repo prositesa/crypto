@@ -1,0 +1,57 @@
+F.............F..................................                        [100%]
+================================== FAILURES ===================================
+_ test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[ARCHITECTURE.md] _
+
+document = 'ARCHITECTURE.md'
+
+    @pytest.mark.parametrize("document", OWNER_DOCUMENTS)
+    def test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause(
+        document: str,
+    ) -> None:
+        unmarked = []
+        for number, line in enumerate(_read(document).splitlines(), 1):
+            if line.startswith(LEFT_AS_IS):
+                continue
+            for segment in line.split(ALIGNED)[1:]:
+                end = CURRENT_END.search(segment)
+                current = segment[: end.start()] if end else segment
+                unmarked += [
+                    f"{document}:{number}: {clause.strip()[:120]}"
+                    for clause in re.split(r";|\. ", current)
+                    if VOIDED.search(clause) and not MARKER.search(clause)
+                ]
+>       assert unmarked == []
+E       AssertionError: assert ['ARCHITECTUR...k_days` = 14'] == []
+E         
+E         Left contains 2 more items, first extra item: 'ARCHITECTURE.md:357: Gates: PRB-01..07, PRB-18 and VP-01 must pass'
+E         Use -v to get more diff
+
+tests\unit\brain\test_provider_doc_alignment.py:92: AssertionError
+_ test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-07 |] _
+
+document = 'ARCHITECTURE.md', prefix = '| AR-P-07 |'
+
+    @pytest.mark.parametrize(
+        ("document", "prefix"),
+        [
+            ("ARCHITECTURE.md", "| AR-P-07 |"),
+            ("ARCHITECTURE.md", "| AR-P-08 |"),
+            ("README.md", "| 7 | Claude provider |"),
+            ("README.md", "| 8 | Gemini provider"),
+        ],
+    )
+    def test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former(
+        document: str, prefix: str
+    ) -> None:
+        row = _row(document, prefix)
+        for hit in EXIT_KEYS_AND_PROBES.finditer(row):
+            before = row[: hit.start()]
+>           assert "VOID" in before or "former" in before[-60:], f"{prefix} {hit.group()}"
+E           AssertionError: | AR-P-07 | PRB-01
+E           assert ('VOID' in "| AR-P-07 | 7 Claude provider | `providers/claude` for `claude_cli`: the Claude Code CLI on the user's own subscripti...); names drawn from B5, B6, B12, M§79 and M§80 await the user's approval and are registered with his decision. Gates: " or 'former' in "ser's approval and are registered with his decision. Gates: ")
+
+tests\unit\brain\test_provider_doc_alignment.py:131: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_after_the_alignment_marker_every_voided_gate_is_marked_in_its_own_clause[ARCHITECTURE.md]
+FAILED tests/unit/brain/test_provider_doc_alignment.py::test_phase_7_and_8_rows_name_old_probes_and_keys_only_as_void_or_former[ARCHITECTURE.md-| AR-P-07 |]
+2 failed, 47 passed in 1.12s

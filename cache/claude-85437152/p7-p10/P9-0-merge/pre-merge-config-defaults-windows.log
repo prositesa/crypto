@@ -1,0 +1,121 @@
+﻿........................................................................ [ 29%]
+.......................................FF............................... [ 59%]
+..................FF....F............................................... [ 88%]
+...........................                                              [100%]
+================================== FAILURES ===================================
+____________ test_every_key_with_a_default_appears_in_the_settings ____________
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/...s': 0, 'ai.pack.bars.5m': 0, 'ai.pack.bars.15m': 0, 'ai.pack.bars.1h': 0, 'ai.pack.bars.4h': 0, 'ai.pack.bars.1d': 0}))
+
+    def test_every_key_with_a_default_appears_in_the_settings(settings: Settings) -> None:
+        reg = default_registry()
+        with_value = {key.name for key in reg.keys if key.default.kind is DefaultKind.VALUE}
+        assert with_value <= set(settings.values)
+        unset = {key.name for key in reg.keys if key.default.kind is DefaultKind.OPTIONAL_UNSET}
+>       assert unset == {"universe.active_set"}
+E       AssertionError: assert {'budget.olla...s.final', ...} == {'universe.active_set'}
+E         
+E         Extra items in the left set:
+E         'provider.claude_cli.models.advisor'
+E         'provider.claude_cli.models.final'
+E         'provider.codex_cli.models.advisor'
+E         'provider.grok_cli.models.forecaster'
+E         'provider.copilot_cli.models.advisor'...
+E         
+E         ...Full output truncated (18 lines hidden), use '-vv' to show
+
+tests\unit\config\test_defaults.py:274: AssertionError
+_________ test_every_registered_default_is_covered_by_a_decision_row __________
+
+    def test_every_registered_default_is_covered_by_a_decision_row() -> None:
+        """A new key must come with a row in this file, so its default is a reviewed decision."""
+        covered = set(USER_DECISION_DEFAULTS) | set(SECURITY_TABLE_DEFAULTS)
+        covered |= set(EXCHANGE_READ_DEFAULTS)
+        covered |= set(MARKET_DATA_DEFAULTS)
+        covered |= set(MARKET_HUB_DEFAULTS)
+        covered |= set(MARKET_HISTORY_DEFAULTS)
+        covered |= set(PHASE_4_DEFAULTS)  # Phase 4 task R1: typed in from the plan in test_risk_keys.py
+        covered |= set(MAP_DEFAULTS)  # multi-venue task MV2: typed in in test_map_keys.py
+        covered |= set(AGGREGATE_DEFAULTS)  # multi-venue task MV14: typed in in test_risk_keys.py
+        covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
+        covered |= {  # operational numbers of other documents, checked in test_other_defaults
+            k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
+            k.RUNTIME_HEARTBEAT_INTERVAL_S.name,
+            k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,
+            k.RUNTIME_HARNESS_IDENTITY.name,
+            k.RUNTIME_HARNESS_ROOT.name,
+        }
+        optional = {
+            key.name for key in default_registry().keys if key.default.kind is not DefaultKind.VALUE
+        }
+        uncovered = {key.name for key in default_registry().keys} - covered - optional
+>       assert uncovered == set()
+E       AssertionError: assert {'ai.early.ca...symbols', ...} == set()
+E         
+E         Extra items in the left set:
+E         'budget.kimi_cli.max_calls_week'
+E         'budget.copilot_cli.max_calls_week'
+E         'budget.codex_cli.min_gap_s'
+E         'budget.claude_cli.ramp'
+E         'budget.agy_cli.min_gap_s'...
+E         
+E         ...Full output truncated (59 lines hidden), use '-vv' to show
+
+tests\unit\config\test_defaults.py:300: AssertionError
+_______ test_the_committed_example_equals_the_rendering_of_the_registry _______
+
+    def test_the_committed_example_equals_the_rendering_of_the_registry() -> None:
+        """Drift tripwire. Regenerate with: python -m trader.config.export (config/README.md)"""
+>       assert EXAMPLE.read_text(encoding="utf-8") == render_defaults_toml()
+E       assert '# Defaults o...rval_s" = 5\n' == '# Defaults o...rs.1d" = 30\n'
+E         
+E         Skipping 62758 identical leading characters in diff, use -v to show
+E           val_s" = 5
+E         - 
+E         - # budget.claude_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+E         - "budget.claude_cli.max_calls_hour" = 12
+E         - # budget.claude_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts...
+E         
+E         ...Full output truncated (172 lines hidden), use '-vv' to show
+
+tests\unit\config\test_export_and_scan.py:28: AssertionError
+_______ test_the_example_is_valid_toml_and_holds_one_entry_per_default ________
+
+    def test_the_example_is_valid_toml_and_holds_one_entry_per_default() -> None:
+        document = tomllib.loads(EXAMPLE.read_text(encoding="utf-8"))
+        assert set(document) == {"config"}
+        expected = {
+            key.name for key in default_registry().keys if key.default.kind is DefaultKind.VALUE
+        }
+>       assert set(document["config"]) == expected
+E       AssertionError: assert {'ai.plan_cla...dline_s', ...} == {'ai.early.ca...symbols', ...}
+E         
+E         Extra items in the right set:
+E         'budget.kimi_cli.max_calls_week'
+E         'budget.claude_cli.ramp'
+E         'budget.agy_cli.min_gap_s'
+E         'budget.copilot_cli.max_calls_week'
+E         'budget.codex_cli.min_gap_s'...
+E         
+E         ...Full output truncated (59 lines hidden), use '-vv' to show
+
+tests\unit\config\test_export_and_scan.py:37: AssertionError
+_______ test_every_default_has_a_comment_naming_class_reach_and_source ________
+
+    def test_every_default_has_a_comment_naming_class_reach_and_source() -> None:
+        lines = EXAMPLE.read_text(encoding="utf-8").splitlines()
+        for key in default_registry().keys:
+            if key.default.kind is not DefaultKind.VALUE:
+                continue
+>           index = next(i for i, line in enumerate(lines) if line.startswith(f'"{key.name}" ='))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+tests\unit\config\test_export_and_scan.py:75: StopIteration
+=========================== short test summary info ===========================
+FAILED tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings
+FAILED tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry
+FAILED tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default
+FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source
+5 failed, 238 passed in 20.66s

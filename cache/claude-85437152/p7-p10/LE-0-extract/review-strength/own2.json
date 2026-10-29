@@ -1,0 +1,31 @@
+{
+ "baseline": {
+  "exit": 0,
+  "s": 43.1,
+  "tail": "........................................................................ [ 35%]\n........................................................................ [ 70%]\n............................................................             [100%]\n204 passed in 41.27s"
+ },
+ "rows": [
+  {
+   "id": "Q11",
+   "category": "boundary",
+   "title": "increment clip band floored at h = 15 (only the THROTTLE h is tested)",
+   "file": "src/trader_domain/learn_seq.py",
+   "result": "SURVIVED",
+   "exit": 0,
+   "first": "204 passed in 42.44s",
+   "tail": "........................................................................ [ 35%]\n........................................................................ [ 70%]\n............................................................             [100%]\n204 passed in 42.44s",
+   "s": 44.6
+  },
+  {
+   "id": "S13",
+   "category": "ordering",
+   "title": "batch build sorts by time only, not by (time, source)",
+   "file": "src/trader_domain/learn_stats.py",
+   "result": "KILLED",
+   "exit": 1,
+   "first": "FAILED tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort",
+   "tail": "E           \nE           You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAAFBAAA=') as a decorator on your test function\n\nsrc\\trader_domain\\learn_stats.py:227: ValueError\n=========================== short test summary info ===========================\nFAILED tests/unit/learn/test_learn_properties_stats.py::test_equal_timestamp_batch_is_order_invariant_after_canonical_source_sort\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 64 passed in 8.53s",
+   "s": 10.5
+  }
+ ]
+}

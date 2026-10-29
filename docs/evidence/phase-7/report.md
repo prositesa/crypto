@@ -27,7 +27,8 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
 - First combined authoritative foundation gate: **INFLIGHT**, label `P7-FOUNDATION-497b`,
   frozen `497b58d6d96d0325784f201ed547af3b877543bb`, 1631 tracked files,
   ZIP SHA256 `d7a0ce2546acbc3a8bb94473c643ac9f8d1404d4fb83218aee62ec1df87a7318`.
-  Consume its actual result before any readiness or merge decision.
+  Tools completed with exit0 (Ruff, format1193, mypy1167, import contracts and locks);
+  the two whole pytest legs remain INFLIGHT. Consume their actual results before any readiness or merge decision.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

@@ -16,7 +16,7 @@ from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import make_outcome
 from tests.unit.risk.support import ULID_B, make_limits
 from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import CeilingKey
+from trader_domain.guard_wire import CeilingKey, GuardFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import TradeOutcome
@@ -58,6 +58,7 @@ def _case(
 def _assert_guard_slack(case: FamilyCase, quantity: Decimal) -> None:
     _, _, _, _, _, policy = case
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     assert policy.ceiling is not None
     guard, ceiling = policy.guard, policy.ceiling
     facts = next(iter(guard.venues.values()))

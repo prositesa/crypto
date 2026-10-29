@@ -274,6 +274,7 @@ def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str
     assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
     assert cash.total_native == cash.held_native + Fraction(new.native_amount)
     assert cash.prior_holds == stored
+    assert isinstance(cash, CashPublication)
     _exact(cash)
     assert _snapshot(repo).cash_holds[:1] == stored
 
@@ -359,6 +360,7 @@ def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundar
         assert cash.held_native == Fraction(2021, 4)
         assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
         assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         # The stored hold itself is never rewritten by a later read.
         assert _snapshot(repo).cash_holds[:1] == stored
@@ -496,6 +498,7 @@ def test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once(
         assert cash.held_native == charged
         assert cash.total_native == charged + Fraction(D("500.25")) == Fraction(D(available))
         assert cash.prior_holds == (stored[0], replace(stored[1], native_amount=D("505.25")))
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         # The stored holds themselves are never rewritten by a later read.
         assert _snapshot(repo).cash_holds[:2] == stored
@@ -540,6 +543,7 @@ def test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again(
         assert cash.prior_holds == stored
         assert cash.held_native == 3 * Fraction(2001, 4)
         assert cash.total_native == Fraction(D(available)) == 4 * Fraction(2001, 4)
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         return
     assert isinstance(result, CashBudgetRejected)

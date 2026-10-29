@@ -3,6 +3,18 @@
 Only readiness/status values live here. No credential value, provider call, PAPER account,
 mode activation, network, I/O or secret text is accepted. E-mail and safety items are required
 before completion; they are states reported by their owners, never collected by this model.
+
+P17 AMENDMENT 3 (safe box) adds two more required items, kept beside the ten M§79 steps
+(RULES-PRECEDENCE keeps "the same ten steps"):
+
+- the new safe-box root certificate, installed and fully trusted on his phone and his laptop,
+  with the old trader-vps root removed (FN17 TLS, si-design 4.8 touchpoints; P17-06: on iOS
+  installing the profile alone does not trust it for TLS);
+- his phone paired with the safe box: "اقتران هذا الجهاز" on the safe-box page, approval at
+  the WinBox terminal, and his anti-phishing phrase set there (si-design 4.8 Pairing).
+
+The same amendment makes the e-mail item `trader-safebox mail set` plus the safe-box test mail,
+and removes the old "trust the sbgk and bench keys" step: image code pins them.
 """
 
 from dataclasses import dataclass, replace
@@ -39,6 +51,24 @@ class LocalAIState(StrEnum):
     SKIPPED = "SKIPPED"
 
 
+class RootCertificateState(StrEnum):
+    """The new safe-box root on one device; only TRUSTED satisfies the wizard."""
+
+    NOT_INSTALLED = "NOT_INSTALLED"
+    INSTALLED_NOT_TRUSTED = "INSTALLED_NOT_TRUSTED"
+    OLD_ROOT_PRESENT = "OLD_ROOT_PRESENT"
+    TRUSTED = "TRUSTED"
+
+
+class PhonePairingState(StrEnum):
+    """His phone and the safe box; only PAIRED satisfies the wizard."""
+
+    NOT_PAIRED = "NOT_PAIRED"
+    PENDING_APPROVAL = "PENDING_APPROVAL"
+    PAIRED_PHRASE_MISSING = "PAIRED_PHRASE_MISSING"
+    PAIRED = "PAIRED"
+
+
 class WizardBlock(StrEnum):
     COMPLETE = "COMPLETE"
     STEP_INCOMPLETE = "STEP_INCOMPLETE"
@@ -67,6 +97,9 @@ class WizardState:
     health_ready: bool = False
     email_ready: bool = False
     safety_ready: bool = False
+    phone_root_certificate: RootCertificateState = RootCertificateState.NOT_INSTALLED
+    laptop_root_certificate: RootCertificateState = RootCertificateState.NOT_INSTALLED
+    phone_pairing: PhonePairingState = PhonePairingState.NOT_PAIRED
     completed: bool = False
 
     def __post_init__(self) -> None:
@@ -77,6 +110,11 @@ class WizardState:
                 raise TypeError(f"{name} must be a ProviderTestState")
         if type(self.local_ai) is not LocalAIState:
             raise TypeError("local_ai must be a LocalAIState")
+        for name in ("phone_root_certificate", "laptop_root_certificate"):
+            if type(getattr(self, name)) is not RootCertificateState:
+                raise TypeError(f"{name} must be a RootCertificateState")
+        if type(self.phone_pairing) is not PhonePairingState:
+            raise TypeError("phone_pairing must be a PhonePairingState")
         for name in (
             "vault_ready",
             "exchange_ready",
@@ -91,7 +129,9 @@ class WizardState:
             if type(getattr(self, name)) is not bool:
                 raise TypeError(f"{name} must be a native bool")
         if self.completed and (self.step is not WizardStep.HEALTH_CHECK or not _all_ready(self)):
-            raise ValueError("completed requires every wizard, e-mail and safety requirement")
+            raise ValueError(
+                "completed requires every wizard, e-mail, safety and safe-box requirement"
+            )
 
     @property
     def is_complete(self) -> bool:
@@ -143,7 +183,18 @@ def _ready(state: WizardState, step: WizardStep) -> bool:
         return getattr(state, provider) is ProviderTestState.CONNECTED
     if step is WizardStep.LOCAL_AI:
         return state.local_ai is not LocalAIState.NOT_CONFIGURED
-    return state.health_ready and state.email_ready and state.safety_ready
+    return (
+        state.health_ready and state.email_ready and state.safety_ready and _safe_box_ready(state)
+    )
+
+
+def _safe_box_ready(state: WizardState) -> bool:
+    """P17 AMENDMENT 3: both roots trusted with the old root gone, and the phone paired."""
+    return (
+        state.phone_root_certificate is RootCertificateState.TRUSTED
+        and state.laptop_root_certificate is RootCertificateState.TRUSTED
+        and state.phone_pairing is PhonePairingState.PAIRED
+    )
 
 
 def _all_ready(state: WizardState) -> bool:

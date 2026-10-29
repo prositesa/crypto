@@ -1,0 +1,26 @@
+{
+  "status": "CLAIMED_BEFORE_SOURCE",
+  "owner": "ROOT01a18144/phase_closure_audit/win-naji",
+  "same_branch": "codex/p5-e2-order-state",
+  "same_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "current_source": "4ae0e4f7f44e987e1ddf8cf04f823b72355fe178",
+  "preflight_reused": "dispatch-context-v1/engine-dispatch-next-preflight-20261029.json SHA675dc4917dae20edaffcb17d1cc1954fb8443746b983a979bda5fafc1612e1ba",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "e148acbfb9d7cb524b1588e684997e7604db09cbbacbe5700a99f594b7c2b5cc",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "owned_paths": [
+    "src/trader/store/repos/execution.py",
+    "src/trader/service/trade_wiring.py",
+    "tests/unit/execution/test_ownership_supplier.py"
+  ],
+  "goal": "Actual Store-derived per-book instrument ownership and manual-lock supplier for existing OccupiedInstruments; fixed nativequeries and realStore tests, source before actual Engine dispatch composition.",
+  "mandatory": "Include actual working/UNKNOWN orders and filled exposure using native durable publications/rows, original AI/MANUAL/SYSTEM provenance and locks. Missing origin, invalid/cross-book source, stale/unrestored account state or unavailable durable root refuses closed; never empty-success/defaultRESTORED or guessed ownership from IDs.",
+  "scope_boundaries": "P5E11/AMEND4/5 and A3, existing L0 ownership port only; service composition mayconsume properStore/Domaintypes. No Core exchange writes, SafeBox read/network handler, actualEngine/Guard/Recon capability/authority, financialStore PAPER/newRoot3gap/6mark/globalAccountState/issuer/P5 plans edits.",
+  "metadata": "Only exact needed named Phase5home/declaration registration under existingP20metadata ownership; no scanner/allowlist weakening or new broad grants.",
+  "inputs_to_qualify": "Reuse original preflight while actual product pins held; source nowcontains acceptedRC12 plusmain39/E10source/context. Current e148 adds only ARM1x rejection tooldanswers; no ownership semantics changed. Qualify actual enum/schema/Store/lifecycle dependencies before code.",
+  "gate_policy": "Native new/affected realStore/architecture scope only afterAST/requestchecks/sourcefreeze; retaincompleted37/finite14/E10timing+mutants byexactinputproof, no ARM/full/profiling untilseparaterelease.",
+  "source_changes_now": 0,
+  "next": "ClaimonP20branchNow/row/summary+commit/push and ordinarysync before product; preserve originalriskcost/ARMtimeout and all evidence."
+}

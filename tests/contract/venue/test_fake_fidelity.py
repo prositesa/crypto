@@ -1,6 +1,8 @@
 """Independent E6 fidelity witnesses; each parametrized row carries its retained BX citation."""
 
 import copy
+import hashlib
+import hmac
 from collections import deque
 from fractions import Fraction
 from typing import TypedDict, Unpack
@@ -10,9 +12,24 @@ import pytest
 from tests.contract.venue.binance_venue import FakeBinance, Order
 from tests.contract.venue.faults import Fault, FaultKind, FaultSchedule, WireFaultError
 from tests.contract.venue.fidelity_matrix import FidelityCase, all_cases, cases
-from tests.contract.venue.fixtures import algo_request, order_request, profile, request, world
+from tests.contract.venue.fixtures import (
+    SYNTHETIC_API,
+    SYNTHETIC_MAC,
+    algo_request,
+    order_request,
+    profile,
+    request,
+    world,
+)
 from tests.contract.venue.suite import VenueContractSuite, object_body, placed, refused
-from tests.contract.venue.wire_facts import ScriptFill, WireReply, WireRequest, json_bytes, number
+from tests.contract.venue.wire_facts import (
+    ScriptFill,
+    WireReply,
+    WireRequest,
+    encoded,
+    json_bytes,
+    number,
+)
 
 
 def event_order(event: dict[str, object]) -> dict[str, object]:
@@ -366,6 +383,91 @@ def test_order_counters_are_shared_and_ip_free_for_placement() -> None:
     assert reply.status == 429
     assert len(venue.orders) == 1
     assert not venue.log[-1].executed
+
+
+@pytest.mark.parametrize("case", cases("price_protect"), ids=cid)
+def test_price_protect_takes_only_the_gate_enum_text(case: FidelityCase) -> None:
+    venue, _ = world()
+    venue.seed_position("fapi", "BTCUSDT", "0.01", entry_price="60000")
+    raw = algo_request(workingType="MARK_PRICE", priceProtect=case.value)
+    if case.expected == 200:
+        reply = venue.handle(raw)
+        assert reply.status == 200, object_body(reply)
+        identity = object_body(reply)["algoId"]
+        assert type(identity) is int
+        assert venue.algos[identity].price_protect is (case.value == "TRUE")
+        assert object_body(reply)["priceProtect"] is (case.value == "TRUE")
+    else:
+        refused(venue, raw, case.expected)
+        assert not venue.algos
+
+
+def test_price_protect_absent_defaults_to_false() -> None:
+    venue, _ = world()
+    reply = venue.handle(algo_request())
+    assert reply.status == 200
+    identity = object_body(reply)["algoId"]
+    assert type(identity) is int
+    assert venue.algos[identity].price_protect is False
+
+
+@pytest.mark.parametrize("case", cases("algo_filter"), ids=cid)
+def test_captured_filters_bite_when_the_algo_is_placed(case: FidelityCase) -> None:
+    """An off-grid stop is refused at placement, not only when it triggers."""
+    venue, _ = world()
+    kind, field, value = case.value.split(":")
+    params = dict(algo_request().params)
+    params["type"] = kind
+    if kind == "STOP":
+        params["price"] = "58999.9"
+    if kind == "TRAILING_STOP_MARKET":
+        del params["triggerPrice"]
+        params["callbackRate"] = "1"
+    params[field] = value
+    raw = request("POST", "algoOrder", params)
+    if case.expected == 200:
+        assert venue.handle(raw).status == 200
+        assert len(venue.algos) == 1
+    else:
+        refused(venue, raw, case.expected)
+        assert not venue.algos
+        assert not venue.events["fapi"]
+
+
+@pytest.mark.parametrize("case", cases("sapi"), ids=cid)
+def test_sapi_reads_and_writes_are_split_by_method(case: FidelityCase) -> None:
+    venue, _ = world(require_signatures=True)
+    method, path = case.value.split(" ")
+    pairs = (("timestamp", "1790000000000"),)
+    signature = hmac.new(SYNTHETIC_MAC, encoded(pairs).encode("utf-8"), hashlib.sha256)
+    raw = WireRequest(
+        method,
+        path,
+        (*pairs, ("signature", signature.hexdigest())),
+        (("X-MBX-APIKEY", SYNTHETIC_API),),
+    )
+    reply = venue.handle(raw)
+    assert not venue.log[-1].executed
+    if case.expected == 200:
+        assert reply.status == 200
+        body = object_body(reply)
+        assert body["enableWithdrawals"] is False
+        assert body["enableInternalTransfer"] is False
+        assert body["enableFutures"] is True
+        venue.withdrawals_enabled = True
+        assert object_body(venue.handle(raw))["enableWithdrawals"] is True
+    elif case.expected == 405:
+        assert reply.status == 405
+    else:
+        assert reply.status == 400
+        assert object_body(reply)["code"] == case.expected
+
+
+def test_unsigned_api_restrictions_read_is_refused() -> None:
+    venue, _ = world(require_signatures=True)
+    reply = venue.handle(WireRequest("GET", "/sapi/v1/account/apiRestrictions", ()))
+    assert reply.status == 400
+    assert object_body(reply)["code"] == -2015
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "DELETE"])

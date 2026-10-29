@@ -6,6 +6,7 @@ uses the actual SignedVenueClient/native software checker and proves zero socket
 
 import asyncio
 import hashlib
+import sys
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import cast
@@ -17,8 +18,13 @@ from tests.unit.execution.test_venue_models import algo, dispatch_key, order, sc
 from trader.adapters.base.license import software_phase_check
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
+    ChannelLimits,
     ChannelPhase,
+    ChannelProfile,
     ClientRefusedError,
+    ImagePeerPin,
+    PeerMode,
+    ProtocolRefusedError,
     SignedVenueClient,
 )
 from trader.adapters.binance.license import software_live_lock
@@ -46,6 +52,7 @@ from trader_domain.guard_wire import (
     GuardCode,
     MarginMode,
     RefusalKind,
+    SentAnswer,
     WriteRequest,
     encode,
 )
@@ -64,6 +71,10 @@ from trader_domain.venue_models import (
     SettingRequest,
     StpMode,
     Tif,
+    VenueAlgo,
+    VenueOrder,
+    VenueResult,
+    WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
@@ -315,6 +326,147 @@ def test_missing_or_cross_context_facts_refuse_before_rpc(fault: str) -> None:
     assert data.gate.calls == []
 
 
+@pytest.mark.parametrize("fault", ["other_operation", "other_path"])
+def test_registry_row_must_equal_the_local_builder_row(fault: str) -> None:
+    """A well-typed registry row under the correct pin, but not the local builder row."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    if fault == "other_operation":
+        row = row_for(ContractVenue.USD_M, WriteOperation.ORDER_CANCEL)
+    else:
+        row = replace(
+            row_for(ContractVenue.USD_M, WriteOperation.ORDER_NEW), path="/fapi/v1/batchOrders"
+        )
+    data.registry.binding = RegistryBinding(row, PIN)
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.registry.calls == ["BN-UM-ORDER-NEW"]
+
+
+def test_context_envelope_must_equal_the_request_envelope_even_with_a_matching_hash() -> None:
+    """Same effect (STP passes) and a durable hash sealed over the context's own wire: only
+    the request/context envelope binding can refuse."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    assert data.contexts.value is not None
+    foreign = replace(declared(), ceiling_set_sha256="1" * 64)
+    wire = WriteRequest(
+        request_id=RID,
+        venue=VenueId.BINANCE,
+        segment="USD_M",
+        endpoint_id="BN-UM-ORDER-NEW",
+        params=expected_order(),
+        client_id=proposed.client_id,
+        intent_id=proposed.dispatch_key.intent_id,
+        envelope=foreign,
+    )
+    data.contexts.value = replace(
+        data.contexts.value,
+        envelope=foreign,
+        gate_request_sha256=hashlib.sha256(encode(wire)).hexdigest(),
+    )
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.rates.calls == 0
+
+
+def algo_params(proposed: AlgoRequest, *, working: str = "MARK_PRICE") -> dict[str, str]:
+    return {
+        "symbol": "BTCUSDT",
+        "side": "SELL",
+        "positionSide": "BOTH",
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+        "algoType": "CONDITIONAL",
+        "type": "STOP_MARKET",
+        "clientAlgoId": proposed.client_id,
+        "workingType": working,
+        "priceProtect": "FALSE",
+        "closePosition": "true",
+        "triggerPrice": "90",
+    }
+
+
+@pytest.mark.parametrize("fault", ["contract_price", "price_protect"])
+def test_algo_working_type_and_price_protect_are_pinned_before_rpc(fault: str) -> None:
+    """The rig is sealed over the wire a dropped pin would send, so only the pin refuses."""
+    if fault == "contract_price":
+        proposed = algo(
+            envelope=declared(GateEffect.RISK_REDUCING), working_type=WorkingType.CONTRACT_PRICE
+        )
+        params = algo_params(proposed, working="CONTRACT_PRICE")
+    else:
+        proposed = algo(envelope=declared(GateEffect.RISK_REDUCING), price_protect=True)
+        params = algo_params(proposed)
+    data = rig(proposed, params, WriteOperation.ALGO_NEW)
+    result = asyncio.run(data.face.submit_algo(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+
+
+class SentGate(GateData):
+    """The gate answers SENT 200 with a body that carries fill-looking fields."""
+
+    async def write(self, proposed: WriteRequest, *, deadline_ns: int) -> GateOutcome:
+        assert deadline_ns > 0
+        self.calls.append(proposed)
+        return GateOutcome(
+            request_id=proposed.request_id,
+            outcome=GateOutcomeKind.SENT,
+            sent=SentAnswer(
+                status=200,
+                rate_headers={},
+                body=(
+                    '{"orderId":123,"status":"NEW","avgPrice":"999999",'
+                    '"executedQty":"0.125","cumQuote":"124999.875","clientOrderId":"x"}'
+                ),
+                sign_ts=1,
+            ),
+            refusal=None,
+            not_ready=None,
+            fault_phase=None,
+        )
+
+
+@pytest.mark.parametrize("kind", ["order", "algo", "cancel"])
+def test_m5_27_accepted_write_reply_never_becomes_a_fill_snapshot(kind: str) -> None:
+    """M5-27: an ACCEPTED place/cancel reply's avgPrice/executedQty is no VenueOrder snapshot.
+    (Amends never reach the gate until the amend row is decided.)"""
+    if kind == "order":
+        proposed: OrderRequest | AlgoRequest | CancelRequest = order(envelope=declared())
+        data = rig(proposed, expected_order())
+    elif kind == "algo":
+        proposed = algo(envelope=declared(GateEffect.RISK_REDUCING))
+        data = rig(proposed, algo_params(proposed), WriteOperation.ALGO_NEW)
+    else:
+        cid = order().client_id
+        proposed = CancelRequest(
+            scope=scope(),
+            key=order().key,
+            dispatch_key=dispatch_key(),
+            client_id=cid,
+            venue_order_id=None,
+            store=OrderStore.ORDER,
+        )
+        data = rig(
+            proposed, {"symbol": "BTCUSDT", "origClientOrderId": cid}, WriteOperation.ORDER_CANCEL
+        )
+    gate = SentGate()
+    data.face._gate = gate
+    if isinstance(proposed, OrderRequest):
+        result: VenueResult[VenueOrder] | VenueResult[VenueAlgo] = asyncio.run(
+            data.face.submit_order(data.token, proposed, deadline_ns=1000000000)
+        )
+    elif isinstance(proposed, AlgoRequest):
+        result = asyncio.run(data.face.submit_algo(data.token, proposed, deadline_ns=1000000000))
+    else:
+        result = asyncio.run(data.face.cancel_order(data.token, proposed, deadline_ns=1000000000))
+    assert len(gate.calls) == 1
+    assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+    assert result.snapshot is None
+
+
 @pytest.mark.parametrize("quantity", [True, "0.125", 0.125])
 def test_unchecked_native_request_is_revalidated_before_wire_normalization(
     quantity: object,
@@ -362,7 +514,7 @@ def test_mutable_context_alias_cannot_change_wire_after_hash_check_and_rate_awai
     assert data.gate.calls[0].params == expected_order()
 
 
-@pytest.mark.parametrize("phase", list(ChannelPhase))
+@pytest.mark.parametrize("phase", [ChannelPhase.WRITE, ChannelPhase.READ])
 def test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry(
     phase: ChannelPhase,
 ) -> None:
@@ -371,6 +523,34 @@ def test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry(
     data.gate.error = ChannelFailureError(phase, "IO")
     result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
     assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert len(data.gate.calls) == 1
+
+
+@pytest.mark.parametrize("reason", ["IO", "DEADLINE"])
+def test_connect_failure_is_not_sent_with_the_gate_down_rule_and_no_retry(reason: str) -> None:
+    """AMENDMENT 5 outcome table: FAULT CONNECT and an sbox.sock error before any frame byte
+    are NOT_SENT. The rule write:connect is the caller's NTC.GATE_DOWN signal."""
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.gate.error = ChannelFailureError(ChannelPhase.CONNECT, reason)
+    assert data.gate.error.may_have_reached_gate is False
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert result.outcome.rule == "write:connect"
+    assert result.snapshot is None
+    assert len(data.gate.calls) == 1
+
+
+@pytest.mark.parametrize("error", ["oversize", "refused"])
+def test_pre_io_protocol_refusal_is_a_local_refusal_not_an_unknown(error: str) -> None:
+    proposed = order(envelope=declared())
+    data = rig(proposed, expected_order())
+    data.gate.error = ProtocolRefusedError(
+        "SBOX_REQUEST_OVERSIZE" if error == "oversize" else "SBOX_REQUEST_REFUSED"
+    )
+    result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+    assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert result.outcome.rule == "write:local_refused"
     assert len(data.gate.calls) == 1
 
 
@@ -394,7 +574,7 @@ def test_whole_position_algo_omits_quantity_and_reduce_only() -> None:
         "type": "STOP_MARKET",
         "clientAlgoId": proposed.client_id,
         "workingType": "MARK_PRICE",
-        "priceProtect": "false",
+        "priceProtect": "FALSE",
         "closePosition": "true",
         "triggerPrice": "90",
     }
@@ -429,6 +609,11 @@ def test_lg6_actual_client_with_only_first_five_phases_never_opens_socket(
             assert deadline_ns > 0
             return (1, 2, 3, 4, 5)
 
+    class AllPhases:
+        async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+            assert deadline_ns > 0
+            return tuple(range(1, 20))
+
     class NativeSettings:
         async def current_settings(self, *, deadline_ns: int) -> Settings:
             assert deadline_ns > 0
@@ -440,18 +625,44 @@ def test_lg6_actual_client_with_only_first_five_phases_never_opens_socket(
         attempts.append(path)
         raise AssertionError("closed software lock cannot open socket")
 
+    class RealProfile:
+        """A complete UID-1010 profile, so only the software lock can refuse the write."""
+
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile:
+            assert deadline_ns > 0
+            self.calls += 1
+            return ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
+
     monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
     proposed = order(envelope=declared())
     data = rig(proposed, expected_order())
     admission = software_live_lock(
         software_phase_check(FirstFive(), live_requires=19), NativeSettings()
     )
-    actual = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=admission)
+    profile = RealProfile()
+    actual = SignedVenueClient(ManualClock(0), profile_source=profile, live_lock=admission)
     data.face._gate = actual
     result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
     assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert result.outcome.rule == "write:local_refused"
     assert attempts == []
+    assert profile.calls == 0
     assert data.gate.calls == []
+    if sys.platform == "linux":
+        # The same client with the full phase set reaches the (refused) socket: the profile
+        # is complete, so above only the closed software lock kept the socket shut.
+        open_lock = software_live_lock(
+            software_phase_check(AllPhases(), live_requires=19), NativeSettings()
+        )
+        data.face._gate = SignedVenueClient(
+            ManualClock(0), profile_source=profile, live_lock=open_lock
+        )
+        asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+        assert profile.calls == 1
+        assert attempts == ["/run/trader-sbox/sbox.sock"]
 
 
 @pytest.mark.parametrize("fault", ["private", "extra", "fieldset"])
@@ -469,27 +680,41 @@ def test_unchecked_native_model_metadata_never_passes_through_as_valid_request(f
     assert data.gate.calls == []
 
 
-@pytest.mark.parametrize("quantity", [Decimal(1), Decimal("1.5")])
+@pytest.mark.parametrize(
+    "quantity", [Decimal(1), Decimal("1.5"), Decimal(9999999999), Decimal(10000000000)]
+)
 def test_coin_m_quantity_is_native_contract_count_without_dollar_conversion(
     quantity: Decimal,
 ) -> None:
-    own_id = client_id(dispatch_key(), ClientIdRole.ENT, BookLetter.LIVE, ContractVenue.COIN_M, 0)
+    # COIN-M accepts only reduce-only writes (C-11 / Q22), so the count is checked on one.
+    own_id = client_id(dispatch_key(), ClientIdRole.RED, BookLetter.LIVE, ContractVenue.COIN_M, 0)
     proposed = order(
         scope=scope(ContractVenue.COIN_M),
         key=InstrumentKey(ContractVenue.COIN_M, "BTCUSD_PERP"),
-        envelope=declared(),
+        envelope=declared(GateEffect.RISK_REDUCING),
         quantity=quantity,
         client_id=own_id,
+        reduce_only=True,
+        stp=StpMode.EXPIRE_MAKER,
     )
     params = expected_order()
-    params.update({"symbol": "BTCUSD_PERP", "quantity": str(quantity), "newClientOrderId": own_id})
+    params.update(
+        {
+            "symbol": "BTCUSD_PERP",
+            "quantity": str(quantity),
+            "newClientOrderId": own_id,
+            "reduceOnly": "true",
+            "selfTradePreventionMode": "EXPIRE_MAKER",
+        }
+    )
     data = rig(proposed, params)
     result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
     assert result.snapshot is None
-    assert len(data.gate.calls) == (1 if quantity == 1 else 0)
+    sendable = quantity == quantity.to_integral_value() and quantity < 10**10
+    assert len(data.gate.calls) == (1 if sendable else 0)
     if data.gate.calls:
         assert data.gate.calls[0].segment == "COIN_M"
-        assert data.gate.calls[0].params["quantity"] == "1"
+        assert data.gate.calls[0].params["quantity"] == str(quantity)
 
 
 def test_shared_rate_producer_refusal_never_reaches_gate() -> None:
@@ -659,6 +884,26 @@ def amendment_data(proposed: AmendRequest) -> DurableAmendContext:
     )
 
 
+AMEND_PARAMS = {
+    "symbol": "BTCUSDT",
+    "side": "BUY",
+    "orderId": "123",
+    "quantity": "0.125",
+    "price": "101",
+    "modifyId": "17",
+}
+UNDECIDED = "TRADE_AMEND_GATE_ROW_UNDECIDED"
+
+
+def prepare_error(data: Rig, proposed: AmendRequest) -> str:
+    """The reason the face refuses an amend before rate or RPC (amends never reach the gate)."""
+    with pytest.raises(ValueError, match=r"(?s).") as caught:
+        asyncio.run(
+            data.face._prepare(WriteOperation.ORDER_AMEND, data.token, proposed, 1000000000)
+        )
+    return str(caught.value)
+
+
 @pytest.mark.parametrize("quantity", [None, Decimal("0.25")], ids=["price-only", "quantity-only"])
 def test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_stp(
     quantity: Decimal | None,
@@ -675,11 +920,30 @@ def test_amend_builds_both_native_fields_and_persistent_id_without_unsupported_s
     data = rig(proposed, expected, WriteOperation.ORDER_AMEND)
     assert data.contexts.value is not None
     data.contexts.value = replace(data.contexts.value, amendment=amendment_data(proposed))
+    # Every check passed, including the durable hash sealed over exactly this vector, so the
+    # builder made exactly ``expected``, without selfTradePreventionMode.
+    assert prepare_error(data, proposed) == UNDECIDED
+    assert "selfTradePreventionMode" not in expected
     outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
-    assert len(data.gate.calls) == 1
-    assert data.gate.calls[0].params == expected
-    assert "selfTradePreventionMode" not in data.gate.calls[0].params
+    assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert outcome.outcome.rule == "write:local_refused"
     assert outcome.snapshot is None
+    assert data.gate.calls == []
+    assert data.rates.calls == 0
+
+
+def test_amend_is_refused_locally_until_the_gate_amend_row_is_decided() -> None:
+    """The frozen SafeBox amend rows take origClientOrderId only (no orderId or modifyId),
+    so the gate refuses the PLAN 4.4/5.3 amend categorically: no amend reaches the gate."""
+    proposed = amendment_request()
+    data = rig(proposed, dict(AMEND_PARAMS), WriteOperation.ORDER_AMEND)
+    assert data.contexts.value is not None
+    data.contexts.value = replace(data.contexts.value, amendment=amendment_data(proposed))
+    outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
+    assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
+    assert data.gate.calls == []
+    assert data.rates.calls == 0
+    assert data.registry.calls == ["BN-UM-ORDER-AMEND"]
 
 
 @pytest.mark.parametrize(
@@ -713,11 +977,13 @@ def test_amend_refuses_unchecked_or_cross_request_binding_before_rate_or_rpc(
     changes: dict[str, object],
 ) -> None:
     proposed = amendment_request()
-    data = rig(proposed, {}, WriteOperation.ORDER_AMEND)
+    # Seal the vector the face would build, so only the DurableAmendContext checks can refuse.
+    data = rig(proposed, dict(AMEND_PARAMS), WriteOperation.ORDER_AMEND)
     assert data.contexts.value is not None
     data.contexts.value = replace(
         data.contexts.value, amendment=amendment_data(proposed).model_copy(update=changes)
     )
+    assert prepare_error(data, proposed) != UNDECIDED
     outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
     assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert data.rates.calls == 0
@@ -729,9 +995,10 @@ def test_amend_detaches_and_checks_native_nested_scope_before_any_rpc() -> None:
     facts = amendment_data(proposed)
     malformed_scope = facts.scope.model_copy(update={"book": "LIVE"})
     facts = facts.model_copy(update={"scope": malformed_scope})
-    data = rig(proposed, {}, WriteOperation.ORDER_AMEND)
+    data = rig(proposed, dict(AMEND_PARAMS), WriteOperation.ORDER_AMEND)
     assert data.contexts.value is not None
     data.contexts.value = replace(data.contexts.value, amendment=facts)
+    assert prepare_error(data, proposed) != UNDECIDED
     outcome = asyncio.run(data.face.amend_order(data.token, proposed, deadline_ns=1000000000))
     assert outcome.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert data.gate.calls == []

@@ -7,6 +7,9 @@ DATA, never authentication/commit/permission proofs by themselves.
 
 This bounded implementation does not implement gate.read/recon, amendment without
 current order/modify facts, COIN-M unverified algo parameters or production wiring.
+Every request it sends must be one the SafeBox allow-list and guard accept (AMENDMENT 5
+section 3, exit key categorical_gate_refusals = 0); a shape the gate always refuses is
+refused here before RPC instead.
 """
 
 import asyncio
@@ -19,7 +22,12 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
-from trader.adapters.base.sbox_client import ClientRefusedError
+from trader.adapters.base.sbox_client import (
+    ChannelFailureError,
+    ChannelPhase,
+    ClientRefusedError,
+    ProtocolRefusedError,
+)
 from trader.adapters.binance.parse_trade import classify_gate_reply
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractVenue, decimal_text
@@ -32,7 +40,7 @@ from trader_domain.guard_wire import (
     decode,
     encode,
 )
-from trader_domain.outcomes import ClassifiedWriteOutcome, classify_write_outcome
+from trader_domain.outcomes import ClassifiedWriteOutcome, TransportPhase, classify_write_outcome
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_amend import DurableAmendContext
 from trader_domain.venue_models import (
@@ -59,6 +67,11 @@ from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 _HASH = re.compile(r"[0-9a-f]{64}")
 _REQUEST_ID = re.compile(r"[A-Za-z0-9_.:-]{1,128}")
+_ORDER_EFFECTS = frozenset({GateEffect.RISK_INCREASING, GateEffect.RISK_REDUCING})
+# SafeBox rows BN-UM/CM-LEVERAGE accept leverage 1..50 only (AMENDMENT 5 section 3).
+_GATE_LEVERAGE = range(1, 51)
+# SafeBox COIN-M rows take a contract count of at most ten digits: ^[1-9][0-9]{0,9}$.
+_COIN_M_CONTRACTS_CEILING = 10**10
 type NativeRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
 
 
@@ -162,16 +175,48 @@ def _number(value: Decimal, segment: ContractVenue, *, quantity: bool = False) -
     require_binance_segment(segment)
     if type(value) is not Decimal or not value.is_finite() or value <= 0:
         raise TradeFaceRefusedError("TRADE_NUMBER_REFUSED")
-    if quantity and segment is ContractVenue.COIN_M and Fraction(value).denominator != 1:
+    if (
+        quantity
+        and segment is ContractVenue.COIN_M
+        and (Fraction(value).denominator != 1 or value >= _COIN_M_CONTRACTS_CEILING)
+    ):
         raise TradeFaceRefusedError("TRADE_CONTRACT_QUANTITY_REFUSED")
     return decimal_text(value)
 
 
 def _stp(request: OrderRequest | AlgoRequest, envelope: GateEnvelope) -> None:
+    if envelope.effect not in _ORDER_EFFECTS:
+        raise TradeFaceRefusedError("TRADE_ENVELOPE_EFFECT_REFUSED")
     increasing = envelope.effect is GateEffect.RISK_INCREASING
     expected = StpMode.EXPIRE_TAKER if increasing else StpMode.EXPIRE_MAKER
     if request.stp is not expected or (increasing and request.reduce_only):
         raise TradeFaceRefusedError("TRADE_STP_REFUSED")
+
+
+def _gate_shape(
+    request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
+) -> None:
+    """Refuse before RPC every new-order shape the gate refuses categorically.
+
+    The guard classifies an order by its exchange-enforced reduceOnly flag and an algo by
+    reduceOnly or closePosition; a declaration that disagrees is GUARD.ENVELOPE_MISMATCH
+    (trader_safebox guard rules _order_effect/_conditional_effect). The allow-list takes algo
+    orders only reduce-only or closePosition, no goodTillDate on an algo or on COIN-M, and no
+    COIN-M risk-increasing order (P5 C-11, si-design Q22).
+    """
+    require_binance_segment(segment)
+    increasing = envelope.effect is GateEffect.RISK_INCREASING
+    reducing = request.reduce_only or (isinstance(request, AlgoRequest) and request.close_position)
+    if reducing == increasing:
+        raise TradeFaceRefusedError("TRADE_EFFECT_BINDING_REFUSED")
+    if increasing and isinstance(request, AlgoRequest):
+        raise TradeFaceRefusedError("TRADE_ALGO_REDUCE_ONLY_REQUIRED")
+    if increasing and segment is ContractVenue.COIN_M:
+        raise TradeFaceRefusedError("TRADE_COINM_ENTRY_REFUSED")
+    if request.good_till_date_ms is not None and (
+        isinstance(request, AlgoRequest) or segment is ContractVenue.COIN_M
+    ):
+        raise TradeFaceRefusedError("TRADE_GTD_REFUSED")
 
 
 def _order_params(
@@ -202,12 +247,13 @@ def _order_params(
 def _algo_params(request: AlgoRequest, segment: ContractVenue) -> dict[str, str]:
     if request.working_type is not WorkingType.MARK_PRICE or request.price_protect is not False:
         raise TradeFaceRefusedError("TRADE_PROTECTION_PIN_REFUSED")
+    # The SafeBox algo rows take priceProtect only as the exact text TRUE or FALSE.
     params = {
         "algoType": "CONDITIONAL",
         "type": request.algo_type.value,
         "clientAlgoId": request.client_id,
         "workingType": request.working_type.value,
-        "priceProtect": "false",
+        "priceProtect": "FALSE",
     }
     if request.close_position:
         params["closePosition"] = "true"
@@ -231,6 +277,7 @@ def _new_params(
     request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
 ) -> dict[str, str]:
     _stp(request, envelope)
+    _gate_shape(request, segment, envelope)
     params = {
         "symbol": request.key.symbol,
         "side": request.side.value,
@@ -308,6 +355,8 @@ def _params(
     if operation is WriteOperation.LEVERAGE and request.leverage is not None:
         if envelope.target_leverage != request.leverage:
             raise TradeFaceRefusedError("TRADE_SETTING_BINDING_REFUSED")
+        if request.leverage not in _GATE_LEVERAGE:
+            raise TradeFaceRefusedError("TRADE_LEVERAGE_RANGE_REFUSED")
         params["leverage"] = str(request.leverage)
     elif operation is WriteOperation.MARGIN_TYPE and request.margin_type is not None:
         if (
@@ -508,6 +557,11 @@ class BinanceTradeFace:
             await self._contexts.context(key, deadline_ns=deadline_ns), key, self._scope, request
         )
         wire = _wire(operation, request, row, context, key, self._scope)
+        if operation is WriteOperation.ORDER_AMEND:
+            # PLAN 4.4/5.3 (BX-DC-08) amend by orderId with modifyId, but the frozen SafeBox
+            # rows BN-UM/CM-ORDER-AMEND take origClientOrderId only, so the gate would refuse
+            # every amend categorically. Until the user decides that SafeBox change, refuse here.
+            raise TradeFaceRefusedError("TRADE_AMEND_GATE_ROW_UNDECIDED")
         effect = None if wire.envelope is None else wire.envelope.effect
         permit = await self._rates.acquire(row, effect=effect, deadline_ns=deadline_ns)
         if permit is None:
@@ -553,16 +607,24 @@ class BinanceTradeFace:
             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
         # No outer preflight timeout covers RPC: after-send errors must remain unknown.
         reply: GateOutcome | None = None
-        locally_refused = False
+        before_gate: ClassifiedWriteOutcome | None = None
         try:
             reply = await self._gate.write(wire, deadline_ns=deadline_ns)
-        except ClientRefusedError:
-            locally_refused = True
+        except (ClientRefusedError, ProtocolRefusedError):
+            # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
+            before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)
+        except ChannelFailureError as error:
+            if error.phase is ChannelPhase.CONNECT and error.may_have_reached_gate is False:
+                # AMENDMENT 5: FAULT CONNECT is NOT_SENT. Rule write:connect is the gate-down
+                # signal (NTC.GATE_DOWN) for the caller; it never grants a retry.
+                before_gate = classify_write_outcome(
+                    segment=self._scope.segment, fault_phase=TransportPhase.CONNECT
+                )
         except Exception:  # noqa: BLE001 - after-RPC producer errors stay unknown; never expose payloads
             reply = None
-        if locally_refused:
+        if before_gate is not None:
             self._release(permit)
-            return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+            return before_gate
         self._settle(permit, reply)
         return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)
 

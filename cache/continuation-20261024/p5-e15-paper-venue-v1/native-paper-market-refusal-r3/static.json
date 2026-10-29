@@ -1,0 +1,24 @@
+{
+  "status": "R3_STATIC_GREEN",
+  "logs": [
+    {
+      "kind": "ruff_R3_three_source",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "kind": "mypy_R3_three_source",
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "fa2cbee98f0d287ede884f48ec251db700c6526da729bcccdeedefc4d4d7ce4d"
+  },
+  "functional": false,
+  "native": false
+}

@@ -16,7 +16,7 @@ import pytest
 
 from tests.unit.risk.engine_support import registered_for
 from tests.unit.risk.family_support import FamilyCase
-from tests.unit.risk.input_support import NOW_UTC_NS
+from tests.unit.risk.input_support import NOW_UTC_NS, make_position
 from tests.unit.risk.op2_support import (
     FAST_LIMITS,
     NS_PER_S,
@@ -27,14 +27,14 @@ from tests.unit.risk.op2_support import (
     fast_use,
     with_partial_depth,
 )
-from tests.unit.risk.support import ARMING_ID, intent_document
+from tests.unit.risk.support import ARMING_ID, TRADE_ID, intent_document
 from tests.unit.risk.test_engine_aggregate import _ai, judged, scope, world
 from tests.unit.risk.test_engine_evaluate import _terms
 from trader_domain.risk_aggregate import FastBudget, FastUse
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_inputs import DepthFact, FastBookUse, RiskInputs
-from trader_domain.risk_intent import AuthorityKind, TradeIntent
+from trader_domain.risk_intent import AuthorityKind, IntentEffect, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_verdict import VerdictDecision
@@ -251,8 +251,7 @@ def _tight_fast_headroom(case: FamilyCase) -> FamilyCase:
 def test_r13_a_fast_class_entry_is_charged_to_the_fast_headroom() -> None:
     """R13: a 1 USD fast headroom refuses or shrinks the FAST entry (0.009 risks about 11 USD); a
     NORMAL entry on the same guard is not charged to it."""
-    fast = decide(*_tight_fast_headroom(authorised()))
-    assert fast.verdict.approved_quantity != D("0.009")
+    assert _codes(_tight_fast_headroom(authorised())) == (RiskCode.CEILING_HEADROOM,)
     normal = decide(*_tight_fast_headroom(authorised(PLAN)))
     assert normal.verdict.approved_quantity == D("0.018")
 
@@ -284,7 +283,10 @@ def test_r15_a_fast_class_aggregate_entry_needs_a_known_aggregate_fast_budget() 
     """R15: on an AGGREGATE scope a FAST-class entry is a fast candidate (P4 policy not fast)."""
     case = _arming(world())
     assert not case[5].fast
-    assert judged(case, scope(case)).verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+    answer = judged(case, scope(case))
+    assert answer.verdict.reason_codes == (RiskCode.CALC_FAILURE,)
+    assert answer.verdict.gates is not None
+    assert "aggregate fast budget: UNKNOWN" in answer.verdict.gates.notes
 
 
 def test_r14_the_aggregate_fast_budget_is_tightened_by_the_fast_limits_in_decide() -> None:
@@ -375,3 +377,44 @@ def test_r25_the_fast_facts_age_is_the_account_age_not_the_price_age() -> None:
     terms = replace(policy.book_terms, max_account_age_ns=20 * NS_PER_S)
     case = intent, inputs, limits, state, derived, replace(policy, book_terms=terms)
     assert decide(*case).verdict.approved_quantity == D("0.009")
+
+
+def _widening(loss: Decimal) -> FamilyCase:
+    """The held FAST trade (0.009 BTC from 82,760.00, stop 81,518.60) widening its stop to
+    81,000.00 under its arming, the FAST day at ``loss`` of its 50 USD cap."""
+    intent, inputs, limits, state, derived, policy = authorised(use=fast_use(day_loss_usd=loss))
+    held = make_position(quantity=D("0.009"))
+    (account,) = inputs.accounts
+    inputs = inputs.model_copy(
+        update={"accounts": (account.model_copy(update={"positions": (held,)}),)}
+    )
+    document = intent.model_dump(mode="json") | {
+        "action": "MOVE_PROTECTION",
+        "trade_ref": TRADE_ID,
+        "leg": 2,
+        "sizing": None,
+        "leverage_request": None,
+        "margin_type_pref": None,
+        "invalidation_price": None,
+        "order_kind": None,
+        "entry_price": None,
+        "time_in_force": None,
+        "protection": {
+            "stop": {"trigger_price": "81000.00", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        },
+    }
+    return TradeIntent.model_validate(document), inputs, limits, state, derived, policy
+
+
+def test_r28_a_fast_class_widening_draws_on_the_fast_day() -> None:
+    """R28 (item 4: every risk-INCREASING FAST intent): a widened stop of a FAST trade is refused
+    RISK.FAST_DAILY_LOSS once the FAST day is at its cap (its own refusal without the exhausted
+    day is the per-trade risk limit: the FAST day is what the code names)."""
+    fresh = decide(*_widening(D(0)))
+    assert fresh.verdict.effect is IntentEffect.RISK_INCREASING
+    assert fresh.verdict.reason_codes == (RiskCode.LIMIT_RISK_PER_TRADE,)
+    exhausted = decide(*_widening(D(50)))
+    assert exhausted.verdict.effect is IntentEffect.RISK_INCREASING
+    assert exhausted.verdict.reason_codes == (RiskCode.FAST_DAILY_LOSS,)

@@ -1,0 +1,164 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_rv23_agy_repair.py tests/unit/brain/test_rv23_canary_killers.py tests/unit/brain/test_rv23_repair_killers.py tests/unit/brain/test_cycle_repair.py -q -p no:cacheprovider
+.F..............................                                         [100%]
+=================================== FAILURES ===================================
+__________ test_provider_side_invalid_output_gets_exactly_one_repair ___________
+
+fut = <coroutine object Queue.get at 0x7ebe53592dc0>, timeout = 1
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7ebe5355a120 maxsize=0 tasks=2>
+
+    async def get(self):
+        """Remove and return an item from the queue.
+    
+        If queue is empty, wait until an item is available.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        while self.empty():
+            if self._is_shutdown and self.empty():
+                raise QueueShutDown
+            getter = self._get_loop().create_future()
+            self._getters.append(getter)
+            try:
+>               await getter
+E               asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/queues.py:186: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_provider_side_invalid_out0')
+
+    def test_provider_side_invalid_output_gets_exactly_one_repair(tmp_path: Path) -> None:
+        async def run() -> None:
+            async with rig(tmp_path, "repair_invalid") as r:
+                task = asyncio.create_task(r.engine.run_boundary(packs.AS_OF_MS))
+                first = await asyncio.wait_for(r.channel.sent.get(), 1)
+                assert type(first.body) is BrainCallRequest
+                job = BrainJob(P, first.body, None, None, 0, 0, r.pack, None)
+                result = answer(
+                    r.clock,
+                    job,
+                    output_json=None,
+                    output_sha256=None,
+                    outcome=CallOutcome.ABSTAIN,
+                    reason=BrainReason.INVALID_OUTPUT,
+                )
+                assert r.runtime.receive(r.session, result) is not None
+                # The design's claim: exactly one repair follows (attempt 1).
+                second = await asyncio.wait_for(r.channel.sent.get(), 1)
+                assert type(second.body) is BrainCallRequest
+                assert second.body.request_id == request_id_of(packs.CYCLE, Role.FORECASTER, P, 1)
+                task.cancel()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_rv23_agy_repair.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_rv23_agy_repair.py:63: in run
+    second = await asyncio.wait_for(r.channel.sent.get(), 1)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7ebe5386d1c0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T12:07:17.371388+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86056, "steps": {"snapshot": {"exit": 0, "seconds": 15.6, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair", "kind": "failed", "fingerprint": "b73065c39921eed7bdf05fe1f1d6c838a6a2da09b529b5c56cd22495d0d14730", "lines": ["E               asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_rv23_agy_repair.py::test_provider_side_invalid_output_gets_exactly_one_repair
+RED adhoc: pytest-B: 2 finding(s)
+EXIT 1

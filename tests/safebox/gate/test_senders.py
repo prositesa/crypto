@@ -537,7 +537,10 @@ def test_a_maintainer_pass_never_closes_a_spare_a_write_took(
         spares.refresh()  # one maintainer pass
         writers[0].join(5)
         (connection,) = taken
-        result = connection._exchange(signed, timeout_s=5, body_cap=65_536)  # the write goes on
+        try:
+            result = connection._exchange(signed, timeout_s=5, body_cap=65_536)  # the write goes on
+        finally:
+            connection.close()
         assert isinstance(result, Delivered), result
         assert len(plain.requests()) == 1
         assert spares.ready(FAPI, SpareKind.PROTECT)

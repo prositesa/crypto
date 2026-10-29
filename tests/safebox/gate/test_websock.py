@@ -397,6 +397,13 @@ class BinanceWorld:
         spec = SPEC[Venue.BINANCE]
         return session(certs, spec, self.ws, relay, listen=self.listen, clock=self.clock)
 
+    def relaying(self, collected: Collected) -> None:
+        """Wait until the session relays (its keepalive clock is set from here on)."""
+        assert self.ws.subscribed.wait(10)
+        event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"sync"}}'
+        self.ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+
 
 @pytest.fixture
 def binance(certs: Certs) -> Iterator[BinanceWorld]:
@@ -475,7 +482,7 @@ def test_a_keepalive_the_venue_refuses_ends_the_session(
     collected = Collected(relay.attach(Venue.BINANCE))
     stop, thread = running(binance.session(certs, relay))
     try:
-        assert binance.ws.subscribed.wait(10)
+        binance.relaying(collected)
         binance.clock.advance(61 * 60 * S_NS)  # the key lapsed (60 min) before its keepalive
         thread.join(10)
         assert not thread.is_alive()
@@ -489,9 +496,10 @@ def test_a_keepalive_the_venue_refuses_ends_the_session(
 def test_a_keepalive_due_during_a_g18_hold_waits_for_its_end(
     certs: Certs, relay: Relay, binance: BinanceWorld
 ) -> None:
+    collected = Collected(relay.attach(Venue.BINANCE))
     stop, thread = running(binance.session(certs, relay))
     try:
-        assert binance.ws.subscribed.wait(10)
+        binance.relaying(collected)
         binance.hold(retry_after_s=2_000)  # held until 2,010 s from now
         binance.clock.advance((KEEPALIVE_S + 1) * S_NS)  # the keepalive is due, but held
         pause(1.5)

@@ -3148,8 +3148,10 @@ def _trade_adjust(
 def _trade_emergency_allowed(record: TradeRecord, evidence: TradeCommandEvidence) -> bool:
     """The reduce-only close the timer asks for must be recordable wherever it asks.
 
-    _trade_timer emits EMERGENCY_CLOSE in OPEN_UNPROTECTED and UNKNOWN at once, and in
-    OPENING/ADJUSTING once the unverified protection deadline has passed.
+    _trade_timer emits EMERGENCY_CLOSE in OPENING, ADJUSTING, OPEN_UNPROTECTED and UNKNOWN
+    once the unverified protection deadline has passed. OPEN_UNPROTECTED and UNKNOWN accept
+    the reduce-only close at any time (a missing or unknown cover never refuses it);
+    OPENING/ADJUSTING only after that deadline.
     """
     if record.state in {TradeState.OPEN_UNPROTECTED, TradeState.UNKNOWN}:
         return True

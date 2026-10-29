@@ -1,0 +1,113 @@
+{
+  "tests/unit/paper/test_financial_root.py": {
+    "old_test_functions_AST_exact": [
+      "test_one_shared_collateral_seed_is_not_repeated_for_two_native_cores",
+      "test_native_fill_fees_cash_and_pending_release_share_the_full_cut",
+      "test_financial_effect_failure_rolls_back_native_mirrors_audit_outbox_and_cut",
+      "test_actual_reservation_binding_pending_fill_and_duplicate_share_native_cut",
+      "test_reservation_tombstone_prefix_cannot_be_erased_before_commit",
+      "test_inverse_fill_pools_native_coin_fee_once_and_reopens_exactly",
+      "test_native_contract_linear_pending_fence_uses_base_units_in_actual_full_store"
+    ],
+    "new_functions": [
+      "test_actual_pooled_wallet_margin403_original_components_share_full_audit_and_reopen"
+    ]
+  },
+  "tests/unit/paper/test_financial_restart.py": {
+    "old_test_functions_AST_exact": [
+      "test_exact_current400_native_liquidation_financial_cut_survives_actual_reopen",
+      "test_persisted_original_policy_cannot_be_replaced_by_a_new_seed_description",
+      "test_explicit_virtual_flow_changes_units_and_day_basis_once_without_profit_credit",
+      "test_midnight_uses_actual_opening_prefix_and_prices_not_current_profit",
+      "test_actual_native_or_financial_outbox_corruption_refuses_reader_and_reopen"
+    ],
+    "new_functions": [
+      "test_nonterminating_flow_nav_is_durable_exact_truth_with_explicit_scalar_refusal",
+      "test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping"
+    ]
+  },
+  "tests/unit/paper/test_financial_guard.py": {
+    "old_test_functions_AST_exact": [
+      "test_guard_equity_and_stress_use_committed_pool_once_without_live_inputs",
+      "test_healthy_negative_collateral_debt_is_preserved_through_core_and_reopen",
+      "test_capture_time_refusal_cannot_commit_native_or_financial_prefix",
+      "test_derived400_storage_does_not_widen_external_price40_inputs",
+      "test_current_committed_financial_codec_refuses_absent_bool_or_foreign_version",
+      "test_fast_fill_during_funding_preparation_books_both_fee_and_actual_income",
+      "test_synthetic_market_pending_uses_native_adverse_band_and_max_cash_endpoint",
+      "test_h1_original_bounded_entry_cannot_become_market_or_change_cap_stop_units",
+      "test_one_inverse_contract_cash_parts_keep_exact403_sum_without_scalar_or_rounding"
+    ],
+    "new_functions": [
+      "test_paper_exact_ratio_retains_originals_and_refuses_nonterminating_scalar",
+      "test_exact_cash_graph_refuses_foreign_operations_units_and_original_metadata",
+      "test_exact_paper_components_cannot_cross_native_book_boundary"
+    ]
+  },
+  "P4": {
+    "original_base_sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253",
+    "protected_definitions_exact": [
+      "_decimal",
+      "_nonnegative",
+      "_positive",
+      "_share",
+      "_margin",
+      "_integer",
+      "_boolean",
+      "_side",
+      "_money",
+      "_exact",
+      "FenceFormFailure",
+      "FenceFormCase",
+      "FenceFormResult",
+      "fence_form",
+      "FenceLeg",
+      "FenceRiskCase",
+      "FenceRiskResult",
+      "fence_risk",
+      "FenceFundingCase",
+      "FenceFundingResult",
+      "fence_funding",
+      "FenceLeverageCase",
+      "FenceLeverageResult",
+      "fence_leverage",
+      "FenceHeadroomCase",
+      "FenceHeadroomResult",
+      "fence_headroom",
+      "FenceGapCase",
+      "FenceGapResult",
+      "fence_gap",
+      "PaperPosition",
+      "PaperPendingEntry",
+      "PaperSteps",
+      "_label",
+      "_require_type",
+      "_records",
+      "_ceiling_fraction",
+      "_pending_w",
+      "_pending_n",
+      "_next_funding",
+      "_paper_collateral_stop",
+      "_PaperAmounts",
+      "paper_guard_snapshot"
+    ],
+    "all_original_top_level_assignment_ASTs_retained": 7,
+    "owned_changed_definitions": [
+      "PaperAccount",
+      "PaperPool",
+      "PaperVenueAccount",
+      "_coin_pool_k",
+      "_paper_amounts",
+      "_paper_projection",
+      "_paper_venue_facts",
+      "paper_guard_facts"
+    ],
+    "formulas_inverse": "PENDING explicit normalization/integrated Root review; no full-math proof claim yet"
+  },
+  "status": "SOURCE_WIP_NATIVE0",
+  "limitations": [
+    "old31 were UNRUN, no acceptance claim",
+    "scalar GuardFacts/AccountReader/native restored bridge remains mandatory OPEN",
+    "original partial helper and source remain historical HOLD"
+  ]
+}

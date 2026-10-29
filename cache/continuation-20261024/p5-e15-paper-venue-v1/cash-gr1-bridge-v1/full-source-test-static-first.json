@@ -1,0 +1,61 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 1,
+    "stdout": "pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\paper\\test_financial_guard.py:477:24\n    |\n475 |     amount = native_cash_component(\"200\", unit=\"USD\", identity=\"PAPER-ONLY-POOL\")\n476 |     pool = replace(venue.pools[0], wallet_balance=amount, margin_balance=amount)\n477 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n478 |         PaperAccount(book=book, venues=(replace(venue, pools=(pool,)),), as_of_ns=1, facts_seq=1)\n479 |     paper = replace(account, book=RiskBook.PAPER, venues=(replace(venue, pools=(pool,)),))\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_restart.py:305:13\n    |\n303 |             assert old.pools[0].funding_terms.fraction() == -100\n304 |             assert old.pools[0].commissions_terms.fraction() == Fraction(\"1.3\")\n305 |             assert old.account_graph.total_latch and old.account_graph.venues[0].daily_latch\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n306 |             saved = encode_financial(old)\n307 |             f.restart()\n    |\nhelp: Break down assertion into multiple parts\n    |\n304 |             assert old.pools[0].commissions_terms.fraction() == Fraction(\"1.3\")\n    -             assert old.account_graph.total_latch and old.account_graph.venues[0].daily_latch\n305 +             assert old.account_graph.total_latch\n306 +             assert old.account_graph.venues[0].daily_latch\n307 |             saved = encode_financial(old)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_restart.py:364:13\n    |\n362 |             assert cash_fraction(venue.day_start_equity_usd) == Fraction(\"-91.2\")\n363 |             assert cut.pools[0].wallet_terms.fraction() == Fraction(\"-91.2\")\n364 |             assert cut.account_graph.total_latch and venue.daily_latch and venue.fast_latch\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n365 |             assert venue.drawdown_rest_until_ns is not None\n366 |             assert cut.income_ids == old.income_ids and cut.fill_ids == old.fill_ids\n    |\nhelp: Break down assertion into multiple parts\n    |\n363 |             assert cut.pools[0].wallet_terms.fraction() == Fraction(\"-91.2\")\n    -             assert cut.account_graph.total_latch and venue.daily_latch and venue.fast_latch\n364 +             assert cut.account_graph.total_latch and venue.daily_latch\n365 +             assert venue.fast_latch\n366 |             assert venue.drawdown_rest_until_ns is not None\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_restart.py:366:13\n    |\n364 |             assert cut.account_graph.total_latch and venue.daily_latch and venue.fast_latch\n365 |             assert venue.drawdown_rest_until_ns is not None\n366 |             assert cut.income_ids == old.income_ids and cut.fill_ids == old.fill_ids\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n367 |             f.r.owner.call(lambda w: AuditLog(w, clock).verify())\n368 |             saved = encode_financial(cut)\n    |\nhelp: Break down assertion into multiple parts\n    |\n365 |             assert venue.drawdown_rest_until_ns is not None\n    -             assert cut.income_ids == old.income_ids and cut.fill_ids == old.fill_ids\n366 +             assert cut.income_ids == old.income_ids\n367 +             assert cut.fill_ids == old.fill_ids\n368 |             f.r.owner.call(lambda w: AuditLog(w, clock).verify())\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_root.py:783:17\n    |\n781 |                 )\n782 |                 assert income.amount == D(\"-0.0099975\")\n783 |                 assert core.quantity == 0 and core.fills[-1].liquidation\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n784 |                 await persist_pooled_cores(f, cores, \"FUNDING\", 2 + index, tuple(contexts))\n785 |             cut = f.account().capture()\n    |\nhelp: Break down assertion into multiple parts\n    |\n782 |                 assert income.amount == D(\"-0.0099975\")\n    -                 assert core.quantity == 0 and core.fills[-1].liquidation\n783 +                 assert core.quantity == 0\n784 +                 assert core.fills[-1].liquidation\n785 |                 await persist_pooled_cores(f, cores, \"FUNDING\", 2 + index, tuple(contexts))\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\paper\\test_financial_root.py:801:13\n    |\n799 |                 len(part.native_amount.as_tuple().digits) <= 400 for part in pool.wallet_terms.parts\n800 |             )\n801 |             assert cut.account_graph.total_latch and cut.account_graph.venues[0].daily_latch\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n802 |             with pytest.raises(\n803 |                 PaperCashScalarUnavailableError, match=\"PAPER_EXACT_CASH_COMPONENT_READER_REQUIRED\"\n    |\nhelp: Break down assertion into multiple parts\n    |\n800 |             )\n    -             assert cut.account_graph.total_latch and cut.account_graph.venues[0].daily_latch\n801 +             assert cut.account_graph.total_latch\n802 +             assert cut.account_graph.venues[0].daily_latch\n803 |             with pytest.raises(\n    |\n\nFound 6 errors.\n[*] 5 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/cash-gr1-bridge-v1/mypy-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\paper\\test_financial_guard.py:33: error: Module \"trader_domain.paper_financial\" does not explicitly export attribute \"PaperCashScalarUnavailableError\"  [attr-defined]\nFound 1 error in 1 file (checked 9 source files)\n",
+    "stderr": ""
+  }
+]

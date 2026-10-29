@@ -1,0 +1,61 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 1,
+    "stdout": "useless-import-alias: Import alias does not rename original package\n  --> src\\trader_domain\\paper_financial.py:49:5\n   |\n47 | )\n48 | from trader_domain.paper_cash import (\n49 |     PaperCashScalarUnavailableError as PaperCashScalarUnavailableError,\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n50 | )\n51 | from trader_domain.paper_money import paper_decimal_text\n   |\nhelp: Remove import alias\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\paper\\test_financial_guard.py:479:15\n    |\n477 |     with pytest.raises(\n478 |         ValueError,\n479 |         match=\"exact PAPER cash is refused outside the PAPER book|paper guard facts require a BACKTEST, SIMULATION or PAPER account\",\n    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n480 |     ):\n481 |         PaperAccount(book=book, venues=(replace(venue, pools=(pool,)),), as_of_ns=1, facts_seq=1)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nline-too-long: Line too long (133 > 100)\n   --> tests\\unit\\paper\\test_financial_guard.py:479:101\n    |\n477 |     with pytest.raises(\n478 |         ValueError,\n479 |         match=\"exact PAPER cash is refused outside the PAPER book|paper guard facts require a BACKTEST, SIMULATION or PAPER account\",\n    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n480 |     ):\n481 |         PaperAccount(book=book, venues=(replace(venue, pools=(pool,)),), as_of_ns=1, facts_seq=1)\n    |\n\nFound 3 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/cash-gr1-bridge-v1/mypy-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+]

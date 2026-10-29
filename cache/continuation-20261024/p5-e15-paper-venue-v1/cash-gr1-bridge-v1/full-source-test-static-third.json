@@ -1,0 +1,61 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p5-e15-paper-venue-v1/cash-gr1-bridge-v1/mypy-cache",
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/paper_financial.py",
+      "src/trader/risk/paper_financial.py",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py",
+      "tests/unit/paper/test_financial_root.py",
+      "tests/unit/paper/test_financial_restart.py",
+      "tests/unit/paper/test_financial_guard.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+]

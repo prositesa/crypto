@@ -1649,7 +1649,7 @@ class _Check:
         same_day = use.as_of_utc_ns // _NS_PER_DAY == now // _NS_PER_DAY
         loss = _f(use.day_loss_usd) if same_day else _ZERO
         cap = min(_f(limits.daily_loss_fraction), _f(self.state.working.fast), _f(ceiling))
-        _require(loss < cap * _f(self.state.ledger.equity))
+        _require(loss < cap * _f(use.day_start_equity_usd))
 
     def _kept_leverage(self) -> bool:
         """True for a FAST-class new trade at the symbol's leverage in force (OP2 item 6, Q10):

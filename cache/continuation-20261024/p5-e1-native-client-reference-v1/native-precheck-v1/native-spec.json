@@ -1,0 +1,32 @@
+{
+  "source_head": "4c7297db5452d56e3441eb1a597f8b684a4982ad",
+  "source_count": 1706,
+  "source_manifest_sha256": "42460941394379e26efdb5c44b77489f7cbb29621f9b73e4b5f2f01013cf023a",
+  "source_zip_sha256": "22f334828b679fa9929ebf06ebaa7659b547265a67fb1750beba5363b1b60ae5",
+  "gate_sha256": "d3db352491b5258363abb8ce94065f44fef1ad70527f3c870720ef23a9072687",
+  "expected_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_python": "3.14.8",
+  "expected_machine": "x86_64",
+  "selectors_A": [
+    "tests/unit/risk/test_native_client_reference.py::test_actual_core_generated_target_roundtrips_without_rewriting",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_near_misses_remain_refused",
+    "tests/unit/risk/test_native_client_reference.py::test_target_reference_remains_strict_text",
+    "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_acceptance_preserves_original_action_shape_refusals"
+  ],
+  "selectors_B": [
+    "tests/unit/risk/test_native_client_reference.py::test_actual_core_generated_target_roundtrips_without_rewriting",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_near_misses_remain_refused",
+    "tests/unit/risk/test_native_client_reference.py::test_target_reference_remains_strict_text",
+    "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_acceptance_preserves_original_action_shape_refusals"
+  ],
+  "expected_counts": {
+    "A": 44,
+    "B": 44
+  },
+  "method": "ONLY first native new44 A then B conditional on strict GREEN A. No old61/31/ARM/HOST replay, no retained counts. Stock original frozen leg_spec/run_container UID/image/profiles/seeds/env/timeouts/single_findings and full source ZIP/control/release before-after unchanged.",
+  "label_prefix": "P5-E1-NATIVE-CID-",
+  "label_date_suffix": "-20261029",
+  "gate_delta_qualification": "gate-top-level-delta.json"
+}

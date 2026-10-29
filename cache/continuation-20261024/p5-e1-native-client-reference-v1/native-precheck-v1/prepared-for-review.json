@@ -1,0 +1,45 @@
+{
+  "status": "PREPARED_ONLY_NEW_CID_A44_B44_ROOT_RELEASE_REQUIRED_NATIVE0",
+  "source_head": "4c7297db5452d56e3441eb1a597f8b684a4982ad",
+  "source_count": 1706,
+  "source_manifest_sha256": "42460941394379e26efdb5c44b77489f7cbb29621f9b73e4b5f2f01013cf023a",
+  "source_zip_sha256": "22f334828b679fa9929ebf06ebaa7659b547265a67fb1750beba5363b1b60ae5",
+  "control_pins": {
+    "actual-import-closure.json": "ebefcba9cd3965bc4fb9c24376ccf1ea12fcd0fcd6dd4e36b94e1b496ee9ec3e",
+    "claim.json": "2e719939963b914e5dea9dd9efd7957a089df7e5844e2ba304d39a578c3836d3",
+    "external-scope-policy.json": "3877b877c6f233473bc6e819ab48aec2a647b60a5f3882779f1aab1659668913",
+    "freeze-result.json": "a05beca8cd814804cab82ff721dac458e115395222e9992299f330373a3d0b62",
+    "freeze_source.py": "aa8450bf960d0e236f589ae8f06245b8211324edf2a0c1f5c93f21fbef3900ee",
+    "gate-top-level-delta.json": "15f1ddec652e5b6107e191deadbcb3a7a561772604a57a36c9641a5020753e99",
+    "helper-delta.json": "c15f6901e2ecf661d5b23c532675cf9175afd4ed575b3a539dca61c33b868b6d",
+    "host-first.json": "dcd2a121e06a5a2b827634412d05874491552d6e4815435bd077570bbe6c0c4f",
+    "independent-source-review-by-si4.json": "06fd077ce6cc3d40ea003599921580b98b52f76c5f09dd8a1b9ad5cd64603d10",
+    "native-spec.json": "5d5d9a98b023dfaa81f0a71c70cc0e3b7c0721e9e86610b3b1ec1079812a82f6",
+    "parent-r7-run_native.py": "c86e67bcab99960b4ff73fcaaab12911c9753587e75693d1274c4b079ab9b00d",
+    "release-guard-check.json": "a8c2ebcf0bc3fc045547708704d15fabf8fea75c6c6b994879f0aae135d1340f",
+    "run_native.py": "4402ff56ca4ad60179fc4ff0d9c16db88fb1a89f15a5f7be97366f5c6055f534",
+    "selectors.json": "ec773498d58218156e6c974be0d13abb40df672e1e74024fe63345dc22ed16af",
+    "source-identity-preflight.json": "371d05ffc4928dfa61478952d300faf8d87982f5c929ed038869453c2282916d",
+    "source-input-qualification.json": "e95d6395356bc7bf30c7f2b18dfe78ef47ac0a3c639acbc612db88b42c7d85c1",
+    "source-pins.json": "d65eef348877bcea632918530eda8f47c28ddc42ba93a31e04dbc77fe7327358",
+    "source-proof.json": "4cb35956280a67029d4fe7f44fa8e9f61e9107c42019eafa109964356957b858",
+    "static-qualified.json": "cf0e23fe7762a42f4d12d1d9d67f3768d6a3e44895722ab1e29ffebacaecb35b",
+    "validate_release_guard.py": "7da00095b3530de16338517d4dcffe1af334ff96b0fdb4e0fd0d0f825a71d7e1"
+  },
+  "control_pins_sha256": "f7cfe17fc50758284c5630dc5008ee664b1400f9234622c3ce37ef314cf8bbe4",
+  "expected_counts": {
+    "A": 44,
+    "B": 44
+  },
+  "method": "ONLY first native new44 A then B conditional on strict GREEN A. No old61/31/ARM/HOST replay, no retained counts. Stock original frozen leg_spec/run_container UID/image/profiles/seeds/env/timeouts/single_findings and full source ZIP/control/release before-after unchanged.",
+  "independent_source_raw_review_closed": "06fd077ce6cc3d40ea003599921580b98b52f76c5f09dd8a1b9ad5cd64603d10",
+  "required_external_scope_before_after": "external-scope-policy.json retained; Root separately checks actual current4 effective sources/qualified unrelated append before+after without altering frozen source or original controls.",
+  "required_release_fields": {
+    "status": "RELEASED_ONE_STOCK_CID_A44_B44",
+    "source_head": "4c7297db5452d56e3441eb1a597f8b684a4982ad",
+    "prepared_sha256": "SHAofprepared-for-review.json",
+    "control_pins_sha256": "f7cfe17fc50758284c5630dc5008ee664b1400f9234622c3ce37ef314cf8bbe4"
+  },
+  "native_runs": 0,
+  "Rootexactreview_release_required": true
+}

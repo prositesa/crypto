@@ -1,0 +1,54 @@
+{
+  "status": "FROZEN_LITERAL_AST_ONLY_NEW_CID44_GREEN",
+  "source_head": "4c7297db5452d56e3441eb1a597f8b684a4982ad",
+  "selectors_A": [
+    "tests/unit/risk/test_native_client_reference.py::test_actual_core_generated_target_roundtrips_without_rewriting",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_near_misses_remain_refused",
+    "tests/unit/risk/test_native_client_reference.py::test_target_reference_remains_strict_text",
+    "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_acceptance_preserves_original_action_shape_refusals"
+  ],
+  "selectors_B": [
+    "tests/unit/risk/test_native_client_reference.py::test_actual_core_generated_target_roundtrips_without_rewriting",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_near_misses_remain_refused",
+    "tests/unit/risk/test_native_client_reference.py::test_target_reference_remains_strict_text",
+    "tests/unit/risk/test_native_client_reference.py::test_legacy_and_no_target_keep_original_ids_and_canonical_payloads",
+    "tests/unit/risk/test_native_client_reference.py::test_native_target_acceptance_preserves_original_action_shape_refusals"
+  ],
+  "expected_counts": {
+    "A": 44,
+    "B": 44
+  },
+  "counts_by_function": {
+    "test_actual_core_generated_target_roundtrips_without_rewriting": 17,
+    "test_native_target_near_misses_remain_refused": 21,
+    "test_target_reference_remains_strict_text": 4,
+    "test_legacy_and_no_target_keep_original_ids_and_canonical_payloads": 1,
+    "test_native_target_acceptance_preserves_original_action_shape_refusals": 1
+  },
+  "literal_parametrize": [
+    {
+      "function": "test_actual_core_generated_target_roundtrips_without_rewriting",
+      "names": [
+        "role"
+      ],
+      "literal_count": 17
+    },
+    {
+      "function": "test_native_target_near_misses_remain_refused",
+      "names": [
+        "mutation"
+      ],
+      "literal_count": 21
+    },
+    {
+      "function": "test_target_reference_remains_strict_text",
+      "names": [
+        "bad"
+      ],
+      "literal_count": 4
+    }
+  ],
+  "reserved_request_absent": true,
+  "native_runs": 0
+}

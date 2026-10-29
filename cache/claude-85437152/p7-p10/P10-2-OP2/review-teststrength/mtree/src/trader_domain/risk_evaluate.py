@@ -1790,7 +1790,7 @@ class _GateRun:
             return
         self.require(
             Fraction(fast_day_loss(use, self.inputs.now_utc_ns))
-            < cap * Fraction(self.state.ledger.equity),
+            < cap * Fraction(use.day_start_equity_usd),
             RiskCode.FAST_DAILY_LOSS,
         )
 

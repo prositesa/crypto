@@ -76,6 +76,7 @@ def test_all_gates_activate_and_preserve_update_hold() -> None:
         progress = _apply_gate(progress, gate)
     assert progress.state is ReleaseState.ACTIVE
     assert progress.next_gate is None
+    assert progress.live_authorized
     assert progress.update_hold
     assert progress.history == tuple(ReleaseGate)
 
@@ -140,6 +141,7 @@ def test_progress_cannot_have_terminal_next_gate() -> None:
         ReleaseProgress(
             state=ReleaseState.ACTIVE,
             next_gate=ReleaseGate.G1,
+            live_authorized=False,
             update_hold=False,
             brain_release=False,
             brain_disarmed=False,
@@ -151,6 +153,7 @@ def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
         ReleaseProgress(
             state=ReleaseState.ACTIVE,
             next_gate=None,
+            live_authorized=False,
             update_hold=False,
             brain_release=False,
             brain_disarmed=False,
@@ -159,6 +162,7 @@ def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
         ReleaseProgress(
             state=ReleaseState.ACTIVATING,
             next_gate=ReleaseGate.G1,
+            live_authorized=False,
             update_hold=False,
             brain_release=True,
             brain_disarmed=False,
@@ -167,10 +171,89 @@ def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
         ReleaseProgress(
             state=ReleaseState.HEALTH_WAIT,
             next_gate=ReleaseGate.G2,
+            live_authorized=False,
             update_hold=False,
             brain_release=False,
             brain_disarmed=False,
         )
+
+
+@pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+@pytest.mark.parametrize(
+    ("schema_supported", "terminal"),
+    [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+)
+def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+    failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+) -> None:
+    progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+    assert progress.live_authorized
+    for gate in ReleaseGate:
+        if gate is failed_gate:
+            progress = _apply_gate(
+                progress, gate, passed=False, previous_schema_supported=schema_supported
+            )
+            break
+        progress = _apply_gate(progress, gate)
+        assert progress.live_authorized
+        assert progress.update_hold
+    assert progress.state is terminal
+    assert progress.live_authorized
+    assert progress.update_hold
+
+
+def test_update_hold_without_lva_is_refused() -> None:
+    with pytest.raises(ValueError, match="update_hold requires live_authorized"):
+        ReleaseFacts(update_hold=True)
+    for state, next_gate, history in (
+        (ReleaseState.ACTIVATING, ReleaseGate.G1, ()),
+        (ReleaseState.ACTIVE, None, tuple(ReleaseGate)),
+        (ReleaseState.ROLLED_BACK, None, ()),
+        (ReleaseState.STUCK_SAFE, None, ()),
+    ):
+        with pytest.raises(ValueError, match="update_hold requires live_authorized"):
+            ReleaseProgress(
+                state=state,
+                next_gate=next_gate,
+                live_authorized=False,
+                update_hold=True,
+                brain_release=False,
+                brain_disarmed=False,
+                history=history,
+            )
+
+
+def test_progress_refuses_live_running_activation() -> None:
+    with pytest.raises(ValueError, match="UPDATE_HOLD"):
+        ReleaseProgress(
+            state=ReleaseState.ACTIVATING,
+            next_gate=ReleaseGate.G1,
+            live_authorized=True,
+            update_hold=False,
+            brain_release=False,
+            brain_disarmed=False,
+        )
+    installed = ReleaseProgress(
+        state=ReleaseState.INSTALLED,
+        next_gate=None,
+        live_authorized=True,
+        update_hold=False,
+        brain_release=False,
+        brain_disarmed=False,
+    )
+    assert installed.live_authorized
+
+
+def test_brain_release_keeps_lva_without_update_hold() -> None:
+    progress = begin_activation(
+        ReleaseFacts(live_authorized=True, brain_release=True, brain_disarmed=True)
+    )
+    for gate in ReleaseGate:
+        progress = _apply_gate(progress, gate)
+    assert progress.state is ReleaseState.ACTIVE
+    assert progress.live_authorized
+    assert not progress.update_hold
+    assert progress.brain_disarmed
 
 
 def test_release_model_is_stdlib_only() -> None:

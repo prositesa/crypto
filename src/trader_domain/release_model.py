@@ -1,8 +1,9 @@
 """Pure release activation, health-gate and rollback state machine (Phase 20 FN31).
 
-This model grants no activation or resumption. LIVE enters UPDATE_HOLD first and keeps lva_;
-brain-target releases instead require disarm. Any gate failure rolls back, and an unsupported
-previous schema is STUCK_SAFE, never a fabricated healthy release.
+This model grants no activation or resumption. LIVE enters UPDATE_HOLD first and keeps lva_
+(live_authorized) through every outcome, ACTIVE, ROLLED_BACK and STUCK_SAFE alike, so resuming
+stays with the resume predicate; brain-target releases instead require disarm. Any gate failure
+rolls back, and an unsupported previous schema is STUCK_SAFE, never a fabricated healthy release.
 """
 
 from dataclasses import dataclass, replace
@@ -109,12 +110,20 @@ class ReleaseFacts:
             _bool(getattr(self, name), name)
         _nonnegative(self.disk_free_gib, "disk_free_gib")
         _nonnegative(self.crashes_in_10m, "crashes_in_10m")
+        _validate_hold(live_authorized=self.live_authorized, update_hold=self.update_hold)
+
+
+def _validate_hold(*, live_authorized: bool, update_hold: bool) -> None:
+    """UPDATE_HOLD is a LIVE state: a hold without the lva_ means the lva_ was voided (C9)."""
+    if update_hold and not live_authorized:
+        raise ValueError("update_hold requires live_authorized: UPDATE_HOLD keeps the lva_")
 
 
 @dataclass(frozen=True, slots=True)
 class ReleaseProgress:
     state: ReleaseState
     next_gate: ReleaseGate | None
+    live_authorized: bool
     update_hold: bool
     brain_release: bool
     brain_disarmed: bool
@@ -125,12 +134,13 @@ class ReleaseProgress:
             raise TypeError("state must be a ReleaseState")
         if self.next_gate is not None and type(self.next_gate) is not ReleaseGate:
             raise TypeError("next_gate must be a ReleaseGate or None")
-        for name in ("update_hold", "brain_release", "brain_disarmed"):
+        for name in ("live_authorized", "update_hold", "brain_release", "brain_disarmed"):
             _bool(getattr(self, name), name)
         if any(type(gate) is not ReleaseGate for gate in self.history):
             raise TypeError("history must contain only ReleaseGate rows")
         self._validate_history()
         self._validate_brain_disarm()
+        self._validate_live_hold()
 
     def _validate_history(self) -> None:
         if (
@@ -160,6 +170,16 @@ class ReleaseProgress:
         ):
             raise ValueError("brain_disarmed is required after activation starts")
 
+    def _validate_live_hold(self) -> None:
+        _validate_hold(live_authorized=self.live_authorized, update_hold=self.update_hold)
+        if (
+            self.state is not ReleaseState.INSTALLED
+            and self.live_authorized
+            and not self.brain_release
+            and not self.update_hold
+        ):
+            raise ValueError("LIVE requires UPDATE_HOLD after activation starts")
+
 
 def begin_activation(facts: ReleaseFacts) -> ReleaseProgress:
     """Validate all preconditions and start G1, never LIVE RUNNING activation."""
@@ -180,6 +200,7 @@ def begin_activation(facts: ReleaseFacts) -> ReleaseProgress:
     return ReleaseProgress(
         state=ReleaseState.ACTIVATING,
         next_gate=ReleaseGate.G1,
+        live_authorized=facts.live_authorized,
         update_hold=facts.update_hold,
         brain_release=facts.brain_release,
         brain_disarmed=facts.brain_disarmed,

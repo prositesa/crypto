@@ -123,14 +123,15 @@ phases 5 and 6 close (user, 2026-10-29: «أبني الحين، والإقفال
 ## 6. The local model: one question decides whether Phase 8 has more names
 
 - A. Keep it in Phase 8 (RD-Q-02 of 2026-10-09, "local model in Phase 8: yes"). This is the
-  decision IN FORCE until the user answers otherwise. Then Phase 8 also needs local-model names, for example `local_role_limits_tested` (D-33: never the sole approver
-  of a real entry; AI_LOCAL_ONLY drops risk-increasing tools) and `local_model_connected`, and
-  Phase 8 waits for brain plan B14.
+  decision IN FORCE until the user answers otherwise. Then Phase 8 also needs local-model names,
+  for example `local_role_limits_tested` (D-33: never the sole approver of a real entry;
+  AI_LOCAL_ONLY drops risk-increasing tools) and `local_model_connected`, and Phase 8 waits for
+  brain plan B14.
 - B. (Recommended change; it awaits the user's answer and nothing moves before it) Close it with
-  brain plan B14 inside Phase 9. M§84 names Phase 8 "Gemini
-  provider" only; the adopted brain plan builds the local model in B14; and the user's answer of
-  2026-10-29 already closes Phase 9 only with every provider, the local model included, wired into
-  routing. Phase 8 then has exactly the twelve names above.
+  brain plan B14 inside Phase 9. M§84 names Phase 8 "Gemini provider" only; the adopted brain
+  plan builds the local model in B14; and the user's answer of 2026-10-29 already closes Phase 9
+  only with every provider, the local model included, wired into routing. Phase 8 then has
+  exactly the twelve names above.
 
 ## 7. Not exit names (void or advisory)
 

@@ -1,0 +1,153 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe
+hypothesis profile 'thorough' -> database=None, deadline=None, print_blob=True, max_examples=10000, suppress_health_check=(HealthCheck.too_slow,)
+rootdir: C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root
+configfile: pyproject.toml
+plugins: anyio-4.15.1, hypothesis-6.168.5, cov-7.1.0
+collecting ... collected 13 items
+
+tests/unit/learn/test_worlds.py::test_synthetic_world_is_repeatable_and_explicitly_bounded_in_x PASSED [  7%]
+tests/unit/learn/test_worlds.py::test_clustered_world_effective_count_matches_analytic_design_effect PASSED [ 15%]
+python.exe : Timeout (0:02:00)!
+At line:1 char:673
++ ... = Get-Date; & C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytes ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Timeout (0:02:00)!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Thread 0x00012f5c (most recent call first):
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+eq.py", line 260 in update
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\tests\unit\learn\test_wor
+lds.py", line 65 in test_eb_null_false_cross_and_naive_every_look_negative_control
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 167 in pytest_pyfunc_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 1707 in runtest
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 408 in pytest_runtestloop
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 384 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 330 in wrap_session
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 377 in pytest_cmdline_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 229 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 253 in _console_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+tests/unit/learn/test_worlds.py::test_eb_null_false_cross_and_naive_every_look_negative_control PASSED [ 23%]
+tests/unit/learn/test_worlds.py::test_siegmund_arl_gaussian_world_with_required_repetitions PASSED [ 30%]
+tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[dev] PASSED [ 38%]
+tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[ci] PASSED [ 46%]
+tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[gate] PASSED [ 53%]
+tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[thorough] PASSED [ 61%]
+tests/unit/learn/test_worlds.py::test_gate_and_thorough_sizes_are_the_planned_ones[None] PASSED [ 69%]
+tests/unit/learn/test_worlds.py::test_the_active_sizes_follow_the_loaded_profile[reps4000-looks500-off2] PASSED [ 76%]
+tests/unit/learn/test_worlds.py::test_the_exit_option_alone_selects_the_thorough_sizes_and_both_off_detectors PASSED [ 84%]
+Timeout (0:02:00)!
+Thread 0x00012f5c (most recent call first):
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+eq.py", line 110 in __post_init__
+  File "<string>", line 10 in __init__
+  File "C:\Python314\Lib\dataclasses.py", line 1812 in _replace
+  File "C:\Python314\Lib\dataclasses.py", line 1778 in replace
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+eq.py", line 168 in update
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\tests\unit\learn\test_wor
+lds.py", line 90 in _mean_run_length
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\tests\unit\learn\test_wor
+lds.py", line 160 in test_off_detectors_have_required_gaussian_arl
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 167 in pytest_pyfunc_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 1707 in runtest
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 408 in pytest_runtestloop
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 384 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 330 in wrap_session
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 377 in pytest_cmdline_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 229 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 253 in _console_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+tests/unit/learn/test_worlds.py::test_off_detectors_have_required_gaussian_arl[bad_mean0-slow] PASSED [ 92%]
+Timeout (0:02:00)!
+Thread 0x00012f5c (most recent call first):
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+tats.py", line 57 in native_decimal
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+tats.py", line 64 in quantize
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\src\trader_domain\learn_s
+eq.py", line 164 in update
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\tests\unit\learn\test_wor
+lds.py", line 90 in _mean_run_length
+  File "C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p7-p10\LE-0-extract\round2\thorough-root\tests\unit\learn\test_wor
+lds.py", line 160 in test_off_detectors_have_required_gaussian_arl
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 167 in pytest_pyfunc_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 1707 in runtest
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 408 in pytest_runtestloop
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 384 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 330 in wrap_session
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 377 in pytest_cmdline_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 229 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 253 in _console_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

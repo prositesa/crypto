@@ -1,0 +1,71 @@
+{
+  "status": "READONLY_WITNESS_PREFLIGHT_COMPLETE_NOT_CODE_OR_ACCEPTANCE",
+  "claim_sha256": "de0018e0f65adc04f683e75ee6c6188cc80a1d1b12b85c8ea0be650569788d48",
+  "base_source": "c6532217eb905bbd33faa6f0d84bbc765484a545",
+  "source_pins": {
+    "src/trader_domain/risk_replay.py": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa",
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/stage_a.py": "f82407c3e5829073785ff984d5df3ec36be3261af67c4965ffc81075812daeb5",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "tests/unit/risk/test_r11_context_v2.py": "6d424bb6505ad94f8c718908444003c31744eb3094f09eb4845cd48628719001",
+    "tests/unit/risk/test_stage_a.py": "f1f7787bd605ef6257b2fd2603999c152ba569be2a5f039ffadbed5fefcff2af",
+    "tests/unit/risk/family_support.py": "5d23f195dc3ac562d9c03fb2684b6a851982553b418ffaa6565763a8fe76dc46",
+    "tests/unit/risk/engine_support.py": "4bf732be437d54fc7194610d5c4c1775d8148fe4e3afdf6c65618d69a6b8e065",
+    "tests/unit/execution/test_reservations_handoff.py": "7f93d9202e58aaaad8ee3b4d8254fdd043e2ad6f3748f93946f3931d44b52242"
+  },
+  "actual_call_graph": [
+    "risk_replay.DecisionContextV2.capture714 -> originalV1payload + complete expected answer/citations/release -> _checked_answer807 -> evaluate_stored + _v2_check_bindings649/verify_approval",
+    "engine.RiskEngine._record_of1399 -> V2capture -> cited_record -> ContextBinding(bytes,contexthash,release,recordhash); executable answers cannot fall back to plain records",
+    "stage_a.capture_stage_a_from_context238 -> V2from_bytes + replay(all3anchors) -> complete storedmethod/clock/timeframe/derived comparison",
+    "durable_state._receipt_anchor99 -> V2decode/replay + receiptanswer equality + factory reservation equals actual ledger item; _checked_book195/encode_root278/restore_root297 separately admitLIVEonly"
+  ],
+  "minimal_proposed_witness_groups": [
+    {
+      "group": "Version dispatcher and exact legacy bytes",
+      "cases": "Feed one genuine V2 and one new genuine nativePAPER V3 to the dispatcher; require exact class/version and byte roundtrip. Refuse bool/missing/unknown version, duplicate JSON keys, unknown fields, noncanonical whitespace and wronghash; never fallback to another decoder after a declared version fails.",
+      "reuse": "test_r11_context_v2._case/_capture/_document/_reseal; existing test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes665. Preserve old classes/20V1AST baseline.",
+      "legacy_literal_bytes_SHA256": {
+        "v1": "7401b7cddd82f601f167de8dfbe80bef7df45bf5bd1f51580062fa27e0c5df90",
+        "v2": "caaf6d1dd3a67e583d1073a896d8550203fe2c91dc42261168f200de17421d65"
+      }
+    },
+    {
+      "group": "External anchors stay independent",
+      "cases": "One validV3 replay positive, then wrong context/release with evaluate forbidden (fail before it); independently resealed recordprevhash or recordUTC changes with original external record must refuse; canonical/full record required. Keep allthree arguments mandatory.",
+      "reuse": "test_r11_context_v2 tests346/405/435/535/555/564; _document/_reseal"
+    },
+    {
+      "group": "Full nativePAPER evidence, provenance and no downgrade",
+      "cases": "Build one actual typed native cut/policy/evaluation; require full account graph including signed debt/exact403 and named GR1 operands survive V3 roundtrip without scalar normalization. For valid-schema changed source, use a second valid cut and mismatch existing policy_sha256/transition_sha256/revision/inputs.utc_ns or guard-origin binding one at a time; reject cross-cut association. Missing native evidence cannot use V2 or ordinary PAPER fallback. Independent verifier refusal must still refuse executable positive.",
+      "actual_existing_fields": "PaperFinancialCut.policy_sha256,transition_sha256,revision,inputs.utc_ns,account_graph.facts_seq/as_of_ns; each PaperCashAmount.root_sha256/utc_ns. GuardOrigin.book/source/virtual_account_hash are existing binding, not runtime authority.",
+      "fixture": "Use owning producer new actual nativePAPER builder after freeze. Current financial_rig is a Store fixture, not a Windows-host pure factory; do not import tests.unit.paper or fake fcntl."
+    },
+    {
+      "group": "Actual engine and StageA consume dispatcher",
+      "cases": "One engine nativePAPER calculation must produce binding whose bytes/hash/release/record match the returned context; one ordinaryV2 control remains V2. One actual StageA captured series/method/clock must match full V3 stored outputs; a changed full field omitted by derived_hash still refuses. Calculation evidence grants noPreparedEntry/issuer/RESTORED or runtimeENTRY.",
+      "reuse": "tests.unit.risk.test_engine_evaluate._world/_rig; tests.unit.risk.test_stage_a.original/_bars/_seal; these are Linux test helpers. For host pure inspection, AST/literal recipe only, no imports of Store-dependent testmodules."
+    },
+    {
+      "group": "LIVE-only durable admission remains independent",
+      "cases": "Keep exact AST of _checked_book LIVEguard, encode_root LIVE+nonvirtualguard, restore_root initialLIVE+nonvirtualguard. Pair existing validLIVE original snapshot/receipt replay control with coherent typedPAPER/SIMULATION book roots/snapshot attempts rejected at the original admission, before replay dispatch; require no writes/owner replacement. Parser understanding V3 is not permission to serialize/publish nativePAPER in thisLIVEowner.",
+      "reuse": "tests.unit.execution.test_reservations_handoff.live_world/clock_config/handoff_rig/approve and test_restart_restores_same_native_financial_graph_and_exact_original_answer209 onLinux; no hostStoreimport. Closed evidence of tests379/425 stays relevant."
+    }
+  ],
+  "fixture_builder_guidance": {
+    "domain_only_existing": "tests.unit.risk.family_support.family_spec/family_case -> explicitFamilyCase; tests.unit.risk.engine_support.entry_case/management_case/on_book; tests.unit.risk.input_support make_inputs/make_account/make_pool/make_position; tests.unit.risk.support make_intent/make_method. These produce typed synthetic originals, not real source authority.",
+    "V2_builder": "_capture(case): V2.capture(*case,original_ceiling=policy.ceiling,original_guard=policy.guard,expected_answer=evaluate(*case),release_sha256=explicitpublicliteral,record_prev_hash=GENESIS_HASH,record_at_utc_ns=inputs.now_utc_ns).",
+    "V1_boundary": "V1 DecisionContext.replay527 has no release/record external anchors. Do not make an anchored2/3 dispatcher silentlyacceptV1. Retain explicit legacyV1API and canonicalbytes separately.",
+    "Windows": "No imports executed. Reuse prior AST/L0 fixture extraction recipe or literal constructors for host pure checks; actual Store/engine fixture helpers belong to original governedLinux run."
+  },
+  "actions": {
+    "source_Git_HANDOFF_edits": 0,
+    "native_tests_or_pure_replays": 0
+  },
+  "limits": "Proposal only; new dispatcher implementation/fixture/source not reviewed yet. Exact source signature/coverage must be reconciled when immutable newdelta arrives; no old full/cohort replay requested.",
+  "owner_reported_new_API_not_independently_source_reviewed": {
+    "decoder": "decode_decision_context(raw, *, expected_context_hash) -> V2 | V3; explicit2/3only; V1separate; invalidV3noFallback",
+    "capture": "capture_decision_context sameV2capture signature; V3 onlyinputs.native_paper is notNone",
+    "native_payload": "fullcanonical NativePaperSource cut/policy +native_guard_record; same payload.decision/evaluation_policy/replay/cited_record interface",
+    "fixture": "new tests/unit/risk/test_paper_native_inputs.py helper being coordinated with owner; no helper name assumed beforefreeze"
+  }
+}

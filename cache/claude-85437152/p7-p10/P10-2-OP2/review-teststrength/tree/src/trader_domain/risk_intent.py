@@ -838,7 +838,7 @@ class TradeIntent(_Spec):
         if (
             self.not_after_utc_ns is not None
             and until is not None
-            and self.not_after_utc_ns > until
+            and self.not_after_utc_ns >= until
         ):
             problems.append("not_after_utc_ns is at most the authority's valid_until (K39)")
         return problems

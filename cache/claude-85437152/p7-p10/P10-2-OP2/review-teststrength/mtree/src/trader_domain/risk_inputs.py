@@ -1785,7 +1785,7 @@ class FastBookUse(_Input):
     known (a FAST entry is refused ``RISK.CALC_FAILURE``).
     """
 
-    open_trades: Count
+    open_trades: StrictInt
     day_loss_usd: NotNegative
     day_start_equity_usd: NotNegative
     as_of_utc_ns: TimeNs

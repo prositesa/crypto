@@ -1,0 +1,794 @@
+[
+  {
+    "id": "C0",
+    "plan": "CONTROL: no edit",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.46s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "see the C0 broad control: 812 passed",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 3.95s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 32.1
+  },
+  {
+    "id": "R1",
+    "plan": "verifier only: the FAST share of the normal risk skipped",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 26.20s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 54.81s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed in 2.99s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r1_the_verifier_refuses_a_fast_approval_above_the_fast_share"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 88.2
+  },
+  {
+    "id": "R2",
+    "plan": "verifier only: the open-trade gate off by one (<=)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 27.39s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.97s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 2 passed in 3.44s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r2_the_verifier_refuses_a_new_fast_trade_at_the_open_trade_limit[2-False]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 92.2
+  },
+  {
+    "id": "R3",
+    "plan": "verifier only: the fast day cap off by one (<=)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 27.14s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 58.58s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 4 passed in 2.88s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r3_the_verifier_refuses_a_fast_entry_at_the_daily_cap[loss1-False]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 93.0
+  },
+  {
+    "id": "R3b",
+    "plan": "verifier only: the fast day check never called",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 29.38s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.65s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 4 passed in 2.87s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r3_the_verifier_refuses_a_fast_entry_at_the_daily_cap[loss1-False]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 93.6
+  },
+  {
+    "id": "R4",
+    "plan": "verifier only: the recorded size factor ignored",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 28.35s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 59.05s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 5 passed in 2.11s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r4_the_verifier_takes_the_smaller_recorded_size_factor"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 93.7
+  },
+  {
+    "id": "R5",
+    "plan": "verifier only: any FAST new trade skips the lowest-leverage check (no L_cur match)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 27.79s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 55.03s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 6 passed in 2.02s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r5_the_verifier_skips_the_lowest_leverage_check_only_at_the_leverage_in_force"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 88.8
+  },
+  {
+    "id": "R6",
+    "plan": "verifier only: a lower bound aged by the price age alone",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.47s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 57.87s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 7 passed in 2.88s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r6_the_verifier_ages_a_lower_bound_by_the_partial_depth_age"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 90.4
+  },
+  {
+    "id": "R7",
+    "plan": "verifier only: the aggregate FAST budget not tightened by the fast limits",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 26.53s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 50.79s",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 2.63s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 84.0
+  },
+  {
+    "id": "R8",
+    "plan": "verifier only: the guard fast latch ignored for a FAST-class intent",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 24.82s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 54.88s",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 3.04s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 86.5
+  },
+  {
+    "id": "R9",
+    "plan": "verifier only: the FAST facts' freshness not checked",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 24.98s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 49.58s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 8 passed in 3.89s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r9_the_verifier_refuses_fast_facts_older_than_the_account_age"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 82.3
+  },
+  {
+    "id": "R10",
+    "plan": "engine: one fresh side's DepthFact opens the gate (all -> any)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 23.20s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 50.68s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 9 passed in 3.17s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r10_r26_the_gate_needs_a_fresh_depth_fact_on_both_sides[missing]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 80.8
+  },
+  {
+    "id": "R11",
+    "plan": "engine+verifier: a DepthFact not aged by the price age",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 27.59s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 53.74s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 11 passed in 3.07s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r11_a_depth_fact_is_also_aged_by_the_price_age"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 88.6
+  },
+  {
+    "id": "R12",
+    "plan": "engine+verifier: the guard fast latches apply to a P4 fast policy only",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.29s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.79s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 12 passed in 2.15s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r12_a_fast_latch_blocks_a_fast_class_entry_but_not_a_normal_one[total]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 88.5
+  },
+  {
+    "id": "R13",
+    "plan": "engine+verifier: a FAST-class entry not charged to the fast headroom",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 27.68s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 54.36s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 14 passed in 3.74s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r13_a_fast_class_entry_is_charged_to_the_fast_headroom"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 90.7
+  },
+  {
+    "id": "R14",
+    "plan": "engine+verifier: decide() passes the aggregate FAST budget untightened (call site)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 30.10s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 57.12s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 16 passed in 2.19s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r14_the_aggregate_fast_budget_is_tightened_by_the_fast_limits_in_decide"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 93.5
+  },
+  {
+    "id": "R15",
+    "plan": "engine+verifier: a FAST-class aggregate candidate is not a fast candidate",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 24.30s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 48.81s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 15 passed in 2.42s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r15_a_fast_class_aggregate_entry_needs_a_known_aggregate_fast_budget"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 79.2
+  },
+  {
+    "id": "R16",
+    "plan": "intent: not_after equal to the authority's valid_until refused (> to >=)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 22.71s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 51.31s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 17 passed in 3.34s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r16_not_after_may_equal_the_authoritys_valid_until"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 81.2
+  },
+  {
+    "id": "R17",
+    "plan": "engine+verifier: the fast cap on the equity now instead of the day-start equity",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.37s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 52.03s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 18 passed in 2.46s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r17_the_fast_cap_is_a_share_of_the_day_start_equity[start0-loss0-True]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 84.0
+  },
+  {
+    "id": "R18",
+    "plan": "the partial-depth age never enters the policy hash",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.18s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.33s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 21 passed in 2.63s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r18_the_partial_depth_age_enters_the_policy_hash_when_given"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 87.9
+  },
+  {
+    "id": "R19",
+    "plan": "PolicyTerms drops the fast limits on the way to the policy",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 26.24s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 52.22s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 22 passed in 2.77s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r19_policy_terms_carry_the_fast_limits_into_the_policy"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 85.1
+  },
+  {
+    "id": "R20",
+    "plan": "untrusted input: a negative FAST day loss accepted",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.73s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 55.76s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 23 passed in 2.30s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r20_r33_fast_book_facts_refuse_a_negative_value[day_loss_usd]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 87.5
+  },
+  {
+    "id": "R21",
+    "plan": "engine: the FAST daily cap checked for a new trade only (ADD escapes)",
+    "A": {
+      "rc": 1,
+      "summary": "1 failed, 48 passed in 3.00s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_only_a_new_trade_is_counted"
+      ]
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 28 passed in 2.67s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r28_a_fast_class_widening_draws_on_the_fast_day"
+      ]
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "KILLED",
+    "seconds": 8.3
+  },
+  {
+    "id": "R22",
+    "plan": "engine+verifier: the fast day on a UTC+3 local clock",
+    "A": {
+      "rc": 1,
+      "summary": "1 failed, 54 passed in 3.32s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_fast_day_ends_at_utc_midnight_on_the_exchange_clock"
+      ]
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 3.40s",
+      "failed": []
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 9.3
+  },
+  {
+    "id": "R23",
+    "plan": "engine: the FAST share also applied to a P4 fast policy (policy.fast)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.75s",
+      "failed": []
+    },
+    "B": {
+      "rc": 1,
+      "summary": "1 failed, 38 passed in 8.35s",
+      "failed": [
+        "FAILED tests/unit/risk/test_engine_aggregate.py::test_a_fast_entry_needs_room_in_the_fast_budget_across_venues"
+      ]
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 2.87s",
+      "failed": []
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 40.7
+  },
+  {
+    "id": "R24",
+    "plan": "engine: L_cur kept whenever it is feasible, whatever its size (no [L*, L_hi] window)",
+    "A": {
+      "rc": 1,
+      "summary": "1 failed, 92 passed in 11.92s",
+      "failed": [
+        "FAILED tests/unit/risk/test_engine_limit_properties.py::test_op2_the_kept_leverage_never_breaks_the_liquidation_rule_or_exceeds_l_hi"
+      ]
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 26 passed in 4.36s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r24_a_leverage_in_force_below_l_star_is_never_kept"
+      ]
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "KILLED",
+    "seconds": 18.7
+  },
+  {
+    "id": "R25",
+    "plan": "engine+verifier: the FAST facts aged by the price age instead of the account age",
+    "A": {
+      "rc": 1,
+      "summary": "1 failed, 54 passed in 3.82s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_fast_budget.py::test_item4_the_fast_day_ends_at_utc_midnight_on_the_exchange_clock"
+      ]
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 27 passed in 3.95s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r25_the_fast_facts_age_is_the_account_age_not_the_price_age"
+      ]
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "KILLED",
+    "seconds": 10.3
+  },
+  {
+    "id": "R26",
+    "plan": "engine: a missing side's DepthFact counts as fresh",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 23.06s",
+      "failed": []
+    },
+    "B": {
+      "rc": 1,
+      "summary": "1 failed, 324 passed in 52.41s",
+      "failed": [
+        "FAILED tests/unit/risk/test_engine_gates.py::test_missing_external_depth_is_refused_by_the_gate_before_liquidity_sizing"
+      ]
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 9 passed in 2.47s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r10_r26_the_gate_needs_a_fresh_depth_fact_on_both_sides[missing]"
+      ]
+    },
+    "existing_suite": "KILLED",
+    "review_kill_tests": "KILLED",
+    "seconds": 81.9
+  },
+  {
+    "id": "R27",
+    "plan": "engine: a FAST-class intent's recorded class ignored for the guard and gates (_fast = policy.fast)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 26.04s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.74s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 12 passed in 2.16s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r12_a_fast_latch_blocks_a_fast_class_entry_but_not_a_normal_one[total]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 89.1
+  },
+  {
+    "id": "R28",
+    "plan": "engine+verifier: a FAST-class protection widening escapes the FAST day",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.43s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 52.44s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 28 passed in 3.08s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r28_a_fast_class_widening_draws_on_the_fast_day"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 84.9
+  },
+  {
+    "id": "R29",
+    "plan": "engine: the L_hi bound of the kept leverage dropped (EQUIVALENCE probe)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 24.65s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 55.85s",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 2.99s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 87.8
+  },
+  {
+    "id": "R30",
+    "plan": "engine: the L* bound of the kept leverage dropped (EQUIVALENCE probe)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 26.38s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 53.41s",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 2.52s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 86.9
+  },
+  {
+    "id": "R31",
+    "plan": "engine: the same-size check of the kept leverage dropped (EQUIVALENCE probe)",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.94s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 56.59s",
+      "failed": []
+    },
+    "K": {
+      "rc": 0,
+      "summary": "29 passed in 2.84s",
+      "failed": []
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "SURVIVED",
+    "seconds": 89.9
+  },
+  {
+    "id": "R33",
+    "plan": "untrusted input: a negative open FAST trade count accepted",
+    "A": {
+      "rc": 0,
+      "summary": "705 passed in 25.87s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "354 passed in 53.42s",
+      "failed": []
+    },
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 24 passed in 2.57s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_review_kills.py::test_r20_r33_fast_book_facts_refuse_a_negative_value[open_trades]"
+      ]
+    },
+    "existing_suite": "SURVIVED",
+    "review_kill_tests": "KILLED",
+    "seconds": 85.6
+  }
+]

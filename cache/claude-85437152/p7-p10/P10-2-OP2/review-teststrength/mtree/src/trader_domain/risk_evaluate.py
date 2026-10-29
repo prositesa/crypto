@@ -3853,8 +3853,9 @@ class _EntryCase:
         kept = None if current is None else found.get(current)
         if (
             current is None
-            or not best.leverage <= current <= highest
+            or not best.leverage <= current
             or kept is None
+            or kept.quantity != best.quantity
         ):
             return best
         return kept

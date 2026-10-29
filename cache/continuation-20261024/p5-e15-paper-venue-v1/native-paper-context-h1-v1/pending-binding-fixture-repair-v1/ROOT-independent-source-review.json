@@ -1,0 +1,14 @@
+{
+  "status": "ROOT_INDEPENDENT_SOURCE_REVIEW_CLOSED0_PENDING_BINDING_FIXTURE_ONLY",
+  "findings": [],
+  "before_sha256": "35a04ee84a7891fed22034851007158079645f5ae0780fd98fd2492616551bab",
+  "after_sha256": "b86ec22ed052d44bb6fb44a2ac9e05c4f7d9a6e965ba64eba6567cfad8aeb3ed",
+  "whole_file_literal_inverse_exact": true,
+  "contract": "OrderBinding.trade_ref must equal ReservationSpec.original.trade_ref, including absent NEW reference; exchange order_id is not program trade_ref. Actual native order/client/dispatch and financial settlement bindings remain unchanged.",
+  "all15_completed_control_inputs_held": true,
+  "product_changes": 0,
+  "functional_runs": 0,
+  "native_runs": 0,
+  "whole_phase_acceptance": false,
+  "original_review_comparison_refusal": "First comparison assumed single-line Ruff formatting and refused before receipt. Actual unified diff verified: only same arg3 plus Ruff line wrapping; corrected whole-byte inverse above."
+}

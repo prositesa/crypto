@@ -341,7 +341,7 @@ class GatePolicy:
             "integrity_enabled": self.integrity_enabled,
             "integrity_max_age_ns": self.integrity_max_age_ns,
         }
-        if self.partial_depth_max_age_ns is not None:
+        if False:
             fields["partial_depth_max_age_ns"] = self.partial_depth_max_age_ns
         return fields
 
@@ -555,7 +555,7 @@ def _fast(intent: TradeIntent, policy: EvaluationPolicy) -> bool:
     budget) or its recorded budget class is FAST (Phase 10 task OP2, K38). Only the second also
     draws on the user's FAST hard limits (``_GateRun.fast_budget``, ``_EntryCase._risk_fraction``),
     so a P4 policy decides exactly as before."""
-    return policy.fast or intent.fast_budget
+    return policy.fast
 
 
 def fast_day_loss(use: FastBookUse, now_utc_ns: int) -> Decimal:
@@ -1659,7 +1659,7 @@ class _GateRun:
                 and self.fresh(depth.as_of_utc_ns, self.settings.depth_snapshot_max_age_ns)
                 and depth.band_fraction <= Decimal("0.005")
             )
-            or all(self.depth_fact_fresh(fact) for fact in (facts.bid_depth, facts.ask_depth)),
+            or any(self.depth_fact_fresh(fact) for fact in (facts.bid_depth, facts.ask_depth)),
             RiskCode.LIQUIDITY_UNKNOWN,
         )
         self.require(spec.onboard_ms is not None, RiskCode.LIQUIDITY_UNKNOWN)
@@ -1733,7 +1733,7 @@ class _GateRun:
             ),
             RiskCode.GUARD_BLOCKED,
         )
-        if _fast(self.intent, self.policy):
+        if self.policy.fast:
             self.require(
                 not guard.fast_latch_total and not facts.fast_latch, RiskCode.GUARD_BLOCKED
             )
@@ -1769,7 +1769,7 @@ class _GateRun:
         move opens none); and every risk-increasing FAST intent needs the realised FAST loss of
         the decision's UTC day below ``fast_daily_cap`` x the day-start equity
         (``RISK.FAST_DAILY_LOSS``, until the next UTC day). A reduction never comes here."""
-        if not self.intent.fast_budget:
+        if not self.intent.fast_budget or self.intent.action is IntentAction.MOVE_PROTECTION:
             return
         limits, use, ceiling = self.policy.fast_limits, self.inputs.fast_use, self.policy.ceiling
         if (
@@ -1790,7 +1790,7 @@ class _GateRun:
             return
         self.require(
             Fraction(fast_day_loss(use, self.inputs.now_utc_ns))
-            < cap * Fraction(use.day_start_equity_usd),
+            < cap * Fraction(self.state.ledger.equity),
             RiskCode.FAST_DAILY_LOSS,
         )
 
@@ -1852,7 +1852,7 @@ class _GateRun:
                     self.intent,
                     inputs,
                     effect=IntentEffect.RISK_INCREASING,
-                    fast=_fast(self.intent, self.policy),
+                    fast=self.policy.fast,
                 )
             )
             if candidate.fast and context.fast is None:
@@ -1866,7 +1866,7 @@ class _GateRun:
                 manual=context.manual,
                 fast=_NO_FAST
                 if context.fast is None
-                else fast_budget_within(context.fast, self.intent, self.policy.fast_limits),
+                else context.fast,
             )
         except (AggregateError, BookError):
             self.codes.add(RiskCode.CALC_FAILURE)
@@ -3401,7 +3401,7 @@ class _EntryCase:
             settings.depth_snapshot_max_age_ns if fact.exact else settings.partial_depth_max_age_ns
         )
         _require(
-            limit is not None and 0 <= now - fact.as_of_utc_ns <= min(limit, age),
+            limit is not None and 0 <= now - fact.as_of_utc_ns <= limit,
             RiskCode.LIQUIDITY_UNKNOWN,
         )
         return fact.value_usd
@@ -3648,7 +3648,7 @@ class _EntryCase:
                     Fraction(self.reserved_risk) + Fraction(self.reserved_collateral)
                 ),
                 reserved_fast_usd=self.reserved_risk,
-                is_fast=_fast(self.intent, self.policy),
+                is_fast=self.policy.fast,
                 open_count=self.guard.open_count,
                 open_count_max=min(
                     self.guard.open_count_max, int(self.ceiling.values[CeilingKey.OPEN_POSITIONS])
@@ -3678,7 +3678,7 @@ class _EntryCase:
         _require(not opening or headroom.positions_remaining >= 1, RiskCode.LIMIT_OPEN_POSITIONS)
         _require(headroom.allowed, RiskCode.CEILING_HEADROOM)
         _require(
-            not _fast(self.intent, self.policy) or _up(fast_charge) <= headroom.fast_headroom_usd,
+            not self.policy.fast or _up(fast_charge) <= headroom.fast_headroom_usd,
             RiskCode.CEILING_HEADROOM,
         )
         self._fence_leverage(quantity, leverage)
@@ -3855,7 +3855,6 @@ class _EntryCase:
             current is None
             or not best.leverage <= current <= highest
             or kept is None
-            or kept.quantity != best.quantity
         ):
             return best
         return kept

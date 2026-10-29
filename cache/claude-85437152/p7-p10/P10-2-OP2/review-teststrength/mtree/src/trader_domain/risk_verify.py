@@ -747,7 +747,7 @@ class _RawGates:
                 or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
             )
         )
-        if self.policy.fast or self.intent.fast_budget:
+        if self.policy.fast:
             _require(not guard.fast_latch_total and not facts.fast_latch)
         canaries = [row.canary for row in guard.venues.values()]
         _require(
@@ -850,9 +850,8 @@ class _RawGates:
         if not self.intent.fast_budget:
             return
         limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
-        _require(self._fresh(use.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
         if self.intent.action in _NEW_TRADES:
-            _require(use.open_trades < limits.max_open_positions)
+            _require(use.open_trades <= limits.max_open_positions)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1466,9 +1465,9 @@ class _Check:
                 self.policy.guard.registered_authorities[intent.authority_ref].size_factor
             )
             recorded = intent.authority_size_factor
-            factors.append(registered if recorded is None else min(registered, _f(recorded)))
+            factors.append(registered)
         if intent.fast_budget:
-            factors.append(_f(_known(self.policy.fast_limits).risk_fraction_of_normal))
+            pass
         market = self.markets[self.spec.key]
         scheduled = (
             self.spec.family is ContractFamily.TRADIFI_PERPETUAL
@@ -1632,7 +1631,7 @@ class _Check:
         fact = _known(facts.ask_depth if self.side > 0 else facts.bid_depth)
         gates = _known(self.policy.gate_policy)
         own = gates.depth_snapshot_max_age_ns if fact.exact else gates.partial_depth_max_age_ns
-        _require(self._fresh(fact.as_of_utc_ns, age) and self._fresh(fact.as_of_utc_ns, own))
+        _require(self._fresh(fact.as_of_utc_ns, age))
         return _f(fact.value_usd)
 
     def _fast_day(self) -> None:
@@ -1649,7 +1648,7 @@ class _Check:
         same_day = use.as_of_utc_ns // _NS_PER_DAY == now // _NS_PER_DAY
         loss = _f(use.day_loss_usd) if same_day else _ZERO
         cap = min(_f(limits.daily_loss_fraction), _f(self.state.working.fast), _f(ceiling))
-        _require(loss < cap * _f(use.day_start_equity_usd))
+        _require(loss <= cap * _f(use.day_start_equity_usd))
 
     def _kept_leverage(self) -> bool:
         """True for a FAST-class new trade at the symbol's leverage in force (OP2 item 6, Q10):
@@ -1658,7 +1657,7 @@ class _Check:
         return (
             self.intent.fast_budget
             and self.intent.action in _NEW_TRADES
-            and facts.leverage_in_force.get(self.spec.symbol) == self.leverage
+            and facts is not None
         )
 
     def _cvar(self, exposures: Mapping[str, Fraction]) -> Fraction:
@@ -1865,7 +1864,7 @@ class _Check:
             fast = _known(context.fast)
             trades, fraction = fast.max_trades, _f(fast.daily_loss_fraction)
             own = self.policy.fast_limits
-            if self.intent.fast_budget and own is not None:
+            if False:
                 trades = max(1, min(trades, own.max_open_positions))
                 fraction = min(fraction, _f(own.daily_loss_fraction))
             _require(sum(use.trades for use in fast.uses) < trades)

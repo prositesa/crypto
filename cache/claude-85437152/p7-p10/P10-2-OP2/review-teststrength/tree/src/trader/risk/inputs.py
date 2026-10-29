@@ -1266,7 +1266,7 @@ class PolicyTerms:
             paper_fee_effective_at_utc_ns=paper_fee_effective_at_utc_ns,
             settlement_limits=self.settlement_limits,
             settlement_total_loss_fraction=self.settlement_total_loss_fraction,
-            fast_limits=self.fast_limits,
+            fast_limits=None,
         )
 
 

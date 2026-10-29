@@ -1,0 +1,726 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_fakecli.py -q -p no:cacheprovider
+.......................FFFF................F.....FFFF................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s18-deadline-stop] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur18')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s18-deadline-stop.json'), scenario='S18', provider=<Prov...xpect_output_json=None, not_applicable=None, sha256='36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur18/fake-claude_cli-s18')
+arguments = ['-p', '--json-schema', '{"type":"object"}', '--output-format', 'stream-json', '--verbose', ...]
+env = {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur18/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur18/cwd')
+stdin = b'Return the forecast for the evidence pack.\n', stop = 15
+want = (1274, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x7206292915b0: unset>.wait
+E                +      where <threading.Event at 0x7206292915b0: unset> = <_Drain(Thread-2, started daemon 125370690954944)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+__ test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s19-cancelled] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur19')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s19-cancelled.json'), scenario='S19', provider=<Provider...xpect_output_json=None, not_applicable=None, sha256='84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur19/fake-claude_cli-s19')
+arguments = ['-p', '--json-schema', '{"type":"object"}', '--output-format', 'stream-json', '--verbose', ...]
+env = {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur19/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur19/cwd')
+stdin = b'Return the forecast for the evidence pack.\n', stop = 15
+want = (1274, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x720629186350: unset>.wait
+E                +      where <threading.Event at 0x720629186350: unset> = <_Drain(Thread-4, started daemon 125370674169536)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+_ test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s20-memory-cap] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur20')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s20-memory-cap.json'), scenario='S20', provider=<Provide...xpect_output_json=None, not_applicable=None, sha256='e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur20/fake-claude_cli-s20')
+arguments = ['-p', '--json-schema', '{"type":"object"}', '--output-format', 'stream-json', '--verbose', ...]
+env = {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur20/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur20/cwd')
+stdin = b'Return the forecast for the evidence pack.\n', stop = 9
+want = (1274, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x7206290cfa10: unset>.wait
+E                +      where <threading.Event at 0x7206290cfa10: unset> = <_Drain(Thread-6, started daemon 125370657384128)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+_ test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur21')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/claude_cli/s21-output-cap.json'), scenario='S21', provider=<Provide...xpect_output_json=None, not_applicable=None, sha256='5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur21/fake-claude_cli-s21')
+arguments = ['-p', '--json-schema', '{"type":"object"}', '--output-format', 'stream-json', '--verbose', ...]
+env = {'PATH': '/data/bin/claude_cli/2.1.292/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur21/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur21/cwd')
+stdin = b'Return the forecast for the evidence pack.\n', stop = 15
+want = (4195579, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x7206290dd250: unset>.wait
+E                +      where <threading.Event at 0x7206290dd250: unset> = <_Drain(Thread-8, started daemon 125370565129920)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+_ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s11-signed-out-live-stop] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur38')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s11-signed-out-live-stop.json'), scenario='S11', provider=<...xpect_output_json=None, not_applicable=None, sha256='2ab51a5ce0e706dd659a971275b54487a4a348be5336630e906602cd0c6a5d3b')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur38/fake-agy_cli-s11')
+arguments = ['-p', 'system text then the user text', '--output-format', 'json', '--json-schema', '/r/in/schema.json', ...]
+env = {'PATH': '/data/bin/agy_cli/1.3.5/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur38/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur38/cwd')
+stdin = None, stop = <Signals.SIGTERM: 15>, want = (0, 508), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x720629105ff0: unset>.wait
+E                +      where <threading.Event at 0x720629105ff0: unset> = <_Drain(Thread-9, started daemon 125370556737216)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+_ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur44')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s18-deadline-stop.json'), scenario='S18', provider=<Provide...xpect_output_json=None, not_applicable=None, sha256='9b48243a81ef2bb11d76e69487f936633991193e242b53520b407bf3221f581e')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur44/fake-agy_cli-s18')
+arguments = ['-p', 'system text then the user text', '--output-format', 'json', '--json-schema', '/r/in/schema.json', ...]
+env = {'PATH': '/data/bin/agy_cli/1.3.5/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur44/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur44/cwd')
+stdin = None, stop = 15, want = (0, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x720629144750: unset>.wait
+E                +      where <threading.Event at 0x720629144750: unset> = <_Drain(Thread-11, started daemon 125370644793024)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+___ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur45')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s19-cancelled.json'), scenario='S19', provider=<ProviderId....xpect_output_json=None, not_applicable=None, sha256='89787d6a4fe7665619c68d8805dacff04702e999a606785e8bcdd02e42822d6d')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur45/fake-agy_cli-s19')
+arguments = ['-p', 'system text then the user text', '--output-format', 'json', '--json-schema', '/r/in/schema.json', ...]
+env = {'PATH': '/data/bin/agy_cli/1.3.5/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur45/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur45/cwd')
+stdin = None, stop = 15, want = (0, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x72062914ab10: unset>.wait
+E                +      where <threading.Event at 0x72062914ab10: unset> = <_Drain(Thread-13, started daemon 125370665776832)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+___ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur46')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s20-memory-cap.json'), scenario='S20', provider=<ProviderId...xpect_output_json=None, not_applicable=None, sha256='15938d4744d487d897cd00e47264f554115ad88c627d457abce633af6ea5edb2')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur46/fake-agy_cli-s20')
+arguments = ['-p', 'system text then the user text', '--output-format', 'json', '--json-schema', '/r/in/schema.json', ...]
+env = {'PATH': '/data/bin/agy_cli/1.3.5/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur46/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur46/cwd')
+stdin = None, stop = 9, want = (0, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x72062914b3b0: unset>.wait
+E                +      where <threading.Event at 0x72062914b3b0: unset> = <_Drain(Thread-15, started daemon 125370690954944)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+___ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur47')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s21-output-cap.json'), scenario='S21', provider=<ProviderId...xpect_output_json=None, not_applicable=None, sha256='dde60686c9d7127769e9a2e6dbea8511fb0d3f0f5c03392dc9d5f43d3b010b55')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+>           run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+
+tests/unit/brain/test_fakecli.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+launcher = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur47/fake-agy_cli-s21')
+arguments = ['-p', 'system text then the user text', '--output-format', 'json', '--json-schema', '/r/in/schema.json', ...]
+env = {'PATH': '/data/bin/agy_cli/1.3.5/bin:/usr/bin:/bin', 'HOME': '/scratch/basetemp/test_a_fake_replays_its_fixtur47/home', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', ...}
+cwd = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur47/cwd')
+stdin = None, stop = 15, want = (4194305, 0), pass_fds = ()
+
+    def _run(  # noqa: PLR0913 - one process run with every knob a test sets
+        launcher: Path,
+        arguments: list[str],
+        env: dict[str, str],
+        cwd: Path,
+        *,
+        stdin: bytes | None,
+        stop: int | None = None,
+        want: tuple[int, int] = (0, 0),
+        pass_fds: tuple[int, ...] = (),
+    ) -> Run:
+        """Run the fake to its end, or, with ``stop``, until ``want`` bytes arrived, then signal it."""
+        process = subprocess.Popen(  # noqa: S603 - the fake built by this test
+            [*fake_argv(launcher), *arguments],
+            stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            cwd=cwd,
+            pass_fds=pass_fds,
+        )
+        try:
+            if stop is None:
+                out, err = process.communicate(stdin, timeout=TIMEOUT_S)
+                return Run(process.returncode, out, err)
+            if stdin is not None:
+                assert process.stdin is not None
+                process.stdin.write(stdin)
+                process.stdin.close()
+            assert process.stdout is not None
+            assert process.stderr is not None
+            drains = (_Drain(process.stdout, want[0]), _Drain(process.stderr, want[1]))
+            for drain in drains:
+                drain.start()
+            for drain in drains:
+>               assert drain.ready.wait(TIMEOUT_S), "the fake did not write what its fixture holds"
+E               AssertionError: the fake did not write what its fixture holds
+E               assert False
+E                +  where False = wait(60.0)
+E                +    where wait = <threading.Event at 0x72062918dfd0: unset>.wait
+E                +      where <threading.Event at 0x72062918dfd0: unset> = <_Drain(Thread-18, started daemon 125370657384128)>.ready
+
+tests/unit/brain/test_fakecli.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s18-deadline-stop]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s19-cancelled]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s20-memory-cap]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s11-signed-out-live-stop]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T12:45:17.214408+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 114632, "steps": {"snapshot": {"exit": 0, "seconds": 12.8, "tail": "{\"files\": 1568, \"directories\": 162, \"skipped\": 0}", "files": 1568, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 545.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 81}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s18-deadline-stop]", "kind": "failed", "fingerprint": "7c00ef7e91cbb0cd1cdf1688b706674c929ceb7673a6df47481993459e5abb20", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-2, started daemon 125370690954944)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s19-cancelled]", "kind": "failed", "fingerprint": "1ddb15e09c52fffb2e85e72ce0b59a521e3575b07fa26c47f90f121dad400e80", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-4, started daemon 125370674169536)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s20-memory-cap]", "kind": "failed", "fingerprint": "60c3fb2d3f91e9324c333e6ceeb7187028bc2a026025d6dc389811d02df4068c", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-6, started daemon 125370657384128)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]", "kind": "failed", "fingerprint": "132e599eaf7a5ef542ddf21ebaecb1f87b833a5e3e6d4368029f241eac8fb94e", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-8, started daemon 125370565129920)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s11-signed-out-live-stop]", "kind": "failed", "fingerprint": "9295f5d4068d6e0e26910a6f06936abad75a5cc9d39f5a863cf84eee4eeae98a", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-9, started daemon 125370556737216)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]", "kind": "failed", "fingerprint": "e7cba997c45dbe00b2e44bf552f88b781788484ee3194c139ea00b86e5f20ddf", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-11, started daemon 125370644793024)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]", "kind": "failed", "fingerprint": "cb63f05aee72aac6677ac209936718f47df2c7c10344158864621029d0b0d4a0", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-13, started daemon 125370665776832)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]", "kind": "failed", "fingerprint": "628c3f548b68bc517c27aca2ee4a576a774b90e9ff90cdd51d622670b5ec9b6b", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-15, started daemon 125370690954944)>.ready"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]", "kind": "failed", "fingerprint": "70003129f6dd4db87bd44ac0e707f7f17beb329ce388161aa237a6e764dd5b02", "lines": ["E               AssertionError: the fake did not write what its fixture holds", "E               assert False", "E                +  where False = wait(60.0)", "E                +    where wait = <threading.Event at 0x?: unset>.wait", "E                +      where <threading.Event at 0x?: unset> = <_Drain(Thread-18, started daemon 125370657384128)>.ready"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s18-deadline-stop]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s19-cancelled]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s20-memory-cap]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s11-signed-out-live-stop]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]
+RED adhoc: pytest-B: 10 finding(s)

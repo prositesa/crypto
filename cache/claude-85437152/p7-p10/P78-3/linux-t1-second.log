@@ -1,0 +1,215 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_fakecli.py -q -p no:cacheprovider
+.................................................FFF.................... [ 80%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur44')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s18-deadline-stop.json'), scenario='S18', provider=<Provide...xpect_output_json=None, not_applicable=None, sha256='9b48243a81ef2bb11d76e69487f936633991193e242b53520b407bf3221f581e')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+            assert run.returncode == -stop
+        else:
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+            )
+            ending = fixture.exit_code if fixture.exit_code is not None else -(fixture.signal or 0)
+            assert run.returncode == ending
+        assert run.stdout == stdout
+        assert run.stderr == stderr
+>       seen = read_observation(places.observe)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fakecli.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/fakecli/__init__.py:203: in read_observation
+    body = json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur44/seen.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_a_fake_replays_its_fixtur44/seen.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+___ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur45')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s19-cancelled.json'), scenario='S19', provider=<ProviderId....xpect_output_json=None, not_applicable=None, sha256='89787d6a4fe7665619c68d8805dacff04702e999a606785e8bcdd02e42822d6d')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+            assert run.returncode == -stop
+        else:
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+            )
+            ending = fixture.exit_code if fixture.exit_code is not None else -(fixture.signal or 0)
+            assert run.returncode == ending
+        assert run.stdout == stdout
+        assert run.stderr == stderr
+>       seen = read_observation(places.observe)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fakecli.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/fakecli/__init__.py:203: in read_observation
+    body = json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur45/seen.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_a_fake_replays_its_fixtur45/seen.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+___ test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur46')
+fixture = Fixture(path=PosixPath('/work/tests/fixtures/brain/agy_cli/s20-memory-cap.json'), scenario='S20', provider=<ProviderId...xpect_output_json=None, not_applicable=None, sha256='15938d4744d487d897cd00e47264f554115ad88c627d457abce633af6ea5edb2')
+
+    @pytest.mark.parametrize("fixture", [_param(fixture) for fixture in PROCESS_FIXTURES])
+    def test_a_fake_replays_its_fixture_bytes_and_ending(tmp_path: Path, fixture: Fixture) -> None:
+        places = _places(tmp_path)
+        behaviour = behaviour_of(fixture.provider, fixture.scenario)
+        launcher = write_fake(tmp_path, fixture.provider, fixture.scenario, observe=places.observe)
+        arguments = _arguments(fixture)
+        stdout = _expected_stdout(fixture, behaviour)
+        stderr = _expected_stderr(fixture, behaviour)
+        if waits_to_be_stopped(fixture):
+            stop = signal.SIGTERM if fixture.signal is None else fixture.signal
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+                stop=stop,
+                want=(len(stdout), len(stderr)),
+            )
+            assert run.returncode == -stop
+        else:
+            run = _run(
+                launcher,
+                arguments,
+                _env(fixture.provider, places),
+                places.cwd,
+                stdin=_stdin_of(fixture.provider),
+            )
+            ending = fixture.exit_code if fixture.exit_code is not None else -(fixture.signal or 0)
+            assert run.returncode == ending
+        assert run.stdout == stdout
+        assert run.stderr == stderr
+>       seen = read_observation(places.observe)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_fakecli.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/fakecli/__init__.py:203: in read_observation
+    body = json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/pathlib/__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/scratch/basetemp/test_a_fake_replays_its_fixtur46/seen.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/scratch/basetemp/test_a_fake_replays_its_fixtur46/seen.json'
+
+/usr/local/lib/python3.14/pathlib/__init__.py:771: FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]
+FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T12:54:52.990280+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 113160, "steps": {"snapshot": {"exit": 0, "seconds": 13.3, "tail": "{\"files\": 1568, \"directories\": 162, \"skipped\": 0}", "files": 1568, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 87}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}, {"id": "tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]", "kind": "failed", "fingerprint": "f11a79eac97b466c068f770cf15f7da1aebd781501d43fca5d9a7fd299d6b873", "lines": ["E       FileNotFoundError: [Errno 2] No such file or directory: '<tmp>'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s18-deadline-stop]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s19-cancelled]
+  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s20-memory-cap]
+RED adhoc: pytest-B: 4 finding(s)

@@ -1,0 +1,141 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_link_server.py tests/unit/brain/test_admin.py tests/unit/brain/test_runtime.py tests/unit/brain/test_budget.py tests/unit/brain/test_journal.py tests/unit/brain/test_provider_book.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_records.py tests/unit/brain/test_cycle.py tests/unit/brain/test_cycle_runtime.py tests/unit/brain/test_cycle_repair.py tests/unit/brain/test_pool_runtime.py -q -p no:cacheprovider
+..................F.......................F............................. [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+_ test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch[brain.provider.enable] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_absent_owner_capabilities0')
+verb = <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.PROVIDER_ENABLE,
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.SIGNIN_CODE,
+            AdminVerb.CLI_ACTIVATE,
+        ],
+    )
+    def test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch(
+        tmp_path: Path, verb: AdminVerb
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+            reply = controller.handle(request(files, verb=verb, provider=P, changes=()))
+            assert type(reply) is aw.AdminRefusedV2
+>           assert reply.code == "CAPABILITY_UNAVAILABLE"
+E           AssertionError: assert 'TERMS_RECORD_REQUIRED' == 'CAPABILITY_UNAVAILABLE'
+E             
+E             - CAPABILITY_UNAVAILABLE
+E             + TERMS_RECORD_REQUIRED
+
+tests/unit/brain/test_admin.py:294: AssertionError
+_ test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund _
+
+tmp_path = PosixPath('/scratch/basetemp/test_disable_after_real_synthe0')
+
+    def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
+            base = build_settings(
+                valid_bootstrap(),
+                (
+                    row(key, "true", actor=HUMAN),
+                    row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),
+                ),
+            )
+            with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
+                enabled(journal, clock)
+                activation(journal, clock)
+                channel = Channel(journal)
+                session = connect(runtime, channel)
+                await runtime.start()
+                try:
+                    job = probe(clock)
+                    done = runtime.submit(job)
+                    async with asyncio.timeout(2):
+                        sent = await channel.sent.get()
+                    assert sent.body == job.request
+                    assert runtime.receive(session, answer(clock, job)) is not None
+                    assert (await done).result.request_id == job.request.request_id
+                    assert runtime.budget.view(P).hour == 1
+                    reply = controller.handle(
+                        request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+                    )
+                    assert type(reply) is aw.AdminStateV2
+                    assert reply.state == "APPLIED"
+                    refused = runtime.submit(probe(clock, 1))
+                    with pytest.raises(RuntimeRefusedError, match="DISABLED"):
+                        async with asyncio.timeout(2):
+                            await refused
+                    assert channel.sent.empty()
+                    assert runtime.budget.view(P).hour == 1
+                    assert not runtime._canaries
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin.py:651: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
+        base = build_settings(
+            valid_bootstrap(),
+            (
+                row(key, "true", actor=HUMAN),
+                row(MODEL_KEYS[(P, "forecaster")], '"' + old.MODEL + '"', actor=HUMAN),
+            ),
+        )
+        with owners(tmp_path, base) as (_base, clock, journal, runtime, files, controller):
+            enabled(journal, clock)
+            activation(journal, clock)
+            channel = Channel(journal)
+            session = connect(runtime, channel)
+            await runtime.start()
+            try:
+                job = probe(clock)
+                done = runtime.submit(job)
+                async with asyncio.timeout(2):
+                    sent = await channel.sent.get()
+                assert sent.body == job.request
+                assert runtime.receive(session, answer(clock, job)) is not None
+                assert (await done).result.request_id == job.request.request_id
+                assert runtime.budget.view(P).hour == 1
+                reply = controller.handle(
+                    request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+                )
+>               assert type(reply) is aw.AdminStateV2
+E               AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>
+E                +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='PENDING_OR_BROKEN'))
+E                +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2
+
+tests/unit/brain/test_admin.py:639: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin.py::test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch[brain.provider.enable]
+FAILED tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T12:51:32.975939+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 138756, "steps": {"snapshot": {"exit": 0, "seconds": 16.8, "tail": "{\"files\": 1597, \"directories\": 161, \"skipped\": 0}", "files": 1597, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 39.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 329}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin.py::test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch[brain.provider.enable]", "kind": "failed", "fingerprint": "dc0ae786a82861044a4a21c5cc3d949febca8a9e0486e81efdcd179517a71ea9", "lines": ["E           AssertionError: assert 'TERMS_RECORD_REQUIRED' == 'CAPABILITY_UNAVAILABLE'", "E", "E             - CAPABILITY_UNAVAILABLE", "E             + TERMS_RECORD_REQUIRED"]}, {"id": "tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund", "kind": "failed", "fingerprint": "327ec60ab1cab1789bc349f7de3c715f64965b6e9a48b4dc6b275f22fbaf5465", "lines": ["E               AssertionError: assert <class 'trader_domain.brain_adminwire.AdminRefusedV2'> is <class 'trader_domain.brain_adminwire.AdminStateV2'>", "E                +  where <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = type(AdminRefusedV2(v=2, request_id='synthetic-admin', verb='brain.refused', code='PENDING_OR_BROKEN'))", "E                +  and   <class 'trader_domain.brain_adminwire.AdminStateV2'> = aw.AdminStateV2"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin.py::test_absent_owner_capabilities_do_not_fabricate_auth_or_dispatch[brain.provider.enable]
+  - failed: tests/unit/brain/test_admin.py::test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_without_refund
+RED adhoc: pytest-B: 3 finding(s)

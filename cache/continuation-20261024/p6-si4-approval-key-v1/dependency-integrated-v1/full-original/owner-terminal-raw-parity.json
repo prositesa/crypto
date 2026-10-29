@@ -1,0 +1,57 @@
+{
+  "status": "OWNER_ORIGINAL_FULL_RAW_PARITY_GREEN_PENDING_ROOT_ACCEPTANCE",
+  "native_replays": 0,
+  "host_session": 84884,
+  "exit": 0,
+  "source_head": "ab84768914b0b3120daced38d6c08e8e6b8527da",
+  "source_files": 1562,
+  "source_zip_sha256": "ed90c7c7add8e086b1a71ccb46ce8ee6ed5b895c21ab1ca350a517a669706bbd",
+  "source_manifest_sha256": "dedf766a7f5f82713ef56a57f4a2fb6e18572a93d884dd35128005abef21fe33",
+  "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\full-original\\qualified.json",
+  "qualification_sha256": "bcac895509847cfa28d4c5b2e9a656f5ac5bc2fd0880d72caab07c2b3a62fa66",
+  "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\full-original\\stock\\P6-SI4-APPROVAL-KEY-FULL-20261029\\run-0001\\summary.json",
+  "summary_sha256": "72f9923da7df2c6a8ad7e281b8da6bbe50e5c56722a8f0c76ee2759ec327d321",
+  "raw_logs": {
+    "tools": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\full-original\\stock\\P6-SI4-APPROVAL-KEY-FULL-20261029\\run-0001\\tools.log",
+      "sha256": "5a71c44812c7eb093024c275a2619e95c37a68552bbd6fcd4c8f1317b3440116",
+      "raw_parity": "EXACT_OFFICIAL_LINUX_GATE_RESULT_PREFIX",
+      "all_steps_exit": 0
+    },
+    "pytest-A": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\full-original\\stock\\P6-SI4-APPROVAL-KEY-FULL-20261029\\run-0001\\pytest-A.log",
+      "sha256": "e53b6a6570804d39896cec86d67b4fa6b4173a0d4a2b64f3e42d4a14a23ce186",
+      "raw_parity": "EXACT_OFFICIAL_LINUX_GATE_RESULT_PREFIX",
+      "all_steps_exit": 0
+    },
+    "pytest-B": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-si4-approval-key-v1\\dependency-integrated-v1\\full-original\\stock\\P6-SI4-APPROVAL-KEY-FULL-20261029\\run-0001\\pytest-B.log",
+      "sha256": "aef119c931b48a039be87f1725d1ad98ed7a12c6f5b838443dcea60b40af1607",
+      "raw_parity": "EXACT_OFFICIAL_LINUX_GATE_RESULT_PREFIX",
+      "all_steps_exit": 0
+    }
+  },
+  "actual_counts": {
+    "pytest-A": {
+      "passed": 40234
+    },
+    "pytest-B": {
+      "passed": 40234
+    }
+  },
+  "tools_steps": [
+    "snapshot",
+    "install",
+    "ruff-check",
+    "ruff-format",
+    "mypy",
+    "lint-imports",
+    "lock-verify"
+  ],
+  "all_source_ZIP_controls_release_image_before_after_exact": true,
+  "ROOT_release_sha256": "5d6ba99af98f9ff575ccb25a61626683e672b645872841c1dbe25a48f69440e3",
+  "ROOT_review_sha256": "9e6fe218561866ffb01b9925e1ea644fce9ae3109a8d0183ca22f33e2329a6a7",
+  "full_phase_acceptance": false,
+  "earlier_host_parser_refusal": "Naive wholelineJSON parser did not consume official LINUX-GATE-RESULT prefix; rawparity refused before receipt/HANDOFF write, then exactprefix parser verifiedall3 unchangedraws. No native failure/replay.",
+  "NEXT": "Root independentraw acceptance +currentmain workflow/sourceinput bridge +expectedhead verified ordinaryPR40merge"
+}

@@ -22,7 +22,16 @@ from trader.adapters.paper.state import (
 from trader.adapters.paper.wire import PaperWire, WirePlan
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import MarginType, PositionSide, WorkingType
-from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome, OutcomeClass
+from trader_domain.exec_ids import Ownership
+from trader_domain.outcomes import (
+    HTTP_OK,
+    ClassifiedOutcome,
+    ClassifiedWriteOutcome,
+    OutcomeClass,
+    TransportPhase,
+    classify_read_outcome,
+    classify_write_outcome,
+)
 from trader_domain.paper_ports import (
     PaperDelivery,
     PaperEngineRecord,
@@ -51,7 +60,7 @@ from trader_domain.user_events import (
     OrderEvent,
     UserEvent,
 )
-from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, VenueCore
+from trader_domain.venue_core import CoreAlgo, CoreFill, CoreOrder, VenueCore, VenueRefusal
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
@@ -90,6 +99,10 @@ if TYPE_CHECKING:
 
 _ZERO = Decimal(0)
 _WORKING = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+_HTTP_REFUSED = 400
+_NOT_FOUND = -2013
+_NOT_WORKING = -2011
+_INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
 
 
@@ -581,18 +594,31 @@ class PaperVenue:
                 ),
             )
 
-    def _outcome[T](
-        self, kind: OutcomeClass, rule: str, snapshot: T | None = None, *, code: int | None = None
+    def _classified[T](
+        self, outcome: ClassifiedWriteOutcome, cause: str, snapshot: T | None = None
     ) -> VenueResult[T]:
+        """One E1 classification; the rule keeps E1's and names the Paper cause after it."""
         return VenueResult(
-            ClassifiedWriteOutcome(
-                kind,
-                "paper:" + rule,
-                exchange_code=code,
-                segment=self.scope.segment,
-                reason_code=RiskCode.REJECTED_OTHER if kind is OutcomeClass.REJECTED else None,
-            ),
-            snapshot,
+            replace(outcome, rule=f"{outcome.rule}:paper:{cause}"),
+            snapshot if outcome.data_trustworthy else None,
+        )
+
+    def _venue_answer[T](
+        self, cause: str, snapshot: T | None = None, *, code: int | None = None
+    ) -> VenueResult[T]:
+        """The venue's answer through E1, as the Sim gives it: HTTP 200, or a 400 refusal
+        with its native code (-4116, -2011, -2013, -5027 STATE_CONFLICT; -5022... REJECTED)."""
+        outcome = classify_write_outcome(
+            segment=self.scope.segment,
+            http_status=HTTP_OK if code is None else _HTTP_REFUSED,
+            exchange_code=code,
+        )
+        return self._classified(outcome, cause, snapshot)
+
+    def _wire_fault[T](self, cause: str, phase: TransportPhase) -> VenueResult[T]:
+        """An injected wire fault through E1: CONNECT is NOT_SENT, a lost reply INDETERMINATE."""
+        return self._classified(
+            classify_write_outcome(segment=self.scope.segment, fault_phase=phase), cause
         )
 
     def _dispatch_id(self, key: DispatchKey) -> str:
@@ -621,12 +647,12 @@ class PaperVenue:
         self, saved: PaperSaved, reply_type: type[T]
     ) -> VenueResult[T]:
         if saved.transition.wire_fault == "BEFORE_NOT_SENT":
-            return self._outcome(OutcomeClass.NOT_SENT, "original_not_sent")
+            return self._wire_fault("original_not_sent", TransportPhase.CONNECT)
         snapshot = reply_type.model_validate_json(saved.transition.reply_json, strict=True)
         code = self._matching_refusal(saved, snapshot)
         if code is not None:
-            return self._outcome(OutcomeClass.REJECTED, "original_matching_refusal", code=code)
-        return self._outcome(OutcomeClass.ACCEPTED, "original_committed_result", snapshot)
+            return self._venue_answer("original_matching_refusal", code=code)
+        return self._venue_answer("original_committed_result", snapshot)
 
     @staticmethod
     def _matching_refusal(saved: PaperSaved, value: object) -> int | None:
@@ -689,7 +715,10 @@ class PaperVenue:
         async with self._lock:
             clock = self._clock()
             if clock.monotonic_ns() >= deadline_ns:
-                return self._outcome(OutcomeClass.NOT_SENT, "deadline")
+                return self._classified(
+                    classify_write_outcome(segment=self.scope.segment, local_refused=True),
+                    "deadline",
+                )
             identity = self._dispatch_id(request.dispatch_key)
             digest = sha256(
                 canonical_json((operation, _model_json(request))).encode("ascii")
@@ -697,7 +726,17 @@ class PaperVenue:
             prior = self.store.operation(self.scope, identity)
             if prior is not None:
                 if prior.transition.input_digest != digest:
-                    return self._outcome(OutcomeClass.STATE_CONFLICT, "dispatch_input_changed")
+                    # Paper's own durable dispatch identity, not a venue answer: a changed
+                    # request under an identity that already has a durable outcome.
+                    return VenueResult(
+                        ClassifiedWriteOutcome(
+                            OutcomeClass.STATE_CONFLICT,
+                            "paper:dispatch_input_changed",
+                            segment=self.scope.segment,
+                            reason_code=RiskCode.STATE_CONFLICT,
+                        ),
+                        None,
+                    )
                 return self._duplicate(prior, reply_type)
             before = await self._genesis(clock)
             plan = self._plan(before, clock)
@@ -719,15 +758,19 @@ class PaperVenue:
                         contexts=before.contexts,
                     ),
                 )
-                return self._outcome(OutcomeClass.NOT_SENT, "injected_before_send")
+                return self._wire_fault("injected_before_send", TransportPhase.CONNECT)
             try:
                 cores, records = self._prepare(before, clock, plan)
                 contexts = self._context(before, request)
                 snapshot = action(cores[request.key])
                 reply = _model_json(snapshot)
-            except (ValueError, KeyError):
-                return self._outcome(
-                    OutcomeClass.REJECTED, "invalid_request_or_market_state", code=-2010
+            except (ValueError, KeyError) as refusal:
+                # A VenueRefusal carries its native venue code (-4116, -2011, -2013, -5025,
+                # -5027); any other refusal of the request or market state is -2010.
+                native = isinstance(refusal, VenueRefusal)
+                return self._venue_answer(
+                    "venue_refusal" if native else "invalid_request_or_market_state",
+                    code=refusal.code if isinstance(refusal, VenueRefusal) else _INVALID,
                 )
             saved = await self._persist(
                 before,
@@ -757,12 +800,11 @@ class PaperVenue:
     ) -> VenueResult[T]:
         await self.waiter.wait_until(clock.monotonic_ns() + plan.rtt_ns)
         if plan.fault == "AFTER_LOST_REPLY" or self.market.clock.monotonic_ns() >= deadline_ns:
-            return self._outcome(OutcomeClass.INDETERMINATE, "committed_reply_lost")
+            return self._wire_fault("committed_reply_lost", TransportPhase.READ)
         code = self._matching_refusal(saved, snapshot)
         if code is not None:
-            return self._outcome(OutcomeClass.REJECTED, "matching_refusal", code=code)
-        return self._outcome(
-            OutcomeClass.ACCEPTED,
+            return self._venue_answer("matching_refusal", code=code)
+        return self._venue_answer(
             "durable_reply",
             reply_type.model_validate_json(saved.transition.reply_json, strict=True),
         )
@@ -791,12 +833,40 @@ class PaperVenue:
             VenueAlgo,
         )
 
+    @staticmethod
+    def _client_id(row: CoreOrder | CoreAlgo) -> str:
+        """The client id the venue reports: an exchange liquidation row answers only to its
+        own native id, never to the own client id of the order its typed template came from."""
+        if isinstance(row, CoreOrder) and row.ownership is not Ownership.OWN:
+            return row.order_id
+        return row.request.client_id
+
     def _target(self, core: VenueCore, request: CancelRequest | AmendRequest, *, algo: bool) -> str:
-        records = core.algos if algo else core.orders
-        for identity, row in records.items():
-            if identity == request.venue_order_id or row.request.client_id == request.client_id:
-                return identity
-        raise KeyError("unknown native target")
+        # As the Sim (FakeBinance _find_order): a reused client id targets its latest row, and
+        # an unknown target is the venue's -2013, an E1 STATE_CONFLICT.
+        rows: dict[str, CoreOrder] | dict[str, CoreAlgo] = core.algos if algo else core.orders
+        matches = [
+            identity
+            for identity, row in rows.items()
+            if (request.client_id is None or self._client_id(row) == request.client_id)
+            and (request.venue_order_id is None or identity == request.venue_order_id)
+        ]
+        if not matches:
+            raise VenueRefusal(_NOT_FOUND, "the target does not exist")
+        return matches[-1]
+
+    def _cancel(self, core: VenueCore, request: CancelRequest) -> VenueOrder:
+        identity = self._target(core, request, algo=False)
+        if core.orders[identity].status not in _WORKING:
+            # Binance -2011 "Unknown order sent": a terminal order is never re-cancelled.
+            raise VenueRefusal(_NOT_WORKING, "only a working order can be cancelled")
+        return self._order(core, core.cancel(identity))
+
+    def _cancel_algo(self, core: VenueCore, request: CancelRequest) -> VenueAlgo:
+        identity = self._target(core, request, algo=True)
+        if core.algos[identity].status is not AlgoStatus.NEW:
+            raise VenueRefusal(_NOT_WORKING, "only a working conditional can be cancelled")
+        return self._algo(core, core.cancel_conditional(identity))
 
     async def cancel_order(
         self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
@@ -808,7 +878,7 @@ class PaperVenue:
             token,
             request,
             deadline_ns,
-            lambda core: self._order(core, core.cancel(self._target(core, request, algo=False))),
+            lambda core: self._cancel(core, request),
             VenueOrder,
         )
 
@@ -822,9 +892,7 @@ class PaperVenue:
             token,
             request,
             deadline_ns,
-            lambda core: self._algo(
-                core, core.cancel_conditional(self._target(core, request, algo=True))
-            ),
+            lambda core: self._cancel_algo(core, request),
             VenueAlgo,
         )
 
@@ -939,10 +1007,10 @@ class PaperVenue:
             try:
                 snapshot = fetch(self._cores(state, clock))
             except KeyError:
+                # Binance -2013 "Order does not exist" through E1: STATE_CONFLICT, the only
+                # form the E2 absence rule and the E3 recon rule accept as not found.
                 return VenueResult(
-                    ClassifiedOutcome(
-                        OutcomeClass.STATE_CONFLICT, "paper:not_found", exchange_code=-2013
-                    ),
+                    classify_read_outcome(http_status=_HTTP_REFUSED, exchange_code=_NOT_FOUND),
                     None,
                 )
             return VenueResult(
@@ -950,15 +1018,15 @@ class PaperVenue:
             )
 
     def _find_order(self, core: VenueCore, client_id: str) -> VenueOrder:
-        for row in core.orders.values():
-            value = self._order(core, row)
-            if value.client_id == client_id:
-                return value
+        # The latest own row answers (as the Sim); an exchange row never answers an own id.
+        for row in reversed(tuple(core.orders.values())):
+            if self._client_id(row) == client_id:
+                return self._order(core, row)
         raise KeyError("normal client id not recorded")
 
     def _find_algo(self, core: VenueCore, client_id: str) -> VenueAlgo:
-        for row in core.algos.values():
-            if row.request.client_id == client_id:
+        for row in reversed(tuple(core.algos.values())):
+            if self._client_id(row) == client_id:
                 return self._algo(core, row)
         raise KeyError("conditional client id not recorded")
 

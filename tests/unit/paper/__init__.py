@@ -243,7 +243,11 @@ class Rig:
 
 @contextmanager
 def rig(
-    directory: Path, *, faults: tuple[Fault, ...] = (), collateral: str = "10000"
+    directory: Path,
+    *,
+    faults: tuple[Fault, ...] = (),
+    collateral: str = "10000",
+    rtt_ms: float = 20.0,
 ) -> Iterator[Rig]:
     directory.mkdir(exist_ok=True)
     clock = ManualClock(NOW)
@@ -254,7 +258,8 @@ def rig(
     exchange.record(OffsetSample(0, 0, 0, NOW, clock.monotonic_ns(), NOW // 1_000_000))
     market = PaperMarket(inputs, clock, exchange, inputs)
     samples = RestRttWindow()
-    assert samples.add("fapi", clock.monotonic_ns(), 20.0)
+    # The measured REST round trip; 0 is the D-37 parity configuration (latency 0).
+    assert samples.add("fapi", clock.monotonic_ns(), rtt_ms)
     wire = PaperWire(samples, Faults(faults))
     waiter = Waiter(clock)
     settings = PaperSettings(

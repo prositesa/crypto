@@ -1324,41 +1324,8 @@ class VenueCore:
     @contextmanager
     def funding_transaction(self) -> Iterator[None]:
         """Atomic funding and its synthetic close, including caller native recording."""
-        scalars = (
-            self.quantity,
-            self.entry_price,
-            self.wallet,
-            self.collateral,
-            self._serial,
-            self._last_time,
-        )
-        orders, algos = (self.orders.copy(), self.algos.copy())
-        fills, income = (self.fills[:], self.income[:])
-        funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
-        committed = False
-        try:
+        with self._atomic():
             yield
-            committed = True
-        finally:
-            if not committed:
-                (
-                    self.quantity,
-                    self.entry_price,
-                    self.wallet,
-                    self.collateral,
-                    self._serial,
-                    self._last_time,
-                ) = scalars
-                self.orders.clear()
-                self.orders.update(orders)
-                self.algos.clear()
-                self.algos.update(algos)
-                self.fills[:] = fills
-                self.income[:] = income
-                self._funding_ids.clear()
-                self._funding_ids.update(funding_ids)
-                self._budget.clear()
-                self._budget.update(budget)
 
     def funding(
         self, transaction_id: str, rate: Decimal, *, utc_ns: int, gap_replay: bool = False
@@ -1459,7 +1426,9 @@ class VenueCore:
             or frame.utc_ns != self._now()
         ):
             raise ValueError("mark-only update must preserve book and advance current chronology")
-        self.frame = frame
-        self._check_liquidation()
-        self._triggers()
-        self.advance()
+        # As observe: a mark-only update applies whole or not at all.
+        with self._atomic():
+            self.frame = frame
+            self._check_liquidation()
+            self._triggers()
+            self.advance()

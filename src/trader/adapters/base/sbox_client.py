@@ -152,7 +152,7 @@ def decode_reply(data: bytes, request_id: str) -> GateOutcome:
             result = decode(GateOutcome, canonical_bytes(outer["payload"]))
     except (WireError, CanonicalJsonError, ValueError, TypeError, AttributeError):
         result = None
-    if result is None or result.request_id != request_id:
+    if result is None:
         raise ProtocolRefusedError("SBOX_REPLY_REFUSED")
     return result
 

@@ -40,7 +40,7 @@ def output(kind: CallKind | RunKind = CallKind.FINAL) -> CallOutput:
         20,
         3,
         digest(b"out"),
-        4,
+        5,
         digest(b" errs"),
         digest(b"schema"),
         attested,

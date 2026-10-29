@@ -493,3 +493,29 @@ def test_exact_paper_components_cannot_cross_native_book_boundary(book: RiskBook
     )
     assert actual.headroom_total_usd == legacy.headroom_total_usd
     assert actual.total_latch == legacy.total_latch
+
+
+@pytest.mark.parametrize("field", ["fast", "stop"])
+def test_original_financial_intent_cannot_reclassify_a_committed_dispatch(
+    tmp_path: Path, field: str
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / field) as f:
+            req = await open_position(f)
+            before = encode_financial(f.account().capture())
+            rows = counts(f)
+            old = f.source.terms[req.dispatch_key]
+            f.source.terms[req.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=old.dispatch_key,
+                is_fast=not old.is_fast if field == "fast" else old.is_fast,
+                declared_stop=D(89) if field == "stop" else old.declared_stop,
+            )
+            with pytest.raises(FinancialError, match="PAPER_FINANCIAL_ORIGINAL_INTENT_CHANGED"):
+                await f.r.venue.refresh()
+            assert counts(f) == rows
+            assert encode_financial(f.account().capture()) == before
+            f.source.terms[req.dispatch_key] = old
+            f.restart()
+            assert encode_financial(f.account().capture()) == before
+
+    asyncio.run(scenario())

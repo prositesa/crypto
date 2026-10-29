@@ -1,0 +1,34 @@
+{
+  "status": "CLAIMED_BEFORE_ORIGIN_BINDING_REPAIR",
+  "owner": "ROOT01a18144/phase_closure_audit/win-naji",
+  "same_task": "PR20 actual E11 Store-owned ownership/intake prerequisite",
+  "effective_inputs": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md": "9e23c79043ef9d5e38bac7ddc7c19ff3672c3cdaa3078b22316d70cae986980a"
+  },
+  "effective_scope": "P5 E11 currentownership +E4 atomicTX1 originalintent/dispatch metadata; mandatoryorigin binding, no new tradingcapability/authority/limits.",
+  "owned_exact_paths_preimages": {
+    "src/trader/store/repos/execution.py": "ba343be27ecb7baa3c41a9aa78b64c5826b76d01d2cdaf34dd690523d3d085e9",
+    "tests/unit/execution/test_native_tx1.py": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8",
+    "tests/unit/execution/test_ownership_supplier.py": "41cb57e0a94153204eff3a517cd577a0169fe9ad0d85090fe1a7cf974b7bbb55"
+  },
+  "allowed": {
+    "src/trader/store/repos/execution.py": "Extend actualTX1 dispatch-binding validation to reject AI/MANUAL origin mismatch with original sealednativeintent before anywrite; do not normalize untrustedrecord or relaxsupplier. Original10 AST exception ONLY actualTX1 binding condition/caller ifrequired, fullinverse/proof allothers held.",
+    "tests/unit/execution/test_native_tx1.py": "Correct dispatch_data helper to copy actualpreparedintent origin rather than defaultAI. Preservealloldassertions/params/payloads exceptthis identifiedbadpositive origin. Add meaningfulactualTX1 mismatched-origin refusal+rollback controls.",
+    "tests/unit/execution/test_ownership_supplier.py": "Fix foreign-writer negativewitness to mutateactualcapturedIntentRepository, notfreshpropertyinstance. Distinct legitimate nativeintent identity for consecutiveorigin test viarealtrigger_ref/leg, nottimestamp/hashbypass. Preserveallassertions/parammeaning."
+  },
+  "protected": [
+    "trade_wiring service bytes f733",
+    "prepared.py/issuer authority",
+    "riskmath/limits/global40/Core400/SQL/schema",
+    "H1ledgerhistory/monetaryvalues",
+    "allotheroriginalexecutionmethods/helpers exceptdeclared exactorigin helper andtests"
+  ],
+  "original_actual_results": {
+    "A39": "17PASS22FAIL/55196869",
+    "R4A22": "17PASS5FAIL/793d1edf558274312467b047847aef1da6a145838bc68e71f14efd3d0ccd7206",
+    "B": "NEVER_RUN"
+  },
+  "required_qualification": "This repairs realoriginalTX1 provenancegap plusbadtestdispatchhelper. OriginalA/B31 sourcec5/519e/c3fe remainhistoricalvalidonoldsource ONLY; identify exactaffected consumers afterhelper/origin check changes and runtheirneeded freshscope, nofalsecurrentGREEN orunchangedcohortreplay. Fullsource/path/helper/selector/static/pureproducerproof beforeRootrelease."
+}

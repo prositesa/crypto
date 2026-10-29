@@ -1,0 +1,149 @@
+{
+  "status": "ACTUAL_FAILED_A22_17_PASS_5_FAIL_B_NOTSTARTED_SOURCE_HELD",
+  "source_head": "36cf35e140933fbfa6d4a182bccdaa60047492d5",
+  "native_result_sha256": "793d1edf558274312467b047847aef1da6a145838bc68e71f14efd3d0ccd7206",
+  "raw_A_sha256": "f3858f5ccceb84eb43d4208f7f27c2520a38d21bc33c921df8e167feecfae7fb",
+  "outcomes": {
+    "failed": 5,
+    "passed": 17
+  },
+  "errors_skips_deselected": 0,
+  "pytest_seconds": 58.3,
+  "snapshot_seconds": 27.7,
+  "all_source_ZIP_image_controls_before_after": true,
+  "four_scope_before_after_exact": true,
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_native_financial_full_fill_retains_ownership_without_working_remainder",
+      "kind": "failed",
+      "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+      "lines": [
+        "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+      "kind": "failed",
+      "fingerprint": "1bed8204b13ecd6a5f38d31180c64d761d2efcd2d1e786d333c7b32d15a837f4",
+      "lines": [
+        "E               Failed: DID NOT RAISE OwnershipUnavailableError"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_terminal_filled_reservation_and_order_stop_locking_only_after_audited_close_flat",
+      "kind": "failed",
+      "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+      "lines": [
+        "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_consecutive_origins_preserve_prior_flat_proof_after_current_position_replacement",
+      "kind": "failed",
+      "fingerprint": "f59d04153d70b59c3c249ddf72ef075d0c223d2b92b15bbcf87c380fc54ee388",
+      "lines": [
+        "E                   trader.store.repos.base.RepositoryConflictError: ROW_CONTENT_CONFLICT"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ownership_supplier.py::test_actual_fresh_terminal_metadata_does_not_relock_closed_history_but_economic_changes_do",
+      "kind": "failed",
+      "fingerprint": "805f268b14c5797a1c8b907e8c16af40320ccd22419028558612ebe1c8e29620",
+      "lines": [
+        "E           trader.sys.service.trade_wiring.OwnershipUnavailableError: OWNERSHIP_ORDER_PROVENANCE_CHANGED"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "count": 3,
+      "error": "OWNERSHIP_ORDER_PROVENANCE_CHANGED",
+      "actual_cause": "Native fixture prepares MANUAL intent but test_native_tx1.dispatch_data starts make_record originAI and does not replace origin. IntentRepository.tx1_pending dispatch tuple omits origin; initial_order(record) copies AI. OMS update functions preserve prior origin. Supplier check correctly refuses stored intent/order disagreement. This is a real producer binding gap plus mismatched test dispatch helper; no supplier weakening authorized or performed."
+    },
+    {
+      "count": 1,
+      "error": "DID NOT RAISE OwnershipUnavailableError",
+      "actual_cause": "New witness mutates one.runtime.intents.owner, but runtime.intents property constructs a fresh IntentRepository each access. It does not modify the captured collaborator passed into Source; original-owner supplier check is present. Retain/use the real captured repository in fixture; preserve assertion."
+    },
+    {
+      "count": 1,
+      "error": "ROW_CONTENT_CONFLICT",
+      "actual_cause": "New consecutive fixture changes origin but reuses same deterministic IntentKey. Identity excludes origin and created timestamp. Second receive correctly rejects different content under same ID; make second native trigger/leg identity distinct, retain all assertions."
+    }
+  ],
+  "source_refs": [
+    {
+      "path": "src/trader/sys/service/trade_wiring.py",
+      "source_sha256": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+      "function": "_provenance",
+      "AST_sha256": "da259aa6e0b2deb562e769869db58e918d936981fdcfdf00c05c4ea333803f41",
+      "line": 137
+    },
+    {
+      "path": "src/trader/sys/service/trade_wiring.py",
+      "source_sha256": "f73315d45f70fd9dfdef81bc2252204977d3c6ec5f0a6e52d2c85445031a603b",
+      "function": "_check",
+      "AST_sha256": "4988e72b00828b2fa01280947846750e0c43c885f3cba75c6dce6d6f705e1d08",
+      "line": 427
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "source_sha256": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+      "function": "intents",
+      "AST_sha256": "e9ddc59f3ce218926731aaa07f4cbc571025beedccecc107cda94b35b1c60b22",
+      "line": 166
+    },
+    {
+      "path": "tests/unit/execution/test_native_tx1.py",
+      "source_sha256": "401eb358f142008fd936eecf4d7dbb10dd5d47c6b7b7817a801f71108d5b2bd8",
+      "function": "dispatch_data",
+      "AST_sha256": "c90ed00f24d9b471c82b6e8728a4844fc000b1dc6f4faa6ab93d87d55c060fb8",
+      "line": 51
+    },
+    {
+      "path": "tests/unit/execution/test_journal_model.py",
+      "source_sha256": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+      "function": "make_record",
+      "AST_sha256": "d2789510c847d8c99b566fb3fc752b79ea65c0b45424b8f51ddab00436c22375",
+      "line": 64
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "source_sha256": "1f203b3ec23c212509bcf61f60a6dd11c6a8201da39fe0550199d91076f6bbeb",
+      "function": "initial_order",
+      "AST_sha256": "46ffffc7bcde22e7ec9aa7ef2dda4b3ea9770a53d782c495b5643aaffdfcca81",
+      "line": 209
+    },
+    {
+      "path": "src/trader/store/repos/execution.py",
+      "source_sha256": "ba343be27ecb7baa3c41a9aa78b64c5826b76d01d2cdaf34dd690523d3d085e9",
+      "function": "tx1_pending",
+      "AST_sha256": "a2dcfd9ac342172bb2fd9ed326160cf39686943003e86f2b463b33d4a4518df9",
+      "line": 717
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "source_sha256": "fe6354fc9998f14a46846c997250197275631b20ed1d6ee191258854d3efb353",
+      "function": "_updated_row",
+      "AST_sha256": "54f4741f6f83af01678d95fdb512e385be6854322ab355022d490043d895ac6d",
+      "line": 730
+    },
+    {
+      "path": "src/trader/execution/oms.py",
+      "source_sha256": "fe6354fc9998f14a46846c997250197275631b20ed1d6ee191258854d3efb353",
+      "function": "_updated_fill_row",
+      "AST_sha256": "39db11571f12a8a621e48bf28ed1927d67066d7753b798fc23a368ede0b11d26",
+      "line": 884
+    },
+    {
+      "path": "src/trader_domain/risk_intent.py",
+      "source_sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "function": "intent_key",
+      "AST_sha256": "b9de4ab7c66f2de2dc00a2b423e9d2c5415cd8ad79bbf7a0a52a193481383209",
+      "line": 780
+    }
+  ],
+  "source_edits_after_terminal": false,
+  "next_scope": "Preserve originalA39RED/A17 and newA22RED/A17; Root exact cause scope before edits. New retry only failed5 + concretely affected source/dependencies, then FIRSTB29 after strictGREEN; oldpassed34 not blindly replayed. No ARM/31/full/diagnostic or risk math changes.",
+  "native_retries": 0
+}

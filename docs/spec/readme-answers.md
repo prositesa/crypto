@@ -1432,3 +1432,20 @@ stops meanwhile; their reviewed branches and PRs are kept unchanged and continue
 the phase being closed, independent slices may still run side by side. This replaces, for the order of work, the
 earlier 2026-10-29 rule that a phase among 7-19 closes as soon as it does not depend on 5/6. The closure contract
 itself is unchanged.
+
+
+## 2026-10-29 — Tests on the router itself, never emulated
+
+Asked whether the arm64 checks of Phase 5 should run on the router or under emulation on the laptop, the user
+chose the router: «مافي اختبارات محاكاه عالجهاز ابدا لاتوهقني», «وحتى كل المراحل الاختبارات مباشره عالراوتر».
+
+1. The laptop never runs emulated arm64 checks again (the emulated arm64 spot step, the arm64 image under
+   emulation). Their results so far stay recorded as they are (the ARM56 timeout and the 180 s attempt stay RED).
+2. For every phase, the target-hardware test runs (arm64 legs, container and acceptance runs) run directly on
+   the router, in the trader-vps container (read 2026-10-29: aarch64, 14 cores, 16 GiB, Debian 13, Python 3.14.8,
+   NVMe /data with 687 GB free, internet for PyPI). A runner in scripts/linux_gate.py copies a snapshot of the
+   tracked source, installs the locked packages into a cached venv, runs the legs, brings the reports back and
+   removes its run directory. It writes only under /data/test-runs and /data/test-venv and never touches the
+   product data (/data/tape, /data/archive, /data/recorder, /data/ollama, /data/selftest).
+3. The laptop's native x86_64 Docker legs are not emulation and stay as the fast development check beside the
+   router runs. RouterOS commands, if any become necessary, are given to him to run himself.

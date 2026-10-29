@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+    "--config-file",
+    "pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e11-execution-store-runtime\\dispatch-context-v1\\store-ownership-supplier-v1\\mypy-cache",
+    "src/trader/store/repos/execution.py",
+    "src/trader/sys/service/trade_wiring.py"
+  ],
+  "exit": 1,
+  "stdout": "src\\trader\\sys\\service\\trade_wiring.py:156: error: \"type[IntentOrigin]\" has no attribute \"SYSTEM\"  [attr-defined]\nsrc\\trader\\sys\\service\\trade_wiring.py:186: error: Incompatible types in assignment (expression has type \"OrderRow\", variable has type \"RiskReservationRow\")  [assignment]\nsrc\\trader\\sys\\service\\trade_wiring.py:187: error: Argument 1 to \"_working\" has incompatible type \"RiskReservationRow\"; expected \"OrderRow\"  [arg-type]\nsrc\\trader\\sys\\service\\trade_wiring.py:187: error: \"RiskReservationRow\" has no attribute \"cum_qty\"  [attr-defined]\nsrc\\trader\\sys\\service\\trade_wiring.py:203: error: Incompatible types in assignment (expression has type \"TradeRow | None\", variable has type \"TradeRow\")  [assignment]\nsrc\\trader\\sys\\service\\trade_wiring.py:205: error: Left operand of \"and\" is always true  [redundant-expr]\nsrc\\trader\\sys\\service\\trade_wiring.py:317: error: Need type annotation for \"latest\" (hint: \"latest: dict[<type>, <type>] = ...\")  [var-annotated]\nFound 7 errors in 1 file (checked 2 source files)\n",
+  "stderr": ""
+}

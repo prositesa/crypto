@@ -1,0 +1,377 @@
+{
+  "status": "DIAGNOSTIC_CAPTURE_COMPLETE_NOT_ACCEPTANCE",
+  "result_sha256": "00940187f0ba1f2bb0a6c91909e2dded76706ee4cb8e295189b50a88c32fef24",
+  "raw_sha256": "3b5ef767da447bbb423ec938437a40365a559294aa3c642b5cedbc5c1b366ae5",
+  "acceptance_credit": false,
+  "external_timed_out": false,
+  "worker_elapsed_s": 71.34231350000482,
+  "source_identity": true,
+  "release_identity": true,
+  "stock": {
+    "name": "trader-linux-slot-0",
+    "exit_code": 0,
+    "timed_out": false,
+    "result": {
+      "started_utc": "2026-10-29T04:54:26.483869+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 132488,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 20.4,
+          "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}",
+          "files": 1702,
+          "directories": 167,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.1,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 39.8,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 2
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    }
+  },
+  "frames_bytes": 221539,
+  "frames_sha256": "6a577301b63a554dd37d4c2db8c8fc7b633162a1eba4a1bcc6f48f73c3210c1a",
+  "sample_count": 35,
+  "phase_counts": {
+    "configure": 1,
+    "collection": 2,
+    "call": 32
+  },
+  "node_counts": [
+    {
+      "node": null,
+      "samples": 3
+    },
+    {
+      "node": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[False]",
+      "samples": 16
+    },
+    {
+      "node": "tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors[True]",
+      "samples": 16
+    }
+  ],
+  "top_leaf_frames": [
+    {
+      "file": "/usr/local/lib/python3.14/concurrent/futures/thread.py",
+      "line": 116,
+      "function": "_worker",
+      "stack_occurrences": 18
+    },
+    {
+      "file": "/usr/local/lib/python3.14/threading.py",
+      "line": 369,
+      "function": "wait",
+      "stack_occurrences": 14
+    },
+    {
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "line": 159,
+      "function": "canonical_sha256",
+      "stack_occurrences": 10
+    },
+    {
+      "file": "/opt/venv/lib/python3.14/site-packages/pydantic/main.py",
+      "line": 475,
+      "function": "model_dump",
+      "stack_occurrences": 5
+    },
+    {
+      "file": "/usr/local/lib/python3.14/json/encoder.py",
+      "line": 263,
+      "function": "iterencode",
+      "stack_occurrences": 4
+    },
+    {
+      "file": "<frozen importlib._bootstrap_external>",
+      "line": 955,
+      "function": "get_data",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "<string>",
+      "line": 0,
+      "function": "<module>",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "<frozen importlib._bootstrap_external>",
+      "line": 206,
+      "function": "_write_atomic",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/usr/local/lib/python3.14/fractions.py",
+      "line": 206,
+      "function": "__new__",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/exchange_models.py",
+      "line": 126,
+      "function": "<genexpr>",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_evaluate.py",
+      "line": 1399,
+      "function": "mappings",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_limits.py",
+      "line": 402,
+      "function": "to_values",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_verdict.py",
+      "line": 225,
+      "function": "<lambda>",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/usr/local/lib/python3.14/contextlib.py",
+      "line": 305,
+      "function": "helper",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/usr/local/lib/python3.14/fractions.py",
+      "line": 237,
+      "function": "__new__",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "line": 115,
+      "function": "_plain",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader/store/connection.py",
+      "line": 358,
+      "function": "query",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py",
+      "line": 1169,
+      "function": "Field",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_records.py",
+      "line": 183,
+      "function": "exact_decimal",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py",
+      "line": 259,
+      "function": "__init__",
+      "stack_occurrences": 1
+    }
+  ],
+  "top_project_frames": [
+    {
+      "file": "/work/src/trader/risk/cash.py",
+      "line": 244,
+      "function": "__post_init__",
+      "stack_occurrences": 19
+    },
+    {
+      "file": "/work/src/trader/risk/durable_state.py",
+      "line": 272,
+      "function": "decode_state",
+      "stack_occurrences": 16
+    },
+    {
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "line": 159,
+      "function": "canonical_sha256",
+      "stack_occurrences": 14
+    },
+    {
+      "file": "/work/src/trader/store/writer_thread.py",
+      "line": 88,
+      "function": "call",
+      "stack_occurrences": 14
+    },
+    {
+      "file": "/work/src/trader/store/writer_thread.py",
+      "line": 70,
+      "function": "_work",
+      "stack_occurrences": 13
+    },
+    {
+      "file": "/work/src/trader/risk/cash.py",
+      "line": 161,
+      "function": "_derive",
+      "stack_occurrences": 12
+    },
+    {
+      "file": "/work/src/trader/risk/durable_repository.py",
+      "line": 731,
+      "function": "commit_entry",
+      "stack_occurrences": 12
+    },
+    {
+      "file": "/work/src/trader/sys/service/entry_publication.py",
+      "line": 96,
+      "function": "commit",
+      "stack_occurrences": 12
+    },
+    {
+      "file": "/work/src/trader/risk/durable_state.py",
+      "line": 293,
+      "function": "encode_root",
+      "stack_occurrences": 12
+    },
+    {
+      "file": "/work/src/trader_domain/risk_replay.py",
+      "line": 784,
+      "function": "from_bytes",
+      "stack_occurrences": 11
+    },
+    {
+      "file": "/work/src/trader/risk/reservations.py",
+      "line": 150,
+      "function": "reservation_spec_from_context",
+      "stack_occurrences": 11
+    },
+    {
+      "file": "/work/src/trader_domain/risk_records.py",
+      "line": 160,
+      "function": "content_hash",
+      "stack_occurrences": 11
+    },
+    {
+      "file": "/work/src/trader_domain/risk_replay.py",
+      "line": 777,
+      "function": "to_bytes",
+      "stack_occurrences": 11
+    },
+    {
+      "file": "/work/src/trader_domain/risk_replay.py",
+      "line": 863,
+      "function": "replay",
+      "stack_occurrences": 10
+    },
+    {
+      "file": "/work/src/trader_domain/risk_replay.py",
+      "line": 709,
+      "function": "_v2_hash_matches",
+      "stack_occurrences": 10
+    },
+    {
+      "file": "/work/src/trader/sys/service/oms_publication.py",
+      "line": 62,
+      "function": "fill",
+      "stack_occurrences": 10
+    },
+    {
+      "file": "/work/src/trader/risk/durable_state.py",
+      "line": 271,
+      "function": "decode_state",
+      "stack_occurrences": 9
+    },
+    {
+      "file": "/work/src/trader/risk/durable_repository.py",
+      "line": 175,
+      "function": "publish_entry",
+      "stack_occurrences": 8
+    },
+    {
+      "file": "/work/src/trader/risk/durable_repository.py",
+      "line": 719,
+      "function": "publish",
+      "stack_occurrences": 8
+    },
+    {
+      "file": "/work/src/trader/risk/durable_state.py",
+      "line": 253,
+      "function": "_validate",
+      "stack_occurrences": 8
+    }
+  ],
+  "top_project_leaf_frames": [
+    {
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "line": 159,
+      "function": "canonical_sha256",
+      "stack_occurrences": 10
+    },
+    {
+      "file": "/work/src/trader_domain/exchange_models.py",
+      "line": 126,
+      "function": "<genexpr>",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_evaluate.py",
+      "line": 1399,
+      "function": "mappings",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_limits.py",
+      "line": 402,
+      "function": "to_values",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_verdict.py",
+      "line": 225,
+      "function": "<lambda>",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "line": 115,
+      "function": "_plain",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader/store/connection.py",
+      "line": 358,
+      "function": "query",
+      "stack_occurrences": 1
+    },
+    {
+      "file": "/work/src/trader_domain/risk_records.py",
+      "line": 183,
+      "function": "exact_decimal",
+      "stack_occurrences": 1
+    }
+  ],
+  "first_t_rel_s": 0.0602187040000004,
+  "last_t_rel_s": 37.465820533,
+  "finish": {
+    "diagnostic_not_acceptance": true,
+    "pytest_exit_status": 0,
+    "samples": 35,
+    "frames_bytes": 221539,
+    "sampler_end_reason": "session-stop",
+    "elapsed_s": 38.083002447
+  },
+  "interpretation": "Wall stack sampling only: frequencies are frame occurrences across threads/stacks, not CPU percentages, invocation counts or measured gain. No Risk patch authorized by this summary alone."
+}

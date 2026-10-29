@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -p p5_diag_c5 tests/unit/execution/test_native_oms_outcome.py::test_native_fill_commits_original_effects_and_complete_financial_successors
+..                                                                       [100%]
+2 passed in 38.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T04:54:26.483869+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132488, "steps": {"snapshot": {"exit": 0, "seconds": 20.4, "tail": "{\"files\": 1702, \"directories\": 167, \"skipped\": 0}", "files": 1702, "directories": 167, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 39.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 2}, "deselected": 0, "failures": [], "skips": {}}}}}

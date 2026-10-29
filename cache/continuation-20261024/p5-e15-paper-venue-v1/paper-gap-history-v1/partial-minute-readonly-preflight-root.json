@@ -1,0 +1,29 @@
+{
+  "status": "READ_ONLY_PARTIAL_MINUTE_PREFLIGHT_NO_SOURCE_OR_TESTS",
+  "owner": "ROOT01a18144",
+  "effective_P5_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "plan_reference": "987-994 replay [last_processed,now] from paired1mcontract/mark with explicit adverse ordering/funding/gapflag. Corelivehub closed1m at961.",
+  "source_pins": {
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/mark_price_klines.py": "ee3868b6831b8ee7308187ceefdec92056127f73730c39abd41fc9b911e24270",
+    "src/trader/adapters/binance/market_client.py": "f873dc0475bcf80970d631212eb262ab9ffc850e66d885e8872cb9d8d25603e7",
+    "src/trader/adapters/paper/gap_replay.py": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d"
+  },
+  "observations": [
+    "KlinePage553 explicitly closedbars only; forming_dropped bool has no retained formingrow. MarketClient.fetch_klines409 calls drop_forming_bar and returns split.closed.",
+    "MarkPriceKlinePage57 validates closed at original exchangeclockcut; fetch_mark_price_klines445 truncatesrawformingrows. No markvolume.",
+    "PaperGapRange/currentloader support requestedwholeclosedminute windows only; loader110 validates formingbool but cannotconsume discardedrow.",
+    "No currentroute supplies exact volume/chronology for a clipped initial/tail minute. Fullrange/tail acceptance cannotbe inferred from wholebar12/56 scope."
+  ],
+  "possible_minimal_source_route_not_authorized_or_implemented": "Consider separately owned explicit metadata/producer for already-returned partialrawrows, preserving existingclosedbars API/indicators/sharedbudget/ownedclock; require full plan/ownership preflight and causal economic boundary handling. No newendpoint or inventedprices/volume/chronology.",
+  "open": [
+    "unambiguous adverse model for clippedstart/tail without reusing pre-gap volume",
+    "currentforming rawrow provenance/cuts",
+    "historical actual funding/time/FX graph",
+    "actualPaperVenue/S9 integration"
+  ],
+  "native_runs": 0,
+  "source_edits": 0,
+  "no_closure_claim": true
+}

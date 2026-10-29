@@ -1,0 +1,45 @@
+{
+  "source_sha256": "f513a8756ec46a7880e1a4478cf65d369d5cdfc680416f0e89f3318a867f5eee",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_boundaries.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-boundary-test-v1\\mypy-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_boundaries.py"
+      ],
+      "exit": 1,
+      "stdout": "src\\trader_domain\\risk_aggregate.py:324: error: Argument 1 to \"_account_fresh\" has incompatible type \"AccountState | PaperAccountState\"; expected \"AccountState\"  [arg-type]\r\nsrc\\trader_domain\\risk_aggregate.py:499: error: Argument 1 to \"_account_fresh\" has incompatible type \"AccountState | PaperAccountState\"; expected \"AccountState\"  [arg-type]\r\ntests\\unit\\risk\\engine_support.py:304: error: Argument \"venues\" to \"replace\" of \"GuardFacts | PaperNativeGuardFacts\" has incompatible type \"dict[VenueId, VenueGuardFacts | _PaperNativeVenueFacts]\"; expected \"Never\"  [arg-type]\r\nsrc\\trader_domain\\risk_replay.py:1090: error: Argument \"reference_equity\" to \"replace\" of \"EvaluationPolicy\" has incompatible type \"Fraction | None\"; expected \"Decimal | None\"  [arg-type]\r\ntests\\unit\\risk\\gate_support.py:310: error: Unsupported operand types for * (\"PaperCashAmount\" and \"Decimal\")  [operator]\r\ntests\\unit\\risk\\gate_support.py:310: note: Left operand is of type \"Decimal | PaperCashAmount\"\r\ntests\\unit\\risk\\test_paper_native_boundaries.py:373: error: Item \"Decimal\" of \"Decimal | PaperCashAmount\" has no attribute \"fraction\"  [union-attr]\r\ntests\\unit\\risk\\test_paper_native_boundaries.py:435: error: Non-overlapping equality check (left operand type: \"tuple[PaperHeldPosition, ...]\", right operand type: \"tuple[PaperWorkingEntry, ...]\")  [comparison-overlap]\r\ntests\\unit\\risk\\test_paper_native_boundaries.py:446: error: Item \"Decimal\" of \"Decimal | PaperCashAmount\" has no attribute \"fraction\"  [union-attr]\r\nFound 8 errors in 5 files (checked 1 source file)\r\n",
+      "stderr": ""
+    }
+  ],
+  "functional_native": 0
+}

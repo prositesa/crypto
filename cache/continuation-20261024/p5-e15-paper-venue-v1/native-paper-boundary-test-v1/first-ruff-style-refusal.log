@@ -1,0 +1,344 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:288:9
+    |
+286 |         assert account.source_sha256 == source.sha256
+287 |         assert account.as_of_utc_ns == projection.cut.inputs.utc_ns
+288 |         assert account.durable is True and account.reconciled is True
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+289 |         assert account.modes.one_way is True and account.modes.single_asset_ok is True
+290 |         assert account.modes.trading_locked is False
+    |
+help: Break down assertion into multiple parts
+    |
+287 |         assert account.as_of_utc_ns == projection.cut.inputs.utc_ns
+    -         assert account.durable is True and account.reconciled is True
+288 +         assert account.durable is True
+289 +         assert account.reconciled is True
+290 |         assert account.modes.one_way is True and account.modes.single_asset_ok is True
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:289:9
+    |
+287 |         assert account.as_of_utc_ns == projection.cut.inputs.utc_ns
+288 |         assert account.durable is True and account.reconciled is True
+289 |         assert account.modes.one_way is True and account.modes.single_asset_ok is True
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 |         assert account.modes.trading_locked is False
+291 |         for pool in account.pools:
+    |
+help: Break down assertion into multiple parts
+    |
+288 |         assert account.durable is True and account.reconciled is True
+    -         assert account.modes.one_way is True and account.modes.single_asset_ok is True
+289 +         assert account.modes.one_way is True
+290 +         assert account.modes.single_asset_ok is True
+291 |         assert account.modes.trading_locked is False
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:347:5
+    |
+345 |     payload = order(core.profile, price="19000", tif=TimeInForce.GTC)
+346 |     pending = scenario.submit(0, payload, D(18000))
+347 |     assert pending.status is OrderStatus.NEW and pending.executed_quantity == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+348 |     assert scenario.cut is not None
+349 |     source = scenario.capture("MARKET")
+    |
+help: Break down assertion into multiple parts
+    |
+346 |     pending = scenario.submit(0, payload, D(18000))
+    -     assert pending.status is OrderStatus.NEW and pending.executed_quantity == 0
+347 +     assert pending.status is OrderStatus.NEW
+348 +     assert pending.executed_quantity == 0
+349 |     assert scenario.cut is not None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:359:5
+    |
+357 |         _ = cut.pools[0].available_cash
+358 |     account = native_paper_projection(source).accounts[0]
+359 |     assert account.positions == () and len(account.working_entries) == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     working = account.working_entries[0]
+361 |     assert working.key == payload.key and working.client_order_id == payload.client_id
+    |
+help: Break down assertion into multiple parts
+    |
+358 |     account = native_paper_projection(source).accounts[0]
+    -     assert account.positions == () and len(account.working_entries) == 1
+359 +     assert account.positions == ()
+360 +     assert len(account.working_entries) == 1
+361 |     working = account.working_entries[0]
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:361:5
+    |
+359 |     assert account.positions == () and len(account.working_entries) == 1
+360 |     working = account.working_entries[0]
+361 |     assert working.key == payload.key and working.client_order_id == payload.client_id
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+362 |     assert working.quantity == 1 and working.price == 19000 and working.stop_price == 18000
+363 |     assert account.pools[0].available_balance.fraction() == expected
+    |
+help: Break down assertion into multiple parts
+    |
+360 |     working = account.working_entries[0]
+    -     assert working.key == payload.key and working.client_order_id == payload.client_id
+361 +     assert working.key == payload.key
+362 +     assert working.client_order_id == payload.client_id
+363 |     assert working.quantity == 1 and working.price == 19000 and working.stop_price == 18000
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:362:5
+    |
+360 |     working = account.working_entries[0]
+361 |     assert working.key == payload.key and working.client_order_id == payload.client_id
+362 |     assert working.quantity == 1 and working.price == 19000 and working.stop_price == 18000
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+363 |     assert account.pools[0].available_balance.fraction() == expected
+364 |     restored = _roundtrip(source)
+    |
+help: Break down assertion into multiple parts
+    |
+361 |     assert working.key == payload.key and working.client_order_id == payload.client_id
+    -     assert working.quantity == 1 and working.price == 19000 and working.stop_price == 18000
+362 +     assert working.quantity == 1 and working.price == 19000
+363 +     assert working.stop_price == 18000
+364 |     assert account.pools[0].available_balance.fraction() == expected
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:413:9
+    |
+411 |         )
+412 |         assert income.amount == D("-0.0099975")
+413 |         assert core.quantity == 0 and core.fills[-1].liquidation
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+414 |         scenario.capture("FUNDING")
+415 |     assert scenario.cut is not None
+    |
+help: Break down assertion into multiple parts
+    |
+412 |         assert income.amount == D("-0.0099975")
+    -         assert core.quantity == 0 and core.fills[-1].liquidation
+413 +         assert core.quantity == 0
+414 +         assert core.fills[-1].liquidation
+415 |         scenario.capture("FUNDING")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:462:5
+    |
+460 |     expected = Fraction(100000) + Fraction(100) / (Fraction("99998.9495") / Fraction(100000))
+461 |     venue = scenario.cut.account_graph.venues[0]
+462 |     assert type(venue.nav_units) is PaperCashAmount and venue.nav_units.fraction() == expected
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+463 |     assert scenario.cut.pools[0].wallet == D("100099.9495")
+464 |     with pytest.raises(PaperCashScalarUnavailableError):
+    |
+help: Break down assertion into multiple parts
+    |
+461 |     venue = scenario.cut.account_graph.venues[0]
+    -     assert type(venue.nav_units) is PaperCashAmount and venue.nav_units.fraction() == expected
+462 +     assert type(venue.nav_units) is PaperCashAmount
+463 +     assert venue.nav_units.fraction() == expected
+464 |     assert scenario.cut.pools[0].wallet == D("100099.9495")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:491:5
+    |
+489 |         "PUBLIC-HEALTHY-DEBT-FUNDING", D("0.1"), utc_ns=scenario.clock.now_utc_ns()
+490 |     )
+491 |     assert income.amount == -20 and core.quantity == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+492 |     assert core.wallet == core.collateral == D("-9.95")
+493 |     source = scenario.capture("FUNDING")
+    |
+help: Break down assertion into multiple parts
+    |
+490 |     )
+    -     assert income.amount == -20 and core.quantity == 1
+491 +     assert income.amount == -20
+492 +     assert core.quantity == 1
+493 |     assert core.wallet == core.collateral == D("-9.95")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:499:5
+    |
+497 |     account = native_paper_projection(source).accounts[0]
+498 |     position = account.positions[0]
+499 |     assert position.key == core.profile.key and position.quantity == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+500 |     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+501 |     assert position.leverage == 10 and position.margin_asset == "USDT"
+    |
+help: Break down assertion into multiple parts
+    |
+498 |     position = account.positions[0]
+    -     assert position.key == core.profile.key and position.quantity == 1
+499 +     assert position.key == core.profile.key
+500 +     assert position.quantity == 1
+501 |     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:500:5
+    |
+498 |     position = account.positions[0]
+499 |     assert position.key == core.profile.key and position.quantity == 1
+500 |     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+501 |     assert position.leverage == 10 and position.margin_asset == "USDT"
+502 |     assert position.liquidation_price == core.liquidation_price()
+    |
+help: Break down assertion into multiple parts
+    |
+499 |     assert position.key == core.profile.key and position.quantity == 1
+    -     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+500 +     assert position.entry_price == 100
+501 +     assert position.isolated_wallet == D("-9.95")
+502 |     assert position.leverage == 10 and position.margin_asset == "USDT"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:501:5
+    |
+499 |     assert position.key == core.profile.key and position.quantity == 1
+500 |     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+501 |     assert position.leverage == 10 and position.margin_asset == "USDT"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+502 |     assert position.liquidation_price == core.liquidation_price()
+503 |     assert account.pools[0].wallet_balance.fraction() == Fraction("-9.95")
+    |
+help: Break down assertion into multiple parts
+    |
+500 |     assert position.entry_price == 100 and position.isolated_wallet == D("-9.95")
+    -     assert position.leverage == 10 and position.margin_asset == "USDT"
+501 +     assert position.leverage == 10
+502 +     assert position.margin_asset == "USDT"
+503 |     assert position.liquidation_price == core.liquidation_price()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:541:5
+    |
+539 |         ),
+540 |     )
+541 |     assert core.entry_price == expected_entry and len(core.entry_price.as_tuple().digits) == 400
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+542 |     source = scenario.capture("MARKET")
+543 |     account = native_paper_projection(source).accounts[0]
+    |
+help: Break down assertion into multiple parts
+    |
+540 |     )
+    -     assert core.entry_price == expected_entry and len(core.entry_price.as_tuple().digits) == 400
+541 +     assert core.entry_price == expected_entry
+542 +     assert len(core.entry_price.as_tuple().digits) == 400
+543 |     source = scenario.capture("MARKET")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:545:5
+    |
+543 |     account = native_paper_projection(source).accounts[0]
+544 |     position = account.positions[0]
+545 |     assert position.quantity == 2 and position.entry_price == expected_entry
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+546 |     assert position.liquidation_price == core.liquidation_price()
+547 |     assert position.liquidation_price is not None
+    |
+help: Break down assertion into multiple parts
+    |
+544 |     position = account.positions[0]
+    -     assert position.quantity == 2 and position.entry_price == expected_entry
+545 +     assert position.quantity == 2
+546 +     assert position.entry_price == expected_entry
+547 |     assert position.liquidation_price == core.liquidation_price()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:569:5
+    |
+567 |     pending = scenario.submit(0, payload, D(18000))
+568 |     assert pending.ready_ns == scenario.clock.now_utc_ns() + 1000
+569 |     assert pending.status is OrderStatus.NEW and pending.executed_quantity == 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+570 |     source = scenario.capture("MARKET")
+571 |     projection = native_paper_projection(source)
+    |
+help: Break down assertion into multiple parts
+    |
+568 |     assert pending.ready_ns == scenario.clock.now_utc_ns() + 1000
+    -     assert pending.status is OrderStatus.NEW and pending.executed_quantity == 0
+569 +     assert pending.status is OrderStatus.NEW
+570 +     assert pending.executed_quantity == 0
+571 |     source = scenario.capture("MARKET")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:574:5
+    |
+572 |     account = projection.accounts[0]
+573 |     working = account.working_entries[0]
+574 |     assert working.client_order_id == payload.client_id and working.key == payload.key
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+575 |     assert working.native_order_kind == "MARKET" and working.price is None
+576 |     assert working.price_basis == "NATIVE_MARKET_BOUND" and working.exposure_price == 21000
+    |
+help: Break down assertion into multiple parts
+    |
+573 |     working = account.working_entries[0]
+    -     assert working.client_order_id == payload.client_id and working.key == payload.key
+574 +     assert working.client_order_id == payload.client_id
+575 +     assert working.key == payload.key
+576 |     assert working.native_order_kind == "MARKET" and working.price is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:575:5
+    |
+573 |     working = account.working_entries[0]
+574 |     assert working.client_order_id == payload.client_id and working.key == payload.key
+575 |     assert working.native_order_kind == "MARKET" and working.price is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+576 |     assert working.price_basis == "NATIVE_MARKET_BOUND" and working.exposure_price == 21000
+577 |     assert projection.cut.pools[0].pending_margin == Context(prec=400).divide(D(1), D(1900))
+    |
+help: Break down assertion into multiple parts
+    |
+574 |     assert working.client_order_id == payload.client_id and working.key == payload.key
+    -     assert working.native_order_kind == "MARKET" and working.price is None
+575 +     assert working.native_order_kind == "MARKET"
+576 +     assert working.price is None
+577 |     assert working.price_basis == "NATIVE_MARKET_BOUND" and working.exposure_price == 21000
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\risk\test_paper_native_boundaries.py:576:5
+    |
+574 |     assert working.client_order_id == payload.client_id and working.key == payload.key
+575 |     assert working.native_order_kind == "MARKET" and working.price is None
+576 |     assert working.price_basis == "NATIVE_MARKET_BOUND" and working.exposure_price == 21000
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+577 |     assert projection.cut.pools[0].pending_margin == Context(prec=400).divide(D(1), D(1900))
+578 |     restored = _roundtrip(source)
+    |
+help: Break down assertion into multiple parts
+    |
+575 |     assert working.native_order_kind == "MARKET" and working.price is None
+    -     assert working.price_basis == "NATIVE_MARKET_BOUND" and working.exposure_price == 21000
+576 +     assert working.price_basis == "NATIVE_MARKET_BOUND"
+577 +     assert working.exposure_price == 21000
+578 |     assert projection.cut.pools[0].pending_margin == Context(prec=400).divide(D(1), D(1900))
+    |
+
+Found 18 errors.
+[*] 18 fixable with the `--fix` option.

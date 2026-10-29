@@ -1,0 +1,27 @@
+{
+  "status": "AUTHORING_AST_VALID_SOURCE_QUIET_FOR_ROOT_COMPLETE_MYPY_INVENTORY_NOT_READINESS",
+  "pins": {
+    "src/trader_domain/risk_replay.py": "0c3daf648779ed6077e79b09a3e9bdcfd135c392f03ba8d0136270c7464fa62d",
+    "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "src/trader/risk/memory_store.py": "cbc517c05e336ee65c5b13bf800a17396d913ceace59172c59e14b6ae5c44843",
+    "tests/unit/risk/test_r11_context_v2.py": "fad6140137fce6c541e7233c66f0fef5e232ca9a51604acb37482a2b152266cd",
+    "tests/unit/risk/test_memory_store.py": "001adebfc0313dd59edde81c8c76ecfe7f19f94e22ca8cfbf24ca9eb28547d01",
+    "tests/unit/risk/test_paper_native_context.py": "58184baaee807b820986545b5467c10913e9fdd166ec3b21689ea93a8ba94927"
+  },
+  "newtest_literal_functions": [
+    "test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+    "test_direct_legacy_readers_and_captures_refuse_native_data",
+    "test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+    "test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+    "test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+    "test_foreign_native_order_remains_charged_without_any_h1_addback",
+    "test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit",
+    "test_valid_later_cut_rederives_h_without_lowering_original_requirement",
+    "test_v3_positive_cannot_publish_without_native_paper_owner_or_mutate_memory"
+  ],
+  "all_literal_parametrize_names_no_reserved_request": true,
+  "native": 0,
+  "functional_or_new_static_run": false,
+  "known_source_dependency": "EvaluationPolicy.reference_equity union still awaiting source-owner exactFraction annotation/branch; fullsrc/tests/scripts/tools inventory Root-owned next, no concurrent writer/static."
+}

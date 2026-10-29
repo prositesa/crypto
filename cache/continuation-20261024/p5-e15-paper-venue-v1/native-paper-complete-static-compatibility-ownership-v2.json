@@ -1,0 +1,60 @@
+{
+  "status": "COMPLETE_ORIGINAL_STRICT_TYPE_INVENTORY_AND_DISJOINT_FIX_OWNERSHIP_BEFORE_EXTRA_EDITS",
+  "parent_claim": "de0018e0f65adc04f683e75ee6c6188cc80a1d1b12b85c8ea0be650569788d48",
+  "inventory_sha256": "9044af0db12de66ddf1c173cc5b467c9c6b9755a2714b709edbe6a67d2ecced1",
+  "raw_sha256": "5cdd0bf93f54752681d01a7d949a1fba67c916ae0649bef4c3b2ec513f695c3c",
+  "source_count": 1331,
+  "all_before_after_sources_held": true,
+  "errors": 82,
+  "files": 32,
+  "owners": {
+    "phase_closure_audit": [
+      "src/trader_domain/risk_aggregate.py",
+      "tests/unit/risk/engine_support.py",
+      "tests/unit/risk/gate_support.py",
+      "tests/unit/risk/strategies.py",
+      "tests/unit/risk/fakes.py"
+    ],
+    "si2_acceptance_audit": [
+      "src/trader_domain/risk_replay.py",
+      "tests/unit/risk/test_r11_context_v2.py",
+      "tests/unit/risk/test_verify_independence.py",
+      "tests/unit/risk/test_paper_fee_model.py",
+      "tests/unit/risk/test_reservation_factory.py",
+      "tests/unit/risk/test_cash_requirement.py",
+      "tests/unit/risk/test_cash_memory.py"
+    ],
+    "si4_acceptance_audit": [
+      "tests/unit/risk/test_paper_native_boundaries.py",
+      "tests/unit/risk/test_guard_selection.py",
+      "tests/unit/risk/test_virtual_account.py",
+      "tests/unit/ctl/test_paper_guard_wiring.py",
+      "tests/unit/ctl/test_stage_a_wiring.py",
+      "tests/unit/ctl/test_paper_fee_wiring.py",
+      "tests/unit/risk/test_collector.py",
+      "tests/unit/risk/test_portfolio.py"
+    ],
+    "ROOT01a18144": [
+      "src/trader/risk/settlement.py",
+      "tests/unit/risk/test_verify_gates.py",
+      "tests/unit/risk/test_families.py",
+      "tests/unit/risk/test_engine_mutation_guards.py",
+      "tests/unit/risk/test_engine_final_controls.py",
+      "tests/unit/risk/test_engine_budget_controls.py",
+      "tests/unit/risk/test_engine_boundaries.py",
+      "tests/unit/risk/test_engine_limit_properties.py",
+      "tests/unit/risk/test_r10_gate_contracts.py",
+      "tests/unit/risk/test_hardening_arithmetic.py",
+      "tests/unit/risk/test_engine_recheck.py",
+      "tests/unit/ctl/test_risk_command.py"
+    ]
+  },
+  "counts": {
+    "phase_closure_audit": 7,
+    "si2_acceptance_audit": 17,
+    "si4_acceptance_audit": 30,
+    "ROOT01a18144": 28
+  },
+  "constraints": "Newtests keep causalassertions and realtypes. Existinglegacytests/helpers only explicit AccountState/PoolBalance/GuardFacts/CashPublication narrowing beforetheir ORIGINAL Decimal/V2 operations. Preserve all oldpayloads/assertions/limits/seeds/paramids/casecounts. No Any/cast/typeignore/blankethashrebaseline. risk_aggregate annotation/import ONLY withwholebody held. Rootsettlement._extreme_fields ONLY replaces Fraction(pool.wallet_balance) with original exact pool_fraction(pool,wallet_balance), keeping originalsum/Context400/quantization/noticeformat; no native owner activation. test_risk_command testcallback only MemoryRiskRepository->NativeRiskRepository annotation ifexactinvverified, no callbackbodychange. V3 retains originalEngine referenceDecimal through originalPolicy codec, deletingnewunneededratio wrapper; rawfinancial403/GuardNAV separate. All nativeissuer/LIVE-onlypublication/signing/key/state/prepared/SQL boundaries held.",
+  "coordination": "Agent2 allGit/HANDOFF; publishsamebranchclaim beforeextraedits, thenallwritersreleasedintoexactbatch. Onefullquietpreflight afterbatch, thenONEgovernedLinuxaffectedpacket, no oldGREENreplay."
+}

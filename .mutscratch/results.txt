@@ -1,0 +1,18 @@
+M00 baseline | exit 0 | GREEN rvmut-0: pytest-B | 162 passed in 1.75s
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M01 mkrun without umask 077 | exit 1 | RED rvmut-1: pytest-B: 13 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_both_complete_legs_on_the_router_are_green_only_on_aarch64
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M02 clean without -- end of options | exit 1 | RED rvmut-2: pytest-B: 6 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_run_directory_is_removed_when_the_run_fails[fake2-kinds2]
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M03 validate_run uses match (trailing newline passes) | exit 0 | GREEN rvmut-3: pytest-B | 162 passed in 2.06s
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M04 stale break may remove its own run | exit 1 | RED rvmut-4: pytest-B: 2 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_stale_lock_is_broken_and_only_its_run_directory_is_removed
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M05 release keeps the holder record | exit 1 | RED rvmut-5: pytest-B: 3 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_runs_the_inner_run_in_the_cached_venv_and_writes_its_result
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M06 acquire never reports a stale holder | exit 1 | RED rvmut-6: pytest-B: 2 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_stale_lock_is_broken_and_only_its_run_directory_is_removed
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M07 venv marker compares the key only | exit 1 | RED rvmut-7: pytest-B: 2 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_the_venv_is_reused_only_while_its_marker_matches
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK
+M08 failed venv build is left in place | exit 1 | RED rvmut-8: pytest-B: 2 finding(s) |   - failed: tests/unit/scaffold/test_linux_gate_router.py::test_a_cut_build_never_leaves_a_venv_in_use
+restored b481803e9b0257b23d0d96455c351eb3b69b337ca17ad991c533867d0ca1f81d OK

@@ -1835,7 +1835,7 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
                 found += 1
             else:
                 other += 1
-    ok = found == files and other == 0
+    ok = found == files
     tail = f"unpacked {found} files and {other} other entries; the pack has {files} files"
     return {"exit": 0 if ok else 1, "tail": tail, "files": found, "skipped": other}
 

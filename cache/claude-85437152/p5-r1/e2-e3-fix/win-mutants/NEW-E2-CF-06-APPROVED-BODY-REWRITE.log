@@ -1,0 +1,27 @@
+........................................................................ [  8%]
+.......................................................F................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+      
+      Omitting 12 identical items, use -vv to show
+      Differing attributes:
+      ['approval']
+      
+      Drill down into differing attribute approval:
+        approval: ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:94: AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload
+1 failed, 814 passed in 52.04s

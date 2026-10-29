@@ -1,0 +1,11 @@
+# V12: trailing stop tracks the wrong extreme (min/max swapped)
+# file: src/trader_domain/venue_core.py
+# old:
+else (min(row.extreme, mark) if buy else max(row.extreme, mark))
+# new:
+else (max(row.extreme, mark) if buy else min(row.extreme, mark))
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.44s

@@ -1,0 +1,45 @@
+{
+  "status": "GREEN",
+  "retained_shared_file_Ruff": "original2fileRuff first found only context new assertion style; original input file same bytes and no diagnostics",
+  "assertion_split": "only newhelper three-way conjunction split into same3assertions; all originaltestassertions held",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_paper_native_context.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\two-instrument-fixture-source-v1\\mypy-cache",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_paper_native_inputs.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "functional": 0,
+  "native": 0
+}

@@ -1,0 +1,27 @@
+{
+ "scenario": "S24",
+ "provider": "claude_cli",
+ "title": "an unknown flag",
+ "provenance": "CAPTURED",
+ "source": ".cache/brain-design/captures/claude/c04-invalid-flag.txt (sha256 79a40c0ab1be46be..., captured 2026-10-15)",
+ "derivation": "the capture as it is",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "call",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": 1,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": [
+   "error: unknown option '--no-such-flag-o2'"
+  ]
+ },
+ "expect": {
+  "reason": "PROV.CLI_ERROR",
+  "detail_code": "exit:1",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

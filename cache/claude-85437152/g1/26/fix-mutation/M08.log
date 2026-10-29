@@ -1,0 +1,22 @@
+M08 portal_view.py: age 0 is FUTURE
+edits: [["    if age_ms < 0:\n", "    if age_ms <= 0:\n"]]
+exit=1
+
+........................................................................ [ 45%]
+.F
+================================== FAILURES ===================================
+_____________________ test_zero_age_is_fresh_and_current ______________________
+
+    def test_zero_age_is_fresh_and_current() -> None:
+        state = AgeState.of(1_000, 1_000, 1_000)
+>       assert (state.age_ms, state.status, state.is_current) == (0, AgeStatus.FRESH, True)
+E       AssertionError: assert (0, <AgeStatu...TURE'>, False) == (0, <AgeStatu...FRESH'>, True)
+E         
+E         At index 1 diff: <AgeStatus.FUTURE: 'FUTURE'> != <AgeStatus.FRESH: 'FRESH'>
+E         Use -v to get more diff
+
+tests\unit\domain\test_portal_view.py:294: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_zero_age_is_fresh_and_current
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 73 passed in 1.70s

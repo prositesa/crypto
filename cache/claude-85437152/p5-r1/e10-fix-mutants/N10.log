@@ -1,0 +1,334 @@
+..........................................................FFFF.......... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_write_status_answers_never_sent_sent_and_unknown[GATE_REFUSED-NEVER_SENT] _
+
+kind = <FaultKind.GATE_REFUSED: 'GATE_REFUSED'>
+expected = <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.GATE_REFUSED, SimWriteStatus.NEVER_SENT),
+            (FaultKind.GATE_DOWN, SimWriteStatus.NEVER_SENT),
+            (FaultKind.NOT_READY_CLOCK, SimWriteStatus.NEVER_SENT),
+            (FaultKind.CONNECT_FAIL, SimWriteStatus.NEVER_SENT),
+            (FaultKind.RATE_429, SimWriteStatus.SENT),
+            (FaultKind.DROP_RESPONSE, SimWriteStatus.SENT),
+            (FaultKind.WRITE_UNKNOWN, SimWriteStatus.SENT),
+            (None, SimWriteStatus.SENT),
+        ],
+    )
+    def test_write_status_answers_never_sent_sent_and_unknown(
+        kind: FaultKind | None, expected: SimWriteStatus
+    ) -> None:
+        async def scenario() -> None:
+            faults: tuple[Fault, ...] = ()
+            if kind is not None:
+                guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+                faults = (Fault(kind, "submit_order", 0, guard),)
+            faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+            exchange, p = simulation(faults=faults)
+            req = order(p)
+            # The scheduled write.status fault answers UNKNOWN once, for any client id.
+            assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+            assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert exchange.write_status(req.client_id) is expected
+            if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+                # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+                found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert found.snapshot is not None
+            if expected is SimWriteStatus.NEVER_SENT:
+                assert answer.outcome.outcome_class is OutcomeClass.NOT_SENT
+                assert not exchange.cores[p.key].orders
+            assert exchange.write_status(order(p, serial=2).client_id) is SimWriteStatus.NEVER_SENT
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        faults: tuple[Fault, ...] = ()
+        if kind is not None:
+            guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+            faults = (Fault(kind, "submit_order", 0, guard),)
+        faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+        exchange, p = simulation(faults=faults)
+        req = order(p)
+        # The scheduled write.status fault answers UNKNOWN once, for any client id.
+        assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+        assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert exchange.write_status(req.client_id) is expected
+E       AssertionError: assert <SimWriteStatus.SENT: 'SENT'> is <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+E        +  where <SimWriteStatus.SENT: 'SENT'> = write_status('entS0091Q72YRM44R09HPFK745FZWPSH')
+E        +    where write_status = <trader.adapters.sim.exchange.SimExchange object at 0x000001F0F793D7B0>.write_status
+E        +    and   'entS0091Q72YRM44R09HPFK745FZWPSH' = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=False).client_id
+
+tests\unit\sim\test_sim_faults.py:280: AssertionError
+_ test_write_status_answers_never_sent_sent_and_unknown[GATE_DOWN-NEVER_SENT] _
+
+kind = <FaultKind.GATE_DOWN: 'GATE_DOWN'>
+expected = <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.GATE_REFUSED, SimWriteStatus.NEVER_SENT),
+            (FaultKind.GATE_DOWN, SimWriteStatus.NEVER_SENT),
+            (FaultKind.NOT_READY_CLOCK, SimWriteStatus.NEVER_SENT),
+            (FaultKind.CONNECT_FAIL, SimWriteStatus.NEVER_SENT),
+            (FaultKind.RATE_429, SimWriteStatus.SENT),
+            (FaultKind.DROP_RESPONSE, SimWriteStatus.SENT),
+            (FaultKind.WRITE_UNKNOWN, SimWriteStatus.SENT),
+            (None, SimWriteStatus.SENT),
+        ],
+    )
+    def test_write_status_answers_never_sent_sent_and_unknown(
+        kind: FaultKind | None, expected: SimWriteStatus
+    ) -> None:
+        async def scenario() -> None:
+            faults: tuple[Fault, ...] = ()
+            if kind is not None:
+                guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+                faults = (Fault(kind, "submit_order", 0, guard),)
+            faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+            exchange, p = simulation(faults=faults)
+            req = order(p)
+            # The scheduled write.status fault answers UNKNOWN once, for any client id.
+            assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+            assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert exchange.write_status(req.client_id) is expected
+            if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+                # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+                found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert found.snapshot is not None
+            if expected is SimWriteStatus.NEVER_SENT:
+                assert answer.outcome.outcome_class is OutcomeClass.NOT_SENT
+                assert not exchange.cores[p.key].orders
+            assert exchange.write_status(order(p, serial=2).client_id) is SimWriteStatus.NEVER_SENT
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        faults: tuple[Fault, ...] = ()
+        if kind is not None:
+            guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+            faults = (Fault(kind, "submit_order", 0, guard),)
+        faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+        exchange, p = simulation(faults=faults)
+        req = order(p)
+        # The scheduled write.status fault answers UNKNOWN once, for any client id.
+        assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+        assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert exchange.write_status(req.client_id) is expected
+E       AssertionError: assert <SimWriteStatus.SENT: 'SENT'> is <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+E        +  where <SimWriteStatus.SENT: 'SENT'> = write_status('entS0091Q72YRM44R09HPFK745FZWPSH')
+E        +    where write_status = <trader.adapters.sim.exchange.SimExchange object at 0x000001F0F793DF40>.write_status
+E        +    and   'entS0091Q72YRM44R09HPFK745FZWPSH' = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=False).client_id
+
+tests\unit\sim\test_sim_faults.py:280: AssertionError
+_ test_write_status_answers_never_sent_sent_and_unknown[NOT_READY_CLOCK-NEVER_SENT] _
+
+kind = <FaultKind.NOT_READY_CLOCK: 'NOT_READY_CLOCK'>
+expected = <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.GATE_REFUSED, SimWriteStatus.NEVER_SENT),
+            (FaultKind.GATE_DOWN, SimWriteStatus.NEVER_SENT),
+            (FaultKind.NOT_READY_CLOCK, SimWriteStatus.NEVER_SENT),
+            (FaultKind.CONNECT_FAIL, SimWriteStatus.NEVER_SENT),
+            (FaultKind.RATE_429, SimWriteStatus.SENT),
+            (FaultKind.DROP_RESPONSE, SimWriteStatus.SENT),
+            (FaultKind.WRITE_UNKNOWN, SimWriteStatus.SENT),
+            (None, SimWriteStatus.SENT),
+        ],
+    )
+    def test_write_status_answers_never_sent_sent_and_unknown(
+        kind: FaultKind | None, expected: SimWriteStatus
+    ) -> None:
+        async def scenario() -> None:
+            faults: tuple[Fault, ...] = ()
+            if kind is not None:
+                guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+                faults = (Fault(kind, "submit_order", 0, guard),)
+            faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+            exchange, p = simulation(faults=faults)
+            req = order(p)
+            # The scheduled write.status fault answers UNKNOWN once, for any client id.
+            assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+            assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert exchange.write_status(req.client_id) is expected
+            if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+                # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+                found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert found.snapshot is not None
+            if expected is SimWriteStatus.NEVER_SENT:
+                assert answer.outcome.outcome_class is OutcomeClass.NOT_SENT
+                assert not exchange.cores[p.key].orders
+            assert exchange.write_status(order(p, serial=2).client_id) is SimWriteStatus.NEVER_SENT
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        faults: tuple[Fault, ...] = ()
+        if kind is not None:
+            guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+            faults = (Fault(kind, "submit_order", 0, guard),)
+        faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+        exchange, p = simulation(faults=faults)
+        req = order(p)
+        # The scheduled write.status fault answers UNKNOWN once, for any client id.
+        assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+        assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert exchange.write_status(req.client_id) is expected
+E       AssertionError: assert <SimWriteStatus.SENT: 'SENT'> is <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+E        +  where <SimWriteStatus.SENT: 'SENT'> = write_status('entS0091Q72YRM44R09HPFK745FZWPSH')
+E        +    where write_status = <trader.adapters.sim.exchange.SimExchange object at 0x000001F0F793E570>.write_status
+E        +    and   'entS0091Q72YRM44R09HPFK745FZWPSH' = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=False).client_id
+
+tests\unit\sim\test_sim_faults.py:280: AssertionError
+_ test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT] _
+
+kind = <FaultKind.CONNECT_FAIL: 'CONNECT_FAIL'>
+expected = <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+
+    @pytest.mark.parametrize(
+        ("kind", "expected"),
+        [
+            (FaultKind.GATE_REFUSED, SimWriteStatus.NEVER_SENT),
+            (FaultKind.GATE_DOWN, SimWriteStatus.NEVER_SENT),
+            (FaultKind.NOT_READY_CLOCK, SimWriteStatus.NEVER_SENT),
+            (FaultKind.CONNECT_FAIL, SimWriteStatus.NEVER_SENT),
+            (FaultKind.RATE_429, SimWriteStatus.SENT),
+            (FaultKind.DROP_RESPONSE, SimWriteStatus.SENT),
+            (FaultKind.WRITE_UNKNOWN, SimWriteStatus.SENT),
+            (None, SimWriteStatus.SENT),
+        ],
+    )
+    def test_write_status_answers_never_sent_sent_and_unknown(
+        kind: FaultKind | None, expected: SimWriteStatus
+    ) -> None:
+        async def scenario() -> None:
+            faults: tuple[Fault, ...] = ()
+            if kind is not None:
+                guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+                faults = (Fault(kind, "submit_order", 0, guard),)
+            faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+            exchange, p = simulation(faults=faults)
+            req = order(p)
+            # The scheduled write.status fault answers UNKNOWN once, for any client id.
+            assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+            assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert exchange.write_status(req.client_id) is expected
+            if answer.outcome.outcome_class is OutcomeClass.INDETERMINATE:
+                # SENT resolves an INDETERMINATE write by classifying the venue's own record.
+                found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert found.snapshot is not None
+            if expected is SimWriteStatus.NEVER_SENT:
+                assert answer.outcome.outcome_class is OutcomeClass.NOT_SENT
+                assert not exchange.cores[p.key].orders
+            assert exchange.write_status(order(p, serial=2).client_id) is SimWriteStatus.NEVER_SENT
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:290: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        faults: tuple[Fault, ...] = ()
+        if kind is not None:
+            guard = GuardCode.LEVERAGE if kind is FaultKind.GATE_REFUSED else None
+            faults = (Fault(kind, "submit_order", 0, guard),)
+        faults = (*faults, Fault(FaultKind.WRITE_UNKNOWN, "write_status", 0, None))
+        exchange, p = simulation(faults=faults)
+        req = order(p)
+        # The scheduled write.status fault answers UNKNOWN once, for any client id.
+        assert exchange.write_status(req.client_id) is SimWriteStatus.UNKNOWN
+        assert exchange.write_status(req.client_id) is SimWriteStatus.NEVER_SENT
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert exchange.write_status(req.client_id) is expected
+E       AssertionError: assert <SimWriteStatus.SENT: 'SENT'> is <SimWriteStatus.NEVER_SENT: 'NEVER_SENT'>
+E        +  where <SimWriteStatus.SENT: 'SENT'> = write_status('entS0091Q72YRM44R09HPFK745FZWPSH')
+E        +    where write_status = <trader.adapters.sim.exchange.SimExchange object at 0x000001F0F793EBA0>.write_status
+E        +    and   'entS0091Q72YRM44R09HPFK745FZWPSH' = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('1'), price=None, tif=None, good_till_date_ms=None, reduce_only=False).client_id
+
+tests\unit\sim\test_sim_faults.py:280: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_REFUSED-NEVER_SENT]
+FAILED tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_DOWN-NEVER_SENT]
+FAILED tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[NOT_READY_CLOCK-NEVER_SENT]
+FAILED tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]
+4 failed, 146 passed in 3.25s

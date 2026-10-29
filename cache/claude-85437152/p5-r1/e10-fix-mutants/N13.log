@@ -1,0 +1,160 @@
+.....................F.................................................. [ 48%]
+....................................................................F... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts _
+
+    def test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            req = order(p, price="98", tif=TimeInForce.GTX)
+            placed = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.status is OrderStatus.NEW
+    
+            def amend(price: str) -> AmendRequest:
+                return AmendRequest(
+                    scope=req.scope,
+                    key=req.key,
+                    dispatch_key=req.dispatch_key,
+                    envelope=None,
+                    client_id=req.client_id,
+                    venue_order_id=None,
+                    quantity=D(1),
+                    price=D(price),
+                )
+    
+            same = await exchange.amend_order(
+                DispatchToken(req.dispatch_key), amend("98"), deadline_ns=DEADLINE
+            )
+            assert (same.outcome.outcome_class, same.outcome.exchange_code) == (
+                OutcomeClass.STATE_CONFLICT,
+                -5027,
+            )
+            # A GTX price at or through the ask (101) cancels the working order (Binance modify).
+            crossing = await exchange.amend_order(
+                DispatchToken(req.dispatch_key), amend("101"), deadline_ns=DEADLINE
+            )
+            assert crossing.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert crossing.snapshot is not None
+            assert crossing.snapshot.status is OrderStatus.CANCELED
+            assert not exchange.cores[p.key].fills
+            terminal = await exchange.amend_order(
+                DispatchToken(req.dispatch_key), amend("97"), deadline_ns=DEADLINE
+            )
+            assert (terminal.outcome.outcome_class, terminal.outcome.exchange_code) == (
+                OutcomeClass.STATE_CONFLICT,
+                -2011,
+            )
+            cancel = CancelRequest(
+                scope=req.scope,
+                key=req.key,
+                dispatch_key=req.dispatch_key,
+                client_id=req.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            cancelled = await exchange.cancel_order(
+                DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+            )
+            assert (cancelled.outcome.outcome_class, cancelled.outcome.exchange_code) == (
+                OutcomeClass.STATE_CONFLICT,
+                -2011,
+            )
+            unknown = order(p, serial=3)
+            missing = CancelRequest(
+                scope=unknown.scope,
+                key=unknown.key,
+                dispatch_key=unknown.dispatch_key,
+                client_id=unknown.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            absent = await exchange.cancel_order(
+                DispatchToken(missing.dispatch_key), missing, deadline_ns=DEADLINE
+            )
+            assert (absent.outcome.outcome_class, absent.outcome.exchange_code) == (
+                OutcomeClass.STATE_CONFLICT,
+                -2013,
+            )
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:989: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p, price="98", tif=TimeInForce.GTX)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.status is OrderStatus.NEW
+    
+        def amend(price: str) -> AmendRequest:
+            return AmendRequest(
+                scope=req.scope,
+                key=req.key,
+                dispatch_key=req.dispatch_key,
+                envelope=None,
+                client_id=req.client_id,
+                venue_order_id=None,
+                quantity=D(1),
+                price=D(price),
+            )
+    
+        same = await exchange.amend_order(
+            DispatchToken(req.dispatch_key), amend("98"), deadline_ns=DEADLINE
+        )
+        assert (same.outcome.outcome_class, same.outcome.exchange_code) == (
+            OutcomeClass.STATE_CONFLICT,
+            -5027,
+        )
+        # A GTX price at or through the ask (101) cancels the working order (Binance modify).
+        crossing = await exchange.amend_order(
+            DispatchToken(req.dispatch_key), amend("101"), deadline_ns=DEADLINE
+        )
+        assert crossing.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert crossing.snapshot is not None
+>       assert crossing.snapshot.status is OrderStatus.CANCELED
+E       AssertionError: assert <OrderStatus.NEW: 'NEW'> is <OrderStatus.CANCELED: 'CANCELED'>
+E        +  where <OrderStatus.NEW: 'NEW'> = VenueOrder(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<...GTX: 'GTX'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>).status
+E        +    where VenueOrder(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<...GTX: 'GTX'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).snapshot
+E        +  and   <OrderStatus.CANCELED: 'CANCELED'> = OrderStatus.CANCELED
+
+tests\unit\sim\test_sim_exchange.py:948: AssertionError
+__ TestSimExchange.test_contract_amend_unchanged_moved_crossing_and_terminal __
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x0000023CB8BC7680>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_amend_unchanged_moved_crossing_and_terminal(
+        self, make_venue: VenueFactory
+    ) -> None:
+        venue = make_venue(reusable=False)
+        assert venue.place("A", tif="GTX") == Answer(ACCEPTED, None, "NEW")
+        assert venue.amend("A", level="PASSIVE") == Answer(STATE_CONFLICT, -5027, None)
+        assert venue.amend("A", level="PASSIVE_2") == Answer(ACCEPTED, None, "NEW")
+        # Binance modify: a post-only price that would execute at once cancels the order.
+>       assert venue.amend("A", level="CROSSING") == Answer(ACCEPTED, None, "CANCELED")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+tests\contract\venue\suite.py:218: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_amend_unchanged_moved_crossing_and_terminal
+2 failed, 148 passed in 2.64s

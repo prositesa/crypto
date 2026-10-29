@@ -1,0 +1,22 @@
+M03 original: refused: TypeError: local_ai must be a LocalAIState
+M03 mutant  : local_ai='NOT_CONFIGURED' (plain str): can_advance=True -> advance().is_complete=True
+M05 original: refused: TypeError: email_ready must be a native bool
+M05 mutant  : email_ready='False' (str): can_advance=True -> advance().is_complete=True
+M06 original: refused: ValueError: completed requires every wizard, e-mail, safety and safe-box requirement
+M06 mutant  : completed=True at step=VAULT_KEY
+M09 original: refused: WizardError: STEP_INCOMPLETE
+M09 mutant  : at MODE with risk_ready=False: advance().step=HEALTH_CHECK
+M10 original: advance() on completed state -> code=COMPLETE
+M10 mutant  : advance() on completed state -> code=STEP_INCOMPLETE
+M11 original: refused: WizardError: STEP_INCOMPLETE
+M11 mutant  : exchange_ready=False: can_advance=True -> advance().is_complete=True
+M12 original: refused: WizardError: STEP_INCOMPLETE
+M12 mutant  : mode_ready=False: can_advance=True -> advance().is_complete=True
+M15 original: refused: WizardError: STEP_INCOMPLETE
+M15 mutant  : health_ready=False: can_advance=True -> advance().is_complete=True
+M16 original: refused: WizardError: STEP_INCOMPLETE
+M16 mutant  : email_ready=False: can_advance=True -> advance().is_complete=True
+M17 original: refused: WizardError: STEP_INCOMPLETE
+M17 mutant  : safety_ready=False: can_advance=True -> advance().is_complete=True
+M19 original: refused: FrozenInstanceError: cannot assign to field 'completed'
+M19 mutant  : WizardState().completed = True accepted; is_complete=True at step=VAULT_KEY

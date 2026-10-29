@@ -1,0 +1,10 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -372,7 +372,6 @@
+             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
+             # Relay frames and sign-ins are bound to this runner; a new one starts over.
+             self._outbox = deque(row for row in self._outbox if row[0] is not session)
+-            self._signins = {k: v for k, v in self._signins.items() if v.runner is not session}
+             # An uncertain in-flight call keeps its durable slot until its deadline.
+             self._wake.set()
+ 

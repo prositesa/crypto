@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -996,7 +996,7 @@
+                 account_id=account,
+                 before_sha256=digest,
+                 after_sha256=digest,
+-                terms_status=_shown_terms(row),
++                terms_status=None,
+                 switch_reason=None,
+                 code_chars=len(native.code),
+             )

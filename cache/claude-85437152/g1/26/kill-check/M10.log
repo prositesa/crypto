@@ -1,0 +1,32 @@
+M10 portal_view.py: FormattedNumber drops the printable check
+edits: [["            or not self.text.isprintable()\n", ""]]
+exit=1
+
+......FF..............                                                   [100%]
+================================== FAILURES ===================================
+__________ test_k10_formatted_number_refuses_control_and_empty[1\n] ___________
+
+text = '1\n'
+
+    @pytest.mark.parametrize("text", ["1\n", "\x00", ""])
+    def test_k10_formatted_number_refuses_control_and_empty(text: str) -> None:
+>       with pytest.raises(ValueError, match="printable ASCII"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:56: Failed
+__________ test_k10_formatted_number_refuses_control_and_empty[\x00] __________
+
+text = '\x00'
+
+    @pytest.mark.parametrize("text", ["1\n", "\x00", ""])
+    def test_k10_formatted_number_refuses_control_and_empty(text: str) -> None:
+>       with pytest.raises(ValueError, match="printable ASCII"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:56: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k10_formatted_number_refuses_control_and_empty[1\n]
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k10_formatted_number_refuses_control_and_empty[\x00]
+2 failed, 20 passed in 1.12s

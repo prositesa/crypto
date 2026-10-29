@@ -1,0 +1,41 @@
+M12 portal_view.py: fmt_signed no widening
+edits: [["    precision = max(CALCULATION_PRECISION, len(digits.digits) + decimals + abs(exponent))\n", "    precision = CALCULATION_PRECISION\n"]]
+exit=1
+
+........................................................................ [ 45%]
+......................F
+================================== FAILURES ===================================
+______________ test_fmt_signed_widens_precision_for_long_values _______________
+
+    def test_fmt_signed_widens_precision_for_long_values() -> None:
+>       assert fmt_signed(D("1E+100"), 2).text == "+1" + "0" * 100 + ".00"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_portal_view.py:334: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = Decimal('1E+100'), places = 2
+
+    def fmt_signed(value: Decimal, places: int) -> FormattedNumber:
+        """Fixed-point signed display text; zero and negative zero have no sign.
+    
+        Positive values carry ``+`` and negative values ``-``. No grouping or locale
+        conversion is done here. Rounding is ROUND_HALF_EVEN to ``places`` decimal places.
+        """
+        number = _finite(value, "value")
+        decimals = _integer(places, "places")
+        quantum = Decimal((0, (1,), -decimals))
+        digits = number.as_tuple()
+        exponent = digits.exponent
+        if type(exponent) is not int:
+            raise ValueError("value exponent must be a native integer")
+        precision = CALCULATION_PRECISION
+>       rounded = Context(prec=precision, rounding=ROUND_HALF_EVEN).quantize(number, quantum)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       decimal.InvalidOperation: [<class 'decimal.InvalidOperation'>]
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\portal_view.py:322: InvalidOperation
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_fmt_signed_widens_precision_for_long_values
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 94 passed in 1.36s

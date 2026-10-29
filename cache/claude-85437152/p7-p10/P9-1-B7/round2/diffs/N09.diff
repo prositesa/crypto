@@ -1,0 +1,13 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -942,9 +942,7 @@
+             except ValueError:
+                 good = False
+         if good:
+-            if pending.debit.context_generation > 0:
+-                # Only a canary in an activation's context admits DECISION calls.
+-                self._canaries.add((result.provider_id, result.account_id, result.model))
++            self._canaries.add((result.provider_id, result.account_id, result.model))
+             self._transition(result, ProviderBookState.OK)
+ 
+     def _transition(

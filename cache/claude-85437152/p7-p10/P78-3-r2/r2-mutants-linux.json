@@ -1,0 +1,105 @@
+[
+ {
+  "id": "RF2-launcher-world-writable",
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "edits": [
+   [
+    "LAUNCHER_MODE: Final = 0o755",
+    "LAUNCHER_MODE: Final = 0o777"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "launcher written world-writable (0777) instead of 0755"
+ },
+ {
+  "id": "RFC1-driver-raise-signal-check",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "    if raise_signal is not None and (type(raise_signal) is not int or raise_signal <= 0):\n        raise FakeConfigError(\"raise_signal must be a signal number\")\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "the driver no longer refuses a bad raise_signal (True included)"
+ },
+ {
+  "id": "RFC2-ready-before-output",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "    ready_fd = plan.ready_fd\n    if ready_fd is not None:\n        _write_all(ready_fd, READY)\n        os.close(ready_fd)\n",
+    ""
+   ],
+   [
+    "    _flood(2, _count(behaviour, \"stderr_flood_bytes\"))\n",
+    "    ready_fd = plan.ready_fd\n    if ready_fd is not None:\n        _write_all(ready_fd, READY)\n        os.close(ready_fd)\n    _flood(2, _count(behaviour, \"stderr_flood_bytes\"))\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "READY reported before any output byte is written"
+ },
+ {
+  "id": "RP1-claude-dir-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)"
+ },
+ {
+  "id": "RP2-claude-auth-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)"
+ },
+ {
+  "id": "RSC1-inv-wrong-binary-status-read",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "    status = (\n        None\n        if status_text is None or version_refusal is not None\n        else parse_claude_auth_status(status_text)\n    )\n",
+    "    status = None if status_text is None else parse_claude_auth_status(status_text)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "the r1 code: a refused binary's status text is read"
+ },
+ {
+  "id": "RPW1-plural-dropped",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    r\"(?i)\\b(?:password|passphrase)s?\\b\"",
+    "    r\"(?i)\\b(?:password|passphrase)\\b\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "the r1 detector: a plural 'Passwords:' prompt is not seen"
+ }
+]

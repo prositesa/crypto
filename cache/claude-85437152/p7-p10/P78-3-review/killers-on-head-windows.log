@@ -1,0 +1,48 @@
+﻿........FF..........s...........                                         [100%]
+================================== FAILURES ===================================
+_____________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01] ______________
+
+status = 'K01'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'claude.ai') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         Use -v to get more diff
+
+tests\unit\brain\test_rv_killers.py:103: AssertionError
+_____________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25] ______________
+
+status = 'S25'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'api_key') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         Use -v to get more diff
+
+tests\unit\brain\test_rv_killers.py:103: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]
+2 failed, 29 passed, 1 skipped in 1.53s

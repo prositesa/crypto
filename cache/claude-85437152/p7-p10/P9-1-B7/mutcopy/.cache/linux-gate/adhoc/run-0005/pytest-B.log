@@ -1,0 +1,73 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+.......F.F................                                               [100%]
+=================================== FAILURES ===================================
+____ test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_switch_waits_24h_needs_an0')
+
+    def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+            first, second = add(controller), add(controller)
+            reply = applied(activate(controller, first))
+            assert (reply.state, reply.effective_utc_ns) == ("APPLIED", clock.now_utc_ns())
+            refused(activate(controller, first), "ACCOUNT_REFUSED")
+            refused(activate(controller, second), "SWITCH_TOO_SOON")
+            clock.advance_ns(DAY)
+            refused(activate(controller, second), "ACCOUNT_REFUSED")  # NEW is not OK
+            moved(journal, clock, second, ProviderBookState.OK)
+            until = clock.now_utc_ns() + 100 * NS_PER_S
+            moved(journal, clock, first, ProviderBookState.QUOTA, until=until)
+            count = len(rows(journal))
+            deferred = applied(activate(controller, second, SwitchReason.PLAN_CHANGE))
+>           assert (deferred.state, deferred.effective_utc_ns) == ("DEFERRED", until)
+E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', 1792087700000000000)
+E             
+E             At index 0 diff: 'APPLIED' != 'DEFERRED'
+E             
+E             Full diff:
+E               (
+E             -     'DEFERRED',
+E             +     'APPLIED',
+E             -     1792087700000000000,
+E             ?            ^
+E             +     1792087600000000000,
+E             ?            ^
+E               )
+
+tests/unit/brain/test_admin_accounts.py:298: AssertionError
+__ test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes __
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_reset_waits_for_t0')
+
+    def test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
+            first, second, third = add(controller), add(controller), add(controller)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            moved(journal, clock, second, ProviderBookState.OK)
+            moved(journal, clock, third, ProviderBookState.OK)
+            moved(journal, clock, first, ProviderBookState.QUOTA)
+            waiting = applied(activate(controller, second))
+>           assert (waiting.state, waiting.effective_utc_ns) == ("DEFERRED", None)
+E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', None)
+E             
+E             At index 0 diff: 'APPLIED' != 'DEFERRED'
+E             
+E             Full diff:
+E               (
+E             -     'DEFERRED',
+E             -     None,
+E             +     'APPLIED',
+E             +     1792087600000000000,
+E               )
+
+tests/unit/brain/test_admin_accounts.py:350: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset
+FAILED tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:11:51.109662+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142096, "steps": {"snapshot": {"exit": 0, "seconds": 16.5, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 24}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset", "kind": "failed", "fingerprint": "97cfc700426df43151eb4fcf76c6cfb07bafd3c682576b13fb654adcafb0bf09", "lines": ["E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', 1792087700000000000)", "E", "E             At index 0 diff: 'APPLIED' != 'DEFERRED'", "E", "E             Full diff:", "E               (", "E             -     'DEFERRED',", "E             +     'APPLIED',", "E             -     1792087700000000000,", "E             ?            ^", "E             +     1792087600000000000,", "E             ?            ^", "E               )"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes", "kind": "failed", "fingerprint": "852c0d1b78ae8486c1cd52adaba9e4fb1dfa1eb20009c8a5877cc0af1bb445d8", "lines": ["E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', None)", "E", "E             At index 0 diff: 'APPLIED' != 'DEFERRED'", "E", "E             Full diff:", "E               (", "E             -     'DEFERRED',", "E             -     None,", "E             +     'APPLIED',", "E             +     1792087600000000000,", "E               )"]}], "skips": {}}}}}

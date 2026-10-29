@@ -1,0 +1,161 @@
+{
+  "qualification": "HOST_AUTHORING_PREFLIGHT_ONLY_NOT_ORIGINAL_LINUX_PYTEST_OR_PHASE_ACCEPTANCE",
+  "python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "steps": [
+    {
+      "step": "whole-strict-and-local-CID2-test2",
+      "status": "RETAINED_QUALIFIED_V7; exacttwoStrsameAPIshape preserves typing/style checks; ZERO_REEXECUTION"
+    },
+    {
+      "step": "sixteen-passing-controls",
+      "status": "RETAINED_ALL_DEFAULT_INPUT_PATHS; only previouslyfailedpartialobservation changed; NOT_REEXECUTED"
+    }
+  ],
+  "controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'partial'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'unknown'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_foreign_native_order_remains_charged_without_any_h1_addback",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_valid_later_cut_rederives_h_without_lowering_original_requirement",
+      "params": {},
+      "status": "FAIL"
+    }
+  ],
+  "native_only_required_unrun": [
+    "test_actual_reader_captures_one_native_full_store_cut"
+  ],
+  "root_native_fixture_note": "Host calls same Root calculation body with original pure domain source; actual Store fixture remains required in governed Linux.",
+  "retained_controls": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "2"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "4"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "True"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "'3'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'context'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'release'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'record'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'pending'"
+      },
+      "status": "PASS"
+    }
+  ],
+  "qualified_partial_delta_review_sha256": "b1afe11b9f66123c0214c398e530f4797ed3a5ca1e444a14fe3d35727ba16709",
+  "status": "FAILED_OR_REFUSED_FAIL_FAST_NO_NATIVE_RELEASE",
+  "error_type": "ValidationError",
+  "error": "3 validation errors for PaperFinancialPolicy\nsteps.venues\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nsteps.pending\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nsteps.b3\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-joint-host-preflight-v8\\run_preflight.py\", line 113, in <module>\n    returned = fn(**kwargs)\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 694, in test_valid_later_cut_rederives_h_without_lowering_original_requirement\n    advance_ns=1_000_000, base_source=_two_instrument_source()\n                                      ~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py\", line 185, in _two_instrument_source\n    policy = PaperFinancialPolicy.model_validate(\n        {\n    ...<3 lines>...\n        strict=True,\n    )\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pydantic\\main.py\", line 732, in model_validate\n    return cls.__pydantic_validator__.validate_python(\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^\n        obj,\n        ^^^^\n    ...<5 lines>...\n        by_name=by_name,\n        ^^^^^^^^^^^^^^^^\n    )\n    ^\npydantic_core._pydantic_core.ValidationError: 3 validation errors for PaperFinancialPolicy\nsteps.venues\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({<VenueId.BI...15'), last_up_ns=None)}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nsteps.pending\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\nsteps.b3\n  Input should be a valid dictionary [type=dict_type, input_value=mappingproxy({}), input_type=mappingproxy]\n    For further information visit https://errors.pydantic.dev/2.13/v/dict_type\n",
+  "source_identity_held": true,
+  "changed_sources": [],
+  "passed_controls": 4
+}

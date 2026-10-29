@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_review_b7_kills.py::test_k05_the_active_account_cannot_be_removed"
+ ],
+ "started_utc": "2026-10-29T14:27:19.740325+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143124,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 56.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_review_b7_kills.py::test_k05_the_active_account_cannot_be_removed",
+      "kind": "failed",
+      "fingerprint": "42b472c47531b63af9ca9ef6c63693308c58076130dc624a2bc08a15fefc8c56",
+      "lines": [
+       "E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, state='APPLIED', journal_hash='4bac95270c6ed6a7189991bcefef8f3ea02ceeffa6d8a710f6e2bcaf47017f6b', accounts_sha256='7ac9028ab3867f47a047a584ef3e614b0ba04de64f06d5103ba8eea6e1d9fd34', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>, state='APPLIED', journal_hash='4bac95270c6ed6a7189991bcefef8f3ea02ceeffa6d8a710f6e2bcaf47017f6b', accounts_sha256='7ac9028ab3867f47a047a584ef3e614b0ba04de64f06d5103ba8eea6e1d9fd34',",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

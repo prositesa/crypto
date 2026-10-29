@@ -1,0 +1,34 @@
+{
+ "task": "P6-S1 (p6_map P6-R1) integrated OCI/receiver batch disposition",
+ "by": "Claude 85437152 / win-naji, 2026-10-29",
+ "batch": ".cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/integrated-oci-receiver-review-v1 (status HOLD_2_SOURCE_FINDINGS_BASELINES_PENDING)",
+ "branch_head_reviewed": "7f3aada9e (merge e9281bc51 of origin/main 3de4601cf into 101593c92, plus the P6-S1 L9 commit)",
+ "findings": [
+  {
+   "id": "OCI-PEER-01",
+   "file": "scripts/container_checks.py",
+   "disposition": "CLOSED",
+   "fix_source_pin": "a9abb8177b05b305fe760b944d5192632a018e30f269b5c6baf9e45ac9cb5410 (equals the current file)",
+   "fix_test_pin": "b1c091c0b8926d90b020b42be0e0ef0ea06835637f72dfcc065c664eab9352fa (equals the current file)",
+   "delta": "_attestation: one added line graph.bind(document.get('subject'), {OCI_MANIFEST}) after the core-descriptor equality; every other byte equals the reviewed baseline bb725099",
+   "independent_review": "Claude 85437152 (not the author). Zero findings. bind re-hashes the referenced runtime manifest blob and enforces its size bound; when 'data' is present, _inline_descriptor requires a str, valid base64 and exact equality with the bound blob bytes, so None, invalid base64 and wrong bytes raise IMAGE_DESCRIPTOR_BINDING. A second bind of the runtime blob only re-adds the same name to the seen set.",
+   "earlier_evidence_reused": "native 9 PASS raw 29780897 (source 815b795e, archive da74fdef); original 3 FAIL + 1 PASS f49704b5 retained"
+  },
+  {
+   "id": "RECEIVER-PEER-02",
+   "file": "deploy/router/trader_release.py",
+   "disposition": "CLOSED",
+   "fix_source_pin": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e (equals the current file)",
+   "fix_test_pin": "ac64bd8ae58fa6742d86b1f21b47a5b46d5d8f5a8f32d94d5e26ce457123e94c (equals the current file)",
+   "independent_review": "phase9_ensemble review/by-phase9-root-delta.json CLOSED0 (delta only); reused, not repeated",
+   "earlier_evidence_reused": "qualified 11 PASS 28ecbfd1; native ARM 24e8f08b; release-root GID repair e19a8b52 with review 8257eb82 CLOSED0"
+  }
+ ],
+ "batch_disposition": "CLOSED: both source findings repaired, both pins equal the current branch files, zero open findings in the integrated batch",
+ "fresh_unit_evidence": "tests/unit/deploy (includes test_container_checks.py and test_release_tool.py) on Linux legs A and B at 7f3aada9e: ../tests-7f3aada9e/",
+ "not_claimed": [
+  "No new image build and no native or arm64 run in this step",
+  "C1-C7 image checks stay OPEN: linux_gate.py has no container step and the checks need the arm64 image under emulation",
+  "No phase, L9 or L10 acceptance"
+ ]
+}

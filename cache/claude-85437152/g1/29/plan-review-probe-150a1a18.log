@@ -1,0 +1,16 @@
+﻿PR29 plan-conformance probes, source origin/kimi/p19-outage-model 150a1a184735fed27b412a707bf0512c71eaabcf (git show into scratch), run 2026-10-29T18:26:13.9264856+03:00, C:/Python314/python.exe -I
+P1 plan-order window [alive,now] + later t_protected/t_recovered: REFUSED -> recovered_ms must be inside the outage window
+P2 after-position verified at S7 (after now): REFUSED -> positions_after verified_at_ms must be inside the outage window
+P3 gap event 3 s before alive.ts (unprocessed before the crash): REFUSED -> gap event must be inside the outage window
+P4 after-position evidence 5 s after alive.ts (pre-crash), container_start unknown: ACCEPTED -> True
+P5 protected_ms set while an after-position is MISSING: ACCEPTED -> False
+P6 verified_at_ms later than protected_ms: ACCEPTED -> True
+P7 two BTCUSDT positions (Binance + Bybit) in positions_after: ACCEPTED -> (PositionState(symbol='BTCUSDT', quantity=Decimal('0.5'), entry_price=Decimal('40000'), mark_price=Decimal('41000'), protection=<ProtectionState.VERIFIED: 'VERIFIED'>, verified_at_ms=1560000), PositionState(symbol='BTCUSDT', quantity=Decimal('0.5'), entry_price=Decimal('40000'), mark_price=Decimal('41000'), protection=<ProtectionState.VERIFIED: 'VERIFIED'>, verified_at_ms=1560000))
+P8 non-ASCII Binance symbol: REFUSED -> symbol must be a short uppercase exchange symbol
+P9 BTCUSD_PERP: ACCEPTED -> BTCUSD_PERP
+P9 PF_XBTUSD: ACCEPTED -> PF_XBTUSD
+P10 clock jumped back: now < alive.ts: REFUSED -> end_ms must be after start_ms
+P11 contains(start - 1) with precision 10 s: ACCEPTED -> False
+P12 MISSING row carrying verified_at_ms: ACCEPTED -> MISSING
+P13 nvme_wait_ms longer than the window: ACCEPTED -> 1000000000
+P14 PROCESS_RESTART carrying nvme_wait_ms: ACCEPTED -> 5000

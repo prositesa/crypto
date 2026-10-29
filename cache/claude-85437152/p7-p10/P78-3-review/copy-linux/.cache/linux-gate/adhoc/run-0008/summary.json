@@ -1,0 +1,109 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]"
+ ],
+ "started_utc": "2026-10-29T14:08:23.469694+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80052,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.4,
+   "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}",
+   "files": 1621,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 30
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+      "kind": "failed",
+      "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6",
+      "lines": [
+       "E       AssertionError: assert (True, 'claude.ai') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'claude.ai',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+      "kind": "failed",
+      "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81",
+      "lines": [
+       "E       AssertionError: assert (True, 'api_key') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'api_key',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]",
+      "kind": "failed",
+      "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5",
+      "lines": [
+       "E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'",
+       "E",
+       "E         - account_dir_mode",
+       "E         ?             - ^",
+       "E         + account_dir_owner",
+       "E         ?              ^^ +"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]",
+      "kind": "failed",
+      "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5",
+      "lines": [
+       "E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'",
+       "E",
+       "E         - account_dir_mode",
+       "E         ?             - ^",
+       "E         + account_dir_owner",
+       "E         ?              ^^ +"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

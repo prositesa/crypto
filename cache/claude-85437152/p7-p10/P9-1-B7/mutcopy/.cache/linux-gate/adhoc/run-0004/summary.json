@@ -1,0 +1,91 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate"
+ ],
+ "started_utc": "2026-10-29T13:11:14.172609+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142276,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.9,
+   "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}",
+   "files": 1599,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 14.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 24
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+      "kind": "failed",
+      "fingerprint": "e6fff8a73038c6cf35da51c6a06e0c70c2d7617d58a9d358f167a5160d8be3a7",
+      "lines": [
+       "E                   AssertionError: assert 'acc_RV2TGY60S5RC4HSA8V6WH84JCZ' == 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'",
+       "E",
+       "E                     - acc_RXJNRX5R8WSE4ZCYE8Q948XMJD",
+       "E                     + acc_RV2TGY60S5RC4HSA8V6WH84JCZ"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "b1c0a0b6d01d9fa6cc7ce697027a27e4df396fc46c64d90f8f0d075eac0d97df",
+      "lines": [
+       "E       AssertionError: assert {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py', '_activate'), ('trader/agent/brain/runtime.py', '_state')} == {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ",
+       "E",
+       "E         Extra items in the left set:",
+       "E         ('trader/agent/brain/runtime.py', '_state')",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E         +     (",
+       "E         +         'trader/agent/brain/runtime.py',",
+       "E         +         '_state',",
+       "E         +     ),",
+       "E               (",
+       "E                   'trader/sys/service/brain_admin.py',",
+       "E                   '_action',",
+       "E               ),",
+       "E               (",
+       "E                   'trader/sys/service/brain_admin.py',",
+       "E                   '_activate',",
+       "E               ),",
+       "E               (",
+       "E                   'trader/sys/service/brain_admin.py',",
+       "E                   '_signin_code',",
+       "E               ),",
+       "E               (",
+       "E                   'trader/sys/service/brain_admin.py',",
+       "E                   '_write_request',",
+       "E               ),",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+.................FFFF................................................... [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+      
+      At index 0 diff: (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09') != (<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:344: AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+E   AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+      
+      At index 0 diff: (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09') != (<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:344: AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+E   AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+      
+      At index 0 diff: (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09') != (<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:344: AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+E   AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+      
+      At index 0 diff: (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09') != (<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:344: AssertionError: assert [(<ReconKind....'>, 'RC-O09')] == [(<ReconKind....9:explained')]
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_compare.py::test_d5_balance_change_explained_by_account_reason_or_income_is_adopted[events0-flows0]
+FAILED tests/unit/recon/test_compare.py::test_d5_balance_change_explained_by_account_reason_or_income_is_adopted[events1-flows1]
+FAILED tests/unit/recon/test_compare.py::test_d5_balance_change_explained_by_account_reason_or_income_is_adopted[events2-flows2]
+FAILED tests/unit/recon/test_compare.py::test_d5_balance_change_explained_by_account_reason_or_income_is_adopted[events3-flows3]
+4 failed, 230 passed in 22.26s

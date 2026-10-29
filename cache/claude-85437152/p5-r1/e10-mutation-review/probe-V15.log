@@ -1,0 +1,20 @@
+....F.......                                                             [100%]
+================================== FAILURES ===================================
+______ test_probe_v15_cancel_and_liquidation_leave_filled_orders_filled _______
+
+    def test_probe_v15_cancel_and_liquidation_leave_filled_orders_filled() -> None:
+        engine, clock = core(profile(fee="0"), collateral="11")
+        engine.observe(frame())
+        entry = engine.accept(order(engine.profile))
+>       assert engine.cancel(entry.order_id).status is OrderStatus.FILLED
+E       AssertionError: assert <OrderStatus.CANCELED: 'CANCELED'> is <OrderStatus.FILLED: 'FILLED'>
+E        +  where <OrderStatus.CANCELED: 'CANCELED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +    where CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED') = cancel('SIM-USD_M:BTCUSDT-1')
+E        +      where cancel = <trader_domain.venue_core.VenueCore object at 0x0000018ECCB16EA0>.cancel
+E        +      and   'SIM-USD_M:BTCUSDT-1' = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').order_id
+E        +  and   <OrderStatus.FILLED: 'FILLED'> = OrderStatus.FILLED
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:128: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v15_cancel_and_liquidation_leave_filled_orders_filled - A...
+1 failed, 11 passed in 10.36s

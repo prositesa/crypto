@@ -1,0 +1,10 @@
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -306,6 +306,7 @@
+     ROLES_SET = "brain.roles.set"
+     CYCLE_SET = "brain.cycle.set"
+     CLI_ACTIVATE = "brain.cli.activate"
++    GO_LIVE = "brain.golive"
+ 
+ 
+ class SwitchReason(StrEnum):

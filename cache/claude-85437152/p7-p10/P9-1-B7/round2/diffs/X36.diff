@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -853,7 +853,7 @@
+             if account in {row.account_id for row in bound if row is not None}:
+                 raise ActionRefusedError("ACCOUNT_REFUSED")
+         elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
+-            runtime.runner_session(provider)
++            pass
+         elif native.verb is AdminVerb.SIGNIN_START:
+             runtime.check_signin_start(provider)
+             session_id = signin_session_id_of(provider, account, runtime.journal.tip)

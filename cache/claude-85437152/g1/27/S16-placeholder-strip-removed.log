@@ -1,0 +1,22 @@
+mutant S16-placeholder-strip-removed
+target src/trader/obs/sink_scanner.py
+--- old
+return value.strip("\\\"' ").lower() in _SAFE_PLACEHOLDERS
++++ new
+return value.lower() in _SAFE_PLACEHOLDERS
+
+pytest rc=0 (4.5s)
+.....................................                                    [100%]
+37 passed in 0.30s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    assert scan_text(text) == (), scan_text(text)
+           ^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (SecretFinding(kind=<SecretKind.SECRET_ASSIGNMENT: 'SECRET_ASSIGNMENT'>, start=0, end=16),)

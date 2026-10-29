@@ -1,0 +1,31 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+...................F.................................................... [ 26%]
+........................................................................ [ 35%]
+...................................................F.................... [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   ValueError: E2_ILLEGAL_TRADE_TRANSITION
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o48\trader_domain\exec_machine.py:3195: ValueError: E2_ILLEGAL_TRADE_TRANSITION
+E   ValueError: E2_ILLEGAL_TRADE_TRANSITION
+
+During handling of the above exception, another exception occurred:
+E   AssertionError: assert 'UNKNOWN' not in {'OPEN_PROTECTED', 'OPEN_UNPROTECTED', 'UNKNOWN'}
+     +  where 'UNKNOWN' = <TradeState.UNKNOWN: 'UNKNOWN'>.value
+     +    where <TradeState.UNKNOWN: 'UNKNOWN'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueI..._id=None, entry_to_stop_window_ns=None, slippage_bps=None, verification_latency_ns=None, reduced_quantity=Decimal('0')).state
+    Failing test case: test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency(
+        actions=['unknown', 'emergency'],
+    )
+    
+    You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AAFBAQFBBAA=') as a decorator on your test function
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py:428: AssertionError: assert 'UNKNOWN' not in {'OPEN_PROTECTED', 'OPEN_UNPROTECTED', 'UNKNOWN'}
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_trade_table.py::test_unknown_timer_emergency_close_is_recordable_and_moves_to_closing
+FAILED tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency
+2 failed, 813 passed in 48.14s

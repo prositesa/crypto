@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill"
+ ],
+ "started_utc": "2026-10-29T14:09:44.663329+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.6,
+   "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}",
+   "files": 1621,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 91
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill",
+      "kind": "failed",
+      "fingerprint": "158c3eb37345cbfb7a80ce1a8ebf8e70917b284c786a04cb7ff8812be143cae4",
+      "lines": [
+       "E           Failed: DID NOT RAISE TimeoutExpired"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

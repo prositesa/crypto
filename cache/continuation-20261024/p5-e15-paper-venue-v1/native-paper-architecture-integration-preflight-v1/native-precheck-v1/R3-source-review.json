@@ -1,0 +1,59 @@
+{
+  "status": "CLOSED0",
+  "review_kind": "Independent read-only R3 scoped native PAPER MARKET source delta; no execution acceptance",
+  "reviewer": "si4_acceptance_audit",
+  "findings": [],
+  "source_pins": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584"
+  },
+  "source_pins_after": {
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584"
+  },
+  "evidence": {
+    "scoped_source_delta_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-market-refusal-r3\\scoped-source-delta-proof.json",
+      "sha256": "ecde36942cb79b8308fff8cf3fed36ac8116f2d1f75e310eb7702e7550fbbc98"
+    },
+    "owner_focused_static": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-market-refusal-r3\\scope-routing-static.json",
+      "sha256": "7b9c92387cb3ab02df6bdb1b4e1ed2a7c6fd0293bf717b785993037cae6a90cd"
+    },
+    "prior_integrated_source_review_sha256": "ea29b954b30cea8ce8e193f77a0c37ff1b0ad9adb751d9b0d85dd1370b0784f1",
+    "prior_R2_review_sha256": "dc5153303e904b1c04e1a22617a2c2fac1d17c6a45cfa913356de63ecb8a4220",
+    "R2_replay_unchanged_sha256": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa"
+  },
+  "reviewed_contracts": {
+    "metadata_only": "Actual MARKET price stays None. Native current bound is named native_price_bound, retaining unchanged pending price derivation; no risk valuation uses it. Original LIMIT price and legacy working-price tail are held.",
+    "counterexample": "Inverse q1 CS100 index20000 yields 2000/21 at HIGH21000 versus 2000/19 at LOW19000; HIGH is not a universal conservative delta endpoint. Refusal replaces unsafe valuation without a new formula.",
+    "prematch_refusal": "book_exposures checks all selected native MARKET rows before original _matched, so a dispatched covering reservation cannot mask absence of original price. Original _entry_row/matching/math are held.",
+    "scope_preservation": "native_scope=None covers every venue; both actual _EntryCase._book_context calls use state.scope unless aggregate is active, when None applies. Unrelated native MARKET valuation alone is omitted from temporary rows; full inputs/accounts/source/JSON persist. Legacy and LIMIT rows retain their original path.",
+    "independent_verify": "_Check._rows independently rejects selected-scope native MARKET before _duplicates. Its own actual account scope and aggregate venues remain original.",
+    "non_increase": "Original classify_effect/reduce_only_valid/evaluate early reducing route remains unchanged; no fabricated target ID or runtime admission is added.",
+    "canonical_and_authority": "No V1/V2/V3 codec/hash/release/record/issuer/durable-state changes in R3. R2 exact40de remains bound. Original REAL40, Core400, financial and risk formulas are not relaxed."
+  },
+  "historical_partial_artifacts_preserved": [
+    "static.json",
+    "guard-placement-static.json",
+    "source-delta-proof.json",
+    "risk_book-entry-only-before.py",
+    "risk_book-global-guard-before.py"
+  ],
+  "limits": {
+    "functional_runs_by_reviewer": 0,
+    "native_runs_by_reviewer": 0,
+    "source_git_handoff_mutations_by_reviewer": 0,
+    "own_eight_test_files_excluded": true,
+    "own_boundary_test_independent_approval": false,
+    "native_cancel_boundary": "Original native client_id lacks hyphen; protected TradeIntent target_ref requires role3-ULID. Root separate lease remains necessary; Core.cancel witness is not L0 cancellation acceptance.",
+    "phase_acceptance": false,
+    "native_runtime_issuer_or_entry_acceptance": false
+  }
+}

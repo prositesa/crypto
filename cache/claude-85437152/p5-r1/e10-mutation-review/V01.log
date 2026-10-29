@@ -1,0 +1,38 @@
+# V01: M5-70 fill on touch (resting LIMIT trades at touch)
+# file: src/trader_domain/venue_core.py
+# old:
+                            level.price < request.price
+                            if request.side is Side.BUY
+                            else level.price > request.price
+
+# new:
+                            level.price <= request.price
+                            if request.side is Side.BUY
+                            else level.price >= request.price
+
+# rc=1
+
+...............................................F........................ [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+___ test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget ____
+
+    def test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        first = engine.accept(order(engine.profile, quantity="2", price="100", tif=TimeInForce.GTC))
+        second = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="100", tif=TimeInForce.GTC)
+        )
+        clock.advance_ns(1)
+        engine.observe(
+            frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("100", "5"),))
+        )
+>       assert not engine.orders[first.order_id].fills
+E       AssertionError: assert not (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal(...alse, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),)
+E        +  where (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal(...alse, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),) = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').fills
+
+tests\unit\sim\test_venue_core.py:97: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget
+1 failed, 87 passed in 3.84s

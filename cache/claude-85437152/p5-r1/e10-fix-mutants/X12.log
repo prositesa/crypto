@@ -1,0 +1,41 @@
+.........................F.............................................. [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+______________ test_sim_settings_serve_only_virtual_books[PAPER] ______________
+
+book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_sim_settings_serve_only_virtual_books(book: RiskBook) -> None:
+        base = profile()
+        scope = VenueScope(
+            book=book, venue_id=base.capabilities.scope.venue_id, segment=base.key.segment
+        )
+        p = base.model_copy(
+            update={"capabilities": base.capabilities.model_copy(update={"scope": scope})}
+        )
+    
+        def build() -> SimSettings:
+            return SimSettings(
+                scope=scope,
+                profiles=(p,),
+                capital=(
+                    SimCapital(key=p.key, wallet=D(100000), isolated_collateral=D(10000), leverage=10),
+                ),
+                dual_side_position=False,
+                multi_assets_margin=False,
+                closed_client_id_reusable=False,
+            )
+    
+        if book in {RiskBook.SIMULATION, RiskBook.BACKTEST}:
+            assert build().scope.book is book
+        else:
+>           with pytest.raises(ValidationError, match="only explicit virtual books"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests\unit\sim\test_sim_exchange.py:1063: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_sim_settings_serve_only_virtual_books[PAPER]
+1 failed, 149 passed in 2.87s

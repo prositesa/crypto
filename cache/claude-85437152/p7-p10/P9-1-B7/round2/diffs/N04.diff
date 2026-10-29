@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -846,7 +846,7 @@
+         row = book.account(provider, account)
+         if row is None or row.removed_utc_ns is not None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+-        terms = _shown_terms(row)
++        terms = None
+         if native.verb is AdminVerb.ACCOUNT_REMOVE:
+             # The history stays forever; an account in effect or waiting cannot leave.
+             bound = (book.current(provider, now), book.waiting(provider, now))

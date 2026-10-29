@@ -1,0 +1,656 @@
+{
+ "RC1-nonce-del@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "nonce class widened to DEL (0x7f), a control character",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc1_a_del_nonce_is_the_callers_error",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 3.09s"
+  ]
+ },
+ "RC2-nonce-bang@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "nonce class narrowed: '!' (0x21) refused",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[!]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[!~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 29 passed, 1 skipped in 1.55s"
+  ]
+ },
+ "RC3-nonce-min2@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "one-character nonce refused (minimum 2)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[!]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[~]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[a]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 5,
+  "errors": [],
+  "summary": [
+   "5 failed, 28 passed, 1 skipped in 1.43s"
+  ]
+ },
+ "RC4-fault-order@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "echo checked before ok: a doubly wrong answer reports ECHO_MISMATCH",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc4_ok_is_judged_before_echo",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.19s"
+  ]
+ },
+ "RS1-probe-version-clause@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display ignores version_ok False when no reason is given",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs1_a_refused_version_is_unavailable_even_when_signed_out",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.45s"
+  ]
+ },
+ "RS2-probe-installed-clause@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display ignores installed False",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs2_a_missing_cli_is_unavailable_even_when_signed_out",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.29s"
+  ]
+ },
+ "RS3-probe-signin-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display: signed-out checked before missing/refused version",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs1_a_refused_version_is_unavailable_even_when_signed_out",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs2_a_missing_cli_is_unavailable_even_when_signed_out",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 29 passed, 1 skipped in 1.45s"
+  ]
+ },
+ "RSC1-wrong-binary-signin-dropped@killers": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "33 passed, 1 skipped in 1.12s"
+  ]
+ },
+ "RSC2-tree-before-version@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "no tree checked before the version parse: unreadable version + no tree loses CLI_ERROR",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc2_an_unreadable_claude_version_is_an_error_even_without_a_tree"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.74s"
+  ]
+ },
+ "RSC3-notinstalled-account@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "claude not-installed report drops the account id",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[None]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[claude version two\\n]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[2.1.292 (Claude Code)\\n]"
+  ],
+  "failed_count": 5,
+  "errors": [],
+  "summary": [
+   "5 failed, 28 passed, 1 skipped in 1.37s"
+  ]
+ },
+ "RSC4-notinstalled-time@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "claude not-installed report carries another observation time",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[None]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[claude version two\\n]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[2.1.292 (Claude Code)\\n]"
+  ],
+  "failed_count": 5,
+  "errors": [],
+  "summary": [
+   "5 failed, 28 passed, 1 skipped in 1.95s"
+  ]
+ },
+ "RSG1-tree-digest@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy report carries another tree digest than the helper verified",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.33s"
+  ]
+ },
+ "RSG2-account@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy installed report drops the account id",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.56s"
+  ]
+ },
+ "RSG3-time@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy installed report carries another observation time",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.59s"
+  ]
+ },
+ "RSG4-tree-before-version@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy: no tree checked before the version parse",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg4_an_unreadable_agy_version_is_an_error_even_without_a_tree"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.47s"
+  ]
+ },
+ "RF1-count-negative@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "desc": "write_fake accepts a negative flood byte count",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "restored_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rf1_a_negative_flood_is_refused[stdout_flood_bytes]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rf1_a_negative_flood_is_refused[stderr_flood_bytes]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 29 passed, 1 skipped in 1.63s"
+  ]
+ },
+ "RFC1-driver-raise-signal-check@killers": {
+  "status": "ERROR",
+  "exit": 125,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "the driver no longer refuses a raise_signal of 0 or a non-integer",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "........FF........"
+  ]
+ },
+ "RP1-claude-dir-owner-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 29 passed, 1 skipped in 1.13s"
+  ]
+ },
+ "RP2-claude-auth-owner-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.20s"
+  ]
+ },
+ "RP3-gemini-dir-owner-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[g-dir2-0755-other-owner]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.18s"
+  ]
+ },
+ "RP4-account-ancestor-no-traverse@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "an account-owned ancestor without its owner execute bit passes",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-ancestor-account-0600]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[g-ancestor-account-0655]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 29 passed, 1 skipped in 1.26s"
+  ]
+ },
+ "RP5-claude-negative-uid@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude call_refusal accepts a negative account uid (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 31 passed, 1 skipped in 1.26s"
+  ]
+ },
+ "RP6-gemini-bool-uid@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini call_refusal accepts uid True (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 31 passed, 1 skipped in 1.20s"
+  ]
+ },
+ "RL1-long-run-41@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "token run threshold 41 (a 40-char mixed run no longer token-shaped)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl12_the_token_run_threshold_is_forty[40-True]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.26s"
+  ]
+ },
+ "RL2-long-run-20@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "token run threshold 20 (a 20-39 char mixed run token-shaped)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl12_the_token_run_threshold_is_forty[39-False]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.13s"
+  ]
+ },
+ "RL3-password-no-boundary@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "password prompt without word boundaries (passwordless matches)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl3_the_password_word_is_whole[Passwordless sign-in is on for this account-False]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 30 passed, 1 skipped in 1.23s"
+  ]
+ },
+ "RL5-token-in-urls@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "URLs no longer left out of the token check (corpus alone)",
+  "tests": [
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 31 passed, 1 skipped in 1.29s"
+  ]
+ },
+ "RP5-claude-negative-uid@prep": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude call_refusal accepts a negative account uid (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_invalid_declared_owner_refuses_before_lstat[-1]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 117 passed in 1.28s"
+  ]
+ },
+ "RP6-gemini-bool-uid@prep": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini call_refusal accepts uid True (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_prep_gemini.py::test_invalid_identity_refuses_before_filesystem[True]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 76 passed in 0.43s"
+  ]
+ },
+ "RL5-token-in-urls@parsers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "URLs no longer left out of the token check (corpus alone)",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[https://accounts.google.com/o?state=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdEFGH-False]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 229 passed in 1.97s"
+  ]
+ }
+}

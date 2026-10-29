@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+............................................F                            [100%]
+=================================== FAILURES ===================================
+_________ test_k18_a_code_is_accepted_only_at_the_waiting_paste_prompt _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_k18_a_code_is_accepted_on0')
+
+    def test_k18_a_code_is_accepted_only_at_the_waiting_paste_prompt(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_b, _c, journal, runtime, _f, controller):
+            account = add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(
+                session, event(sid, account, state=SignInState.VERIFYING, url=None, needs_paste=True)
+            )
+            count = len(journal.replay())
+>           refused(controller.handle(code_request(sid)), "SIGNIN_REFUSED")
+
+tests/unit/brain/test_review_b7_kills.py:499: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = AdminActionStateV2(v=2, request_id='synthetic-code', verb='brain.action', action=<AdminVerb.SIGNIN_CODE: 'brain.signin...id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', effective_utc_ns=1792001200000000000)
+code = 'SIGNIN_REFUSED'
+
+    def refused(reply: aw.AdminReply, code: str) -> None:
+>       assert type(reply) is aw.AdminRefusedV2, reply
+E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-code', verb='brain.action', action=<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>, state='APPLIED', journal_hash='88f46a004540d0f508c56597391d301cc1c1046599eb5085f348f447da64175f', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', effective_utc_ns=1792001200000000000)
+E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-code', verb='brain.action', action=<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>, state='APPLIED', journal_hash='88f46a004540d0f508c56597391d301cc1c1046599eb5085f348f447da64175f', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', effective_utc_ns=1792001200000000000))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2
+
+tests/unit/brain/test_admin_accounts.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_review_b7_kills.py::test_k18_a_code_is_accepted_only_at_the_waiting_paste_prompt
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:45:50.989709+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143424, "steps": {"snapshot": {"exit": 0, "seconds": 19.4, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 59.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_review_b7_kills.py::test_k18_a_code_is_accepted_only_at_the_waiting_paste_prompt", "kind": "failed", "fingerprint": "796108f5cf4ea2304905253ede024343073c02963f1c57eb3bb1ea04d668546a", "lines": ["E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-code', verb='brain.action', action=<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>, state='APPLIED', journal_hash='88f46a004540d0f508c56597391d301cc1c1046599eb5085f348f447da64175f', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_", "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-code', verb='brain.action', action=<AdminVerb.SIGNIN_CODE: 'brain.signin.code'>, state='APPLIED', journal_hash='88f46a004540d0f508c56597391d301cc1c1046599eb5085f348f447da64175f', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provide", "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_review_b7_kills.py::test_k18_a_code_is_accepted_only_at_the_waiting_paste_prompt
+RED adhoc: pytest-B: 2 finding(s)

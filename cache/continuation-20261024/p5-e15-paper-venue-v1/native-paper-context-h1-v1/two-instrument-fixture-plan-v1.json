@@ -1,0 +1,78 @@
+{
+  "status": "PROPOSED_TEST_ONLY_SOURCE_PLAN_UNAPPLIED_AWAIT_EXACT_CLAIM",
+  "combined_head": "e92e715efadcc0ee5e8871cfb00c78bdfaf5b29b",
+  "current_context_sha256": "c1905d4d68efea987eb81071a9d449eca105b54bd5e477586dd696c9a863322c",
+  "peer_full_tail_review_sha256": "7c565506d8b9910a6d17e4c6a9be328ac69d2b40382f980a7178a1d8daface66",
+  "source_findings": {
+    "F1": "existing shared retimed_entry_case requires whole milliseconds; original1ns fixture and expected offset become actual1_000_000ns, no UTC rounding",
+    "F2": "epoch and actual-owner witnesses request admitted new ENTRY on occupied BTC; original POSITION_CONFLICT is correct, so create genuine complete second unoccupied ETH instrument from GENESIS"
+  },
+  "exact_test_only_leases_requested": {
+    "si2_acceptance_audit": {
+      "path": "tests/unit/risk/test_paper_native_context.py",
+      "scope": [
+        "new pure TWO-instrument full GENESIS fixture helper",
+        "pending_native_source optional complete base-source and preserve/restore/capture ALL native engines; unchanged original default path",
+        "local reservation-ID wrapper forwards optional target_key and explicit base_assets to shared helper",
+        "ONLY epoch and actual-owner unexecuted setup uses TWOsource/ETHtarget; exactepoch expected offset1ms",
+        "no other test payload/assert changes"
+      ]
+    },
+    "phase_closure_audit": {
+      "path": "tests/unit/risk/test_paper_native_inputs.py",
+      "scope": [
+        "native_case and paper_native_case ONLY optional target_key:InstrumentKey|None and explicit complete base_assets mapping argument",
+        "validate selected key is exactly one configured native instrument and metadata keys cover actual declared profiles",
+        "choose original family_case primary spec by selected key, keep ALL other specs, marks, fees, account/source/reservation facts complete",
+        "explicit provided BTC/ETH base assets instead of make_spec defaultBTC; no symbol parsing/guessed metadata",
+        "native_source original function and all5testdefs/old default factory behavior retained; imports/types only as needed"
+      ]
+    }
+  },
+  "api_proposal": {
+    "native_case": "native_case(source=None, *, serial=1, target_key:InstrumentKey|None=None, base_assets:Mapping[InstrumentKey,str]|None=None)",
+    "paper_native_case": "same optional args passthrough; original omitted args retain specs[0] and original kwargs exactly",
+    "closed_fixture_metadata": "{InstrumentKey(USD_M,BTCUSDT):BTC, InstrumentKey(USD_M,ETHUSDT):ETH}; full key parity before builders"
+  },
+  "genesis_source": {
+    "scope": "same PAPER/BINANCE/FAPI USD_M and ONE USDT pool",
+    "pool_wallet": "original10000 once",
+    "model_constraint": "PaperFinancialPolicy.own179 requires EVERY instrument.initial_wallet == pool.wallet; split5000 violates actual model and is not used",
+    "core_baselines": "BTC10000 and ETH10000 mirrored per-instrument model baseline; originalcollateral20/leverage10 each, original fee/bracket/limits held",
+    "no_double_capital_proof": "_pool_terms877/894 computes seed10000+Σ(core.wallet−initial)=10000+(10000−10000)+(10000−10000)=10000; actual cash is poolledger, not sum of Core mirrors",
+    "proof_assertions": [
+      "one pool and one original seed; pooledwallet10000",
+      "financial margin/NAV/reference equivalent to original10000 genesis",
+      "flows/intents/ledger initially empty exactly; no realizedPnl/fees/funding/gain invented",
+      "both Core genesis native snapshots present and reproducible"
+    ],
+    "profile": "BTC original native profile; ETH explicitly InstrumentKey(USD_M,ETHUSDT), original declared CRYPTO_PERPETUAL/USDT numbers and synthetic_paper_table keyed ETH; full strict VenueProfile validation, no guessed defaults",
+    "construction": "actual VenueCore instances +export/capture native snapshots; complete PaperState enginesBTC+ETH, actual public PaperFinancialPolicy/Inputs and GENESIS PaperTransition, derive_financial(None), complete canonical NativePaperSource; pure fixture never SQLaudit/RESTORED claim",
+    "original_single_source": "native_source() and all16 successful original cases unchanged"
+  },
+  "pending_and_time_chain": {
+    "BTC": "original approved pricedLIMIT/H1 on BTC; same order/client/book/side/qty/price/stop; no admitted publication invented",
+    "all_engines": "restore and retain both original native snapshots from declared policy; operate BTC only, keep untouched ETH complete; no engine dropped by rebuilding PaperState",
+    "epoch": "actual shared ManualClock advances1_000_000ns; call actual core.advance for EACH retained Core before capture, without new liquidity book or observation",
+    "capture": "captured_utc_ns is actual clock; book_update_id is each real frame.sequence orNone; mark_event_ms is actual last observed frame.utc_ns//1e6 orNone, never current clock restamp; original contract-event availability retained",
+    "current_financial_inputs": "complete pool price/funding rows at explicitly injected currentUTC, original values/source/unit retained; full authority dict copy/equality and exact intents/ledger/history preserved",
+    "no_fabrication": "no deleting positions/working/reservations, no forged approval, no native issuer, no CORE price/qty/fee/budget change"
+  },
+  "genuine_entry_and_H1": {
+    "new_entry": "ETH original shared family_case maker selected from real declared ETHspec+mark+fee; no working/position/reservation onETH; samepool cash sufficient, nativeSource still carries BTC pending/Hledger",
+    "old_hold": "originalBTC key/qty/entry/side/pool/release/context retained; rederived_native_amount uses complete current ETHepoch inputs/bookterms/time but oldBTC operands by its existing implementation317–352",
+    "cash_for": "actual original legacyMemory owner commit/receipt/context indexes and publicDispatch remain actual; newETH context cites actual owner audithead; _cash_for retains max(Horiginal,Hcurrent) once and credits only min(BTCnativependingIM,currentH)",
+    "publication": "native executable owner still absent and must refuse without mutation; no producer/RESTORED flag"
+  },
+  "proof_and_checks_after_claim": [
+    "save c190 and shared helper preimages; exact all unaffected test bodies/assertions/decorators/parametrize preserved",
+    "old helper default-path inverse/input qualification preserves16successes; full20product/CIDsource pins unchanged",
+    "single-file Ruff/mypy for actuallychanged TWOnewtestfiles only; retain whole strict/CID44/old controls",
+    "Root receives complete source/constructor identity proof and integrated peer delta review before only20failed/unexecuted host controls",
+    "no author functional/native execution before Root explicit scope; actual Store/Reader remains governed Linux requirement"
+  ],
+  "product_source_edits": 0,
+  "functional_runs": 0,
+  "native_runs": 0,
+  "implementation_started": false
+}

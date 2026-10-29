@@ -1,0 +1,46 @@
+M18 guard_view.py: verification in the same ms as the fact is refused
+edits: [["    if verified_at_ns // _NS_PER_MS > as_of_ms:\n", "    if verified_at_ns // _NS_PER_MS >= as_of_ms:\n"]]
+exit=1
+
+............................................................F
+================================== FAILURES ===================================
+_____________ test_verification_cannot_be_later_than_its_own_fact _____________
+
+    def test_verification_cannot_be_later_than_its_own_fact() -> None:
+        def row(verified_at_utc_ns: int) -> ProtectionView:
+            return ProtectionView(
+                instrument(),
+                ProtectionState.VERIFIED,
+                40,
+                "fixture-v1",
+                stop_price=Decimal("81518.60"),
+                verified_at_utc_ns=verified_at_utc_ns,
+                exchange_order_id="stop-fixture-1",
+            )
+    
+>       assert row(40_999_999).verified_at_utc_ns == 40_999_999
+               ^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\domain\test_guard_view.py:115: in row
+    return ProtectionView(
+<string>:12: in __init__
+    ???
+.tmp-mut\src\trader_domain\guard_view.py:81: in __post_init__
+    _verification_time(self.verified_at_utc_ns, self.as_of_ms)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = 40999999, as_of_ms = 40
+
+    def _verification_time(value: object, as_of_ms: int) -> None:
+        verified_at_ns = _time(value, "verified_at_utc_ns")
+        if verified_at_ns // _NS_PER_MS >= as_of_ms:
+>           raise ValueError("a protection verification is later than its fact")
+E           ValueError: a protection verification is later than its fact
+
+.tmp-mut\src\trader_domain\guard_view.py:53: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verification_cannot_be_later_than_its_own_fact
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 60 passed in 2.92s

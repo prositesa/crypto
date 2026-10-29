@@ -1,0 +1,291 @@
+[
+  {
+    "id": "V01",
+    "label": "M5-70 fill on touch (resting LIMIT trades at touch)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+    ],
+    "summary": "1 failed, 87 passed in 3.84s",
+    "seconds": 6.8
+  },
+  {
+    "id": "V02",
+    "label": "M5-74 IOC remainder kept resting",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+    ],
+    "summary": "1 failed, 87 passed in 3.70s",
+    "seconds": 7.5
+  },
+  {
+    "id": "V03",
+    "label": "M5-75 crossing GTX accepted at touch",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]"
+    ],
+    "summary": "3 failed, 85 passed in 4.72s",
+    "seconds": 9.9
+  },
+  {
+    "id": "V04",
+    "label": "M5-78 reduce-only may flip (no clamp to |position|)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees",
+      "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires"
+    ],
+    "summary": "2 failed, 86 passed in 4.58s",
+    "seconds": 9.7
+  },
+  {
+    "id": "V05",
+    "label": "FOK all-or-nothing guard removed",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_fok_failure_is_atomic_and_does_not_consume_liquidity"
+    ],
+    "summary": "1 failed, 87 passed in 3.44s",
+    "seconds": 6.4
+  },
+  {
+    "id": "V06",
+    "label": "MARKET marketTakeBound cap ignored",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_market_cap_walks_then_expires_remainder_er9"
+    ],
+    "summary": "1 failed, 87 passed in 3.86s",
+    "seconds": 7.3
+  },
+  {
+    "id": "V07",
+    "label": "per-update level budget not consumed by fills",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+    ],
+    "summary": "1 failed, 87 passed in 3.50s",
+    "seconds": 6.5
+  },
+  {
+    "id": "V08",
+    "label": "GTD expiry off by one (> instead of >=)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book"
+    ],
+    "summary": "1 failed, 87 passed in 4.95s",
+    "seconds": 8.1
+  },
+  {
+    "id": "V10",
+    "label": "triggered stop child is not reduce-only",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.51s",
+    "seconds": 6.8
+  },
+  {
+    "id": "V11",
+    "label": "STOP trigger made strict (mark == trigger no longer triggers)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 4.44s",
+    "seconds": 8.9
+  },
+  {
+    "id": "V12",
+    "label": "trailing stop tracks the wrong extreme (min/max swapped)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.44s",
+    "seconds": 6.6
+  },
+  {
+    "id": "V13",
+    "label": "priceProtect ignored on trigger",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.50s",
+    "seconds": 6.8
+  },
+  {
+    "id": "V15",
+    "label": "cancel overwrites a terminal (FILLED/EXPIRED) order as CANCELED",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.55s",
+    "seconds": 7.1
+  },
+  {
+    "id": "V17",
+    "label": "funding id not recorded (booked twice)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+      "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset"
+    ],
+    "summary": "2 failed, 86 passed in 3.61s",
+    "seconds": 7.2
+  },
+  {
+    "id": "V18",
+    "label": "funding rollback does not restore orders",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[recording]",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[validation]",
+      "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry"
+    ],
+    "summary": "4 failed, 84 passed in 4.66s",
+    "seconds": 7.7
+  },
+  {
+    "id": "V19",
+    "label": "bracket max-leverage check skipped on increase",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.72s",
+    "seconds": 7.1
+  },
+  {
+    "id": "V21",
+    "label": "position flip keeps old entry price",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.34s",
+    "seconds": 6.3
+  },
+  {
+    "id": "V22",
+    "label": "ADL injection allowed outside SIMULATION/BACKTEST (PAPER)",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.17s",
+    "seconds": 6.0
+  },
+  {
+    "id": "V23",
+    "label": "VenueCore accepts a LIVE book",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.47s",
+    "seconds": 6.1
+  },
+  {
+    "id": "V25",
+    "label": "normal liquidation executes at mark, not the computed boundary",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee"
+    ],
+    "summary": "1 failed, 87 passed in 4.20s",
+    "seconds": 7.8
+  },
+  {
+    "id": "X02",
+    "label": "after-execution (sent-unknown) fault returns the snapshot",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[DROP_RESPONSE]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1006]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1007]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_408]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_503_UNKNOWN]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[WRITE_UNKNOWN]"
+    ],
+    "summary": "7 failed, 81 passed in 4.08s",
+    "seconds": 7.1
+  },
+  {
+    "id": "X04",
+    "label": "latency-ready orders matched against the previous frame first",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killing_tests": [
+      "tests/unit/sim/test_sim_exchange.py::test_price_script_matches_latency_order_against_supplied_current_book"
+    ],
+    "summary": "1 failed, 87 passed in 4.22s",
+    "seconds": 9.0
+  },
+  {
+    "id": "X05",
+    "label": "event capture re-emits unchanged orders (no dedupe)",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.38s",
+    "seconds": 7.3
+  },
+  {
+    "id": "X08",
+    "label": "set_leverage allowed with an open position / working order",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 3.40s",
+    "seconds": 6.4
+  },
+  {
+    "id": "X12",
+    "label": "SimSettings accepts a PAPER book",
+    "file": "src/trader/adapters/sim/settings.py",
+    "status": "SURVIVED",
+    "rc": 0,
+    "killing_tests": [],
+    "summary": "88 passed in 4.37s",
+    "seconds": 7.4
+  }
+]

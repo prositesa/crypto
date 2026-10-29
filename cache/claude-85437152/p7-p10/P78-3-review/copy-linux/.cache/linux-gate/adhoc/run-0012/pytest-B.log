@@ -1,0 +1,23 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -k not rsc1 tests/unit/brain/test_rv_killers.py -q -rf -p no:cacheprovider
+...................F...........                                          [100%]
+=================================== FAILURES ===================================
+_______________ test_k_rf2_the_launcher_mode_is_0755_by_the_plan _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_k_rf2_the_launcher_mode_i0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="POSIX modes")
+    def test_k_rf2_the_launcher_mode_is_0755_by_the_plan(tmp_path: Path) -> None:
+        launcher = write_fake(tmp_path, ProviderId.AGY_CLI, "S01")
+>       assert launcher.stat().st_mode & 0o777 == 0o755
+E       AssertionError: assert (33279 & 511) == 493
+E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136).st_mode
+E        +    where os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136) = stat()
+E        +      where stat = PosixPath('/scratch/basetemp/test_k_rf2_the_launcher_mode_i0/fake-agy_cli-s01').stat
+
+tests/unit/brain/test_rv_killers.py:193: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:11:48.448641+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79556, "steps": {"snapshot": {"exit": 0, "seconds": 22.5, "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}", "files": 1621, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 30}, "deselected": 2, "failures": [{"id": "tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan", "kind": "failed", "fingerprint": "1f5aa96d01faa38984a32b7ef40f53f133bce18bceed040d777491347bb330f8", "lines": ["E       AssertionError: assert (33279 & 511) == 493", "E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136).st_mode", "E        +    where os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136) = stat()", "E        +      where stat = PosixPath('<tmp>').stat"]}], "skips": {}}}}}

@@ -1,0 +1,43 @@
+...................................FFFFFFF.............................. [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert [] == [(<DriftRule....USDT'), True)]
+      
+      Right contains one more item: (<DriftRule.D2: 'D2'>, <ReconKind.MISMATCH: 'MISMATCH'>, InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), True)
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:470: AssertionError: assert [] == [(<DriftRule....USDT'), True)]
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...SD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.UNKNOWN: 'UNKNOWN'>, missing=(), actions=()),), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:505: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...SD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.UNKNOWN: 'UNKNOWN'>, missing=(), actions=()),), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:505: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...SD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.UNKNOWN: 'UNKNOWN'>, missing=(), actions=()),), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:505: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:526: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:526: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = _o11(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...SD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.UNKNOWN: 'UNKNOWN'>, missing=(), actions=()),), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:526: AssertionError: assert 0 == 1
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_compare.py::test_n12_two_working_orders_for_one_intent_cancel_the_extra_by_id
+FAILED tests/unit/recon/test_compare.py::test_n12_filled_excess_is_closed_for_exactly_the_excess_within_the_position[position0-reduce0]
+FAILED tests/unit/recon/test_compare.py::test_n12_filled_excess_is_closed_for_exactly_the_excess_within_the_position[position1-reduce1]
+FAILED tests/unit/recon/test_compare.py::test_n12_filled_excess_is_closed_for_exactly_the_excess_within_the_position[position2-reduce2]
+FAILED tests/unit/recon/test_compare.py::test_n12_excess_never_flips_or_closes_an_unknown_position[None]
+FAILED tests/unit/recon/test_compare.py::test_n12_excess_never_flips_or_closes_an_unknown_position[position1]
+FAILED tests/unit/recon/test_compare.py::test_n12_excess_never_flips_or_closes_an_unknown_position[position2]
+7 failed, 227 passed in 21.41s

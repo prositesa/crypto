@@ -1,0 +1,10 @@
+......................F................................................. [ 93%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = isinstance(Refusal(code=<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>), <class 'trader_domain.exec_plan.DispatchPlan'>)
+     +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_plan.py:332: AssertionError: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_plan.py::test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound[min_notional-delta1-True]
+1 failed, 76 passed in 5.42s

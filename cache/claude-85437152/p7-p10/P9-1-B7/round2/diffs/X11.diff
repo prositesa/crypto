@@ -1,0 +1,20 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -894,6 +894,8 @@
+                 "after_sha256": book.with_record(candidate).digest(),
+             }
+         )
++        if native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
++            runtime.signin_cancel(provider, session_id)
+         entry = runtime.journal.append(type(record).model_validate(record.body(), strict=True))
+         # Effects only after the durable record; each is synchronous on this event loop.
+         if native.verb is AdminVerb.ACCOUNT_ADD:
+@@ -902,8 +904,6 @@
+             runtime.signout(provider, account)
+         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
+             runtime.signin_start(session_id, provider, account)
+-        elif native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
+-            runtime.signin_cancel(provider, session_id)
+         return self._action_reply(
+             native,
+             native.verb,

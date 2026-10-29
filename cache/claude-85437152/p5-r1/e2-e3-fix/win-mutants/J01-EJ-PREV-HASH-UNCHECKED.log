@@ -1,0 +1,9 @@
+..........................................F............................. [ 79%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert not True
+     +  where True = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='ref-1', payload=b...IMARY: 'PRIMARY'>, attempt=0, slice=0)}), readable_client_ids=frozenset(), verified=True, torn_tail=False, problems=()).verified
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_journal_model.py:327: AssertionError: assert not True
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_journal_model.py::test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hashes
+1 failed, 90 passed in 2.54s

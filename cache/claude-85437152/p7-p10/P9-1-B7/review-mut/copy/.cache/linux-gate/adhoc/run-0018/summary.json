@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]"
+ ],
+ "started_utc": "2026-10-29T14:16:24.142891+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142792,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.2,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 62.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]",
+      "kind": "failed",
+      "fingerprint": "a8f4b165a3735eac5dc5578284df42d0c9e1b4c1f3b41d873627574d301950f8",
+      "lines": [
+       "E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='ac",
+       "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>",
+       "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provi",
+       "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

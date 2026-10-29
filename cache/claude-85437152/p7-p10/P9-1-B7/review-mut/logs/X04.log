@@ -1,0 +1,51 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+........................F....................                            [100%]
+=================================== FAILURES ===================================
+______ test_k03_an_effective_switch_stays_current_while_a_later_one_waits ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_k03_an_effective_switch_s0')
+
+    def test_k03_an_effective_switch_stays_current_while_a_later_one_waits(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_b, clock, journal, runtime, _f, controller):
+            a, b, c = add(controller), add(controller), add(controller)
+            applied(activate(controller, a))
+            clock.advance_ns(DAY)
+            state(journal, clock, b, ProviderBookState.OK)
+            state(journal, clock, c, ProviderBookState.OK)
+            state(journal, clock, a, ProviderBookState.QUOTA, until=clock.now_utc_ns() + 100 * S)
+            assert applied(activate(controller, b)).state == "DEFERRED"
+            clock.advance_ns(DAY)
+            current = book(journal).current(P, clock.now_utc_ns())
+            assert current is not None
+            assert current.account_id == b
+            state(journal, clock, b, ProviderBookState.QUOTA)
+            later = applied(activate(controller, c))
+            assert (later.state, later.effective_utc_ns) == ("DEFERRED", None)
+            now = clock.now_utc_ns()
+            current, waiting = book(journal).current(P, now), book(journal).waiting(P, now)
+            assert current is not None
+            assert waiting is not None
+>           assert (current.account_id, waiting.account_id) == (b, c)
+E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ') == ('acc_413ZZQ95CDMZCQV6X4PADTR2SP', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ')
+E             
+E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'
+E             
+E             Full diff:
+E               (
+E             -     'acc_413ZZQ95CDMZCQV6X4PADTR2SP',
+E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E                   'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ',
+E               )
+
+tests/unit/brain/test_review_b7_kills.py:160: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_review_b7_kills.py::test_k03_an_effective_switch_stays_current_while_a_later_one_waits
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:24:43.723381+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142984, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 58.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_review_b7_kills.py::test_k03_an_effective_switch_stays_current_while_a_later_one_waits", "kind": "failed", "fingerprint": "d82479f8beb5fc07db3661ca344a31c9ca9e469065167b3cdbd5fa8ea2428454", "lines": ["E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ') == ('acc_413ZZQ95CDMZCQV6X4PADTR2SP', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ')", "E", "E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'", "E", "E             Full diff:", "E               (", "E             -     'acc_413ZZQ95CDMZCQV6X4PADTR2SP',", "E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E                   'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ',", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_review_b7_kills.py::test_k03_an_effective_switch_stays_current_while_a_later_one_waits
+RED adhoc: pytest-B: 2 finding(s)

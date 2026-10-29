@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -422,7 +422,7 @@
+         if current is not None and current.account_id == account:
+             return self._activation(provider, account)
+         row = book.account(provider, account)
+-        if row is None or row.removed_utc_ns is not None:
++        if row is None:
+             raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+         return row.added_hash, 0
+ 

@@ -1,0 +1,12 @@
+# mutant B12-EJ-CLIENT-ID-CONFLICT sha256=279ca7b9c48f2a56e0083717b73896fafcb04e64bb65b9bc99e941ccc9c688ea
+# exit 0
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_journal_model.py tests/unit/execution/test_journal_sink_contract.py tests/unit/execution/test_ejournal.py tests/unit/execution/test_ej_replay.py
+........................................................................ [ 43%]
+........................................................................ [ 87%]
+....................                                                     [100%]
+164 passed in 28.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:33:25.185404+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 118624, "steps": {"snapshot": {"exit": 0, "seconds": 34.0, "tail": "{\"files\": 1708, \"directories\": 168, \"skipped\": 0}", "files": 1708, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 4.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 32.7, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 164}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN adhoc: pytest-B

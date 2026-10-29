@@ -1,0 +1,23 @@
+.............................FFFF....................................... [ 30%]
+........................................................................ [ 61%]
+........................................................................ [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')]
+     +  where [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')] = _d5(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...ed=False, target_store=None),), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:391: AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')]
+E   AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')]
+     +  where [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')] = _d5(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...ed=False, target_store=None),), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:391: AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.DRIFT: 'DRIFT'>, 'RC-O09:explained')]
+E   AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')]
+     +  where [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')] = _d5(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:391: AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')]
+E   AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')]
+     +  where [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')] = _d5(ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:391: AssertionError: assert (<ReconKind.MISMATCH: 'MISMATCH'>, 'RC-O09:withdraw') in [(<ReconKind.MATCH: 'MATCH'>, 'RC-O09')]
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_compare.py::test_d5_withdraw_event_halts_and_voids_live_whatever_the_balance[delta0-WITHDRAW]
+FAILED tests/unit/recon/test_compare.py::test_d5_withdraw_event_halts_and_voids_live_whatever_the_balance[delta0-ADMIN_WITHDRAW]
+FAILED tests/unit/recon/test_compare.py::test_d5_withdraw_event_halts_and_voids_live_whatever_the_balance[delta1-WITHDRAW]
+FAILED tests/unit/recon/test_compare.py::test_d5_withdraw_event_halts_and_voids_live_whatever_the_balance[delta1-ADMIN_WITHDRAW]
+4 failed, 230 passed in 21.89s

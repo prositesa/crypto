@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config"
+ ],
+ "started_utc": "2026-10-29T14:34:01.641594+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 110920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 44.3,
+   "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}",
+   "files": 1630,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 95
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config",
+      "kind": "failed",
+      "fingerprint": "8e15760cefe4736e0a91f270f602adc80df70ed46b8e0cec8b1c5831b51a0695",
+      "lines": [
+       "E       assert 511 == 493"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

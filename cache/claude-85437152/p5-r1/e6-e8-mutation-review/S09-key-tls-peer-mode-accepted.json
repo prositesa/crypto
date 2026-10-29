@@ -1,0 +1,16 @@
+{
+  "task": "E7",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+  "failing": [
+    "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4]",
+    "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5]"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 169
+  }
+}

@@ -1,0 +1,28 @@
+# V05: FOK all-or-nothing guard removed
+# file: src/trader_domain/venue_core.py
+# old:
+                request.tif is TimeInForce.FOK
+
+# new:
+                False and request.tif is TimeInForce.FOK
+
+# rc=1
+
+............................................F........................... [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+__________ test_fok_failure_is_atomic_and_does_not_consume_liquidity __________
+
+    def test_fok_failure_is_atomic_and_does_not_consume_liquidity() -> None:
+        engine, _ = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        before = engine.wallet, engine.collateral, engine.quantity
+        refused = engine.accept(order(engine.profile, quantity="2", price="101", tif=TimeInForce.FOK))
+>       assert refused.rejection_code == -5021
+E       AssertionError: assert None == -5021
+E        +  where None = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...on='IOC_REMAINDER', rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').rejection_code
+
+tests\unit\sim\test_venue_core.py:68: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_fok_failure_is_atomic_and_does_not_consume_liquidity
+1 failed, 87 passed in 3.44s

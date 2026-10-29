@@ -1,0 +1,11 @@
+.....................F.................................................. [ 93%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None) == Refusal(code=<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>)
+     +  where Refusal(code=<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>) = <class 'trader_domain.exec_plan.Refusal'>(<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>)
+     +    where <class 'trader_domain.exec_plan.Refusal'> = plan.Refusal
+     +    and   <RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'> = RiskCode.SIZE_BELOW_MINIMUM
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_plan.py:335: AssertionError: assert DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None) == Refusal(code=<RiskCode.SIZE_BELOW_MINIMUM: 'RISK.SIZE_BELOW_MINIMUM'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_plan.py::test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound[min_notional-delta0-False]
+1 failed, 76 passed in 5.36s

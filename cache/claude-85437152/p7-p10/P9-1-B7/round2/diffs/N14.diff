@@ -1,0 +1,10 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -277,7 +277,6 @@
+                         row.provider_id.value,
+                         row.account_id,
+                         None if row.terms_status is None else row.terms_status.value,
+-                        None if row.plan is None else row.plan.value,
+                         row.added_utc_ns,
+                         row.removed_utc_ns,
+                     )

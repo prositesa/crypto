@@ -1,0 +1,34 @@
+........................................................................ [ 10%]
+......................................................F................. [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+...........F............................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+................................................................         [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+      
+      At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_intent_table.py:77: AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+E   assert 2 == 1
+    Failing test case: test_op2_approved_payload_immutable_and_one_tx1_dispatch(
+        # The test always failed when commented parts were varied together.
+        repeats=2,
+        changed_size=1,  # or any other generated value
+        elapsed_ns=0,  # or any other generated value
+    )
+    Explanation:
+        These lines were always and only run by failing test cases:
+            C:\Users\NSDAA\AppData\Local\Temp\m5r\ov\o08\trader_domain\exec_machine.py:2211
+            C:\Users\NSDAA\AppData\Local\Temp\m5r\ov\o08\trader_domain\exec_machine.py:2212
+    
+    You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEECQQFBAA==') as a decorator on your test function
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_oms_properties.py:370: assert 2 == 1
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1
+FAILED tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch
+2 failed, 710 passed in 62.54s (0:01:02)

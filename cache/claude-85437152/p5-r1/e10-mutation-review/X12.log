@@ -1,0 +1,13 @@
+# X12: SimSettings accepts a PAPER book
+# file: src/trader/adapters/sim/settings.py
+# old:
+        if self.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST}:
+
+# new:
+        if self.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.PAPER}:
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 4.37s

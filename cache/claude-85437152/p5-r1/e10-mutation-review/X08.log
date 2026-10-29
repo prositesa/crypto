@@ -1,0 +1,13 @@
+# X08: set_leverage allowed with an open position / working order
+# file: src/trader/adapters/sim/exchange.py
+# old:
+            if core.quantity or any(row.status in _WORKING for row in core.orders.values()):
+
+# new:
+            if False:
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.40s

@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_signout_without_a_runner_is_refused_before_the_journal"
+ ],
+ "started_utc": "2026-10-29T16:29:13.305867+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142716,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_signout_without_a_runner_is_refused_before_the_journal",
+      "kind": "failed",
+      "fingerprint": "9c8a98ea9176d598d1fc6add655556f6d11a09cb84e16c7bd447e704d912bcea",
+      "lines": [
+       "E           AssertionError: assert 4 == 3",
+       "E            +  where 4 = len((JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000', record=DayAnchorRecord(kind=<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, at_utc_ns=1792001200000000000, v=1, utc_day=20740, previous_last_hash='0000000000000000000000000000000000000000000000000000000000000000', previous_records=0), record_hash='e07f92c8cd6006c278273f607d13cbe04d3408a",
+       "E            +    where (JournalEntry(prev_hash='0000000000000000000000000000000000000000000000000000000000000000', record=DayAnchorRecord(kind=<RecordKind.DAY_ANCHOR: 'DAY_ANCHOR'>, at_utc_ns=1792001200000000000, v=1, utc_day=20740, previous_last_hash='0000000000000000000000000000000000000000000000000000000000000000', previous_records=0), record_hash='e07f92c8cd6006c278273f607d13cbe04d3408a68bf85",
+       "E            +      where replay = <trader.agent.brain.journal.BrainJournal object at 0x?>.replay"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

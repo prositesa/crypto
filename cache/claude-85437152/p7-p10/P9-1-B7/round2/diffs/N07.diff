@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -102,7 +102,7 @@
+     }
+ )
+ # Settings verbs after which an enabled provider must still name its forecaster model.
+-_MODEL_BOUND = frozenset({AdminVerb.PROVIDER_ENABLE, AdminVerb.ROLES_SET})
++_MODEL_BOUND = frozenset({AdminVerb.PROVIDER_ENABLE})
+ _SWITCH_TARGET_STATES = frozenset({ProviderBookState.OK, ProviderBookState.OK_WARN})
+ _UNUSABLE_STATES = frozenset(
+     {ProviderBookState.DISABLED, ProviderBookState.NOT_INSTALLED, ProviderBookState.UNAVAILABLE}

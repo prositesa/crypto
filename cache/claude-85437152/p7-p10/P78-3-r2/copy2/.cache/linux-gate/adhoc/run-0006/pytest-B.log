@@ -1,0 +1,105 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_brain_status.py tests/unit/brain/test_provider_status.py -q -rf -p no:cacheprovider
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+.FFF........................                                             [100%]
+=================================== FAILURES ===================================
+____________ test_another_claude_version_wins_over_any_sign_in[K01] ____________
+
+status = 'K01'
+
+    @pytest.mark.parametrize("status", [None, "K01", "S11", "S25"])
+    def test_another_claude_version_wins_over_any_sign_in(status: str | None) -> None:
+        """A wrong binary's status is no evidence about the account: its sign-in stays UNKNOWN."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=None if status is None else _stdout(_CLAUDE, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+        assert report.installed is True
+        assert (report.cli_version, report.version_ok) == ("2.1.300", False)
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'claude.ai') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'claude.ai',
+E           )
+
+tests/unit/brain/test_provider_status.py:101: AssertionError
+____________ test_another_claude_version_wins_over_any_sign_in[S11] ____________
+
+status = 'S11'
+
+    @pytest.mark.parametrize("status", [None, "K01", "S11", "S25"])
+    def test_another_claude_version_wins_over_any_sign_in(status: str | None) -> None:
+        """A wrong binary's status is no evidence about the account: its sign-in stays UNKNOWN."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=None if status is None else _stdout(_CLAUDE, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+        assert report.installed is True
+        assert (report.cli_version, report.version_ok) == ("2.1.300", False)
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (False, 'none') == (None, None)
+E         
+E         At index 0 diff: False != None
+E         
+E         Full diff:
+E           (
+E         +     False,
+E         -     None,
+E         ?     ^
+E         +     'none',
+E         ?     ^^   +
+E         -     None,
+E           )
+
+tests/unit/brain/test_provider_status.py:101: AssertionError
+____________ test_another_claude_version_wins_over_any_sign_in[S25] ____________
+
+status = 'S25'
+
+    @pytest.mark.parametrize("status", [None, "K01", "S11", "S25"])
+    def test_another_claude_version_wins_over_any_sign_in(status: str | None) -> None:
+        """A wrong binary's status is no evidence about the account: its sign-in stays UNKNOWN."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=None if status is None else _stdout(_CLAUDE, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+        assert report.installed is True
+        assert (report.cli_version, report.version_ok) == ("2.1.300", False)
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'api_key') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'api_key',
+E           )
+
+tests/unit/brain/test_provider_status.py:101: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[K01]
+FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]
+FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S25]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:37:22.095398+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80956, "steps": {"snapshot": {"exit": 0, "seconds": 18.4, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 169}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[K01]", "kind": "failed", "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6", "lines": ["E       AssertionError: assert (True, 'claude.ai') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'claude.ai',", "E           )"]}, {"id": "tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]", "kind": "failed", "fingerprint": "3c9af7d12d8cf3c0c2828fc812168ee9d73bee4126ef6a707e09cbd24983eccc", "lines": ["E       AssertionError: assert (False, 'none') == (None, None)", "E", "E         At index 0 diff: False != None", "E", "E         Full diff:", "E           (", "E         +     False,", "E         -     None,", "E         ?     ^", "E         +     'none',", "E         ?     ^^   +", "E         -     None,", "E           )"]}, {"id": "tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S25]", "kind": "failed", "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81", "lines": ["E       AssertionError: assert (True, 'api_key') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'api_key',", "E           )"]}], "skips": {}}}}}

@@ -1,0 +1,10 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -559,7 +559,6 @@
+         if (
+             view is None
+             or view.runner is not session
+-            or (view.provider_id, view.account_id) != (native.provider_id, native.account_id)
+             or view.state in SIGNIN_FINAL_STATES
+         ):
+             raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")

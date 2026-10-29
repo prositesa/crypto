@@ -1,0 +1,83 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_login_corpus.py -q -rf -p no:cacheprovider
+........................................................................ [ 57%]
+.........F.........................F..................                   [100%]
+=================================== FAILURES ===================================
+____ test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt] _____
+
+path = PosixPath('/work/tests/fixtures/brain/agy_cli/login/l25-plural-pw-prompt.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parents[1].name}/{path.stem}")
+    def test_every_cell_gives_the_view_it_names(path: Path) -> None:
+        cell = load_cell(path)
+        view = extract_login(cell.screen(), SPECS[cell.provider])
+>       assert _view_fields(view) == cell.expect
+E       AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E         
+E         Common items:
+E         {'paste_prompt': False,
+E          'refusal': None,
+E          'refused_host': None,
+E          'success': False,
+E          'token_shaped': False,
+E          'url_ok': False}
+E         Differing items:
+E         {'password_prompt': False} != {'password_prompt': True}
+E         
+E         Full diff:
+E           {
+E               'url_ok': False,
+E               'refusal': None,
+E               'refused_host': None,
+E               'paste_prompt': False,
+E         -     'password_prompt': True,
+E         ?                        ^^^
+E         +     'password_prompt': False,
+E         ?                        ^^^^
+E               'token_shaped': False,
+E               'success': False,
+E           }
+
+tests/unit/brain/test_login_corpus.py:220: AssertionError
+___ test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt] ___
+
+path = PosixPath('/work/tests/fixtures/brain/claude_cli/login/l25-plural-pw-prompt.json')
+
+    @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parents[1].name}/{path.stem}")
+    def test_every_cell_gives_the_view_it_names(path: Path) -> None:
+        cell = load_cell(path)
+        view = extract_login(cell.screen(), SPECS[cell.provider])
+>       assert _view_fields(view) == cell.expect
+E       AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}
+E         
+E         Common items:
+E         {'paste_prompt': False,
+E          'refusal': None,
+E          'refused_host': None,
+E          'success': False,
+E          'token_shaped': False,
+E          'url_ok': False}
+E         Differing items:
+E         {'password_prompt': False} != {'password_prompt': True}
+E         
+E         Full diff:
+E           {
+E               'url_ok': False,
+E               'refusal': None,
+E               'refused_host': None,
+E               'paste_prompt': False,
+E         -     'password_prompt': True,
+E         ?                        ^^^
+E         +     'password_prompt': False,
+E         ?                        ^^^^
+E               'token_shaped': False,
+E               'success': False,
+E           }
+
+tests/unit/brain/test_login_corpus.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]
+FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:37:50.650176+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78224, "steps": {"snapshot": {"exit": 0, "seconds": 21.0, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 124}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]", "kind": "failed", "fingerprint": "33dd5bac168e30bf96a5fbe64dd57cc438bfd148b154b99d84bcee7a8cb08cc5", "lines": ["E       AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E         Common items:", "E         {'paste_prompt': False,", "E          'refusal': None,", "E          'refused_host': None,", "E          'success': False,", "E          'token_shaped': False,", "E          'url_ok': False}", "E         Differing items:", "E         {'password_prompt': False} != {'password_prompt': True}", "E", "E         Full diff:", "E           {", "E               'url_ok': False,", "E               'refusal': None,", "E               'refused_host': None,", "E               'paste_prompt': False,", "E         -     'password_prompt': True,", "E         ?                        ^^^", "E         +     'password_prompt': False,", "E         ?                        ^^^^", "E               'token_shaped': False,", "E               'success': False,", "E           }"]}, {"id": "tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]", "kind": "failed", "fingerprint": "33dd5bac168e30bf96a5fbe64dd57cc438bfd148b154b99d84bcee7a8cb08cc5", "lines": ["E       AssertionError: assert {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': False, 'token_shaped': False, 'success': False} == {'url_ok': False, 'refusal': None, 'refused_host': None, 'paste_prompt': False, 'password_prompt': True, 'token_shaped': False, 'success': False}", "E", "E         Common items:", "E         {'paste_prompt': False,", "E          'refusal': None,", "E          'refused_host': None,", "E          'success': False,", "E          'token_shaped': False,", "E          'url_ok': False}", "E         Differing items:", "E         {'password_prompt': False} != {'password_prompt': True}", "E", "E         Full diff:", "E           {", "E               'url_ok': False,", "E               'refusal': None,", "E               'refused_host': None,", "E               'paste_prompt': False,", "E         -     'password_prompt': True,", "E         ?                        ^^^", "E         +     'password_prompt': False,", "E         ?                        ^^^^", "E               'token_shaped': False,", "E               'success': False,", "E           }"]}], "skips": {}}}}}

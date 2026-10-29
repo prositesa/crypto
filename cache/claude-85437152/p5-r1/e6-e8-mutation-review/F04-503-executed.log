@@ -1,0 +1,12 @@
+......................................................F................. [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 1 == 0
+     +  where 1 = len({1: Order(identity=1, segment='fapi', symbol='BTCUSDT', client_id='fixture-order-one', side='BUY', kind='LIMIT', tif='...uote=Fraction(0, 1), modify_id=None, queue_revision=0, algo_id=None, stp='EXPIRE_MAKER', contract_size=Fraction(1, 1))})
+     +    where {1: Order(identity=1, segment='fapi', symbol='BTCUSDT', client_id='fixture-order-one', side='BUY', kind='LIMIT', tif='...uote=Fraction(0, 1), modify_id=None, queue_revision=0, algo_id=None, stp='EXPIRE_MAKER', contract_size=Fraction(1, 1))} = FakeBinance(symbols=3,orders=1,algos=0).orders
+     +  and   0 = FidelityCase(label='unavailable', value='REFUSE_503', expected=0, citation='BX-ERR-01..05 / BX-DC-01; deterministic fault injection').expected
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:88: AssertionError: assert 1 == 0
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_fake_fidelity.py::test_execution_truth_is_independent_of_response[unavailable [BX-ERR-01..05 / BX-DC-01; deterministic fault injection]]
+1 failed, 155 passed in 3.81s

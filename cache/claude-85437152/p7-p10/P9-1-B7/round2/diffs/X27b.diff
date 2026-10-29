@@ -1,0 +1,11 @@
+--- a/src/trader_domain/brain_adminwire.py
++++ b/src/trader_domain/brain_adminwire.py
+@@ -266,7 +266,7 @@
+             for name in ("account_id", "plan", "switch_reason", "session_id")
+             if getattr(self, name) is not None
+         )
+-        if given != _ACTION_FIELDS.get(self.verb):
++        if not given or not given <= _ACTION_FIELDS.get(self.verb, frozenset()):
+             raise ValueError("action fields do not match the verb")
+         return self
+ 

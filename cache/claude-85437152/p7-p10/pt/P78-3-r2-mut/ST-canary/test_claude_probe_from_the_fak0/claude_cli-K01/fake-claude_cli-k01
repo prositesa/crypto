@@ -1,0 +1,6 @@
+#!C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe -I
+"""The fake claude_cli K01, written by tests.unit.brain.fakecli."""
+import runpy
+import sys
+sys.argv[1:1] = ['--config', 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\pt\\P78-3-r2-mut\\ST-canary\\test_claude_probe_from_the_fak0\\claude_cli-K01\\fake-claude_cli-k01.json']
+runpy.run_path('C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3-r2\\copy-eng\\tests\\unit\\brain\\fakecli\\fake_cli.py', run_name='__main__')

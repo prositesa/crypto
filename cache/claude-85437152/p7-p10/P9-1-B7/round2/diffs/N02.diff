@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -799,7 +799,7 @@
+         register = terms_of(provider, row.plan)
+         if register is None:
+             raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+-        return row.account_id, register.status
++        return row.account_id, row.terms_status
+ 
+     def _action_reply(
+         self,

@@ -1,0 +1,13 @@
+# X05: event capture re-emits unchanged orders (no dedupe)
+# file: src/trader/adapters/sim/exchange.py
+# old:
+            if old == row:
+                continue
+
+# new:
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.38s

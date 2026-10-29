@@ -1,0 +1,19 @@
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+..........................FFF........................................... [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'guard-stop' not in ('guard-stop',)
+     +  where ('guard-stop',) = ProtectionJoin(kind=<ProtectionKind.VERIFIED: 'VERIFIED'>, stop_price=Decimal('90'), keep_id='core-stop', duplicate_id...SD_M'>, symbol='BTCUSDT'), target_id='guard-stop', quantity=None, after_protection_verified=True, target_store=None),)).duplicate_ids
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:291: AssertionError: assert 'guard-stop' not in ('guard-stop',)
+E   AssertionError: assert 'guard-stop' not in ('guard-stop',)
+     +  where ('guard-stop',) = ProtectionJoin(kind=<ProtectionKind.VERIFIED: 'VERIFIED'>, stop_price=Decimal('90'), keep_id='core-stop', duplicate_id...SD_M'>, symbol='BTCUSDT'), target_id='guard-stop', quantity=None, after_protection_verified=True, target_store=None),)).duplicate_ids
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:291: AssertionError: assert 'guard-stop' not in ('guard-stop',)
+E   AssertionError: assert 'guard-stop' not in ('guard-stop',)
+     +  where ('guard-stop',) = ProtectionJoin(kind=<ProtectionKind.VERIFIED: 'VERIFIED'>, stop_price=Decimal('90'), keep_id='core-stop', duplicate_id...SD_M'>, symbol='BTCUSDT'), target_id='guard-stop', quantity=None, after_protection_verified=True, target_store=None),)).duplicate_ids
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:291: AssertionError: assert 'guard-stop' not in ('guard-stop',)
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_decisions.py::test_looser_guard_backstop_is_never_a_core_duplicate_cancel[guard_trigger0]
+FAILED tests/unit/recon/test_decisions.py::test_looser_guard_backstop_is_never_a_core_duplicate_cancel[guard_trigger1]
+FAILED tests/unit/recon/test_decisions.py::test_looser_guard_backstop_is_never_a_core_duplicate_cancel[guard_trigger2]
+3 failed, 231 passed in 21.45s

@@ -1,0 +1,29 @@
+G16u guard_view.py: view headline ignores unverified rows
+edits: [["        if not self.rows or self.unprotected_count:\n", "        if not self.rows:\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+..........F
+================================== FAILURES ===================================
+_______ test_view_headline_is_absent_while_any_position_is_not_verified _______
+
+    def test_view_headline_is_absent_while_any_position_is_not_verified() -> None:
+        unknown = row(
+            ProtectionState.UNKNOWN,
+            (stop(None, "stop-eth"),),
+            instrument=ETH,
+            reason="read failed",
+        )
+        view = RouterDownView((row(legs=(stop(42),)), unknown), 40, "fixture-v1")
+        assert view.verified_count == 1
+        assert view.unprotected_count == 1
+>       assert view.protection_verified_ns is None
+E       AssertionError: assert 42 is None
+E        +  where 42 = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...rice=Decimal('81518.60'), verified_at_utc_ns=None),), reason='read failed')), as_of_ms=40, source_version='fixture-v1').protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:277: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_headline_is_absent_while_any_position_is_not_verified
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 154 passed in 1.66s

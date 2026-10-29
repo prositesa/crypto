@@ -1,0 +1,53 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+.........................FFFFFF.....F................................... [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+.....................................FFFFF.............................. [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   AssertionError: Regex pattern did not match.
+      Expected regex: 'E2_TRADE_REDUCE_EXCEEDS_FILL'
+      Actual message: 'E2_TRADE_FILL_BINDING_MISMATCH'
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_trade_table.py:253: AssertionError: Regex pattern did not match.
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+E   ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o54\trader_domain\exec_machine.py:2886: ValueError: E2_TRADE_FILL_BINDING_MISMATCH
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[tkp]
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[stp]
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[red]
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[cls]
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[emg]
+FAILED tests/unit/execution/test_trade_table.py::test_own_take_profit_or_reduce_fill_lowers_open_quantity_only[xsc]
+FAILED tests/unit/execution/test_trade_table.py::test_reduce_fill_must_be_an_own_reducing_role_within_the_trade_fill[beyond-fill]
+FAILED tests/unit/recon/test_decisions.py::test_partial_take_profit_position_stays_verifiable_and_repairable[True]
+FAILED tests/unit/recon/test_decisions.py::test_partial_take_profit_position_stays_verifiable_and_repairable[False]
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_places_nothing_inside_max_resolve
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing[0]
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing[1]
+12 failed, 803 passed in 48.82s

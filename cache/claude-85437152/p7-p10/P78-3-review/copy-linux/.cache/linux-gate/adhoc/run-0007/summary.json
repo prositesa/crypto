@@ -1,0 +1,93 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan"
+ ],
+ "started_utc": "2026-10-29T14:07:37.451832+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80184,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.7,
+   "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}",
+   "files": 1621,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+      "kind": "failed",
+      "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6",
+      "lines": [
+       "E       AssertionError: assert (True, 'claude.ai') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'claude.ai',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+      "kind": "failed",
+      "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81",
+      "lines": [
+       "E       AssertionError: assert (True, 'api_key') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'api_key',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan",
+      "kind": "failed",
+      "fingerprint": "fb667bac3119f6c202ddbb9f70d4be6bcb37cfc5f2caac60c8b929a15ad5769d",
+      "lines": [
+       "E       AssertionError: assert (33279 & 511) == 493",
+       "E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897).st_mode",
+       "E        +    where os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897) = stat()",
+       "E        +      where stat = PosixPath('<tmp>').stat"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

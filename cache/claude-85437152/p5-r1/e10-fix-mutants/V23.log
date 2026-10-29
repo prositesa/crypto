@@ -1,0 +1,20 @@
+........................................................................ [ 48%]
+.............................................F.......................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+___________________ test_venue_core_refuses_live_book[LIVE] ___________________
+
+book = <RiskBook.LIVE: 'LIVE'>
+
+    @pytest.mark.parametrize("book", list(RiskBook))
+    def test_venue_core_refuses_live_book(book: RiskBook) -> None:
+        p, _ = _scoped(profile(), book)
+        if book is RiskBook.LIVE:
+>           with pytest.raises(ValueError, match="never operates a LIVE book"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests\unit\sim\test_venue_core.py:988: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_venue_core_refuses_live_book[LIVE]
+1 failed, 149 passed in 3.22s

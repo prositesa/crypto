@@ -1,0 +1,26 @@
+........................................................................ [ 48%]
+......................................F................................. [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+__ test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier ___
+
+    def test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier() -> None:
+        engine, _ = core(collateral="40000")
+        assert engine.leverage == 10
+        engine.observe(
+            frame(mark="1000", contract="1000", bids=(("999", "400"),), asks=(("1001", "400"),))
+        )
+        before = engine.quantity, engine.wallet, engine.collateral, engine.entry_price
+        # 300 x 1001 = 300,300 lies in the synthetic 250,000-1,000,000 tier (5x). Its margin at
+        # 10x, 30,030, is inside the 40,000 collateral: only the tier's leverage cap refuses it.
+        assert Fraction(300 * 1001, 10) < 40_000
+        refused = engine.accept(order(engine.profile, quantity="300"))
+>       assert refused.status is OrderStatus.REJECTED
+E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>
+E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED
+
+tests\unit\sim\test_venue_core.py:899: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier
+1 failed, 149 passed in 3.48s

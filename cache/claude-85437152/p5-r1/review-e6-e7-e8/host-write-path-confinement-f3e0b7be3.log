@@ -1,0 +1,100 @@
+F...............................F.....                                   [100%]
+================================== FAILURES ===================================
+____________ test_the_core_write_builder_table_is_empty_before_e8 _____________
+
+    def test_the_core_write_builder_table_is_empty_before_e8() -> None:
+        paths = python_files("src")
+        assert paths
+        actual = {
+>           label_of(path): core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            for path in paths
+            if "WRITE_TABLE" in path.read_text(encoding="utf-8")
+        }
+
+tests\security\test_write_path_confinement.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\security\test_write_path_confinement.py:74: in core_builder_pairs
+    value = ast.literal_eval(declarations[0].value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:106: in literal_eval
+    return _convert(node_or_string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:84: in _convert
+    return tuple(map(_convert, node.elts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:105: in _convert
+    return _convert_signed_num(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:79: in _convert_signed_num
+    return _convert_num(node)
+           ^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:70: in _convert_num
+    _raise_malformed_node(node)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+node = Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+    def _raise_malformed_node(node):
+        msg = "malformed node or string"
+        if lno := getattr(node, 'lineno', None):
+            msg += f' on line {lno}'
+>       raise ValueError(msg + f': {node!r}')
+E       ValueError: malformed node or string on line 14: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+C:\Python314\Lib\ast.py:67: ValueError
+__ test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets ___
+
+    def test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets() -> None:
+        directory = PROJECT_ROOT / "src/trader_safebox/data/allowlist"
+        gate_files = sorted(directory.glob("*.json")) if directory.is_dir() else []
+        approved = frozenset(
+            pair
+            for path in gate_files
+            for pair in allowlist_pairs(json.loads(path.read_text(encoding="utf-8")))
+        )
+        assert not {(method, path) for method, path in approved if gate_pair_refused(method, path)}
+>       builders = frozenset(
+            pair
+            for path in python_files("src/trader")
+            for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+        )
+
+tests\security\test_write_path_confinement.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\security\test_write_path_confinement.py:256: in <genexpr>
+    for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\security\test_write_path_confinement.py:74: in core_builder_pairs
+    value = ast.literal_eval(declarations[0].value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:106: in literal_eval
+    return _convert(node_or_string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:84: in _convert
+    return tuple(map(_convert, node.elts))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:105: in _convert
+    return _convert_signed_num(node)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:79: in _convert_signed_num
+    return _convert_num(node)
+           ^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\ast.py:70: in _convert_num
+    _raise_malformed_node(node)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+node = Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+    def _raise_malformed_node(node):
+        msg = "malformed node or string"
+        if lno := getattr(node, 'lineno', None):
+            msg += f' on line {lno}'
+>       raise ValueError(msg + f': {node!r}')
+E       ValueError: malformed node or string on line 14: Call(func=Name(id='WriteRow', ctx=Load()), args=[Constant(value='BN-UM-ORDER-NEW', kind=None), ..., Constant(value=None, kind=None)], keywords=[])
+
+C:\Python314\Lib\ast.py:67: ValueError
+=========================== short test summary info ===========================
+FAILED tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8
+FAILED tests/security/test_write_path_confinement.py::test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets
+2 failed, 36 passed in 10.09s

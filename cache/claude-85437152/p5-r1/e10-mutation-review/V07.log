@@ -1,0 +1,41 @@
+# V07: per-update level budget not consumed by fills
+# file: src/trader_domain/venue_core.py
+# old:
+                self._budget[(request.side, level_price)] -= amount
+
+# new:
+
+# rc=1
+
+...............................................F........................ [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+___ test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget ____
+
+    def test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        first = engine.accept(order(engine.profile, quantity="2", price="100", tif=TimeInForce.GTC))
+        second = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="100", tif=TimeInForce.GTC)
+        )
+        clock.advance_ns(1)
+        engine.observe(
+            frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("100", "5"),))
+        )
+        assert not engine.orders[first.order_id].fills
+        assert not engine.orders[second.order_id].fills
+        clock.advance_ns(1)
+        engine.observe(
+            frame(sequence=3, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("99", "3"),))
+        )
+        a, b = engine.orders[first.order_id], engine.orders[second.order_id]
+        assert a.executed_quantity == 2
+>       assert b.executed_quantity == 1
+E       AssertionError: assert Decimal('2') == 1
+E        +  where Decimal('2') = CoreOrder(order_id='SIM-USD_M:BTCUSDT-2', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').executed_quantity
+
+tests\unit\sim\test_venue_core.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget
+1 failed, 87 passed in 3.50s

@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py::test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state -q -p no:cacheprovider
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail _
+
+tmp_path = PosixPath('/scratch/basetemp/test_sigterm_mid_admin_record_0')
+
+    def test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail(
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "journal").mkdir(mode=0o700)
+        first = _child(tmp_path, "ok")
+        assert (first.returncode, first.stdout.strip()) == (0, b"AdminActionStateV2"), first.stderr
+        (path,) = tuple((tmp_path / "journal").iterdir())
+        before = path.read_bytes()
+        with BrainJournal.open(
+            tmp_path / "journal", ManualClock(old.AT_NS), state_digest=provider_state_digest
+        ) as journal:
+            kinds = [type(entry.record) for entry in journal.replay()]
+>       assert kinds == [DayAnchorRecord, BrainAdminRecord, ProviderStateRecord]
+E       AssertionError: assert [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>] == [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>]
+E         
+E         At index 1 diff: <class 'trader_domain.brain_records.ProviderStateRecord'> != <class 'trader_domain.brain_records.BrainAdminRecord'>
+E         
+E         Full diff:
+E           [
+E               <class 'trader_domain.brain_records.DayAnchorRecord'>,
+E         +     <class 'trader_domain.brain_records.ProviderStateRecord'>,
+E               <class 'trader_domain.brain_records.BrainAdminRecord'>,
+E         -     <class 'trader_domain.brain_records.ProviderStateRecord'>,
+E           ]
+
+tests/integration/brain/test_core_runner_loopback.py:373: AssertionError
+______ test_add_mints_content_account_records_terms_shown_then_new_state _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_mints_content_account0')
+
+    def test_add_mints_content_account_records_terms_shown_then_new_state(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            tip = journal.tip
+            reply = applied(
+                controller.handle(action(AdminVerb.ACCOUNT_ADD, plan=VendorPlan.CLAUDE_PRO))
+            )
+            assert reply.account_id == accounts.account_id_of(P, tip)
+            entries = journal.replay()
+            record = entries[-2].record
+>           assert type(record) is BrainAdminRecord
+E           AssertionError: assert <class 'trader_domain.brain_records.ProviderStateRecord'> is BrainAdminRecord
+E            +  where <class 'trader_domain.brain_records.ProviderStateRecord'> = type(ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=None, state=<ProviderBookState.NEW: 'NEW'>, until_utc_ns=None, disabled_reason=None, cause=None, consecutive_faults=0))
+
+tests/unit/brain/test_admin_accounts.py:185: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:41:40.919681+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 132876, "steps": {"snapshot": {"exit": 0, "seconds": 12.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail", "kind": "failed", "fingerprint": "c06809084988d5cbd4463a906e1ee3b3c16b520168610b26c381edf97a43b1d0", "lines": ["E       AssertionError: assert [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>] == [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>]", "E", "E         At index 1 diff: <class 'trader_domain.brain_records.ProviderStateRecord'> != <class 'trader_domain.brain_records.BrainAdminRecord'>", "E", "E         Full diff:", "E           [", "E               <class 'trader_domain.brain_records.DayAnchorRecord'>,", "E         +     <class 'trader_domain.brain_records.ProviderStateRecord'>,", "E               <class 'trader_domain.brain_records.BrainAdminRecord'>,", "E         -     <class 'trader_domain.brain_records.ProviderStateRecord'>,", "E           ]"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state", "kind": "failed", "fingerprint": "ff45f13a2f94a6e42b44cc48fe7d2e9dcbaeacfd24d03e71cd33a0c4db66e025", "lines": ["E           AssertionError: assert <class 'trader_domain.brain_records.ProviderStateRecord'> is BrainAdminRecord", "E            +  where <class 'trader_domain.brain_records.ProviderStateRecord'> = type(ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=None, state=<ProviderBookState.NEW: 'NEW'>, until_utc_ns=None, disabled_reason=None, cause=None, con"]}], "skips": {}}}}}

@@ -1,0 +1,18 @@
+[
+ {
+  "id": "RSC1-wrong-binary-signin-dropped@rsc1-killer",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        signed_in=None if status is None else status.signed_in,\n        auth_method=None if status is None else status.auth_method,\n",
+    "        signed_in=None if status is None or version_refusal is not None else status.signed_in,\n        auth_method=None if status is None or version_refusal is not None else status.auth_method,\n"
+   ]
+  ],
+  "tests": [
+   "-k",
+   "rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)"
+ }
+]

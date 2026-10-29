@@ -1,0 +1,96 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py .tmp-review-witness/test_witness_pure.py .tmp-review-witness/test_witness_linux.py
+........................................................................ [ 42%]
+..................................................F..................... [ 84%]
+.........................F.                                              [100%]
+=================================== FAILURES ===================================
+____ test_lg6_actual_client_with_only_first_five_phases_never_opens_socket _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x720e95f3b120>
+
+    def test_lg6_actual_client_with_only_first_five_phases_never_opens_socket(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        class FirstFive:
+            async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+                assert deadline_ns > 0
+                return (1, 2, 3, 4, 5)
+    
+        class NativeSettings:
+            async def current_settings(self, *, deadline_ns: int) -> Settings:
+                assert deadline_ns > 0
+                return build_settings(valid_bootstrap())
+    
+        attempts: list[str] = []
+    
+        async def no_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            attempts.append(path)
+            raise AssertionError("closed software lock cannot open socket")
+    
+        monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
+        proposed = order(envelope=declared())
+        data = rig(proposed, expected_order())
+        admission = software_live_lock(
+            software_phase_check(FirstFive(), live_requires=19), NativeSettings()
+        )
+        actual = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=admission)
+        data.face._gate = actual
+        result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+>       assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/binance/test_trade_face.py:429: AssertionError
+_____ test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x720e95e58230>
+
+    def test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        class FirstFive:
+            async def passed_phases(self, *, deadline_ns: int) -> tuple[int, ...]:
+                assert deadline_ns > 0
+                return (1, 2, 3, 4, 5)
+    
+        class NativeSettings:
+            async def current_settings(self, *, deadline_ns: int) -> Settings:
+                assert deadline_ns > 0
+                return build_settings(valid_bootstrap())
+    
+        attempts: list[str] = []
+    
+        async def no_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            attempts.append(path)
+            raise AssertionError("closed software lock cannot open socket")
+    
+        monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
+        proposed = order(envelope=declared())
+        data = rig(proposed, expected_order())
+        admission = software_live_lock(
+            software_phase_check(FirstFive(), live_requires=19), NativeSettings()
+        )
+        data.face._gate = SignedVenueClient(
+            ManualClock(0), profile_source=_profile(), live_lock=admission
+        )
+        result = asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=1000000000))
+>       assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+.tmp-review-witness/test_witness_linux.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket
+FAILED .tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects
+2 failed, 169 passed in 4.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:35:13.120451+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91260, "steps": {"snapshot": {"exit": 0, "seconds": 23.1, "tail": "{\"files\": 1710, \"directories\": 169, \"skipped\": 0}", "files": 1710, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 169}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/binance/test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket", "kind": "failed", "fingerprint": "1a4665e461c0dc1b8dc5187f70cfa0b6f5618023fcf4b1473f96aa834acafca7", "lines": ["E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, re", "E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResu", "E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects", "kind": "failed", "fingerprint": "1a4665e461c0dc1b8dc5187f70cfa0b6f5618023fcf4b1473f96aa834acafca7", "lines": ["E       AssertionError: assert <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E        +  where <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, re", "E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.INDETERMINATE: 'INDETERMINATE'>, rule='write:indeterminate', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=<RiskCode.INDETERMINATE: 'EXCH.INDETERMINATE'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResu", "E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/binance/test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket
+  - failed: .tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects
+RED REVIEW-E6E8-E8-LOCAL-REFUSAL-AS-UNKNOWN: pytest-B: 3 finding(s)

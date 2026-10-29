@@ -1,0 +1,46 @@
+PR #34 mutation run, commit 9eb981346af2c19b59043ead899ea36fa9ff98b7
+original sha256 dbefe1d74fd126b20761ebf56631fbb8c794f46a07059ec43aced759b770d68e
+module resolved to: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-8\.cache\mut34\src\trader_domain\release_model.py
+BASELINE rc=0 43 passed in 0.35s
+M01 KILLED rc=1 | begin_activation: BRAIN_ARMED guard removed
+    1 failed, 42 passed in 0.41s
+M02 KILLED rc=1 | begin_activation: UPDATE_HOLD_REQUIRED guard removed (activate with LIVE RUNNING)
+    1 failed, 42 passed in 0.42s
+M03 KILLED rc=1 | begin_activation: brain-release exemption from UPDATE_HOLD dropped
+    1 failed, 42 passed in 0.67s
+M04 SURVIVED rc=0 | DISK_FREE_MIN_GIB 10 -> 11
+    43 passed in 0.33s
+M05 KILLED rc=1 | begin_activation: ORDER_IN_FLIGHT guard removed
+    1 failed, 42 passed in 0.57s
+M06 KILLED rc=1 | CRASH_ROLLBACK_LIMIT 3 -> 4
+    1 failed, 42 passed in 0.50s
+M07 KILLED rc=1 | crash comparison >= -> >
+    1 failed, 42 passed in 0.50s
+M08 KILLED rc=1 | crash rule checked at G7 instead of G8
+    1 failed, 42 passed in 0.46s
+M09 KILLED rc=1 | ROLLED_BACK / STUCK_SAFE choice inverted
+    26 failed, 17 passed in 0.72s
+M10 SURVIVED rc=0 | G8 crash rollback ignores an unsupported previous schema (ROLLED_BACK, not STUCK_SAFE)
+    43 passed in 0.42s
+M11 KILLED rc=1 | skip G5: a failed G5 counts as passed
+    3 failed, 40 passed in 0.59s
+M12 KILLED rc=1 | rollback / STUCK_SAFE voids the lva_ and UPDATE_HOLD
+    16 failed, 27 passed in 0.68s
+M13 KILLED rc=1 | ACTIVE voids the lva_ and UPDATE_HOLD
+    2 failed, 41 passed in 2.42s
+M14 SURVIVED rc=0 | a passed gate stays in ACTIVATING; HEALTH_WAIT is never entered
+    43 passed in 0.39s
+M15 SURVIVED rc=0 | apply_gate: native-bool check on passed removed
+    43 passed in 0.33s
+M16 SURVIVED rc=0 | ReleaseFacts: positions_verified dropped from the native-bool check
+    43 passed in 0.43s
+M17 KILLED rc=1 | ReleaseProgress: LIVE-requires-UPDATE_HOLD invariant removed
+    1 failed, 42 passed in 0.48s
+M18 SURVIVED rc=0 | ReleaseProgress: HEALTH_WAIT-requires-history check removed
+    43 passed in 0.32s
+M19 SURVIVED rc=0 | ReleaseProgress: ordered-gate-prefix check removed
+    43 passed in 0.50s
+M20 SURVIVED rc=0 | rollback / STUCK_SAFE wipes the passed-gate history
+    43 passed in 0.26s
+scratch restored sha256 dbefe1d74fd126b20761ebf56631fbb8c794f46a07059ec43aced759b770d68e
+worktree original sha256 dbefe1d74fd126b20761ebf56631fbb8c794f46a07059ec43aced759b770d68e

@@ -1,0 +1,23 @@
+mutant N04-okx-passphrase-header-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+    "ok-access-passphrase",
+
++++ new
+
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (3.3s)
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-PASSPHRASE: Tr4derPass!-Tr4derPass!]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]
+>           assert redact_text(text) == redacted, text
+E           AssertionError: ok-access-passphrase: aB1aB1aB1aB1aB1aB1
+E           assert 'ok-access-***' == '***'
+E             
+E             - ***
+E             + ok-access-***
+
+tests\security\test_secret_sinks.py:312: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-OK-ACCESS-PASSPHRASE: Tr4derPass!-Tr4derPass!]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]
+2 failed, 100 passed in 1.43s

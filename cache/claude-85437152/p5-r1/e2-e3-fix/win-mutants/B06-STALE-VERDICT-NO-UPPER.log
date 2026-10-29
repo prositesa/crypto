@@ -1,0 +1,21 @@
+........................................................................ [  8%]
+........................................................F............... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+     +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<Ven...'82760.00'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), protected_quantity=Decimal('0')).state
+     +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED
+     +    where <enum 'IntentState'> = m.IntentState
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:139: AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_intent_table.py::test_dispatch_recheck_failure_rejects_and_releases[age]
+1 failed, 814 passed in 47.15s

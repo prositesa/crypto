@@ -1,0 +1,205 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py .tmp-review-witness/test_witness_pure.py .tmp-review-witness/test_witness_linux.py
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+........................F..                                              [100%]
+=================================== FAILURES ===================================
+_____ test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline _____
+
+fut = <coroutine object SignedVenueClient._roundtrip at 0x77c380c57600>
+timeout = 3
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/adapters/base/sbox_client.py:293: in _roundtrip
+    reply = await self._receive(reader, limits, deadline_ns)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:331: in _receive
+    header = first + await reader.readexactly(3)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/streams.py:786: in readexactly
+    await self._wait_for_data('readexactly')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <StreamReader eof transport=<_SelectorSocketTransport closed fd=15>>
+func_name = 'readexactly'
+
+    async def _wait_for_data(self, func_name):
+        """Wait until feed_data() or feed_eof() is called.
+    
+        If stream was paused, automatically resume it.
+        """
+        # StreamReader uses a future to link the protocol feed_data() method
+        # to a read coroutine. Running two read coroutines at the same time
+        # would have an unexpected behaviour. It would not possible to know
+        # which coroutine would get the next data.
+        if self._waiter is not None:
+            raise RuntimeError(
+                f'{func_name}() called while another coroutine is '
+                f'already waiting for incoming data')
+    
+        assert not self._eof, '_wait_for_data after EOF'
+    
+        # Waiting for data while paused will make deadlock, so prevent it.
+        # This is essential for readexactly(n) for case when n > self._limit.
+        if self._paused:
+            self._paused = False
+            self._transport.resume_reading()
+    
+        self._waiter = self._loop.create_future()
+        try:
+>           await self._waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/streams.py:556: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_w8_reply_frame_ceiling_bi0')
+
+    def test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline(tmp_path: Path) -> None:
+        async def check() -> None:
+            release = asyncio.Event()
+            done = asyncio.Event()
+    
+            async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+                try:
+                    size = struct.unpack("!I", await reader.readexactly(4))[0]
+                    await reader.readexactly(size)
+                    writer.write(b"\x00")
+                    await writer.drain()
+                    await release.wait()
+                finally:
+                    writer.close()
+                    await writer.wait_closed()
+                    done.set()
+    
+            path = tmp_path / "frame.sock"
+            listener = await asyncio.start_unix_server(server, path=str(path))
+            writer: asyncio.StreamWriter | None = None
+            try:
+                reader, writer = await asyncio.open_unix_connection(str(path))
+                data, request_id = request_frame(_request())
+                call = SignedVenueClient(
+                    ManualClock(0), profile_source=None, live_lock=None
+                )._roundtrip(
+                    reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 30000000000
+                )
+                with pytest.raises(ChannelFailureError) as caught:
+                    await asyncio.wait_for(call, timeout=3)
+                assert caught.value.phase is ChannelPhase.READ
+                assert caught.value.reason == "DEADLINE"
+            finally:
+                release.set()
+                if writer is not None:
+                    writer.close()
+                    await writer.wait_closed()
+                await asyncio.wait_for(done.wait(), timeout=2)
+                listener.close()
+                await listener.wait_closed()
+    
+>       asyncio.run(check())
+
+.tmp-review-witness/test_witness_linux.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+.tmp-review-witness/test_witness_linux.py:107: in check
+    await asyncio.wait_for(call, timeout=3)
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x77c37f8e8c00>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED .tmp-review-witness/test_witness_linux.py::test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline
+1 failed, 170 passed in 8.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:14:38.038664+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96208, "steps": {"snapshot": {"exit": 0, "seconds": 26.1, "tail": "{\"files\": 1710, \"directories\": 169, \"skipped\": 0}", "files": 1710, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 170}, "deselected": 0, "failures": [{"id": ".tmp-review-witness/test_witness_linux.py::test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-review-witness/test_witness_linux.py::test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline
+RED REVIEW-E6E8-S08-REPLY-FRAME-CEILING-DROPPED: pytest-B: 2 finding(s)

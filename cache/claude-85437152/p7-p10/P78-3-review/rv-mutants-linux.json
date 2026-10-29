@@ -1,0 +1,62 @@
+[
+ {
+  "id": "RF2-launcher-world-writable",
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "edits": [
+   [
+    "LAUNCHER_MODE: Final = 0o755",
+    "LAUNCHER_MODE: Final = 0o777"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "launcher written world-writable (0777) instead of 0755"
+ },
+ {
+  "id": "RFC2-ready-before-output",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "    ready_fd = plan.ready_fd\n    if ready_fd is not None:\n        _write_all(ready_fd, READY)\n        os.close(ready_fd)\n",
+    ""
+   ],
+   [
+    "    _flood(2, _count(behaviour, \"stderr_flood_bytes\"))\n",
+    "    ready_fd = plan.ready_fd\n    if ready_fd is not None:\n        _write_all(ready_fd, READY)\n        os.close(ready_fd)\n    _flood(2, _count(behaviour, \"stderr_flood_bytes\"))\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "READY reported before any output byte is written"
+ },
+ {
+  "id": "RP1-claude-dir-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)"
+ },
+ {
+  "id": "RP2-claude-auth-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)"
+ }
+]

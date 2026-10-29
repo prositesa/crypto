@@ -1,0 +1,124 @@
+................F....................................................... [ 48%]
+................................................................F....... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True] _
+
+reusable = True
+
+    @pytest.mark.parametrize("reusable", [False, True])
+    def test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution(
+        reusable: bool,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(closed_client_id_reusable=reusable)
+            req = order(p)
+            token = DispatchToken(req.dispatch_key)
+            first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            assert first.snapshot is not None
+            assert first.snapshot.status is OrderStatus.FILLED
+            again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+            engine = exchange.cores[p.key]
+            if reusable:
+                # FakeBinance switch: a terminal order's id executes again, visibly twice.
+                assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+                assert again.snapshot is not None
+                assert again.snapshot.order_id != first.snapshot.order_id
+                assert len(engine.fills) == 2
+                assert engine.quantity == 2
+                assert (
+                    sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+                )
+                latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+                assert latest.snapshot is not None
+                assert latest.snapshot.order_id == again.snapshot.order_id
+            else:
+                assert again.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+                assert again.outcome.exchange_code == -4116
+                assert again.snapshot is None
+                assert len(engine.fills) == 1
+                assert engine.quantity == 1
+            # A working order's id is refused under both switch values: -4116, STATE_CONFLICT.
+            working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+            placed = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.status is OrderStatus.NEW
+            duplicate = await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            assert duplicate.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+            assert duplicate.outcome.exchange_code == -4116
+            assert len([row for row in engine.orders.values() if row.request == working]) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:742: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(closed_client_id_reusable=reusable)
+        req = order(p)
+        token = DispatchToken(req.dispatch_key)
+        first = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        assert first.snapshot is not None
+        assert first.snapshot.status is OrderStatus.FILLED
+        again = await exchange.submit_order(token, req, deadline_ns=DEADLINE)
+        engine = exchange.cores[p.key]
+        if reusable:
+            # FakeBinance switch: a terminal order's id executes again, visibly twice.
+            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert again.snapshot is not None
+            assert again.snapshot.order_id != first.snapshot.order_id
+            assert len(engine.fills) == 2
+            assert engine.quantity == 2
+            assert (
+                sum(call.executed for call in exchange.log if call.client_id == req.client_id) == 2
+            )
+            latest = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert latest.snapshot is not None
+>           assert latest.snapshot.order_id == again.snapshot.order_id
+E           AssertionError: assert 'SIM-USD_M:BTCUSDT-1' == 'SIM-USD_M:BTCUSDT-2'
+E             
+E             - SIM-USD_M:BTCUSDT-2
+E             ?                   ^
+E             + SIM-USD_M:BTCUSDT-1
+E             ?                   ^
+
+tests\unit\sim\test_sim_exchange.py:721: AssertionError
+__ TestSimExchange.test_contract_terminal_client_id_reuse_follows_the_switch __
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x0000024A0D8B0E90>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_terminal_client_id_reuse_follows_the_switch(
+        self, make_venue: VenueFactory
+    ) -> None:
+        for venue in _both(make_venue):
+            venue.place("A")
+            assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
+            again = venue.place("A")
+            if venue.reusable:
+                # The resend executes again; the id then answers with its latest row.
+                assert again == Answer(ACCEPTED, None, "NEW")
+                assert venue.rows("A") == 2
+>               assert venue.query("A") == Answer(ACCEPTED, None, "NEW")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError
+
+tests\contract\venue\suite.py:179: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch
+2 failed, 148 passed in 2.92s

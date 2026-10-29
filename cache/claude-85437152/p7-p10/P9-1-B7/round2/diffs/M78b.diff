@@ -1,0 +1,23 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -51,7 +51,11 @@
+     RAMP_KEYS,
+ )
+ from trader.config.errors import ConfigError
+-from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
++from trader.config.keys import (
++    PROVIDER_ENABLED_KEYS,
++    RISK_MAX_RISK_PER_TRADE_FRACTION,
++    default_registry,
++)
+ from trader.config.registry import DefaultKind
+ from trader.config.settings import Settings
+ from trader.config.vocab import AiReach, KeyClass
+@@ -133,6 +137,7 @@
+     *RAMP_KEYS.values(),
+ )
+ _CYCLE_KEYS = (
++    RISK_MAX_RISK_PER_TRADE_FRACTION,
+     *_LEGACY_CYCLE_KEYS,
+     AI_EARLY_SYMBOLS,
+     AI_EARLY_CYCLE_OFFSET_S,

@@ -1,0 +1,23 @@
+G20 guard_view.py: leg prices not validated
+edits: [["            _positive_decimal(self.price, \"protective order price\")\n", "            pass\n"]]
+exit=1
+
+........................................................................ [ 45%]
+...................................................F
+================================== FAILURES ===================================
+___________ test_protective_order_prices_are_validated[STOP-price0] ___________
+
+kind = <ProtectiveKind.STOP: 'STOP'>, price = Decimal('0')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN"), D("Infinity")])
+    @pytest.mark.parametrize("kind", list(ProtectiveKind))
+    def test_protective_order_prices_are_validated(kind: ProtectiveKind, price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:136: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_protective_order_prices_are_validated[STOP-price0]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 123 passed in 1.78s

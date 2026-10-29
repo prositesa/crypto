@@ -1,0 +1,24 @@
+{
+ "F3": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "remove the SIG_IGN handler (its killer runs on Linux only)",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill",
+   "RED adhoc: pytest-B: 2 finding(s)"
+  ]
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume",
+  "failed: tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged"
+ ],
+ "started_utc": "2026-10-29T14:17:49.656648+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 59.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 187
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume",
+      "kind": "failed",
+      "fingerprint": "2297a9a684be92cc70120e07793355265204f51ea6c8e01035d3ff3d565e7c52",
+      "lines": [
+       "E           AssertionError: brain.golive",
+       "E           assert not True",
+       "E            +  where True = any(<generator object test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_adminwire.py::test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged",
+      "kind": "failed",
+      "fingerprint": "6a1a0b943837a56f04e067296fe0759eae3ecd3f76cfaba034d23bb8386c6151",
+      "lines": [
+       "E       AssertionError: assert ('brain.provider.enable', 'brain.provider.disable', 'brain.account.add', 'brain.signin.start', 'brain.signin.code', 'brain.signin.cancel', 'brain.account.activate', 'brain.account.signout', 'brain.account.remove', 'brain.test', 'brain.roles.set', 'brain.cycle.set', 'brain.cli.activate', 'brain.golive') == ('brain.provider.enable', 'brain.provider.disable', 'brain.acc",
+       "E",
+       "E         Left contains one more item: 'brain.golive'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               'brain.provider.enable',",
+       "E               'brain.provider.disable',",
+       "E               'brain.account.add',",
+       "E               'brain.signin.start',",
+       "E               'brain.signin.code',",
+       "E               'brain.signin.cancel',",
+       "E               'brain.account.activate',",
+       "E               'brain.account.signout',",
+       "E               'brain.account.remove',",
+       "E               'brain.test',",
+       "E               'brain.roles.set',",
+       "E               'brain.cycle.set',",
+       "E               'brain.cli.activate',",
+       "E         +     'brain.golive',",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

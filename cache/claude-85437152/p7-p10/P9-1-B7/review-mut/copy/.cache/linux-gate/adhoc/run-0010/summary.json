@@ -1,0 +1,57 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length"
+ ],
+ "started_utc": "2026-10-29T13:58:20.502529+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 83.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "kind": "failed",
+      "fingerprint": "ff000617c33a51b7701a669aa58e1a178616b5174e29813fd22501dab59736ed",
+      "lines": [
+       "E               assert 'Synthetic-PasteCode-7Q2xK9' not in \"SignInView(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CODE_SUBMITTED: 'CODE_SUBMITTED'>, url='https://claude.ai/oauth/authorize?synthetic=1', user_code=None, needs_paste=False, expires_utc_ns=None)BrainAdminRecord(kind=<Rec",
+       "E",
+       "E                 'Synthetic-PasteCode-7Q2xK9' is contained here:",
+       "E                 ?                                                                                                                                                                                                                                                                                                                                                                                             ",
+       "E                   SignInView(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CODE_SUBMITTED: 'CODE_SUBMITTED'>, url='https://claude.ai/oauth/authorize?synthetic=1', user_code=None, needs_paste=False, expires_utc_ns=None)BrainAdminRecord(kind=<RecordKind.BRAIN_ADMIN: 'BRAIN_ADMIN'>, at_",
+       "E                 ?                                                                                                                                                                                                                                                                                                                                                                                             "
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

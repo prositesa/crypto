@@ -1,0 +1,155 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+......F................................................................. [ 38%]
+........................................................................ [ 76%]
+.............................................                            [100%]
+=================================== FAILURES ===================================
+_ test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped _
+
+fut = <Future cancelled>, timeout = 5
+
+    async def wait_for(fut, timeout):
+        """Wait for the single Future or coroutine to complete, with timeout.
+    
+        Returns result of the Future or coroutine.  When a timeout occurs,
+        it cancels fut and raises TimeoutError.  To prevent fut from being
+        cancelled, wrap it in shield().
+    
+        If the wait is cancelled, fut is also cancelled.
+    
+        If fut suppresses the cancellation and returns a value instead,
+        that value is returned.
+    
+        This function is a coroutine.
+        """
+        # The special case for timeout <= 0 is for the following case:
+        #
+        # async def test_waitfor():
+        #     func_started = False
+        #
+        #     async def func():
+        #         nonlocal func_started
+        #         func_started = True
+        #
+        #     try:
+        #         await asyncio.wait_for(func(), 0)
+        #     except asyncio.TimeoutError:
+        #         assert not func_started
+        #     else:
+        #         assert False
+        #
+        # asyncio.run(test_waitfor())
+    
+    
+        if timeout is not None and timeout <= 0:
+            fut = ensure_future(fut)
+    
+            if fut.done():
+                return fut.result()
+    
+            await _cancel_and_wait(fut)
+            try:
+                return fut.result()
+            except exceptions.CancelledError as exc:
+                raise TimeoutError from exc
+    
+        async with timeouts.timeout(timeout):
+>           return await fut
+                   ^^^^^^^^^
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/tasks.py:486: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_kernel_runner_result_is_c0')
+
+    def test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with core(tmp_path) as c:
+                job, stray = probe(c.clock), probe(c.clock, 1)
+                data = HELLO + frame(LinkVerb.STATUS_REPORT, status(c.clock))
+                later = (
+                    (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, stray))),
+                    (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, job))),
+                )
+                async with kernel_runner(c.server, 1131, data, later):
+                    await until(lambda: P in c.runtime._reports)
+                    assert c.runtime._sessions[P].peer_uid == 1131
+                    done = c.runtime.submit(job)
+                    await until(
+                        lambda: any(type(e.record) is AiDispatchRecord for e in c.journal.replay())
+                    )
+                    receipt = await asyncio.wait_for(done, 5)
+                assert receipt.result.request_id == job.request.request_id
+                calls = [e.record for e in c.journal.replay() if type(e.record) is AiCallRecord]
+                assert [call.request_id for call in calls] == [job.request.request_id]
+                stray_rows = [
+                    e.record
+                    for e in c.journal.replay()
+                    if type(e.record) is SecurityEventRecord
+                    and e.record.request_id == stray.request.request_id
+                ]
+                assert [(r.event, r.peer_uid) for r in stray_rows] == [
+                    (SecurityEventKind.UNSOLICITED_RESULT, 1131)
+                ]
+                assert security(c.journal) == [(SecurityEventKind.UNSOLICITED_RESULT, 1131, P)]
+                state = c.runtime.book.state_record(P, ACCOUNT)
+                assert state is not None
+                assert state.state is ProviderBookState.OK
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/integration/brain/test_core_runner_loopback.py:228: in run
+    receipt = await asyncio.wait_for(done, 5)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7a7c3c0a19c0>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:13:19.481429+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143812, "steps": {"snapshot": {"exit": 0, "seconds": 21.4, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 73.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}

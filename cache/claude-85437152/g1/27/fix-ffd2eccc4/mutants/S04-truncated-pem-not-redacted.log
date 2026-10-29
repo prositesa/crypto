@@ -1,0 +1,24 @@
+mutant S04-truncated-pem-not-redacted on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+            r"(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)",
++++ new
+            r"(?:-----END [A-Z0-9 ]*PRIVATE KEY-----)",
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (6.1s)
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[RSA PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[OPENSSH PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[ENCRYPTED PRIVATE KEY]
+E       AssertionError: assert [] == [<SecretKind....PRIVATE_KEY'>]
+E         
+E         Right contains one more item: <SecretKind.PRIVATE_KEY: 'PRIVATE_KEY'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:332: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[RSA PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[OPENSSH PRIVATE KEY]
+FAILED tests/security/test_secret_sinks.py::test_a_pem_cut_off_before_its_end_line_is_redacted_to_the_end[ENCRYPTED PRIVATE KEY]
+4 failed, 98 passed in 3.77s

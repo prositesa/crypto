@@ -1,0 +1,82 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+.............F............                                               [100%]
+=================================== FAILURES ===================================
+_ test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length _
+
+tmp_path = PosixPath('/scratch/basetemp/test_signin_code_reaches_the_r0')
+capfd = <_pytest.capture.CaptureFixture object at 0x79133c5ca3c0>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x79133c5ca120>
+
+    def test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length(
+        tmp_path: Path, capfd: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                refused(
+                    controller.handle(action(AdminVerb.SIGNIN_START, account=account)),
+                    "RUNNER_UNAVAILABLE",
+                )
+                channel = OrderedChannel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    tip = journal.tip
+                    start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    sid = start.session_id
+                    assert sid == accounts.signin_session_id_of(P, account, tip)
+                    assert state_of(runtime, account) is ProviderBookState.SIGNING_IN
+                    async with asyncio.timeout(2):
+                        sent = await channel.sent.get()
+                    assert sent.verb is LinkVerb.SIGNIN_START
+                    assert sent.body == SignInStart(session_id=sid, account_id=account)
+                    assert sid is not None
+                    premature_codes_are_refused(controller, runtime, session, sid, account)
+                    runtime.signin_event(session, event(sid, account))
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert (view.state, view.url, view.needs_paste) == (
+                        SignInState.WAITING_USER,
+                        ALLOWED_URL,
+                        True,
+                    )
+                    reply = applied(controller.handle(code_request(sid)))
+                    record = rows(journal)[-1]
+                    assert record.verb is AdminVerb.SIGNIN_CODE
+                    assert record.code_chars == len(CODE)
+                    assert reply.journal_hash == journal.replay()[-1].record_hash
+                    async with asyncio.timeout(2):
+                        relayed = await channel.sent.get()
+                    assert relayed.verb is LinkVerb.SIGNIN_CODE
+                    assert getattr(relayed.body, "code", None) == CODE
+                    assert not runtime._outbox
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert view.state is SignInState.CODE_SUBMITTED
+                    assert CODE not in repr(view) + repr(record) + repr(code_request(sid))
+                    runtime.signin_event(
+                        session,
+                        event(sid, account, state=SignInState.DONE_OK, url=None, needs_paste=False),
+                    )
+                    assert state_of(runtime, account) is ProviderBookState.CHECKING
+                    refused(controller.handle(code_request(sid)), "SIGNIN_REFUSED")
+                finally:
+                    await runtime.close()
+    
+        asyncio.run(run())
+        stored = b"".join(path.read_bytes() for path in tmp_path.rglob("*") if path.is_file())
+        assert CODE.encode() not in stored
+        captured = capfd.readouterr()
+>       assert CODE not in captured.out + captured.err + caplog.text
+E       AssertionError: assert 'Synthetic-PasteCode-7Q2xK9' not in 'signin code Synthetic-PasteCode-7Q2xK9\n'
+E         
+E         'Synthetic-PasteCode-7Q2xK9' is contained here:
+E           signin code Synthetic-PasteCode-7Q2xK9
+
+tests/unit/brain/test_admin_accounts.py:565: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:13:39.026755+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141800, "steps": {"snapshot": {"exit": 0, "seconds": 19.0, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 13.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 25}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length", "kind": "failed", "fingerprint": "492659271a34958def0c555a8f570c85783204c706c9d5dc75a30a2a5f92133f", "lines": ["E       AssertionError: assert 'Synthetic-PasteCode-7Q2xK9' not in 'signin code Synthetic-PasteCode-7Q2xK9\\n'", "E", "E         'Synthetic-PasteCode-7Q2xK9' is contained here:", "E           signin code Synthetic-PasteCode-7Q2xK9"]}], "skips": {}}}}}

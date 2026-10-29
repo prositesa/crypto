@@ -1,0 +1,16 @@
+........................................................................ [ 46%]
+................FFF..................................................... [ 92%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   assert Fraction(-1, 200) == 0
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:181: assert Fraction(-1, 200) == 0
+E   assert Fraction(1, 200) == 0
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:181: assert Fraction(1, 200) == 0
+E   assert Fraction(-1, 50) == Fraction(-1, 100)
+     +  where Fraction(-1, 100) = Fraction(-1, 100)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:193: assert Fraction(-1, 50) == Fraction(-1, 100)
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[0.005-SELL]
+FAILED tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[-0.005-BUY]
+FAILED tests/contract/venue/test_fake_fidelity.py::test_reduce_only_rechecks_after_foreign_position_flip
+3 failed, 153 passed in 3.38s

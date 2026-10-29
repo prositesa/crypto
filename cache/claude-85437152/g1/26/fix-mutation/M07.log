@@ -1,0 +1,21 @@
+M07 portal_view.py: funding sign flip
+edits: [["            + Fraction(self.funding)\n", "            - Fraction(self.funding)\n"]]
+exit=1
+
+.............................................F
+================================== FAILURES ===================================
+_______________ test_net_pnl_separates_costs_and_signed_funding _______________
+
+    def test_net_pnl_separates_costs_and_signed_funding() -> None:
+        paid = NetPnl(gross=D("100"), commission=D("2"), funding=D("-3"), slippage=D("1"))
+        received = NetPnl(gross=D("100"), commission=D("2"), funding=D("3"), slippage=D("1"))
+>       assert paid.net == D("94")
+E       AssertionError: assert Decimal('100') == Decimal('94')
+E        +  where Decimal('100') = NetPnl(gross=Decimal('100'), commission=Decimal('2'), funding=Decimal('-3'), slippage=Decimal('1')).net
+E        +  and   Decimal('94') = D('94')
+
+tests\unit\domain\test_portal_view.py:227: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_separates_costs_and_signed_funding
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 45 passed in 1.43s

@@ -1,0 +1,88 @@
+# V03: M5-75 crossing GTX accepted at touch
+# file: src/trader_domain/venue_core.py
+# old:
+best <= request.price if request.side is Side.BUY else best >= request.price
+# new:
+best < request.price if request.side is Side.BUY else best > request.price
+# rc=1
+
+........................................F....FF......................... [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+_____ test_lost_response_does_not_reveal_even_an_actual_matching_refusal ______
+
+    def test_lost_response_does_not_reveal_even_an_actual_matching_refusal() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(FaultKind.DROP_RESPONSE, "submit_order", 0, None),))
+            req = order(p, price="101", tif=TimeInForce.GTX)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert not exchange.log[0].executed
+            assert not exchange.cores[p.key].fills
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(FaultKind.DROP_RESPONSE, "submit_order", 0, None),))
+        req = order(p, price="101", tif=TimeInForce.GTX)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+        assert answer.snapshot is None
+>       assert not exchange.log[0].executed
+E       AssertionError: assert not True
+E        +  where True = SimCall(operation='submit_order', dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<Dispatc...PFK745FZWPSH', executed=True, outcome=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, model_version=1, calibration='UNCALIBRATED').executed
+
+tests\unit\sim\test_sim_faults.py:164: AssertionError
+______________ test_crossing_gtx_rejected_even_on_touch[BUY-101] ______________
+
+side = <Side.BUY: 'BUY'>, price = '101'
+
+    @pytest.mark.parametrize(("side", "price"), [(Side.BUY, "101"), (Side.SELL, "99")])
+    def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        result = engine.accept(order(engine.profile, side=side, price=price, tif=TimeInForce.GTX))
+>       assert result.status is OrderStatus.REJECTED
+E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>
+E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED
+
+tests\unit\sim\test_venue_core.py:81: AssertionError
+______________ test_crossing_gtx_rejected_even_on_touch[SELL-99] ______________
+
+side = <Side.SELL: 'SELL'>, price = '99'
+
+    @pytest.mark.parametrize(("side", "price"), [(Side.BUY, "101"), (Side.SELL, "99")])
+    def test_crossing_gtx_rejected_even_on_touch(side: Side, price: str) -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        result = engine.accept(order(engine.profile, side=side, price=price, tif=TimeInForce.GTX))
+>       assert result.status is OrderStatus.REJECTED
+E       AssertionError: assert <OrderStatus.FILLED: 'FILLED'> is <OrderStatus.REJECTED: 'REJECTED'>
+E        +  where <OrderStatus.FILLED: 'FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.REJECTED: 'REJECTED'> = OrderStatus.REJECTED
+
+tests\unit\sim\test_venue_core.py:81: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal
+FAILED tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]
+FAILED tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]
+3 failed, 85 passed in 4.72s

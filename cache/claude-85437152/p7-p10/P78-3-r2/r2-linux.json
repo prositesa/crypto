@@ -1,0 +1,167 @@
+{
+ "RF2-launcher-world-writable": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "desc": "launcher written world-writable (0777) instead of 0755",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "restored_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config",
+   "RED adhoc: pytest-B: 2 finding(s)"
+  ]
+ },
+ "RFC1-driver-raise-signal-check": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "the driver no longer refuses a bad raise_signal (True included)",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15]",
+   "FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']",
+   "FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']",
+   "  - failed: tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]",
+   "RED adhoc: pytest-B: 4 finding(s)"
+  ]
+ },
+ "RFC2-ready-before-output": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "READY reported before any output byte is written",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]",
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]",
+   "  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]",
+   "RED adhoc: pytest-B: 3 finding(s)"
+  ]
+ },
+ "RP1-claude-dir-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-0755-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0750-root-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-0755-other-owner]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner]",
+   "  - failed: tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-0755-other-owner]",
+   "RED adhoc: pytest-B: 5 finding(s)"
+  ]
+ },
+ "RP2-claude-auth-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-root-owner]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-other-owner]",
+   "  - failed: tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-root-owner]",
+   "RED adhoc: pytest-B: 3 finding(s)"
+  ]
+ },
+ "RSC1-inv-wrong-binary-status-read": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "the r1 code: a refused binary's status text is read",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "restored_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[K01]",
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]",
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]",
+   "  - failed: tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S25]",
+   "RED adhoc: pytest-B: 4 finding(s)"
+  ]
+ },
+ "RPW1-plural-dropped": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "the r1 detector: a plural 'Passwords:' prompt is not seen",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+  "restored_sha256": "614ac7c03485338925cccbc8f44586bb64dc87630f131b69ee4ac315238c77b3",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]",
+   "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l25-plural-pw-prompt]",
+   "  - failed: tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l25-plural-pw-prompt]",
+   "RED adhoc: pytest-B: 3 finding(s)"
+  ]
+ }
+}

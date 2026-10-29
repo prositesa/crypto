@@ -1,0 +1,51 @@
+{
+  "status": "CACHE_ONLY_GREEN",
+  "candidate_sha256": "7d1f3c656a6e58f51577a1492d3bb8b72393a9f611c5fe135415401dd7b30f22",
+  "patch_sha256": "7d5ccf3ea34f171278eaed2a2e7439593b46410c2a9cf28c5d241a7e289cbd05",
+  "APP_sha256_before_after": "55cbfd19fd1ed453b290e05cb4f4ce88ca1a0ba74caae8e96a765006b987c896",
+  "APP_identity_held": true,
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/risk/test_paper_native_context.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\two-instrument-canonical-financial-clone-repair-v1\\mypy-shadow-cache",
+        "--shadow-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\native-paper-context-h1-v1\\two-instrument-canonical-financial-clone-repair-v1\\test_paper_native_context.candidate.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p5-dispatch-runtime\\CRYPTO\\tests\\unit\\risk\\test_paper_native_context.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "functional": 0,
+  "native": 0
+}

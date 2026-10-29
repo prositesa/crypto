@@ -1,0 +1,15 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -249,12 +249,6 @@
+         for activation in self._activations.get(provider, ()):
+             if activation.recorded_utc_ns > now:
+                 break
+-            if (
+-                pending is not None
+-                and pending.effective_utc_ns is not None
+-                and pending.effective_utc_ns <= activation.recorded_utc_ns
+-            ):
+-                active = pending
+             pending = None
+             if activation.effective_utc_ns == activation.recorded_utc_ns:
+                 active = activation

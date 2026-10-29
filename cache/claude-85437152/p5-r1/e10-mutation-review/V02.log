@@ -1,0 +1,27 @@
+# V02: M5-74 IOC remainder kept resting
+# file: src/trader_domain/venue_core.py
+# old:
+or request.tif in {TimeInForce.IOC, TimeInForce.FOK}
+# new:
+or request.tif in {TimeInForce.FOK}
+# rc=1
+
+...........................................F............................ [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+________________ test_ioc_remainder_never_survives_later_book _________________
+
+    def test_ioc_remainder_never_survives_later_book() -> None:
+        engine, clock = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        result = engine.accept(order(engine.profile, quantity="3", price="101", tif=TimeInForce.IOC))
+        assert result.executed_quantity == 1
+>       assert result.status is OrderStatus.EXPIRED
+E       AssertionError: assert <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderStatus.EXPIRED: 'EXPIRED'>
+E        +  where <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.EXPIRED: 'EXPIRED'> = OrderStatus.EXPIRED
+
+tests\unit\sim\test_venue_core.py:56: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book
+1 failed, 87 passed in 3.70s

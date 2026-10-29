@@ -1,0 +1,12 @@
+# V19: bracket max-leverage check skipped on increase
+# file: src/trader_domain/venue_core.py
+# old:
+                                self.leverage > tier.max_leverage
+                                or 
+# new:
+                                
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.72s

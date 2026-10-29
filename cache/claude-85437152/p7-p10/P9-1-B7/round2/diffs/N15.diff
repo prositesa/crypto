@@ -1,0 +1,15 @@
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -109,11 +109,7 @@
+     if group not in {*os.getgroups(), os.getegid()}:
+         raise RuntimeRefusedError("NATIVE_BRAINRUN_MEMBERSHIP_REQUIRED")
+     parent = _BRAIN_SOCKET.parent
+-    try:
+-        resolved, info = parent.resolve(strict=True), parent.lstat()
+-    except OSError:
+-        # A missing IMAGE socket directory is a refusal, never created here.
+-        raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED") from None
++    resolved, info = parent.resolve(strict=True), parent.lstat()
+     if resolved != parent:
+         raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED")
+     if (

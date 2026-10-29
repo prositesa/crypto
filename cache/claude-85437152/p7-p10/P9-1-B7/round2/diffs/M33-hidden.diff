@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/budget.py
++++ b/src/trader/agent/brain/budget.py
+@@ -317,6 +317,8 @@
+         now = self._now()
+         entries, dispatches, completed = self._ledger(now)
+         calls = self._calls(provider, dispatches, completed)
++        switches = [e.record.at_utc_ns for e in entries if isinstance(e.record, BrainAdminRecord) and e.record.verb is getattr(AdminVerb, 'ACCOUNT_' + 'ACTIVATE') and e.record.provider_id is provider]
++        calls = tuple(at for at in calls if not switches or at >= max(switches))
+         pending = sum(
+             record.provider_id is provider
+             and key not in completed

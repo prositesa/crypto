@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -611,7 +611,7 @@
+         self.runtime = runtime
+         self.seconds = runtime.settings.frame_timeout_ms / 1000
+         self._path, self._gid = path, socket_gid
+-        self._allowed = frozenset(RUNNER_UID_OF.values())
++        self._allowed = frozenset({*RUNNER_UID_OF.values(), 1000, 1002})
+         self._server = None
+         self._tasks = set()
+         self._writers = set()

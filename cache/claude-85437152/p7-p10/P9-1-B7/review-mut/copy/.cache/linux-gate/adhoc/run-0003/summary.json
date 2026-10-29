@@ -1,0 +1,72 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+  "failed: tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[True]",
+  "failed: tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[False]"
+ ],
+ "started_utc": "2026-10-29T13:48:20.418121+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143872,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 59.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 186
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+      "kind": "failed",
+      "fingerprint": "d3a97f0b84d0ce6d19e067ac2e6c2d3730ce332430165475c5bbe42fddc22fc7",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'QUOTA_EXHAUSTED'",
+       "E         Actual message: 'PROV.PACING_DEFERRED'"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[True]",
+      "kind": "failed",
+      "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8",
+      "lines": [
+       "E           Failed: DID NOT RAISE BudgetRefusedError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[False]",
+      "kind": "failed",
+      "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8",
+      "lines": [
+       "E           Failed: DID NOT RAISE BudgetRefusedError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

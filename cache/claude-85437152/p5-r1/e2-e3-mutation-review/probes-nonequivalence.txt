@@ -1,0 +1,57 @@
+== X05-RECHECK-DRYRUN-ACCEPTED (probe x05)
+ORIGINAL x05 state=REJECTED effects=['RELEASE_RESERVATION']
+MUTANT   x05 state=DISPATCHED effects=['DISPATCH_RECORDED']
+== P01-COINM-RESTING-ALLOWED (probe p01)
+ORIGINAL p01 COIN_M GTC: Refusal(RISK.CALC_FAILURE)
+MUTANT   p01 COIN_M GTC: DispatchPlan tif=GTD price=100000 stop=90000.0
+== P05-MIN-NOTIONAL-DROPPED (probe p05)
+ORIGINAL p05 notional=2482.80000 min=2483.80000: Refusal(RISK.SIZE_BELOW_MINIMUM)
+MUTANT   p05 notional=2482.80000 min=2483.80000: DispatchPlan tif=IOC price=82760.00 stop=81518.60
+== B04-MIN-NOTIONAL-BOUNDARY (probe b04)
+ORIGINAL b04 notional=2482.80000 min=2482.80000: DispatchPlan tif=IOC price=82760.00 stop=81518.60
+MUTANT   b04 notional=2482.80000 min=2482.80000: Refusal(RISK.SIZE_BELOW_MINIMUM)
+== B01-STOP-LIQ-BOUNDARY-BUY (probe b01)
+ORIGINAL b01 liq=trigger=81518.60: Refusal(RISK.CALC_FAILURE)
+MUTANT   b01 liq=trigger=81518.60: DispatchPlan tif=IOC price=82760.00 stop=81518.60
+== B02-STOP-LIQ-SELL-SIDE (probe b02)
+ORIGINAL b02 entry=82760.00 trigger=84000 liq=83500: Refusal(RISK.CALC_FAILURE)
+MUTANT   b02 entry=82760.00 trigger=84000 liq=83500: DispatchPlan tif=IOC price=82760.00 stop=84000
+== B03-STOP-CROSSED-SELL-SIDE (probe b03)
+ORIGINAL b03 entry=82760.00 trigger=84000 mark=trigger: Refusal(RISK.CALC_FAILURE)
+MUTANT   b03 entry=82760.00 trigger=84000 mark=trigger: DispatchPlan tif=IOC price=82760.00 stop=84000
+== J01-EJ-PREV-HASH-UNCHECKED (probe j01)
+ORIGINAL j01 verified=False problems=('EJ_CHAIN_BREAK',)
+MUTANT   j01 verified=True problems=()
+== B12-EJ-CLIENT-ID-CONFLICT (probe b12)
+ORIGINAL b12 client=entL0000000000000000000000000000 halted=True problems=('EJ_CLIENT_ID_CONFLICT',)
+MUTANT   b12 client=entL0000000000000000000000000000 halted=False problems=()
+== R02-RESOLVE-WINDOW-NO-HALT (probe r02)
+ORIGINAL r02 elapsed=120000000001 max=120000000000 halted=True ntc=['NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED']
+MUTANT   r02 elapsed=120000000001 max=120000000000 halted=False ntc=['NTC.RECONCILIATION_PENDING']
+== B07-RESOLVE-WINDOW-BOUNDARY (probe b07)
+ORIGINAL b07 elapsed=120000000000 max=120000000000 halted=True ntc=['NTC.RECONCILIATION_PENDING', 'NTC.RECONCILIATION_FAILED']
+MUTANT   b07 elapsed=120000000000 max=120000000000 halted=False ntc=['NTC.RECONCILIATION_PENDING']
+== R03-TRANSFER-PERMISSION-IGNORED (probe r03)
+ORIGINAL r03 halted=True void_live=True ntc=['NTC.RECONCILIATION_PENDING', 'NTC.WITHDRAWAL_PERMISSION_DETECTED']
+MUTANT   r03 halted=False void_live=False ntc=[]
+== R04-NONMATCH-NO-NTC (probe r04)
+ORIGINAL r04 consistent=False hold=True ntc=['NTC.RECONCILIATION_PENDING']
+MUTANT   r04 consistent=False hold=True ntc=[]
+== R05-UNEXPLAINED-POSITION-PROTECTED (probe r05)
+ORIGINAL r05 d2=[('MISMATCH', 'RC-O07')] actions=[]
+MUTANT   r05 d2=[('MISMATCH', 'RC-O07')] actions=[('PROTECT', Decimal('2'))]
+== B09-REQUIRED-READ-NOT-UNKNOWN (probe b09)
+ORIGINAL b09 orders: consistent=False unknown=['RC-02:required-read'] | algos: consistent=False unknown=['RC-02:required-read'] | positions: consistent=False unknown=['RC-02:required-read']
+MUTANT   b09 orders: consistent=True unknown=[] | algos: consistent=True unknown=[] | positions: consistent=True unknown=[]
+== B11-GUARD-STOP-CANCELLED (probe b11)
+ORIGINAL b11 guard=85 core=90 keep=core-stop dup=() cancel=[] | guard=88 core=90 keep=core-stop dup=() cancel=[] | guard=89 core=90 keep=core-stop dup=() cancel=[]
+MUTANT   b11 guard=85 core=90 keep=core-stop dup=('guard-stop',) cancel=['guard-stop'] | guard=88 core=90 keep=core-stop dup=('guard-stop',) cancel=['guard-stop'] | guard=89 core=90 keep=core-stop dup=('guard-stop',) cancel=['guard-stop']
+== V03-NATIVE-EXPIRY-OK (probe v03)
+ORIGINAL v03 BYBIT_LINEAR: tif=GTC plain=FORM_VALID with_gtd=INVALID | OKX_SWAP: tif=GTC plain=FORM_VALID with_gtd=INVALID | KRAKEN_PF: tif=GTC plain=FORM_VALID with_gtd=INVALID
+MUTANT   v03 BYBIT_LINEAR: tif=GTC plain=FORM_VALID with_gtd=FORM_VALID | OKX_SWAP: tif=GTC plain=FORM_VALID with_gtd=FORM_VALID | KRAKEN_PF: tif=GTC plain=FORM_VALID with_gtd=FORM_VALID
+== V02-UNTRUSTED-READ-ASSESSED (probe v02)
+ORIGINAL v02 BYBIT_LINEAR: direct_untrusted_form=UNKNOWN | OKX_SWAP: direct_untrusted_form=UNKNOWN | KRAKEN_PF: direct_untrusted_form=UNKNOWN
+MUTANT   v02 BYBIT_LINEAR: direct_untrusted_form=UNKNOWN | OKX_SWAP: direct_untrusted_form=UNKNOWN | KRAKEN_PF: direct_untrusted_form=UNKNOWN
+== B10-STABLE-IGNORES-BOOT (probe b10)
+ORIGINAL b10 raised ValueError: RECON_READ_ORDER
+MUTANT   b10 raised ValueError: RECON_READ_ORDER

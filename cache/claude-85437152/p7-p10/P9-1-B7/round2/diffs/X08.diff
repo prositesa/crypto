@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -939,7 +939,7 @@
+         state = runtime.book.state_record(provider, account)
+         if last is None:
+             # The first activation switches away from nothing (C13 governs switches).
+-            if state is not None and state.state in _UNUSABLE_STATES:
++            if False:
+                 raise ActionRefusedError("ACCOUNT_REFUSED")
+         elif state is None or state.state not in _SWITCH_TARGET_STATES:
+             raise ActionRefusedError("ACCOUNT_REFUSED")

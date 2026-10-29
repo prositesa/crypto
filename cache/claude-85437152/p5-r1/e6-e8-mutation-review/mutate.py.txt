@@ -1,0 +1,296 @@
+"""Scratch mutation driver for the PR20 E6-E7-E8 test-strength review (never committed).
+
+Usage: python -I mutate.py <name>...   name = control-win | control-linux | <mutant id> | all-win | all-linux
+Each mutant: back up bytes, apply exact single-occurrence edits, run tests, restore bytes, verify sha256.
+"""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+WT = Path(r"C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7")
+SCRATCH = Path(__file__).resolve().parent
+EVID = Path(r"C:\Users\NSDAA\CRYPTO\.cache\claude-85437152\p5-r1\e6-e8-mutation-review")
+VENV_PY = r"C:\Users\NSDAA\CRYPTO\.venv\Scripts\python.exe"
+GATE_PY = r"C:\Python314\python.exe"
+WIT = ".tmp-review-witness"
+
+FAKE = "tests/contract/venue/binance_venue.py"
+SBOX = "src/trader/adapters/base/sbox_client.py"
+FACE = "src/trader/adapters/binance/trade_face.py"
+ENDP = "src/trader/adapters/binance/trade_endpoints.py"
+LIC = "src/trader/adapters/binance/license.py"
+
+WIN_E6 = ["tests/contract/venue", "--ignore=tests/contract/venue/test_fake_loopback.py"]
+WIN_E8 = [
+    "tests/unit/adapters/binance/test_trade_endpoints.py",
+    "tests/unit/adapters/binance/test_parse_trade.py",
+    "tests/unit/adapters/binance/test_license.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    "tests/unit/transport/test_software_live_lock.py",
+    "tests/unit/execution/test_venue_ports.py",
+    f"{WIT}/test_witness_pure.py",
+    "--deselect",
+    "tests/unit/adapters/binance/test_trade_face.py::"
+    "test_lg6_actual_client_with_only_first_five_phases_never_opens_socket",
+]
+LINUX = [
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/transport/test_software_live_lock.py",
+    "tests/unit/adapters/binance/test_license.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
+    f"{WIT}/test_witness_pure.py",
+    f"{WIT}/test_witness_linux.py",
+]
+LINUX_CONTROL_EXTRA = ["tests/security/test_write_path_confinement.py"]
+
+M527_OLD = """        return VenueResult(
+            await self._run(WriteOperation.ORDER_NEW, token, request, deadline_ns), None
+        )"""
+M527_NEW = """        self._last_reply = None
+        outcome = await self._run(WriteOperation.ORDER_NEW, token, request, deadline_ns)
+        snapshot = None
+        reply = self._last_reply
+        if outcome.data_trustworthy and reply is not None and reply.sent is not None:
+            import json as _json
+
+            from trader_domain.contract_family import ContractFamily as _Family
+            from trader_domain.exchange_models import OrderStatus as _Status
+            from trader_domain.exec_ids import Ownership as _Own
+            from trader_domain.venue_models import AlgoType as _Kind
+
+            body = _json.loads(reply.sent.body)
+            snapshot = VenueOrder(
+                scope=self._scope,
+                key=request.key,
+                family=_Family.CRYPTO_PERPETUAL,
+                order_id=str(body["orderId"]),
+                client_id=request.client_id,
+                side=request.side,
+                order_type=_Kind(request.order_type.value),
+                status=_Status(body["status"]),
+                quantity=request.quantity,
+                executed_quantity=Decimal(body["executedQty"]),
+                price=request.price,
+                average_price=Decimal(body["avgPrice"]),
+                tif=request.tif,
+                good_till_date_ms=request.good_till_date_ms,
+                reduce_only=request.reduce_only,
+                update_time_ms=None,
+                ownership=_Own.OWN,
+            )
+        return VenueResult(outcome, snapshot)"""
+
+MUTANTS: dict[str, dict[str, object]] = {
+    # ---------------- E6 FakeBinance (plan meta-mutants F-01..F-07), Windows -------------
+    "F01-open-cid-reuse": dict(task="E6", file=FAKE, run="win", edits=[(
+        "and (item.status in OPEN_STATUSES or not self.switches.closed_client_id_reusable)",
+        "and (item.status not in OPEN_STATUSES and not self.switches.closed_client_id_reusable)",
+    )]),
+    "F02-reduce-only-grows": dict(task="E6", file=FAKE, run="win", edits=[(
+        "        if order.reduce_only:\n            if position == 0 or position * direction >= 0:",
+        "        if False and order.reduce_only:\n            if position == 0 or position * direction >= 0:",
+    )]),
+    "F03-query-lag-ignored": dict(task="E6", file=FAKE, run="win", edits=[(
+        "if fault is not None and fault.kind is FaultKind.QUERY_LAG:",
+        "if False and fault is not None and fault.kind is FaultKind.QUERY_LAG:",
+    )]),
+    "F04-503-executed": dict(task="E6", file=FAKE, run="win", edits=[
+        ('            FaultKind.REFUSE_503: (503, {"code": -1000, "msg": "Service Unavailable."}),\n', ""),
+        ("            FaultKind.HTTP_503_UNKNOWN: (\n",
+         '            FaultKind.REFUSE_503: (503, {"code": -1000, "msg": "Service Unavailable."}),\n'
+         "            FaultKind.HTTP_503_UNKNOWN: (\n"),
+    ]),
+    "F05-z-last-qty": dict(task="E6", file=FAKE, run="win", edits=[(
+        '"z": text(order.executed, 8),', '"z": text(last_qty, 8),',
+    )]),
+    "F06-conditional-on-order": dict(task="E6", file=FAKE, run="win", edits=[(
+        "        if kind in CONDITIONAL and not (",
+        "        if False and kind in CONDITIONAL and not (",
+    )]),
+    "F07-dapi-own-weight-pool": dict(task="E6", file=FAKE, run="win", edits=[
+        ("        w = sum(row[1] for row in self._requests)\n",
+         '        w = sum(row[1] for row in self._requests if row[3] == request.path.split("/")[1])\n'),
+        ("        self._requests.append((mono, weight, order))\n",
+         '        self._requests.append((mono, weight, order, request.path.split("/")[1]))\n'),
+    ]),
+    # ---------------- E7 keyless SafeBox client, Linux leg B ------------------------------
+    "S01-peer-check-after-io": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "            self._check_peer(writer, pin)\n"
+        "            return await self._roundtrip(reader, writer, data, request_id, limits, deadline_ns)\n",
+        "            outcome = await self._roundtrip(\n"
+        "                reader, writer, data, request_id, limits, deadline_ns\n"
+        "            )\n"
+        "            self._check_peer(writer, pin)\n"
+        "            return outcome\n",
+    )]),
+    "S02-peer-uid-flipped": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "        if uid != pin.uid:", "        if uid == pin.uid:",
+    )]),
+    "S03-connect-may-have-reached": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "        return self.phase is not ChannelPhase.CONNECT", "        return True",
+    )]),
+    "S04-reply-cap-dropped": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "            if not 0 < length <= limits.reply_cap_bytes:", "            if not 0 < length:",
+    )]),
+    "S05-reply-id-unbound": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "    if result is None or result.request_id != request_id:", "    if result is None:",
+    )]),
+    "S06-noncanonical-reply": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "            and canonical_bytes(outer) == data\n", "",
+    )]),
+    "S07-software-lock-skipped": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "                await self._admit(deadline_ns)\n", "",
+    )]),
+    "S08-reply-frame-ceiling-dropped": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "        first = await reader.readexactly(1)\n"
+        "        async with asyncio.timeout(\n"
+        "            min(limits.frame_timeout_ms / 1000, self._remaining(deadline_ns))\n"
+        "        ):\n",
+        "        first = await reader.readexactly(1)\n"
+        "        async with asyncio.timeout(self._remaining(deadline_ns)):\n",
+    )]),
+    "S09-key-tls-peer-mode-accepted": dict(task="E7", file=SBOX, run="linux", edits=[(
+        "                if pin.mode is PeerMode.UID:", "                if pin.mode in tuple(PeerMode):",
+    )]),
+    # ---------------- E8 trade face / endpoints / licence ---------------------------------
+    "M5-83-batchorders-row": dict(task="E8", file=ENDP, run="win", edits=[(
+        '    WriteRow(\n        "BN-UM-ORDER-CANCEL",\n',
+        '    WriteRow(\n        "BN-UM-BATCH-ORDERS",\n        ContractVenue.USD_M,\n'
+        "        WriteOperation.ORDER_NEW,\n        \"POST\",\n        \"/fapi/v1/batchOrders\",\n"
+        "        None,\n    ),\n"
+        '    WriteRow(\n        "BN-UM-ORDER-CANCEL",\n',
+    )]),
+    "E8-coinm-algo-verified": dict(task="E8", file=ENDP, run="win", edits=[(
+        '        "/dapi/v1/algoOrder",\n        algo_params_verified=False,\n    ),\n'
+        '    WriteRow(\n        "BN-CM-ALGO-CANCEL",',
+        '        "/dapi/v1/algoOrder",\n        algo_params_verified=None,\n    ),\n'
+        '    WriteRow(\n        "BN-CM-ALGO-CANCEL",',
+    )]),
+    "E8-licence-without-phase-gate": dict(task="E8", file=LIC, run="linux", edits=[
+        ("        passed = await self.phase_check.require_open(deadline_ns=deadline_ns)\n",
+         "        passed: tuple[int, ...] = ()\n"),
+        ("            result = LiveLockOpen(\n"
+         "                phase_gate.live_lock_open(passed, settings.get(keys.PHASE_LIVE_REQUIRES))\n"
+         "            )\n",
+         "            result = LiveLockOpen(passed == () or phase_gate.live_lock_open(passed, 19))\n"),
+    ]),
+    "M5-27-place-avgprice-snapshot": dict(task="E8", file=FACE, run="win", edits=[
+        (M527_OLD, M527_NEW),
+        ("        return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)\n",
+         "        self._last_reply = reply\n"
+         "        return classify_gate_reply(self._scope.segment, reply, request_id=wire.request_id)\n"),
+    ]),
+    "E8-amend-facts-unchecked": dict(task="E8", file=FACE, run="win", edits=[(
+        "    facts = _native(amendment, DurableAmendContext).checked_for(request, request_id)\n",
+        "    facts = amendment\n",
+    )]),
+    "E8-envelope-binding-dropped": dict(task="E8", file=FACE, run="win", edits=[(
+        "        isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))\n"
+        "        and request.envelope != context.envelope\n",
+        "        False\n",
+    )]),
+    "E8-registry-row-unbound": dict(task="E8", file=FACE, run="win", edits=[(
+        "        or actual != row\n", "",
+    )]),
+    "E8-workingtype-pin-dropped": dict(task="E8", file=FACE, run="win", edits=[(
+        "    if request.working_type is not WorkingType.MARK_PRICE or request.price_protect is not False:\n",
+        "    if request.working_type is None:\n",
+    )]),
+    "E8-local-refusal-as-unknown": dict(task="E8", file=FACE, run="linux", edits=[(
+        "        except ClientRefusedError:\n            locally_refused = True\n",
+        "        except ClientRefusedError:\n            reply = None\n",
+    )]),
+}
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def run_tests(name: str, run: str, extra: list[str] | None = None) -> tuple[int, str]:
+    if run == "win":
+        env = dict(os.environ)
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONPATH"] = f"{WT / 'src'};{WT}"
+        paths = WIN_E6 if name.startswith("F0") or name == "control-win-e6" else WIN_E8
+        command = [VENV_PY, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                   f"--basetemp={SCRATCH / ('bt-' + name)}", "--tb=line", *paths]
+    else:
+        command = [GATE_PY, "-I", "scripts/linux_gate.py", "pytest", "--leg", "B",
+                   "--label", "REVIEW-E6E8-" + name.upper().replace("_", "-")[:60], "--",
+                   *LINUX, *(extra or [])]
+    done = subprocess.run(command, cwd=WT, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", check=False, timeout=7200,
+                          env=env if run == "win" else None)
+    return done.returncode, done.stdout + done.stderr
+
+
+def parse(output: str) -> dict[str, object]:
+    failed = sorted(set(re.findall(r"^(?:FAILED|ERROR) (\S+)", output, re.M)))
+    counts = {}
+    for number, word in re.findall(r"(\d+) (passed|failed|errors?|skipped|deselected)", output):
+        counts[word] = int(number)
+    return {"failing": failed, "counts": counts}
+
+
+def record(name: str, payload: dict[str, object], output: str) -> None:
+    EVID.mkdir(parents=True, exist_ok=True)
+    (EVID / f"{name}.log").write_text(output, encoding="utf-8")
+    (EVID / f"{name}.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(json.dumps({"name": name, **payload})[:1500], flush=True)
+
+
+def control(name: str) -> None:
+    run = "linux" if name == "control-linux" else "win"
+    extra = LINUX_CONTROL_EXTRA if run == "linux" else None
+    code, output = run_tests(name, run, extra)
+    record(name, {"exit": code, **parse(output)}, output)
+
+
+def mutate(name: str) -> None:
+    spec = MUTANTS[name]
+    path = WT / str(spec["file"])
+    original = path.read_bytes()
+    before = sha(original)
+    (SCRATCH / "orig").mkdir(exist_ok=True)
+    (SCRATCH / "orig" / f"{name}.orig").write_bytes(original)
+    text = original.decode("utf-8")
+    for old, new in spec["edits"]:  # type: ignore[union-attr]
+        count = text.count(old)
+        if count != 1:
+            raise SystemExit(f"{name}: edit anchor occurs {count} times")
+        text = text.replace(old, new)
+    try:
+        path.write_bytes(text.encode("utf-8"))
+        code, output = run_tests(name, str(spec["run"]))
+    finally:
+        path.write_bytes(original)
+    after = sha(path.read_bytes())
+    if after != before:
+        raise SystemExit(f"{name}: RESTORE MISMATCH {before} {after}")
+    result = parse(output)
+    killed = bool(result["failing"]) or code not in (0,)
+    record(name, {"task": spec["task"], "file": spec["file"], "run": spec["run"], "exit": code,
+                  "verdict": "KILLED" if killed else "SURVIVED", "restored_sha256": after,
+                  **result}, output)
+
+
+def main(names: list[str]) -> None:
+    for name in names:
+        if name == "all-win":
+            main([n for n, s in MUTANTS.items() if s["run"] == "win"])
+        elif name == "all-linux":
+            main([n for n, s in MUTANTS.items() if s["run"] == "linux"])
+        elif name.startswith("control"):
+            control(name)
+        else:
+            mutate(name)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

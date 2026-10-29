@@ -1,0 +1,235 @@
+PR #30 independent verification mutants (Claude 85437152 verifier subagent, 2026-10-29)
+worktree HEAD 25fca779c8d99d0f08c6a92abe286b6871e70bfb
+wizard_model.py sha256 25172e6cee2a8496531835ef3b436a5f6e59ae5c7cc7fa477bdb17e8a59e45d2
+module resolves to C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-24\.tmp-v30\src\trader_domain\wizard_model.py
+BASELINE rc=0 342 passed in 0.91s
+S0 KILLED rc=1 | SANITY advance always refuses
+    135 failed, 207 passed in 4.00s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_a_step_rechecks_itself_and_every_earlier_step_only[at_VAULT_KEY-EXCHANGE_KEY-exchange_ready]
+F1a KILLED rc=1 | old strict chain: only CONNECTED satisfies a provider step (skip ignored)
+    31 failed, 311 passed in 1.62s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[LOCAL_AI-no_ai_at_all]
+F1b KILLED rc=1 | a tested outcome satisfies without his skip
+    51 failed, 291 passed in 2.06s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[TEST_CHATGPT-chatgpt_unavailable_not_skipped]
+F1c KILLED rc=1 | skip satisfies an untested provider
+    27 failed, 315 passed in 1.63s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[TEST_CHATGPT-chatgpt_not_tested_skipped]
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[TEST_CLAUDE-claude_not_tested_skipped]
+F1d KILLED rc=1 | local SKIPPED accepted with no provider CONNECTED (no AI at all)
+    7 failed, 335 passed in 1.17s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[LOCAL_AI-no_ai_at_all]
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[LOCAL_AI-no_ai_at_all]
+F1e KILLED rc=1 | local CONFIGURED alone no longer enough
+    91 failed, 251 passed in 3.10s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-vault_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-la4_trial_ai_logins]
+F1f KILLED rc=1 | TEST_GEMINI reads chatgpt's fields
+    38 failed, 304 passed in 1.85s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[TEST_CHATGPT-chatgpt_not_tested]
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[TEST_CHATGPT-chatgpt_not_tested_skipped]
+F2a KILLED rc=1 | LA-4 dropped from VAULT_KEY
+    14 failed, 328 passed in 1.52s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-la4_trial_ai_logins]
+F2b KILLED rc=1 | LA-4 moved back to the final step
+    12 failed, 330 passed in 1.45s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-la4_trial_ai_logins]
+F2c KILLED rc=1 | ceilings Save (RISK_LIMITS) no longer needs the safe box
+    12 failed, 330 passed in 1.28s
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_page_steps_are_the_key_wizard_and_the_ceilings_save
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-NOT_INSTALLED]
+F2d KILLED rc=1 | key wizard (EXCHANGE_KEY) no longer needs the safe box
+    13 failed, 329 passed in 1.58s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_page_steps_are_the_key_wizard_and_the_ceilings_save
+F2e KILLED rc=1 | old behaviour: safe box checked only at the final step (constant kept)
+    12 failed, 330 passed in 1.33s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-NOT_INSTALLED]
+F2f KILLED rc=1 | phone root not required
+    3 failed, 339 passed in 1.37s
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-NOT_INSTALLED]
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-INSTALLED_NOT_TRUSTED]
+F2g KILLED rc=1 | laptop root not required
+    4 failed, 338 passed in 1.22s
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[laptop_root_certificate-NOT_INSTALLED]
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[laptop_root_certificate-INSTALLED_NOT_TRUSTED]
+F2h KILLED rc=1 | pairing not required
+    11 failed, 331 passed in 1.41s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-NOT_INSTALLED]
+F2i KILLED rc=1 | OLD_ROOT_PRESENT accepted on the phone
+    1 failed, 341 passed in 1.36s
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_root_certificate-OLD_ROOT_PRESENT]
+F2j KILLED rc=1 | PAIRED_PHRASE_MISSING accepted
+    1 failed, 341 passed in 1.44s
+      FAILED tests/unit/domain/test_wizard_model.py::test_safe_box_items_come_before_every_safe_box_page_step[phone_pairing-PAIRED_PHRASE_MISSING]
+F2k KILLED rc=1 | RS8 not required
+    4 failed, 338 passed in 1.41s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[HEALTH_CHECK-rs8_pending]
+F2l KILLED rc=1 | RS8 DECLINED refused
+    2 failed, 340 passed in 1.37s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_rs8_done_or_explicitly_declined_both_finish[DECLINED]
+F3a KILLED rc=1 | old behaviour: completed re-checks live readiness
+    6 failed, 336 passed in 1.93s
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[gemini-rate-limited]
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[claude-error]
+F3b KILLED rc=1 | missing_steps hides regressions after completion
+    6 failed, 336 passed in 1.75s
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[gemini-rate-limited]
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[claude-error]
+F3c KILLED rc=1 | is_complete drops after a live regression
+    6 failed, 336 passed in 1.71s
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[gemini-rate-limited]
+      FAILED tests/unit/domain/test_wizard_model.py::test_completion_is_durable_and_a_later_regression_is_reported[claude-error]
+F3d KILLED rc=1 | advance at the last step does not record completion
+    31 failed, 311 passed in 2.35s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_one_provider_not_connected_never_blocks_the_others[4-AUTHENTICATION_REQUIRED]
+F4a KILLED rc=1 | final step ignores health_ready
+    4 failed, 338 passed in 1.49s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[HEALTH_CHECK-health_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[HEALTH_CHECK-health_ready]
+F4b KILLED rc=1 | final step ignores email_ready
+    3 failed, 339 passed in 1.52s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[HEALTH_CHECK-email_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[HEALTH_CHECK-email_ready]
+F4c KILLED rc=1 | final step ignores both flags
+    7 failed, 335 passed in 1.86s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[HEALTH_CHECK-health_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[HEALTH_CHECK-email_ready]
+F5a KILLED rc=1 | EXCHANGE_KEY reads vault_ready
+    12 failed, 330 passed in 1.80s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-vault_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[EXCHANGE_KEY-exchange_ready]
+F5b KILLED rc=1 | MODE reads risk_ready
+    6 failed, 336 passed in 1.65s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[RISK_LIMITS-risk_ready]
+F5c KILLED rc=1 | PROVIDERS reads exchange_ready
+    12 failed, 330 passed in 2.79s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[EXCHANGE_KEY-exchange_ready]
+F5d KILLED rc=1 | RISK_LIMITS reads mode_ready
+    8 failed, 334 passed in 1.47s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[RISK_LIMITS-risk_ready]
+F5e KILLED rc=1 | VAULT_KEY drops vault_ready
+    13 failed, 329 passed in 1.61s
+      FAILED tests/unit/domain/test_wizard_model.py::test_each_requirement_belongs_to_exactly_its_step[VAULT_KEY-vault_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[VAULT_KEY-vault_ready]
+F6a KILLED rc=1 | skip the immediately preceding step (review M09)
+    39 failed, 303 passed in 2.33s
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[MODE-mode_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_a_step_rechecks_itself_and_every_earlier_step_only[at_EXCHANGE_KEY-VAULT_KEY-vault_ready]
+F6b KILLED rc=1 | check the current step only
+    125 failed, 217 passed in 3.69s
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[VAULT_KEY-vault_ready]
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[VAULT_KEY-la4_trial_ai_logins]
+F6c KILLED rc=1 | never re-check step 1
+    24 failed, 318 passed in 1.87s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[VAULT_KEY-vault_ready]
+F6d KILLED rc=1 | skip the current step
+    36 failed, 306 passed in 2.06s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_final_step_refuses_with_any_one_requirement_missing[HEALTH_CHECK-health_ready]
+F6e KILLED rc=1 | also require the next step
+    30 failed, 312 passed in 2.03s
+      FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_in_plan_order
+      FAILED tests/unit/domain/test_wizard_model.py::test_a_step_rechecks_itself_and_every_earlier_step_only[at_VAULT_KEY-EXCHANGE_KEY-exchange_ready]
+F7-step KILLED rc=1 | drop 'step' from the enum guard
+    1 failed, 341 passed in 1.32s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[step]
+F7-chatgpt KILLED rc=1 | drop 'chatgpt' from the enum guard
+    1 failed, 341 passed in 1.47s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[chatgpt]
+F7-claude KILLED rc=1 | drop 'claude' from the enum guard
+    1 failed, 341 passed in 1.50s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[claude]
+F7-gemini KILLED rc=1 | drop 'gemini' from the enum guard
+    1 failed, 341 passed in 1.31s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[gemini]
+F7-local_ai KILLED rc=1 | drop 'local_ai' from the enum guard
+    2 failed, 340 passed in 1.63s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[local_ai]
+      FAILED tests/unit/domain/test_wizard_model.py::test_local_ai_plain_string_is_refused
+F7-phone_peer_recreation KILLED rc=1 | drop 'phone_peer_recreation' from the enum guard
+    1 failed, 341 passed in 1.52s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[phone_peer_recreation]
+F7-phone_root_certificate KILLED rc=1 | drop 'phone_root_certificate' from the enum guard
+    1 failed, 341 passed in 1.76s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[phone_root_certificate]
+F7-laptop_root_certificate KILLED rc=1 | drop 'laptop_root_certificate' from the enum guard
+    1 failed, 341 passed in 1.68s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[laptop_root_certificate]
+F7-phone_pairing KILLED rc=1 | drop 'phone_pairing' from the enum guard
+    1 failed, 341 passed in 1.83s
+      FAILED tests/unit/domain/test_wizard_model.py::test_plain_values_are_refused_for_every_enum_field[phone_pairing]
+F8-trial_ai_logins_removed KILLED rc=1 | drop 'trial_ai_logins_removed' from the native-bool guard
+    2 failed, 340 passed in 1.68s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[trial_ai_logins_removed-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[trial_ai_logins_removed-str-False]
+F8-vault_ready KILLED rc=1 | drop 'vault_ready' from the native-bool guard
+    2 failed, 340 passed in 1.60s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[vault_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[vault_ready-str-False]
+F8-exchange_ready KILLED rc=1 | drop 'exchange_ready' from the native-bool guard
+    2 failed, 340 passed in 1.41s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[exchange_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[exchange_ready-str-False]
+F8-providers_ready KILLED rc=1 | drop 'providers_ready' from the native-bool guard
+    2 failed, 340 passed in 1.60s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[providers_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[providers_ready-str-False]
+F8-chatgpt_skipped KILLED rc=1 | drop 'chatgpt_skipped' from the native-bool guard
+    2 failed, 340 passed in 1.81s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[chatgpt_skipped-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[chatgpt_skipped-str-False]
+F8-claude_skipped KILLED rc=1 | drop 'claude_skipped' from the native-bool guard
+    2 failed, 340 passed in 1.32s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[claude_skipped-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[claude_skipped-str-False]
+F8-gemini_skipped KILLED rc=1 | drop 'gemini_skipped' from the native-bool guard
+    2 failed, 340 passed in 1.84s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[gemini_skipped-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[gemini_skipped-str-False]
+F8-risk_ready KILLED rc=1 | drop 'risk_ready' from the native-bool guard
+    2 failed, 340 passed in 1.45s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[risk_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[risk_ready-str-False]
+F8-mode_ready KILLED rc=1 | drop 'mode_ready' from the native-bool guard
+    2 failed, 340 passed in 1.36s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[mode_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[mode_ready-str-False]
+F8-health_ready KILLED rc=1 | drop 'health_ready' from the native-bool guard
+    2 failed, 340 passed in 1.43s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[health_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[health_ready-str-False]
+F8-email_ready KILLED rc=1 | drop 'email_ready' from the native-bool guard
+    2 failed, 340 passed in 1.82s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[email_ready-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[email_ready-str-False]
+F8-completed KILLED rc=1 | drop 'completed' from the native-bool guard
+    2 failed, 340 passed in 1.43s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[completed-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[completed-str-False]
+F8x KILLED rc=1 | bool guard accepts any int
+    12 failed, 330 passed in 1.52s
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[trial_ai_logins_removed-int-1]
+      FAILED tests/unit/domain/test_wizard_model.py::test_non_bool_values_are_refused_for_every_bool_field[vault_ready-int-1]
+F9a KILLED rc=1 | frozen=False
+    1 failed, 341 passed in 1.96s
+      FAILED tests/unit/domain/test_wizard_model.py::test_state_is_immutable - Fail...
+F9b KILLED rc=1 | frozen removed
+    1 failed, 341 passed in 1.31s
+      FAILED tests/unit/domain/test_wizard_model.py::test_state_is_immutable - Fail...
+FINAL restored rc=0 342 passed in 1.16s
+worktree src unchanged: True

@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+...............................F.............                            [100%]
+=================================== FAILURES ===================================
+__ test_k19_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one __
+
+tmp_path = PosixPath('/scratch/basetemp/test_k19_enable_shows_the_term0')
+
+    def test_k19_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path, model_base()) as (_b, clock, journal, _rt, files, controller):
+            first = add(controller, VendorPlan.CLAUDE_TEAM)
+            second = add(controller, VendorPlan.CLAUDE_PRO)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            state(journal, clock, second, ProviderBookState.OK)
+            state(journal, clock, first, ProviderBookState.QUOTA)
+            assert applied(activate(controller, second)).state == "DEFERRED"
+            reply = controller.handle(
+                request(files, verb=AdminVerb.PROVIDER_ENABLE, provider=P, changes=())
+            )
+            assert type(reply) is aw.AdminStateV2, reply
+            record = rows(journal)[-1]
+>           assert (record.verb, record.account_id, record.terms_status) == (
+                AdminVerb.PROVIDER_ENABLE,
+                first,
+                TermsStatus.ALLOWED,
+            )
+E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_413ZZQ95CDMZCQV6X4PADTR2SP', <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>)
+E             
+E             At index 1 diff: 'acc_413ZZQ95CDMZCQV6X4PADTR2SP' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'
+E             
+E             Full diff:
+E               (
+E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,
+E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',
+E             +     'acc_413ZZQ95CDMZCQV6X4PADTR2SP',
+E             -     <TermsStatus.ALLOWED: 'ALLOWED'>,
+E             +     <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,
+E             ?                  ++++          ++++
+E               )
+
+tests/unit/brain/test_review_b7_kills.py:257: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_review_b7_kills.py::test_k19_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:47:13.967897+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142560, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 67.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_review_b7_kills.py::test_k19_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one", "kind": "failed", "fingerprint": "2121ad30d46aae8da7258b565cecd03c7a246cafc3d396e9d0a4a97e7ea736b9", "lines": ["E           AssertionError: assert (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_413ZZQ95CDMZCQV6X4PADTR2SP', <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>) == (<AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', <TermsStatus.ALLOWED: 'ALLOWED'>)", "E", "E             At index 1 diff: 'acc_413ZZQ95CDMZCQV6X4PADTR2SP' != 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'", "E", "E             Full diff:", "E               (", "E                   <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>,", "E             -     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',", "E             +     'acc_413ZZQ95CDMZCQV6X4PADTR2SP',", "E             -     <TermsStatus.ALLOWED: 'ALLOWED'>,", "E             +     <TermsStatus.NOT_ALLOWED: 'NOT_ALLOWED'>,", "E             ?                  ++++          ++++", "E               )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_review_b7_kills.py::test_k19_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one
+RED adhoc: pytest-B: 2 finding(s)

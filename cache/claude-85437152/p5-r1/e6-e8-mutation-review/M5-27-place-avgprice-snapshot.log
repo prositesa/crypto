@@ -1,0 +1,10 @@
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+.......................F.                                                [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenu...eInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=None, ownership=<Ownership.OWN: 'OWN'>) is None
+     +  where VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenu...eInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=None, ownership=<Ownership.OWN: 'OWN'>) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...>, good_till_date_ms=None, reduce_only=False, update_time_ms=None, ownership=<Ownership.OWN: 'OWN'>), native_code=None).snapshot
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\.tmp-review-witness\test_witness_pure.py:192: AssertionError: assert VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenu...eInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=None, ownership=<Ownership.OWN: 'OWN'>) is None
+=========================== short test summary info ===========================
+FAILED .tmp-review-witness/test_witness_pure.py::test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot
+1 failed, 168 passed, 1 deselected in 3.86s

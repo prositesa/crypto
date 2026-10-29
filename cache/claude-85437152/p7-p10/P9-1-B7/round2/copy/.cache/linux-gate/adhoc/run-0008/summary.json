@@ -1,0 +1,74 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger"
+ ],
+ "started_utc": "2026-10-29T16:14:56.242469+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143072,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.6,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 53.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 74
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger",
+      "kind": "failed",
+      "fingerprint": "c9f454ab6dcdb503b814afd37a333853263e23dd8bd685c8abea106356bbeddf",
+      "lines": [
+       "E           assert (0, 0, 0, 0) == (1, 1, 1, 1)",
+       "E",
+       "E             At index 0 diff: 0 != 1",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

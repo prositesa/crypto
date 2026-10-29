@@ -1,0 +1,370 @@
+...........................FFFFFF...................F................... [ 48%]
+........................................................................ [ 96%]
+F.....                                                                   [100%]
+================================== FAILURES ===================================
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[DROP_RESPONSE] _
+
+kind = <FaultKind.DROP_RESPONSE: 'DROP_RESPONSE'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1006] _
+
+kind = <FaultKind.ERROR_1006: 'ERROR_1006'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1007] _
+
+kind = <FaultKind.ERROR_1007: 'ERROR_1007'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_408] _
+
+kind = <FaultKind.HTTP_408: 'HTTP_408'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_503_UNKNOWN] _
+
+kind = <FaultKind.HTTP_503_UNKNOWN: 'HTTP_503_UNKNOWN'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_ test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[WRITE_UNKNOWN] _
+
+kind = <FaultKind.WRITE_UNKNOWN: 'WRITE_UNKNOWN'>
+
+    @pytest.mark.parametrize("kind", sorted(AFTER_EXECUTION, key=str))
+    def test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries(kind: FaultKind) -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+            req = order(p)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert len(exchange.cores[p.key].fills) == 1
+            found = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.executed_quantity == 1
+            assert len(exchange.log) == 1
+            assert exchange.log[0].executed
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(kind, "submit_order", 0, None),))
+        req = order(p)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:31: AssertionError
+_____ test_lost_response_does_not_reveal_even_an_actual_matching_refusal ______
+
+    def test_lost_response_does_not_reveal_even_an_actual_matching_refusal() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(FaultKind.DROP_RESPONSE, "submit_order", 0, None),))
+            req = order(p, price="101", tif=TimeInForce.GTX)
+            answer = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+            assert answer.snapshot is None
+            assert not exchange.log[0].executed
+            assert not exchange.cores[p.key].fills
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(FaultKind.DROP_RESPONSE, "submit_order", 0, None),))
+        req = order(p, price="101", tif=TimeInForce.GTX)
+        answer = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+>       assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+E       AssertionError: assert <OutcomeClass.REJECTED: 'REJECTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.REJECTED: 'REJECTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_other', http_status=400...CH.REJECTED_OTHER'>, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.REJECTED: 'REJECTED'>, rule='write:rejected_oth...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+
+tests\unit\sim\test_sim_faults.py:169: AssertionError
+_ TestSimExchange.test_contract_unknown_outcome_faults_keep_the_executed_order _
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x0000016F68B8CAA0>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_unknown_outcome_faults_keep_the_executed_order(
+        self, make_venue: VenueFactory
+    ) -> None:
+        faults: tuple[tuple[ContractFault, int | None], ...] = (
+            ("DROP_RESPONSE", None),
+            ("ERROR_1006", -1006),
+        )
+        for fault, code in faults:
+            venue = make_venue(reusable=False)
+            venue.fault_next(fault)
+>           assert venue.place("A") == Answer(OutcomeClass.INDETERMINATE, code, None), fault
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: DROP_RESPONSE
+
+tests\contract\venue\suite.py:264: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[DROP_RESPONSE]
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1006]
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1007]
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_408]
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_503_UNKNOWN]
+FAILED tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[WRITE_UNKNOWN]
+FAILED tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unknown_outcome_faults_keep_the_executed_order
+8 failed, 142 passed in 3.93s

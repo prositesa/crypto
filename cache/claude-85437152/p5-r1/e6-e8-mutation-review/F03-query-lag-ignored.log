@@ -1,0 +1,12 @@
+........................................................................ [ 46%]
+...............F........................................................ [ 92%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert '0.00500000' == '0.00000000'
+      
+      - 0.00000000
+      + 0.00500000
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:168: AssertionError: assert '0.00500000' == '0.00000000'
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_fake_fidelity.py::test_query_lag_preserves_truth_and_returns_prior_observation
+1 failed, 155 passed in 3.30s

@@ -1,0 +1,232 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_paper_native_inputs.py tests/unit/risk/test_paper_native_context.py tests/unit/risk/test_paper_native_boundaries.py tests/unit/risk/test_paper_native_engine_context.py tests/unit/risk/test_r11_context_v2.py::test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline tests/unit/risk/test_r11_context_v2.py::test_absent_settlement_keeps_literal_pre_repair_v1_and_v2_context_bytes
+.....Timeout (0:02:00)!
+Thread 0x000071ebcd7f1380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 316 in from_field
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 1357 in Field
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 668 in _from_dataclass_field
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 472 in from_annotated_attribute
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_fields.py", line 598 in collect_dataclass_fields
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1894 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2231 in inner_handler
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py", line 83 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 2252 in _apply_annotations
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1299 in _common_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1263 in _generate_dc_field_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1917 in <genexpr>
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1916 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 306 in _init_core_attrs
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 244 in __init__
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 508 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 525 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 552 in encode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2057 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 2020 in native_paper_projection
+  File "/work/src/trader_domain/risk_ceilings.py", line 1537 in __post_init__
+  File "<string>", line 5 in __init__
+  <invalid frame>
+................Timeout (0:02:00)!
+Thread 0x000071ebcd7f1380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 292 in _extract_json_schema_info_from_field_info
+  <invalid frame>
+.Timeout (0:02:00)!
+Thread 0x000071ebcd7f1380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/typing_inspection/introspection.py", line 508 in inspect_annotation
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/fields.py", line 458 in from_annotated_attribute
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_fields.py", line 598 in collect_dataclass_fields
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1894 in _dataclass_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1157 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1693 in _tuple_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1186 in _match_generic_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1161 in match_type
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 1043 in _generate_schema_inner
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py", line 744 in generate_schema
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 306 in _init_core_attrs
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 244 in __init__
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 528 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 508 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 525 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 552 in encode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2056 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 732 in model_validate
+  File "/work/src/trader_domain/risk_inputs.py", line 2451 in canonical_snapshot
+  File "/work/src/trader_domain/risk_verify.py", line 2906 in verify_approval
+  File "/work/src/trader_domain/risk_evaluate.py", line 3932 in answer
+  File "/work/src/trader_domain/risk_evaluate.py", line 4096 in _entry
+  File "/work/src/trader_domain/risk_evaluate.py", line 1198 in _evaluate_increasing
+  File "/work/src/trader_domain/risk_evaluate.py", line 1004 in evaluate
+  File "/work/src/trader_domain/risk_replay.py", line 1082 in checked_answer
+  File "/work/src/trader_domain/risk_replay.py", line 1179 in replay
+  File "/work/src/trader/risk/reservations.py", line 148 in reservation_spec_from_context
+  File "/work/src/trader/risk/cash.py", line 169 in _derive
+  File "/work/src/trader/risk/cash.py", line 253 in __post_init__
+  File "<string>", line 14 in __init__
+  File "/work/src/trader/risk/cash.py", line 303 in opening_cash_requirement_from_context
+  File "/work/src/trader/risk/memory_store.py", line 1329 in _cash_for
+  File "/work/src/trader/risk/memory_store.py", line 1972 in _prepare
+  File "/work/src/trader/risk/memory_store.py", line 1884 in commit
+  File "/work/src/trader/risk/memory_store.py", line 1665 in invoke
+  File "/work/tests/unit/risk/test_paper_native_context.py", line 738 in test_v3_positive_cannot_publish_without_native_paper_owner_or_mutate_memory
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+.Timeout (0:02:00)!
+Thread 0x000071ebcd7f1380 [python] (most recent call first):
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py", line 53 in create_schema_validator
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 321 in _init_core_attrs
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/type_adapter.py", line 244 in __init__
+  File "/work/src/trader_domain/paper_financial.py", line 518 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 508 in _codec_model
+  File "/work/src/trader_domain/paper_financial.py", line 525 in _codec_typed
+  File "/work/src/trader_domain/paper_financial.py", line 535 in _codec_data
+  File "/work/src/trader_domain/paper_financial.py", line 552 in encode_financial
+  File "/work/src/trader_domain/risk_inputs.py", line 2057 in _original_bytes
+  File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 782 in model_validate_json
+  File "/work/src/trader_domain/paper_financial.py", line 2020 in native_paper_projection
+  File "/work/src/trader_domain/risk_ceilings.py", line 1537 in __post_init__
+  File "<string>", line 5 in __init__
+  File "__init__", line ??? in __init__
+  <invalid frame>
+F.............                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish _
+
+    def test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish() -> None:
+        """The prior ledger/receipt/context indexes come from an actual original owner."""
+        old_case = legacy_case()
+        owner = legacy_repo(old_case)
+        initial = owner.read(RiskBook.PAPER)
+        assert initial is not None
+        old_answer = evaluate(*old_case)
+        assert old_answer.approval is not None
+        first = capture_decision_context(
+            *old_case,
+            original_ceiling=old_case[5].ceiling,
+            original_guard=old_case[5].guard,
+            expected_answer=old_answer,
+            release_sha256=RELEASE,
+            record_prev_hash=initial.stamp.audit_head,
+            record_at_utc_ns=old_case[1].now_utc_ns,
+        )
+        assert isinstance(first, DecisionContextV2)
+        old_spec = reservation_spec_from_context(first.to_bytes(), **anchors(first))
+        old_record = first.cited_record()
+        old_unit = PreparedDecision(
+            EvaluationRequest(old_case[0]),
+            initial.stamp,
+            old_answer,
+            (),
+            (old_record,),
+            ContextBinding(first.to_bytes(), first.context_hash, RELEASE, old_record.record_hash),
+            old_spec,
+            reserve(initial.ledger, old_spec).ledger,
+        )
+        committed = owner.commit(old_unit)
+        assert isinstance(committed, Committed)
+        assert owner.is_durable() is False
+        assert owner.load_context(old_record.record_hash) is not None
+        source, retained, _ = pending_native_source(
+            original_owner=(first, owner), base_source=_two_instrument_source()
+        )
+        supplied = paper_native_case(source, serial=2, target_key=ETH_KEY, base_assets=TWO_BASE_ASSETS)
+        case: EngineCase = (*supplied[:5], replace(supplied[5], reservation_id="PUBLIC-NATIVE-NEXT-H1"))
+        current = owner.read(RiskBook.PAPER)
+        assert current is not None
+        context = native_context(case, record_prev_hash=current.stamp.audit_head)
+        assert current.ledger.items == (retained,)
+        spec = reservation_spec_from_context(context.to_bytes(), **anchors(context))
+        record = context.cited_record()
+        bound = ContextBinding(context.to_bytes(), context.context_hash, RELEASE, record.record_hash)
+        installed = reserve(current.ledger, spec).ledger
+        before = owner._root
+        calculation = memory_store._cash_for(
+            before, EvaluationRequest(case[0]), current.stamp, bound, record, installed
+        )
+        assert isinstance(calculation, memory_store.PaperCashPublication)
+        assert len(calculation.pending_overlaps) == 1
+        overlap = calculation.pending_overlaps[0]
+        assert overlap.native_initial_margin == 10
+        assert overlap.charged_hold != 10
+        assert overlap.credited_native == 10
+        assert calculation.available_native == Fraction(9990)
+        assert calculation.held_native == Fraction(overlap.charged_hold)
+        assert calculation.total_native == calculation.held_native + Fraction(
+            calculation.requirement.native_amount
+        )
+        assert calculation.total_native <= calculation.available_native + overlap.credited_native
+        assert (
+            calculation.total_native - overlap.credited_native
+            == max(calculation.held_native, overlap.native_initial_margin)
+            + Fraction(calculation.requirement.native_amount)
+            - overlap.native_initial_margin
+        )
+        assert owner._root is before
+        assert owner.read(RiskBook.PAPER) == current
+        unit = PreparedDecision(
+            EvaluationRequest(case[0]),
+            current.stamp,
+            evaluate(*case),
+            (),
+            (record,),
+            bound,
+            spec,
+            installed,
+        )
+>       with pytest.raises(InvalidCommit, match="native PAPER publication owner is not installed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native PAPER publication owner is not installed'
+E         Actual message: 'unresolved H1 commitments block a new risk increase'
+
+tests/unit/risk/test_paper_native_context.py:825: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish
+1 failed, 36 passed in 1769.52s (0:29:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:45:01.454435+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156972, "steps": {"snapshot": {"exit": 0, "seconds": 89.0, "tail": "{\"files\": 1746, \"directories\": 169, \"skipped\": 0}", "files": 1746, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 5.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1773.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish", "kind": "failed", "fingerprint": "1c67414322fc496576aadd7f5fdc77c09f8154cb7d7fafe16b6b8bdc59ab6f66", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'native PAPER publication owner is not installed'", "E         Actual message: 'unresolved H1 commitments block a new risk increase'"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish
+RED pr41-bridge37-c85-A: pytest-A: 2 finding(s)

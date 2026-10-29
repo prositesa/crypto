@@ -1,0 +1,20 @@
+M08 portal_view.py: age exactly 0 classified FUTURE (not current)
+edits: [["    if age_ms < 0:\n", "    if age_ms <= 0:\n"]]
+exit=1
+
+.....F................                                                   [100%]
+================================== FAILURES ===================================
+___________________ test_k08_zero_age_is_fresh_and_current ____________________
+
+    def test_k08_zero_age_is_fresh_and_current() -> None:
+        state = AgeState.of(1_000, 1_000, 1_000)
+>       assert (state.age_ms, state.status, state.is_current) == (0, AgeStatus.FRESH, True)
+E       AssertionError: assert (0, <AgeStatu...TURE'>, False) == (0, <AgeStatu...FRESH'>, True)
+E         
+E         At index 1 diff: <AgeStatus.FUTURE: 'FUTURE'> != <AgeStatus.FRESH: 'FRESH'>
+E         Use -v to get more diff
+
+.tmp-mut\kill\test_kill_pr26.py:51: AssertionError
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k08_zero_age_is_fresh_and_current
+1 failed, 21 passed in 1.07s

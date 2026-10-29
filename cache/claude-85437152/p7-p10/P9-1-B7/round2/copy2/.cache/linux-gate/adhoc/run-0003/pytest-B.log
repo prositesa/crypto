@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+...................................................F...................  [100%]
+=================================== FAILURES ===================================
+______________ test_a_reconnected_runner_can_start_a_new_sign_in _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_reconnected_runner_can_0')
+
+    def test_a_reconnected_runner_can_start_a_new_sign_in(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account = add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            first = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            assert first.session_id is not None
+            runtime.detach(session)
+>           assert runtime.signin_view(first.session_id) is None
+E           AssertionError: assert SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) is None
+E            +  where SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) = signin_view('sgn_3ZG4NP8301G261SKRB8P9FE93M')
+E            +    where signin_view = <trader.agent.brain.runtime.BrainRuntime object at 0x728b70829450>.signin_view
+E            +    and   'sgn_3ZG4NP8301G261SKRB8P9FE93M' = AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='fea356d01f69956e4cce5d17229552a391500195ef43da3121ebe9fba30f4f43', accounts_sha256='883bc18e6d95b5b932e0834884238919ce418787ddab9e2fc0a57eaf9ad4ed2b', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', effective_utc_ns=1792001200000000000).session_id
+
+tests/unit/brain/test_admin_account_rules.py:361: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:16:23.305411+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142792, "steps": {"snapshot": {"exit": 0, "seconds": 57.7, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 66.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in", "kind": "failed", "fingerprint": "c2794198b7baf7125417b1ed3135548e73718c77bd2781a01acbc2f74c253aba", "lines": ["E           AssertionError: assert SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) is None", "E            +  where SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None) = signin_view('sgn_3ZG4NP8301G261SKRB8P9FE93M')", "E            +    where signin_view = <trader.agent.brain.runtime.BrainRuntime object at 0x?>.signin_view", "E            +    and   'sgn_3ZG4NP8301G261SKRB8P9FE93M' = AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.SIGNIN_START: 'brain.signin.start'>, state='APPLIED', journal_hash='fea356d01f69956e4cce5d17229552a391500195ef43da3121ebe9fba30f4f43', accounts_sha256='883bc18e6d95b5b932e0834884238919ce418787ddab9e2fc0a57eaf9ad4ed2b', provider_id=<ProviderId.CLAU"]}], "skips": {}}}}}

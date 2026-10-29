@@ -1,0 +1,43 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py .tmp-review-witness/test_witness_pure.py .tmp-review-witness/test_witness_linux.py
+................................F....................................... [ 42%]
+........................................................................ [ 84%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+__________ test_connect_failure_is_local_not_a_forged_remote_outcome ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x796c3f81c8c0>
+
+    def test_connect_failure_is_local_not_a_forged_remote_outcome(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        paths: list[str] = []
+    
+        async def unavailable(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            paths.append(path)
+            raise OSError("SYNTHETIC_PRIVATE_PATH")
+    
+        monkeypatch.setattr(asyncio, "open_unix_connection", unavailable)
+        profile = ProfileData(
+            ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
+        )
+        with pytest.raises(ChannelFailureError) as caught:
+            asyncio.run(_client(profile).write(_request(), deadline_ns=1000000000))
+        assert paths == ["/run/trader-sbox/sbox.sock"]
+        assert caught.value.phase is ChannelPhase.CONNECT
+>       assert caught.value.may_have_reached_gate is False
+E       AssertionError: assert True is False
+E        +  where True = ChannelFailureError('SBOX_CHANNEL_CONNECT_IO').may_have_reached_gate
+E        +    where ChannelFailureError('SBOX_CHANNEL_CONNECT_IO') = <ExceptionInfo ChannelFailureError('SBOX_CHANNEL_CONNECT_IO') tblen=6>.value
+
+tests/unit/transport/test_sbox_client.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_sbox_client.py::test_connect_failure_is_local_not_a_forged_remote_outcome
+1 failed, 170 passed in 9.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:49:20.297087+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 91164, "steps": {"snapshot": {"exit": 0, "seconds": 113.2, "tail": "{\"files\": 1710, \"directories\": 169, \"skipped\": 0}", "files": 1710, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 6.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 170}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_sbox_client.py::test_connect_failure_is_local_not_a_forged_remote_outcome", "kind": "failed", "fingerprint": "f829b8626b3ef9773eb3f866feff10d4c054b9cbf28eaf088c447a69daf57138", "lines": ["E       AssertionError: assert True is False", "E        +  where True = ChannelFailureError('SBOX_CHANNEL_CONNECT_IO').may_have_reached_gate", "E        +    where ChannelFailureError('SBOX_CHANNEL_CONNECT_IO') = <ExceptionInfo ChannelFailureError('SBOX_CHANNEL_CONNECT_IO') tblen=6>.value"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/transport/test_sbox_client.py::test_connect_failure_is_local_not_a_forged_remote_outcome
+RED REVIEW-E6E8-S03-CONNECT-MAY-HAVE-REACHED: pytest-B: 2 finding(s)

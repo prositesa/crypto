@@ -1,0 +1,20 @@
+.......F....                                                             [100%]
+================================== FAILURES ===================================
+_____________ test_probe_v22_adl_injection_refused_on_paper_book ______________
+
+    def test_probe_v22_adl_injection_refused_on_paper_book() -> None:
+        p = _scoped(RiskBook.PAPER)
+        engine = VenueCore(p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(10000),
+                           leverage=10)
+        engine.observe(frame())
+        base = order(p.model_copy(update={"capabilities": profile().capabilities}))
+        identity = client_id(base.dispatch_key, ClientIdRole.ENT, BookLetter.PAPER, p.key.segment, 0)
+        engine.accept(base.model_copy(update={"scope": p.capabilities.scope, "client_id": identity}))
+>       with pytest.raises(ValueError, match="ADL"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:165: Failed
+=========================== short test summary info ===========================
+FAILED ::test_probe_v22_adl_injection_refused_on_paper_book - Failed: DID NOT...
+1 failed, 11 passed in 8.16s

@@ -1,0 +1,21 @@
+U06 portal_view.py: unit type check dropped
+edits: [["    if type(value) is not QuantityUnit:\n        raise TypeError(\"a native QuantityUnit is required\")\n", ""]]
+exit=1
+
+...............F
+================================== FAILURES ===================================
+_____________ test_unit_aware_upnl_refuses_an_unknown_unit[BASE] ______________
+
+bad = 'BASE'
+
+    @pytest.mark.parametrize("bad", ["BASE", None, ContractVenue.USD_M, 0])
+    def test_unit_aware_upnl_refuses_an_unknown_unit(bad: object) -> None:
+>       with pytest.raises(TypeError, match="native QuantityUnit"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_portal_view.py:139: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_an_unknown_unit[BASE]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 15 passed in 1.29s

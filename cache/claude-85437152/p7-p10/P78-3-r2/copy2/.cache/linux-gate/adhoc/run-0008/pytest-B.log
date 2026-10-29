@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_fakecli.py -q -rf -p no:cacheprovider
+..............................................................F......... [ 75%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+______________ test_a_sig_ign_fake_survives_term_and_dies_on_kill ______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_sig_ign_fake_survives_t0')
+
+    @ONLY_LINUX
+    def test_a_sig_ign_fake_survives_term_and_dies_on_kill(tmp_path: Path) -> None:
+        """The helper's TERM, grace, KILL escalation needs a CLI that ignores TERM (M16)."""
+        places = _places(tmp_path)
+        ready = Ready.open()
+        behaviour = {"ignore_sigterm": True, "sleep_s": 60}
+        launcher = write_fake(tmp_path, _AGY, "S01", behaviour, ready_fd=ready.write_end)
+        process = subprocess.Popen(
+            fake_argv(launcher),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            env=_env(_AGY, places),
+            cwd=places.cwd,
+            pass_fds=(ready.write_end,),
+        )
+        os.close(ready.write_end)
+        drain = _Drain(ready.read_end)
+        drain.start()
+        try:
+            assert drain.done.wait(TIMEOUT_S)
+            assert bytes(drain.data) == fake_cli.READY  # its handler is set before it reports
+            process.send_signal(signal.SIGTERM)
+>           with pytest.raises(subprocess.TimeoutExpired):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE TimeoutExpired
+
+tests/unit/brain/test_fakecli.py:445: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:47:29.181961+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111984, "steps": {"snapshot": {"exit": 0, "seconds": 17.8, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 95}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill", "kind": "failed", "fingerprint": "158c3eb37345cbfb7a80ce1a8ebf8e70917b284c786a04cb7ff8812be143cae4", "lines": ["E           Failed: DID NOT RAISE TimeoutExpired"]}], "skips": {}}}}}

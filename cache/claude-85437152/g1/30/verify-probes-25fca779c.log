@@ -1,0 +1,51 @@
+module: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-24\src\trader_domain\wizard_model.py
+== F1 providers independent / acknowledged / no AI
+gemini UNAVAILABLE not skipped, final: REFUSED WizardError code=STEP_INCOMPLETE
+gemini UNAVAILABLE skipped, final: ADVANCED step=HEALTH_CHECK complete=True
+all three not CONNECTED but skipped, local CONFIGURED, final: ADVANCED step=HEALTH_CHECK complete=True
+at TEST_CLAUDE, chatgpt AUTH_REQUIRED+skipped, claude CONNECTED: ADVANCED step=TEST_GEMINI complete=False
+at TEST_CLAUDE, chatgpt AUTH_REQUIRED not skipped: REFUSED WizardError code=STEP_INCOMPLETE
+NOT_TESTED + skipped (untested skip): REFUSED WizardError code=STEP_INCOMPLETE
+no AI at all at LOCAL_AI: REFUSED WizardError code=STEP_INCOMPLETE
+no AI at all at HEALTH_CHECK: REFUSED WizardError code=STEP_INCOMPLETE
+skip keeps honest outcome: UNAVAILABLE
+== F2 LA-4 / safe box / RS8
+WizardState(vault_ready=True): REFUSED WizardError code=STEP_INCOMPLETE
+WizardState(vault+LA4): ADVANCED step=EXCHANGE_KEY complete=False
+RISK_LIMITS risk ready, phone NOT_PAIRED: REFUSED WizardError code=STEP_INCOMPLETE
+EXCHANGE_KEY ready, roots NOT_INSTALLED: REFUSED WizardError code=STEP_INCOMPLETE
+MODE, phone NOT_PAIRED: REFUSED WizardError code=STEP_INCOMPLETE
+VAULT_KEY, safe box not ready (shell step): ADVANCED step=EXCHANGE_KEY complete=False
+final, RS8 PENDING: REFUSED WizardError code=STEP_INCOMPLETE
+final, RS8 DECLINED: ADVANCED step=HEALTH_CHECK complete=True
+safety_ready field still present: False
+== F3 durable completion
+replace(done, gemini RATE_LIMITED): OK (True, ['TEST_GEMINI'])
+replace(done, health False): OK (True, ['HEALTH_CHECK'])
+replace(done, phone PENDING_APPROVAL): OK (True, ['EXCHANGE_KEY', 'RISK_LIMITS'])
+replace(done, laptop root OLD_ROOT_PRESENT): OK (True, ['EXCHANGE_KEY', 'RISK_LIMITS'])
+new constructor completed + gemini RATE_LIMITED: OK True
+advance() on completed: REFUSED WizardError code=COMPLETE
+== F4 final step: each item alone missing
+{'health_ready': False} can_advance= False REFUSED WizardError code=STEP_INCOMPLETE | replace(completed=True): OK True
+{'email_ready': False} can_advance= False REFUSED WizardError code=STEP_INCOMPLETE | replace(completed=True): OK True
+{'phone_peer_recreation': <PeerRecreationState.PENDING: 'PENDING'>} can_advance= False REFUSED WizardError code=STEP_INCOMPLETE | replace(completed=True): OK True
+== F5 every flag field alone missing at final
+trial_ai_logins_removed =False: REFUSED WizardError code=STEP_INCOMPLETE
+vault_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+exchange_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+providers_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+risk_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+mode_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+health_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+email_ready =False: REFUSED WizardError code=STEP_INCOMPLETE
+== F6 every (stage S, missing owner P) pair
+pairs checked: 100 wrong: []
+at MODE, risk_ready False: REFUSED WizardError code=STEP_INCOMPLETE
+== F7 local_ai plain string
+RAISES TypeError: local_ai must be a LocalAIState
+== F8 every bool field with 1 and 'False'
+bool fields: 12 not refused: []
+== F9 immutability
+RAISES FrozenInstanceError: cannot assign to field 'completed'
+RAISES FrozenInstanceError: cannot assign to field 'vault_ready'

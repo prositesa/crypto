@@ -1,0 +1,6 @@
+M04 portal_view.py: upnl_linear drops the mark > 0 guard
+edits: [["    mark_price = _positive(mark, \"mark\")\n    return _decimal(quantity", "    mark_price = Fraction(_finite(mark, \"mark\"))\n    return _decimal(quantity"]]
+exit=0
+
+..............................................................           [100%]
+62 passed in 2.70s

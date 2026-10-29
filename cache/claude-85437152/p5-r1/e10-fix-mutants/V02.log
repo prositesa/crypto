@@ -1,0 +1,42 @@
+......................................................................F. [ 48%]
+.....................................F.................................. [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_ioc_remainder_never_survives_later_book _________________
+
+    def test_ioc_remainder_never_survives_later_book() -> None:
+        engine, clock = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        result = engine.accept(order(engine.profile, quantity="3", price="101", tif=TimeInForce.IOC))
+        assert result.executed_quantity == 1
+>       assert result.status is OrderStatus.EXPIRED
+E       AssertionError: assert <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderStatus.EXPIRED: 'EXPIRED'>
+E        +  where <OrderStatus.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.EXPIRED: 'EXPIRED'> = OrderStatus.EXPIRED
+
+tests\unit\sim\test_venue_core.py:61: AssertionError
+_________________ test_cancel_never_rewrites_a_terminal_order _________________
+
+    def test_cancel_never_rewrites_a_terminal_order() -> None:
+        engine, _ = core()
+        engine.observe(frame(asks=(("101", "1"),)))
+        filled = engine.accept(order(engine.profile))
+        expired = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="101", tif=TimeInForce.IOC)
+        )
+        rejected = engine.accept(order(engine.profile, serial=3, price="101", tif=TimeInForce.GTX))
+>       assert (filled.status, expired.status, rejected.status) == (
+            OrderStatus.FILLED,
+            OrderStatus.EXPIRED,
+            OrderStatus.REJECTED,
+        )
+E       AssertionError: assert (<OrderStatus...: 'REJECTED'>) == (<OrderStatus...: 'REJECTED'>)
+E         
+E         At index 1 diff: <OrderStatus.NEW: 'NEW'> != <OrderStatus.EXPIRED: 'EXPIRED'>
+E         Use -v to get more diff
+
+tests\unit\sim\test_venue_core.py:877: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book
+FAILED tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order
+2 failed, 148 passed in 3.40s

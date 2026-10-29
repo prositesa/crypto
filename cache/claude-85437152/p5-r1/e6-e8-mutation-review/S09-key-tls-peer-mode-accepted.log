@@ -1,0 +1,133 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py .tmp-review-witness/test_witness_pure.py .tmp-review-witness/test_witness_linux.py
+............................FF.......................................... [ 42%]
+........................................................................ [ 84%]
+...........................                                              [100%]
+=================================== FAILURES ===================================
+_ test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4] _
+
+value = ChannelProfile(peer_pin=ImagePeerPin(mode=<PeerMode.KEY: 'key'>, uid=1010), limits=ChannelLimits(connect_timeout_ms=100, frame_timeout_ms=1000, reply_cap_bytes=65536))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74bab4ffc380>
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            None,
+            {},
+            ChannelProfile(None, None),
+            ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), None),
+            ChannelProfile(ImagePeerPin(PeerMode.KEY, 1010), ChannelLimits(100, 1000, 65536)),
+            ChannelProfile(ImagePeerPin(PeerMode.TLS, 1010), ChannelLimits(100, 1000, 65536)),
+            ValueError("SYNTHETIC_PRIVATE_PROFILE_DETAIL"),
+        ],
+    )
+    def test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection(
+        value: object, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls: list[str] = []
+    
+        async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            calls.append(path)
+            raise AssertionError("no connection permitted: " + path)
+    
+        monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
+        client = _client(ProfileData(value))
+        with pytest.raises(ClientRefusedError) as caught:
+>           asyncio.run(client.write(_request(), deadline_ns=1000000000))
+
+tests/unit/transport/test_sbox_client.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:234: in write
+    return await self._exchange(data, request_id, pin, limits, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:261: in _exchange
+    reader, writer = await asyncio.open_unix_connection(_SOCKET_PATH)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/run/trader-sbox/sbox.sock'
+
+    async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        calls.append(path)
+>       raise AssertionError("no connection permitted: " + path)
+E       AssertionError: no connection permitted: /run/trader-sbox/sbox.sock
+
+tests/unit/transport/test_sbox_client.py:210: AssertionError
+_ test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5] _
+
+value = ChannelProfile(peer_pin=ImagePeerPin(mode=<PeerMode.TLS: 'tls'>, uid=1010), limits=ChannelLimits(connect_timeout_ms=100, frame_timeout_ms=1000, reply_cap_bytes=65536))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x74bab5004e50>
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            None,
+            {},
+            ChannelProfile(None, None),
+            ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), None),
+            ChannelProfile(ImagePeerPin(PeerMode.KEY, 1010), ChannelLimits(100, 1000, 65536)),
+            ChannelProfile(ImagePeerPin(PeerMode.TLS, 1010), ChannelLimits(100, 1000, 65536)),
+            ValueError("SYNTHETIC_PRIVATE_PROFILE_DETAIL"),
+        ],
+    )
+    def test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection(
+        value: object, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        calls: list[str] = []
+    
+        async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+            calls.append(path)
+            raise AssertionError("no connection permitted: " + path)
+    
+        monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
+        client = _client(ProfileData(value))
+        with pytest.raises(ClientRefusedError) as caught:
+>           asyncio.run(client.write(_request(), deadline_ns=1000000000))
+
+tests/unit/transport/test_sbox_client.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:234: in write
+    return await self._exchange(data, request_id, pin, limits, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:261: in _exchange
+    reader, writer = await asyncio.open_unix_connection(_SOCKET_PATH)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = '/run/trader-sbox/sbox.sock'
+
+    async def prohibited_connect(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        calls.append(path)
+>       raise AssertionError("no connection permitted: " + path)
+E       AssertionError: no connection permitted: /run/trader-sbox/sbox.sock
+
+tests/unit/transport/test_sbox_client.py:210: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4]
+FAILED tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5]
+2 failed, 169 passed in 5.11s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:15:22.860984+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94084, "steps": {"snapshot": {"exit": 0, "seconds": 27.1, "tail": "{\"files\": 1710, \"directories\": 169, \"skipped\": 0}", "files": 1710, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 169}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4]", "kind": "failed", "fingerprint": "e68476559911997220eeccc5d39abb9a8ac9aa6ee27ab6b21eabf21c44c0b079", "lines": ["E       AssertionError: no connection permitted: /run/trader-sbox/sbox.sock"]}, {"id": "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5]", "kind": "failed", "fingerprint": "e68476559911997220eeccc5d39abb9a8ac9aa6ee27ab6b21eabf21c44c0b079", "lines": ["E       AssertionError: no connection permitted: /run/trader-sbox/sbox.sock"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4]
+  - failed: tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5]
+RED REVIEW-E6E8-S09-KEY-TLS-PEER-MODE-ACCEPTED: pytest-B: 3 finding(s)

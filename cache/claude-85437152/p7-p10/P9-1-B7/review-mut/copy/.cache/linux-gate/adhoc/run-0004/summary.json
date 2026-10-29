@@ -1,0 +1,62 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account"
+ ],
+ "started_utc": "2026-10-29T13:49:46.619350+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143392,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.8,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 59.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+      "kind": "failed",
+      "fingerprint": "88082cdfe47d04123efd6705bada2197b515a6730c7c26e1885c3a2529b31860",
+      "lines": [
+       "E       AssertionError: assert (<ProviderBookState.CHECKING: 'CHECKING'>, None) == (<ProviderBookState.QUOTA: 'QUOTA'>, 1792087660000000000)",
+       "E",
+       "E         At index 0 diff: <ProviderBookState.CHECKING: 'CHECKING'> != <ProviderBookState.QUOTA: 'QUOTA'>",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     <ProviderBookState.QUOTA: 'QUOTA'>,",
+       "E         -     1792087660000000000,",
+       "E         +     <ProviderBookState.CHECKING: 'CHECKING'>,",
+       "E         +     None,",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

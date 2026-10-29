@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider"
+ ],
+ "started_utc": "2026-10-29T15:56:24.906216+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.0,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 61.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider",
+      "kind": "failed",
+      "fingerprint": "698b8ca0fd453d7ae955de931873791aad35b10d324ef2d0744409343c6e9017",
+      "lines": [
+       "E               AssertionError: assert not {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

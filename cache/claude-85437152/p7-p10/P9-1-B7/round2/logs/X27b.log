@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_adminwire.py -q -p no:cacheprovider
+.........................F...........                                    [100%]
+=================================== FAILURES ===================================
+_ test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1] _
+
+verb = <AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>
+fields = {'account_id': 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', 'switch_reason': <SwitchReason.OTHER: 'OTHER'>}
+
+    @pytest.mark.parametrize(
+        ("verb", "fields"),
+        [
+            (AdminVerb.ACCOUNT_ADD, {"plan": VendorPlan.CLAUDE_TEAM}),
+            (AdminVerb.ACCOUNT_ACTIVATE, {"account_id": ACCOUNT, "switch_reason": SwitchReason.OTHER}),
+            (AdminVerb.ACCOUNT_REMOVE, {"account_id": ACCOUNT}),
+            (AdminVerb.ACCOUNT_SIGNOUT, {"account_id": ACCOUNT}),
+            (AdminVerb.SIGNIN_START, {"account_id": ACCOUNT}),
+            (AdminVerb.SIGNIN_CANCEL, {"session_id": SESSION}),
+        ],
+    )
+    def test_each_action_carries_exactly_its_fields_and_roundtrips(
+        verb: AdminVerb, fields: dict[str, object]
+    ) -> None:
+        message = action(verb, **fields)
+        frame = aw.encode_request(message)
+        assert aw.decode_request(frame) == message
+        assert aw.is_brain_frame(frame)
+        extra: dict[str, object] = (
+            {"plan": VendorPlan.CLAUDE_TEAM} if "plan" not in fields else {"account_id": ACCOUNT}
+        )
+        with pytest.raises(ValidationError):
+            action(verb, **fields, **extra)
+        with pytest.raises(ValidationError):
+            action(verb)
+        for missing in fields:
+            # A non-empty SUBSET of the verb's fields is refused too, one field at a time.
+>           with pytest.raises(ValidationError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValidationError
+
+tests/unit/brain/test_adminwire.py:245: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:28:39.237353+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80616, "steps": {"snapshot": {"exit": 0, "seconds": 23.3, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 36}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1]", "kind": "failed", "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92", "lines": ["E           Failed: DID NOT RAISE ValidationError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1]
+RED adhoc: pytest-B: 2 finding(s)

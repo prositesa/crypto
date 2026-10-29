@@ -1,0 +1,56 @@
+.....................................................F.................. [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_________ test_gate_race_refusal_is_e1_gate_race_with_its_retry_delay _________
+
+    def test_gate_race_refusal_is_e1_gate_race_with_its_retry_delay() -> None:
+        async def scenario() -> None:
+            outcome, exchange, _ = await _submit(
+                (Fault(FaultKind.GATE_REFUSED, "submit_order", 1500, GuardCode.RATE),)
+            )
+            # AMEND5/E1: REFUSED(GUARD.RATE) is NOT_SENT, rule write:gate_race, no catalogue
+            # reason, and carries retry_after_ms so E11 can retry a PROTECT/CLOSE once.
+            assert outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert outcome.rule == "write:gate_race"
+            assert outcome.reason_code is None
+            assert outcome.guard_code is GuardCode.RATE
+            assert outcome.refusal_kind is RefusalKind.RACE
+            assert outcome.retry_after_ms == 1500
+            assert outcome.retry_after_s is None
+            assert not exchange.cores[exchange.settings.profiles[0].key].orders
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        outcome, exchange, _ = await _submit(
+            (Fault(FaultKind.GATE_REFUSED, "submit_order", 1500, GuardCode.RATE),)
+        )
+        # AMEND5/E1: REFUSED(GUARD.RATE) is NOT_SENT, rule write:gate_race, no catalogue
+        # reason, and carries retry_after_ms so E11 can retry a PROTECT/CLOSE once.
+        assert outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert outcome.rule == "write:gate_race"
+        assert outcome.reason_code is None
+        assert outcome.guard_code is GuardCode.RATE
+        assert outcome.refusal_kind is RefusalKind.RACE
+>       assert outcome.retry_after_ms == 1500
+E       AssertionError: assert None == 1500
+E        +  where None = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:gate_race', http_status=None, ex...uard_code=<GuardCode.RATE: 'GUARD.RATE'>, refusal_kind=<RefusalKind.RACE: 'RACE'>, retry_after_ms=None, not_ready=None).retry_after_ms
+
+tests\unit\sim\test_sim_faults.py:198: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_gate_race_refusal_is_e1_gate_race_with_its_retry_delay
+1 failed, 149 passed in 3.20s

@@ -1,0 +1,44 @@
+G17r guard_view.py: row type check dropped
+edits: [["        if any(type(row) is not ProtectionView for row in self.rows):\n            raise TypeError(\"every router-down row must be a ProtectionView\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+        with pytest.raises(TypeError, match="native protection state"):
+            row(state=cast("Any", "VERIFIED"))
+        with pytest.raises(TypeError, match="native risk book"):
+            row(mode=cast("Any", "LIVE"))
+        with pytest.raises(TypeError, match="native instrument key"):
+            row(instrument=cast("Any", "USD_M:BTCUSDT"))
+        with pytest.raises(TypeError, match="native protective order kind"):
+            ProtectiveLeg(cast("Any", "STOP"), "x-1", D("1"), None)
+        with pytest.raises(TypeError, match="every protective order must be a ProtectiveLeg"):
+            row(legs=cast("Any", (("STOP", "x-1", D("1"), 42),)))
+        with pytest.raises(TypeError, match="every router-down row must be a ProtectionView"):
+>           RouterDownView(cast("Any", ("not a row",)), 40, "fixture-v1")
+
+tests\unit\domain\test_guard_view.py:173: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:6: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RouterDownView(rows=('not a row',), as_of_ms=40, source_version='fixture-v1')
+
+    def __post_init__(self) -> None:
+        _time(self.as_of_ms, "as_of_ms")
+        _text(self.source_version, "source_version", required=True)
+        _native_tuple(self.rows, "rows")
+>       instruments = [row.instrument for row in self.rows]
+                       ^^^^^^^^^^^^^^
+E       AttributeError: 'str' object has no attribute 'instrument'
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\guard_view.py:238: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 141 passed in 1.71s

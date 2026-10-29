@@ -1,0 +1,6 @@
+M01 portal_view.py: _not_negative refuses zero (zero commission/slippage/maint margin)
+edits: [["    if number < 0:\n", "    if number <= 0:\n"]]
+exit=0
+
+..............................................................           [100%]
+62 passed in 2.30s

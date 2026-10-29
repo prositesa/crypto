@@ -1,0 +1,54 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session"
+ ],
+ "started_utc": "2026-10-29T16:22:08.140345+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142328,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 78.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session",
+      "kind": "failed",
+      "fingerprint": "49e56863fb2efdee83ec08349bc1d20959851e61ff461fbaae04625715e3e4e2",
+      "lines": [
+       "E               AssertionError: assert <SignInState.STARTING: 'STARTING'> is <SignInState.FAILED: 'FAILED'>",
+       "E                +  where <SignInState.STARTING: 'STARTING'> = SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None).state",
+       "E                +  and   <SignInState.FAILED: 'FAILED'> = SignInState.FAILED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

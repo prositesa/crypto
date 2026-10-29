@@ -1,0 +1,161 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_provider_wide_quota_defers_a_switch_to_the_latest_published_reset",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_switch_within_24h_of_a_waiting_switch_is_too_soon",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one"
+ ],
+ "started_utc": "2026-10-29T15:55:37.829279+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143188,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 59.4,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 50
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+      "kind": "failed",
+      "fingerprint": "97cfc700426df43151eb4fcf76c6cfb07bafd3c682576b13fb654adcafb0bf09",
+      "lines": [
+       "E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', 1792087700000000000)",
+       "E",
+       "E             At index 0 diff: 'APPLIED' != 'DEFERRED'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'DEFERRED',",
+       "E             +     'APPLIED',",
+       "E             -     1792087700000000000,",
+       "E             ?            ^",
+       "E             +     1792087600000000000,",
+       "E             ?            ^",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes",
+      "kind": "failed",
+      "fingerprint": "852c0d1b78ae8486c1cd52adaba9e4fb1dfa1eb20009c8a5877cc0af1bb445d8",
+      "lines": [
+       "E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', None)",
+       "E",
+       "E             At index 0 diff: 'APPLIED' != 'DEFERRED'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'DEFERRED',",
+       "E             -     None,",
+       "E             +     'APPLIED',",
+       "E             +     1792087600000000000,",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_provider_wide_quota_defers_a_switch_to_the_latest_published_reset",
+      "kind": "failed",
+      "fingerprint": "a2877c0bd3105fb68b8684d8ffa09a3bab5adfad2a5b98505b5f971751ca4357",
+      "lines": [
+       "E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', 1792088100000000000)",
+       "E",
+       "E             At index 0 diff: 'APPLIED' != 'DEFERRED'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'DEFERRED',",
+       "E             +     'APPLIED',",
+       "E             -     1792088100000000000,",
+       "E             ?           ^^",
+       "E             +     1792087600000000000,",
+       "E             ?           ^^",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_published_reset_holds_even_when_the_old_account_leaves_quota_early",
+      "kind": "failed",
+      "fingerprint": "97cfc700426df43151eb4fcf76c6cfb07bafd3c682576b13fb654adcafb0bf09",
+      "lines": [
+       "E           AssertionError: assert ('APPLIED', 1792087600000000000) == ('DEFERRED', 1792087700000000000)",
+       "E",
+       "E             At index 0 diff: 'APPLIED' != 'DEFERRED'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'DEFERRED',",
+       "E             +     'APPLIED',",
+       "E             -     1792087700000000000,",
+       "E             ?            ^",
+       "E             +     1792087600000000000,",
+       "E             ?            ^",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_switch_in_effect_stays_current_while_a_later_one_waits",
+      "kind": "failed",
+      "fingerprint": "5d91893fef081457993ee6eca2ee399fa7224caf022d8bc6568e376e52b3a32e",
+      "lines": [
+       "E           AssertionError: assert 'APPLIED' == 'DEFERRED'",
+       "E",
+       "E             - DEFERRED",
+       "E             + APPLIED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_switch_within_24h_of_a_waiting_switch_is_too_soon",
+      "kind": "failed",
+      "fingerprint": "5d91893fef081457993ee6eca2ee399fa7224caf022d8bc6568e376e52b3a32e",
+      "lines": [
+       "E           AssertionError: assert 'APPLIED' == 'DEFERRED'",
+       "E",
+       "E             - DEFERRED",
+       "E             + APPLIED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_enable_shows_the_terms_of_the_account_in_effect_not_a_waiting_one",
+      "kind": "failed",
+      "fingerprint": "5d91893fef081457993ee6eca2ee399fa7224caf022d8bc6568e376e52b3a32e",
+      "lines": [
+       "E           AssertionError: assert 'APPLIED' == 'DEFERRED'",
+       "E",
+       "E             - DEFERRED",
+       "E             + APPLIED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

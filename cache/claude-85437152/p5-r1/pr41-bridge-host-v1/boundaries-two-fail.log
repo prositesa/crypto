@@ -1,0 +1,37 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+__ test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3 ___
+tests\unit\risk\test_paper_native_boundaries.py:497: in test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3
+    restored = _roundtrip(source)
+               ^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_boundaries.py:322: in _roundtrip
+    case = paper_native_case(source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_inputs.py:330: in paper_native_case
+    return native_case(source, serial=serial)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_inputs.py:280: in native_case
+    intent, inputs, limits, state, derived, policy = retimed_entry_case(
+tests\unit\risk\gate_support.py:209: in retimed_entry_case
+    raise ValueError("fixture retiming requires an exact nonnegative millisecond clock")
+E   ValueError: fixture retiming requires an exact nonnegative millisecond clock
+_ test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced _
+tests\unit\risk\test_paper_native_boundaries.py:618: in test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
+    restored = _roundtrip(source)
+               ^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_boundaries.py:322: in _roundtrip
+    case = paper_native_case(source)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_inputs.py:330: in paper_native_case
+    return native_case(source, serial=serial)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\unit\risk\test_paper_native_inputs.py:262: in native_case
+    original = family_case(
+tests\unit\risk\family_support.py:158: in family_case
+    assert equity == 10_000
+           ^^^^^^^^^^^^^^^^
+E   AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_paper_native_boundaries.py::test_two_original_inverse_wallets_preserve_rawpooled403_graph_through_v3
+FAILED tests/unit/risk/test_paper_native_boundaries.py::test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
+2 failed in 15.35s

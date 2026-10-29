@@ -1,0 +1,85 @@
+{
+ "RF2-launcher-world-writable": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "desc": "launcher written world-writable (0777) instead of 0755",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "restored_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T14:00:31.886431+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 111616, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 69.6, \"tail\": \"{\\\"files\\\": 1620, \\\"directories\\\": 164, \\\"skipped\\\": 0}\", \"files\": 1620, \"directories\": 164, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 4.0, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 0, \"seconds\": 13.0, \"tail\": \"\", \"report\": {\"exit_status\": 0, \"outcomes\": {\"passed\": 92}, \"deselected\": 0, \"failures\": [], \"skips\": {}}}}}",
+   "GREEN adhoc: pytest-B"
+  ]
+ },
+ "RFC2-ready-before-output": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "READY reported before any output byte is written",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]",
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]",
+   "  - failed: tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[agy_cli/s21-output-cap]",
+   "RED adhoc: pytest-B: 3 finding(s)"
+  ]
+ },
+ "RP1-claude-dir-owner-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T14:04:04.875049+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 74264, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 72.6, \"tail\": \"{\\\"files\\\": 1620, \\\"directories\\\": 164, \\\"skipped\\\": 0}\", \"files\": 1620, \"directories\": 164, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 4.4, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 0, \"seconds\": 4.9, \"tail\": \"\", \"report\": {\"exit_status\": 0, \"outcomes\": {\"passed\": 121}, \"deselected\": 0, \"failures\": [], \"skips\": {}}}}}",
+   "GREEN adhoc: pytest-B"
+  ]
+ },
+ "RP2-claude-auth-owner-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "",
+   "LINUX-GATE-RESULT {\"started_utc\": \"2026-10-29T14:05:34.861096+00:00\", \"machine\": \"x86_64\", \"python\": \"3.14.8\", \"max_rss_kib\": 74180, \"steps\": {\"snapshot\": {\"exit\": 0, \"seconds\": 42.5, \"tail\": \"{\\\"files\\\": 1620, \\\"directories\\\": 164, \\\"skipped\\\": 0}\", \"files\": 1620, \"directories\": 164, \"skipped\": 0}, \"install\": {\"exit\": 0, \"seconds\": 3.7, \"tail\": \"\"}, \"pytest-B\": {\"exit\": 0, \"seconds\": 4.2, \"tail\": \"\", \"report\": {\"exit_status\": 0, \"outcomes\": {\"passed\": 121}, \"deselected\": 0, \"failures\": [], \"skips\": {}}}}}",
+   "GREEN adhoc: pytest-B"
+  ]
+ }
+}

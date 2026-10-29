@@ -1,0 +1,963 @@
+[
+ {
+  "id": "M01",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+    "if stop is None and signal is None and _answered(spec, parse):"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "a non-zero exit with valid JSON is OK"
+ },
+ {
+  "id": "M02",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "reading.final_ok = is_error is False and subtype == _SUCCESS_SUBTYPE",
+    "reading.final_ok = subtype == _SUCCESS_SUBTYPE"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "is_error ignored"
+ },
+ {
+  "id": "M03",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "if stop is None and exit_code == 0 and signal is None and _answered(spec, parse):",
+    "if stop is None and exit_code == 0 and signal is None and (parse.fault is ParseFault.EMPTY or _answered(spec, parse)):"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "empty output (exit 0) becomes an answer"
+ },
+ {
+  "id": "M04",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    if \"structured_output\" not in final:\n        return\n",
+    "    if \"structured_output\" not in final:\n        try:\n            text = str(final.get(\"result\") or final.get(\"response\") or \"\")\n            final = {\"structured_output\": _strict_object(text)}\n        except _StrictJsonError:\n            return\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "the result/response text is parsed when structured_output is missing"
+ },
+ {
+  "id": "M23",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    if subtype == \"init\":\n        _on_init(reading, event)",
+    "    if subtype == \"init\":\n        pass"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "the lockdown init event ignored (L0 side)"
+ },
+ {
+  "id": "M27",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    return None if method in ACCEPTED_AUTH_METHODS else BrainReason.AUTH_METHOD_REFUSED",
+    "    return None"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "authMethod api_key accepted"
+ },
+ {
+  "id": "M31a",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.SERVER_THROTTLED,",
+    "        r\"Server is temporarily limiting requests \\(not your usage limit\\)\",\n        BrainReason.QUOTA_EXHAUSTED,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "desc": "a server throttle taken as QUOTA (spec row)"
+ },
+ {
+  "id": "M31b",
+  "file": "src/trader_domain/brain_wire.py",
+  "edits": [
+   [
+    "        _R.SERVER_THROTTLED: _E.FAULT,",
+    "        _R.SERVER_THROTTLED: _E.QUOTA,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_wire.py"
+  ],
+  "desc": "a server throttle taken as QUOTA (state effect)"
+ },
+ {
+  "id": "M61",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        (parts.hostname not in hosts, UrlRefusal.HOST),\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "the URL allow-list removed (L0 side)"
+ },
+ {
+  "id": "M68",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        password_prompt=_PASSWORD_PROMPT.search(clean) is not None,",
+    "        password_prompt=False,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "a password prompt not refused (L0 side)"
+ },
+ {
+  "id": "M19",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "\"GH_TOKEN\", \"GITHUB_TOKEN\"",
+    "\"GITHUB_TOKEN\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "GH_TOKEN in the allow-list"
+ },
+ {
+  "id": "M22",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "    \"--tools\",\n    \"\",\n    \"--disallowedTools\",",
+    "    \"--disallowedTools\","
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "--tools \"\" dropped"
+ },
+ {
+  "id": "M24a",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "env_required=((\"AGY_CLI_DISABLE_AUTO_UPDATE\", \"1\"),),",
+    "env_required=(),"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "agy auto-update env removed"
+ },
+ {
+  "id": "M24b",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "        (\"DISABLE_AUTOUPDATER\", \"1\"),\n        (\"ENABLE_CLAUDEAI",
+    "        (\"ENABLE_CLAUDEAI"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "claude auto-update env removed"
+ },
+ {
+  "id": "M28",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "CLAUDE_ARGV: Final[tuple[str, ...]] = (\n    \"-p\",",
+    "CLAUDE_ARGV: Final[tuple[str, ...]] = (\n    \"-p\",\n    \"--bare\","
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "--bare added"
+ },
+ {
+  "id": "M29",
+  "file": "src/trader_domain/brain_specs.py",
+  "edits": [
+   [
+    "\"CLAUDE_CODE_OAUTH_TOKEN\", \"ANTHROPIC_BASE_URL\"",
+    "\"ANTHROPIC_BASE_URL\""
+   ],
+   [
+    "(\"_API_KEY\", \"_AUTH_TOKEN\", \"_OAUTH_TOKEN\")",
+    "(\"_API_KEY\", \"_AUTH_TOKEN\")"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "desc": "CLAUDE_CODE_OAUTH_TOKEN allowed (name and its suffix rule)"
+ },
+ {
+  "id": "R06-digit",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_DIGIT.search(run) and _LOWER",
+    "_LOWER"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "token-shaped run without a digit"
+ },
+ {
+  "id": "R06b-lower",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_DIGIT.search(run) and _LOWER.search(run) and",
+    "_DIGIT.search(run) and"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "token-shaped run without a lower-case letter"
+ },
+ {
+  "id": "R06c-upper",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "and _LOWER.search(run) and _UPPER.search(run)",
+    "and _LOWER.search(run)"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "token-shaped run without an upper-case letter"
+ },
+ {
+  "id": "R09-special",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+    "view.mode & ANCESTOR_WRITABLE"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_prep_claude.py"
+  ],
+  "desc": "claude ancestor setuid/setgid/sticky accepted"
+ },
+ {
+  "id": "G0-uid0",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "uid <= ROOT_UID",
+    "uid < ROOT_UID"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "gemini account uid 0 accepted"
+ },
+ {
+  "id": "L-M61",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        (parts.hostname not in hosts, UrlRefusal.HOST),\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "host check removed from check_login_url"
+ },
+ {
+  "id": "L-M68",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_PASSWORD_PROMPT: Final = re.compile(\n    r\"(?i)\\b(?:password|passphrase)\\b\"\n    \"|كلمة المرور\"\n    \"|كلمة السر\"\n)",
+    "_PASSWORD_PROMPT: Final = re.compile(r\"(?!)\")"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "every password-prompt alternative emptied"
+ },
+ {
+  "id": "L-endswith",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        (parts.hostname not in hosts, UrlRefusal.HOST),\n",
+    "        (not any((parts.hostname or \"\").endswith(host) for host in hosts), UrlRefusal.HOST),\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "host equality made endswith"
+ },
+ {
+  "id": "L-arabic-murur",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    \"|كلمة المرور\"\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "Arabic alternative kalimat al-murur removed"
+ },
+ {
+  "id": "L-arabic-sirr",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    \"|كلمة السر\"\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "Arabic alternative kalimat al-sirr removed"
+ },
+ {
+  "id": "L-userinfo",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        (\"@\" in parts.netloc, UrlRefusal.USERINFO),\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "userinfo check removed"
+ },
+ {
+  "id": "L-port",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        (port is not None and port != _HTTPS_PORT, UrlRefusal.PORT),\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "port check removed"
+ },
+ {
+  "id": "L-osc8",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        return f\"{target} \" if target else \"\"",
+    "        return \"\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "OSC-8 target no longer kept by strip_terminal"
+ },
+ {
+  "id": "L-digit",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_DIGIT.search(run) and _LOWER",
+    "_LOWER"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "token class digit dropped"
+ },
+ {
+  "id": "L-lower",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_DIGIT.search(run) and _LOWER.search(run) and",
+    "_DIGIT.search(run) and"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "token class lower dropped"
+ },
+ {
+  "id": "L-upper",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "and _LOWER.search(run) and _UPPER.search(run)",
+    "and _LOWER.search(run)"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "token class upper dropped"
+ },
+ {
+  "id": "AM-c-mode-bits",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"",
+    "    if view.mode is None or view.mode & 0o077:\n        return \"account_dir_mode\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude dir mode != made a bit test"
+ },
+ {
+  "id": "AM-g-mode-bits",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"",
+    "    if view.mode is None or view.mode & 0o077:\n        return \"account_dir_mode\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini dir mode != made a bit test"
+ },
+ {
+  "id": "AM-c-owner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "        return \"auth_owner\"",
+    "        return None"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth owner check removed"
+ },
+ {
+  "id": "AM-g-owner",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "        return \"auth_owner\"",
+    "        return None"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini auth owner check removed"
+ },
+ {
+  "id": "AM-c-dir-owner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "        return \"account_dir_owner\"",
+    "        return None"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude dir owner check removed"
+ },
+ {
+  "id": "AM-c-symlink",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.is_symlink:\n        return \"account_dir_symlink\"",
+    "    if False:\n        return \"account_dir_symlink\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude dir symlink check removed"
+ },
+ {
+  "id": "AM-g-symlink",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "    if view.is_symlink:\n        return \"account_dir_symlink\"",
+    "    if False:\n        return \"account_dir_symlink\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini dir symlink check removed"
+ },
+ {
+  "id": "AM-c-auth-symlink",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.is_symlink:\n        return \"auth_symlink\"",
+    "    if False:\n        return \"auth_symlink\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth symlink check removed"
+ },
+ {
+  "id": "AM-c-0644",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400})",
+    "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400, 0o644})"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth 0644 accepted"
+ },
+ {
+  "id": "AM-g-0644",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400})",
+    "AUTH_FILE_MODES: Final = frozenset({0o600, 0o400, 0o644})"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini auth 0644 accepted"
+ },
+ {
+  "id": "AM-c-special",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "view.mode & (ANCESTOR_WRITABLE | SPECIAL_MODE_BITS)",
+    "view.mode & ANCESTOR_WRITABLE"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude ancestor special-bit check removed"
+ },
+ {
+  "id": "AM-c-ancestor-owner",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.uid is None or view.uid not in {ROOT_UID, uid}:",
+    "    if view.uid is None:"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude ancestor accepts any owner"
+ },
+ {
+  "id": "AM-g-uid0",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "uid <= ROOT_UID",
+    "uid < ROOT_UID"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini account uid 0 accepted"
+ },
+ {
+  "id": "F1",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "_write_all(1, \"\".join(f\"{line}\\n\" for line in stdout_lines).encode(\"utf-8\"))",
+    "_write_all(1, \"\".join(f\"{line}\\n\" for line in stdout_lines[:-1]).encode(\"utf-8\"))"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "drop the last stdout line"
+ },
+ {
+  "id": "F2",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "    assert exit_code is not None\n    return exit_code",
+    "    assert exit_code is not None\n    return 0"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "ignore the scenario exit code"
+ },
+ {
+  "id": "F3",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "        signal.signal(signal.SIGTERM, signal.SIG_IGN)",
+    "        pass"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "remove the SIG_IGN handler"
+ },
+ {
+  "id": "F4",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "for name in sorted(env_allow & set(os.environ))",
+    "for name in sorted(os.environ)"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "inherit the parent environment's values in the observation"
+ },
+ {
+  "id": "C1",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "    if set(answer) != CANARY_FIELDS:",
+    "    if not CANARY_FIELDS <= set(answer):"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "allow extra fields"
+ },
+ {
+  "id": "C2",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "    if answer[\"ok\"] is not True:",
+    "    if answer[\"ok\"] != True:  # noqa: E712"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "accept ok: 1"
+ },
+ {
+  "id": "C3",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "    if type(answer[\"echo\"]) is not str or answer[\"echo\"] != nonce:",
+    "    if type(answer[\"echo\"]) is not str:"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "accept a different echo"
+ },
+ {
+  "id": "ST-quota",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        StateEffect.QUOTA: _D.RATE_LIMITED,",
+    "        StateEffect.QUOTA: _D.ERROR,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "QUOTA shown as Error"
+ },
+ {
+  "id": "ST-fault",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        StateEffect.FAULT: _D.ERROR,",
+    "        StateEffect.FAULT: _D.RATE_LIMITED,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "a fault (a throttle) shown as Rate Limited"
+ },
+ {
+  "id": "ST-signin",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        StateEffect.SIGN_IN_NEEDED: _D.AUTH_REQUIRED,",
+    "        StateEffect.SIGN_IN_NEEDED: _D.ERROR,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "sign-in needed shown as Error"
+ },
+ {
+  "id": "ST-disable",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        StateEffect.DISABLE: _D.UNAVAILABLE,",
+    "        StateEffect.DISABLE: _D.ERROR,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "DISABLE shown as Error"
+ },
+ {
+  "id": "ST-none",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        StateEffect.NONE: None,",
+    "        StateEffect.NONE: _D.CONNECTED,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "a NONE-effect outcome shown as Connected"
+ },
+ {
+  "id": "ST-checking",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        _S.CHECKING: _D.UNAVAILABLE,",
+    "        _S.CHECKING: _D.CONNECTED,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "CHECKING shown as Connected"
+ },
+ {
+  "id": "ST-okwarn",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        _S.OK_WARN: _D.CONNECTED,",
+    "        _S.OK_WARN: _D.RATE_LIMITED,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "OK_WARN shown as Rate Limited"
+ },
+ {
+  "id": "ST-probe",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "        return ProviderDisplay.AUTH_REQUIRED\n    return ProviderDisplay.UNAVAILABLE",
+    "        return ProviderDisplay.AUTH_REQUIRED\n    return ProviderDisplay.CONNECTED"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "a passing probe shown as Connected before the canary"
+ },
+ {
+  "id": "ST-canary",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "    return ProviderDisplay.CONNECTED if fault is None else None",
+    "    return ProviderDisplay.CONNECTED"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "a wrong canary answer shown as Connected"
+ },
+ {
+  "id": "SC-order",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        reason=status_refusal if version_refusal is None else version_refusal,",
+    "        reason=version_refusal if status_refusal is None else status_refusal,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "claude probe: the status reason wins over the version"
+ },
+ {
+  "id": "SC-auth",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        auth_method=None if status is None else status.auth_method,",
+    "        auth_method=None,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "claude probe drops the auth method"
+ },
+ {
+  "id": "SC-unreadable",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)",
+    "        return _not_installed(account_id, None, observed_utc_ns)"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "claude probe: an unreadable version is no error"
+ },
+ {
+  "id": "SG-signed",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "        signed_in=None,\n        auth_method=None,\n        reason=version_refusal,",
+    "        signed_in=version_refusal is None,\n        auth_method=None,\n        reason=version_refusal,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy probe guesses a sign-in from the version"
+ },
+ {
+  "id": "SG-version",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "        reason=version_refusal,",
+    "        reason=None,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy probe drops the version mismatch"
+ }
+]

@@ -1,0 +1,13 @@
+# V13: priceProtect ignored on trigger
+# file: src/trader_domain/venue_core.py
+# old:
+            if request.price_protect:
+
+# new:
+            if False and request.price_protect:
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.50s

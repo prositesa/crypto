@@ -1,0 +1,86 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_matrix.py -q -rf -p no:cacheprovider
+.................................F..........FF.......................... [ 47%]
+..........................F............................................. [ 94%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_every_row_gives_its_oracle_code[c-home-0755-other-owner] _________
+
+row = {'id': 'c-home-0755-other-owner', 'provider': 'claude_cli', 'entry': 'home', 'owner_uid': 1101, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d85d6b2a0>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+_________ test_every_row_gives_its_oracle_code[c-dir1-0750-root-owner] _________
+
+row = {'id': 'c-dir1-0750-root-owner', 'provider': 'claude_cli', 'entry': 'dir1', 'owner_uid': 1101, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d85d6b850>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+________ test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner] _________
+
+row = {'id': 'c-dir1-0755-other-owner', 'provider': 'claude_cli', 'entry': 'dir1', 'owner_uid': 1101, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d85d6bd20>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+________ test_every_row_gives_its_oracle_code[g-home-0755-other-owner] _________
+
+row = {'id': 'g-home-0755-other-owner', 'provider': 'agy_cli', 'entry': 'home', 'owner_uid': 1102, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719d85c03620>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-0755-other-owner]
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0750-root-owner]
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner]
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-0755-other-owner]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:36:17.043218+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74824, "steps": {"snapshot": {"exit": 0, "seconds": 25.4, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 148}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-0755-other-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}, {"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0750-root-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}, {"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}, {"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-0755-other-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}], "skips": {}}}}}

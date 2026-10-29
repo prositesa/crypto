@@ -1,0 +1,41 @@
+{
+  "status": "AUTHORING_DIAGNOSTICS_NO_FUNCTIONAL",
+  "formatting": [
+    {
+      "path": "tests/unit/risk/test_paper_native_context.py",
+      "before": "9522893d4280faa62fa4f2835fe30e180c6deaf6c0eb73e2df4c8d2d52b5b16d",
+      "after": "04a9ac0fcf3831ab5bf8b2bf90f45f53f3979d4440cdcb9f37a54c829a62ec39",
+      "import_stderr": "Found 1 error (1 fixed, 0 remaining).\n",
+      "format_stderr": ""
+    },
+    {
+      "path": "tests/unit/risk/test_paper_native_inputs.py",
+      "before": "46fa8c0c88a4b054ef910b9e19ccb45319e195ecb342ae4eaf46ec7ca2f7e1cb",
+      "after": "7d82c99d5c9a587557d46f7ba3d1e64a20fec04a7bb1267900128d4894707f2e",
+      "import_stderr": "All checks passed!\n",
+      "format_stderr": ""
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/risk/test_paper_native_context.py",
+        "tests/unit/risk/test_paper_native_inputs.py"
+      ],
+      "exit": 1,
+      "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\risk\\test_paper_native_context.py:257:5\n    |\n255 |     assert cut.pools[0].margin_terms.fraction() == Fraction(10000)\n256 |     assert native_paper_projection(source).reference_equity == original.reference_equity == 10000\n257 |     assert not cut.inputs.flows and not cut.fill_ids and not cut.income_ids\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n258 |     assert {row.profile.key for row in state.engines} == set(TWO_BASE_ASSETS)\n259 |     return source\n    |\nhelp: Break down assertion into multiple parts\n    |\n256 |     assert native_paper_projection(source).reference_equity == original.reference_equity == 10000\n    -     assert not cut.inputs.flows and not cut.fill_ids and not cut.income_ids\n257 +     assert not cut.inputs.flows and not cut.fill_ids\n258 +     assert not cut.income_ids\n259 |     assert {row.profile.key for row in state.engines} == set(TWO_BASE_ASSETS)\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+      "stderr": ""
+    }
+  ],
+  "functional": 0,
+  "native": 0
+}

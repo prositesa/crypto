@@ -1,0 +1,16 @@
+{
+  "task": "E8",
+  "file": "src/trader/adapters/binance/license.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e",
+  "failing": [
+    ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects",
+    ".tmp-review-witness/test_witness_pure.py::test_w6_licence_is_never_minted_with_only_first_five_phases"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 169
+  }
+}

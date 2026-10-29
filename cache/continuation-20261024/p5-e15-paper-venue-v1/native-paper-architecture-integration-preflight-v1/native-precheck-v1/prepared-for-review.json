@@ -1,0 +1,57 @@
+{
+  "status": "PREPARED_ONLY_STOCK_PAPER_BRIDGE_ARCH_A16_ROOT_RELEASE_REQUIRED_NATIVE0",
+  "source_head": "e92e715efadcc0ee5e8871cfb00c78bdfaf5b29b",
+  "source_count": 1744,
+  "source_manifest_sha256": "ec70ea93012ab3cb03c501e31e1201d9ac6ce65779164c7878c5da6e9ab69992",
+  "source_zip_sha256": "51d4f467efc7acf25ef6bac53d55253fd6290a6bb35fefaba1a533ed210f0306",
+  "execute_legs": [
+    "A"
+  ],
+  "expected_counts": {
+    "A": 16
+  },
+  "control_pins": {
+    "CID-native-acceptance.json": "dcd8a3aab8588422c06b080722a4af037081a111b51266c7179e92fefb34c621",
+    "CID-source-review.json": "06fd077ce6cc3d40ea003599921580b98b52f76c5f09dd8a1b9ad5cd64603d10",
+    "R3-source-review.json": "12c668d28d4da8866299b72b49d945e9558b7039eaf04df470514bb96e9a5974",
+    "architecture-source-preflight.json": "efc75423bea83beabdbed34661dc9001bf815cfe51e642fbf35b8dcf5488d793",
+    "claim.json": "dffe28dbe3a05f9ba5b36872dc76ea2bf921cc4a93782962a1f3773a808b2f97",
+    "combined-product20-pins.json": "3f15c25598e8ba98034c04f4057e8d96d69597e82d92eac4f7b97fe788ba89b6",
+    "external-scope-policy.json": "e90cd460d44f75d661fdee2c339040572a31bd081f4700fa1890ee57158cf9e2",
+    "freeze-result.json": "eb723ac857948147ab128703579a3c43e65dacf7bf9713e1ff28205ea01fd7f2",
+    "freeze_source.py": "ca7f9695b4f56f70980e642597d27f0354a8f02492d3b9f02de1fad20a5f73ea",
+    "freezer-delta.json": "ef8ef8d9a9210b238a4f125d3e54ad47fe3cc8470ebe5ef2314bc3aa1aa4ac7f",
+    "helper-delta.json": "e50c78ef39d8e41e37607a619e3ee268d4dea1ab43a92c097ea48d196c9964b5",
+    "integrated-source-review.json": "ea29b954b30cea8ce8e193f77a0c37ff1b0ad9adb751d9b0d85dd1370b0784f1",
+    "native-spec.json": "dcc3fcb86aff7552585dda01686d58fdeaec7d3e74aa8ced411e028564618f44",
+    "parent-r7-freeze_source.py": "aa8450bf960d0e236f589ae8f06245b8211324edf2a0c1f5c93f21fbef3900ee",
+    "parent-r7-run_native.py": "c86e67bcab99960b4ff73fcaaab12911c9753587e75693d1274c4b079ab9b00d",
+    "release-guard-check.json": "3f563aee8433fb1d6816c5f5ffceb6849a4f16ba08a2551fa21b3415b6003f42",
+    "run_native.py": "5e223b65b7a74570052feccf89490793ae96886bb7097911db335ec626830334",
+    "scan-input-pins.json": "c3e523b4d4652af750ca48c6fea57f96b435a86f2efb3e3ef0c9710ca52dedc1",
+    "scan-input-projection.json": "1d8c7cd4633ceab86cb08ca3b68d0fc92c2fc6ce56739767c5d4a5111bff3562",
+    "selectors.json": "e3f3f61734eae212be676f2fc1d79cc170ea4a2eb79cf1f66f356c83129f51b5",
+    "source-identity-preflight.json": "7c6e6d53c64e90260f9c6d64f3042da263e347dabfef3a00dfceb4efe2cf8248",
+    "source-input-proof.json": "0e061ece86ea744b65623f5f4869bcb3ad4983553c783624d9da8873f78729bc",
+    "source-parent-claim.json": "de0018e0f65adc04f683e75ee6c6188cc80a1d1b12b85c8ea0be650569788d48",
+    "source-pins.json": "0a6ce42577d3c2f0c5ff0c65b693ee067bd46e9d423518076cc8528cd51f7e64",
+    "validate_release_guard.py": "4b50bc1779e23587a712568cdf7a5eeea9160887b46a5b765e7984c4ff5f76d7"
+  },
+  "control_pins_sha256": "9773dc5f08f683e3bb99c48630b8136a14287b109d8b5d832b720c91e6b23fbf",
+  "method": "ONLY original stock architecture A16; B selector array used only for existing AST preflight, never executed. No37 functional/CID44/old61/31/ARM/HOST replay. Stock leg_spec/run_container UID/image/profile/env/seeds/timeouts/single_findings unchanged.",
+  "retention_projection": {
+    "path": "scan-input-pins.json",
+    "sha256": "c3e523b4d4652af750ca48c6fea57f96b435a86f2efb3e3ef0c9710ca52dedc1",
+    "files": 530,
+    "contract": "Requalify exact scan projection after fixture-only commits; old archive/raw identity remains e92, never relabeled fresh."
+  },
+  "required_release_fields": {
+    "status": "RELEASED_ONE_STOCK_PAPER_BRIDGE_ARCH_A16",
+    "source_head": "e92e715efadcc0ee5e8871cfb00c78bdfaf5b29b",
+    "prepared_sha256": "SHAofprepared-for-review.json",
+    "control_pins_sha256": "9773dc5f08f683e3bb99c48630b8136a14287b109d8b5d832b720c91e6b23fbf"
+  },
+  "required_external4_before_after": "external-scope-policy.json / Root wrapper",
+  "native_runs": 0,
+  "Rootexactreview_release_required": true
+}

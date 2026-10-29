@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -k not rsc1 tests/unit/brain/test_rv_killers.py -q -rf -p no:cacheprovider
+.......................F.......                                          [100%]
+=================================== FAILURES ===================================
+_____ test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner] ______
+
+extra = ('c-auth-0644-other-owner', 'claude_cli', 'auth', (True, False, 'file', '0644', 'other'), 'auth_mode')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71e4fc4f0490>
+
+    @pytest.mark.parametrize("extra", EXTRA_ROWS, ids=lambda extra: extra[0])
+    def test_k_rp_multi_fault_and_no_traverse_rows(
+        extra: tuple[str, str, str, tuple[object, ...], str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ident, provider, entry, (exists, symlink, kind, mode, owner), oracle = extra
+        row = {
+            "id": ident,
+            "provider": provider,
+            "entry": entry,
+            "owner_uid": matrix.ACCOUNT_UID[ProviderId(provider)],
+            "state": {"exists": exists, "symlink": symlink, "kind": kind, "mode": mode, "owner": owner},
+            "expect": {"oracle": oracle, "helper": oracle},
+        }
+>       assert matrix._oracle(row, monkeypatch) == oracle
+E       AssertionError: assert 'auth_owner' == 'auth_mode'
+E         
+E         - auth_mode
+E         + auth_owner
+
+tests/unit/brain/test_rv_killers.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:12:51.018432+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80196, "steps": {"snapshot": {"exit": 0, "seconds": 19.3, "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}", "files": 1621, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 30}, "deselected": 2, "failures": [{"id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]", "kind": "failed", "fingerprint": "b2be4f7f53906d453998df3cf3fe152cb36b173f0c70c9182ca3ef0e48b27ca6", "lines": ["E       AssertionError: assert 'auth_owner' == 'auth_mode'", "E", "E         - auth_mode", "E         + auth_owner"]}], "skips": {}}}}}

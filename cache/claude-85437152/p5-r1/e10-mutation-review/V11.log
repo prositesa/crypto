@@ -1,0 +1,11 @@
+# V11: STOP trigger made strict (mark == trigger no longer triggers)
+# file: src/trader_domain/venue_core.py
+# old:
+(mark >= request.trigger_price if buy else mark <= request.trigger_price)
+# new:
+(mark > request.trigger_price if buy else mark < request.trigger_price)
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 4.44s

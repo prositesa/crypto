@@ -1,0 +1,95 @@
+.................F...................................................... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time _
+
+    def test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+            req = order(p)
+            placed = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.executed_quantity == 0
+            # The next book arrives 1 ms later at ask 150; the order was ready at NOW + 2 ns,
+            # when the ask was still 101 (section 8: walk the book at t + latency).
+            PriceScript(
+                (
+                    PriceStep(
+                        p.key,
+                        frame(
+                            sequence=2,
+                            now=NOW + 1_000_000,
+                            mark="150",
+                            contract="150",
+                            bids=(("149", "100"),),
+                            asks=(("150", "100"),),
+                        ),
+                    ),
+                )
+            ).play(exchange)
+            engine = exchange.cores[p.key]
+            assert [(fill.quantity, fill.price, fill.utc_ns) for fill in engine.fills] == [
+                (D(1), D(101), NOW + 2)
+            ]
+            assert engine.frame is not None
+            assert engine.frame.sequence == 2
+            result = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert result.snapshot is not None
+            assert result.snapshot.average_price == 101
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:781: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        req = order(p)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.executed_quantity == 0
+        # The next book arrives 1 ms later at ask 150; the order was ready at NOW + 2 ns,
+        # when the ask was still 101 (section 8: walk the book at t + latency).
+        PriceScript(
+            (
+                PriceStep(
+                    p.key,
+                    frame(
+                        sequence=2,
+                        now=NOW + 1_000_000,
+                        mark="150",
+                        contract="150",
+                        bids=(("149", "100"),),
+                        asks=(("150", "100"),),
+                    ),
+                ),
+            )
+        ).play(exchange)
+        engine = exchange.cores[p.key]
+>       assert [(fill.quantity, fill.price, fill.utc_ns) for fill in engine.fills] == [
+            (D(1), D(101), NOW + 2)
+        ]
+E       AssertionError: assert [(Decimal('1'...000001000000)] == [(Decimal('1'...000000000002)]
+E         
+E         At index 0 diff: (Decimal('1'), Decimal('150'), 1800000000001000000) != (Decimal('1'), Decimal('101'), 1800000000000000002)
+E         Use -v to get more diff
+
+tests\unit\sim\test_sim_exchange.py:772: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time
+1 failed, 149 passed in 3.14s

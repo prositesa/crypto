@@ -1,0 +1,39 @@
+{
+ "label": "PR33-B2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T15:34:16.632323+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 138780,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.7,
+   "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}",
+   "files": 1566,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 597.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1267
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

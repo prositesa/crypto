@@ -1,0 +1,29 @@
+U01 portal_view.py: CONTRACT_LINEAR ignores contract_value
+edits: [["            coins = Fraction(_finite(qty, \"qty\")) * _positive(contract_value, \"contract_value\")\n", "            coins = Fraction(_finite(qty, \"qty\"))\n"]]
+exit=1
+
+...F
+================================== FAILURES ===================================
+_________ test_okx_contract_value_golden_is_not_the_base_coin_formula _________
+
+    def test_okx_contract_value_golden_is_not_the_base_coin_formula() -> None:
+        # BTC-USDT-SWAP: ctVal 0.01 BTC, ctMult 1 (contract_family, LIVE 2026-10-15).
+        unit = quantity_unit_of(ContractVenue.OKX_SWAP)
+        assert unit is QuantityUnit.CONTRACT_LINEAR
+        long = upnl(unit, D("100"), D("60000"), D("61000"), contract_value=D("0.01"))
+        short = upnl(unit, D("-100"), D("60000"), D("61000"), contract_value=D("0.01"))
+>       assert long == UnrealizedPnl(D("1000"), PnlDenomination.QUOTE)
+E       AssertionError: assert UnrealizedPnl...OTE: 'QUOTE'>) == UnrealizedPnl...OTE: 'QUOTE'>)
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['amount']
+E         
+E         Drill down into differing attribute amount:
+E           amount: Decimal('100000') != Decimal('1000')
+
+tests\unit\domain\test_portal_view.py:87: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_okx_contract_value_golden_is_not_the_base_coin_formula
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 3 passed in 1.26s

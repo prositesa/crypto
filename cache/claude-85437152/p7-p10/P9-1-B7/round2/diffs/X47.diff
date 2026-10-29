@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -844,7 +844,7 @@
+         else:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         row = book.account(provider, account)
+-        if row is None or row.removed_utc_ns is not None:
++        if row is None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         terms = _shown_terms(row)
+         if native.verb is AdminVerb.ACCOUNT_REMOVE:

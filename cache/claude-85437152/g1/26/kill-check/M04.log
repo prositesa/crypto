@@ -1,0 +1,32 @@
+M04 portal_view.py: upnl_linear drops the mark > 0 guard
+edits: [["    mark_price = _positive(mark, \"mark\")\n    return _decimal(quantity", "    mark_price = Fraction(_finite(mark, \"mark\"))\n    return _decimal(quantity"]]
+exit=1
+
+..FF..................                                                   [100%]
+================================== FAILURES ===================================
+______________ test_k04_linear_refuses_non_positive_mark[mark0] _______________
+
+mark = Decimal('0')
+
+    @pytest.mark.parametrize("mark", [D(0), D("-1")])
+    def test_k04_linear_refuses_non_positive_mark(mark: Decimal) -> None:
+>       with pytest.raises(ValueError, match="above zero"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:39: Failed
+______________ test_k04_linear_refuses_non_positive_mark[mark1] _______________
+
+mark = Decimal('-1')
+
+    @pytest.mark.parametrize("mark", [D(0), D("-1")])
+    def test_k04_linear_refuses_non_positive_mark(mark: Decimal) -> None:
+>       with pytest.raises(ValueError, match="above zero"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:39: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k04_linear_refuses_non_positive_mark[mark0]
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k04_linear_refuses_non_positive_mark[mark1]
+2 failed, 20 passed in 1.18s

@@ -1,0 +1,64 @@
+--- a/tests/unit/risk/test_paper_native_context.py
++++ b/tests/unit/risk/test_paper_native_context.py
+@@ -46,6 +46,7 @@
+     PaperInstrumentGenesis,
+     PaperIntentFinancial,
+     PaperNativeProjection,
++    copy_financial_inputs,
+     derive_financial,
+     encode_financial,
+     native_paper_projection,
+@@ -182,11 +183,8 @@
+         isolated_collateral=btc.isolated_collateral,
+         leverage=btc.leverage,
+     )
+-    policy = PaperFinancialPolicy.model_validate(
+-        {
+-            **{name: getattr(original.policy, name) for name in type(original.policy).model_fields},
+-            "instruments": (btc, eth),
+-        },
++    policy = PaperFinancialPolicy.model_validate_json(
++        encode_financial(original.policy.model_copy(update={"instruments": (btc, eth)})),
+         strict=True,
+     )
+     clock = ManualClock(original.cut.inputs.utc_ns)
+@@ -224,25 +222,21 @@
+         reply_json="null",
+     )
+     btc_forecast = original.cut.inputs.funding[0]
+-    inputs = PaperFinancialInputs.model_validate(
+-        {
+-            **{
+-                name: getattr(original.cut.inputs, name)
+-                for name in PaperFinancialInputs.model_fields
+-            },
+-            "registered_authorities": dict(original.cut.inputs.registered_authorities),
+-            "funding": (
+-                btc_forecast,
+-                PaperFundingForecast(
+-                    key=ETH_KEY,
+-                    predicted_rate=btc_forecast.predicted_rate,
+-                    last_rate=btc_forecast.last_rate,
+-                    utc_ns=clock.now_utc_ns(),
+-                    source=btc_forecast.source,
++    inputs = copy_financial_inputs(
++        original.cut.inputs.model_copy(
++            update={
++                "funding": (
++                    btc_forecast,
++                    PaperFundingForecast(
++                        key=ETH_KEY,
++                        predicted_rate=btc_forecast.predicted_rate,
++                        last_rate=btc_forecast.last_rate,
++                        utc_ns=clock.now_utc_ns(),
++                        source=btc_forecast.source,
++                    ),
+                 ),
+-            ),
+-        },
+-        strict=True,
++            }
++        )
+     )
+     cut = derive_financial(policy, None, transition, inputs)
+     source = NativePaperSource(

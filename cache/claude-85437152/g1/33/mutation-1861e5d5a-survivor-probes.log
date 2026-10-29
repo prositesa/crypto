@@ -1,0 +1,44 @@
+M04: ResumeFacts default reconciliation_clean False -> True (missing evidence passes)
+  original: evaluate_resume(facts without reconciliation_clean).allowed -> False
+            evaluate_resume(ResumeFacts()).reasons[0] -> <ResumeBlock.RECONCILIATION: 'RECONCILIATION'>
+  mutant:   evaluate_resume(facts without reconciliation_clean).allowed -> True
+            evaluate_resume(ResumeFacts()).reasons[0] -> <ResumeBlock.PROTECTION: 'PROTECTION'>
+M05: ResumeFacts.__post_init__ native-bool check skips the last fact (same_key)
+  original: ResumeFacts(..., same_key='False') allowed -> raises TypeError
+  mutant:   ResumeFacts(..., same_key='False') allowed -> True
+M06: _nonnegative accepts bool (type(value) is not int -> not isinstance)
+  original: ResumeFacts(crashes_in_hour=True) -> raises ValueError
+            evaluate_arming(True) -> raises ValueError
+  mutant:   ResumeFacts(crashes_in_hour=True) -> True
+            evaluate_arming(True) -> <ArmingDecision.KEEP: 'KEEP'>
+M07: evaluate_arming drops its gap_s validation
+  original: evaluate_arming(-5) -> raises ValueError
+            evaluate_arming(1.5) -> raises ValueError
+  mutant:   evaluate_arming(-5) -> <ArmingDecision.KEEP: 'KEEP'>
+            evaluate_arming(1.5) -> <ArmingDecision.KEEP: 'KEEP'>
+M08: evaluate_plan_gap drops its gap_s validation
+  original: evaluate_plan_gap(-5, NOT_CROSSED) -> raises ValueError
+  mutant:   evaluate_plan_gap(-5, NOT_CROSSED) -> <PlanGapDecision.RELOADABLE: 'RELOADABLE'>
+M09: evaluate_plan_gap drops the InvalidationState type guard
+  original: evaluate_plan_gap(1, 'NOT_CROSSED') -> raises TypeError
+  mutant:   evaluate_plan_gap(1, 'NOT_CROSSED') -> <PlanGapDecision.INVALIDATED_IN_GAP: 'INVALIDATED_IN_GAP'>
+M14: ResumeDecision drops the allowed/urgent consistency check
+  original: ResumeDecision(allowed=False, reasons=(KEY,), urgent=False) -> raises ValueError
+  mutant:   ResumeDecision(allowed=False, reasons=(KEY,), urgent=False) -> False
+M15: ResumeDecision drops the native-bool checks on allowed and urgent
+  original: ResumeDecision(allowed=1, reasons=(), urgent=0) -> raises TypeError
+  mutant:   ResumeDecision(allowed=1, reasons=(), urgent=0) -> 1
+M16: ResumeDecision drops the human_trips type check
+  original: ResumeDecision(..., human_trips=('STOP_LIVE',)) -> raises TypeError
+  mutant:   ResumeDecision(..., human_trips=('STOP_LIVE',)) -> ('STOP_LIVE',)
+M18: fresh_transition drops the native-bool check on current
+  original: fresh_transition(previous=False, current=1) -> raises TypeError
+  mutant:   fresh_transition(previous=False, current=1) -> 1
+M20: _human_kinds drops the isinstance(frozenset | tuple) clause
+  original: ResumeFacts(human_trips=(K.STOP_LIVE,)) -> raises TypeError
+            ResumeFacts(human_trips={K.STOP_LIVE}) -> raises TypeError
+            ResumeFacts(human_trips=frozenset({K.STOP_LIVE})).human_trips -> [<HumanResumeKind.STOP_LIVE: 'STOP_LIVE'>]
+  mutant:   ResumeFacts(human_trips=(K.STOP_LIVE,)) -> raises TypeError
+            ResumeFacts(human_trips={K.STOP_LIVE}) -> raises TypeError
+            ResumeFacts(human_trips=frozenset({K.STOP_LIVE})).human_trips -> [<HumanResumeKind.STOP_LIVE: 'STOP_LIVE'>]
+restored byte-exact: sha256 6c294791e4625f2b4d571915ff70a88a56735c496b06bede192634e6e2b4bbcc

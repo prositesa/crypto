@@ -1,0 +1,63 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+.....................................................................FFF [ 44%]
+FFFFF................................................................... [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:321: AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+E   AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:321: AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+E   AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:321: AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+E   AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:321: AssertionError: assert () == (<AlgoEffectK..._PROTECTION'>)
+E   AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:334: AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+E   AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:334: AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+E   AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:334: AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+E   AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+      
+      Right contains 3 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:334: AssertionError: assert () == (<AlgoEffectK...ONLY_MARKET'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_algo_table.py::test_a4_only_actual_bound_engine_terminal_data_finishes_the_algo[CANCELED-CANCELED-S]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_only_actual_bound_engine_terminal_data_finishes_the_algo[CANCELED-CANCELED-Q]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_only_actual_bound_engine_terminal_data_finishes_the_algo[EXPIRED-EXPIRED-S]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_only_actual_bound_engine_terminal_data_finishes_the_algo[EXPIRED-EXPIRED-Q]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_engine_ending_short_of_cover_stays_missing_until_fresh_position[filled0-CANCELED]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_engine_ending_short_of_cover_stays_missing_until_fresh_position[filled0-EXPIRED]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_engine_ending_short_of_cover_stays_missing_until_fresh_position[filled1-CANCELED]
+FAILED tests/unit/execution/test_algo_table.py::test_a4_engine_ending_short_of_cover_stays_missing_until_fresh_position[filled1-EXPIRED]
+8 failed, 807 passed in 50.68s

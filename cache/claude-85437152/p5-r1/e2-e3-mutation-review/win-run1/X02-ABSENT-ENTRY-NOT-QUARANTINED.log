@@ -1,0 +1,18 @@
+...............................F........................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+................................................................         [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> in (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>)
+     +  where <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> = E.QUARANTINE_ENTRY
+     +  and   (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>) = kinds((OrderEffect(kind=<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, quantity=None), OrderEffect(kind=<EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>, quantity=None)))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:299: AssertionError: assert <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> in (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown
+1 failed, 711 passed in 59.39s

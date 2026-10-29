@@ -1,0 +1,54 @@
+........................................................................ [  8%]
+......................................................F........FFF...... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+..................................................F..................... [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+      
+      At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:85: AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+E   AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+      
+      At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:220: AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+E   AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+      
+      At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:220: AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+E   AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+      
+      At index 0 diff: <IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'> != <RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:220: AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)
+E   assert 2 == 1
+    Failing test case: test_op2_approved_payload_immutable_and_one_tx1_dispatch(
+        # The test always failed when commented parts were varied together.
+        repeats=2,
+        changed_size=1,  # or any other generated value
+        elapsed_ns=0,  # or any other generated value
+    )
+    Explanation:
+        These lines were always and only run by failing test cases:
+            C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o08\trader_domain\exec_machine.py:2249
+            C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o08\trader_domain\exec_machine.py:2250
+    
+    You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEECQQFBAA==') as a decorator on your test function
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py:370: assert 2 == 1
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[0]
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[1]
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[3600000000000]
+FAILED tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch
+5 failed, 810 passed in 52.98s

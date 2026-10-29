@@ -1,0 +1,248 @@
+...........FF.F......................................................... [ 48%]
+..........................F............................................. [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[validation] _
+
+failure = 'validation'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A301929E0>
+
+    @pytest.mark.parametrize("failure", ["validation", "recording"])
+    def test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry(
+        failure: str,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = await _bankruptcy_exchange()
+            before = _sim_funding_state(exchange, p)
+            original_emit = exchange._emit
+    
+            def unavailable(event: UserEvent, *, delay_ns: int = 0) -> None:
+                original_emit(event, delay_ns=delay_ns)
+                if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                    raise RuntimeError("native event recording unavailable")
+    
+            with monkeypatch.context() as patch:
+                if failure == "recording":
+                    patch.setattr(exchange, "_emit", unavailable)
+                    with pytest.raises(RuntimeError, match="native event recording unavailable"):
+                        exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+                else:
+                    with pytest.raises(ValidationError, match="contains no NUL"):
+                        exchange.funding(p.key, "\x00", D(-2), utc_ns=NOW)
+            assert _sim_funding_state(exchange, p) == before
+            result = exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+            assert result.amount == -200
+            assert exchange.cores[p.key].quantity == 0
+            assert len(exchange.cores[p.key].income) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        before = _sim_funding_state(exchange, p)
+        original_emit = exchange._emit
+    
+        def unavailable(event: UserEvent, *, delay_ns: int = 0) -> None:
+            original_emit(event, delay_ns=delay_ns)
+            if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                raise RuntimeError("native event recording unavailable")
+    
+        with monkeypatch.context() as patch:
+            if failure == "recording":
+                patch.setattr(exchange, "_emit", unavailable)
+                with pytest.raises(RuntimeError, match="native event recording unavailable"):
+                    exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+            else:
+                with pytest.raises(ValidationError, match="contains no NUL"):
+                    exchange.funding(p.key, "\x00", D(-2), utc_ns=NOW)
+>       assert _sim_funding_state(exchange, p) == before
+E       AssertionError: assert (Decimal('-1'...TED')),), ...) == (Decimal('-1'...TED')),), ...)
+E         
+E         At index 4 diff: (('SIM-USD_M:BTCUSDT-1', CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\unit\sim\test_sim_exchange.py:563: AssertionError
+_ test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[recording] _
+
+failure = 'recording'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A32C04950>
+
+    @pytest.mark.parametrize("failure", ["validation", "recording"])
+    def test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry(
+        failure: str,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = await _bankruptcy_exchange()
+            before = _sim_funding_state(exchange, p)
+            original_emit = exchange._emit
+    
+            def unavailable(event: UserEvent, *, delay_ns: int = 0) -> None:
+                original_emit(event, delay_ns=delay_ns)
+                if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                    raise RuntimeError("native event recording unavailable")
+    
+            with monkeypatch.context() as patch:
+                if failure == "recording":
+                    patch.setattr(exchange, "_emit", unavailable)
+                    with pytest.raises(RuntimeError, match="native event recording unavailable"):
+                        exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+                else:
+                    with pytest.raises(ValidationError, match="contains no NUL"):
+                        exchange.funding(p.key, "\x00", D(-2), utc_ns=NOW)
+            assert _sim_funding_state(exchange, p) == before
+            result = exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+            assert result.amount == -200
+            assert exchange.cores[p.key].quantity == 0
+            assert len(exchange.cores[p.key].income) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        before = _sim_funding_state(exchange, p)
+        original_emit = exchange._emit
+    
+        def unavailable(event: UserEvent, *, delay_ns: int = 0) -> None:
+            original_emit(event, delay_ns=delay_ns)
+            if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                raise RuntimeError("native event recording unavailable")
+    
+        with monkeypatch.context() as patch:
+            if failure == "recording":
+                patch.setattr(exchange, "_emit", unavailable)
+                with pytest.raises(RuntimeError, match="native event recording unavailable"):
+                    exchange.funding(p.key, "same-id", D(-2), utc_ns=NOW)
+            else:
+                with pytest.raises(ValidationError, match="contains no NUL"):
+                    exchange.funding(p.key, "\x00", D(-2), utc_ns=NOW)
+>       assert _sim_funding_state(exchange, p) == before
+E       AssertionError: assert (Decimal('-1'...TED')),), ...) == (Decimal('-1'...TED')),), ...)
+E         
+E         At index 4 diff: (('SIM-USD_M:BTCUSDT-1', CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\unit\sim\test_sim_exchange.py:563: AssertionError
+_ test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A32C896A0>
+
+    def test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            exchange, p = await _bankruptcy_exchange()
+            before = _sim_funding_state(exchange, p)
+            original_emit = exchange._emit
+    
+            def cancelled(event: UserEvent, *, delay_ns: int = 0) -> None:
+                original_emit(event, delay_ns=delay_ns)
+                if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                    raise asyncio.CancelledError("native record cancelled after emit")
+    
+            with monkeypatch.context() as patch:
+                patch.setattr(exchange, "_emit", cancelled)
+                with pytest.raises(asyncio.CancelledError, match="native record cancelled after emit"):
+                    exchange.funding(p.key, "cancelled-same-id", D(-2), utc_ns=NOW)
+            assert _sim_funding_state(exchange, p) == before
+            assert exchange.funding(p.key, "cancelled-same-id", D(-2), utc_ns=NOW).amount == -200
+            assert exchange.cores[p.key].quantity == 0
+            assert len(exchange.cores[p.key].income) == 1
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:693: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = await _bankruptcy_exchange()
+        before = _sim_funding_state(exchange, p)
+        original_emit = exchange._emit
+    
+        def cancelled(event: UserEvent, *, delay_ns: int = 0) -> None:
+            original_emit(event, delay_ns=delay_ns)
+            if isinstance(event, AccountEvent) and event.reason_raw == "ORDER":
+                raise asyncio.CancelledError("native record cancelled after emit")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(exchange, "_emit", cancelled)
+            with pytest.raises(asyncio.CancelledError, match="native record cancelled after emit"):
+                exchange.funding(p.key, "cancelled-same-id", D(-2), utc_ns=NOW)
+>       assert _sim_funding_state(exchange, p) == before
+E       AssertionError: assert (Decimal('-1'...TED')),), ...) == (Decimal('-1'...TED')),), ...)
+E         
+E         At index 4 diff: (('SIM-USD_M:BTCUSDT-1', CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\unit\sim\test_sim_exchange.py:688: AssertionError
+__ test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000017A32C3A750>
+
+    def test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        engine, _, _ = _bankruptcy_core()
+        before = _funding_core_state(engine)
+    
+        def unavailable(*_args: object, **_kwargs: object) -> Never:
+            raise RuntimeError("native fill record unavailable")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr("trader_domain.venue_core.CoreFill", unavailable)
+            with pytest.raises(RuntimeError, match="native fill record unavailable"):
+                engine.funding("retry-same-funding", D(-2), utc_ns=NOW)
+>       assert _funding_core_state(engine) == before
+E       AssertionError: assert (Decimal('-1'...TED')),), ...) == (Decimal('-1'...TED')),), ...)
+E         
+E         At index 4 diff: (('SIM-USD_M:BTCUSDT-1', CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000001', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=None, client_id='entS0091Q72YRM44R09HPFK745FZWPSH', side=<Side.SELL: 'SELL'>, stp=<StpMode.NONE: 'NONE'>, resp_...
+E         
+E         ...Full output truncated (2 lines hidden), use '-vv' to show
+
+tests\unit\sim\test_venue_core.py:585: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[validation]
+FAILED tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[recording]
+FAILED tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry
+FAILED tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry
+4 failed, 146 passed in 3.50s

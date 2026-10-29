@@ -1,0 +1,81 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_rv_killers.py -q -rf -p no:cacheprovider
+........FF............F...........                                       [100%]
+=================================== FAILURES ===================================
+______________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01] ______________
+
+status = 'K01'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'claude.ai') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'claude.ai',
+E           )
+
+tests/unit/brain/test_rv_killers.py:101: AssertionError
+______________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25] ______________
+
+status = 'S25'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'api_key') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'api_key',
+E           )
+
+tests/unit/brain/test_rv_killers.py:101: AssertionError
+_______________ test_k_rf2_the_launcher_mode_is_0755_by_the_plan _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_k_rf2_the_launcher_mode_i0')
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="POSIX modes")
+    def test_k_rf2_the_launcher_mode_is_0755_by_the_plan(tmp_path: Path) -> None:
+        launcher = write_fake(tmp_path, ProviderId.AGY_CLI, "S01")
+>       assert launcher.stat().st_mode & 0o777 == 0o755
+E       AssertionError: assert (33279 & 511) == 493
+E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897).st_mode
+E        +    where os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897) = stat()
+E        +      where stat = PosixPath('/scratch/basetemp/test_k_rf2_the_launcher_mode_i0/fake-agy_cli-s01').stat
+
+tests/unit/brain/test_rv_killers.py:177: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:07:37.451832+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80184, "steps": {"snapshot": {"exit": 0, "seconds": 31.7, "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}", "files": 1621, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 4.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]", "kind": "failed", "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6", "lines": ["E       AssertionError: assert (True, 'claude.ai') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'claude.ai',", "E           )"]}, {"id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]", "kind": "failed", "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81", "lines": ["E       AssertionError: assert (True, 'api_key') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'api_key',", "E           )"]}, {"id": "tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan", "kind": "failed", "fingerprint": "fb667bac3119f6c202ddbb9f70d4be6bcb37cfc5f2caac60c8b929a15ad5769d", "lines": ["E       AssertionError: assert (33279 & 511) == 493", "E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897).st_mode", "E        +    where os.stat_result(st_mode=33279, st_ino=259109, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793282897, st_mtime=1793282897, st_ctime=1793282897) = stat()", "E        +      where stat = PosixPath('<tmp>').stat"]}], "skips": {}}}}}

@@ -1,0 +1,17 @@
+{
+  "task": "E6",
+  "file": "tests/contract/venue/binance_venue.py",
+  "run": "win",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef",
+  "failing": [
+    "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[-0.005-BUY]",
+    "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[0.005-SELL]",
+    "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_rechecks_after_foreign_position_flip"
+  ],
+  "counts": {
+    "failed": 3,
+    "passed": 153
+  }
+}

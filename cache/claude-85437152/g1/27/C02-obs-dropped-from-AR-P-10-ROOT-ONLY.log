@@ -1,0 +1,35 @@
+mutant C02-obs-dropped-from-AR-P-10-ROOT-ONLY
+target pyproject.toml
+--- old
+source_modules = ["trader", "trader.obs", "trader.obs.**", "trader.adapters",
++++ new
+source_modules = ["trader", "trader.adapters",
+
+pytest rc=1 (269.0s)
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+...................F
+================================== FAILURES ===================================
+_ test_contract_options_match_the_documented_module_lists[AR-P-10-ROOT-ONLY] __
+
+spec = ContractSpec(contract_id='AR-P-10-ROOT-ONLY', name='AR-P-10: only the service composes intelligence and plans', kind='...ure={'trader/agent/leak.py': 'import trader.plans\n'}, scalars={'allow_indirect_imports': False, 'as_packages': False})
+
+    @pytest.mark.parametrize("spec", CONTRACTS, ids=lambda spec: spec.contract_id)
+    def test_contract_options_match_the_documented_module_lists(spec: ContractSpec) -> None:
+        configured = _configured_contracts()[spec.contract_id]
+        for option, expected in spec.options.items():
+>           assert set(configured[option]) == expected, option
+E           AssertionError: source_modules
+E           assert {'trader', 't...r.agent', ...} == frozenset({'t....agent', ...})
+E             
+E             Extra items in the right set:
+E             'trader.obs.**'
+E             'trader.obs'
+E             Use -v to get more diff
+
+tests\architecture\test_import_contracts.py:146: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-ROOT-ONLY]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 163 passed, 1 deselected in 266.61s (0:04:26)
+

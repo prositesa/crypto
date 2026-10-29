@@ -1,0 +1,6 @@
+M13 guard_view.py: VERIFIED no longer requires a stop price
+edits: [["            self.stop_price is None\n            or self.verified_at_utc_ns is None\n", "            self.verified_at_utc_ns is None\n"]]
+exit=0
+
+..............................................................           [100%]
+62 passed in 3.14s

@@ -1,0 +1,76 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes",
+  "failed: tests/unit/brain/test_review_b7_kills.py::test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early"
+ ],
+ "started_utc": "2026-10-29T14:55:15.665587+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 144240,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.8,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 82.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 186
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset",
+      "kind": "failed",
+      "fingerprint": "c1485383663b8c5bcbdceb0d1d92cfd1603968f2600ebfe411a1bab913ab541f",
+      "lines": [
+       "E           trader.agent.brain.runtime.RuntimeRefusedError: ACTIVE_ACCOUNT_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes",
+      "kind": "failed",
+      "fingerprint": "84aefe18e37dbd34ff6c0f1f9b1920cbb949259b99d7030421e792dec3454977",
+      "lines": [
+       "E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ'",
+       "E",
+       "E             - acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ",
+       "E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_review_b7_kills.py::test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early",
+      "kind": "failed",
+      "fingerprint": "06f9bcf3580a5fe5ff3b16ba6e7cc82a0c0762bc02c0e3b42b90b062e32a6976",
+      "lines": [
+       "E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'",
+       "E",
+       "E             - acc_413ZZQ95CDMZCQV6X4PADTR2SP",
+       "E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

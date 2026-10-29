@@ -1,0 +1,1978 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+FFFFFFFFFFFF.FFFFFFFFFFFFF                                               [100%]
+=================================== FAILURES ===================================
+______ test_add_mints_content_account_records_terms_shown_then_new_state _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_mints_content_account0')
+
+    def test_add_mints_content_account_records_terms_shown_then_new_state(tmp_path: Path) -> None:
+>       with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_without_a_register_ro0')
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+plan = <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>
+
+    @pytest.mark.parametrize(
+        ("provider", "plan"),
+        [(P, VendorPlan.GEMINI_FREE), (ProviderId.ANTHROPIC_API, VendorPlan.API_KEY)],
+    )
+    def test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal(
+        tmp_path: Path, provider: ProviderId, plan: VendorPlan
+    ) -> None:
+>       with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[anthropic_api-API_KEY] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_without_a_register_ro1')
+provider = <ProviderId.ANTHROPIC_API: 'anthropic_api'>
+plan = <VendorPlan.API_KEY: 'API_KEY'>
+
+    @pytest.mark.parametrize(
+        ("provider", "plan"),
+        [(P, VendorPlan.GEMINI_FREE), (ProviderId.ANTHROPIC_API, VendorPlan.API_KEY)],
+    )
+    def test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal(
+        tmp_path: Path, provider: ProviderId, plan: VendorPlan
+    ) -> None:
+>       with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_________ test_provider_without_a_terms_record_cannot_be_enabled[none] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_provider_without_a_terms_0')
+history = 'none'
+
+    @pytest.mark.parametrize("history", ["none", "legacy_activation"])
+    def test_provider_without_a_terms_record_cannot_be_enabled(tmp_path: Path, history: str) -> None:
+>       with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+__ test_provider_without_a_terms_record_cannot_be_enabled[legacy_activation] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_provider_without_a_terms_1')
+history = 'legacy_activation'
+
+    @pytest.mark.parametrize("history", ["none", "legacy_activation"])
+    def test_provider_without_a_terms_record_cannot_be_enabled(tmp_path: Path, history: str) -> None:
+>       with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_______ test_enable_journals_the_terms_shown_before_the_settings_effect ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_enable_journals_the_terms0')
+
+    def test_enable_journals_the_terms_shown_before_the_settings_effect(tmp_path: Path) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_enable_without_a_forecaster_model_or_for_a_never_true_provider_is_refused _
+
+tmp_path = PosixPath('/scratch/basetemp/test_enable_without_a_forecast0')
+
+    def test_enable_without_a_forecaster_model_or_for_a_never_true_provider_is_refused(
+        tmp_path: Path,
+    ) -> None:
+>       with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:259: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+____ test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_switch_waits_24h_needs_an0')
+
+    def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_path: Path) -> None:
+>       with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:285: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_______ test_blocked_switch_applies_at_once_even_in_quota_and_inside_24h _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_blocked_switch_applies_at0')
+
+    def test_blocked_switch_applies_at_once_even_in_quota_and_inside_24h(tmp_path: Path) -> None:
+>       with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+__ test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes __
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_reset_waits_for_t0')
+
+    def test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes(
+        tmp_path: Path,
+    ) -> None:
+>       with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:342: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+__________ test_switch_never_resets_or_duplicates_the_provider_ledger __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_switch_never_resets_or_du0')
+
+    def test_switch_never_resets_or_duplicates_the_provider_ledger(tmp_path: Path) -> None:
+>       with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:373: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+________ test_quota_and_sign_in_results_never_switch_the_active_account ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_quota_and_sign_in_results0')
+
+    def test_quota_and_sign_in_results_never_switch_the_active_account(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+                account = enable_through_admin(controller, files)
+                spare = add(controller)
+                moved(journal, clock, spare, ProviderBookState.OK)
+                channel = Channel(journal)
+                session = connect(runtime, channel, account)
+                await runtime.start()
+                try:
+                    for index, reason in enumerate(
+                        (BrainReason.QUOTA_EXHAUSTED, BrainReason.NOT_SIGNED_IN)
+                    ):
+                        clock.advance_ns(DAY)
+                        job = probe(clock, index, account)
+                        done = runtime.submit(job)
+                        async with asyncio.timeout(2):
+                            await channel.sent.get()
+                        reset = clock.now_utc_ns() + 60 * NS_PER_S
+                        runtime.receive(
+                            session,
+                            answer(
+                                clock,
+                                job,
+                                outcome=CallOutcome.ABSTAIN,
+                                reason=reason,
+                                output_json=None,
+                                output_sha256=None,
+                                quota_until_utc_ns=reset
+                                if reason is BrainReason.QUOTA_EXHAUSTED
+                                else None,
+                            ),
+                        )
+                        await done
+                        current = book(journal).current(P, clock.now_utc_ns())
+                        assert current is not None
+                        assert current.account_id == account
+                        assert verbs(journal).count(AdminVerb.ACCOUNT_ACTIVATE) == 1
+                        if reason is BrainReason.QUOTA_EXHAUSTED:
+                            await parked_until_reset(runtime, channel, clock, account, reset)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:389: in run
+    with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length _
+
+tmp_path = PosixPath('/scratch/basetemp/test_signin_code_reaches_the_r0')
+capfd = <_pytest.capture.CaptureFixture object at 0x72ee69b82120>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x72ee69b82270>
+
+    def test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length(
+        tmp_path: Path, capfd: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                refused(
+                    controller.handle(action(AdminVerb.SIGNIN_START, account=account)),
+                    "RUNNER_UNAVAILABLE",
+                )
+                channel = OrderedChannel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    tip = journal.tip
+                    start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    sid = start.session_id
+                    assert sid == accounts.signin_session_id_of(P, account, tip)
+                    assert state_of(runtime, account) is ProviderBookState.SIGNING_IN
+                    async with asyncio.timeout(2):
+                        sent = await channel.sent.get()
+                    assert sent.verb is LinkVerb.SIGNIN_START
+                    assert sent.body == SignInStart(session_id=sid, account_id=account)
+                    assert sid is not None
+                    premature_codes_are_refused(controller, runtime, session, sid, account)
+                    runtime.signin_event(session, event(sid, account))
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert (view.state, view.url, view.needs_paste) == (
+                        SignInState.WAITING_USER,
+                        ALLOWED_URL,
+                        True,
+                    )
+                    reply = applied(controller.handle(code_request(sid)))
+                    record = rows(journal)[-1]
+                    assert record.verb is AdminVerb.SIGNIN_CODE
+                    assert record.code_chars == len(CODE)
+                    assert reply.journal_hash == journal.replay()[-1].record_hash
+                    async with asyncio.timeout(2):
+                        relayed = await channel.sent.get()
+                    assert relayed.verb is LinkVerb.SIGNIN_CODE
+                    assert getattr(relayed.body, "code", None) == CODE
+                    assert not runtime._outbox
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert view.state is SignInState.CODE_SUBMITTED
+                    assert CODE not in repr(view) + repr(record) + repr(code_request(sid))
+                    runtime.signin_event(
+                        session,
+                        event(sid, account, state=SignInState.DONE_OK, url=None, needs_paste=False),
+                    )
+                    assert state_of(runtime, account) is ProviderBookState.CHECKING
+                    refused(controller.handle(code_request(sid)), "SIGNIN_REFUSED")
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:561: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:509: in run
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+         ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai.evil.example/login] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_signin_url_outside_the_sp0')
+url = 'https://claude.ai.evil.example/login'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://claude.ai.evil.example/login",
+            "https://claude.ai@evil.example/login",
+            "https://evil.example/claude.ai",
+        ],
+    )
+    def test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown(
+        tmp_path: Path, url: str
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                channel = Channel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    sid = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    assert sid.session_id is not None
+                    async with asyncio.timeout(2):
+                        await channel.sent.get()
+                    runtime.signin_event(session, event(sid.session_id, account, url=url))
+                    events = [
+                        e.record for e in journal.replay() if type(e.record) is SecurityEventRecord
+                    ]
+                    assert [(e.event, e.peer_uid, e.provider_id) for e in events] == [
+                        (SecurityEventKind.SIGNIN_URL_REFUSED, 1131, P)
+                    ]
+                    view = runtime.signin_view(sid.session_id)
+                    assert view is not None
+                    assert (view.state, view.url) == (SignInState.FAILED, None)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                    async with asyncio.timeout(2):
+                        cancel = await channel.sent.get()
+                    assert cancel.body == SignInCancel(session_id=sid.session_id)
+                    refused(controller.handle(code_request(sid.session_id)), "SIGNIN_REFUSED")
+                    with pytest.raises(RuntimeRefusedError, match="SIGNIN_EVENT_REFUSED"):
+                        runtime.signin_event(session, event(sid.session_id, account))
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:597: in run
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+         ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai@evil.example/login] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_signin_url_outside_the_sp1')
+url = 'https://claude.ai@evil.example/login'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://claude.ai.evil.example/login",
+            "https://claude.ai@evil.example/login",
+            "https://evil.example/claude.ai",
+        ],
+    )
+    def test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown(
+        tmp_path: Path, url: str
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                channel = Channel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    sid = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    assert sid.session_id is not None
+                    async with asyncio.timeout(2):
+                        await channel.sent.get()
+                    runtime.signin_event(session, event(sid.session_id, account, url=url))
+                    events = [
+                        e.record for e in journal.replay() if type(e.record) is SecurityEventRecord
+                    ]
+                    assert [(e.event, e.peer_uid, e.provider_id) for e in events] == [
+                        (SecurityEventKind.SIGNIN_URL_REFUSED, 1131, P)
+                    ]
+                    view = runtime.signin_view(sid.session_id)
+                    assert view is not None
+                    assert (view.state, view.url) == (SignInState.FAILED, None)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                    async with asyncio.timeout(2):
+                        cancel = await channel.sent.get()
+                    assert cancel.body == SignInCancel(session_id=sid.session_id)
+                    refused(controller.handle(code_request(sid.session_id)), "SIGNIN_REFUSED")
+                    with pytest.raises(RuntimeRefusedError, match="SIGNIN_EVENT_REFUSED"):
+                        runtime.signin_event(session, event(sid.session_id, account))
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:597: in run
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+         ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://evil.example/claude.ai] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_signin_url_outside_the_sp2')
+url = 'https://evil.example/claude.ai'
+
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "https://claude.ai.evil.example/login",
+            "https://claude.ai@evil.example/login",
+            "https://evil.example/claude.ai",
+        ],
+    )
+    def test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown(
+        tmp_path: Path, url: str
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                channel = Channel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    sid = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    assert sid.session_id is not None
+                    async with asyncio.timeout(2):
+                        await channel.sent.get()
+                    runtime.signin_event(session, event(sid.session_id, account, url=url))
+                    events = [
+                        e.record for e in journal.replay() if type(e.record) is SecurityEventRecord
+                    ]
+                    assert [(e.event, e.peer_uid, e.provider_id) for e in events] == [
+                        (SecurityEventKind.SIGNIN_URL_REFUSED, 1131, P)
+                    ]
+                    view = runtime.signin_view(sid.session_id)
+                    assert view is not None
+                    assert (view.state, view.url) == (SignInState.FAILED, None)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                    async with asyncio.timeout(2):
+                        cancel = await channel.sent.get()
+                    assert cancel.body == SignInCancel(session_id=sid.session_id)
+                    refused(controller.handle(code_request(sid.session_id)), "SIGNIN_REFUSED")
+                    with pytest.raises(RuntimeRefusedError, match="SIGNIN_EVENT_REFUSED"):
+                        runtime.signin_event(session, event(sid.session_id, account))
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:627: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:597: in run
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+         ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+______ test_cancel_and_signout_journal_first_then_relay_and_need_sign_in _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_cancel_and_signout_journa0')
+
+    def test_cancel_and_signout_journal_first_then_relay_and_need_sign_in(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                channel = OrderedChannel(journal)
+                runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    assert start.session_id is not None
+                    async with asyncio.timeout(2):
+                        await channel.sent.get()
+                    cancel = applied(
+                        controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=start.session_id))
+                    )
+                    assert cancel.account_id == account
+                    assert verbs(journal)[-1] is AdminVerb.SIGNIN_CANCEL
+                    async with asyncio.timeout(2):
+                        relayed = await channel.sent.get()
+                    assert relayed.body == SignInCancel(session_id=start.session_id)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                    view = runtime.signin_view(start.session_id)
+                    assert view is not None
+                    assert view.state is SignInState.CANCELLED
+                    refused(
+                        controller.handle(action(AdminVerb.SIGNIN_CANCEL, session=start.session_id)),
+                        "SIGNIN_REFUSED",
+                    )
+                    applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account)))
+                    assert verbs(journal)[-1] is AdminVerb.ACCOUNT_SIGNOUT
+                    async with asyncio.timeout(2):
+                        out = await channel.sent.get()
+                    assert out.body == SignOut(account_id=account)
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:666: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:632: in run
+    with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+         ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.add] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee6630b100>
+verb = <AdminVerb.ACCOUNT_ADD: 'brain.account.add'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.activate] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee6630be10>
+verb = <AdminVerb.ACCOUNT_ACTIVATE: 'brain.account.activate'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee6649d250>
+verb = <AdminVerb.ACCOUNT_REMOVE: 'brain.account.remove'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee662dcc00>
+verb = <AdminVerb.ACCOUNT_SIGNOUT: 'brain.account.signout'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.signin.start] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee662ddbf0>
+verb = <AdminVerb.SIGNIN_START: 'brain.signin.start'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.provider.enable] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_failed_durable_record_lea5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee66464b50>
+verb = <AdminVerb.PROVIDER_ENABLE: 'brain.provider.enable'>
+
+    @pytest.mark.parametrize(
+        "verb",
+        [
+            AdminVerb.ACCOUNT_ADD,
+            AdminVerb.ACCOUNT_ACTIVATE,
+            AdminVerb.ACCOUNT_REMOVE,
+            AdminVerb.ACCOUNT_SIGNOUT,
+            AdminVerb.SIGNIN_START,
+            AdminVerb.PROVIDER_ENABLE,
+        ],
+    )
+    def test_failed_durable_record_leaves_no_account_state_relay_or_setting(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, verb: AdminVerb
+    ) -> None:
+>       with owners(tmp_path, model_base()) as (_base, _clock, journal, runtime, files, controller):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:686: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+__ test_crash_between_record_and_effect_leaves_the_record_without_any_effect ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_crash_between_record_and_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72ee66466750>
+
+    def test_crash_between_record_and_effect_leaves_the_record_without_any_effect(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+             ^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:727: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/brain/test_admin.py:74: in owners
+    files = admin.SettingsFile(tmp_path, journal, base)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:426: in __init__
+    self._base_digest = canonical_sha256(self.effective_values(()))
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:491: in effective_values
+    return _effective(self._base, values, registry=self._registry)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:354: in _effective
+    value = registry.parse_value(key, json.dumps(value))
+                                      ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:235: in dumps
+    return _default_encoder.encode(obj)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:202: in encode
+    chunks = self.iterencode(o, _one_shot=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/encoder.py:263: in iterencode
+    return _iterencode(o, 0)
+           ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.encoder.JSONEncoder object at 0x72ee6b8f52b0>, o = Decimal('0.005')
+
+    def default(self, o):
+        """Implement this method in a subclass such that it returns
+        a serializable object for ``o``, or calls the base implementation
+        (to raise a ``TypeError``).
+    
+        For example, to support arbitrary iterators, you could
+        implement default like this::
+    
+            def default(self, o):
+                try:
+                    iterable = iter(o)
+                except TypeError:
+                    pass
+                else:
+                    return list(iterable)
+                # Let the base class default method raise the TypeError
+                return super().default(o)
+    
+        """
+>       raise TypeError(f'Object of type {o.__class__.__name__} '
+                        f'is not JSON serializable')
+E       TypeError: Object of type Decimal is not JSON serializable
+
+/usr/local/lib/python3.14/json/encoder.py:182: TypeError
+_ test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume _
+
+    def test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume() -> None:
+        forbidden = ("live", "limit", "resume", "vault", "order", "trade", "risk", "promo", "kill")
+        for verb in AdminVerb:
+            assert not any(word in verb.value for word in forbidden), verb
+        for scope in (admin._scope(1), admin._scope(2)):
+            for name in scope:
+>               assert name.split(".")[0] in {"ai", "budget", "episode", "ensemble", "provider"}, name
+E               AssertionError: risk.limits.max_risk_per_trade_fraction
+E               assert 'risk' in {'budget', 'ai', 'episode', 'provider', 'ensemble'}
+
+tests/unit/brain/test_admin_accounts.py:751: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[anthropic_api-API_KEY]
+FAILED tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[none]
+FAILED tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[legacy_activation]
+FAILED tests/unit/brain/test_admin_accounts.py::test_enable_journals_the_terms_shown_before_the_settings_effect
+FAILED tests/unit/brain/test_admin_accounts.py::test_enable_without_a_forecaster_model_or_for_a_never_true_provider_is_refused
+FAILED tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset
+FAILED tests/unit/brain/test_admin_accounts.py::test_blocked_switch_applies_at_once_even_in_quota_and_inside_24h
+FAILED tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes
+FAILED tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger
+FAILED tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account
+FAILED tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length
+FAILED tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai.evil.example/login]
+FAILED tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai@evil.example/login]
+FAILED tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://evil.example/claude.ai]
+FAILED tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.add]
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.activate]
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.signin.start]
+FAILED tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.provider.enable]
+FAILED tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect
+FAILED tests/unit/brain/test_admin_accounts.py::test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:18:05.998172+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143972, "steps": {"snapshot": {"exit": 0, "seconds": 17.1, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 25, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[anthropic_api-API_KEY]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[none]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_provider_without_a_terms_record_cannot_be_enabled[legacy_activation]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_enable_journals_the_terms_shown_before_the_settings_effect", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_enable_without_a_forecaster_model_or_for_a_never_true_provider_is_refused", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_blocked_switch_applies_at_once_even_in_quota_and_inside_24h", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai.evil.example/login]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://claude.ai@evil.example/login]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown[https://evil.example/claude.ai]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.add]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.activate]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.remove]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.account.signout]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.signin.start]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting[brain.provider.enable]", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_crash_between_record_and_effect_leaves_the_record_without_any_effect", "kind": "failed", "fingerprint": "86c8c53e3b2f067b0d1737a28c66e8a189180739a9f1759454ed4e15a3ac161b", "lines": ["E       TypeError: Object of type Decimal is not JSON serializable"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_no_admin_verb_or_writable_setting_reaches_trading_limits_vault_live_or_resume", "kind": "failed", "fingerprint": "6b7af131a214e8db4c4e00f541e164c28d7fce8b1752e3e8a2b618db07542a43", "lines": ["E               AssertionError: risk.limits.max_risk_per_trade_fraction", "E               assert 'risk' in {'budget', 'ai', 'episode', 'provider', 'ensemble'}"]}], "skips": {}}}}}

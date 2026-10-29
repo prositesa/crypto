@@ -1,0 +1,67 @@
+﻿........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+....F................................................................... [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+================================== FAILURES ===================================
+_ test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror _
+
+tmp_path = WindowsPath('C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p7-p10/pt/P78-3-r2-arch/test_native_fixture_uses_the_p0')
+
+    def test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror(
+        tmp_path: Path,
+    ) -> None:
+        source = "import trader.store\n"
+        project = build_fixture_project(tmp_path, {"trader/execution/dispatch.py": source})
+        run = run_import_linter(project)
+        assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+        records = [
+            json.loads(line.removeprefix("LINTER-PROVENANCE "))
+            for line in run.output.splitlines()
+            if line.startswith("LINTER-PROVENANCE ")
+        ]
+        assert len(records) == 1, run.output
+        proof = records[0]
+        plugin = PROJECT_ROOT / "tests/architecture/rules/exec_static.py"
+        assert proof["plugin"] == {
+            "path": plugin.resolve().as_posix(),
+            "sha256": hashlib.sha256(plugin.read_bytes()).hexdigest(),
+        }
+        assert proof["pythonpath"] == [str(project / "src"), str(PROJECT_ROOT)]
+        assert set(proof["roots"]) == ROOT_PACKAGES
+        for name, actual in proof["roots"].items():
+            directory = project / "src" / name.replace(".", "/")
+            init = directory / "__init__.py"
+            assert init.is_file()
+            assert not init.is_symlink()
+            assert actual == {
+                "origin": init.resolve().as_posix(),
+                "sha256": hashlib.sha256(init.read_bytes()).hexdigest(),
+                "locations": [directory.resolve().as_posix()],
+            }, name
+        producer = project / "src/trader/execution/dispatch.py"
+        assert producer.is_file()
+        assert not producer.is_symlink()
+>       assert producer.read_bytes() == source.encode("utf-8")
+E       AssertionError: assert b'import trader.store\r\n' == b'import trader.store\n'
+E         
+E         At index 19 diff: b'\r' != b'\n'
+E         Use -v to get more diff
+
+tests\architecture\test_import_contracts.py:564: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_import_contracts.py::test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror
+1 failed, 1234 passed in 403.47s (0:06:43)

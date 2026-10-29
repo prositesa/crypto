@@ -1,0 +1,95 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1000]",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1002]"
+ ],
+ "started_utc": "2026-10-29T13:14:15.684601+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 129076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.9,
+   "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}",
+   "files": 1599,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 9
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1000]",
+      "kind": "failed",
+      "fingerprint": "a575612f7bc96dff01a946f8c98ef1f0b92b91433e39d55b82464f0416634c4c",
+      "lines": [
+       "E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)]",
+       "E",
+       "E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)",
+       "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,",
+       "E                       1000,",
+       "E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E             +     ),",
+       "E             +     (",
+       "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E             +         1000,",
+       "E                       None,",
+       "E                   ),",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1002]",
+      "kind": "failed",
+      "fingerprint": "60bcd592267fecbc398b4b53a453509ab22f2f6a94371c90f500a84dd3233fc3",
+      "lines": [
+       "E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)]",
+       "E",
+       "E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)",
+       "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,",
+       "E                       1002,",
+       "E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E             +     ),",
+       "E             +     (",
+       "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E             +         1002,",
+       "E                       None,",
+       "E                   ),",
+       "E               ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

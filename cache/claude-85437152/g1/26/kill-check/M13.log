@@ -1,0 +1,20 @@
+M13 guard_view.py: VERIFIED no longer requires a stop price
+edits: [["            self.stop_price is None\n            or self.verified_at_utc_ns is None\n", "            self.verified_at_utc_ns is None\n"]]
+exit=1
+
+..........F...........                                                   [100%]
+================================== FAILURES ===================================
+_________ test_k13_k14_verified_requires_each_field_alone[stop_price] _________
+
+field = 'stop_price'
+
+    @pytest.mark.parametrize("field", ["stop_price", "verified_at_utc_ns", "exchange_order_id"])
+    def test_k13_k14_verified_requires_each_field_alone(field: str) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:76: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k13_k14_verified_requires_each_field_alone[stop_price]
+1 failed, 21 passed in 0.96s

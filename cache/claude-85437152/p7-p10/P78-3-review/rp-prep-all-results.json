@@ -1,0 +1,84 @@
+{
+ "RP1-claude-dir-owner-first@prep-all": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "313 passed, 3 skipped in 1.92s"
+  ]
+ },
+ "RP2-claude-auth-owner-first@prep-all": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "313 passed, 3 skipped in 1.53s"
+  ]
+ },
+ "RP3-gemini-dir-owner-first@prep-all": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "313 passed, 3 skipped in 1.56s"
+  ]
+ },
+ "RP4-account-ancestor-no-traverse@prep-all": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "an account-owned ancestor without its owner execute bit passes",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[1101-384-ancestor_mode]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 312 passed, 3 skipped in 1.67s"
+  ]
+ }
+}

@@ -1,0 +1,1313 @@
+{
+ "worktree_head": "f3e0b7be366a94b24755358af34f7df73162c65a",
+ "source_unchanged": true,
+ "git_status_porcelain": "",
+ "hypothesis_profile": "gate",
+ "python": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+ "results": [
+  {
+   "id": "BASELINE-NOOP-OVERLAY",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "no-op baseline through the overlay",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "712 passed in 66.49s (0:01:06)",
+   "exit": 0,
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "E2-KNOWN-GTX-AS-GTD",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "supported GTX resting entry emitted as GTD",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "4 failed, 50 passed in 10.51s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_plan::test_post_only_is_never_coerced_to_gtd[GTX]",
+     "kind": "failure",
+     "message": "AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>"
+    },
+    {
+     "test": "tests.unit.execution.test_plan::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]",
+     "kind": "failure",
+     "message": "AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>"
+    },
+    {
+     "test": "tests.unit.execution.test_plan::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]",
+     "kind": "failure",
+     "message": "AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>"
+    },
+    {
+     "test": "tests.unit.execution.test_intent_table::test_native_planner_entry_conversion_remains_authorized[GTX]",
+     "kind": "failure",
+     "message": "AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>"
+    }
+   ],
+   "assertion_kills": 4,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "later NEW,z0 reopens CANCELED/EXPIRED,z0",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "0e4928e835502f358797634b5556982bbf3b0babe860180d25cfcbb64eb96b2a",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "5 failed, 707 passed in 63.90s (0:01:03)",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection[CANCELED]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.CANCELED: 'CANCELED'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection[EXPIRED]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.EXPIRED: 'EXPIRED'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]",
+     "kind": "failure",
+     "message": "AssertionError: assert 'ACKED' == 'CANCELED'"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]",
+     "kind": "failure",
+     "message": "AssertionError: assert 'ACKED' == 'EXPIRED'"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op1_normal_order_terminal_monotone_and_absence_rules",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.CANCELED: 'CANCELED'>"
+    }
+   ],
+   "assertion_kills": 5,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "cumulative fill quantity may decrease",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "22a74480056a851410d0049d8e4c41a26c77d481c06adcdd63f3801e3963176f",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "5 failed, 707 passed in 75.13s (0:01:15)",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_stale_contradiction_after_settle_keeps_quantity_monotone_and_becomes_unknown",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('0') == Decimal('3')"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_late_absent_unknown_full_quantity_cannot_construct_a_partial_at_full_quantity",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('0') == Decimal('10')"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('1') == Decimal('2')"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op1_normal_order_terminal_monotone_and_absence_rules",
+     "kind": "failure",
+     "message": "ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream",
+     "kind": "failure",
+     "message": "assert False"
+    }
+   ],
+   "assertion_kills": 4,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "equal native time: STREAM supersedes QUERY",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "3bdff9dd42f914f3635ce406e996ad51ee259e24a8b6df91663c9b986fe07836",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "4 failed, 708 passed in 64.36s (0:01:04)",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_q_r_s_priority_applies_at_equal_native_order_time[Q-R]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_q_r_s_priority_applies_at_equal_native_order_time[Q-S]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_q_r_s_priority_applies_at_equal_native_order_time[R-S]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+     "kind": "failure",
+     "message": "ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)"
+    }
+   ],
+   "assertion_kills": 3,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "unknown native enum adopted as ACKED",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "df82c4b7a76add817dd5fa55286518be75f3ee6b7c50a5be4180e0b1d0d7afc2",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "5 failed, 707 passed in 61.53s (0:01:01)",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_o15_unknown_native_enum_is_unknown_not_success",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_late_absent_unknown_full_quantity_cannot_construct_a_partial_at_full_quantity",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.FILLED: 'FILLED'> is <OrderState.ABSENT: 'ABSENT'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_unknown_native_enum_still_fences_older_absence_reads_by_its_receiver_watermark",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op1_normal_order_terminal_monotone_and_absence_rules",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+     "kind": "failure",
+     "message": "AssertionError: assert 'ACKED' == 'UNKNOWN'"
+    }
+   ],
+   "assertion_kills": 5,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "ABSENT without the allOrders cross-check",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "d34975bde6da7d2803caec7f1d14bd972980f2c3d09e0e090063150df795d192",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "2 failed, 710 passed in 63.58s (0:01:03)",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_an_unbound_native_order_with_missing_client_id_blocks_absence[all_orders]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    }
+   ],
+   "assertion_kills": 2,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "APPROVED intent accepts a revised decision body",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "aed99170b15733b23309229ed7b34139d42a6ea35442b755bf0a4cc12f9a8f56",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "1 failed, 711 passed in 59.58s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_intent_table::test_approved_and_dispatched_never_accept_a_revised_payload",
+     "kind": "failure",
+     "message": "AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "second DISPATCH_RECORDED for the same DispatchKey",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "116bb949ea1dd06d33e5dbea695f96043a2f9fb662f5360d905b451739efbbda",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o08\\trader_domain\\exec_machine.py",
+   "exit": 1,
+   "summary": "2 failed, 710 passed in 62.54s (0:01:02)",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_intent_table::test_received_approval_is_native_and_dispatched_once_after_tx1",
+     "kind": "failure",
+     "message": "AssertionError: assert (<IntentEffec...H_RECORDED'>,) == (<RiskCode.DU...ATE_INTENT'>,)"
+    },
+    {
+     "test": "tests.unit.execution.test_oms_properties::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+     "kind": "failure",
+     "message": "assert 2 == 1"
+    }
+   ],
+   "assertion_kills": 2,
+   "status": "KILLED"
+  },
+  {
+   "id": "M5-55-CUT-BY-T-NOT-E",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "RC-12 cut predicate orders by transaction time T instead of event time E",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "559069cab5749557dc2696f313c1e9d2985fee94e993c1be73ece5cfec549064",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "16 failed, 168 passed in 22.60s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t",
+     "kind": "failure",
+     "message": "AssertionError: assert False is True"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_applies_later_order_and_preserves_rest_and_native_effects",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_e_at_or_before_its_read_cut_supersedes_even_later_t[1999]",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('1') == Decimal('0')"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_e_at_or_before_its_read_cut_supersedes_even_later_t[2000]",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('1') == Decimal('0')"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority",
+     "kind": "failure",
+     "message": "AssertionError: assert (OrderRecord(...on_raw=None),) == (OrderRecord(...on_raw=None),)"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_missing_e_never_falls_back_to_t_or_receive_time",
+     "kind": "failure",
+     "message": "AssertionError: assert <StreamJoinCode.NATIVE_UNRESOLVED: 'NATIVE_UNRESOLVED'> is <StreamJoinCode.UNKNOWN_TIME: 'UNKNOWN_EXCHANGE_E'>"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('0') == 1"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream",
+     "kind": "failure",
+     "message": "AssertionError: assert False"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+     "kind": "failure",
+     "message": "AssertionError: assert (AlgoRecord(r...ono_ns=None),) == (AlgoRecord(r...ono_ns=None),)"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact[superseded]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_discarded_order_does_not_shadow_eligible_same_financial_fact[stale]",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact[superseded]",
+     "kind": "failure",
+     "message": "AssertionError: assert (AlgoRecord(r...ono_ns=None),) == (AlgoRecord(r...ono_ns=None),)"
+    },
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_discarded_algo_does_not_shadow_eligible_same_financial_fact[stale]",
+     "kind": "failure",
+     "message": "AssertionError: assert (AlgoRecord(r...ono_ns=None),) == (AlgoRecord(r...ono_ns=None),)"
+    },
+    {
+     "test": "tests.unit.recon.test_reconcile_properties::test_rc12_cut_matches_integer_e_oracle_independent_of_t",
+     "kind": "failure",
+     "message": "AssertionError: assert (Decimal('1') == Decimal('1')) == False"
+    },
+    {
+     "test": "tests.unit.recon.test_reconcile_properties::test_rc12_repeated_delivery_has_one_financial_credit",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('0') == 1"
+    },
+    {
+     "test": "tests.unit.recon.test_reconcile_properties::test_rc12_information_loss_cannot_apply_stream_or_claim_resolution",
+     "kind": "failure",
+     "message": "AssertionError: assert Decimal('0') == 1"
+    }
+   ],
+   "assertion_kills": 16,
+   "status": "KILLED"
+  },
+  {
+   "id": "X01-ABSENCE-NOTFOUND-SPACING",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "two NOT_FOUND reads need no 1 s spacing",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "537ba4652ee5f41cb3fc6a7b3905cc7e5cbb0d396767dde9bd8a20e445a2d993",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "1 failed, 711 passed in 59.58s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "X02-ABSENT-ENTRY-NOT-QUARANTINED",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "ABSENT entry releases reservation instead of freeze+quarantine",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "5803a1d160ac237fc4ff4f362779561aa5d50eacd20d8bf210a460c68b81599f",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "1 failed, 711 passed in 59.39s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown",
+     "kind": "failure",
+     "message": "AssertionError: assert <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> in (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>)"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "X03-ABSENCE-WITH-FILLS",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "an order with fills may be declared ABSENT",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "f7ae9f1da3cfe630dbeff6ac44030ddbe42c720b3104951c2246c953df870ff2",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "1 failed, 711 passed in 58.24s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_previously_observed_positive_fill_refutes_an_empty_absence_readset",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "X04-ABSENCE-POSITION-QTY-IGNORED",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "absence position check ignores signed quantity",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "62282afcf6957161bc65e2b16d1c6b4d38bd10ebb0bca764de273afc55a0e5f3",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "reused_from": "C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/p5-r1/e2-e3-mutation-review/win-run1",
+   "summary": "1 failed, 711 passed in 59.63s",
+   "exit": 1,
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_native_order_or_changed_position_refutes_absence",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "X05-RECHECK-DRYRUN-ACCEPTED",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "dispatch recheck accepts a dry-run verdict",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "d4cb397ba399770da5b21519034ce9509cb607428055ea42319395bacbb62e93",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o14\\trader_domain\\exec_machine.py",
+   "exit": 0,
+   "summary": "712 passed in 61.50s (0:01:01)",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "X06-RECHECK-INPUTS-HASH-IGNORED",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "dispatch recheck ignores a changed inputs hash",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "ca14080154365ac991cb49808cf0d30f0c3682971077384af96c2f969cc19ffa",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o15\\trader_domain\\exec_machine.py",
+   "exit": 1,
+   "summary": "1 failed, 711 passed in 62.04s (0:01:02)",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_intent_table::test_dispatch_recheck_failure_rejects_and_releases[hash]",
+     "kind": "failure",
+     "message": "AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "P01-COINM-RESTING-ALLOWED",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "COIN-M GTC/GTX resting entry allowed",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "47e5e3e909b9c209052434e29486afda57e34bfc0e19556eb9e1d09d37412796",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o16\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 8.65s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "P02-GTD-600-BOUNDARY",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "gtd_s == 600 accepted (minimum must be exceeded)",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "7d0070182795fbcadae3ba2b789d82dcf5d3e2840ba344f29f60527c16db323c",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o17\\trader_domain\\exec_plan.py",
+   "exit": 1,
+   "summary": "1 failed, 53 passed in 6.25s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_plan::test_gtd_minimum_is_not_bool_or_six_hundred_seconds[600]",
+     "kind": "failure",
+     "message": "AssertionError: assert False"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "P03-STOP-BEYOND-LIQUIDATION",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "entry stop at/beyond liquidation accepted (INV-02)",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "532ba31e7368b7ff20ce9bad6a92d38f9f4c68e59ea69a2f628d90b1f75129b5",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o18\\trader_domain\\exec_plan.py",
+   "exit": 1,
+   "summary": "1 failed, 53 passed in 8.79s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_plan::test_stop_cannot_be_looser_or_beyond_actual_liquidation",
+     "kind": "failure",
+     "message": "AssertionError: assert False"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "P04-ENTRY-STP-MODE",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "entry STP role mode changed (C-21)",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "9f24a1fcc78851730dd65712270029db574f1e5caff018cf1896ad4bb44c42d3",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o19\\trader_domain\\exec_plan.py",
+   "exit": 1,
+   "summary": "1 failed, 53 passed in 7.06s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_plan::test_entry_retains_sealed_native_approval_and_builds_bound_envelope",
+     "kind": "failure",
+     "message": "AssertionError: assert 'EXPIRE_MAKER' == 'EXPIRE_TAKER'"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "P05-MIN-NOTIONAL-DROPPED",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "MIN_NOTIONAL not validated",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "3296bd74e0d05989ed31d8863ccb1fa24594fb82cffd8eb6ff3490be8b501c3f",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o20\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 5.94s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "J01-EJ-PREV-HASH-UNCHECKED",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "EJ chain link prev_hash not verified",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "8e68d5f0dba3032f22c6e31d8477d9b263918cebc883538f14d6e423246b3eff",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o21\\trader_domain\\exec_journal.py",
+   "exit": 0,
+   "summary": "90 passed in 3.03s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "J02-EJ-SEQ-UNCHECKED",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "EJ sequence gap not detected",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "b2f2ba693fa43c861b224ff9dcb5e5f24fd76471b351779ec42d9b7a09e69316",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o22\\trader_domain\\exec_journal.py",
+   "exit": 1,
+   "summary": "1 failed, 89 passed in 3.00s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_journal_model::test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hashes",
+     "kind": "failure",
+     "message": "assert not True"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "J03-MERGE-CONFLICT-SILENT",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "ej_merge keeps a conflicting row silently",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "92526c019970c8bcf06e7433fb300c96fd0ccd3a0e8a9bdcdd76f2439f15c627",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o23\\trader_domain\\exec_journal.py",
+   "exit": 1,
+   "summary": "1 failed, 89 passed in 3.25s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_journal_model::test_an_existing_replay_identity_cannot_be_overwritten_by_a_new_valid_chain",
+     "kind": "failure",
+     "message": "Failed: DID NOT RAISE JournalConflictError"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "J04-REPLAY-DISPATCH-NOT-SENT",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "replayed DISPATCH row not marked sent",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "e7cc2dd293c20890f28eba5ed07ab663ac78807da5319653554790e755fd866b",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o24\\trader_domain\\exec_journal.py",
+   "exit": 1,
+   "summary": "2 failed, 88 passed in 3.73s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_journal_model::test_pure_replay_coalesces_a_late_db_commit_and_never_invents_exchange_state",
+     "kind": "failure",
+     "message": "assert False"
+    },
+    {
+     "test": "tests.unit.execution.test_journal_model::test_reserved_only_and_sent_without_result_keep_distinct_recorded_stages",
+     "kind": "failure",
+     "message": "AssertionError: assert False"
+    }
+   ],
+   "assertion_kills": 2,
+   "status": "KILLED"
+  },
+  {
+   "id": "J05-MERGE-BROKEN-CHAIN-VERIFIED",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "new replay rows from a broken file marked verified",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "55816a006d54a17f2e6ceb12941ff528f00a12b55b812f1845195f18ef0bd047",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o25\\trader_domain\\exec_journal.py",
+   "exit": 1,
+   "summary": "4 failed, 86 passed in 3.81s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_journal_model::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified",
+     "kind": "failure",
+     "message": "assert False"
+    },
+    {
+     "test": "tests.unit.execution.test_journal_model::test_native_note_identities_survive_a_damaged_dispatch_without_inference[algo]",
+     "kind": "failure",
+     "message": "assert not True"
+    },
+    {
+     "test": "tests.unit.execution.test_journal_model::test_native_note_identities_survive_a_damaged_dispatch_without_inference[engine]",
+     "kind": "failure",
+     "message": "assert not True"
+    },
+    {
+     "test": "tests.unit.execution.test_journal_model::test_native_note_identities_survive_a_damaged_dispatch_without_inference[position]",
+     "kind": "failure",
+     "message": "assert not True"
+    }
+   ],
+   "assertion_kills": 4,
+   "status": "KILLED"
+  },
+  {
+   "id": "R01-BUFFER-ORDER-BY-T",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "buffered stream join orders by T instead of E (M5-55 sibling)",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "49d8d7cf712b809eec7f67a352fd8fac38b14c79c635dc3ad492023816e9cf6f",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o26\\trader_domain\\recon_model.py",
+   "exit": 1,
+   "summary": "2 failed, 182 passed in 24.47s",
+   "failures": [
+    {
+     "test": "tests.unit.recon.test_compare::test_rc12_cross_type_order_uses_e_even_when_transaction_and_receiver_reverse",
+     "kind": "failure",
+     "message": "AssertionError: assert (BufferedEven...symbol=None))) == (BufferedEven...margin=None)))"
+    },
+    {
+     "test": "tests.unit.recon.test_reconcile_properties::test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t",
+     "kind": "failure",
+     "message": "assert (2003, 2002, 2001) == (2001, 2002, 2003)"
+    }
+   ],
+   "assertion_kills": 2,
+   "status": "KILLED"
+  },
+  {
+   "id": "R02-RESOLVE-WINDOW-NO-HALT",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "unresolved drift past max_resolve_ns does not halt",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "a7168606fad39f077b5de8b2881e3e811d0981a668ba075ad1148bb0038a2ef2",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o27\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 23.29s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "R03-TRANSFER-PERMISSION-IGNORED",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "transfer permission not treated as funds access",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "9a8b392932f56371dff19fc78db0ba4c87596f594d7c5a692e249a8004ea5980",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o28\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 22.51s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "R04-NONMATCH-NO-NTC",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "non-MATCH verdict does not add RECONCILIATION_PENDING",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "84725d14a1a3506ed97c5f453933969a6480528e2fb0795836fe2e909eec660e",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o29\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 22.60s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "R05-UNEXPLAINED-POSITION-PROTECTED",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "protection placed on an unexplained (foreign) position",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "5cd00bf5b3a572e8da90dc913056548c3e1bc68e1ba833537e5facc3c31672e0",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o30\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 23.09s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "R06-STOP-BEYOND-LIQ-VERIFIED",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "stop beyond liquidation counts as VERIFIED protection",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "daa26104099ed5659d0a59c8561c09cf9c749af468151bb1625ba52348ce5f9d",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o31\\trader_domain\\recon_model.py",
+   "exit": 1,
+   "summary": "1 failed, 183 passed in 23.48s",
+   "failures": [
+    {
+     "test": "tests.unit.recon.test_decisions::test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid[changes3]",
+     "kind": "failure",
+     "message": "AssertionError: assert <ProtectionKind.VERIFIED: 'VERIFIED'> is <ProtectionKind.INVALID: 'INVALID'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "V01-REDUCE-ONLY-FALSE-OK",
+   "file": "src/trader_domain/venue_protection.py",
+   "what": "native reduce_only False not invalid",
+   "original_sha256": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+   "old_matches": 1,
+   "mutant_sha256": "5daa6dd26c838e1e1393ba5246d14a34055886ee2134c4c2fc86990de03de4c8",
+   "tests": [
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o32\\trader_domain\\venue_protection.py",
+   "exit": 1,
+   "summary": "1 failed, 128 passed in 4.64s",
+   "failures": [
+    {
+     "test": "tests.unit.venues.test_protection_evidence::test_raw_positive_flags_cannot_rewrite_conflicting_normalized_native_row[reduce_only-False]",
+     "kind": "failure",
+     "message": "AssertionError: assert <ProtectionForm.FORM_VALID: 'FORM_VALID'> is <ProtectionForm.INVALID: 'INVALID'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "V02-UNTRUSTED-READ-ASSESSED",
+   "file": "src/trader_domain/venue_protection.py",
+   "what": "untrusted read outcome still assessed as FORM_VALID",
+   "original_sha256": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+   "old_matches": 1,
+   "mutant_sha256": "12dc40b2dfa27dfbf49efce1634facb831702442fd602ac9ea752efc808047ba",
+   "tests": [
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o33\\trader_domain\\venue_protection.py",
+   "exit": 0,
+   "summary": "129 passed in 3.98s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "V03-NATIVE-EXPIRY-OK",
+   "file": "src/trader_domain/venue_protection.py",
+   "what": "protective row with goodTillDate expiry not invalid",
+   "original_sha256": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+   "old_matches": 1,
+   "mutant_sha256": "82e6585a5ebcded55924462a4dacd2e178bbd12caeafbdf64384167c9354e29f",
+   "tests": [
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o34\\trader_domain\\venue_protection.py",
+   "exit": 0,
+   "summary": "129 passed in 1.72s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B01-STOP-LIQ-BOUNDARY-BUY",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "BUY entry stop exactly AT liquidation accepted",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "32b68065d7c95ea7c7aa5b2d09ad51496e7815dff102f8c31eff1b412bfaab25",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o35\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 9.32s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B02-STOP-LIQ-SELL-SIDE",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "SELL entry stop beyond liquidation accepted",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "9116f767ab5f78bfbbf551c235e19c0e369765c55028e386f019f92b4b5aaa8a",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o36\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 5.67s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B03-STOP-CROSSED-SELL-SIDE",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "SELL entry stop already crossed by mark accepted",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "2c7ec79f982187af1ec42634fdbc6a083477e4fc652b218200b855820fb50e08",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o37\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 5.66s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B04-MIN-NOTIONAL-BOUNDARY",
+   "file": "src/trader_domain/exec_plan.py",
+   "what": "notional exactly at MIN_NOTIONAL refused",
+   "original_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+   "old_matches": 1,
+   "mutant_sha256": "577b9de1b3ca73330f984178d190f034ab858c3618389619b2451bce500c0fbb",
+   "tests": [
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_intent_table.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o38\\trader_domain\\exec_plan.py",
+   "exit": 0,
+   "summary": "54 passed in 6.26s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B05-TIMER-DUE-BOUNDARY",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "verification timer fires only after (not at) its due time",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "4e381f687a3274c9ed5cfe9fcc509d8e7f50e047e7548cc781bea4d7d6606e89",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o39\\trader_domain\\exec_machine.py",
+   "exit": 1,
+   "summary": "2 failed, 710 passed in 56.06s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_order_table::test_provisional_stream_deadline_is_not_extended_by_more_stream_events",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    },
+    {
+     "test": "tests.unit.execution.test_order_table::test_delayed_absence_batch_cannot_erase_a_later_native_order_observation",
+     "kind": "failure",
+     "message": "AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>"
+    }
+   ],
+   "assertion_kills": 2,
+   "status": "KILLED"
+  },
+  {
+   "id": "B06-STALE-VERDICT-NO-UPPER",
+   "file": "src/trader_domain/exec_machine.py",
+   "what": "recheck verdict older than max_verdict_age accepted",
+   "original_sha256": "8b46aea9f19d8e4b60385bf83b150fb38e317e2fedff45d0ca59e4e3007499e0",
+   "old_matches": 1,
+   "mutant_sha256": "87347a2de7168982d2a6f6cc2db80c7258b68132478c3f7557812f1babe51fe9",
+   "tests": [
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/recon",
+    "tests/unit/venues/test_protection_evidence.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o40\\trader_domain\\exec_machine.py",
+   "exit": 1,
+   "summary": "1 failed, 711 passed in 54.88s",
+   "failures": [
+    {
+     "test": "tests.unit.execution.test_intent_table::test_dispatch_recheck_failure_rejects_and_releases[age]",
+     "kind": "failure",
+     "message": "AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "B07-RESOLVE-WINDOW-BOUNDARY",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "halt only after (not at) max_resolve_ns",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "8ead8147b58d7259b2bd7df44abc1ecb16b8dc30df966331ae024dd57fa3574d",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o41\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 22.92s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B08-STOP-COVER-QTY",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "partial-quantity reduce-only stop counts as full protection",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "03e73806a324a2a02765e9d5b2a316deebcdc6cb204e9af0bd1597f65b32d573",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o42\\trader_domain\\recon_model.py",
+   "exit": 1,
+   "summary": "1 failed, 183 passed in 23.18s",
+   "failures": [
+    {
+     "test": "tests.unit.recon.test_decisions::test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid[changes1]",
+     "kind": "failure",
+     "message": "AssertionError: assert <ProtectionKind.VERIFIED: 'VERIFIED'> is <ProtectionKind.INVALID: 'INVALID'>"
+    }
+   ],
+   "assertion_kills": 1,
+   "status": "KILLED"
+  },
+  {
+   "id": "B09-REQUIRED-READ-NOT-UNKNOWN",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "missing required read emits no UNKNOWN verdict (RP-4)",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "65b2adef5a27084b2eacf3867159b24984ebc2b20e7ab1c03f1266684e695c48",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o43\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 23.79s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B10-STABLE-IGNORES-BOOT",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "stable-read run spans a reboot",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "08572b04561554b7dfc00284834a639ff3cf370176bdc0a30029dfe3f6e89cc7",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o44\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 23.42s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B11-GUARD-STOP-CANCELLED",
+   "file": "src/trader_domain/recon_model.py",
+   "what": "core cancels a Guard backstop duplicate",
+   "original_sha256": "b5a298eae9a7c5aa14df755a07710c443e74ae6b67322d4402923c4b734c4c60",
+   "old_matches": 1,
+   "mutant_sha256": "46dd7543727b901c7325729f3ae31c29816b99c0053dee0aa869568ad4bd432f",
+   "tests": [
+    "tests/unit/recon"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o45\\trader_domain\\recon_model.py",
+   "exit": 0,
+   "summary": "184 passed in 17.45s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  },
+  {
+   "id": "B12-EJ-CLIENT-ID-CONFLICT",
+   "file": "src/trader_domain/exec_journal.py",
+   "what": "one client id on two dispatch keys not flagged",
+   "original_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+   "old_matches": 1,
+   "mutant_sha256": "279ca7b9c48f2a56e0083717b73896fafcb04e64bb65b9bc99e941ccc9c688ea",
+   "tests": [
+    "tests/unit/execution/test_journal_model.py"
+   ],
+   "imported_from": "C:\\Users\\NSDAA\\AppData\\Local\\Temp\\m5r\\ov\\o46\\trader_domain\\exec_journal.py",
+   "exit": 0,
+   "summary": "90 passed in 2.35s",
+   "failures": [],
+   "assertion_kills": 0,
+   "status": "SURVIVED"
+  }
+ ]
+}

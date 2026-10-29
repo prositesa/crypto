@@ -1,0 +1,61 @@
+.......F................................................................ [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+____ test_price_script_matches_latency_order_against_supplied_current_book ____
+
+    def test_price_script_matches_latency_order_against_supplied_current_book() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+            req = order(p)
+            placed = await exchange.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert placed.snapshot is not None
+            assert placed.snapshot.executed_quantity == 0
+            PriceScript((PriceStep(p.key, frame(sequence=2, now=NOW + 2, asks=(("103", "2"),))),)).play(
+                exchange
+            )
+            result = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+            assert result.snapshot is not None
+            assert result.snapshot.executed_quantity == 1
+            assert result.snapshot.average_price == 103
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:347: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(supplied_profile=profile(latency_ns=2))
+        req = order(p)
+        placed = await exchange.submit_order(
+            DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+        )
+        assert placed.snapshot is not None
+        assert placed.snapshot.executed_quantity == 0
+        PriceScript((PriceStep(p.key, frame(sequence=2, now=NOW + 2, asks=(("103", "2"),))),)).play(
+            exchange
+        )
+        result = await exchange.order_by_client_id(p.key, req.client_id, deadline_ns=DEADLINE)
+        assert result.snapshot is not None
+        assert result.snapshot.executed_quantity == 1
+>       assert result.snapshot.average_price == 103
+E       AssertionError: assert Decimal('101') == 103
+E        +  where Decimal('101') = VenueOrder(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<...), tif=None, good_till_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>).average_price
+E        +    where VenueOrder(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<...), tif=None, good_till_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='sim:read', http_status=...ill_date_ms=None, reduce_only=False, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).snapshot
+
+tests\unit\sim\test_sim_exchange.py:345: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_price_script_matches_latency_order_against_supplied_current_book
+1 failed, 149 passed in 3.30s

@@ -1,0 +1,29 @@
+........................................................................ [ 48%]
+................................................................F....... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+__ TestSimExchange.test_contract_terminal_client_id_reuse_follows_the_switch __
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x0000024122BF0E90>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_terminal_client_id_reuse_follows_the_switch(
+        self, make_venue: VenueFactory
+    ) -> None:
+        for venue in _both(make_venue):
+            venue.place("A")
+            assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
+            again = venue.place("A")
+            if venue.reusable:
+                # The resend executes again; the id then answers with its latest row.
+                assert again == Answer(ACCEPTED, None, "NEW")
+                assert venue.rows("A") == 2
+                assert venue.query("A") == Answer(ACCEPTED, None, "NEW")
+>               assert venue.cancel("A") == Answer(ACCEPTED, None, "CANCELED")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError
+
+tests\contract\venue\suite.py:180: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch
+1 failed, 149 passed in 3.37s

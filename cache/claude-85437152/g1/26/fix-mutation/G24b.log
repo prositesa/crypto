@@ -1,0 +1,25 @@
+G24b guard_view.py: PENDING needs no stop
+edits: [["if self.state is ProtectionState.PENDING and not (has_stop and not all_verified):", "if self.state is ProtectionState.PENDING and all_verified:"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+....F
+================================== FAILURES ===================================
+____________ test_pending_has_a_stop_and_an_order_still_unverified ____________
+
+    def test_pending_has_a_stop_and_an_order_still_unverified() -> None:
+        pending = row(ProtectionState.PENDING, (stop(), take_profit(verified_at_utc_ns=None)))
+        assert pending.protection_verified_ns is None
+        assert pending.verification_age(41, 2) is None
+        with pytest.raises(ValueError, match="pending protection requires"):
+            row(ProtectionState.PENDING, (stop(), take_profit()))
+>       with pytest.raises(ValueError, match="pending protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:209: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_pending_has_a_stop_and_an_order_still_unverified
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 148 passed in 1.57s

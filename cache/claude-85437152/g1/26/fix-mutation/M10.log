@@ -1,0 +1,22 @@
+M10 portal_view.py: drops printable check
+edits: [["            or not self.text.isprintable()\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+........................F
+================================== FAILURES ===================================
+_____________ test_formatted_number_requires_printable_ascii[1\n] _____________
+
+text = '1\n'
+
+    @pytest.mark.parametrize("text", ["\u0661", "1\n", "\x00", "1\t", ""])
+    def test_formatted_number_requires_printable_ascii(text: str) -> None:
+>       with pytest.raises(ValueError, match="printable ASCII"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:339: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_formatted_number_requires_printable_ascii[1\n]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 96 passed in 1.63s

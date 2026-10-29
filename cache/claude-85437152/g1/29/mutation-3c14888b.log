@@ -1,0 +1,74 @@
+original sha256 94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524
+import path C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-17\.tmp-mut\src\trader_domain\outage_model.py
+BASELINE rc=0 97 passed in 1.99s
+M01 KILLED _ms: drop negative guard :: rc=1 1 failed, 9 passed in 1.66s
+M02 KILLED _ms: accept bool :: rc=1 1 failed, 10 passed in 2.22s
+M03 KILLED entry_price: accept zero :: rc=1 1 failed, 45 passed in 2.09s
+M04 KILLED position: accept flat row :: rc=1 1 failed, 44 passed in 1.66s
+M05 KILLED window: accept zero length :: rc=1 1 failed, 8 passed in 1.62s
+M06 KILLED window: drop precision type check :: rc=1 1 failed, 14 passed in 1.51s
+M07 KILLED window: accept zero precision :: rc=1 1 failed, 12 passed in 1.72s
+M08 KILLED position: drop protection type check :: rc=1 1 failed, 57 passed in 2.92s
+M09 KILLED record: drop container window containment :: rc=1 1 failed, 18 passed in 1.82s
+M10 KILLED record: drop protected/recovered >= process start :: rc=1 1 failed, 21 passed in 1.59s
+M11 KILLED record: process-start bound < to <= :: rc=1 1 failed, 29 passed in 1.67s
+M12 KILLED record: drop nvme_wait_ms validation :: rc=1 1 failed, 27 passed in 1.37s
+M13 KILLED record: drop boot_class type check :: rc=1 1 failed, 88 passed in 1.69s
+M14 KILLED record: drop window type check :: rc=1 1 failed, 89 passed in 2.16s
+M15 KILLED events: drop row type check :: rc=1 1 failed, 91 passed in 1.32s
+M16 KILLED events: refuse simultaneous events :: rc=1 1 failed, 85 passed in 1.77s
+M17 KILLED events: drop chronological check :: rc=1 1 failed, 87 passed in 2.03s
+M18 KILLED positions: drop row type check :: rc=1 1 failed, 94 passed in 2.48s
+M19 KILLED after evidence: continue -> return :: rc=1 1 failed, 31 passed in 1.67s
+M20 KILLED all_protected: always True :: rc=1 1 failed, 33 passed in 1.89s
+M21 KILLED all_protected: only MISSING blocks :: rc=1 1 failed, 33 passed in 1.95s
+M22 KILLED event: drop kind type check :: rc=1 1 failed, 81 passed in 1.52s
+M23 KILLED after evidence: drop stale check :: rc=1 1 failed, 30 passed in 2.25s
+M24 KILLED after evidence: stale < to <= :: rc=1 1 failed, 16 passed in 1.74s
+M25 KILLED after evidence: drop after-recovered check :: rc=1 1 failed, 32 passed in 1.42s
+M26 KILLED after evidence: > to >= recovered :: rc=1 1 failed, 16 passed in 1.77s
+M27 KILLED record: drop recovered < protected :: rc=1 1 failed, 26 passed in 1.36s
+M28 KILLED window.contains: open start :: rc=1 1 failed, 6 passed in 1.17s
+M29 KILLED window.contains: open end :: rc=1 1 failed, 6 passed in 1.91s
+M30 KILLED positions: drop duplicate refusal :: rc=1 1 failed, 37 passed in 1.44s
+M31 KILLED events: drop duplicate refusal :: rc=1 1 failed, 85 passed in 1.60s
+M32 KILLED events: drop upper bound :: rc=1 1 failed, 86 passed in 1.59s
+M33 KILLED events: upper bound > to >= :: rc=1 1 failed, 16 passed in 1.57s
+M34 KILLED events: no skew tolerance :: rc=1 1 failed, 16 passed in 1.27s
+M35 KILLED events: drop tuple check :: rc=1 1 failed, 90 passed in 1.36s
+M36 KILLED positions: drop tuple check :: rc=1 1 failed, 92 passed in 1.88s
+M37 KILLED position: VERIFIED without evidence :: rc=1 1 failed, 52 passed in 1.58s
+M38 KILLED position: evidence on non-VERIFIED :: rc=1 1 failed, 53 passed in 1.42s
+M39 KILLED position: drop verified_at_ms validation :: rc=1 1 failed, 55 passed in 1.66s
+M40 KILLED position: drop snapshot type check :: rc=1 1 failed, 59 passed in 1.79s
+M41 KILLED position: drop revalidation :: rc=1 1 failed, 50 passed in 1.73s
+M42 KILLED event: drop fill revalidation :: rc=1 1 failed, 84 passed in 1.57s
+M43 KILLED event: drop income revalidation :: rc=1 1 failed, 84 passed in 1.81s
+M44 KILLED event: drop fill ownership check :: rc=1 1 failed, 70 passed in 1.62s
+M45 KILLED event: FUNDING may be a fill :: rc=1 1 failed, 78 passed in 1.63s
+M46 KILLED event: drop income kind check :: rc=1 1 failed, 79 passed in 2.15s
+M47 KILLED event: accept any fact type :: rc=1 1 failed, 82 passed in 1.81s
+M48 KILLED table: FILL not FOREIGN :: rc=1 1 failed, 83 passed in 1.55s
+M49 KILLED table: LIQUIDATION may be OWN :: rc=1 1 failed, 70 passed in 1.65s
+M50 KILLED income kinds: no DELIVERY_SETTLEMENT :: rc=1 1 failed, 69 passed in 1.90s
+M51 KILLED event identity: per kind :: rc=1 1 failed, 85 passed in 1.73s
+M52 KILLED event identity: no scope :: rc=1 1 failed, 85 passed in 1.45s
+M53 KILLED event identity: no key :: rc=1 1 failed, 85 passed in 1.55s
+M54 KILLED income identity: no type :: rc=1 1 failed, 69 passed in 1.94s
+M55 KILLED position identity: no book :: rc=1 1 failed, 36 passed in 1.55s
+M56 KILLED protected_in: other books :: rc=1 1 failed, 33 passed in 1.41s
+M57 KILLED protected_in: drop book type check :: rc=1 1 failed, 36 passed in 1.55s
+M58 KILLED protected_in: unknown -> True :: rc=1 1 failed, 17 passed in 1.36s
+M59 KILLED all_protected: unknown -> True :: rc=1 1 failed, 17 passed in 1.40s
+M60 KILLED backlog: < to <= :: rc=1 1 failed, 86 passed in 1.63s
+M61 KILLED backlog floor: no precision :: rc=1 1 failed, 16 passed in 1.34s
+M62 KILLED backlog: unknown -> () :: rc=1 1 failed, 17 passed in 1.45s
+M63 KILLED precision_ms: seconds :: rc=1 1 failed, 6 passed in 1.26s
+M64 KILLED duration: end only :: rc=1 1 failed, 6 passed in 1.50s
+M65 KILLED classify_boot: flip :: rc=1 1 failed in 1.19s
+M66 KILLED classify_boot: current unchecked :: rc=1 1 failed, 1 passed in 1.60s
+M67 KILLED boot id: drop pattern :: rc=1 1 failed, 1 passed in 1.35s
+M68 KILLED at_exch_ms: constant :: rc=1 1 failed, 16 passed in 1.26s
+M69 KILLED is_recovered: always :: rc=1 1 failed, 17 passed in 1.26s
+M70 KILLED entry: None treated as value :: rc=1 1 failed, 51 passed in 1.29s
+restored byte-exact; worktree source sha256 94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524 unchanged

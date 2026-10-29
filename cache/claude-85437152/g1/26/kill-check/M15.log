@@ -1,0 +1,28 @@
+M15 guard_view.py: MISSING may claim a stop price
+edits: [["            or self.stop_price is not None\n", ""]]
+exit=1
+
+.............F........                                                   [100%]
+================================== FAILURES ===================================
+_________ test_k15_missing_cannot_claim_any_protective_order[extra0] __________
+
+extra = {'stop_price': Decimal('1')}
+
+    @pytest.mark.parametrize(
+        "extra",
+        [
+            {"stop_price": D("1")},
+            {"take_profit_prices": (D("1"),)},
+            {"verified_at_utc_ns": 1},
+            {"exchange_order_id": "x"},
+        ],
+    )
+    def test_k15_missing_cannot_claim_any_protective_order(extra: dict[str, Any]) -> None:
+>       with pytest.raises(ValueError, match="missing protection needs a reason"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:90: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k15_missing_cannot_claim_any_protective_order[extra0]
+1 failed, 21 passed in 1.06s

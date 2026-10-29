@@ -1,0 +1,95 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate"
+ ],
+ "started_utc": "2026-10-29T16:13:00.282876+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142892,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 57.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 49.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 73
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger",
+      "kind": "failed",
+      "fingerprint": "c9f454ab6dcdb503b814afd37a333853263e23dd8bd685c8abea106356bbeddf",
+      "lines": [
+       "E           assert (0, 0, 0, 0) == (1, 1, 1, 1)",
+       "E",
+       "E             At index 0 diff: 0 != 1",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E             -     1,",
+       "E             ?     ^",
+       "E             +     0,",
+       "E             ?     ^",
+       "E               )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate",
+      "kind": "failed",
+      "fingerprint": "183f4f30ef333cdbde1eb6d944144c8f860cef1f3fdb7c0386669e932eb7e64c",
+      "lines": [
+       "E       AssertionError: assert {'trader/agent/brain/accounts.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/budget.py', 'trader_domain/brain_adminwire.py', 'trader_domain/brain_records.py'} == {'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_records.py'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'trader/agent/brain/budget.py'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'trader/agent/brain/accounts.py',",
+       "E         +     'trader/agent/brain/budget.py',",
+       "E               'trader/sys/service/brain_admin.py',",
+       "E               'trader_domain/brain_adminwire.py',",
+       "E               'trader_domain/brain_records.py',",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

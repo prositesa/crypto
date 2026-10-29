@@ -1,0 +1,456 @@
+{
+  "control": {
+    "exit": 0,
+    "summary": "160 passed in 1.38s"
+  },
+  "mutants": [
+    {
+      "id": "M01",
+      "file": "portal_view.py",
+      "what": "_not_negative refuses zero",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 50 passed in 1.98s"
+    },
+    {
+      "id": "M02",
+      "file": "portal_view.py",
+      "what": "_decimal rounds ROUND_DOWN",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 65 passed in 1.67s"
+    },
+    {
+      "id": "M03",
+      "file": "portal_view.py",
+      "what": "precision 80 -> 72",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 65 passed in 1.32s"
+    },
+    {
+      "id": "M04",
+      "file": "portal_view.py",
+      "what": "linear drops the mark > 0 guard",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 29 passed in 1.45s"
+    },
+    {
+      "id": "M04e",
+      "file": "portal_view.py",
+      "what": "linear drops the entry > 0 guard",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 28 passed in 1.38s"
+    },
+    {
+      "id": "M05",
+      "file": "portal_view.py",
+      "what": "inverse drops the contract_size > 0 guard",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 14 passed in 1.16s"
+    },
+    {
+      "id": "M05e",
+      "file": "portal_view.py",
+      "what": "inverse drops the entry > 0 guard",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 32 passed in 1.44s"
+    },
+    {
+      "id": "M05m",
+      "file": "portal_view.py",
+      "what": "inverse drops the mark > 0 guard",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 34 passed in 1.58s"
+    },
+    {
+      "id": "M06",
+      "file": "portal_view.py",
+      "what": "NetPnl drops funding check",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 50 passed in 1.51s"
+    },
+    {
+      "id": "M06g",
+      "file": "portal_view.py",
+      "what": "NetPnl drops gross check",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 48 passed in 1.52s"
+    },
+    {
+      "id": "M07",
+      "file": "portal_view.py",
+      "what": "funding sign flip",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 45 passed in 1.43s"
+    },
+    {
+      "id": "M08",
+      "file": "portal_view.py",
+      "what": "age 0 is FUTURE",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 73 passed in 1.70s"
+    },
+    {
+      "id": "M09",
+      "file": "portal_view.py",
+      "what": "stale after",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 72 passed in 2.12s"
+    },
+    {
+      "id": "M10",
+      "file": "portal_view.py",
+      "what": "drops printable check",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 96 passed in 1.63s"
+    },
+    {
+      "id": "M11",
+      "file": "portal_view.py",
+      "what": "fmt_signed HALF_UP",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 80 passed in 1.79s"
+    },
+    {
+      "id": "M12",
+      "file": "portal_view.py",
+      "what": "fmt_signed no widening",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 94 passed in 1.36s"
+    },
+    {
+      "id": "U01",
+      "file": "portal_view.py",
+      "what": "CONTRACT_LINEAR ignores contract_value",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 3 passed in 1.26s"
+    },
+    {
+      "id": "U02",
+      "file": "portal_view.py",
+      "what": "CONTRACT_LINEAR missing value not refused",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 5 passed in 1.21s"
+    },
+    {
+      "id": "U03",
+      "file": "portal_view.py",
+      "what": "CONTRACT_INVERSE missing size not refused",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 6 passed in 1.24s"
+    },
+    {
+      "id": "U04",
+      "file": "portal_view.py",
+      "what": "BASE accepts a stray contract_value",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 7 passed in 1.38s"
+    },
+    {
+      "id": "U05",
+      "file": "portal_view.py",
+      "what": "inverse PnL labelled QUOTE",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 4 passed in 1.47s"
+    },
+    {
+      "id": "U06",
+      "file": "portal_view.py",
+      "what": "unit type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 15 passed in 1.29s"
+    },
+    {
+      "id": "U07",
+      "file": "portal_view.py",
+      "what": "CONTRACT_LINEAR accepts a stray contract_size",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 9 passed in 1.26s"
+    },
+    {
+      "id": "U08",
+      "file": "portal_view.py",
+      "what": "CONTRACT_INVERSE accepts a stray contract_value",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 10 passed in 1.45s"
+    },
+    {
+      "id": "U09",
+      "file": "portal_view.py",
+      "what": "UnrealizedPnl denomination type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 21 passed in 1.82s"
+    },
+    {
+      "id": "G13",
+      "file": "guard_view.py",
+      "what": "VERIFIED no longer needs a stop",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 143 passed in 1.66s"
+    },
+    {
+      "id": "G14",
+      "file": "guard_view.py",
+      "what": "VERIFIED no longer needs every order verified",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 145 passed in 1.72s"
+    },
+    {
+      "id": "G14b",
+      "file": "guard_view.py",
+      "what": "a leg no longer needs an order id",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 135 passed in 1.77s"
+    },
+    {
+      "id": "G15",
+      "file": "guard_view.py",
+      "what": "MISSING may hold a stop",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 149 passed in 1.54s"
+    },
+    {
+      "id": "G15b",
+      "file": "guard_view.py",
+      "what": "MISSING needs no reason",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 149 passed in 1.76s"
+    },
+    {
+      "id": "G16",
+      "file": "guard_view.py",
+      "what": "view headline is the NEWEST verification",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 153 passed in 1.79s"
+    },
+    {
+      "id": "G16r",
+      "file": "guard_view.py",
+      "what": "row verification is the NEWEST leg",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 152 passed in 1.95s"
+    },
+    {
+      "id": "G16u",
+      "file": "guard_view.py",
+      "what": "view headline ignores unverified rows",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 154 passed in 1.66s"
+    },
+    {
+      "id": "G17",
+      "file": "guard_view.py",
+      "what": "state type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 1.67s"
+    },
+    {
+      "id": "G17i",
+      "file": "guard_view.py",
+      "what": "instrument type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 1.72s"
+    },
+    {
+      "id": "G17r",
+      "file": "guard_view.py",
+      "what": "row type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 1.71s"
+    },
+    {
+      "id": "G17l",
+      "file": "guard_view.py",
+      "what": "leg type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 1.67s"
+    },
+    {
+      "id": "G17k",
+      "file": "guard_view.py",
+      "what": "kind type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 1.68s"
+    },
+    {
+      "id": "G17m",
+      "file": "guard_view.py",
+      "what": "mode type check dropped",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 141 passed in 2.08s"
+    },
+    {
+      "id": "G18",
+      "file": "guard_view.py",
+      "what": "same-ms verification refused",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 151 passed in 1.54s"
+    },
+    {
+      "id": "G18b",
+      "file": "guard_view.py",
+      "what": "verification after the fact accepted",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 151 passed in 1.64s"
+    },
+    {
+      "id": "G19",
+      "file": "guard_view.py",
+      "what": "row at the view's ms refused",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 153 passed in 1.62s"
+    },
+    {
+      "id": "G20",
+      "file": "guard_view.py",
+      "what": "leg prices not validated",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 123 passed in 1.78s"
+    },
+    {
+      "id": "G21",
+      "file": "guard_view.py",
+      "what": "PAPER rows accepted",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 105 passed in 1.52s"
+    },
+    {
+      "id": "G22",
+      "file": "guard_view.py",
+      "what": "view freshness uses its own read time",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 155 passed in 1.50s"
+    },
+    {
+      "id": "G22b",
+      "file": "guard_view.py",
+      "what": "view freshness follows the NEWEST row",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 155 passed in 1.66s"
+    },
+    {
+      "id": "G23",
+      "file": "guard_view.py",
+      "what": "UNKNOWN may claim a verification",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 150 passed in 2.10s"
+    },
+    {
+      "id": "G24",
+      "file": "guard_view.py",
+      "what": "PENDING may be fully verified",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 148 passed in 1.74s"
+    },
+    {
+      "id": "G24b",
+      "file": "guard_view.py",
+      "what": "PENDING needs no stop",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 148 passed in 1.57s"
+    },
+    {
+      "id": "G25",
+      "file": "guard_view.py",
+      "what": "duplicate order ids accepted",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 140 passed in 1.94s"
+    },
+    {
+      "id": "G26",
+      "file": "guard_view.py",
+      "what": "zero size accepted",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 109 passed in 1.45s"
+    },
+    {
+      "id": "G27",
+      "file": "guard_view.py",
+      "what": "missing liquidation price needs no reason",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 108 passed in 1.41s"
+    },
+    {
+      "id": "G27b",
+      "file": "guard_view.py",
+      "what": "liquidation price with a stray reason",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 108 passed in 1.40s"
+    },
+    {
+      "id": "G28",
+      "file": "guard_view.py",
+      "what": "stop without a price accepted",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 104 passed in 1.86s"
+    },
+    {
+      "id": "G29",
+      "file": "guard_view.py",
+      "what": "mark price not validated",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 115 passed in 1.67s"
+    },
+    {
+      "id": "G30",
+      "file": "guard_view.py",
+      "what": "unprotected_count is always 0",
+      "killed": true,
+      "exit": 1,
+      "summary": "1 failed, 154 passed in 1.66s"
+    }
+  ]
+}

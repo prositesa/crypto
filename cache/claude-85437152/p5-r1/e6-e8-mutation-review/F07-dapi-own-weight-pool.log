@@ -1,0 +1,13 @@
+........................................................................ [ 46%]
+............................F........................................... [ 92%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 200 == 429
+     +  where 200 = WireReply(status=200,body_bytes=28).status
+     +    where WireReply(status=200,body_bytes=28) = handle(WireRequest(method='GET',path='/fapi/v1/time',names=()))
+     +      where handle = FakeBinance(symbols=3,orders=0,algos=0).handle
+     +      and   WireRequest(method='GET',path='/fapi/v1/time',names=()) = request('GET', 'time')
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:353: AssertionError: assert 200 == 429
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_fake_fidelity.py::test_ip_weight_is_shared_between_fapi_and_dapi
+1 failed, 155 passed in 3.64s

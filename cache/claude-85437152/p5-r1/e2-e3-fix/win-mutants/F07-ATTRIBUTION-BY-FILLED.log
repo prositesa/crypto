@@ -1,0 +1,27 @@
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+....................FF.FF............................................... [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <ProtectionKind.UNKNOWN: 'UNKNOWN'> is <ProtectionKind.VERIFIED: 'VERIFIED'>
+     +  where <ProtectionKind.UNKNOWN: 'UNKNOWN'> = ProtectionJoin(kind=<ProtectionKind.UNKNOWN: 'UNKNOWN'>, stop_price=None, keep_id=None, duplicate_ids=(), guard_ids=(), actions=()).kind
+     +  and   <ProtectionKind.VERIFIED: 'VERIFIED'> = <enum 'ProtectionKind'>.VERIFIED
+     +    where <enum 'ProtectionKind'> = recon.ProtectionKind
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:182: AssertionError: assert <ProtectionKind.UNKNOWN: 'UNKNOWN'> is <ProtectionKind.VERIFIED: 'VERIFIED'>
+E   AssertionError: assert <ProtectionKind.UNKNOWN: 'UNKNOWN'> is <ProtectionKind.MISSING: 'MISSING'>
+     +  where <ProtectionKind.UNKNOWN: 'UNKNOWN'> = ProtectionJoin(kind=<ProtectionKind.UNKNOWN: 'UNKNOWN'>, stop_price=None, keep_id=None, duplicate_ids=(), guard_ids=(), actions=()).kind
+     +  and   <ProtectionKind.MISSING: 'MISSING'> = <enum 'ProtectionKind'>.MISSING
+     +    where <enum 'ProtectionKind'> = recon.ProtectionKind
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:186: AssertionError: assert <ProtectionKind.UNKNOWN: 'UNKNOWN'> is <ProtectionKind.MISSING: 'MISSING'>
+E   assert False
+     +  where False = any(<generator object test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing.<locals>.<genexpr> at 0x000002448F590790>)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:233: assert False
+E   assert False
+     +  where False = any(<generator object test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing.<locals>.<genexpr> at 0x000002448F590FB0>)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:233: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_decisions.py::test_partial_take_profit_position_stays_verifiable_and_repairable[True]
+FAILED tests/unit/recon/test_decisions.py::test_partial_take_profit_position_stays_verifiable_and_repairable[False]
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing[0]
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing[1]
+4 failed, 230 passed in 21.60s

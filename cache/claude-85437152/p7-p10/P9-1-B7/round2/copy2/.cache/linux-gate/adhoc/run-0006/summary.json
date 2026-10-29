@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused"
+ ],
+ "started_utc": "2026-10-29T16:26:49.887859+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142408,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 6.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 70.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 70
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused",
+      "kind": "failed",
+      "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e",
+      "lines": [
+       "E           Failed: DID NOT RAISE RuntimeRefusedError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

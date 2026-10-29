@@ -1,0 +1,24 @@
+{
+  "status": "EXACT_TWO_STRING_FIXTURE_DELTA_STATIC_REUSED_FUNCTIONAL_UNRUN",
+  "before_sha256": "0cfe89fff7ddd303983fd2ffa6dd938c9ec9fc500fb6718761d5b4ef6c3d49b2",
+  "after_sha256": "55cbfd19fd1ed453b290e05cb4f4ce88ca1a0ba74caae8e96a765006b987c896",
+  "exact_delta": "only partial frame bids price string99->98 and asks price string100->99",
+  "whole_module_AST_two_literal_inverse_exact": true,
+  "all11test_bodies_assertions_decorators20cases_held": true,
+  "all20product_and_shared_test_inputs_pins_held": true,
+  "cause": "actualprofilelatency0 means ready==now; oldbookask101 made originalLIMIT100resting; newask100onlytouched, while original _plan requires strict lower ask for resting BUY",
+  "withdrawn_hypothesis": "no clock/latency/ready workaround was applied; time-only does not cross a resting limit",
+  "finite_peer_trace_sha256": "1615f6bba8cffe3c03d893a9003ef022a20d600d73ad99f0b303553475a8d1ee",
+  "full_execute_conditions": "new bid98<ask99<restingLIMIT100; seq2 andexactClockUTC; GTC/nonreduce/STPNONE/flatprior/noalgos; actualnewBUYbudget0.5; makerexec originalrequest100 fee0.01, quantity0.5, IM5 and originalwallet/collateral/tier/minnotional valid; same publicFill delta/remaining/sourcependingIM",
+  "static_retention": {
+    "receipt": "two-instrument-fixture-source-v1/authoring-static-final.json",
+    "sha256": "2ce18bfa0bf622645df853690c5eb7dfa2bd5c960e31217b924248e8438de8d4",
+    "Root_explicitly_authorized_same_type_literal_projection": true,
+    "new_static_run": false,
+    "reason": "frame bids/asks each remain same tuple[str,str] shape; only two decimal-text str literal values, same imports/API/control/style/code; exactinverse holds every otherAST"
+  },
+  "retained16": "partial=False branches/source callers same; only previously failed partial synthetic observation changed",
+  "original_v7_RED_sha256": "dc342f0b07d7c380c36b98d6039a6fb41892fde07e153074d6ac68d7c813765d",
+  "functional": 0,
+  "native": 0
+}

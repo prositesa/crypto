@@ -1,0 +1,25 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+.......................................................F...............  [100%]
+=================================== FAILURES ===================================
+____________ test_a_sign_in_event_naming_another_account_is_refused ____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_sign_in_event_naming_an0')
+
+    def test_a_sign_in_event_naming_another_account_is_refused(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account, other = add(controller), add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            sid = start.session_id
+            assert sid is not None
+>           with pytest.raises(RuntimeRefusedError, match="SIGNIN_EVENT_REFUSED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeRefusedError
+
+tests/unit/brain/test_admin_account_rules.py:419: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:26:49.887859+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142408, "steps": {"snapshot": {"exit": 0, "seconds": 29.1, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 6.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 70.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused", "kind": "failed", "fingerprint": "6bb7fb2336bc741995451399c5cd9996bcf6436dd80ef7b6ce369e1f5037879e", "lines": ["E           Failed: DID NOT RAISE RuntimeRefusedError"]}], "skips": {}}}}}

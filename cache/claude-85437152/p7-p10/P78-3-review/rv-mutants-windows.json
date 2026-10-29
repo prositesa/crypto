@@ -1,0 +1,424 @@
+[
+ {
+  "id": "RC1-nonce-del",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "[\\x21-\\x7e]",
+    "[\\x21-\\x7f]"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "nonce class widened to DEL (0x7f), a control character"
+ },
+ {
+  "id": "RC2-nonce-bang",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "[\\x21-\\x7e]",
+    "[\\x22-\\x7e]"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "nonce class narrowed: '!' (0x21) refused"
+ },
+ {
+  "id": "RC3-nonce-min2",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "{{1,{CANARY",
+    "{{2,{CANARY"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "one-character nonce refused (minimum 2)"
+ },
+ {
+  "id": "RC4-fault-order",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "    if answer[\"ok\"] is not True:\n        return CanaryFault.OK_NOT_TRUE\n    if type(answer[\"echo\"]) is not str or answer[\"echo\"] != nonce:\n        return CanaryFault.ECHO_MISMATCH\n",
+    "    if type(answer[\"echo\"]) is not str or answer[\"echo\"] != nonce:\n        return CanaryFault.ECHO_MISMATCH\n    if answer[\"ok\"] is not True:\n        return CanaryFault.OK_NOT_TRUE\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "echo checked before ok: a doubly wrong answer reports ECHO_MISMATCH"
+ },
+ {
+  "id": "RC5-nonce-max65",
+  "file": "src/trader_domain/brain_canary.py",
+  "edits": [
+   [
+    "{CANARY_NONCE_MAX_CHARS}}}\")",
+    "{CANARY_NONCE_MAX_CHARS + 1}}}\")"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "desc": "sanity: nonce bound 65 in the regex only"
+ },
+ {
+  "id": "RS1-probe-version-clause",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "    if not report.installed or report.version_ok is False:\n",
+    "    if not report.installed:\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "probe_display ignores version_ok False when no reason is given"
+ },
+ {
+  "id": "RS2-probe-installed-clause",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "    if not report.installed or report.version_ok is False:\n",
+    "    if report.version_ok is False:\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "probe_display ignores installed False"
+ },
+ {
+  "id": "RS3-probe-signin-first",
+  "file": "src/trader_domain/brain_status.py",
+  "edits": [
+   [
+    "    if not report.installed or report.version_ok is False:\n        return ProviderDisplay.UNAVAILABLE\n    if report.signed_in is False:\n        return ProviderDisplay.AUTH_REQUIRED\n",
+    "    if report.signed_in is False:\n        return ProviderDisplay.AUTH_REQUIRED\n    if not report.installed or report.version_ok is False:\n        return ProviderDisplay.UNAVAILABLE\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "probe_display: signed-out checked before missing/refused version"
+ },
+ {
+  "id": "RSC1-wrong-binary-signin-dropped",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        signed_in=None if status is None else status.signed_in,\n        auth_method=None if status is None else status.auth_method,\n",
+    "        signed_in=None if status is None or version_refusal is not None else status.signed_in,\n        auth_method=None if status is None or version_refusal is not None else status.auth_method,\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)"
+ },
+ {
+  "id": "RSC2-tree-before-version",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "    version = version_of(CLAUDE_SPEC, version_text)\n    if version is None:\n        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)\n    if tree_sha256 is None:\n        return _not_installed(account_id, None, observed_utc_ns)\n",
+    "    if tree_sha256 is None:\n        return _not_installed(account_id, None, observed_utc_ns)\n    version = version_of(CLAUDE_SPEC, version_text)\n    if version is None:\n        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "no tree checked before the version parse: unreadable version + no tree loses CLI_ERROR"
+ },
+ {
+  "id": "RSC3-notinstalled-account",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        account_id=account_id,\n        installed=False,",
+    "        account_id=None,\n        installed=False,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "claude not-installed report drops the account id"
+ },
+ {
+  "id": "RSC4-notinstalled-time",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        reason=reason,\n        observed_utc_ns=observed_utc_ns,",
+    "        reason=reason,\n        observed_utc_ns=observed_utc_ns + 1,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "claude not-installed report carries another observation time"
+ },
+ {
+  "id": "RSG1-tree-digest",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "        tree_sha256=tree_sha256,\n",
+    "        tree_sha256=\"0\" * 64,\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy report carries another tree digest than the helper verified"
+ },
+ {
+  "id": "RSG2-account",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "        account_id=account_id,\n        installed=True,",
+    "        account_id=None,\n        installed=True,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy installed report drops the account id"
+ },
+ {
+  "id": "RSG3-time",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "        reason=version_refusal,\n        observed_utc_ns=observed_utc_ns,",
+    "        reason=version_refusal,\n        observed_utc_ns=observed_utc_ns + 1,"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy installed report carries another observation time"
+ },
+ {
+  "id": "RSG4-tree-before-version",
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "edits": [
+   [
+    "    version = version_of(AGY_SPEC, version_text)\n    if version is None:\n        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)\n    if tree_sha256 is None:\n        return _not_installed(account_id, None, observed_utc_ns)\n",
+    "    if tree_sha256 is None:\n        return _not_installed(account_id, None, observed_utc_ns)\n    version = version_of(AGY_SPEC, version_text)\n    if version is None:\n        return _not_installed(account_id, BrainReason.CLI_ERROR, observed_utc_ns)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "agy: no tree checked before the version parse"
+ },
+ {
+  "id": "RF1-count-negative",
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "edits": [
+   [
+    "            valid = type(value) is int and value >= 0\n",
+    "            valid = type(value) is int\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "write_fake accepts a negative flood byte count"
+ },
+ {
+  "id": "RFC1-driver-raise-signal-check",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "    if raise_signal is not None and (type(raise_signal) is not int or raise_signal <= 0):\n        raise FakeConfigError(\"raise_signal must be a signal number\")\n",
+    ""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "the driver no longer refuses a raise_signal of 0 or a non-integer"
+ },
+ {
+  "id": "RP1-claude-dir-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude account_dir_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP2-claude-auth-owner-first",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude auth_file_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP3-gemini-dir-owner-first",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini account_dir_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP4-account-ancestor-no-traverse",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "        or not view.mode & execute\n",
+    "        or (view.uid != uid and not view.mode & execute)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "an account-owned ancestor without its owner execute bit passes"
+ },
+ {
+  "id": "RP5-claude-negative-uid",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if type(uid) is not int or uid <= ROOT_UID:\n",
+    "    if type(uid) is not int or uid == ROOT_UID:\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "claude call_refusal accepts a negative account uid (matrix alone)"
+ },
+ {
+  "id": "RP6-gemini-bool-uid",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "    if type(uid) is not int or uid <= ROOT_UID:\n",
+    "    if uid <= ROOT_UID:\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "desc": "gemini call_refusal accepts uid True (matrix alone)"
+ },
+ {
+  "id": "RL1-long-run-41",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_LONG_RUN: Final = re.compile(r\"[A-Za-z0-9+/_=-]{40,}\")",
+    "_LONG_RUN: Final = re.compile(r\"[A-Za-z0-9+/_=-]{41,}\")"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "token run threshold 41 (a 40-char mixed run no longer token-shaped)"
+ },
+ {
+  "id": "RL2-long-run-20",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "_LONG_RUN: Final = re.compile(r\"[A-Za-z0-9+/_=-]{40,}\")",
+    "_LONG_RUN: Final = re.compile(r\"[A-Za-z0-9+/_=-]{20,}\")"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "token run threshold 20 (a 20-39 char mixed run token-shaped)"
+ },
+ {
+  "id": "RL3-password-no-boundary",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "    r\"(?i)\\b(?:password|passphrase)\\b\"",
+    "    r\"(?i)(?:password|passphrase)\""
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "desc": "password prompt without word boundaries (passwordless matches)"
+ },
+ {
+  "id": "RL4-no-break-on-refusal",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "            refused_host = _host_of(url)\n            break\n",
+    "            refused_host = _host_of(url)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "a later on-list URL clears the refusal of an earlier off-list one"
+ },
+ {
+  "id": "RL5-token-in-urls",
+  "file": "src/trader_domain/brain_cli.py",
+  "edits": [
+   [
+    "        token_shaped=_token_shaped(rest),",
+    "        token_shaped=_token_shaped(clean),"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "desc": "URLs no longer left out of the token check (corpus alone)"
+ }
+]

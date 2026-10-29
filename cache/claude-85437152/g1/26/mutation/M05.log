@@ -1,0 +1,33 @@
+M05 portal_view.py: upnl_inverse drops the contract_size > 0 guard
+edits: [["    size = _positive(contract_size, \"contract_size\")\n", "    size = Fraction(_finite(contract_size, \"contract_size\"))\n"]]
+exit=1
+
+..........F
+================================== FAILURES ===================================
+_____ test_invalid_financial_domains_are_refused[upnl_inverse-arguments5] _____
+
+function = <function upnl_inverse at 0x00000253BD97B690>
+arguments = (Decimal('1'), Decimal('0'), Decimal('100'), Decimal('100'))
+
+    @pytest.mark.parametrize(
+        ("function", "arguments"),
+        [
+            (roe, (D("1"), D(0))),
+            (margin_ratio, (D("1"), D(0))),
+            (margin_ratio, (D("-1"), D("10"))),
+            (r_multiple, (D("1"), D(0))),
+            (upnl_linear, (D("1"), D(0), D("100"))),
+            (upnl_inverse, (D("1"), D(0), D("100"), D("100"))),
+            (coin_value_usd, (D("1"), D(0))),
+        ],
+    )
+    def test_invalid_financial_domains_are_refused(function: Any, arguments: tuple[Any, ...]) -> None:
+>       with pytest.raises(ValueError, match=r"above zero|must not be negative"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:103: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments5]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 10 passed in 2.71s

@@ -1,0 +1,31 @@
+M01 portal_view.py: _not_negative refuses zero
+edits: [["    if number < 0:\n", "    if number <= 0:\n"]]
+exit=1
+
+..................................................F
+================================== FAILURES ===================================
+_____________ test_net_pnl_refuses_non_native_values[1.0-funding] _____________
+
+field = 'funding', bad = 1.0
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+tests\unit\domain\test_portal_view.py:252: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-funding]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 50 passed in 1.98s

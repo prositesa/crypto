@@ -1,0 +1,15 @@
+...........F............................................................ [ 30%]
+........................................................................ [ 61%]
+.......................F................................................ [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000200000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False).halted
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:238: AssertionError: assert False
+E   AssertionError: assert False
+     +  where False = ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000200000000000, v...SD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.UNKNOWN: 'UNKNOWN'>, missing=(), actions=()),), exchange_fault=False).halted
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:240: AssertionError: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_compare.py::test_unresolved_drift_at_or_beyond_max_resolve_halts_and_fails[0]
+FAILED tests/unit/recon/test_decisions.py::test_p02_unknown_cover_at_max_resolve_is_treated_as_p01_missing[0]
+2 failed, 232 passed in 20.15s

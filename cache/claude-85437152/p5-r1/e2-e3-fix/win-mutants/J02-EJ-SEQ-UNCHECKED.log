@@ -1,0 +1,11 @@
+..........................................F............................. [ 79%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+E   assert not True
+     +  where True = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='ref-1', payload=b...IMARY: 'PRIMARY'>, attempt=0, slice=0)}), readable_client_ids=frozenset(), verified=True, torn_tail=False, problems=()).verified
+     +    where EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='ref-1', payload=b...IMARY: 'PRIMARY'>, attempt=0, slice=0)}), readable_client_ids=frozenset(), verified=True, torn_tail=False, problems=()) = <function ej_chain_verify at 0x00000226E745C250>((((b'{"actor":"SYSTEM","ej_seq":1,"kind":"STEP","payload":{"key":{"attempt":0,"intent_id":"ti_00000000000000000000000000"...00000000","ref":"ref-1","row_hash":"60e31a26f7508dd2a3e51f5da9a92f42351039db6b618b423b5a3b5c5f4859aa","ts_utc_ns":123}' + b'\n') + b'{"actor":"SYSTEM","ej_seq":3,"kind":"STEP","payload":{"key":{"attempt":0,"intent_id":"ti_00000000000000000000000000"...5f4859aa","ref":"ref-1","row_hash":"031f37bfade3e5d9c38f8d46f7e49d9520102eb4924163553e55dda6ccca4256","ts_utc_ns":123}') + b'\n'))
+     +      where <function ej_chain_verify at 0x00000226E745C250> = journal.ej_chain_verify
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_journal_model.py:320: assert not True
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_journal_model.py::test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hashes
+1 failed, 90 passed in 2.82s

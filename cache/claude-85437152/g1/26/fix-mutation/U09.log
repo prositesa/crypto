@@ -1,0 +1,20 @@
+U09 portal_view.py: UnrealizedPnl denomination type check dropped
+edits: [["        if type(self.denomination) is not PnlDenomination:\n            raise TypeError(\"a native PnlDenomination is required\")\n", ""]]
+exit=1
+
+.....................F
+================================== FAILURES ===================================
+_________ test_unrealized_pnl_requires_native_amount_and_denomination _________
+
+    def test_unrealized_pnl_requires_native_amount_and_denomination() -> None:
+        with pytest.raises(ValueError, match="native finite Decimal"):
+            UnrealizedPnl(cast("Any", 1.0), PnlDenomination.QUOTE)
+>       with pytest.raises(TypeError, match="native PnlDenomination"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_portal_view.py:174: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unrealized_pnl_requires_native_amount_and_denomination
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 21 passed in 1.82s

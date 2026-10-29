@@ -1,0 +1,59 @@
+F.........................................F.................FFFFF....... [ 42%]
+F....................................................................... [ 85%]
+.......................F.                                                [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert {('BN-CM-ALGO.../order'), ...} == {('BN-CM-ALGO.../order'), ...}
+      
+      Extra items in the left set:
+      ('BN-UM-BATCH-ORDERS', <ContractVenue.USD_M: 'USD_M'>, 'POST', '/fapi/v1/batchOrders')
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_endpoints.py:33: AssertionError: assert {('BN-CM-ALGO.../order'), ...} == {('BN-CM-ALGO.../order'), ...}
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = <tests.unit.adapters.binance.test_trade_face.GateData object at 0x000001F4891496A0>.calls
+     +      where <tests.unit.adapters.binance.test_trade_face.GateData object at 0x000001F4891496A0> = Rig(face=<trader.adapters.binance.trade_face.BinanceTradeFace object at 0x000001F489149400>, registry=<tests.unit.adap...patchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0))).gate
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:232: AssertionError: assert 0 == 1
+E   AssertionError: assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = <tests.unit.adapters.binance.test_trade_face.GateData object at 0x000001F4891AC260>.calls
+     +      where <tests.unit.adapters.binance.test_trade_face.GateData object at 0x000001F4891AC260> = Rig(face=<trader.adapters.binance.trade_face.BinanceTradeFace object at 0x000001F4891AC520>, registry=<tests.unit.adap...patchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0))).gate
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:337: AssertionError: assert 0 == 1
+E   AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+     +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+     +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refuse...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+     +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:351: AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E   AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+     +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+     +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refuse...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+     +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:351: AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E   AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+     +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+     +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refuse...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+     +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:351: AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E   AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+     +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+     +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refused', http_status=None...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:local_refuse...esync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+     +  and   <OutcomeClass.INDETERMINATE: 'INDETERMINATE'> = OutcomeClass.INDETERMINATE
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:360: AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E   AssertionError: assert 0 == 1
+     +  where 0 = <tests.unit.adapters.binance.test_trade_face.RateData object at 0x000001F489128B90>.calls
+     +    where <tests.unit.adapters.binance.test_trade_face.RateData object at 0x000001F489128B90> = Rig(face=<trader.adapters.binance.trade_face.BinanceTradeFace object at 0x000001F489159770>, registry=<tests.unit.adap...patchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0))).rates
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\unit\adapters\binance\test_trade_face.py:479: AssertionError: assert 0 == 1
+E   assert 0 == 1
+     +  where 0 = len([])
+     +    where [] = <_tmp-review-witness.test_witness_pure.SentGate object at 0x000001F487C99550>.calls
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\.tmp-review-witness\test_witness_pure.py:190: assert 0 == 1
+=========================== short test summary info ===========================
+FAILED tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_mutable_context_alias_cannot_change_wire_after_hash_check_and_rate_await
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[CONNECT]
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[WRITE]
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[READ]
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_foreign_reply_is_unknown_and_never_retried
+FAILED tests/unit/adapters/binance/test_trade_face.py::test_shared_rate_producer_refusal_never_reaches_gate
+FAILED .tmp-review-witness/test_witness_pure.py::test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot
+9 failed, 160 passed, 1 deselected in 3.90s

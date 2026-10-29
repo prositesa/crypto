@@ -1,0 +1,23 @@
+G27b guard_view.py: liquidation price with a stray reason
+edits: [["            if self.liquidation_reason is not None:\n                raise ValueError(\"a liquidation price carries no missing reason\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+....................................F
+================================== FAILURES ===================================
+____ test_missing_liquidation_price_needs_a_reason_and_a_present_one_none _____
+
+    def test_missing_liquidation_price_needs_a_reason_and_a_present_one_none() -> None:
+        absent = row(liquidation_price=None, liquidation_reason="cross margin: not read yet")
+        assert absent.liquidation_price is None
+        with pytest.raises(ValueError, match="missing liquidation price needs its reason"):
+            row(liquidation_price=None)
+>       with pytest.raises(ValueError, match="carries no missing reason"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:103: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_missing_liquidation_price_needs_a_reason_and_a_present_one_none
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 108 passed in 1.40s

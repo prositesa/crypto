@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+....................................................F..................  [100%]
+=================================== FAILURES ===================================
+____________ test_an_undeliverable_sign_in_start_fails_the_session _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_an_undeliverable_sign_in_0')
+
+    def test_an_undeliverable_sign_in_start_fails_the_session(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+                account = add(controller)
+                runtime.attach(1131, hello(), Channel(journal, fail=True))
+                await runtime.start()
+                try:
+                    start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    sid = start.session_id
+                    assert sid is not None
+                    for _ in range(200):  # bounded 10 ms polls of the Core-owned view
+                        view = runtime.signin_view(sid)
+                        if view is not None and view.state is SignInState.FAILED:
+                            break
+                        await asyncio.sleep(0.01)
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert view.state is SignInState.FAILED
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_account_rules.py:389: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account = add(controller)
+            runtime.attach(1131, hello(), Channel(journal, fail=True))
+            await runtime.start()
+            try:
+                start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                sid = start.session_id
+                assert sid is not None
+                for _ in range(200):  # bounded 10 ms polls of the Core-owned view
+                    view = runtime.signin_view(sid)
+                    if view is not None and view.state is SignInState.FAILED:
+                        break
+                    await asyncio.sleep(0.01)
+                view = runtime.signin_view(sid)
+                assert view is not None
+>               assert view.state is SignInState.FAILED
+E               AssertionError: assert <SignInState.STARTING: 'STARTING'> is <SignInState.FAILED: 'FAILED'>
+E                +  where <SignInState.STARTING: 'STARTING'> = SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None).state
+E                +  and   <SignInState.FAILED: 'FAILED'> = SignInState.FAILED
+
+tests/unit/brain/test_admin_account_rules.py:384: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:22:08.140345+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142328, "steps": {"snapshot": {"exit": 0, "seconds": 79.7, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 5.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 78.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session", "kind": "failed", "fingerprint": "49e56863fb2efdee83ec08349bc1d20959851e61ff461fbaae04625715e3e4e2", "lines": ["E               AssertionError: assert <SignInState.STARTING: 'STARTING'> is <SignInState.FAILED: 'FAILED'>", "E                +  where <SignInState.STARTING: 'STARTING'> = SignInView(session_id='sgn_3ZG4NP8301G261SKRB8P9FE93M', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.STARTING: 'STARTING'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None).state", "E                +  and   <SignInState.FAILED: 'FAILED'> = SignInState.FAILED"]}], "skips": {}}}}}

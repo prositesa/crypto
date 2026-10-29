@@ -1,0 +1,18 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -986,6 +986,7 @@
+         if row is None or row.removed_utc_ns is not None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         digest = book.digest()
++        runtime.signin_code(provider, native.session_id, native.code)
+         entry = runtime.journal.append(
+             BrainAdminRecord(
+                 at_utc_ns=runtime.clock.now_utc_ns(),
+@@ -1001,7 +1002,6 @@
+                 code_chars=len(native.code),
+             )
+         )
+-        runtime.signin_code(provider, native.session_id, native.code)
+         return self._action_reply(
+             native,
+             AdminVerb.SIGNIN_CODE,

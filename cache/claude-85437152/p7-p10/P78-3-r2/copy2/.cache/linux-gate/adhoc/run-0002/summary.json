@@ -1,0 +1,73 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15]",
+  "failed: tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']",
+  "failed: tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]"
+ ],
+ "started_utc": "2026-10-29T14:35:01.345441+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111268,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.1,
+   "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}",
+   "files": 1630,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 93
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15]",
+      "kind": "failed",
+      "fingerprint": "46b1287d610f5642876c38fa65a9bec4feabad6284b5b384761bdbd6ede995ca",
+      "lines": [
+       "E       assert b'FakeConfigError: raise_signal must be a signal number' in b'Traceback (most recent call last):\\n  File \"<tmp>\", line N, in <module>\\n    runpy.run_path(\\'/work/tests/unit/brain/fakecli/fake_cli.py\\', run_name=\\'__main__\\')\\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"<frozen runpy>\", line N, in run_path\\n  File \"<frozen runpy>\", l",
+       "E        +  where b'Traceback (most recent call last):\\n  File \"<tmp>\", line N, in <module>\\n    runpy.run_path(\\'/work/tests/unit/brain/fakecli/fake_cli.py\\', run_name=\\'__main__\\')\\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"<frozen runpy>\", line N, in run_path\\n  File \"<frozen runpy>\", line N, in _run_module_code\\n  File \"<frozen runpy>\", line"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']",
+      "kind": "failed",
+      "fingerprint": "9e96233579a7a548f0ede64c35b225040657e14d66c7c561d3582528de134ce4",
+      "lines": [
+       "E       assert 0 == 1",
+       "E        +  where 0 = Run(returncode=0, stdout=b'{\"conversation_id\":\"<redacted:uuid>\",\"status\":\"SUCCESS\",\"response\":\"{\\\\\"ok\\\\\": true, \\\\\"n\\\\\": 7}\\\\n{\\\\\"n\\\\\":7,\\\\\"ok\\\\\":true,\\\\\"toolAction\\\\\":\\\\\"Finishing task\\\\\",\\\\\"toolSummary\\\\\":\\\\\"Task completion\\\\\"}\\\\n\",\"duration_seconds\":10.473604908,\"num_turns\":2,\"structured_output\":{\"n\":7,\"ok\":true},\"json_schema\":{\"type\":\"object\",\"properties\":{\"ok\":{\"type\":\"b"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]",
+      "kind": "failed",
+      "fingerprint": "38c8eba336a3eb8d2f33ccaf5c28ac21966ee7ffa25feac74d13409775f393aa",
+      "lines": [
+       "E       assert -1 == 1",
+       "E        +  where -1 = Run(returncode=-1, stdout=b'{\"conversation_id\":\"<redacted:uuid>\",\"status\":\"SUCCESS\",\"response\":\"{\\\\\"ok\\\\\": true, \\\\\"n\\\\\": 7}\\\\n{\\\\\"n\\\\\":7,\\\\\"ok\\\\\":true,\\\\\"toolAction\\\\\":\\\\\"Finishing task\\\\\",\\\\\"toolSummary\\\\\":\\\\\"Task completion\\\\\"}\\\\n\",\"duration_seconds\":10.473604908,\"num_turns\":2,\"structured_output\":{\"n\":7,\"ok\":true},\"json_schema\":{\"type\":\"object\",\"properties\":{\"ok\":{\"type\":"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

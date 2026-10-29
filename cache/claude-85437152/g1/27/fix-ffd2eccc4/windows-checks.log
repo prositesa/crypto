@@ -1,0 +1,28 @@
+PR #27 fix, Windows checks (worktree wf_3c971b1f-27b-20, PYTHONPATH=<worktree>/src, venv C:/Users/NSDAA/CRYPTO/.venv).
+Tree = commit ffd2eccc4 (the runs below were made on the working tree that became this commit; the only
+later edits were ruff format and the removal of the two Kraken challenge names, re-checked as noted).
+
+1. pytest tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_sb.py
+   tests/architecture/test_tripwires.py (deselected: test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror,
+   which fails on the Windows baseline because of CRLF fixture files; it passes on Linux)
+   RED, kept on record: 2 failed, 358 passed, 1 deselected in 430.18s
+     FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+     FAILED tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it
+     cause: src/trader/obs/sink_scanner.py named the two Kraken challenge field literals (SCOPE-STREAM).
+   Fix: the names were removed from src (no grant added); the scanner finds a signed challenge as a long
+   encoded run, and the test file covers that.
+
+2. pytest tests/security/test_secret_sinks.py + the two tripwire tests above, after the fix:
+   104 passed in 69.20s (102 sink tests + 2 tripwire tests)
+
+3. ruff check (7 touched files): All checks passed!
+   ruff format --check (7 touched files): 7 files already formatted
+   (ruff format had first reformatted src/trader/obs/sink_scanner.py and tests/architecture/test_import_contracts.py)
+
+4. mypy --strict (7 touched files): Success: no issues found in 7 source files
+
+Touched files: src/trader/obs/__init__.py src/trader/obs/sink_scanner.py tests/security/test_secret_sinks.py
+tests/architecture/rules/contracts.py tests/architecture/test_import_contracts.py
+tests/architecture/test_import_contracts_sb.py tests/architecture/test_tripwires.py (pyproject.toml is data).
+
+5. Mutation re-run: see mutants/mutants-rerun-summary.json (18 of 18 KILLED on ffd2eccc4).

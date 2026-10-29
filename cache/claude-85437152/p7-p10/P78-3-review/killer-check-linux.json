@@ -1,0 +1,64 @@
+[
+ {
+  "id": "RF2-launcher-world-writable@killers",
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "edits": [
+   [
+    "LAUNCHER_MODE: Final = 0o755",
+    "LAUNCHER_MODE: Final = 0o777"
+   ]
+  ],
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "desc": "launcher written world-writable (0777) instead of 0755"
+ },
+ {
+  "id": "RP1-claude-dir-owner-first@killers",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)"
+ },
+ {
+  "id": "RP2-claude-auth-owner-first@killers",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)"
+ },
+ {
+  "id": "F3",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "        signal.signal(signal.SIGTERM, signal.SIG_IGN)",
+    "        pass"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "remove the SIG_IGN handler"
+ }
+]

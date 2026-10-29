@@ -1,0 +1,15 @@
+# V15: cancel overwrites a terminal (FILLED/EXPIRED) order as CANCELED
+# file: src/trader_domain/venue_core.py
+# old:
+        if row.status in _ACTIVE:
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+
+# new:
+        if True:
+            row = replace(row, status=OrderStatus.CANCELED, updated_ns=self._now())
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.55s

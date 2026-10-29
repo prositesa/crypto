@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_review_b7_kills.py::test_k09_a_failed_durable_code_record_relays_no_code"
+ ],
+ "started_utc": "2026-10-29T14:33:17.582893+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143056,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.7,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 63.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_review_b7_kills.py::test_k09_a_failed_durable_code_record_relays_no_code",
+      "kind": "failed",
+      "fingerprint": "ce8e25dd40bc873f88d70a95a2b26cb1ac1ac6df880fd8b66194ab34c2cec716",
+      "lines": [
+       "E               AssertionError: assert False",
+       "E                +  where False = empty()",
+       "E                +    where empty = <Queue at 0x? maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2>.empty",
+       "E                +      where <Queue at 0x? maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2> = <tests.unit.brain.test_runtime.Channel object at 0x?>.sent"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]"
+ ],
+ "started_utc": "2026-10-29T14:09:08.722417+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80116,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.9,
+   "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}",
+   "files": 1621,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]",
+      "kind": "failed",
+      "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6",
+      "lines": [
+       "E       AssertionError: assert (True, 'claude.ai') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'claude.ai',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]",
+      "kind": "failed",
+      "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81",
+      "lines": [
+       "E       AssertionError: assert (True, 'api_key') == (None, None)",
+       "E",
+       "E         At index 0 diff: True != None",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E         -     None,",
+       "E         -     None,",
+       "E         +     True,",
+       "E         +     'api_key',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]",
+      "kind": "failed",
+      "fingerprint": "b2be4f7f53906d453998df3cf3fe152cb36b173f0c70c9182ca3ef0e48b27ca6",
+      "lines": [
+       "E       AssertionError: assert 'auth_owner' == 'auth_mode'",
+       "E",
+       "E         - auth_mode",
+       "E         + auth_owner"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

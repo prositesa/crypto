@@ -1,0 +1,14 @@
+Console output of one_test.py (200 s wall-clock limit), 2026-10-29, Windows, run by Claude 85437152 (P78-3 r2).
+node: tests/unit/brain/test_runner.py::test_local_in_flight_refusal_does_not_switch_accounts_and_releases_afterwards
+
+== head 7c1629f52 (worktree)
+HUNG: no result after 200 s (killed)
+Timeout (0:02:00)!  (faulthandler dump: test_runner.py line 344, asyncio windows_events select)
+
+== origin/main 49bafc04c (git archive export in main-copy/, main-copy-head.txt)
+HUNG: no result after 200 s (killed)
+Timeout (0:02:00)!  (faulthandler dump: test_runner.py line 344)
+
+The same test passes on Linux leg B (linux-broad.log: 5530 passed, 0 failed).
+Also on Windows, tests/unit/brain/test_journal.py and test_provider_book.py cannot be collected
+(os.O_DIRECTORY, a POSIX-only flag; windows-broad-hung-in-test_runner.log).

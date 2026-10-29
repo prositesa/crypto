@@ -1,0 +1,162 @@
+[
+  {
+    "id": "M01",
+    "file": "portal_view.py",
+    "what": "_not_negative refuses zero (zero commission/slippage/maint margin)",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.30s"
+  },
+  {
+    "id": "M02",
+    "file": "portal_view.py",
+    "what": "_decimal rounds ROUND_DOWN instead of ROUND_HALF_EVEN",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.51s"
+  },
+  {
+    "id": "M03",
+    "file": "portal_view.py",
+    "what": "CALCULATION_PRECISION 80 -> 72",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.40s"
+  },
+  {
+    "id": "M04",
+    "file": "portal_view.py",
+    "what": "upnl_linear drops the mark > 0 guard",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.70s"
+  },
+  {
+    "id": "M05",
+    "file": "portal_view.py",
+    "what": "upnl_inverse drops the contract_size > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 10 passed in 2.71s"
+  },
+  {
+    "id": "M06",
+    "file": "portal_view.py",
+    "what": "NetPnl drops the funding native-finite check",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.65s"
+  },
+  {
+    "id": "M07",
+    "file": "portal_view.py",
+    "what": "NetPnl.net subtracts funding (sign flip)",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 20 passed in 2.44s"
+  },
+  {
+    "id": "M08",
+    "file": "portal_view.py",
+    "what": "age exactly 0 classified FUTURE (not current)",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.43s"
+  },
+  {
+    "id": "M09",
+    "file": "portal_view.py",
+    "what": "staleness starts after stale_ms instead of at it",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 30 passed in 2.86s"
+  },
+  {
+    "id": "M10",
+    "file": "portal_view.py",
+    "what": "FormattedNumber drops the printable check",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.46s"
+  },
+  {
+    "id": "M11",
+    "file": "portal_view.py",
+    "what": "fmt_signed rounds ROUND_HALF_UP",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 37 passed in 2.56s"
+  },
+  {
+    "id": "M12",
+    "file": "portal_view.py",
+    "what": "fmt_signed drops the precision widening for long values",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 3.13s"
+  },
+  {
+    "id": "M13",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer requires a stop price",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 3.14s"
+  },
+  {
+    "id": "M14",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer requires an exchange order id",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.62s"
+  },
+  {
+    "id": "M15",
+    "file": "guard_view.py",
+    "what": "MISSING may claim a stop price",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.48s"
+  },
+  {
+    "id": "M16",
+    "file": "guard_view.py",
+    "what": "last_protect_verified_ns must equal the EARLIEST verification",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.73s"
+  },
+  {
+    "id": "M17",
+    "file": "guard_view.py",
+    "what": "ProtectionView drops the native state type check",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.49s"
+  },
+  {
+    "id": "M18",
+    "file": "guard_view.py",
+    "what": "verification in the same ms as the fact is refused",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 60 passed in 2.92s"
+  },
+  {
+    "id": "M19",
+    "file": "guard_view.py",
+    "what": "row with as_of_ms equal to the view is refused",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 53 passed in 2.70s"
+  },
+  {
+    "id": "M20",
+    "file": "guard_view.py",
+    "what": "take-profit prices are no longer validated",
+    "killed": false,
+    "exit": 0,
+    "summary": "62 passed in 2.72s"
+  }
+]

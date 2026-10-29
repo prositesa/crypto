@@ -1,0 +1,21 @@
+mutant N08-quoted-pair-comma-form-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
++ r")(?:\\*[\"']?\s*[:=]|\\*[\"']\s*,)\s*"
++++ new
++ r")(?:\\*[\"']?\s*[:=])\s*"
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (3.8s)
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J]
+    ) -> None:
+        findings = scan_text(text)
+>       assert [finding.kind for finding in findings] == [kind]
+E       AssertionError: assert [] == [<SecretKind....'KEY_HEADER'>]
+E         
+E         Right contains one more item: <SecretKind.KEY_HEADER: 'KEY_HEADER'>
+E         Use -v to get more diff
+
+tests\security\test_secret_sinks.py:280: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-('X-BAPI-API-KEY', 'XyZ12abCDe34fGh56J')-XyZ12abCDe34fGh56J]
+1 failed, 101 passed in 1.71s

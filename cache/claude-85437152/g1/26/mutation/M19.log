@@ -1,0 +1,38 @@
+M19 guard_view.py: row with as_of_ms equal to the view is refused
+edits: [["        if any(row.as_of_ms > self.as_of_ms for row in self.rows):\n", "        if any(row.as_of_ms >= self.as_of_ms for row in self.rows):\n"]]
+exit=1
+
+.....................................................F
+================================== FAILURES ===================================
+______ test_verified_protection_preserves_actual_evidence_and_freshness _______
+
+    def test_verified_protection_preserves_actual_evidence_and_freshness() -> None:
+>       view = RouterDownView((verified(),), 40, "fixture-v1", 42)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...hange_order_id='stop-fixture-1', reason=None),), as_of_ms=40, source_version='fixture-v1', last_protect_verified_ns=42)
+
+    def __post_init__(self) -> None:
+        _time(self.as_of_ms, "as_of_ms")
+        _text(self.source_version, "source_version", required=True)
+        _native_tuple(self.rows, "rows")
+        if any(type(row) is not ProtectionView for row in self.rows):
+            raise TypeError("every router-down row must be a ProtectionView")
+        instruments = [row.instrument for row in self.rows]
+        if len(set(instruments)) != len(instruments):
+            raise ValueError("duplicate instrument protection rows")
+        if any(row.as_of_ms >= self.as_of_ms for row in self.rows):
+>           raise ValueError("a protection fact is later than its view")
+E           ValueError: a protection fact is later than its view
+
+.tmp-mut\src\trader_domain\guard_view.py:123: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verified_protection_preserves_actual_evidence_and_freshness
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 53 passed in 2.70s

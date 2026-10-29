@@ -1,0 +1,63 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+.................................................F.....................  [100%]
+=================================== FAILURES ===================================
+______________ test_signout_drops_the_signed_out_accounts_canary _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_signout_drops_the_signed_0')
+
+    def test_signout_drops_the_signed_out_accounts_canary(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+                account = enable_through_admin(controller, files)
+                channel = Channel(journal)
+                session = connect(runtime, channel, account)
+                await runtime.start()
+                try:
+                    await probed(clock, runtime, channel, session, account)
+                    assert (P, account, old.MODEL) in runtime._canaries
+                    applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account)))
+                    assert (P, account, old.MODEL) not in runtime._canaries
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_account_rules.py:328: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+            account = enable_through_admin(controller, files)
+            channel = Channel(journal)
+            session = connect(runtime, channel, account)
+            await runtime.start()
+            try:
+                await probed(clock, runtime, channel, session, account)
+                assert (P, account, old.MODEL) in runtime._canaries
+                applied(controller.handle(action(AdminVerb.ACCOUNT_SIGNOUT, account=account)))
+>               assert (P, account, old.MODEL) not in runtime._canaries
+E               AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}
+E                +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x7d1488159450>._canaries
+
+tests/unit/brain/test_admin_account_rules.py:323: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:54:30.819593+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142568, "steps": {"snapshot": {"exit": 0, "seconds": 54.4, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 51.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary", "kind": "failed", "fingerprint": "9f18530997294f16a76b3f260fd46067ec1fd8469d6bc8eb73c97e178e10709e", "lines": ["E               AssertionError: assert (<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5') not in {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}", "E                +  where {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')} = <trader.agent.brain.runtime.BrainRuntime object at 0x?>._canaries"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_signout_drops_the_signed_out_accounts_canary
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,20 @@
+Timeout (0:02:00)!
+Thread 0x00010fe0 (most recent call first):
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pydantic\_internal\_schema_gather.py", line ??? in traverse_schema
+  <invalid frame>
+FTimeout (0:02:00)!
+Thread 0x00010fe0 (most recent call first):
+  File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-1\src\trader_domain\paper_financial.py", line ??? in <genexpr>
+  <invalid frame>
+.                                                                       [100%]
+================================== FAILURES ===================================
+_ test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish _
+tests\unit\risk\test_paper_native_context.py:825: in test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish
+    with pytest.raises(InvalidCommit, match="native PAPER publication owner is not installed"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'native PAPER publication owner is not installed'
+E     Actual message: 'unresolved H1 commitments block a new risk increase'
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_paper_native_context.py::test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish
+1 failed, 1 passed in 326.40s (0:05:26)

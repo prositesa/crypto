@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -643,7 +643,7 @@
+             raise RuntimeRefusedError("SIGNED_IN_CONTEXT_REQUIRED")
+         self._eligible_state(provider, request.account_id)
+         activation, generation = (
+-            self._probe_context(provider, request.account_id)
++            self._activation(provider, request.account_id)
+             if request.purpose is CallPurpose.PROBE
+             else self._activation(provider, request.account_id)
+         )

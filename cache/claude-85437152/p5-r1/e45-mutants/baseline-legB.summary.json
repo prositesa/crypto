@@ -1,0 +1,83 @@
+{
+ "label": "e45-mut-baseline",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_execution_store.py::test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop",
+  "failed: tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready",
+  "failed: tests/unit/service/test_execution_store.py::test_service_hub_failure_closes_real_writer_and_other_owned_resources",
+  "failed: tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store"
+ ],
+ "started_utc": "2026-10-29T15:17:35.989145+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 159364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 191.1,
+   "tail": "{\"files\": 1708, \"directories\": 168, \"skipped\": 0}",
+   "files": 1708,
+   "directories": 168,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 114.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 209
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_execution_store.py::test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop",
+      "kind": "failed",
+      "fingerprint": "8e8e8bcda4c11ce9463d098e16f8a5a3e98e74beb2f91fa23e634cd8d58c9338",
+      "lines": [
+       "E       AssertionError: assert 3 == 1",
+       "E        +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready",
+      "kind": "failed",
+      "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56",
+      "lines": [
+       "E           AssertionError: assert 3 == 1",
+       "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_execution_store.py::test_service_hub_failure_closes_real_writer_and_other_owned_resources",
+      "kind": "failed",
+      "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56",
+      "lines": [
+       "E           AssertionError: assert 3 == 1",
+       "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store",
+      "kind": "failed",
+      "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56",
+      "lines": [
+       "E           AssertionError: assert 3 == 1",
+       "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

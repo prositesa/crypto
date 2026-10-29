@@ -1,0 +1,138 @@
+...................................................................F.... [ 48%]
+........................................................................ [ 96%]
+.F....                                                                   [100%]
+================================== FAILURES ===================================
+__________ test_algo_reject_is_accepted_then_rejected_at_its_trigger __________
+
+    def test_algo_reject_is_accepted_then_rejected_at_its_trigger() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation(faults=(Fault(FaultKind.ALGO_REJECT, "submit_algo", 0, None),))
+            entry = order(p)
+            await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+            base = order(p, serial=2)
+            stop = AlgoRequest(
+                scope=base.scope,
+                key=p.key,
+                dispatch_key=base.dispatch_key,
+                envelope=None,
+                client_id=base.client_id,
+                side=Side.SELL,
+                stp=StpMode.NONE,
+                resp_type=RespType.RESULT,
+                algo_type=AlgoType.STOP_MARKET,
+                quantity=None,
+                trigger_price=D(95),
+                limit_price=None,
+                tif=None,
+                good_till_date_ms=None,
+                working_type=WorkingType.MARK_PRICE,
+                reduce_only=False,
+                close_position=True,
+                price_protect=False,
+                callback_rate=None,
+                activation_price=None,
+            )
+            placed = await exchange.submit_algo(
+                DispatchToken(stop.dispatch_key), stop, deadline_ns=DEADLINE
+            )
+            # FakeBinance ALGO_REJECT: the placement is accepted; the trigger is refused.
+            assert placed.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert placed.snapshot is not None
+            assert placed.snapshot.status is AlgoStatus.NEW
+            exchange.observe(
+                p.key,
+                frame(sequence=2, now=NOW + 1, mark="94", contract="94", bids=(("93", "9"),)),
+            )
+            found = await exchange.algo_by_client_id(p.key, stop.client_id, deadline_ns=DEADLINE)
+            assert found.snapshot is not None
+            assert found.snapshot.status is AlgoStatus.REJECTED
+            assert found.snapshot.child_order_id is None
+            assert exchange.cores[p.key].quantity == 1
+            events = [event async for event in exchange.events() if isinstance(event, AlgoEvent)]
+            assert [event.status for event in events] == [AlgoStatus.NEW, AlgoStatus.REJECTED]
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_faults.py:347: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation(faults=(Fault(FaultKind.ALGO_REJECT, "submit_algo", 0, None),))
+        entry = order(p)
+        await exchange.submit_order(DispatchToken(entry.dispatch_key), entry, deadline_ns=DEADLINE)
+        base = order(p, serial=2)
+        stop = AlgoRequest(
+            scope=base.scope,
+            key=p.key,
+            dispatch_key=base.dispatch_key,
+            envelope=None,
+            client_id=base.client_id,
+            side=Side.SELL,
+            stp=StpMode.NONE,
+            resp_type=RespType.RESULT,
+            algo_type=AlgoType.STOP_MARKET,
+            quantity=None,
+            trigger_price=D(95),
+            limit_price=None,
+            tif=None,
+            good_till_date_ms=None,
+            working_type=WorkingType.MARK_PRICE,
+            reduce_only=False,
+            close_position=True,
+            price_protect=False,
+            callback_rate=None,
+            activation_price=None,
+        )
+        placed = await exchange.submit_algo(
+            DispatchToken(stop.dispatch_key), stop, deadline_ns=DEADLINE
+        )
+        # FakeBinance ALGO_REJECT: the placement is accepted; the trigger is refused.
+        assert placed.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert placed.snapshot is not None
+        assert placed.snapshot.status is AlgoStatus.NEW
+        exchange.observe(
+            p.key,
+            frame(sequence=2, now=NOW + 1, mark="94", contract="94", bids=(("93", "9"),)),
+        )
+        found = await exchange.algo_by_client_id(p.key, stop.client_id, deadline_ns=DEADLINE)
+        assert found.snapshot is not None
+>       assert found.snapshot.status is AlgoStatus.REJECTED
+E       AssertionError: assert <AlgoStatus.TRIGGERED: 'TRIGGERED'> is <AlgoStatus.REJECTED: 'REJECTED'>
+E        +  where <AlgoStatus.TRIGGERED: 'TRIGGERED'> = VenueAlgo(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<C... 'MARK_PRICE'>, reduce_only=False, close_position=True, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>).status
+E        +    where VenueAlgo(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<C... 'MARK_PRICE'>, reduce_only=False, close_position=True, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='sim:read', http_status=...uce_only=False, close_position=True, update_time_ms=1800000000000, ownership=<Ownership.OWN: 'OWN'>), native_code=None).snapshot
+E        +  and   <AlgoStatus.REJECTED: 'REJECTED'> = AlgoStatus.REJECTED
+
+tests\unit\sim\test_sim_faults.py:341: AssertionError
+___ TestSimExchange.test_contract_conditional_reject_happens_at_its_trigger ___
+
+self = <tests.contract.venue.test_sim_exchange.TestSimExchange object at 0x000002639F0735B0>
+make_venue = <class 'tests.contract.venue.test_sim_exchange.SimUnderContract'>
+
+    def test_contract_conditional_reject_happens_at_its_trigger(
+        self, make_venue: VenueFactory
+    ) -> None:
+        for reject in (False, True):
+            venue = make_venue(reusable=False)
+            venue.seed_long()
+            assert venue.place_stop("S", reject_at_trigger=reject) == Answer(ACCEPTED, None, "NEW")
+            assert venue.algo_status("S") == "NEW"
+            venue.cross_stop()
+>           assert venue.algo_status("S") == ("REJECTED" if reject else "TRIGGERED")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError
+
+tests\contract\venue\suite.py:277: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_faults.py::test_algo_reject_is_accepted_then_rejected_at_its_trigger
+FAILED tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_conditional_reject_happens_at_its_trigger
+2 failed, 148 passed in 3.39s

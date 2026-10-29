@@ -1,0 +1,142 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+..................F.F................................................... [ 38%]
+........................................................................ [ 76%]
+.......................F.....................                            [100%]
+=================================== FAILURES ===================================
+____ test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_switch_waits_24h_needs_an0')
+
+    def test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+            first, second = add(controller), add(controller)
+            reply = applied(activate(controller, first))
+            assert (reply.state, reply.effective_utc_ns) == ("APPLIED", clock.now_utc_ns())
+            refused(activate(controller, first), "ACCOUNT_REFUSED")
+            refused(activate(controller, second), "SWITCH_TOO_SOON")
+            clock.advance_ns(DAY)
+            refused(activate(controller, second), "ACCOUNT_REFUSED")  # NEW is not OK
+            moved(journal, clock, second, ProviderBookState.OK)
+            until = clock.now_utc_ns() + 100 * NS_PER_S
+            moved(journal, clock, first, ProviderBookState.QUOTA, until=until)
+            count = len(rows(journal))
+            deferred = applied(activate(controller, second, SwitchReason.PLAN_CHANGE))
+            assert (deferred.state, deferred.effective_utc_ns) == ("DEFERRED", until)
+            assert len(rows(journal)) == count + 1
+            assert rows(journal)[-1].switch_reason is SwitchReason.PLAN_CHANGE
+            now = clock.now_utc_ns()
+            current, waiting = book(journal).current(P, now), book(journal).waiting(P, now)
+            assert current is not None
+            assert waiting is not None
+            assert (current.account_id, waiting.account_id) == (first, second)
+            assert runtime._activation(P, first)[1] == 1
+            with pytest.raises(RuntimeRefusedError, match="ACTIVE_ACCOUNT_REQUIRED"):
+                runtime._activation(P, second)
+            refused(
+                controller.handle(action(AdminVerb.ACCOUNT_REMOVE, account=second)), "ACCOUNT_REFUSED"
+            )
+            clock.advance_ns(100 * NS_PER_S)
+>           assert runtime._activation(P, second)[1] == 2
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_admin_accounts.py:313: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x72bf0dc8b750>
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+account = 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'
+
+    def _activation(self, provider: ProviderId, account: str) -> tuple[str, int]:
+        book = AccountBook.of(self.journal)
+        current = book.current(provider, self.clock.now_utc_ns())
+        row = book.account(provider, account)
+        if (
+            current is None
+            or current.account_id != account
+            or (row is not None and row.removed_utc_ns is not None)
+        ):
+>           raise RuntimeRefusedError("ACTIVE_ACCOUNT_REQUIRED")
+E           trader.agent.brain.runtime.RuntimeRefusedError: ACTIVE_ACCOUNT_REQUIRED
+
+src/trader/agent/brain/runtime.py:409: RuntimeRefusedError
+__ test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes __
+
+tmp_path = PosixPath('/scratch/basetemp/test_unknown_reset_waits_for_t0')
+
+    def test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_base, clock, journal, _runtime, _files, controller):
+            first, second, third = add(controller), add(controller), add(controller)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            moved(journal, clock, second, ProviderBookState.OK)
+            moved(journal, clock, third, ProviderBookState.OK)
+            moved(journal, clock, first, ProviderBookState.QUOTA)
+            waiting = applied(activate(controller, second))
+            assert (waiting.state, waiting.effective_utc_ns) == ("DEFERRED", None)
+            clock.advance_ns(DAY)
+            current = book(journal).current(P, clock.now_utc_ns())
+            assert current is not None
+            assert current.account_id == first
+            later = applied(activate(controller, third))
+            assert later.state == "DEFERRED"
+            clock.advance_ns(NS_PER_S)
+            moved(journal, clock, first, ProviderBookState.OK)
+            now = clock.now_utc_ns()
+            current = book(journal).current(P, now)
+            assert current is not None
+>           assert current.account_id == third
+E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ'
+E             
+E             - acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ
+E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD
+
+tests/unit/brain/test_admin_accounts.py:362: AssertionError
+_ test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early __
+
+tmp_path = PosixPath('/scratch/basetemp/test_k02_a_published_reset_hol0')
+
+    def test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early(
+        tmp_path: Path,
+    ) -> None:
+        with owners(tmp_path) as (_b, clock, journal, _rt, _f, controller):
+            first, second = add(controller), add(controller)
+            applied(activate(controller, first))
+            clock.advance_ns(DAY)
+            state(journal, clock, second, ProviderBookState.OK)
+            until = clock.now_utc_ns() + 100 * S
+            state(journal, clock, first, ProviderBookState.QUOTA, until=until)
+            deferred = applied(activate(controller, second))
+            assert (deferred.state, deferred.effective_utc_ns) == ("DEFERRED", until)
+            clock.advance_ns(10 * S)
+            state(journal, clock, first, ProviderBookState.OK)
+            clock.advance_ns(10 * S)
+            now = clock.now_utc_ns()
+            current, waiting = book(journal).current(P, now), book(journal).waiting(P, now)
+            assert current is not None
+            assert waiting is not None
+            assert (current.account_id, waiting.account_id) == (first, second)
+            clock.advance_ns(80 * S)
+            current = book(journal).current(P, clock.now_utc_ns())
+            assert current is not None
+>           assert current.account_id == second
+E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'
+E             
+E             - acc_413ZZQ95CDMZCQV6X4PADTR2SP
+E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD
+
+tests/unit/brain/test_review_b7_kills.py:137: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset
+FAILED tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes
+FAILED tests/unit/brain/test_review_b7_kills.py::test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:55:15.665587+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 144240, "steps": {"snapshot": {"exit": 0, "seconds": 22.8, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 82.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 186}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset", "kind": "failed", "fingerprint": "c1485383663b8c5bcbdceb0d1d92cfd1603968f2600ebfe411a1bab913ab541f", "lines": ["E           trader.agent.brain.runtime.RuntimeRefusedError: ACTIVE_ACCOUNT_REQUIRED"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes", "kind": "failed", "fingerprint": "84aefe18e37dbd34ff6c0f1f9b1920cbb949259b99d7030421e792dec3454977", "lines": ["E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ'", "E", "E             - acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ", "E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD"]}, {"id": "tests/unit/brain/test_review_b7_kills.py::test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early", "kind": "failed", "fingerprint": "06f9bcf3580a5fe5ff3b16ba6e7cc82a0c0762bc02c0e3b42b90b062e32a6976", "lines": ["E           AssertionError: assert 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' == 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'", "E", "E             - acc_413ZZQ95CDMZCQV6X4PADTR2SP", "E             + acc_RXJNRX5R8WSE4ZCYE8Q948XMJD"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_switch_waits_24h_needs_an_ok_target_and_defers_to_the_quota_reset
+  - failed: tests/unit/brain/test_admin_accounts.py::test_unknown_reset_waits_for_the_old_account_and_a_later_switch_supersedes
+  - failed: tests/unit/brain/test_review_b7_kills.py::test_k02_a_published_reset_holds_even_if_the_old_account_leaves_quota_early
+RED adhoc: pytest-B: 4 finding(s)

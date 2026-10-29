@@ -1,0 +1,15 @@
+{
+  "task": "E7",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+  "failing": [
+    "tests/unit/transport/test_sbox_client.py::test_connect_failure_is_local_not_a_forged_remote_outcome"
+  ],
+  "counts": {
+    "failed": 1,
+    "passed": 170
+  }
+}

@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/risk/test_op2_guards.py tests/unit/risk/test_op2_fast_budget.py tests/unit/risk/test_r11_context_v2.py tests/unit/risk/test_verify_gates.py tests/unit/risk/test_verify_independence.py -q -p no:cacheprovider
+........................................................................ [ 20%]
+........................................................................ [ 41%]
+........................................................................ [ 62%]
+........................................................................ [ 83%]
+.......................................................                  [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:48:28.955882+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 137532, "steps": {"snapshot": {"exit": 0, "seconds": 21.5, "tail": "{\"files\": 1567, \"directories\": 161, \"skipped\": 0}", "files": 1567, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 38.0, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 343}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN adhoc: pytest-B
+
+[exited with code 0]

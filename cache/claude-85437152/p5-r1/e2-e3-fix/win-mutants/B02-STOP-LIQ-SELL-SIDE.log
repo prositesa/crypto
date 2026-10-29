@@ -1,0 +1,11 @@
+............F........................................................... [ 93%]
+.....                                                                    [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None) == Refusal(code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+     +  where Refusal(code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>) = <class 'trader_domain.exec_plan.Refusal'>(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+     +    where <class 'trader_domain.exec_plan.Refusal'> = plan.Refusal
+     +    and   <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_plan.py:226: AssertionError: assert DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None) == Refusal(code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_plan.py::test_inv02_stop_at_or_beyond_actual_liquidation_is_refused_on_both_sides[SELL]
+1 failed, 76 passed in 5.09s

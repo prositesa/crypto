@@ -1,0 +1,11 @@
+PR 30 (kimi/p20-first-run-wizard) review fix, Claude 85437152 subagent, 2026-10-29
+Fix commit: 25fca779c8d99d0f08c6a92abe286b6871e70bfb (parent d733ccd52), pushed fast-forward. Tracked tree clean when tested.
+wizard_model.py sha256 25172e6cee2a8496531835ef3b436a5f6e59ae5c7cc7fa477bdb17e8a59e45d2
+Linux leg A PR30-FIX-A/run-0001: tests/unit/domain/test_wizard_model.py tests/architecture -> 1577 passed, 0 failed, 0 skipped, 0 deselected (GREEN)
+Linux leg B PR30-FIX-B/run-0001: same paths -> 1577 passed, 0 failed, 0 skipped, 0 deselected (GREEN)
+(summary.json head=unknown: run from a linked worktree; tree = the commit above)
+Windows (.venv, PYTHONPATH=worktree src): pytest tests/unit/domain/test_wizard_model.py -> 342 passed
+Windows: ruff check, ruff format --check, mypy --strict on src/trader_domain/wizard_model.py tests/unit/domain/test_wizard_model.py -> clean
+Mutation (mutation-fix-25fca779c.log, harness mut30_fix.py): 38 mutants, 37 KILLED, 1 SURVIVED (M29, equivalent: the fail-closed default is unreachable because every step is in a table)
+Review probes re-run (probes-fix-25fca779c.log, probes_fix.py): every probe of the review now refuses or behaves as the findings ask.
+Original RED records kept unchanged: mutation-d733ccd52.log, mutant-probes-d733ccd52.log, CHECKS.txt.

@@ -1,0 +1,24 @@
+............................................................F........... [ 39%]
+........................................................................ [ 78%]
+...................................F....                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert (BufferedEven...symbol=None))) == (BufferedEven...margin=None)))
+      
+      At index 0 diff: BufferedEvent(epoch=StreamEpoch(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), boot_id='boot-a', generation=1, buffering_started_mono_ns=5000000000), event=ConfigEvent(kind='ACCOUNT_CONFIG_UPDATE', stamp=EventStamp(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), received_mono_ns=21000000000, received_utc_ns=2100000000, event_time_ms=2002, transaction_time_ms=1000), symbol_change=None, multi_assets...
+      
+      ...Full output truncated (2 lines hidden), use '-vv' to show
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\recon\test_compare.py:756: AssertionError: assert (BufferedEven...symbol=None))) == (BufferedEven...margin=None)))
+E   assert (2003, 2002, 2001) == (2001, 2002, 2003)
+      
+      At index 0 diff: 2003 != 2001
+      Use -v to get more diff
+    Failing test case: test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t(
+        indices=[0, 1, 2],  # or any other generated value
+    )
+    
+    You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAQQE=') as a decorator on your test function
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\recon\test_reconcile_properties.py:161: assert (2003, 2002, 2001) == (2001, 2002, 2003)
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_compare.py::test_rc12_cross_type_order_uses_e_even_when_transaction_and_receiver_reverse
+FAILED tests/unit/recon/test_reconcile_properties.py::test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t
+2 failed, 182 passed in 24.47s

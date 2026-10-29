@@ -1,0 +1,22 @@
+G21 guard_view.py: PAPER rows accepted
+edits: [["        if self.mode is not RiskBook.LIVE:\n            raise ValueError(\"the router-down view holds LIVE positions only\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.................................F
+================================== FAILURES ===================================
+____ test_a_non_live_position_is_never_shown_as_exchange_protected[PAPER] _____
+
+mode = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("mode", [RiskBook.PAPER, RiskBook.SIMULATION, RiskBook.BACKTEST])
+    def test_a_non_live_position_is_never_shown_as_exchange_protected(mode: RiskBook) -> None:
+>       with pytest.raises(ValueError, match="LIVE positions only"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:94: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_a_non_live_position_is_never_shown_as_exchange_protected[PAPER]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 105 passed in 1.52s

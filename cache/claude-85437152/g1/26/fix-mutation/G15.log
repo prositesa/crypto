@@ -1,0 +1,28 @@
+G15 guard_view.py: MISSING may hold a stop
+edits: [["(self.reason is None or has_stop)", "(self.reason is None)"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.....F
+================================== FAILURES ===================================
+__ test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts __
+
+    def test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts() -> None:
+        bare = row(ProtectionState.MISSING, (), reason="no stop read")
+        with_tp = row(ProtectionState.MISSING, (take_profit(),), reason="take-profit only")
+        assert bare.reason == "no stop read"
+        assert with_tp.legs == (take_profit(),)
+        assert with_tp.protection_verified_ns is None
+        with pytest.raises(ValueError, match="missing protection needs a reason"):
+            row(ProtectionState.MISSING, ())
+        for legs in ((stop(),), (stop(verified_at_utc_ns=None),), (take_profit(), stop())):
+>           with pytest.raises(ValueError, match="missing protection needs a reason and no stop"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:224: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_missing_has_a_reason_and_no_stop_but_keeps_the_other_orders_as_facts
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 149 passed in 1.54s

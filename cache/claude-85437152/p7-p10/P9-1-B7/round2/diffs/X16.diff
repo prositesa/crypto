@@ -1,0 +1,12 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -595,8 +595,7 @@
+             except (OSError, RuntimeError, TimeoutError):
+                 target = getattr(frame.body, "session_id", None)
+                 view = None if target is None else self._signins.get(target)
+-                if view is not None and view.state not in SIGNIN_FINAL_STATES:
+-                    self._finish_signin(view, SignInState.FAILED)
++                pass
+ 
+     def submit(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
+         if not self.available or type(job) is not BrainJob:

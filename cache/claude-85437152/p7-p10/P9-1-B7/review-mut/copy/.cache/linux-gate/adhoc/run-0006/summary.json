@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account"
+ ],
+ "started_utc": "2026-10-29T13:52:22.852415+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142612,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.3,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 56.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account",
+      "kind": "failed",
+      "fingerprint": "e6fff8a73038c6cf35da51c6a06e0c70c2d7617d58a9d358f167a5160d8be3a7",
+      "lines": [
+       "E                   AssertionError: assert 'acc_RV2TGY60S5RC4HSA8V6WH84JCZ' == 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'",
+       "E",
+       "E                     - acc_RXJNRX5R8WSE4ZCYE8Q948XMJD",
+       "E                     + acc_RV2TGY60S5RC4HSA8V6WH84JCZ"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

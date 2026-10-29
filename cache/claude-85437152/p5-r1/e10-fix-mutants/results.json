@@ -1,0 +1,508 @@
+[
+  {
+    "id": "V01",
+    "label": "M5-70 fill on touch",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+    ],
+    "seconds": 5.0
+  },
+  {
+    "id": "V02",
+    "label": "M5-74 IOC remainder kept",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order",
+      "tests/unit/sim/test_venue_core.py::test_ioc_remainder_never_survives_later_book"
+    ],
+    "seconds": 5.5
+  },
+  {
+    "id": "V03",
+    "label": "M5-75 crossing GTX accepted at touch",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal",
+      "tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[BUY-101]",
+      "tests/unit/sim/test_venue_core.py::test_crossing_gtx_rejected_even_on_touch[SELL-99]"
+    ],
+    "seconds": 5.7
+  },
+  {
+    "id": "V04",
+    "label": "M5-78 reduce-only flip",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees",
+      "tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires",
+      "tests/unit/sim/test_venue_core.py::test_triggered_stop_child_is_reduce_only_and_never_flips"
+    ],
+    "seconds": 6.0
+  },
+  {
+    "id": "V05",
+    "label": "FOK guard removed",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_fok_failure_is_atomic_and_does_not_consume_liquidity"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "V06",
+    "label": "marketTakeBound ignored",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_market_cap_walks_then_expires_remainder_er9"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "V07",
+    "label": "level budget not consumed",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget"
+    ],
+    "seconds": 5.4
+  },
+  {
+    "id": "V08",
+    "label": "GTD off by one",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book"
+    ],
+    "seconds": 5.1
+  },
+  {
+    "id": "V10",
+    "label": "stop child not reduce-only",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_triggered_stop_child_is_reduce_only_and_never_flips"
+    ],
+    "seconds": 6.3
+  },
+  {
+    "id": "V11",
+    "label": "STOP trigger strict",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole",
+      "tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[100-False]",
+      "tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True]",
+      "tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[98-False]"
+    ],
+    "seconds": 6.5
+  },
+  {
+    "id": "V12",
+    "label": "trailing min/max swapped",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-96-marks3-4]",
+      "tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[BUY-None-marks2-3]",
+      "tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-104-marks1-5]",
+      "tests/unit/sim/test_venue_core.py::test_trailing_stop_tracks_extreme_and_triggers_on_callback[SELL-None-marks0-3]"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "V13",
+    "label": "priceProtect ignored",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True]"
+    ],
+    "seconds": 5.3
+  },
+  {
+    "id": "V15",
+    "label": "cancel rewrites a terminal order",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_cancel_never_rewrites_a_terminal_order",
+      "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee"
+    ],
+    "seconds": 5.4
+  },
+  {
+    "id": "V17",
+    "label": "funding id not recorded",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores",
+      "tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset"
+    ],
+    "seconds": 5.8
+  },
+  {
+    "id": "V18",
+    "label": "funding rollback keeps orders",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_cancelled_native_funding_recording_restores_core_capture_and_same_id_retry",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[recording]",
+      "tests/unit/sim/test_sim_exchange.py::test_sim_funding_failure_restores_native_capture_and_core_before_same_id_retry[validation]",
+      "tests/unit/sim/test_venue_core.py::test_funding_fill_record_failure_restores_full_core_and_same_id_can_retry"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "V19",
+    "label": "bracket max-leverage skipped",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_bracket_tier_max_leverage_refuses_increase_into_lower_leverage_tier"
+    ],
+    "seconds": 5.8
+  },
+  {
+    "id": "V21",
+    "label": "flip keeps old entry",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[False]",
+      "tests/unit/sim/test_venue_core.py::test_flip_realizes_closed_part_and_resets_entry_to_fill_price[True]"
+    ],
+    "seconds": 5.3
+  },
+  {
+    "id": "V22",
+    "label": "ADL allowed on PAPER",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_adl_injection_refused_outside_virtual_books"
+    ],
+    "seconds": 4.9
+  },
+  {
+    "id": "V23",
+    "label": "VenueCore accepts LIVE",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_venue_core_refuses_live_book[LIVE]"
+    ],
+    "seconds": 5.5
+  },
+  {
+    "id": "V25",
+    "label": "liquidation at mark not boundary",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_synthetic_liquidation_cross_executes_at_computed_boundary_and_explicit_fee"
+    ],
+    "seconds": 4.8
+  },
+  {
+    "id": "X02",
+    "label": "after-execution fault returns snapshot",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unknown_outcome_faults_keep_the_executed_order",
+      "tests/unit/sim/test_sim_faults.py::test_lost_response_does_not_reveal_even_an_actual_matching_refusal",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[DROP_RESPONSE]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1006]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[ERROR_1007]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_408]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[HTTP_503_UNKNOWN]",
+      "tests/unit/sim/test_sim_faults.py::test_sent_unknown_fault_keeps_exact_native_fill_and_never_retries[WRITE_UNKNOWN]"
+    ],
+    "seconds": 5.9
+  },
+  {
+    "id": "X04",
+    "label": "ready-at-frame order matched on previous frame",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_price_script_matches_latency_order_against_supplied_current_book"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "X05",
+    "label": "capture re-emits unchanged orders",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_resting_order_emits_one_native_new_without_unscheduled_duplicate"
+    ],
+    "seconds": 5.3
+  },
+  {
+    "id": "X08",
+    "label": "set_leverage with position",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_leverage_change_is_refused_with_a_position_or_a_working_order"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "X12",
+    "label": "SimSettings accepts PAPER",
+    "file": "src/trader/adapters/sim/settings.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_sim_settings_serve_only_virtual_books[PAPER]"
+    ],
+    "seconds": 5.0
+  },
+  {
+    "id": "N01",
+    "label": "not-found read back to REJECTED",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unknown_client_id_is_a_2013_not_found",
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unsent_faults_leave_no_order",
+      "tests/contract/venue/test_sim_exchange.py::test_sim_not_found_answers_satisfy_the_e2_two_not_found_absence_rule"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "N02",
+    "label": "client id reuse switch ignored",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch",
+      "tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]",
+      "tests/unit/sim/test_venue_core.py::test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[True]"
+    ],
+    "seconds": 5.7
+  },
+  {
+    "id": "N03",
+    "label": "exchange rows answer an own client id",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_adl_row_never_answers_an_own_client_id",
+      "tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_adl_targets_only_the_own_order",
+      "tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_liquidation_answers_the_own_terminal_order"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "N04",
+    "label": "no last tier above the cap",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole",
+      "tests/unit/sim/test_venue_core.py::test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "N05",
+    "label": "trigger child refusal raises",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_trigger_child_with_used_client_id_rejects_algo_and_still_applies_frame[False]"
+    ],
+    "seconds": 4.9
+  },
+  {
+    "id": "N06",
+    "label": "observe not atomic",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole"
+    ],
+    "seconds": 5.3
+  },
+  {
+    "id": "N07",
+    "label": "race refusal drops retry_after_ms",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_faults.py::test_gate_race_refusal_is_e1_gate_race_with_its_retry_delay"
+    ],
+    "seconds": 5.3
+  },
+  {
+    "id": "N08",
+    "label": "write 429/418 drops retry_after_s",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 4,
+    "killers": [
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "seconds": 2.4
+  },
+  {
+    "id": "N09",
+    "label": "CONNECT write fault unknown",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_unsent_faults_leave_no_order",
+      "tests/unit/sim/test_sim_faults.py::test_connect_fault_is_e1_not_sent",
+      "tests/unit/sim/test_sim_faults.py::test_unsent_fault_has_no_native_order_or_fill[CONNECT_FAIL-NOT_SENT]",
+      "tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "N10",
+    "label": "unsent faults reported SENT",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[CONNECT_FAIL-NEVER_SENT]",
+      "tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_DOWN-NEVER_SENT]",
+      "tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[GATE_REFUSED-NEVER_SENT]",
+      "tests/unit/sim/test_sim_faults.py::test_write_status_answers_never_sent_sent_and_unknown[NOT_READY_CLOCK-NEVER_SENT]"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "N11",
+    "label": "ALGO_REJECT not at trigger",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_conditional_reject_happens_at_its_trigger",
+      "tests/unit/sim/test_sim_faults.py::test_algo_reject_is_accepted_then_rejected_at_its_trigger"
+    ],
+    "seconds": 5.4
+  },
+  {
+    "id": "N12",
+    "label": "cancel of terminal accepted",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_cancel_of_a_terminal_order_is_a_2011_state_conflict",
+      "tests/unit/sim/test_sim_exchange.py::test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts",
+      "tests/unit/sim/test_sim_exchange.py::test_cancel_by_client_id_after_liquidation_answers_the_own_terminal_order"
+    ],
+    "seconds": 5.7
+  },
+  {
+    "id": "N13",
+    "label": "crossing GTX amend not cancelled",
+    "file": "src/trader_domain/venue_core.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_amend_unchanged_moved_crossing_and_terminal",
+      "tests/unit/sim/test_sim_exchange.py::test_amend_crossing_post_only_cancels_and_terminal_targets_are_state_conflicts"
+    ],
+    "seconds": 4.8
+  },
+  {
+    "id": "N14",
+    "label": "reused id targets its earliest row",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch"
+    ],
+    "seconds": 5.6
+  },
+  {
+    "id": "N15",
+    "label": "reused id query answers earliest row",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/contract/venue/test_sim_exchange.py::TestSimExchange::test_contract_terminal_client_id_reuse_follows_the_switch",
+      "tests/unit/sim/test_sim_exchange.py::test_reused_client_id_follows_the_switch_and_never_hides_a_second_execution[True]"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "N16",
+    "label": "no stepping before a frame",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_price_gap_matches_a_ready_order_against_the_book_current_at_its_ready_time"
+    ],
+    "seconds": 5.2
+  },
+  {
+    "id": "N17",
+    "label": "no stepping in advance_to",
+    "file": "src/trader/adapters/sim/exchange.py",
+    "status": "KILLED",
+    "rc": 1,
+    "killers": [
+      "tests/unit/sim/test_sim_exchange.py::test_advance_to_matches_a_ready_order_before_its_good_till_date"
+    ],
+    "seconds": 5.1
+  }
+]

@@ -1,0 +1,22 @@
+G14b guard_view.py: a leg no longer needs an order id
+edits: [["        _text(self.exchange_order_id, \"exchange_order_id\", required=True)\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+...............................................................F
+================================== FAILURES ===================================
+______________ test_every_protective_order_has_its_own_id[None] _______________
+
+order_id = None
+
+    @pytest.mark.parametrize("order_id", [None, "", " ", 7])
+    def test_every_protective_order_has_its_own_id(order_id: object) -> None:
+>       with pytest.raises(ValueError, match="exchange_order_id must be non-empty text"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:142: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_every_protective_order_has_its_own_id[None]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 135 passed in 1.77s

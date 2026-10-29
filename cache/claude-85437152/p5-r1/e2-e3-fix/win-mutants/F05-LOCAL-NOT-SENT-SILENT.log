@@ -1,0 +1,45 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+.....................................................FFFFF.............. [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+      
+      Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:202: AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+E   AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+      
+      Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:219: AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+E   AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+      
+      Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:219: AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+E   AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+      
+      Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:219: AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+E   AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+      
+      Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:219: AssertionError: assert (<EffectKind....ESERVATION'>,) == (<EffectKind...._PROTECTION'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_algo_table.py::test_a1_uses_actual_named_local_steps_and_never_skips_to_sent
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[True-NOT_SENT]
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[True-RESTART_NO_TX2]
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[False-NOT_SENT]
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[False-RESTART_NO_TX2]
+5 failed, 810 passed in 49.25s

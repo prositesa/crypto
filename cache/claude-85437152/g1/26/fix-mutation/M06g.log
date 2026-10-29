@@ -1,0 +1,29 @@
+M06g portal_view.py: NetPnl drops gross check
+edits: [["        _finite(self.gross, \"gross\")\n", ""]]
+exit=1
+
+................................................F
+================================== FAILURES ===================================
+______________ test_net_pnl_refuses_non_native_values[1.0-gross] ______________
+
+field = 'gross', bad = 1.0
+
+    @pytest.mark.parametrize("field", ["gross", "commission", "funding", "slippage"])
+    @pytest.mark.parametrize("bad", [1.0, 1, D("NaN"), D("Infinity")])
+    def test_net_pnl_refuses_non_native_values(field: str, bad: object) -> None:
+        values: dict[str, object] = {
+            "gross": D("1"),
+            "commission": D(0),
+            "funding": D(0),
+            "slippage": D(0),
+        }
+        values[field] = bad
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:252: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_net_pnl_refuses_non_native_values[1.0-gross]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 48 passed in 1.52s

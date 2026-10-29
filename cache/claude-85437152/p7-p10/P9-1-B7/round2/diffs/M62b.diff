@@ -1,0 +1,10 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -1001,6 +1001,7 @@
+                 code_chars=len(native.code),
+             )
+         )
++        print("signin code", native.code)
+         runtime.signin_code(provider, native.session_id, native.code)
+         return self._action_reply(
+             native,

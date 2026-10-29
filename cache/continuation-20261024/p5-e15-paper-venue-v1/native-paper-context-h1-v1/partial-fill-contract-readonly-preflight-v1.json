@@ -1,0 +1,57 @@
+{
+  "status": "PRE_EDIT_SOURCE_CONDITION_TRACE_NO_EXECUTION",
+  "reviewer": "si4_acceptance_audit",
+  "source_pins": {
+    "tests/unit/risk/test_paper_native_context.py": "0cfe89fff7ddd303983fd2ffa6dd938c9ec9fc500fb6718761d5b4ef6c3d49b2",
+    "tests/unit/risk/test_paper_native_inputs.py": "7d82c99d5c9a587557d46f7ba3d1e64a20fec04a7bb1267900128d4894707f2e",
+    "tests/unit/sim/__init__.py": "df266a22b73dd84897f08202503e76724537b71e826d4aa7c03862c1a90aed79",
+    "src/trader_domain/venue_core.py": "f6fe2477a709287f70e4f086a4d466af66f5e730657798f67a5835e182cd30d4",
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader/adapters/paper/state.py": "3fda6f509cd4cbe1f4b69a1bf562d61962a36eb0580ef0900f68a9ce1002fcf3",
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83"
+  },
+  "actual_failure_cause": "Actual profile latency is0. accept immediately invokes advance; ask101 does not cross LIMIT100, and _execute marks the row resting. Later ask100 equality cannot fill: _plan resting BUY requires ask strictly below limit. Time-only change does not repair this source. Previous review omitted resting price-through contract.",
+  "minimal_proposed_delta": "ONLY partial second frame book bid98/ask99 quantity0.5; seq2, actualclockUTC, mark100/contract100, orderlimit100, profilelatency0 and allproduct rules remain original. Root exact claim/source edit still owned by author.",
+  "conditions": [
+    {
+      "contract": "sim.profile37/native_source73",
+      "fact": "Default latency_ns=0 is retained; accepted.ready_ns equals actual current UTC, so no clock advance or guessed latency is needed."
+    },
+    {
+      "contract": "MarketFrame72/observe1057",
+      "fact": "98<99 book valid/unlocked, unique ordered finite positive native levels; seq2>1 and exact same injected UTC remain valid."
+    },
+    {
+      "contract": "OrderRequest/_check_request572",
+      "fact": "Original exact PAPER/USD_M key/scope, BUY LIMIT100 quantity1, step0.001/tick0.01, GTC with noGTD, nonreduce; original accept already validates these."
+    },
+    {
+      "contract": "_initial_refusal781/_execute813",
+      "fact": "No postonlyGTX/IOC/FOK, no reduce-only refusal; STP.NONE remains original, no opposite own orders or algo children introduced."
+    },
+    {
+      "contract": "_plan660/_execute838",
+      "fact": "Resting BUY accepts99<100. Fresh seq2 budget(BUY,99)=0.5 gives only0.5 plan; makerTrue fills at original request100, not quote99."
+    },
+    {
+      "contract": "_booking696/_execute preflight",
+      "fact": "Margin value0.5*100=50; maker fee50*0.0002=0.01. Wallet10000-0.01=9999.99 and collateral20-0.01=19.99; required50/10=5. Original first synthetic tier0<=50<50000,maxlev20 admits leverage10. No budget/state consumed before this native preflight."
+    },
+    {
+      "contract": "observe ordering _check_liquidation/_triggers",
+      "fact": "Core is flat before new observation and has no algos; financial declared_stop is metadata, no native algo was added or deleted. These pre-advance paths cannot consume or close the prospective fill."
+    },
+    {
+      "contract": "native fill/state/ledger/cash overlap",
+      "fact": "Original actual apply_fill records0.5; original quantity1 leaves pending0.5/retainedwhole1. Pending IM5 and exact source order/settlement/ledger provenance still align. Existing available+credit=wallet-posted assertion accommodates actual maker fee, with no fixed fee expectation changed."
+    }
+  ],
+  "no_additional_source_condition_blocker_found_for_proposal": true,
+  "functional_or_native_PASS_claim": false,
+  "actions": {
+    "tests_static_functional_or_native_or_Docker_runs": 0,
+    "source_git_handoff_edits": 0
+  },
+  "next": "Author exact claimed book-input-only repair, frozen hashes/inverse, then independent delta source review; Root owns execution and preserved v7RED."
+}

@@ -1,0 +1,18 @@
+M06 portal_view.py: NetPnl drops the funding native-finite check
+edits: [["        _finite(self.funding, \"funding\")\n", ""]]
+exit=1
+
+....F.................                                                   [100%]
+================================== FAILURES ===================================
+___________________ test_k06_funding_must_be_native_decimal ___________________
+
+    def test_k06_funding_must_be_native_decimal() -> None:
+        bad: Any = 1.0
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:45: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k06_funding_must_be_native_decimal
+1 failed, 21 passed in 1.09s

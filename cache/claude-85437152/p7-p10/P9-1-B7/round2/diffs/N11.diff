@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -139,7 +139,7 @@
+         if record.verb is AdminVerb.ACCOUNT_ADD:
+             if row is not None:
+                 raise JournalBrokenError
+-            plan = record.plan if type(record) is BrainAdminRecordV2 else None
++            plan = None
+             self.accounts[key] = AccountRow(
+                 provider,
+                 key[1],

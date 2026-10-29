@@ -1,0 +1,28 @@
+mutant C03-obs-init-plan-reference-dropped
+target src/trader/obs/__init__.py
+--- old
+Owner document: .cache/p17-design/PLAN.md FN15.
++++ new
+Owner document: FN15.
+
+pytest rc=1 (211.8s)
+.................................................F
+================================== FAILURES ===================================
+_____________ test_phase18_obs_package_exists_and_names_its_plan ______________
+
+    def test_phase18_obs_package_exists_and_names_its_plan() -> None:
+        assert PHASE_18_PACKAGES.isdisjoint(BEFORE_PHASE_10_PACKAGES)
+        assert set(_packages()) >= PHASE_18_PACKAGES
+        assert all(_may_hold_code(name) for name in PHASE_18_PACKAGES)
+        for name in PHASE_18_PACKAGES:
+            text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+>           assert ".cache/p17-design/PLAN.md" in text, name
+E           AssertionError: trader.obs
+E           assert '.cache/p17-design/PLAN.md' in '"""Observability helpers for the core process.\n\nOwner document: FN15. The bounded secret-sink scanner is\nimplemented in ``sink_scanner``; no log-sink wiring or runtime activation is implied.\n"""\n'
+
+tests\architecture\test_tripwires.py:902: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/architecture/test_tripwires.py::test_phase18_obs_package_exists_and_names_its_plan
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 49 passed, 1 deselected in 209.46s (0:03:29)
+

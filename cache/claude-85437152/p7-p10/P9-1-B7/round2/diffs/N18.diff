@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -646,7 +646,7 @@
+     that second case itself). Shown, never a gate on its value (AP-40).
+     """
+     register = None if row.plan is None else terms_of(row.provider_id, row.plan)
+-    return row.terms_status if register is None else register.status
++    return None if register is None else register.status
+ 
+ 
+ class BrainAdmin:

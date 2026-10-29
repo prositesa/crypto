@@ -1,0 +1,29 @@
+original sha256 e9e6e74c557134606989191d33b69d7938b02e7bc199f405dbdeac05e853a7ae
+import path C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-10\.tmp-mut\src\trader_domain\outage_model.py
+BASELINE rc=0 16 passed in 0.25s
+M01 SURVIVED _ms: drop negative guard :: rc=0 16 passed in 0.26s
+M02 SURVIVED _ms: accept bool (isinstance instead of exact type) :: rc=0 16 passed in 0.20s
+M03 SURVIVED _positive: accept zero price :: rc=0 16 passed in 0.18s
+M04 SURVIVED PositionState: drop symbol pattern check :: rc=0 16 passed in 0.21s
+M05 SURVIVED OutageWindow: accept zero-length window :: rc=0 16 passed in 0.27s
+M06 SURVIVED OutageWindow: drop precision_s type check :: rc=0 16 passed in 0.22s
+M07 SURVIVED PositionState: drop mark_price positivity check :: rc=0 16 passed in 0.33s
+M08 SURVIVED PositionState: drop protection type check :: rc=0 16 passed in 0.20s
+M09 SURVIVED OutageRecord: drop window containment of container/recovered/protected :: rc=0 16 passed in 0.18s
+M10 SURVIVED OutageRecord: drop 'cannot precede container_start_ms' for recovered/protected :: rc=0 16 passed in 0.26s
+M11 SURVIVED OutageRecord: drop nvme_wait_ms validation :: rc=0 16 passed in 0.30s
+M12 SURVIVED OutageRecord: drop boot_class type check :: rc=0 16 passed in 0.21s
+M13 SURVIVED OutageRecord: drop window type check :: rc=0 16 passed in 0.18s
+M14 SURVIVED events: drop OutageEvent row type check :: rc=0 16 passed in 0.15s
+M15 SURVIVED events: refuse simultaneous events (< to <=) :: rc=0 16 passed in 0.27s
+M16 SURVIVED positions: drop PositionState row type check :: rc=0 16 passed in 0.21s
+M17 SURVIVED after evidence: stop at first unverified row (continue -> return) :: rc=0 16 passed in 0.22s
+M18 SURVIVED all_protected: always True for a known set :: rc=0 16 passed in 0.19s
+M19 SURVIVED all_protected: PENDING/UNKNOWN count as protected :: rc=0 16 passed in 0.18s
+M20 SURVIVED OutageEvent: drop kind type check :: rc=0 16 passed in 0.17s
+K01 KILLED classify_boot: flip equality :: rc=1 1 failed in 0.41s
+K02 KILLED after evidence: > to >= on recovered_ms :: rc=1 1 failed, 13 passed in 0.74s
+K03 KILLED after evidence: drop window containment :: rc=1 1 failed, 13 passed in 0.50s
+K04 KILLED all_protected: None -> True :: rc=1 1 failed, 10 passed in 0.34s
+K05 KILLED recovered < protected check dropped :: rc=1 1 failed, 14 passed in 0.49s
+restored byte-exact; worktree source sha256 e9e6e74c557134606989191d33b69d7938b02e7bc199f405dbdeac05e853a7ae unchanged

@@ -1,0 +1,44 @@
+M20 guard_view.py: take-profit prices are no longer validated
+edits: [["        for price in self.take_profit_prices:\n            _positive_decimal(price, \"take_profit_price\")\n", ""]]
+exit=1
+
+...................FFF                                                   [100%]
+================================== FAILURES ===================================
+______________ test_k20_take_profit_prices_are_validated[price0] ______________
+
+price = Decimal('0')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN")])
+    def test_k20_take_profit_prices_are_validated(price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:118: Failed
+______________ test_k20_take_profit_prices_are_validated[price1] ______________
+
+price = Decimal('-1')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN")])
+    def test_k20_take_profit_prices_are_validated(price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:118: Failed
+______________ test_k20_take_profit_prices_are_validated[price2] ______________
+
+price = Decimal('NaN')
+
+    @pytest.mark.parametrize("price", [D(0), D("-1"), D("NaN")])
+    def test_k20_take_profit_prices_are_validated(price: Decimal) -> None:
+>       with pytest.raises(ValueError, match="positive finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:118: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k20_take_profit_prices_are_validated[price0]
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k20_take_profit_prices_are_validated[price1]
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k20_take_profit_prices_are_validated[price2]
+3 failed, 19 passed in 1.10s

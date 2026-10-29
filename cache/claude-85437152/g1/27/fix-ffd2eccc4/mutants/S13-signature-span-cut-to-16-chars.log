@@ -1,0 +1,21 @@
+mutant S13-signature-span-cut-to-16-chars on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+signature=[^&\s\"']*"), 20)
++++ new
+signature=[^&\s\"']{0,16}"), 20)
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (3.7s)
+FAILED tests/security/test_secret_sinks.py::test_named_bearer_signature_and_header_shapes
+            assert [finding.kind for finding in scan_text(canary)] == [kind]
+            # Each case is the whole text, so the whole text is one redaction: no tail survives.
+>           assert redact_text(canary) == REDACTED
+E           AssertionError: assert '***B1aB1aB1aB1aB1aB1aB1' == '***'
+E             
+E             - ***
+E             + ***B1aB1aB1aB1aB1aB1aB1
+
+tests\security\test_secret_sinks.py:162: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_named_bearer_signature_and_header_shapes
+1 failed, 101 passed in 1.66s

@@ -1,0 +1,473 @@
+{
+ "source": "origin/codex/p5-e2-order-state f3e0b7be366a94b24755358af34f7df73162c65a",
+ "leg": "B (linux_gate.py pytest --leg B, x86_64)",
+ "reviewer": "Claude 85437152 win-naji",
+ "note": "M20-M22 v1 group runs voided by reviewer driver basetemp length (sun_path 108); v2 rerun results are authoritative",
+ "mutants": [
+  {
+   "id": "CONTROL-BEFORE",
+   "log": "campaign-legB.log",
+   "verdict": null,
+   "restored_byte_exact": null,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M01-M5-07-dispatch-dk-not-unique",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M02-M5-08-repository-replace-blind-update",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M03-M5-85-audit-after-effect",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 3,
+    "passed": 26
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head",
+    "FAILED tests/unit/store/test_e4_paper.py::test_paper_rows_commit_only_to_paper_database",
+    "FAILED tests/unit/store/test_e4_repositories.py::test_row_audit_and_outbox_commit_together_and_retry_has_no_new_effect"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M04-E4-audit-update-trigger-removed",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 3,
+    "passed": 12
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_audit.py::test_audit_triggers_and_authorizer_both_refuse_mutation[UPDATE audit_log SET action='forged']",
+    "FAILED tests/unit/store/test_e4_audit.py::test_audit_triggers_and_authorizer_both_refuse_mutation[DELETE FROM audit_log]",
+    "FAILED tests/unit/store/test_e4_journal.py::test_native_audit_triggers_refuse_raw_sql_without_writer_authorizer[UPDATE]"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M05-E4-core-synchronous-normal-accepted",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M06-audit-verify-skips-row-hash",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M07-schema-digest-not-checked",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation[missing-trigger]"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M08-migration-script-outside-transaction",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/store/test_risk_publication.py::test_failed_forward_script_rolls_back_only_new_schema_and_retains_old_data"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M09-claim-sent-not-exclusive",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": 1,
+   "extra_failed": [
+    "FAILED tests/unit/execution/test_dispatch_runtime.py::test_two_actual_journal_facades_and_twenty_callers_handoff_only_once",
+    "FAILED tests/unit/execution/test_dispatch_runtime.py::test_lost_reply_never_retries_or_returns_verified_state",
+    "FAILED tests/unit/execution/test_dispatch_runtime.py::test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2"
+   ],
+   "killed_outside_group": true
+  },
+  {
+   "id": "M10-mark-sent-from-any-state",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": 0,
+   "extra_failed": [],
+   "killed_outside_group": false
+  },
+  {
+   "id": "M11-anchor-file-fsync-skipped",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M12-anchor-history-not-bound-to-database",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M13-reservation-ledger-cas-dropped",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": 0,
+   "extra_failed": [],
+   "killed_outside_group": false
+  },
+  {
+   "id": "M14-tx1-durable-risk-check-not-required",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": 0,
+   "extra_failed": [],
+   "killed_outside_group": false
+  },
+  {
+   "id": "M15-E5-ej-append-fsync-skipped",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 2,
+    "passed": 207
+   },
+   "group_failed": [
+    "FAILED tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+    "FAILED tests/unit/execution/test_ejournal.py::test_fsync_refusal_prevents_mark_sent_but_keeps_readable_key_fenced"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M16-E5-replay-twice-reaudits",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 3,
+    "passed": 160
+   },
+   "group_failed": [
+    "FAILED tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+    "FAILED tests/unit/execution/test_ej_replay.py::test_broken_chain_keeps_every_readable_identity_without_materializing_a_valid_dispatch",
+    "FAILED tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M17-E5-entry-allowed-to-fall-back",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": "tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back",
+   "witness_exit": 1,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 3,
+    "passed": 129
+   },
+   "group_failed": [
+    "FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record0]",
+    "FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record1]",
+    "FAILED tests/unit/execution/test_ejournal.py::test_entries_and_every_ai_action_never_fall_back[record2]"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M18-ej-torn-tail-accepted-on-reopen",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/execution/test_ejournal.py::test_torn_tail_refuses_append_and_preserves_every_original_byte"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M19-ej-new-file-directory-fsync-skipped",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M20-safety-record-accepts-non-reduce-only-exit",
+   "log": "rerun-M20-M22-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M21-emergency-config-directory-fsync-skipped",
+   "log": "rerun-M20-M22-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M22-emergency-config-equal-generation-overwrite",
+   "log": "rerun-M20-M22-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M23-chain-conflict-becomes-io-fallback",
+   "log": "campaign-legB.log",
+   "verdict": "KILLED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "failed": 1,
+    "passed": 208
+   },
+   "group_failed": [
+    "FAILED tests/unit/execution/test_ejournal.py::test_collision_never_turns_into_an_io_fallback"
+   ],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "M24-volatile-accepts-non-safety-record",
+   "log": "campaign-legB.log",
+   "verdict": "SURVIVED",
+   "restored_byte_exact": true,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  },
+  {
+   "id": "CONTROL-AFTER",
+   "log": "campaign-legB.log",
+   "verdict": null,
+   "restored_byte_exact": null,
+   "witness": null,
+   "witness_exit": null,
+   "group_counts": {
+    "deselected": 4,
+    "passed": 209
+   },
+   "group_failed": [],
+   "extra_exit": null,
+   "extra_failed": null,
+   "killed_outside_group": null
+  }
+ ]
+}

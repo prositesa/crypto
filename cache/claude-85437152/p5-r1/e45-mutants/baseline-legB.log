@@ -1,0 +1,183 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_e4_audit.py tests/unit/store/test_e4_journal.py tests/unit/store/test_e4_migrate.py tests/unit/store/test_e4_paper.py tests/unit/store/test_e4_repositories.py tests/unit/store/test_e4_risk.py tests/unit/store/test_e4_tx1.py tests/unit/store/test_amendments.py tests/unit/store/test_execution_runtime.py tests/unit/store/test_risk_publication.py tests/unit/execution/test_ejournal.py tests/unit/execution/test_emergency_config.py tests/unit/execution/test_ej_replay.py tests/unit/execution/test_journal_sink_contract.py tests/unit/service/test_execution_store.py
+........................................................................ [ 33%]
+........................................................................ [ 67%]
+.................................................................FFFF    [100%]
+=================================== FAILURES ===================================
+_ test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop _
+
+tmp_path = PosixPath('/scratch/basetemp/test_service_native_startup_lo0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x778261958e50>
+
+    def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        settings = configured(tmp_path)
+        events: list[str] = []
+        stream = io.StringIO()
+        ports = actual_ports(settings, events, stream)
+        stop = asyncio.Event()
+        stop.set()
+        observed: list[SchemaFact] = []
+        actual_open = ExecutionStoreRuntime.open_writer
+    
+        def capture(
+            owner: ExecutionStoreRuntime, database: DatabaseSettings, *, wait_for_dead_holder: bool
+        ) -> SchemaFact:
+            fact = actual_open(owner, database, wait_for_dead_holder=wait_for_dead_holder)
+            observed.append(fact)
+            return fact
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(ExecutionStoreRuntime, "open_writer", capture)
+            assert asyncio.run(app.run_service(settings, ports, stop=stop)) == 0
+        assert len(observed) == 1
+        assert observed[0].database_name == "core.db"
+>       assert observed[0].version == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version
+
+tests/unit/service/test_execution_store.py:157: AssertionError
+_ test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready _
+
+tmp_path = PosixPath('/scratch/basetemp/test_service_normal_heartbeat_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77825fdd8c20>
+
+    def test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        settings = configured(tmp_path)
+        events: list[str] = []
+        ports = actual_ports(settings, events, io.StringIO())
+        stop = asyncio.Event()
+        observed: list[CoreHealth] = []
+        actual = app.Heartbeat.write
+    
+        def write(owner: app.Heartbeat, health: CoreHealth) -> None:
+            actual(owner, health)
+            observed.append(health)
+            stop.set()
+    
+        monkeypatch.setattr(app.Heartbeat, "write", write)
+        assert asyncio.run(app.run_service(settings, ports, stop=stop)) == 0
+        assert observed[0].store_state in {"PASS", "WARN"}
+        assert observed[0].preflight_state == "UNVERIFIED"
+        assert observed[0].vault_state == "KEY_MISSING"
+        assert events[-4:] == ["socket.close", "hub.stop", "transports.close", "vault.close"]
+>       assert_writer_released(settings, ports)
+
+tests/unit/service/test_execution_store.py:192: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_service_normal_heartbeat_0/data...nue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0, 'runtime.heartbeat.interval_s': 0}))
+ports = <trader.sys.service.app.ServicePorts object at 0x77825f3ebdc0>
+
+    def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
+        with pytest.raises(WriterClosedError, match="EXECUTION_STORE_NOT_OPEN"):
+            ports.store.grade()
+        reopened = ExecutionStoreRuntime(ports.clock, journal_timeout_ms=777)
+        try:
+            fact = reopened.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            assert fact.database_name == "core.db"
+>           assert fact.version == 1
+E           AssertionError: assert 3 == 1
+E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version
+
+tests/unit/service/test_execution_store.py:63: AssertionError
+____ test_service_hub_failure_closes_real_writer_and_other_owned_resources _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_service_hub_failure_close0')
+
+    def test_service_hub_failure_closes_real_writer_and_other_owned_resources(tmp_path: Path) -> None:
+        settings = configured(tmp_path)
+        events: list[str] = []
+        ports = actual_ports(settings, events, io.StringIO(), fail_start=True)
+        # The offline market seam fails after the actual FULL schema/startup audit.
+        with pytest.raises(OSError, match="PRIVATE-ERROR"):
+            asyncio.run(app.run_service(settings, ports))
+        assert "vault.close" in events
+        assert "socket.start" not in events
+>       assert_writer_released(settings, ports)
+
+tests/unit/service/test_execution_store.py:204: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_service_hub_failure_close0/data...nue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0, 'runtime.heartbeat.interval_s': 0}))
+ports = <trader.sys.service.app.ServicePorts object at 0x77825f3ea860>
+
+    def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
+        with pytest.raises(WriterClosedError, match="EXECUTION_STORE_NOT_OPEN"):
+            ports.store.grade()
+        reopened = ExecutionStoreRuntime(ports.clock, journal_timeout_ms=777)
+        try:
+            fact = reopened.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            assert fact.database_name == "core.db"
+>           assert fact.version == 1
+E           AssertionError: assert 3 == 1
+E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version
+
+tests/unit/service/test_execution_store.py:63: AssertionError
+_ test_service_startup_audit_failure_never_starts_market_and_releases_actual_store _
+
+tmp_path = PosixPath('/scratch/basetemp/test_service_startup_audit_fai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77825fdd9d30>
+
+    def test_service_startup_audit_failure_never_starts_market_and_releases_actual_store(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        settings = configured(tmp_path)
+        events: list[str] = []
+        ports = actual_ports(settings, events, io.StringIO())
+    
+        def failed(*_args: object, **_kwargs: object) -> None:
+            raise OSError("synthetic durable startup audit failure")
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(AuditLog, "append", failed)
+            with pytest.raises(OSError, match="synthetic durable startup audit failure"):
+                asyncio.run(app.run_service(settings, ports))
+        assert "runtime.enter" not in events
+        assert "vault.close" in events
+>       assert_writer_released(settings, ports)
+
+tests/unit/service/test_execution_store.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+settings = Settings(bootstrap=BootstrapConfig(paths=PathsSection(data_dir='/scratch/basetemp/test_service_startup_audit_fai0/data...nue.kraken.collar_margin': 0, 'venue.kraken.trailing_max': 0, 'venue.fixed_ip': 0, 'runtime.heartbeat.interval_s': 0}))
+ports = <trader.sys.service.app.ServicePorts object at 0x77825f3e8ee0>
+
+    def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
+        with pytest.raises(WriterClosedError, match="EXECUTION_STORE_NOT_OPEN"):
+            ports.store.grade()
+        reopened = ExecutionStoreRuntime(ports.clock, journal_timeout_ms=777)
+        try:
+            fact = reopened.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            assert fact.database_name == "core.db"
+>           assert fact.version == 1
+E           AssertionError: assert 3 == 1
+E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version
+
+tests/unit/service/test_execution_store.py:63: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_execution_store.py::test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop
+FAILED tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready
+FAILED tests/unit/service/test_execution_store.py::test_service_hub_failure_closes_real_writer_and_other_owned_resources
+FAILED tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store
+4 failed, 209 passed in 110.04s (0:01:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:17:35.989145+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159364, "steps": {"snapshot": {"exit": 0, "seconds": 191.1, "tail": "{\"files\": 1708, \"directories\": 168, \"skipped\": 0}", "files": 1708, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 5.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 114.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 209}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_execution_store.py::test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop", "kind": "failed", "fingerprint": "8e8e8bcda4c11ce9463d098e16f8a5a3e98e74beb2f91fa23e634cd8d58c9338", "lines": ["E       AssertionError: assert 3 == 1", "E        +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"]}, {"id": "tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready", "kind": "failed", "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56", "lines": ["E           AssertionError: assert 3 == 1", "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"]}, {"id": "tests/unit/service/test_execution_store.py::test_service_hub_failure_closes_real_writer_and_other_owned_resources", "kind": "failed", "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56", "lines": ["E           AssertionError: assert 3 == 1", "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"]}, {"id": "tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store", "kind": "failed", "fingerprint": "551a873349b6c8ec0639808b9c33a0aaaede6c4e473d88fef988572e7cfb1a56", "lines": ["E           AssertionError: assert 3 == 1", "E            +  where 3 = SchemaFact(database_name='core.db', version=3, migration_name='0003_risk_publication.sql', checksum='bae3613c97dff612f7f663a6b7a16f033d0fe3b66a75e81d131b73ef55c0c812', schema_sha256='582a9a4a61daa68554b66d685445de5d11ac5927f77034fd585dd0509e6964b2', observed_utc_ns=1800000000000000000).version"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_execution_store.py::test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop
+  - failed: tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready
+  - failed: tests/unit/service/test_execution_store.py::test_service_hub_failure_closes_real_writer_and_other_owned_resources
+  - failed: tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store
+RED e45-mut-baseline: pytest-B: 5 finding(s)
+exit=1

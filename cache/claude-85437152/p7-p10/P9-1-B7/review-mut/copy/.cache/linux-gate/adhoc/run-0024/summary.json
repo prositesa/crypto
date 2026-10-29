@@ -1,0 +1,61 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_review_b7_kills.py::test_k03_an_effective_switch_stays_current_while_a_later_one_waits"
+ ],
+ "started_utc": "2026-10-29T14:24:43.723381+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 58.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_review_b7_kills.py::test_k03_an_effective_switch_stays_current_while_a_later_one_waits",
+      "kind": "failed",
+      "fingerprint": "d82479f8beb5fc07db3661ca344a31c9ca9e469065167b3cdbd5fa8ea2428454",
+      "lines": [
+       "E           AssertionError: assert ('acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ') == ('acc_413ZZQ95CDMZCQV6X4PADTR2SP', 'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ')",
+       "E",
+       "E             At index 0 diff: 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD' != 'acc_413ZZQ95CDMZCQV6X4PADTR2SP'",
+       "E",
+       "E             Full diff:",
+       "E               (",
+       "E             -     'acc_413ZZQ95CDMZCQV6X4PADTR2SP',",
+       "E             +     'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD',",
+       "E                   'acc_YAZX7HQSJV7W7KFG1W5XSK4AKJ',",
+       "E               )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

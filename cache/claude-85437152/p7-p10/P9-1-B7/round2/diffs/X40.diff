@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -789,7 +789,7 @@
+         a gate on its value (AP-40).
+         """
+         book = AccountBook.of(self._runtime.journal)
+-        active = book.current(provider, self._runtime.clock.now_utc_ns())
++        active = book.last_recorded(provider)
+         row = None if active is None else book.account(provider, active.account_id)
+         if row is None or row.removed_utc_ns is not None or row.terms_status is None:
+             raise ActionRefusedError("TERMS_RECORD_REQUIRED")

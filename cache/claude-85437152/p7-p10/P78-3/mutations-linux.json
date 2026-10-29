@@ -1,0 +1,322 @@
+{
+ "F3": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "remove the SIG_IGN handler",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill"
+  ]
+ },
+ "F1": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "drop the last stdout line",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/k01-status-signed-in]"
+  ]
+ },
+ "F2": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "ignore the scenario exit code",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s02-schema-unsatisfiable]"
+  ]
+ },
+ "F4": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "inherit the parent environment's values in the observation",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "FAILED tests/unit/brain/test_fakecli.py::test_the_observation_names_every_variable_but_copies_only_allow_listed_values"
+  ]
+ },
+ "M01": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "a non-zero exit with valid JSON is OK",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_answer_never_counts_with_a_failing_exit_a_signal_or_a_stop"
+  ]
+ },
+ "M02": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "is_error ignored",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error"
+  ]
+ },
+ "M03": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "empty output (exit 0) becomes an answer",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer"
+  ]
+ },
+ "M04": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "the result/response text is parsed when structured_output is missing",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text"
+  ]
+ },
+ "M23": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "the lockdown init event ignored (L0 side)",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_claude_answer_is_read_field_by_field",
+   "  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through"
+  ]
+ },
+ "M27": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "authMethod api_key accepted",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[]"
+  ]
+ },
+ "M31a": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "a server throttle taken as QUOTA (spec row)",
+  "tests": [
+   "tests/unit/brain/test_fixture_conformance.py",
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_specs.py",
+   "tests/unit/brain/test_brain_status.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]"
+  ]
+ },
+ "M31b": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_wire.py",
+  "desc": "a server throttle taken as QUOTA (state effect)",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_wire.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+  "restored_sha256": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+  "evidence": [
+   "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+  ]
+ },
+ "M61": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "the URL allow-list removed (L0 side)",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]"
+  ]
+ },
+ "M68": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "a password prompt not refused (L0 side)",
+  "tests": [
+   "tests/unit/brain/test_cli_parsers.py",
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]"
+  ]
+ },
+ "M19": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "GH_TOKEN in the allow-list",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[GH_TOKEN]"
+  ]
+ },
+ "M22": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "--tools \"\" dropped",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set"
+  ]
+ },
+ "M24a": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "agy auto-update env removed",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants"
+  ]
+ },
+ "M24b": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "claude auto-update env removed",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants"
+  ]
+ },
+ "M28": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "--bare added",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set"
+  ]
+ },
+ "M29": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_specs.py",
+  "desc": "CLAUDE_CODE_OAUTH_TOKEN allowed (name and its suffix rule)",
+  "tests": [
+   "tests/unit/brain/test_specs.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "restored_sha256": "291b3bc8f7c976d54f52ba3ca2c307dcff9490cd6c4e2d67c73387a036e2ea04",
+  "evidence": [
+   "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]"
+  ]
+ }
+}

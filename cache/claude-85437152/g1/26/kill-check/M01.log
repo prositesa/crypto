@@ -1,0 +1,44 @@
+M01 portal_view.py: _not_negative refuses zero (zero commission/slippage/maint margin)
+edits: [["    if number < 0:\n", "    if number <= 0:\n"]]
+exit=1
+
+F...F.................                                                   [100%]
+================================== FAILURES ===================================
+_____________ test_k01_zero_costs_and_zero_maintenance_are_valid ______________
+
+    def test_k01_zero_costs_and_zero_maintenance_are_valid() -> None:
+>       assert NetPnl(gross=D("1"), commission=D(0), funding=D(0), slippage=D(0)).net == D("1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.tmp-mut\kill\test_kill_pr26.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:7: in __init__
+    ???
+.tmp-mut\src\trader_domain\portal_view.py:124: in __post_init__
+    _not_negative(self.commission, "commission")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+value = Decimal('0'), what = 'commission'
+
+    def _not_negative(value: object, what: str) -> Fraction:
+        number = _finite(value, what)
+        if number <= 0:
+>           raise ValueError(f"{what} must not be negative")
+E           ValueError: commission must not be negative
+
+.tmp-mut\src\trader_domain\portal_view.py:45: ValueError
+___________________ test_k06_funding_must_be_native_decimal ___________________
+
+    def test_k06_funding_must_be_native_decimal() -> None:
+        bad: Any = 1.0
+>       with pytest.raises(ValueError, match="native finite Decimal"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'native finite Decimal'
+E         Actual message: 'commission must not be negative'
+
+.tmp-mut\kill\test_kill_pr26.py:45: AssertionError
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k01_zero_costs_and_zero_maintenance_are_valid
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k06_funding_must_be_native_decimal
+2 failed, 20 passed in 1.00s

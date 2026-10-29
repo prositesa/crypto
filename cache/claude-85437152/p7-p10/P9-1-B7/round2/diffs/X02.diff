@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -107,7 +107,7 @@
+         return False, None
+     if any(row.until_utc_ns is None for row in active):
+         return True, None
+-    return True, max(row.until_utc_ns for row in active if row.until_utc_ns is not None)
++    return True, min(row.until_utc_ns for row in active if row.until_utc_ns is not None)
+ 
+ 
+ class _Projection:

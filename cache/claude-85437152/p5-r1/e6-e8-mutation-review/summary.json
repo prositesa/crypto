@@ -1,0 +1,353 @@
+{
+  "source": "origin/codex/p5-e2-order-state f3e0b7be366a94b24755358af34f7df73162c65a (detached)",
+  "note": "review-only scratch witnesses under .tmp-review-witness were never committed; copies kept in witness/ here",
+  "total": 25,
+  "killed_by_existing": 17,
+  "survived_existing": 8,
+  "mutants": [
+    {
+      "mutant": "E8-amend-facts-unchecked",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Windows .venv",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[client]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[hash]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[id]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[place-response]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[protect]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[reduce]",
+        ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[unknown]"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "E8-coinm-algo-verified",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_endpoints.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_coin_m_algo_unknown_parameters_never_become_verified_by_candidate_enabled_flag"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a"
+    },
+    {
+      "mutant": "E8-envelope-binding-dropped",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Windows .venv",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w2_context_envelope_must_equal_request_envelope_even_with_matching_hash"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "E8-licence-without-phase-gate",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/license.py",
+      "run": "Linux leg B",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects",
+        ".tmp-review-witness/test_witness_pure.py::test_w6_licence_is_never_minted_with_only_first_five_phases"
+      ],
+      "restored_sha256": "a5729ef1189a89f392fa40a903f57de33a1d9ef1dbaa2e72cb74d36d9c1e311e"
+    },
+    {
+      "mutant": "E8-local-refusal-as-unknown",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/adapters/binance/test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket"
+      ],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "E8-registry-row-unbound",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Windows .venv",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w3_registry_row_must_equal_the_local_builder_row[other_operation]",
+        ".tmp-review-witness/test_witness_pure.py::test_w3_registry_row_must_equal_the_local_builder_row[other_path]"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "E8-workingtype-pin-dropped",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Windows .venv",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w4_algo_working_type_and_price_protect_are_pinned[contract_price]",
+        ".tmp-review-witness/test_witness_pure.py::test_w4_algo_working_type_and_price_protect_are_pinned[price_protect]"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "F01-open-cid-reuse",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_open_duplicate_client_id_is_not_executed_twice"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F02-reduce-only-grows",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[-0.005-BUY]",
+        "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_clamps_remaining_position[0.005-SELL]",
+        "tests/contract/venue/test_fake_fidelity.py::test_reduce_only_rechecks_after_foreign_position_flip"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F03-query-lag-ignored",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_query_lag_preserves_truth_and_returns_prior_observation"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F04-503-executed",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_execution_truth_is_independent_of_response[unavailable"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F05-z-last-qty",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_cumulative_filled_quantity_never_decreases"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F06-conditional-on-order",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[dapi-STOP",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[dapi-STOP_MARKET",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[dapi-TAKE_PROFIT",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[dapi-TAKE_PROFIT_MARKET",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[dapi-TRAILING_STOP_MARKET",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[fapi-STOP",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[fapi-STOP_MARKET",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[fapi-TAKE_PROFIT",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[fapi-TAKE_PROFIT_MARKET",
+        "tests/contract/venue/test_fake_fidelity.py::test_conditionals_do_not_enter_normal_store[fapi-TRAILING_STOP_MARKET"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "F07-dapi-own-weight-pool",
+      "task": "E6",
+      "file": "tests/contract/venue/binance_venue.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/contract/venue/test_fake_fidelity.py::test_ip_weight_is_shared_between_fapi_and_dapi"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "a40de344178cbeeb36fd27e09662190d46231bbe6d805fd9ef9126ec56097cef"
+    },
+    {
+      "mutant": "M5-27-place-avgprice-snapshot",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_face.py",
+      "run": "Windows .venv",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot"
+      ],
+      "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c"
+    },
+    {
+      "mutant": "M5-83-batchorders-row",
+      "task": "E8",
+      "file": "src/trader/adapters/binance/trade_endpoints.py",
+      "run": "Windows .venv",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+        "tests/unit/adapters/binance/test_trade_face.py::test_foreign_reply_is_unknown_and_never_retried",
+        "tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill",
+        "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[CONNECT]",
+        "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[READ]",
+        "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[WRITE]",
+        "tests/unit/adapters/binance/test_trade_face.py::test_mutable_context_alias_cannot_change_wire_after_hash_check_and_rate_await",
+        "tests/unit/adapters/binance/test_trade_face.py::test_shared_rate_producer_refusal_never_reaches_gate"
+      ],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_pure.py::test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot"
+      ],
+      "restored_sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a"
+    },
+    {
+      "mutant": "S01-peer-check-after-io",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte"
+      ],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S02-peer-uid-flipped",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_actual_unix_kernel_wrong_peer_is_rejected_before_any_bytes"
+      ],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte"
+      ],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S03-connect-may-have-reached",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_connect_failure_is_local_not_a_forged_remote_outcome"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S04-reply-cap-dropped",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[oversize]"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S05-reply-id-unbound",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_actual_unix_framing_and_after_send_unknown_semantics[wrong_id]",
+        "tests/unit/transport/test_sbox_client.py::test_reply_outer_is_closed_and_inner_id_is_bound[id]"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S06-noncanonical-reply",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo[escape]",
+        "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo[member_order]",
+        "tests/unit/transport/test_sbox_client.py::test_noncanonical_outer_reply_is_local_refusal_without_payload_echo[whitespace]"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S07-software-lock-skipped",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_missing_admission_method_is_closed_before_profile_or_socket",
+        "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[1]",
+        "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[False]",
+        "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[None]",
+        "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[true]",
+        "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[value4]"
+      ],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects"
+      ],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S08-reply-frame-ceiling-dropped",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "SURVIVED",
+      "killing_existing_tests": [],
+      "review_witness_kills": [
+        ".tmp-review-witness/test_witness_linux.py::test_w8_reply_frame_ceiling_bites_long_before_a_long_caller_deadline"
+      ],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    },
+    {
+      "mutant": "S09-key-tls-peer-mode-accepted",
+      "task": "E7",
+      "file": "src/trader/adapters/base/sbox_client.py",
+      "run": "Linux leg B",
+      "existing_suite": "KILLED",
+      "killing_existing_tests": [
+        "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value4]",
+        "tests/unit/transport/test_sbox_client.py::test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection[value5]"
+      ],
+      "review_witness_kills": [],
+      "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054"
+    }
+  ]
+}

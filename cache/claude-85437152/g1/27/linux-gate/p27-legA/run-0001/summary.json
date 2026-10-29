@@ -1,0 +1,39 @@
+{
+ "label": "p27-legA",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T14:59:16.920060+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 138696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 43.5,
+   "tail": "{\"files\": 1567, \"directories\": 162, \"skipped\": 0}",
+   "files": 1567,
+   "directories": 162,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 405.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1277
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

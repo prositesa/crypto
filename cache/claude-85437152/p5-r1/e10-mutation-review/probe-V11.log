@@ -1,0 +1,21 @@
+.F..........                                                             [100%]
+================================== FAILURES ===================================
+____________ test_probe_v11_stop_triggers_when_mark_equals_trigger ____________
+
+    def test_probe_v11_stop_triggers_when_mark_equals_trigger() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(_algo(engine.profile, serial=2, side=Side.SELL))
+        clock.advance_ns(1)
+        engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark="98", contract="98",
+                             bids=(("97", "10"),), asks=(("99", "10"),)))
+>       assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...er_id=None, extreme=None, activated=False, updated_ns=1800000000000000000, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:93: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v11_stop_triggers_when_mark_equals_trigger - AssertionErr...
+1 failed, 11 passed in 9.53s

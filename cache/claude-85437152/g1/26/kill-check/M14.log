@@ -1,0 +1,20 @@
+M14 guard_view.py: VERIFIED no longer requires an exchange order id
+edits: [["            or self.exchange_order_id is None\n        ):\n", "        ):\n"]]
+exit=1
+
+............F.........                                                   [100%]
+================================== FAILURES ===================================
+_____ test_k13_k14_verified_requires_each_field_alone[exchange_order_id] ______
+
+field = 'exchange_order_id'
+
+    @pytest.mark.parametrize("field", ["stop_price", "verified_at_utc_ns", "exchange_order_id"])
+    def test_k13_k14_verified_requires_each_field_alone(field: str) -> None:
+>       with pytest.raises(ValueError, match="verified protection requires"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+.tmp-mut\kill\test_kill_pr26.py:76: Failed
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k13_k14_verified_requires_each_field_alone[exchange_order_id]
+1 failed, 21 passed in 1.05s

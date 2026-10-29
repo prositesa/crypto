@@ -1,0 +1,32 @@
+# V08: GTD expiry off by one (> instead of >=)
+# file: src/trader_domain/venue_core.py
+# old:
+            if expiry is not None and now // NS_PER_MS >= expiry:
+
+# new:
+            if expiry is not None and now // NS_PER_MS > expiry:
+
+# rc=1
+
+................................................F....................... [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+________ test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book _________
+
+    def test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book() -> None:
+        p = profile(latency_ns=2_000_000)
+        engine, clock = core(p)
+        engine.observe(frame())
+        delayed = engine.accept(order(p, price="102", tif=TimeInForce.GTD))
+        assert not delayed.fills
+        clock.advance_ns(1_000_000)
+        engine.advance()
+>       assert engine.orders[delayed.order_id].status is OrderStatus.CANCELED
+E       AssertionError: assert <OrderStatus.NEW: 'NEW'> is <OrderStatus.CANCELED: 'CANCELED'>
+E        +  where <OrderStatus.NEW: 'NEW'> = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <OrderStatus.CANCELED: 'CANCELED'> = OrderStatus.CANCELED
+
+tests\unit\sim\test_venue_core.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_gtd_cancels_at_exact_expiry_and_latency_uses_later_book
+1 failed, 87 passed in 4.95s

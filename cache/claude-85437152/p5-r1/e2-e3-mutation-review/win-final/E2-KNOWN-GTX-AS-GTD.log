@@ -1,0 +1,24 @@
+..F.....................FF...........................F                   [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+     +  where <TimeInForce.GTD: 'GTD'> = OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False).tif
+     +    where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False) = DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None).request
+     +  and   <TimeInForce.GTX: 'GTX'> = Tif.GTX
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_plan.py:135: AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+E   AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+     +  where <TimeInForce.GTD: 'GTD'> = OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False).tif
+     +    where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False) = DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None).request
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_plan.py:457: AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+E   AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+     +  where <TimeInForce.GTD: 'GTD'> = OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False).tif
+     +    where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False) = DispatchPlan(approved=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f75... remainder_policy=<RemainderPolicy.CANCEL_AFTER_FIRST_FILL: 'CANCEL_AFTER_FIRST_FILL'>), entry_cancel_due_mono_ns=None).request
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_plan.py:457: AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+E   AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+     +  where <TimeInForce.GTD: 'GTD'> = OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<Contract...('0.030'), price=Decimal('82760.00'), tif=<TimeInForce.GTD: 'GTD'>, good_till_date_ms=1791620104000, reduce_only=False).tif
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_intent_table.py:437: AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTX]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]
+FAILED tests/unit/execution/test_intent_table.py::test_native_planner_entry_conversion_remains_authorized[GTX]
+4 failed, 50 passed in 10.51s

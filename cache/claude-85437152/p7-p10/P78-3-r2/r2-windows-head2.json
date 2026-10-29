@@ -1,0 +1,280 @@
+{
+ "RP1-claude-dir-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-0755-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0750-root-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-0755-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-0755-other-owner]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 145 passed, 3 skipped in 1.44s"
+  ]
+ },
+ "RP2-claude-auth-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-root-owner]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 147 passed, 3 skipped in 1.06s"
+  ]
+ },
+ "RP3-gemini-dir-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir1-0750-root-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir1-0755-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir2-0750-root-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir2-0755-other-owner]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 145 passed, 3 skipped in 0.95s"
+  ]
+ },
+ "RP4-account-ancestor-no-traverse": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "an account-owned ancestor without its owner execute bit passes",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-account-no-traverse-0600]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-account-no-traverse-0655]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-ancestor-account-no-traverse-0600]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-ancestor-account-no-traverse-0655]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 145 passed, 3 skipped in 0.92s"
+  ]
+ },
+ "RP4b-account-ancestor-other-x": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "an account-owned ancestor is judged by the others' execute bit (0655 passes)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-account-0700]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-account-no-traverse-0655]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-ancestor-account-0700]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-ancestor-account-no-traverse-0655]"
+  ],
+  "failed_count": 4,
+  "errors": [],
+  "summary": [
+   "4 failed, 145 passed, 3 skipped in 0.97s"
+  ]
+ },
+ "RP5-claude-negative-uid": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude call_refusal accepts a negative account uid (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-account-uid-negative]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 148 passed, 3 skipped in 0.95s"
+  ]
+ },
+ "RP6-gemini-bool-uid": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini call_refusal accepts uid True (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-account-uid-bool]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 148 passed, 3 skipped in 0.78s"
+  ]
+ },
+ "RP7-gemini-auth-owner-first": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini auth_file_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-auth-0644-other-owner]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-auth-0644-root-owner]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 147 passed, 3 skipped in 0.82s"
+  ]
+ },
+ "RP8-claude-dir-mode-before-kind": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: mode checked before kind",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-file-0644]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-dir1-file-0644]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-home-file-0644]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 146 passed, 3 skipped in 0.91s"
+  ]
+ },
+ "RP9-claude-auth-mode-before-kind": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: mode checked before kind",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-dir-0755]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 148 passed, 3 skipped in 0.92s"
+  ]
+ },
+ "RP9b-gemini-auth-mode-before-kind": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini auth_file_refusal: mode checked before kind",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-auth-dir-0755]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 148 passed, 3 skipped in 1.00s"
+  ]
+ },
+ "RP9c-gemini-dir-mode-before-kind": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini account_dir_refusal: mode checked before kind",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir1-file-0644]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir2-file-0644]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 147 passed, 3 skipped in 0.86s"
+  ]
+ },
+ "RP10-ancestor-mode-before-owner": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude ancestor_refusal: mode checked before owner",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-other-owner-0777]",
+   "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-ancestor-other-owner-0777]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 147 passed, 3 skipped in 0.90s"
+  ]
+ }
+}

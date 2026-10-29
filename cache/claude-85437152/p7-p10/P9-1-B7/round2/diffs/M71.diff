@@ -1,0 +1,20 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -847,7 +847,7 @@
+         native = BrainCallResult.model_validate(
+             result.model_dump(mode="python", warnings="error"), strict=True
+         )
+-        pending = self._pending.get(native.request_id)
++        pending = self._pending.get(native.request_id) or next(iter(self._pending.values()), None)
+         if (
+             pending is None
+             or pending.session is not session
+@@ -916,7 +916,7 @@
+         if debit.purpose is CallPurpose.PROBE:
+             self._probe(pending, native)
+         self._state(native)
+-        del self._pending[native.request_id]
++        del self._pending[pending.debit.request_id]
+         receipt = CallReceipt(native, parsed, entry.record_hash)
+         if not pending.queued.future.done():
+             pending.queued.future.set_result(receipt)

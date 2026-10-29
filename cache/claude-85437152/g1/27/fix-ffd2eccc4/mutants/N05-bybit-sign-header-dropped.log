@@ -1,0 +1,23 @@
+mutant N05-bybit-sign-header-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+    "x-bapi-sign",
+
++++ new
+
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (3.7s)
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-X-BAPI-SIGN: abababababababababababababababababababababababababababababababab-abababababababababababababababababababababababababababababababab]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-sign]
+        ):
+>           assert len(scan_text(text)) == 1, text
+E           AssertionError: x-bapi-sign: aB1aB1aB1aB1aB1aB1
+E           assert 0 == 1
+E            +  where 0 = len(())
+E            +    where () = scan_text('x-bapi-sign: aB1aB1aB1aB1aB1aB1')
+
+tests\security\test_secret_sinks.py:311: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[KEY_HEADER-X-BAPI-SIGN: abababababababababababababababababababababababababababababababab-abababababababababababababababababababababababababababababababab]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-sign]
+2 failed, 100 passed in 1.69s

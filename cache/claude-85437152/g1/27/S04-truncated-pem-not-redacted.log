@@ -1,0 +1,24 @@
+mutant S04-truncated-pem-not-redacted
+target src/trader/obs/sink_scanner.py
+--- old
+            r"(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|\Z)",
+
++++ new
+            r"(?:-----END [A-Z0-9 ]*PRIVATE KEY-----)",
+
+
+pytest rc=0 (5.6s)
+.....................................                                    [100%]
+37 passed in 0.46s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+    assert [x.kind for x in f] == [SecretKind.PRIVATE_KEY], f
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ()

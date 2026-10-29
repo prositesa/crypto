@@ -1,0 +1,127 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[oversized_header]",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[eleven_frames_in_a_second]",
+  "failed: tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused"
+ ],
+ "started_utc": "2026-10-29T14:53:39.871339+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.0,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 72.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 185
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped",
+      "kind": "failed",
+      "fingerprint": "d9763a5110d34d6f9e512c5f97af592086b0e612b721e1ac61c63e960b17aa7b",
+      "lines": [
+       "E           AssertionError: assert [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>)]",
+       "E",
+       "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>,",
+       "E                       1131,",
+       "E                       <ProviderId.CLAUDE_CLI: 'claude_cli'>,",
+       "E                   ),",
+       "E             +     (",
+       "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E             +         1131,",
+       "E             +         None,",
+       "E             +     ),",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[oversized_header]",
+      "kind": "failed",
+      "fingerprint": "07467bb33bd221aaa7dab443d9f2ee95bb46da3b853280a9b28368513d45ef9d",
+      "lines": [
+       "E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]",
+       "E",
+       "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E                       1131,",
+       "E                       None,",
+       "E                   ),",
+       "E             +     (",
+       "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E             +         1131,",
+       "E             +         None,",
+       "E             +     ),",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[eleven_frames_in_a_second]",
+      "kind": "failed",
+      "fingerprint": "07467bb33bd221aaa7dab443d9f2ee95bb46da3b853280a9b28368513d45ef9d",
+      "lines": [
+       "E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]",
+       "E",
+       "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)",
+       "E",
+       "E             Full diff:",
+       "E               [",
+       "E                   (",
+       "E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E                       1131,",
+       "E                       None,",
+       "E                   ),",
+       "E             +     (",
+       "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,",
+       "E             +         1131,",
+       "E             +         None,",
+       "E             +     ),",
+       "E               ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused",
+      "kind": "failed",
+      "fingerprint": "6d730bf42b70caa421a93260f95b664f729633cd63de4ef9a18753afe06dbd3c",
+      "lines": [
+       "E           ConnectionResetError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

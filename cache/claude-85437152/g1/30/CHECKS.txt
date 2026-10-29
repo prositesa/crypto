@@ -1,0 +1,6 @@
+﻿PR 30 (kimi/p20-first-run-wizard), Claude 85437152, 2026-10-29
+Tested tree: HEAD d733ccd52ccb6dab01e51d7cf3c0aebc88bccf20 (clean tracked tree: ''). linux_gate summary.json says head=unknown because it ran from a linked worktree.
+Linux leg A  PR30-WIZARD-A/run-0001: tests/unit/domain/test_wizard_model.py tests/architecture -> 1268 passed, 0 failed, 0 skipped, 0 deselected (GREEN)
+Linux leg B  PR30-WIZARD-B/run-0001: same paths -> 1268 passed, 0 failed, 0 skipped, 0 deselected (GREEN)
+Windows (.venv, PYTHONPATH=worktree src): pytest tests/unit/domain/test_wizard_model.py -> 33 passed
+Windows: ruff check, ruff format --check, mypy --strict on src/trader_domain/wizard_model.py tests/unit/domain/test_wizard_model.py -> clean

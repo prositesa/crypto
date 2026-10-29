@@ -1,0 +1,58 @@
+﻿........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+....................................F................................... [ 77%]
+........................................................................ [ 82%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+_ test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000001] _
+
+age_ns = 5000000001
+
+    @pytest.mark.parametrize("age_ns", [4_999_999_999, 5_000_000_000, 5_000_000_001])
+    def test_unjudged_depth_gate_age_is_independent_of_longer_economic_age(age_ns: int) -> None:
+        original = _case()
+        assert original[5].gate_policy is not None
+        assert original[5].book_terms.max_price_age_ns == 10_000_000_000
+        policy = replace(
+            original[5],
+            gate_policy=replace(original[5].gate_policy, depth_snapshot_max_age_ns=5_000_000_000),
+        )
+        case: Case = (*original[:5], policy, evaluate(*original[:5], policy))
+        assert _verified(case)
+        market = case[1].markets[0]
+        depth = market.liquidity.depth
+        assert depth is not None
+        depth = depth.model_copy(update={"as_of_utc_ns": case[1].now_utc_ns - age_ns})
+        judged = market.model_copy(
+            update={
+                "quality": market.quality.model_copy(update={"book_judged": True}),
+                "liquidity": market.liquidity.model_copy(update={"depth": depth}),
+            }
+        )
+        # The exact same depth passes the independent economic checks throughout.
+        judged_inputs = case[1].model_copy(update={"markets": (judged,)})
+>       assert _verified(_resealed(case, inputs=judged_inputs))
+E       AssertionError: assert False
+E        +  where False = _verified((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...aper_fee_effective_at_utc_ns=None, settlement_limits=None, settlement_total_loss_fraction=None, fast_limits=None), ...))
+E        +    where (TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...aper_fee_effective_at_utc_ns=None, settlement_limits=None, settlement_total_loss_fraction=None, fast_limits=None), ...) = _resealed((TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.MANUAL: 'MANUAL'>, strategy_version_id='brk_vol@v1.2...aper_fee_effective_at_utc_ns=None, settlement_limits=None, settlement_total_loss_fraction=None, fast_limits=None), ...), inputs=RiskInputs(book=<RiskBook.PAPER: 'PAPER'>, now_utc_ns=1791619201000000000, accounts=(AccountState(as_of_utc_ns=1791619...rence_symbol='BTCUSDT', as_of_ms=1791619201000),), settlement=None, basis=None, settlement_history=None, fast_use=None))
+
+tests\unit\risk\test_verify_gates.py:229: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/risk/test_verify_gates.py::test_unjudged_depth_gate_age_is_independent_of_longer_economic_age[5000000001]
+1 failed, 1476 passed in 275.33s (0:04:35)

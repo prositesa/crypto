@@ -1,0 +1,75 @@
+{
+ "RF2-launcher-world-writable@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "desc": "launcher written world-writable (0777) instead of 0755",
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "restored_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan",
+   "RED adhoc: pytest-B: 2 finding(s)"
+  ]
+ },
+ "RP1-claude-dir-owner-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]",
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "  - failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]",
+   "  - failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]",
+   "RED adhoc: pytest-B: 3 finding(s)"
+  ]
+ },
+ "RP2-claude-auth-owner-first@killers": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode (Linux real-tree cases too)",
+  "tests": [
+   "-k",
+   "not rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "  - step pytest-B failed with exit 1",
+   "  - failed: tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]",
+   "RED adhoc: pytest-B: 2 finding(s)"
+  ]
+ }
+}

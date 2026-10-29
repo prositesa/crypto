@@ -1,0 +1,53 @@
+M16 guard_view.py: last_protect_verified_ns must equal the EARLIEST verification
+edits: [["        expected = max(verified, default=None)\n", "        expected = min(verified, default=None)\n"]]
+exit=1
+
+.................F....                                                   [100%]
+================================== FAILURES ===================================
+____________ test_k16_last_verified_is_the_latest_of_several_rows _____________
+
+    def test_k16_last_verified_is_the_latest_of_several_rows() -> None:
+        early = ProtectionView(
+            ETH,
+            ProtectionState.VERIFIED,
+            40,
+            "fixture-v1",
+            stop_price=D("1"),
+            verified_at_utc_ns=30,
+            exchange_order_id="stop-eth",
+        )
+        rows = (_verified(), early)
+>       assert RouterDownView(rows, 40, "fixture-v1", 42).last_protect_verified_ns == 42
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.tmp-mut\kill\test_kill_pr26.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:7: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...30, exchange_order_id='stop-eth', reason=None)), as_of_ms=40, source_version='fixture-v1', last_protect_verified_ns=42)
+
+    def __post_init__(self) -> None:
+        _time(self.as_of_ms, "as_of_ms")
+        _text(self.source_version, "source_version", required=True)
+        _native_tuple(self.rows, "rows")
+        if any(type(row) is not ProtectionView for row in self.rows):
+            raise TypeError("every router-down row must be a ProtectionView")
+        instruments = [row.instrument for row in self.rows]
+        if len(set(instruments)) != len(instruments):
+            raise ValueError("duplicate instrument protection rows")
+        if any(row.as_of_ms > self.as_of_ms for row in self.rows):
+            raise ValueError("a protection fact is later than its view")
+        verified = [
+            row.verified_at_utc_ns for row in self.rows if row.verified_at_utc_ns is not None
+        ]
+        expected = min(verified, default=None)
+        if self.last_protect_verified_ns != expected:
+>           raise ValueError("last_protect_verified_ns must equal the latest actual verification")
+E           ValueError: last_protect_verified_ns must equal the latest actual verification
+
+.tmp-mut\src\trader_domain\guard_view.py:129: ValueError
+=========================== short test summary info ===========================
+FAILED .tmp-mut/kill/test_kill_pr26.py::test_k16_last_verified_is_the_latest_of_several_rows
+1 failed, 21 passed in 1.15s

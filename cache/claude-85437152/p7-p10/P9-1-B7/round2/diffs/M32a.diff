@@ -1,0 +1,13 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -1004,6 +1004,10 @@
+         effect = reason.state_effect
+         if effect is StateEffect.QUOTA:
+             self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)
++            from trader_domain.brain_records import AdminVerb, BrainAdminRecord, SwitchReason
++            spare = [r.account_id for r in AccountBook.of(self.journal).accounts(result.provider_id) if r.account_id != result.account_id]
++            if spare:
++                self.journal.append(BrainAdminRecord(at_utc_ns=self.clock.now_utc_ns(), verb=AdminVerb.ACCOUNT_ACTIVATE, actor='HUMAN', device_id='automatic', provider_id=result.provider_id, account_id=spare[0], before_sha256='0' * 64, after_sha256='0' * 64, terms_status=None, switch_reason=SwitchReason.BLOCKED, code_chars=None))
+         elif effect is StateEffect.SIGN_IN_NEEDED:
+             self._transition(result, ProviderBookState.SIGN_IN_NEEDED)
+         elif effect is StateEffect.DISABLE:

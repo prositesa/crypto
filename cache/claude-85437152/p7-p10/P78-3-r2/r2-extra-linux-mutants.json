@@ -1,0 +1,16 @@
+[
+ {
+  "id": "F3",
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "edits": [
+   [
+    "        signal.signal(signal.SIGTERM, signal.SIG_IGN)\n",
+    "        pass\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "desc": "remove the SIG_IGN handler (its killer runs on Linux only)"
+ }
+]

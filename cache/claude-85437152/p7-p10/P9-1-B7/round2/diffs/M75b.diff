@@ -1,0 +1,20 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -56,7 +56,7 @@
+ from trader.config.settings import Settings
+ from trader.config.vocab import AiReach, KeyClass
+ from trader_domain import brain_adminwire as aw
+-from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
++from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of, PLANS_OF
+ from trader_domain.brain_ids import MAX_INT64, Sha256Hex
+ from trader_domain.brain_records import (
+     GENESIS_HASH,
+@@ -832,7 +832,7 @@
+         """Pure prechecks of a generic action: (account, terms shown, sign-in session)."""
+         runtime, provider = self._runtime, native.provider_id
+         if native.verb is AdminVerb.ACCOUNT_ADD:
+-            register = None if native.plan is None else terms_of(provider, native.plan)
++            register = None if native.plan is None else (terms_of(provider, native.plan) or terms_of(provider, PLANS_OF[provider][0]))
+             if provider in API_KEY_PROVIDERS or register is None:
+                 raise ActionRefusedError("TERMS_RECORD_REQUIRED")
+             return account_id_of(provider, runtime.journal.tip), register.status, None

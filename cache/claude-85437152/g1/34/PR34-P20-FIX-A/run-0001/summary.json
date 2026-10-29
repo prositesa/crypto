@@ -1,0 +1,59 @@
+{
+ "label": "PR34-P20-FIX-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+ ],
+ "started_utc": "2026-10-29T15:57:39.091051+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140756,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 57.2,
+   "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}",
+   "files": 1566,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.2,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 508.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1463
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "kind": "failed",
+      "fingerprint": "9d97f1a7622d5d36efd7b5f6c50e08730f767bbb166ccc3d32864daaeb1c0321",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert result_code==0,(result_code,out,err,wiring.results)",
+       "E                    ^^^^^^^^^^^^^^",
+       "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liqu",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

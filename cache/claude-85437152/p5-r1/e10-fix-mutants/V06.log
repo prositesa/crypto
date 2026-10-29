@@ -1,0 +1,23 @@
+....................................................................F... [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+______________ test_market_cap_walks_then_expires_remainder_er9 _______________
+
+    def test_market_cap_walks_then_expires_remainder_er9() -> None:
+        engine, _ = core()
+        engine.observe(frame(asks=(("101", "1"), ("104", "2"), ("106", "9"))))
+        result = engine.accept(order(engine.profile, quantity="4"))
+>       assert [(fill.quantity, fill.price) for fill in result.fills] == [
+            (D(1), D(101)),
+            (D(2), D(104)),
+        ]
+E       AssertionError: assert [(Decimal('1'...cimal('106'))] == [(Decimal('1'...cimal('104'))]
+E         
+E         Left contains one more item: (Decimal('1'), Decimal('106'))
+E         Use -v to get more diff
+
+tests\unit\sim\test_venue_core.py:34: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_market_cap_walks_then_expires_remainder_er9
+1 failed, 149 passed in 3.20s

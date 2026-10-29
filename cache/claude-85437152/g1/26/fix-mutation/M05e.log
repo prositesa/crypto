@@ -1,0 +1,58 @@
+M05e portal_view.py: inverse drops the entry > 0 guard
+edits: [["    entry_price = _positive(entry, \"entry\")\n    mark_price = _positive(mark, \"mark\")\n    return _decimal(count", "    entry_price = Fraction(_finite(entry, \"entry\"))\n    mark_price = _positive(mark, \"mark\")\n    return _decimal(count"]]
+exit=1
+
+................................F
+================================== FAILURES ===================================
+_____ test_invalid_financial_domains_are_refused[upnl_inverse-arguments8] _____
+
+function = <function upnl_inverse at 0x0000019DAA35FAB0>
+arguments = (Decimal('1'), Decimal('1'), Decimal('0'), Decimal('100'))
+
+    @pytest.mark.parametrize(
+        ("function", "arguments"),
+        [
+            (roe, (D("1"), D(0))),
+            (margin_ratio, (D("1"), D(0))),
+            (margin_ratio, (D("-1"), D("10"))),
+            (r_multiple, (D("1"), D(0))),
+            (upnl_linear, (D("1"), D(0), D("100"))),
+            (upnl_linear, (D("1"), D("100"), D(0))),
+            (upnl_linear, (D("1"), D("100"), D("-1"))),
+            (upnl_inverse, (D("1"), D(0), D("100"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D(0), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("-1"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D(0))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D("-1"))),
+            (coin_value_usd, (D("1"), D(0))),
+        ],
+    )
+    def test_invalid_financial_domains_are_refused(function: Any, arguments: tuple[Any, ...]) -> None:
+        with pytest.raises(ValueError, match=r"above zero|must not be negative"):
+>           function(*arguments)
+
+tests\unit\domain\test_portal_view.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\portal_view.py:100: in upnl_inverse
+    return _decimal(count * size * (1 / entry_price - 1 / mark_price))
+                                    ^^^^^^^^^^^^^^^
+C:\Python314\Lib\fractions.py:714: in reverse
+    return monomorphic_operator(Fraction(a), b)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+a = Fraction(1, 1), b = Fraction(0, 1)
+
+    def _div(a, b):
+        """a / b"""
+        # Same as _mul(), with inversed b.
+        nb, db = b._numerator, b._denominator
+        if nb == 0:
+>           raise ZeroDivisionError('Fraction(%s, 0)' % db)
+E           ZeroDivisionError: Fraction(1, 0)
+
+C:\Python314\Lib\fractions.py:847: ZeroDivisionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_inverse-arguments8]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 32 passed in 1.44s

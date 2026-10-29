@@ -1,0 +1,93 @@
+﻿........................................................................ [  1%]
+........................................................................ [  2%]
+........................................................................ [  3%]
+......................................................sss............... [  5%]
+.........................FFF...FF....................................... [  6%]
+........................................................................ [  7%]
+........................................................................ [  9%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 14%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+................................................FFFFFFFFFFF......FFF.... [ 25%]
+...................ssss.s..............s.....ssss.s.....ssss.s.......... [ 26%]
+........................................................................ [ 27%]
+........................................................................ [ 28%]
+........................................................................ [ 30%]
+....................F................................................... [ 31%]
+........................................................................ [ 32%]
+..................F........FFFFFFF...................................... [ 34%]
+........................................................................ [ 35%]
+..................F............FFFFFFFFFFFFF...F........................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 43%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 47%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 53%]
+........................................................................ [ 55%]
+........................................................................ [ 56%]
+........................................................F............... [ 57%]
+C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe : Timeout (0:02:00)!
+At line:1 char:674
++ ... 4-23\shim"; C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m pytest  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Timeout (0:02:00)!:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Thread 0x00013e50 (most recent call first):
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 778 in _poll
+  File "C:\Python314\Lib\asyncio\windows_events.py", line 446 in select
+  File "C:\Python314\Lib\asyncio\base_events.py", line 2018 in _run_once
+  File "C:\Python314\Lib\asyncio\base_events.py", line 677 in run_forever
+  File "C:\Python314\Lib\asyncio\base_events.py", line 706 in run_until_complete
+  File "C:\Python314\Lib\asyncio\runners.py", line 128 in run
+  File "C:\Python314\Lib\asyncio\runners.py", line 205 in run
+  File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_2d4b76c0-7a4-36\tests\unit\brain\test_runner.py", line 344 in 
+test_local_in_flight_refusal_does_not_switch_accounts_and_releases_afterwards
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 167 in pytest_pyfunc_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\python.py", line 1707 in runtest
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 184 in pytest_runtest_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 250 in <lambda>
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 361 in from_call
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 249 in call_and_report
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 139 in runtestprotocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\runner.py", line 118 in pytest_runtest_protocol
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 408 in pytest_runtestloop
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 384 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 330 in wrap_session
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\main.py", line 377 in pytest_cmdline_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_callers.py", line 121 in _multicall
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_manager.py", line 120 in _hookexec
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pluggy\_hooks.py", line 512 in __call__
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 229 in _main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\_pytest\config\__init__.py", line 253 in _console_main
+  File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\pytest\__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

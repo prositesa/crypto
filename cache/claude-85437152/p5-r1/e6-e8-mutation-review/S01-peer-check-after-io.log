@@ -1,0 +1,116 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/transport/test_sbox_client.py tests/unit/transport/test_software_live_lock.py tests/unit/adapters/binance/test_license.py tests/unit/adapters/binance/test_trade_face.py .tmp-review-witness/test_witness_pure.py .tmp-review-witness/test_witness_linux.py
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+.......................F...                                              [100%]
+=================================== FAILURES ===================================
+______ test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_w7_full_write_path_refuse0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7804f11b0190>
+
+    def test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def check() -> None:
+            seen: list[bytes] = []
+            done = asyncio.Event()
+    
+            async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+                try:
+                    header = await reader.read(4)
+                    seen.append(header)
+                    if len(header) == 4:
+                        seen.append(await reader.read(struct.unpack("!I", header)[0]))
+                finally:
+                    writer.close()
+                    await writer.wait_closed()
+                    done.set()
+    
+            path = tmp_path / "sbox.sock"
+            listener = await asyncio.start_unix_server(server, path=str(path))
+            monkeypatch.setattr(sbox_client, "_SOCKET_PATH", str(path))
+            try:
+                client = SignedVenueClient(
+                    ManualClock(0), profile_source=_profile(), live_lock=_admission()
+                )
+                with pytest.raises(ClientRefusedError, match="PEER_REFUSED"):
+                    await client.write(_request(), deadline_ns=2000000000)
+                await asyncio.wait_for(done.wait(), timeout=2)
+                assert seen == [b""]
+            finally:
+                listener.close()
+                await listener.wait_closed()
+    
+>       asyncio.run(check())
+
+.tmp-review-witness/test_witness_linux.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+.tmp-review-witness/test_witness_linux.py:68: in check
+    await client.write(_request(), deadline_ns=2000000000)
+src/trader/adapters/base/sbox_client.py:234: in write
+    return await self._exchange(data, request_id, pin, limits, deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/adapters/base/sbox_client.py:262: in _exchange
+    outcome = await self._roundtrip(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x7804f16cb770>
+reader = <StreamReader eof transport=<_SelectorSocketTransport closed fd=15>>
+writer = <StreamWriter transport=<_SelectorSocketTransport closed fd=15> reader=<StreamReader eof transport=<_SelectorSocketTransport closed fd=15>>>
+data = b'{"payload":{"client_id":"SYNTHETIC_E7_CID","endpoint_id":"SYNTHETIC_E7_CANCEL","envelope":null,"intent_id":null,"par..."symbol":"BTCUSDT"},"request_id":"SYNTHETIC_E7_REQUEST","segment":"fapi","venue":"BINANCE"},"v":1,"verb":"gate.write"}'
+request_id = 'SYNTHETIC_E7_REQUEST'
+limits = ChannelLimits(connect_timeout_ms=100, frame_timeout_ms=1000, reply_cap_bytes=65536)
+deadline_ns = 2000000000
+
+    async def _roundtrip(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        data: bytes,
+        request_id: str,
+        limits: ChannelLimits,
+        deadline_ns: int,
+    ) -> GateOutcome:
+        """Framing only. The production caller must have checked the peer BEFORE this method.
+    
+        Its timeout belongs here, so after-write failure cannot become a producer refusal.
+        Framing fixtures exercise this method without claiming channel authentication.
+        """
+        phase = ChannelPhase.WRITE
+        reason = "IO"
+        try:
+            async with asyncio.timeout(self._remaining(deadline_ns)):
+                await self._send(writer, data, limits, deadline_ns)
+                phase = ChannelPhase.READ
+                reply = await self._receive(reader, limits, deadline_ns)
+                self._remaining(deadline_ns)
+                return decode_reply(reply, request_id)
+        except ProtocolRefusedError:
+            reason = "PROTOCOL"
+        except TimeoutError:
+            reason = "DEADLINE"
+        except (OSError, EOFError):
+            reason = "IO"
+>       raise ChannelFailureError(phase, reason)
+E       trader.adapters.base.sbox_client.ChannelFailureError: SBOX_CHANNEL_READ_IO
+
+src/trader/adapters/base/sbox_client.py:305: ChannelFailureError
+=========================== short test summary info ============================
+FAILED .tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte
+1 failed, 170 passed in 7.21s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:37:25.452917+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93644, "steps": {"snapshot": {"exit": 0, "seconds": 75.3, "tail": "{\"files\": 1710, \"directories\": 169, \"skipped\": 0}", "files": 1710, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 5.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 11.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 170}, "deselected": 0, "failures": [{"id": ".tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte", "kind": "failed", "fingerprint": "fb0f9d6fd7ae50ca704621cf0ceae845e678e26751a86d2f45245d4e315dcc2d", "lines": ["E       trader.adapters.base.sbox_client.ChannelFailureError: SBOX_CHANNEL_READ_IO"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte
+RED REVIEW-E6E8-S01-PEER-CHECK-AFTER-IO: pytest-B: 2 finding(s)

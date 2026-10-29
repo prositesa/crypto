@@ -1,0 +1,46 @@
+source sha256 496bdd00580ab2a5c12ccda86d6a87eea306d196131acf3c7e378d959313053b
+module imported from C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-12\.tmp-mut\src\trader_domain\wizard_model.py
+BASELINE rc=0 33 passed in 0.28s
+M01 KILLED (drop step type guard) :: 1 failed, 32 passed in 0.37s
+    FAILED tests/unit/domain/test_wizard_model.py::test_invalid_native_values_are_refused
+M02 SURVIVED (drop provider-state type guard loop) :: 33 passed in 0.40s
+M03 SURVIVED (drop local_ai type guard) :: 33 passed in 0.28s
+M04 SURVIVED (drop 'completed' from the native-bool guard) :: 33 passed in 0.45s
+M05 SURVIVED (drop 'email_ready' from the native-bool guard) :: 33 passed in 0.58s
+M06 SURVIVED (completed invariant no longer requires step HEALTH_CHECK) :: 33 passed in 0.51s
+M07 KILLED (completed invariant no longer requires readiness) :: 10 failed, 23 passed in 0.84s
+    FAILED tests/unit/domain/test_wizard_model.py::test_final_step_requires_email_safety_and_all_previous_steps
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[phone-NOT_INSTALLED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[phone-INSTALLED_NOT_TRUSTED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[phone-OLD_ROOT_PRESENT]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[laptop-NOT_INSTALLED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[laptop-INSTALLED_NOT_TRUSTED]
+M08 KILLED (can_advance no longer refuses a completed state) :: 1 failed, 32 passed in 0.82s
+    FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_finishes_only_after_email_safety_and_safe_box
+M09 SURVIVED (previous-step check skips the immediately preceding step) :: 33 passed in 0.82s
+M10 SURVIVED (advance drops the COMPLETE refusal (falls to STEP_INCOMPLETE)) :: 33 passed in 0.90s
+M11 SURVIVED (EXCHANGE_KEY readiness reads vault_ready) :: 33 passed in 0.39s
+M12 SURVIVED (MODE readiness reads risk_ready) :: 33 passed in 0.48s
+M13 KILLED (provider ready when merely tested (not NOT_TESTED)) :: 12 failed, 21 passed in 0.80s
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[4-AUTHENTICATION_REQUIRED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[4-UNAVAILABLE]
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[4-RATE_LIMITED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[4-ERROR]
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[5-AUTHENTICATION_REQUIRED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_only_connected_advances_provider_steps[5-UNAVAILABLE]
+M14 KILLED (local AI SKIPPED no longer allowed) :: 2 failed, 31 passed in 0.50s
+    FAILED tests/unit/domain/test_wizard_model.py::test_ten_step_golden_path_finishes_only_after_email_safety_and_safe_box
+    FAILED tests/unit/domain/test_wizard_model.py::test_local_ai_requires_explicit_choice_and_allows_skip
+M15 SURVIVED (final step ignores health_ready) :: 33 passed in 0.31s
+M16 SURVIVED (final step ignores email_ready) :: 33 passed in 0.45s
+M17 SURVIVED (final step ignores safety_ready) :: 33 passed in 0.50s
+M18 KILLED (safe box ignores the laptop root certificate) :: 3 failed, 30 passed in 0.67s
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[laptop-NOT_INSTALLED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[laptop-INSTALLED_NOT_TRUSTED]
+    FAILED tests/unit/domain/test_wizard_model.py::test_root_certificate_must_be_trusted_with_old_root_removed[laptop-OLD_ROOT_PRESENT]
+M19 SURVIVED (WizardState no longer frozen) :: 33 passed in 0.37s
+M20 SURVIVED (WizardError drops the .code attribute) :: 33 passed in 0.55s
+FINAL (restored copy) rc=0 33 passed in 0.31s
+restored sha256 496bdd00580ab2a5c12ccda86d6a87eea306d196131acf3c7e378d959313053b == original: True
+src/ untouched sha256 496bdd00580ab2a5c12ccda86d6a87eea306d196131acf3c7e378d959313053b
+[{"id": "M01", "desc": "drop step type guard", "status": "KILLED"}, {"id": "M02", "desc": "drop provider-state type guard loop", "status": "SURVIVED"}, {"id": "M03", "desc": "drop local_ai type guard", "status": "SURVIVED"}, {"id": "M04", "desc": "drop 'completed' from the native-bool guard", "status": "SURVIVED"}, {"id": "M05", "desc": "drop 'email_ready' from the native-bool guard", "status": "SURVIVED"}, {"id": "M06", "desc": "completed invariant no longer requires step HEALTH_CHECK", "status": "SURVIVED"}, {"id": "M07", "desc": "completed invariant no longer requires readiness", "status": "KILLED"}, {"id": "M08", "desc": "can_advance no longer refuses a completed state", "status": "KILLED"}, {"id": "M09", "desc": "previous-step check skips the immediately preceding step", "status": "SURVIVED"}, {"id": "M10", "desc": "advance drops the COMPLETE refusal (falls to STEP_INCOMPLETE)", "status": "SURVIVED"}, {"id": "M11", "desc": "EXCHANGE_KEY readiness reads vault_ready", "status": "SURVIVED"}, {"id": "M12", "desc": "MODE readiness reads risk_ready", "status": "SURVIVED"}, {"id": "M13", "desc": "provider ready when merely tested (not NOT_TESTED)", "status": "KILLED"}, {"id": "M14", "desc": "local AI SKIPPED no longer allowed", "status": "KILLED"}, {"id": "M15", "desc": "final step ignores health_ready", "status": "SURVIVED"}, {"id": "M16", "desc": "final step ignores email_ready", "status": "SURVIVED"}, {"id": "M17", "desc": "final step ignores safety_ready", "status": "SURVIVED"}, {"id": "M18", "desc": "safe box ignores the laptop root certificate", "status": "KILLED"}, {"id": "M19", "desc": "WizardState no longer frozen", "status": "SURVIVED"}, {"id": "M20", "desc": "WizardError drops the .code attribute", "status": "SURVIVED"}]

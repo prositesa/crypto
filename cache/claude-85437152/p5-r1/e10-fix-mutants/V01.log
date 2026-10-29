@@ -1,0 +1,25 @@
+........................................................................ [ 48%]
+..F..................................................................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+___ test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget ____
+
+    def test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        first = engine.accept(order(engine.profile, quantity="2", price="100", tif=TimeInForce.GTC))
+        second = engine.accept(
+            order(engine.profile, serial=2, quantity="2", price="100", tif=TimeInForce.GTC)
+        )
+        clock.advance_ns(1)
+        engine.observe(
+            frame(sequence=2, now=clock.now_utc_ns(), bids=(("98", "5"),), asks=(("100", "5"),))
+        )
+>       assert not engine.orders[first.order_id].fills
+E       AssertionError: assert not (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal(...alse, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),)
+E        +  where (CoreFill(order_id='SIM-USD_M:BTCUSDT-1', quantity=Decimal('2'), price=Decimal('100'), maker=True, commission=Decimal(...alse, adl=False, model_version=1, calibration='UNCALIBRATED', liquidation_reason=None, liquidation_price_source=None),) = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').fills
+
+tests\unit\sim\test_venue_core.py:102: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_resting_limit_has_no_touch_fill_and_shared_update_quantity_budget
+1 failed, 149 passed in 2.81s

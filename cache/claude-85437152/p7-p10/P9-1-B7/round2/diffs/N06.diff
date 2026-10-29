@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -983,7 +983,7 @@
+         account = runtime.check_signin_code(provider, native.session_id, native.code)
+         book = AccountBook.of(runtime.journal)
+         row = book.account(provider, account)
+-        if row is None or row.removed_utc_ns is not None:
++        if row is None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         digest = book.digest()
+         entry = runtime.journal.append(

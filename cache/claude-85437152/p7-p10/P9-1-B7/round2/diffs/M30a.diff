@@ -1,0 +1,10 @@
+--- a/src/trader/agent/brain/budget.py
++++ b/src/trader/agent/brain/budget.py
+@@ -355,7 +355,6 @@
+             raise BudgetRefusedError(BrainReason.DISABLED)
+         if held.request_id in dispatched or held.request_id in completed:
+             raise BudgetRefusedError(BrainReason.PACING_DEFERRED)
+-        self._parked(entries, held.provider_id, held.account_id, now)
+         calls = self._calls(held.provider_id, dispatched, completed)
+         self._windows(limits, calls, now)
+         pending = [

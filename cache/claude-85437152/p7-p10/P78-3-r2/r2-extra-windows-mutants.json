@@ -1,0 +1,36 @@
+[
+ {
+  "id": "SC-order-equivalent",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "        reason=status_refusal if version_refusal is None else version_refusal,\n",
+    "        reason=version_refusal if status_refusal is None else status_refusal,\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "r1 SC-order alone: EQUIVALENT in r2 (a refused version's status is never read, so the two reasons are never both set)"
+ },
+ {
+  "id": "SC-order-and-read",
+  "file": "src/trader_harness/providers/claude/status.py",
+  "edits": [
+   [
+    "    status = (\n        None\n        if status_text is None or version_refusal is not None\n        else parse_claude_auth_status(status_text)\n    )\n",
+    "    status = None if status_text is None else parse_claude_auth_status(status_text)\n"
+   ],
+   [
+    "        reason=status_refusal if version_refusal is None else version_refusal,\n",
+    "        reason=version_refusal if status_refusal is None else status_refusal,\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "desc": "the status of a refused binary is read AND its reason wins over the version"
+ }
+]

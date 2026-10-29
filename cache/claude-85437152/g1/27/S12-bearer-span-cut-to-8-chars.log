@@ -1,0 +1,22 @@
+mutant S12-bearer-span-cut-to-8-chars
+target src/trader/obs/sink_scanner.py
+--- old
+re.compile(r"(?i)\bbearer\s+[a-z0-9._~+/=-]{8,}"),
++++ new
+re.compile(r"(?i)\bbearer\s+[a-z0-9._~+/=-]{8}"),
+
+pytest rc=0 (2.8s)
+.....................................                                    [100%]
+37 passed in 0.25s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    assert redact_text(text) == '***', redact_text(text)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ***1aB1aB1aB1aB1aB1aB1aB1aB1aB1

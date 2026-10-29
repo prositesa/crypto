@@ -1,0 +1,15 @@
+# V21: position flip keeps old entry price
+# file: src/trader_domain/venue_core.py
+# old:
+            elif not old or old * new < 0:
+                new_entry = price
+
+# new:
+            elif not old:
+                new_entry = price
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.34s

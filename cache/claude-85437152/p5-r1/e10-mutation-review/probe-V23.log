@@ -1,0 +1,14 @@
+........F...                                                             [100%]
+================================== FAILURES ===================================
+____________________ test_probe_v23_core_refuses_live_book ____________________
+
+    def test_probe_v23_core_refuses_live_book() -> None:
+        p = _scoped(RiskBook.LIVE)
+>       with pytest.raises(ValueError, match="LIVE"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:172: Failed
+=========================== short test summary info ===========================
+FAILED ::test_probe_v23_core_refuses_live_book - Failed: DID NOT RAISE ValueE...
+1 failed, 11 passed in 6.84s

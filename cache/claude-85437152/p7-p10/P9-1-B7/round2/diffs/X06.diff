@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -849,7 +849,7 @@
+         terms = _shown_terms(row)
+         if native.verb is AdminVerb.ACCOUNT_REMOVE:
+             # The history stays forever; an account in effect or waiting cannot leave.
+-            bound = (book.current(provider, now), book.waiting(provider, now))
++            bound = (book.waiting(provider, now),)
+             if account in {row.account_id for row in bound if row is not None}:
+                 raise ActionRefusedError("ACCOUNT_REFUSED")
+         elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:

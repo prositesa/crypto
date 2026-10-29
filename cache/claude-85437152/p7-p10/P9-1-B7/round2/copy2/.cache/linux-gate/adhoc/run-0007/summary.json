@@ -1,0 +1,52 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1]"
+ ],
+ "started_utc": "2026-10-29T16:28:39.237353+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80616,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.3,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_adminwire.py::test_each_action_carries_exactly_its_fields_and_roundtrips[brain.account.activate-fields1]",
+      "kind": "failed",
+      "fingerprint": "44a6f6868ac91f60868e56a84b9513917f1b66b7244270292bf55737851cdb92",
+      "lines": [
+       "E           Failed: DID NOT RAISE ValidationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

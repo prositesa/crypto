@@ -1,0 +1,19 @@
+G25 guard_view.py: duplicate order ids accepted
+edits: [["        if len(set(ids)) != len(ids):\n            raise ValueError(\"duplicate protective order ids\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+....................................................................F
+================================== FAILURES ===================================
+________________ test_duplicate_order_ids_in_a_row_are_refused ________________
+
+    def test_duplicate_order_ids_in_a_row_are_refused() -> None:
+>       with pytest.raises(ValueError, match="duplicate protective order ids"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:154: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_duplicate_order_ids_in_a_row_are_refused
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 140 passed in 1.94s

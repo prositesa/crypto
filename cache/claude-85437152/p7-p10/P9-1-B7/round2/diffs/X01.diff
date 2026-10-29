@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -96,7 +96,7 @@
+ def _quota(
+     states: dict[str | None, ProviderStateRecord], account: str, now: int
+ ) -> tuple[bool, int | None]:
+-    rows = [states[key] for key in (None, account) if key in states]
++    rows = [states[key] for key in (account,) if key in states]
+     active = [
+         row
+         for row in rows

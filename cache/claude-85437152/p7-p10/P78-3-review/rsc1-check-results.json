@@ -1,0 +1,22 @@
+{
+ "RSC1-wrong-binary-signin-dropped@rsc1-killer": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)",
+  "tests": [
+   "-k",
+   "rsc1",
+   "tests/unit/brain/test_rv_killers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "2 passed, 30 deselected in 0.79s"
+  ]
+ }
+}

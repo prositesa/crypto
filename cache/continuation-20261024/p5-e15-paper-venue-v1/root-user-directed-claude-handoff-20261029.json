@@ -1,0 +1,149 @@
+{
+  "status": "ROOT_STOPPED_BY_EXPLICIT_USER_HANDOFF_TO_CLAUDE",
+  "successor_session": "85437152-55c0-479b-ac80-6607b16cd72c",
+  "running_Root_agents_or_checks": 0,
+  "host_controls_retained22": [
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_accounts_and_guard_roundtrip_without_scalar_proxy",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_original_calculation_and_independent_verify_use_native_originals",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_native_source_and_other_book_or_changed_account_are_refused",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_inputs::test_cash_import_edge_preserves_strict_text_and_json_schema",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_actual_native_v3_canonical_replay_and_h1_keep_original_sources",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_direct_legacy_readers_and_captures_refuse_native_data",
+      "params": {
+        "version": "2"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "0"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "1"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "4"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "True"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_complete_dispatcher_has_no_legacy_or_invalid_version_fallback",
+      "params": {
+        "version": "'3'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'context'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'release'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_external_anchors_cannot_be_replaced_with_internal_claims",
+      "params": {
+        "anchor": "'record'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'pending'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'partial'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_native_h1_pending_overlap_charges_max_im_and_whole_h_once",
+      "params": {
+        "mode": "'unknown'"
+      },
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_foreign_native_order_remains_charged_without_any_h1_addback",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_h1_overlap_refuses_changed_original_ledger_and_keeps_other_pool_debit",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_v3_positive_cannot_publish_without_native_paper_owner_or_mutate_memory",
+      "params": {},
+      "status": "PASS"
+    },
+    {
+      "selector": "tests.unit.risk.test_paper_native_context::test_ambiguous_native_pending_settlement_refuses_at_first_original_boundary",
+      "params": {},
+      "status": "PASS"
+    }
+  ],
+  "last_result_sha256": "de3051344848aac5f8c0340bcac4f25e654889c47e47992da36ee95706902ff3",
+  "last_failed": "test_paper_native_boundaries::test_priced_inverse_pending_preserves_exact403_available_cash_and_working_identity; OrderRequest client id and request must name same book; sim.order helper fixes SIMULATION while profile scope is PAPER",
+  "candidate_context_patch": "native-paper-context-h1-v1/two-instrument-canonical-financial-clone-repair-v1/candidate.patch",
+  "candidate_sha256": "7d1f3c656a6e58f51577a1492d3bb8b72393a9f611c5fe135415401dd7b30f22",
+  "candidate_applied": false,
+  "phase5_6": "OPEN"
+}

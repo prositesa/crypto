@@ -1,0 +1,18 @@
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+.....................FF..                                                [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert [WriteRequest...sha256=None))] == []
+      
+      Left contains one more item: WriteRequest(request_id='SYNTHETIC_E8_DISPATCH', venue=<VenueId.BINANCE: 'BINANCE'>, segment='USD_M', endpoint_id='BN-...0000000000000000000000000000000000', guard_facts_sha256=None, facts_seq=None, mark_event_ms=None, bracket_sha256=None))
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\.tmp-review-witness\test_witness_pure.py:159: AssertionError: assert [WriteRequest...sha256=None))] == []
+E   AssertionError: assert [WriteRequest...sha256=None))] == []
+      
+      Left contains one more item: WriteRequest(request_id='SYNTHETIC_E8_DISPATCH', venue=<VenueId.BINANCE: 'BINANCE'>, segment='USD_M', endpoint_id='BN-...0000000000000000000000000000000000', guard_facts_sha256=None, facts_seq=None, mark_event_ms=None, bracket_sha256=None))
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\.tmp-review-witness\test_witness_pure.py:159: AssertionError: assert [WriteRequest...sha256=None))] == []
+=========================== short test summary info ===========================
+FAILED .tmp-review-witness/test_witness_pure.py::test_w4_algo_working_type_and_price_protect_are_pinned[contract_price]
+FAILED .tmp-review-witness/test_witness_pure.py::test_w4_algo_working_type_and_price_protect_are_pinned[price_protect]
+2 failed, 167 passed, 1 deselected in 3.79s

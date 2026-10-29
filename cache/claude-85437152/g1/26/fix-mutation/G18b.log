@@ -1,0 +1,21 @@
+G18b guard_view.py: verification after the fact accepted
+edits: [["            if verified_at is not None and verified_at // _NS_PER_MS > self.as_of_ms:\n                raise ValueError(\"a protection verification is later than its fact\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.......F
+================================== FAILURES ===================================
+_____________ test_verification_cannot_be_later_than_its_own_fact _____________
+
+    def test_verification_cannot_be_later_than_its_own_fact() -> None:
+        assert row(legs=(stop(40 * MS + 999_999),)).protection_verified_ns == 40 * MS + 999_999
+>       with pytest.raises(ValueError, match="verification is later than its fact"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:241: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verification_cannot_be_later_than_its_own_fact
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 151 passed in 1.64s

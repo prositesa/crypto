@@ -1,0 +1,87 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_resume_model.py tests/architecture
+..................................................................F..... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 62%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 79%]
+........................................................................ [ 85%]
+........................................................................ [ 90%]
+........................................................................ [ 96%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+___ test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter ___
+
+    def test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter() -> None:
+>       code, loaded = _runtime_probe(
+            "from pathlib import Path\n"
+            "from tempfile import TemporaryDirectory\n"
+            "from tests.unit.ctl.risk_support import "
+            "ScenarioRiskWiring,run_risk_check,scenario_intent\n"
+            "with TemporaryDirectory() as directory:\n"
+            "    path=Path(directory)/'intent.json'\n"
+            "    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n"
+            "    wiring=ScenarioRiskWiring()\n"
+            "    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),"
+            "'--wait-s','10','--equity','10000'])\n"
+            "    assert result_code==0,(result_code,out,err,wiring.results)\n"
+            "    assert wiring.runtime is not None and wiring.hub is not None\n"
+            "    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n"
+            "    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n"
+        )
+
+tests/architecture/test_ctl_risk_scope.py:501: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = 'from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRi...ub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n'
+
+    def _runtime_probe(script: str) -> tuple[int, list[str]]:
+        """Cold interpreter evidence; never clear, stub or remove credential sys.modules entries."""
+        marker = "CTL_RISK_CLOSURE="
+        code = (
+            "import json, sys\n"
+            f"sys.path[:0] = {[str(SRC_ROOT), str(SRC_ROOT.parent)]!r}\n"
+            "result_code = 0\n"
+            f"{script}\n"
+            f"print({marker!r} + json.dumps([result_code, sorted(sys.modules)]))\n"
+        )
+        result = subprocess.run(
+            [sys.executable, "-I", "-c", code],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            stdin=subprocess.DEVNULL,
+            timeout=60,
+            check=False,
+        )
+>       assert result.returncode == 0, result.stdout + result.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "<string>", line 12, in <module>
+E             assert result_code==0,(result_code,out,err,wiring.results)
+E                    ^^^^^^^^^^^^^^
+E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\nguard facts: OFFLINE (dry run)\nbook: PAPER\ndecision: REJECTED\ncodes: RISK.LIQUIDITY_UNKNOWN\nbinding constraint: none\n  quantity                    unknown\n  notional USD                unknown\n  effective leverage          unknown\n  margin                      unknown\n  liquidation price estimate  unknown\n  liquidation distance        unknown\n  required liquidation distance unknown\nrequest weight used: 124\n', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='eede4563606be2a158d41c7fe418ff8c41a1b1f95c5117e3d41d4f4b4ea68b3b', derived_hash='5d5c9dfaf918ae713003ea11173eafac40d13b016493d0b971b1f645144c971f', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='3c8c1cb9a6aa38326fe8db52c526ee6af576039015cbf918a5a2ffb25690a6b5', gates=GateReport(codes=(<RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>,), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), used_request_weight=124, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')])
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', "import json, sys\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"], returncode=1, stdout='', stderr='Traceback (most recent call last):\n  File "<string>", line 12, in <module>\n    assert result_code==0,(result_code,out,err,wiring.results)\n           ^^^^^^^^^^^^^^\nAssertionError: (1, \'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liquidation distance        unknown\\n  required liquidation distance unknown\\nrequest weight used: 124\\n\', \'\', [CheckResult(verdict=RiskVerdict(intent_id=\'ti_J02WC314PP7HE3S7PNVZS58E0F\', book=<RiskBook.PAPER: \'PAPER\'>, venue=<ContractVenue.USD_M: \'USD_M\'>, effect=<IntentEffect.RISK_INCREASING: \'RISK_INCREASING\'>, decision=<VerdictDecision.REJECTED: \'REJECTED\'>, reason_codes=(<RiskCode.LIQUIDITY_UNKNOWN: \'RISK.LIQUIDITY_UNKNOWN\'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=\'b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459\', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: \'REGISTRY_DEFAULT\'>, valid_until_utc_ns=None, inputs_hash=\'eede4563606be2a158d41c7fe418ff8c41a1b1f95c5117e3d41d4f4b4ea68b3b\', derived_hash=\'5d5c9dfaf918ae713003ea11173eafac40d13b016493d0b971b1f645144c971f\', engine_version=\'p4-r11\', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash=\'3c8c1cb9a6aa38326fe8db52c526ee6af576039015cbf918a5a2ffb25690a6b5\', gates=GateReport(codes=(<RiskCode.LIQUIDITY_UNKNOWN: \'RISK.LIQUIDITY_UNKNOWN\'>,), notes=(\'guard facts: PAPER\', \'guard facts: PAPER (sbox unavailable)\', \'market integrity: INACTIVE (explicit HUMAN policy)\'))), used_request_weight=124, public_data_gaps=(), guard_note=\'guard facts: OFFLINE (dry run)\')])\n').returncode
+
+tests/architecture/test_ctl_risk_scope.py:463: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+1 failed, 1266 passed in 731.93s (0:12:11)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:15:51.648958+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 138824, "steps": {"snapshot": {"exit": 0, "seconds": 196.3, "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}", "files": 1566, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 5.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 736.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1266}, "deselected": 0, "failures": [{"id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter", "kind": "failed", "fingerprint": "f5b53feab10f77bad62bf279e16cb77d5ff6b6004edf7f17754ae211d454d767", "lines": ["E       AssertionError: Traceback (most recent call last):", "E           File \"<string>\", line N, in <module>", "E             assert result_code==0,(result_code,out,err,wiring.results)", "E                    ^^^^^^^^^^^^^^", "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.LIQUIDITY_UNKNOWN\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  liqu", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter
+RED PR33-B: pytest-B: 2 finding(s)
+
+[exited with code 1]

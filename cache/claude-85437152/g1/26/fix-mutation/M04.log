@@ -1,0 +1,39 @@
+M04 portal_view.py: linear drops the mark > 0 guard
+edits: [["    mark_price = _positive(mark, \"mark\")\n    return _decimal(quantity", "    mark_price = Fraction(_finite(mark, \"mark\"))\n    return _decimal(quantity"]]
+exit=1
+
+.............................F
+================================== FAILURES ===================================
+_____ test_invalid_financial_domains_are_refused[upnl_linear-arguments5] ______
+
+function = <function upnl_linear at 0x000001A3FC9D3950>
+arguments = (Decimal('1'), Decimal('100'), Decimal('0'))
+
+    @pytest.mark.parametrize(
+        ("function", "arguments"),
+        [
+            (roe, (D("1"), D(0))),
+            (margin_ratio, (D("1"), D(0))),
+            (margin_ratio, (D("-1"), D("10"))),
+            (r_multiple, (D("1"), D(0))),
+            (upnl_linear, (D("1"), D(0), D("100"))),
+            (upnl_linear, (D("1"), D("100"), D(0))),
+            (upnl_linear, (D("1"), D("100"), D("-1"))),
+            (upnl_inverse, (D("1"), D(0), D("100"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D(0), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("-1"), D("100"))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D(0))),
+            (upnl_inverse, (D("1"), D("1"), D("100"), D("-1"))),
+            (coin_value_usd, (D("1"), D(0))),
+        ],
+    )
+    def test_invalid_financial_domains_are_refused(function: Any, arguments: tuple[Any, ...]) -> None:
+>       with pytest.raises(ValueError, match=r"above zero|must not be negative"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:210: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_invalid_financial_domains_are_refused[upnl_linear-arguments5]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 29 passed in 1.45s

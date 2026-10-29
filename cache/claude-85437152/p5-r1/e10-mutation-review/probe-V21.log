@@ -1,0 +1,18 @@
+......F.....                                                             [100%]
+================================== FAILURES ===================================
+_______________ test_probe_v21_flip_resets_entry_to_fill_price ________________
+
+    def test_probe_v21_flip_resets_entry_to_fill_price() -> None:
+        engine, _ = core(profile(fee="0"))
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        engine.accept(order(engine.profile, serial=2, quantity="3", side=Side.SELL))
+        assert engine.quantity == -2
+>       assert engine.entry_price == 99
+E       AssertionError: assert Decimal('101') == 99
+E        +  where Decimal('101') = <trader_domain.venue_core.VenueCore object at 0x000001E3CD0E6140>.entry_price
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:154: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v21_flip_resets_entry_to_fill_price - AssertionError: ass...
+1 failed, 11 passed in 9.73s

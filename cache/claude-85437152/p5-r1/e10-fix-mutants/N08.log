@@ -1,0 +1,28 @@
+
+=================================== ERRORS ====================================
+________ ERROR collecting tests/unit/execution/test_oms_properties.py _________
+..\..\..\.venv\Lib\site-packages\_pytest\python.py:508: in importtestmodule
+    mod = import_path(
+..\..\..\.venv\Lib\site-packages\_pytest\pathlib.py:562: in import_path
+    mod = _import_module_using_spec(module_name, path, insert_modules=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\.venv\Lib\site-packages\_pytest\pathlib.py:716: in _import_module_using_spec
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\.venv\Lib\site-packages\_pytest\assertion\rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests\unit\execution\test_oms_properties.py:16: in <module>
+    from tests.unit.sim import core as sim_core
+tests\unit\sim\__init__.py:9: in <module>
+    from trader.adapters.sim.exchange import SimExchange
+src\trader\adapters\sim\__init__.py:8: in <module>
+    from trader.adapters.sim.exchange import SimExchange
+E     File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-12\src\trader\adapters\sim\exchange.py", line 610
+E       return outcome
+E       ^^^^^^
+E   IndentationError: expected an indented block after 'if' statement on line 609
+=========================== short test summary info ===========================
+ERROR tests/unit/execution/test_oms_properties.py
+1 error in 0.59s
+ERROR: found no collectors for C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-12\tests\unit\execution\test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+

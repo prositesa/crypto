@@ -1,0 +1,92 @@
+{
+ "L-arabic-sirr": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "Arabic alternative kalimat al-sirr removed",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ },
+ "AM-c-0644": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth 0644 accepted",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ },
+ "F1": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "drop the last stdout line",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ },
+ "F2": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "ignore the scenario exit code",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ },
+ "F3": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "remove the SIG_IGN handler",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ },
+ "F4": {
+  "status": "KILLED",
+  "exit": 3,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "inherit the parent environment's values in the observation",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py"
+  ],
+  "runner": "linux",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "evidence": [
+   "RED infrastructure: the build of trader-linux-test:c4c2f8cdce5c failed (exit 1); see C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\p7-p10\\P78-3\\copy-linux\\.cache\\linux-gate\\image\\amd64-c4c2f8cdce5c.log"
+  ]
+ }
+}

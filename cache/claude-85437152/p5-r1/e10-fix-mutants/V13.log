@@ -1,0 +1,47 @@
+........................................................................ [ 48%]
+..................................F..................................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+___ test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True] ____
+
+contract = '101', suppressed = True
+
+    @pytest.mark.parametrize(
+        ("contract", "suppressed"),
+        [
+            ("101", True),  # |95-101|/101 = 6/101 > 1/20: suppressed
+            ("100", False),  # |95-100|/100 = 1/20, not above trigger_protect: triggers
+            ("98", False),  # |95-98|/98 = 3/98 < 1/20: triggers
+        ],
+    )
+    def test_price_protect_suppresses_trigger_beyond_trigger_protect(
+        contract: str, suppressed: bool
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        assert engine.profile.trigger_protect == D("0.05")
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                price_protect=True,
+            )
+        )
+        gap = abs(Fraction(95) - Fraction(D(contract))) / Fraction(D(contract))
+        assert (gap > Fraction(1, 20)) is suppressed
+        _mark(engine, clock, "95", contract=contract)
+        row = engine.algos[placed.algo_id]
+        if suppressed:
+>           assert row.status is AlgoStatus.NEW
+E           AssertionError: assert <AlgoStatus.TRIGGERED: 'TRIGGERED'> is <AlgoStatus.NEW: 'NEW'>
+E            +  where <AlgoStatus.TRIGGERED: 'TRIGGERED'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...BTCUSDT-3', extreme=None, activated=False, updated_ns=1800000000000000001, model_version=1, calibration='UNCALIBRATED').status
+E            +  and   <AlgoStatus.NEW: 'NEW'> = AlgoStatus.NEW
+
+tests\unit\sim\test_venue_core.py:859: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True]
+1 failed, 149 passed in 3.17s

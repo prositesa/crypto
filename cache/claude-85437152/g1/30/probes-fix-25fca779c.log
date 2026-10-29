@@ -1,0 +1,17 @@
+﻿F1 gemini UNAVAILABLE, not skipped: refused WizardError code=STEP_INCOMPLETE
+F1 gemini UNAVAILABLE, skipped: advanced step=HEALTH_CHECK complete=True
+F1 Claude step while ChatGPT AUTHENTICATION_REQUIRED+skipped: advanced step=TEST_GEMINI complete=False
+F1 no AI at all at LOCAL_AI: refused WizardError code=STEP_INCOMPLETE
+F2 WizardState(vault_ready=True): refused WizardError code=STEP_INCOMPLETE
+F2 RISK_LIMITS risk_ready=True, phone NOT_PAIRED: refused WizardError code=STEP_INCOMPLETE
+F2 EXCHANGE_KEY exchange_ready=True, roots NOT_INSTALLED: refused WizardError code=STEP_INCOMPLETE
+F3 replace(done, gemini=RATE_LIMITED): is_complete=True missing=['TEST_GEMINI']
+F4 health_ready=False alone: refused WizardError code=STEP_INCOMPLETE
+F4 email_ready=False alone: refused WizardError code=STEP_INCOMPLETE
+F4 RS8 PENDING alone: refused WizardError code=STEP_INCOMPLETE
+F5 exchange_ready=False alone: refused WizardError code=STEP_INCOMPLETE
+F5 mode_ready=False alone: refused WizardError code=STEP_INCOMPLETE
+F6 at MODE with risk_ready=False: refused WizardError code=STEP_INCOMPLETE
+F7 local_ai='NOT_CONFIGURED': refused TypeError: local_ai must be a LocalAIState
+F8 email_ready='False': refused TypeError: email_ready must be a native bool
+F9 WizardState().completed = True: refused FrozenInstanceError: cannot assign to field 'completed'

@@ -1,0 +1,316 @@
+{
+  "status": "SOURCE_READ_READY_ACTUAL_COMBINED_E92_16_ARCHITECTURE_CASES_NOTRUN",
+  "source_binding_status": "All20 actual on-disk product hashes match the author-published combined-head pin registry; all architecture input hashes held before/after this read-only preflight. No Git commands used.",
+  "selectors": [
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "expected_cases": 1,
+      "local_fixtures": [
+        "real_tree_run"
+      ],
+      "reason": "Changed module/deferred import edges in native source/account/context/collector plus CID must keep every configured import contract.",
+      "function_ast_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+      "line": 171
+    },
+    {
+      "selector": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "expected_cases": 1,
+      "local_fixtures": [
+        "real_tree_run"
+      ],
+      "reason": "Same linter fixture: prove native import graph did analyse the real combined source, not an empty mirror.",
+      "function_ast_sha256": "8fed30022219bd2ded9942bde2eb3e7404b2732f88da08e13b7e2e2ee4712742",
+      "line": 177
+    },
+    {
+      "selector": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "New app/domain imports and local decoder/projection routes must remain inside actual process lock closures and external package ownership.",
+      "function_ast_sha256": "dc77b12b7391cdb10df4c26f079716e3c64acabe0b253774913e83c353138be5",
+      "line": 112
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Changed real source declarations/calls must fit exact documented grants; new format/cash/GR1 data cannot gain network/order/credential authority.",
+      "function_ast_sha256": "2b2355ec867b90e5a2a8344092c831d34e5ad534c65d1ac7c451d84858bc3364",
+      "line": 310
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "All existing grants must still match actual combined code after class/context routes change; no stale grant is accepted.",
+      "function_ast_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+      "line": 323
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "New DTO models/type aliases/native helper globals and shared-regex import must remain import-pure and immutable.",
+      "function_ast_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a",
+      "line": 1141
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Changed compatibility annotations/local imports cannot silence a protected code rule.",
+      "function_ast_sha256": "0ae38571736731c88562fd797a3448e860737a33a2d60b8c2a1220c730d00dff",
+      "line": 1145
+    },
+    {
+      "selector": "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Changed native exact cash/account/GR1 projections and risk extraction must not introduce floats in money fields.",
+      "function_ast_sha256": "8824b5ab40aab156022c86e858a4c6e84a223b99a2d3a02566bb182b19d291ca",
+      "line": 303
+    },
+    {
+      "selector": "tests/architecture/test_risk_static.py::test_the_rules_look_at_the_real_risk_package",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Ensure actual risk enumeration includes app risk and L0 risk modules after the new imports/decoder routes.",
+      "function_ast_sha256": "854ae48a3f0f3fae4a58995e1d1c7b3209eb2df4784845ab14a2b59aa29983cf",
+      "line": 592
+    },
+    {
+      "selector": "tests/architecture/test_risk_static.py::test_the_risk_code_has_no_network_chance_clock_environment_or_benchmark",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Real changed risk code must preserve calculation purity and injected facts; this covers 17 bridge src plus CID.",
+      "function_ast_sha256": "48cedc1c2c13fd76ae0c204ffb67a55ce739aafeb7fda94edb98789d67d5f247",
+      "line": 605
+    },
+    {
+      "selector": "tests/architecture/test_risk_static.py::test_set_1_real_risk_and_venue_helpers_never_add_different_units",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Changed native Fraction/Pool extraction in actual L0 risk modules must preserve original unit-separation rules.",
+      "function_ast_sha256": "88a26c24133b355bc28e8066fe0c60c7d7fc0666f076fbcca265e67687c99253",
+      "line": 1205
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Same-cut native observations/context and CID are keyless; new core code cannot add a signer or secret-header builder.",
+      "function_ast_sha256": "4b2b3b0812149dbe2f9dcb2779d49d8c91fb9e231903e5f8c72b550a660b6c58",
+      "line": 362
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Whole combined source must not construct authority or acquire adapter write paths through the new projection/context routes.",
+      "function_ast_sha256": "fc81a00009da5108b9772da1b8736974b47e26cecfdc153a417ee683c5b2395b",
+      "line": 372
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "EXECUTION_L0 explicitly contains paper_financial and paper_cash: both changed files are outside risk_files but inside this actual E0 mask.",
+      "function_ast_sha256": "d4e9074c3a7cee5deecc1d2b0a903ca9e911fa448a8ee6448714ba49d7e5c7d4",
+      "line": 385
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_real_financial_store_constructor_and_issuer_have_exact_single_owned_calls",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "Actual financial constructor/issuer counts stay exactly one each in the original three owned origins; PAPER projection is not a durable runtime owner.",
+      "function_ast_sha256": "b24b70cb46bd27fad1ade29f03ad62e4deb0aa1a78ecc6c9cc5cff70045d7f95",
+      "line": 543
+    },
+    {
+      "selector": "tests/architecture/test_exec_static.py::test_real_native_prepared_entry_has_only_the_three_owned_origin_calls",
+      "expected_cases": 1,
+      "local_fixtures": [],
+      "reason": "RiskEngine is changed by context/citation routing; the original prepared issuer/retirement origins must remain exactly one each.",
+      "function_ast_sha256": "b62837c21359d98b091452fd8a874987fc99a4c39a39c106288192cbe937af39",
+      "line": 679
+    }
+  ],
+  "expected_pytest_cases": 16,
+  "parametrized_selected_functions": 0,
+  "fixture_counts": {
+    "real_tree_run": {
+      "scope": "module",
+      "consumers": 2,
+      "invocations_per_pytest_process": 1,
+      "configured_contract_ids_count": 32
+    },
+    "other_selected_local_fixtures": 0,
+    "tests_conftest_fixture_decorators": 0,
+    "architecture_conftest_exists": false
+  },
+  "source_masks": {
+    "risk_static_changed_sources": [
+      "src/trader/risk/cash.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/paper_financial.py",
+      "src/trader/risk/reservations.py",
+      "src/trader/risk/settlement.py",
+      "src/trader/risk/stage_a.py",
+      "src/trader_domain/risk_aggregate.py",
+      "src/trader_domain/risk_book.py",
+      "src/trader_domain/risk_ceilings.py",
+      "src/trader_domain/risk_evaluate.py",
+      "src/trader_domain/risk_inputs.py",
+      "src/trader_domain/risk_ports.py",
+      "src/trader_domain/risk_replay.py",
+      "src/trader_domain/risk_verify.py",
+      "src/trader_domain/risk_intent.py"
+    ],
+    "risk_static_count": 18,
+    "execution_controls_changed_sources": [
+      "src/trader_domain/paper_cash.py",
+      "src/trader_domain/paper_financial.py"
+    ],
+    "execution_controls_count": 2,
+    "coverage_union_count": 20,
+    "settlement_sum_scope": "Only trader_domain risk_*.py /venue*.py/two_leg.py/xv.py; does not claim app-risk or paper_cash/paper_financial sum coverage.",
+    "global_scope_hygiene_money_E0": "All real src Python modules, including all20 changed inputs."
+  },
+  "unchanged_fixture_campaigns_to_reuse": [
+    "synthetic violating import-contract matrices",
+    "metadata-only grant/package pin tables when combined hashes confirm unchanged",
+    "all old E1/E7/E8/SI4 grant negative matrices",
+    "native fill/order-outcome origin-negative fixtures and unchanged old origin-positive cohorts",
+    "CID44 native and HOST44 already qualified; do not replay"
+  ],
+  "not_sufficient_tests_excluded": {
+    "test_importing_the_domain_loads_no_other_project_package": "Imports only package __init__, not changed submodules; does not prove the new module import routes. Actual new bridge tests/import-source proof cover those.",
+    "test_the_encoder_of_the_risk_hashes_and_ids_is_covered": "Only checks original encoder import names; CID whole-module inverse holds content_id path exactly; no hash policy change."
+  },
+  "recommendation": "Use these16 real-source checks in the first Root-released native A batch or an architecture-only A before expensive fullgate; do not launch here. If B uses identical source/config/rule inputs, Root may retain A architecture outcome rather than replay purely deterministic scanners. Original authoritative full A/B acceptance still separate.",
+  "architecture_input_pins": {
+    "tests/architecture/test_import_contracts.py": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+    "tests/architecture/test_process_boundaries.py": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+    "tests/architecture/test_tripwires.py": "c107e4acfae681a71211bdee844c7a6f71e14f1fcbd32b71efd8dde83a111392",
+    "tests/architecture/test_risk_static.py": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+    "tests/architecture/test_exec_static.py": "f3b5f2901433b56dfe189db1b3e734259623d97a8ebdb1928cd05d446e2b2043",
+    "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+    "tests/architecture/rules/contracts.py": "6f4e0d7f0311d13997be327ff28bebe3dbf0d8dafa21ce261ad40d9f96dbcbde",
+    "tests/architecture/rules/encoding.py": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+    "tests/architecture/rules/exec_static.py": "a6d81b96c18ec76ec572d1e6491095ef48686b5ca1cea88ee138df5c62fde6f9",
+    "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/rules/money.py": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+    "tests/architecture/rules/plans_static.py": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+    "tests/architecture/rules/scope.py": "3e0b3a2e8e9ac9e9b7fab631754d8ba45f0750d076a196d9b52eae1fe6d035dc",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/scope_kr.py": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+    "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d",
+    "tests/architecture/rules/scope_sb.py": "9bd4b5cd2446fbfeaa6b660e6999cd3a2819cb03eb1f3178beabd73800d34941",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/vault_crypto.py": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+    "tests/architecture/rules/__init__.py": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/scaffold/test_layout.py": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+  },
+  "current_product_checkpoint_pins": {
+    "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+    "src/trader/risk/durable_state.py": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+    "src/trader/risk/engine.py": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+    "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+    "src/trader/risk/memory_store.py": "cbc517c05e336ee65c5b13bf800a17396d913ceace59172c59e14b6ae5c44843",
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+    "src/trader/risk/settlement.py": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+    "src/trader/risk/stage_a.py": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+    "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+    "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader_domain/risk_replay.py": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+    "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584",
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf"
+  },
+  "expected_CID_after_merge": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+  "all_product_and_architecture_reads_source_only": true,
+  "Git_calls": 0,
+  "imports_of_project_or_tests": 0,
+  "tests_or_native_runs": 0,
+  "fullgate_acceptance": false,
+  "combined_head_authoritative_parent_and_git_owner": "e92e715efadcc0ee5e8871cfb00c78bdfaf5b29b",
+  "combined_product_pins": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\dependency-native-cid-union-f3e0-v1\\combined-product20-pins.json",
+    "sha256": "3f15c25598e8ba98034c04f4057e8d96d69597e82d92eac4f7b97fe788ba89b6",
+    "pins": {
+      "src/trader/risk/cash.py": "a1c83d2b48be4c037a21923ae192a96c41d521acdf716b813b70d329ea7bae83",
+      "src/trader/risk/durable_state.py": "ecfc5f8c81fe34832bd42283b5e704de03a6db05a47c064a7b45e9c960057206",
+      "src/trader/risk/engine.py": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+      "src/trader/risk/inputs.py": "57bfc97542266189329d6bfcc1e34d10b99464d57c0a6441ee3fe8c77bbc89fb",
+      "src/trader/risk/memory_store.py": "cbc517c05e336ee65c5b13bf800a17396d913ceace59172c59e14b6ae5c44843",
+      "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+      "src/trader/risk/reservations.py": "2ebc4cae5f60d155be3000c986341230c9ee341c27b77e81ae4640d50df209d7",
+      "src/trader/risk/settlement.py": "26a4504619593d07294dacfec0feab3dcbcf77875e276f527eb3142f9e6bf24a",
+      "src/trader/risk/stage_a.py": "72a5c9b757e941d3e213bda6e51f7546519a6bbca83193cacc8692c3dc8b5ae0",
+      "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+      "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+      "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+      "src/trader_domain/risk_book.py": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+      "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+      "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+      "src/trader_domain/risk_inputs.py": "6b6a22b8e8fd5c7cb54f811b1ec9cf1bfbd6e5c13c216b90475453de5f3f6768",
+      "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+      "src/trader_domain/risk_replay.py": "40de2eead5873b3bc49b05a6ac98020c5d64e002cbac58afb2532febedee26aa",
+      "src/trader_domain/risk_verify.py": "183d15905c8671d02ac32c48391804d9ad947fa3b7345f74fd1bc9105c09b584",
+      "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf"
+    }
+  },
+  "dependency_union_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\dependency-native-cid-union-f3e0-v1\\source-input-proof.json",
+    "sha256": "0e061ece86ea744b65623f5f4869bcb3ad4983553c783624d9da8873f78729bc",
+    "changed_existing": [
+      "docs/HANDOFF.md",
+      "src/trader_domain/risk_intent.py"
+    ],
+    "added": [
+      "tests/unit/risk/test_native_client_reference.py"
+    ],
+    "all_other_old_blobs_exact": true
+  },
+  "functional_fixture_debt_not_architecture_acceptance": [
+    "epoch fixture whole-ms requirement",
+    "epoch/actualowner need genuine unoccupied configured instrument, not id-only patch"
+  ],
+  "metadata_qualification_boundary": "CID union source proof explicitly holds every non-CID old blob. The19 bridge source claim does not add/change architecture rules/grants; current rule/config hashes are bound. If any rule/config/grant changes after this checkpoint, recalculate selectors and include its independent literal guard, never assume unchanged behavior from test AST alone.",
+  "native_plan_options": {
+    "architecture_only_first_A": {
+      "selectors": 16,
+      "expected_cases": 16,
+      "import_linter_runs": 1,
+      "mandatory_fresh_before_fullgate": true
+    },
+    "combined_first_bridge_A": "Append the16 selectors to the changed/new functional bridge cohort, deduplicate exact IDs, account for16 extra unparametrized cases. NoCID44 added.",
+    "B": "Root chooses original acceptance schedule; retain source-qualified deterministic architecture A if no changed B input justifies a repeat. No native authorized by this file."
+  },
+  "CID44_retention": "Rootdcd8 actualA44/B44 accepted on frozen4c; exact consumer210c/e156 dependency union0e061 qualifies bytes. No replay.",
+  "origin_counter_expectations": {
+    "financial_store_real": {
+      "NativeFinancialStore": 1,
+      "_issue_native_financial_store": 1,
+      "DurableRiskRepository": 1
+    },
+    "prepared_entry_real": {
+      "PreparedEntry": 1,
+      "_issue_prepared_entry": 1,
+      "_retire_prepared_entry": 1
+    }
+  }
+}

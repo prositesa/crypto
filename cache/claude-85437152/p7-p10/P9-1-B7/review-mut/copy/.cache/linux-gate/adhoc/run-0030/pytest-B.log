@@ -1,0 +1,81 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+...................................F.........                            [100%]
+=================================== FAILURES ===================================
+_____________ test_k09_a_failed_durable_code_record_relays_no_code _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_k09_a_failed_durable_code0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71f8a2724210>
+
+    def test_k09_a_failed_durable_code_record_relays_no_code(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            with owners(tmp_path) as (_b, _c, journal, runtime, _f, controller):
+                account = add(controller)
+                channel = Channel(journal)
+                session = runtime.attach(1131, hello(), channel)
+                await runtime.start()
+                try:
+                    start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    sid = start.session_id
+                    assert sid is not None
+                    async with asyncio.timeout(2):
+                        assert (await channel.sent.get()).verb is LinkVerb.SIGNIN_START
+                    runtime.signin_event(session, event(sid, account))
+                    _fail_writes(monkeypatch)
+                    refused(controller.handle(code_request(sid)), "PENDING_OR_BROKEN")
+                    await asyncio.sleep(0.2)
+                    assert channel.sent.empty()
+                    assert not runtime._outbox
+                    view = runtime.signin_view(sid)
+                    assert view is not None
+                    assert (view.state, view.needs_paste) == (SignInState.WAITING_USER, True)
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_review_b7_kills.py:326: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with owners(tmp_path) as (_b, _c, journal, runtime, _f, controller):
+            account = add(controller)
+            channel = Channel(journal)
+            session = runtime.attach(1131, hello(), channel)
+            await runtime.start()
+            try:
+                start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                sid = start.session_id
+                assert sid is not None
+                async with asyncio.timeout(2):
+                    assert (await channel.sent.get()).verb is LinkVerb.SIGNIN_START
+                runtime.signin_event(session, event(sid, account))
+                _fail_writes(monkeypatch)
+                refused(controller.handle(code_request(sid)), "PENDING_OR_BROKEN")
+                await asyncio.sleep(0.2)
+>               assert channel.sent.empty()
+E               AssertionError: assert False
+E                +  where False = empty()
+E                +    where empty = <Queue at 0x71f89f13ef90 maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2>.empty
+E                +      where <Queue at 0x71f89f13ef90 maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2> = <tests.unit.brain.test_runtime.Channel object at 0x71f89f101790>.sent
+
+tests/unit/brain/test_review_b7_kills.py:318: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_review_b7_kills.py::test_k09_a_failed_durable_code_record_relays_no_code
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:33:17.582893+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143056, "steps": {"snapshot": {"exit": 0, "seconds": 25.7, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 63.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 188}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_review_b7_kills.py::test_k09_a_failed_durable_code_record_relays_no_code", "kind": "failed", "fingerprint": "ce8e25dd40bc873f88d70a95a2b26cb1ac1ac6df880fd8b66194ab34c2cec716", "lines": ["E               AssertionError: assert False", "E                +  where False = empty()", "E                +    where empty = <Queue at 0x? maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2>.empty", "E                +      where <Queue at 0x? maxsize=0 _queue=[LinkFrame(verb=<LinkVerb.SIGNIN_CODE: 'signin.code'>, body=SignInCode(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P'))] tasks=2> = <tests.unit.brain.test_runtime.Channel object at 0x?>.sent"]}], "skips": {}}}}}

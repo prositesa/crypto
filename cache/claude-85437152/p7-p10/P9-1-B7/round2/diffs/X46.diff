@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -925,7 +925,7 @@
+         row = book.account(provider, account)
+         current, waiting = book.current(provider, now), book.waiting(provider, now)
+         last = book.last_recorded(provider)
+-        if row is None or row.removed_utc_ns is not None:
++        if row is None:
+             raise ActionRefusedError("ACCOUNT_REFUSED")
+         if waiting is None and current is not None and current.account_id == account:
+             raise ActionRefusedError("ACCOUNT_REFUSED")

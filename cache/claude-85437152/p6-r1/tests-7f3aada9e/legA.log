@@ -1,0 +1,383 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy tests/unit/brain/test_work.py tests/unit/config/test_bootstrap.py tests/unit/ctl/test_virtual_account_wiring.py tests/unit/scaffold tests/architecture -p no:cacheprovider
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 16%]
+........................................................................ [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 27%]
+......................F................................................. [ 29%]
+................................................Timeout (0:02:00)!
+Thread 0x000078c192158380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 129 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 148 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+FTimeout (0:02:00)!
+Thread 0x000078c192158380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 129 in run_under_seed
+  File "/work/tests/unit/scaffold/test_hypothesis.py", line 148 in test_every_property_test_passes_under_a_fixed_seed
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+F...................... [ 32%]
+............................................F........................... [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 40%]
+........................................................................ [ 43%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 59%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+__________ test_the_example_file_names_exactly_the_keys_of_the_schema __________
+
+    def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
+        """The legacy example is exact for required fields; L8 optional additions stay pinned."""
+        expected = {
+            "paths": set(PathsSection.model_fields),
+            "dashboard": set(DashboardSection.model_fields),
+            "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},
+            "release": set(ReleaseSection.model_fields),
+        }
+>       assert example_keys() == expected
+E       AssertionError: assert {'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'}, 'dashboard': {'port'}, 'ipc': {'kind'}, 'release': {'current'}} == {'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'}, 'dashboard': {'host', 'port'}, 'ipc': {'kind'}, 'release': {'current'}}
+E         
+E         Common items:
+E         {'ipc': {'kind'},
+E          'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'},
+E          'release': {'current'}}
+E         Differing items:
+E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}
+E         
+E         Full diff:
+E           {
+E               'paths': {
+E                   'backups_dir',
+E                   'data_dir',
+E                   'logs_dir',
+E                   'run_dir',
+E               },
+E               'dashboard': {
+E         -         'host',
+E                   'port',
+E               },
+E               'ipc': {
+E                   'kind',
+E               },
+E               'release': {
+E                   'current',
+E               },
+E           }
+
+tests/unit/config/test_bootstrap.py:933: AssertionError
+____________ test_every_property_test_passes_under_a_fixed_seed[1] _____________
+
+seed = 1
+tmp_path = PosixPath('/scratch/basetemp/test_every_property_test_passe0')
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 1:
+E         ........................................................................ [  2%]
+E         ........................................................................ [  4%]
+E         ........................................................................ [  6%]
+E         ........................................................................ [  8%]
+E         ........................................................................ [ 10%]
+E         ........................................................................ [ 12%]
+E         ........................................................................ [ 14%]
+E         ........................................................................ [ 16%]
+E         ........................................................................ [ 18%]
+E         ........................................................................ [ 20%]
+E         ........................................................................ [ 23%]
+E         ........................................................................ [ 25%]
+E         ........................................................................ [ 27%]
+E         ........................................................................ [ 29%]
+E         ........................................................................ [ 31%]
+E         ........................................................................ [ 33%]
+E         ........................................................................ [ 35%]
+E         .................................................F...................... [ 37%]
+E         ........................................................................ [ 39%]
+E         ........................................................................ [ 41%]
+E         ........................................................................ [ 43%]
+E         ........................................................................ [ 46%]
+E         ........................................................................ [ 48%]
+E         ........................................................................ [ 50%]
+E         ........................................................................ [ 52%]
+E         ........................................................................ [ 54%]
+E         ........................................................................ [ 56%]
+E         ........................................................................ [ 58%]
+E         ........................................................................ [ 60%]
+E         ........................................................................ [ 62%]
+E         ........................................................................ [ 64%]
+E         ........................................................................ [ 67%]
+E         ........................................................................ [ 69%]
+E         ........................................................................ [ 71%]
+E         ........................................................................ [ 73%]
+E         ........................................................................ [ 75%]
+E         ........................................................................ [ 77%]
+E         ........................................................................ [ 79%]
+E         ........................................................................ [ 81%]
+E         ........................................................................ [ 83%]
+E         ........................................................................ [ 85%]
+E         ........................................................................ [ 87%]
+E         ........................................................................ [ 90%]
+E         ........................................................................ [ 92%]
+E         ........................................................................ [ 94%]
+E         ........................................................................ [ 96%]
+E         ........................................................................ [ 98%]
+E         .....................................................                    [100%]
+E         =================================== FAILURES ===================================
+E         __________ test_the_example_file_names_exactly_the_keys_of_the_schema __________
+E         
+E             def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
+E                 """The legacy example is exact for required fields; L8 optional additions stay pinned."""
+E                 expected = {
+E                     "paths": set(PathsSection.model_fields),
+E                     "dashboard": set(DashboardSection.model_fields),
+E                     "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},
+E                     "release": set(ReleaseSection.model_fields),
+E                 }
+E         >       assert example_keys() == expected
+E         E       AssertionError: assert {'paths': {'b...: {'current'}} == {'paths': {'b...: {'current'}}
+E         E         
+E         E         Omitting 3 identical items, use -vv to show
+E         E         Differing items:
+E         E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}
+E         E         Use -v to get more diff
+E         
+E         tests/unit/config/test_bootstrap.py:933: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema
+E         1 failed, 3436 passed in 297.59s (0:04:57)
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/safebox/frozen/test_gate_properties.py', '/work/tests/safebox/vault/test_names.py', '/work/tests/safebox/vault/test_scrub.py', '/work/tests/safebox/vault/test_secret.py', '/work/tests/safebox/vault/test_secret_scan.py', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rule.py', '/work/tests/unit/brain/test_ensemble_properties.py', '/work/tests/unit/brain/test_output_properties.py', '/work/tests/unit/brain/test_scoring_properties.py', '/work/tests/unit/clock/test_offset_alarm_default.py', '/work/tests/unit/clock/test_offset_estimator.py', '/work/tests/unit/clock/test_offset_snapshot.py', '/work/tests/unit/config/test_bootstrap.py', '/work/tests/unit/config/test_export_and_scan.py', '/work/tests/unit/config/test_posture_and_phase_gate.py', '/work/tests/unit/config/test_properties.py', '/work/tests/unit/config/test_secret_names_and_depth.py', '/work/tests/unit/ctl/test_coin_m_check.py', '/work/tests/unit/ctl/test_margin_type_check.py', '/work/tests/unit/ctl/test_preflight_checks.py', '/work/tests/unit/ctl/test_render.py', '/work/tests/unit/ctl/test_trading_status_check.py', '/work/tests/unit/domain/test_candles_properties.py', '/work/tests/unit/domain/test_contract_segments.py', '/work/tests/unit/domain/test_kraken_ws_book_properties.py', '/work/tests/unit/domain/test_market_quality_properties.py', '/work/tests/unit/domain/test_order_book_properties.py', '/work/tests/unit/domain/test_venues.py', '/work/tests/unit/domain/test_ws_book_properties.py', '/work/tests/unit/exchange_core/test_outcomes.py', '/work/tests/unit/execution/test_oms_properties.py', '/work/tests/unit/position/test_position_properties.py', '/work/tests/unit/risk/test_engine_gate_properties.py', '/work/tests/unit/risk/test_engine_limit_properties.py', '/work/tests/unit/risk/test_risk_math_properties.py', '/work/tests/unit/risk/test_settlement.py', '/work/tests/unit/scanner/test_scanner_properties.py', '/work/tests/unit/store/test_grade.py', '/work/tests/unit/store/test_store_properties.py', '/work/tests/unit/store/test_volume.py', '/work/tests/unit/store/test_writer_lock.py', '/work/tests/unit/stream/test_kraken_dialect.py', '/work/tests/unit/transport/test_encoding.py', '/work/tests/unit/transport/test_ratelimit_headers.py', '/work/tests/unit/transport/test_scrubber.py', '/work/tests/unit/transport/test_secret.py', '/work/tests/unit/trigger/test_trigger_properties.py', '/work/tests/unit/vault/test_names.py', '/work/tests/unit/vault/test_scrub.py', '/work/tests/unit/vault/test_secret.py', '/work/tests/unit/vault/test_vault_states.py', '/work/tests/unit/venues/test_coin_map.py', '-p', 'no:cacheprovider', '-q', '--hypothesis-seed=1', '--basetemp=/scratch/basetemp/test_every_property_test_passe0/nested'], returncode=1, stdout='........................................................................ [  2%]\n........................................................................ [  4%]\n........................................................................ [  6%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n........................................................................ [ 12%]\n........................................................................ [ 14%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 20%]\n........................................................................ [ 23%]\n........................................................................ [ 25%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 31%]\n........................................................................ [ 33%]\n........................................................................ [ 35%]\n.................................................F...................... [ 37%]\n........................................................................ [ 39%]\n........................................................................ [ 41%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 50%]\n........................................................................ [ 52%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 58%]\n........................................................................ [ 60%]\n........................................................................ [ 62%]\n........................................................................ [ 64%]\n........................................................................ [ 67%]\n........................................................................ [ 69%]\n........................................................................ [ 71%]\n........................................................................ [ 73%]\n........................................................................ [ 75%]\n........................................................................ [ 77%]\n........................................................................ [ 79%]\n........................................................................ [ 81%]\n........................................................................ [ 83%]\n........................................................................ [ 85%]\n........................................................................ [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n.....................................................                    [100%]\n=================================== FAILURES ===================================\n__________ test_the_example_file_names_exactly_the_keys_of_the_schema __________\n\n    def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:\n        """The legacy example is exact for required fields; L8 optional additions stay pinned."""\n        expected = {\n            "paths": set(PathsSection.model_fields),\n            "dashboard": set(DashboardSection.model_fields),\n            "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},\n            "release": set(ReleaseSection.model_fields),\n        }\n>       assert example_keys() == expected\nE       AssertionError: assert {\'paths\': {\'b...: {\'current\'}} == {\'paths\': {\'b...: {\'current\'}}\nE         \nE         Omitting 3 identical items, use -vv to show\nE         Differing items:\nE         {\'dashboard\': {\'port\'}} != {\'dashboard\': {\'host\', \'port\'}}\nE         Use -v to get more diff\n\ntests/unit/config/test_bootstrap.py:933: AssertionError\n=========================== short test summary info ============================\nFAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema\n1 failed, 3436 passed in 297.59s (0:04:57)\n', stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:149: AssertionError
+____________ test_every_property_test_passes_under_a_fixed_seed[2] _____________
+
+seed = 2
+tmp_path = PosixPath('/scratch/basetemp/test_every_property_test_passe1')
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 2:
+E         ........................................................................ [  2%]
+E         ........................................................................ [  4%]
+E         ........................................................................ [  6%]
+E         ........................................................................ [  8%]
+E         ........................................................................ [ 10%]
+E         ........................................................................ [ 12%]
+E         ........................................................................ [ 14%]
+E         ........................................................................ [ 16%]
+E         ........................................................................ [ 18%]
+E         ........................................................................ [ 20%]
+E         ........................................................................ [ 23%]
+E         ........................................................................ [ 25%]
+E         ........................................................................ [ 27%]
+E         ........................................................................ [ 29%]
+E         ........................................................................ [ 31%]
+E         ........................................................................ [ 33%]
+E         ........................................................................ [ 35%]
+E         .................................................F...................... [ 37%]
+E         ........................................................................ [ 39%]
+E         ........................................................................ [ 41%]
+E         ........................................................................ [ 43%]
+E         ........................................................................ [ 46%]
+E         ........................................................................ [ 48%]
+E         ........................................................................ [ 50%]
+E         ........................................................................ [ 52%]
+E         ........................................................................ [ 54%]
+E         ........................................................................ [ 56%]
+E         ........................................................................ [ 58%]
+E         ........................................................................ [ 60%]
+E         ........................................................................ [ 62%]
+E         ........................................................................ [ 64%]
+E         ........................................................................ [ 67%]
+E         ........................................................................ [ 69%]
+E         ........................................................................ [ 71%]
+E         ........................................................................ [ 73%]
+E         ........................................................................ [ 75%]
+E         ........................................................................ [ 77%]
+E         ........................................................................ [ 79%]
+E         ........................................................................ [ 81%]
+E         ........................................................................ [ 83%]
+E         ........................................................................ [ 85%]
+E         ........................................................................ [ 87%]
+E         ........................................................................ [ 90%]
+E         ........................................................................ [ 92%]
+E         ........................................................................ [ 94%]
+E         ........................................................................ [ 96%]
+E         ........................................................................ [ 98%]
+E         .....................................................                    [100%]
+E         =================================== FAILURES ===================================
+E         __________ test_the_example_file_names_exactly_the_keys_of_the_schema __________
+E         
+E             def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
+E                 """The legacy example is exact for required fields; L8 optional additions stay pinned."""
+E                 expected = {
+E                     "paths": set(PathsSection.model_fields),
+E                     "dashboard": set(DashboardSection.model_fields),
+E                     "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},
+E                     "release": set(ReleaseSection.model_fields),
+E                 }
+E         >       assert example_keys() == expected
+E         E       AssertionError: assert {'paths': {'b...: {'current'}} == {'paths': {'b...: {'current'}}
+E         E         
+E         E         Omitting 3 identical items, use -vv to show
+E         E         Differing items:
+E         E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}
+E         E         Use -v to get more diff
+E         
+E         tests/unit/config/test_bootstrap.py:933: AssertionError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema
+E         1 failed, 3436 passed in 302.24s (0:05:02)
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/safebox/frozen/test_gate_properties.py', '/work/tests/safebox/vault/test_names.py', '/work/tests/safebox/vault/test_scrub.py', '/work/tests/safebox/vault/test_secret.py', '/work/tests/safebox/vault/test_secret_scan.py', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rule.py', '/work/tests/unit/brain/test_ensemble_properties.py', '/work/tests/unit/brain/test_output_properties.py', '/work/tests/unit/brain/test_scoring_properties.py', '/work/tests/unit/clock/test_offset_alarm_default.py', '/work/tests/unit/clock/test_offset_estimator.py', '/work/tests/unit/clock/test_offset_snapshot.py', '/work/tests/unit/config/test_bootstrap.py', '/work/tests/unit/config/test_export_and_scan.py', '/work/tests/unit/config/test_posture_and_phase_gate.py', '/work/tests/unit/config/test_properties.py', '/work/tests/unit/config/test_secret_names_and_depth.py', '/work/tests/unit/ctl/test_coin_m_check.py', '/work/tests/unit/ctl/test_margin_type_check.py', '/work/tests/unit/ctl/test_preflight_checks.py', '/work/tests/unit/ctl/test_render.py', '/work/tests/unit/ctl/test_trading_status_check.py', '/work/tests/unit/domain/test_candles_properties.py', '/work/tests/unit/domain/test_contract_segments.py', '/work/tests/unit/domain/test_kraken_ws_book_properties.py', '/work/tests/unit/domain/test_market_quality_properties.py', '/work/tests/unit/domain/test_order_book_properties.py', '/work/tests/unit/domain/test_venues.py', '/work/tests/unit/domain/test_ws_book_properties.py', '/work/tests/unit/exchange_core/test_outcomes.py', '/work/tests/unit/execution/test_oms_properties.py', '/work/tests/unit/position/test_position_properties.py', '/work/tests/unit/risk/test_engine_gate_properties.py', '/work/tests/unit/risk/test_engine_limit_properties.py', '/work/tests/unit/risk/test_risk_math_properties.py', '/work/tests/unit/risk/test_settlement.py', '/work/tests/unit/scanner/test_scanner_properties.py', '/work/tests/unit/store/test_grade.py', '/work/tests/unit/store/test_store_properties.py', '/work/tests/unit/store/test_volume.py', '/work/tests/unit/store/test_writer_lock.py', '/work/tests/unit/stream/test_kraken_dialect.py', '/work/tests/unit/transport/test_encoding.py', '/work/tests/unit/transport/test_ratelimit_headers.py', '/work/tests/unit/transport/test_scrubber.py', '/work/tests/unit/transport/test_secret.py', '/work/tests/unit/trigger/test_trigger_properties.py', '/work/tests/unit/vault/test_names.py', '/work/tests/unit/vault/test_scrub.py', '/work/tests/unit/vault/test_secret.py', '/work/tests/unit/vault/test_vault_states.py', '/work/tests/unit/venues/test_coin_map.py', '-p', 'no:cacheprovider', '-q', '--hypothesis-seed=2', '--basetemp=/scratch/basetemp/test_every_property_test_passe1/nested'], returncode=1, stdout='........................................................................ [  2%]\n........................................................................ [  4%]\n........................................................................ [  6%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n........................................................................ [ 12%]\n........................................................................ [ 14%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 20%]\n........................................................................ [ 23%]\n........................................................................ [ 25%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 31%]\n........................................................................ [ 33%]\n........................................................................ [ 35%]\n.................................................F...................... [ 37%]\n........................................................................ [ 39%]\n........................................................................ [ 41%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 50%]\n........................................................................ [ 52%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 58%]\n........................................................................ [ 60%]\n........................................................................ [ 62%]\n........................................................................ [ 64%]\n........................................................................ [ 67%]\n........................................................................ [ 69%]\n........................................................................ [ 71%]\n........................................................................ [ 73%]\n........................................................................ [ 75%]\n........................................................................ [ 77%]\n........................................................................ [ 79%]\n........................................................................ [ 81%]\n........................................................................ [ 83%]\n........................................................................ [ 85%]\n........................................................................ [ 87%]\n........................................................................ [ 90%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n.....................................................                    [100%]\n=================================== FAILURES ===================================\n__________ test_the_example_file_names_exactly_the_keys_of_the_schema __________\n\n    def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:\n        """The legacy example is exact for required fields; L8 optional additions stay pinned."""\n        expected = {\n            "paths": set(PathsSection.model_fields),\n            "dashboard": set(DashboardSection.model_fields),\n            "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},\n            "release": set(ReleaseSection.model_fields),\n        }\n>       assert example_keys() == expected\nE       AssertionError: assert {\'paths\': {\'b...: {\'current\'}} == {\'paths\': {\'b...: {\'current\'}}\nE         \nE         Omitting 3 identical items, use -vv to show\nE         Differing items:\nE         {\'dashboard\': {\'port\'}} != {\'dashboard\': {\'host\', \'port\'}}\nE         Use -v to get more diff\n\ntests/unit/config/test_bootstrap.py:933: AssertionError\n=========================== short test summary info ============================\nFAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema\n1 failed, 3436 passed in 302.24s (0:05:02)\n', stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:149: AssertionError
+______ test_git_ignores_no_file_that_the_tree_holds_except_generated_ones ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_git_ignores_no_file_that_0')
+
+    def test_git_ignores_no_file_that_the_tree_holds_except_generated_ones(tmp_path: "Path") -> None:
+        present: list[str] = []
+        for directory, subdirectories, files in PROJECT_ROOT.walk():
+            subdirectories[:] = [name for name in subdirectories if name not in GENERATED_DIRECTORIES]
+            present += [
+                (directory / name).relative_to(PROJECT_ROOT).as_posix()
+                for name in files
+                if (directory / name).suffix in SOURCE_SUFFIXES
+            ]
+        present = [name for name in present if name not in LOCAL_TOOL_STATE]
+        assert present, "the walk found no source file"
+>       assert sorted(_ignored_by_git(tmp_path, present)) == []
+E       AssertionError: assert ['deploy/router/bootstrap.toml'] == []
+E         
+E         Left contains one more item: 'deploy/router/bootstrap.toml'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'deploy/router/bootstrap.toml',
+E         + ]
+
+tests/unit/scaffold/test_layout.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+FAILED tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+FAILED tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones
+4 failed, 2655 passed in 1245.33s (0:20:45)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:51:40.528161+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 226520, "steps": {"snapshot": {"exit": 0, "seconds": 94.9, "tail": "{\"files\": 1584, \"directories\": 162, \"skipped\": 0}", "files": 1584, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 6.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 1249.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 2655}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema", "kind": "failed", "fingerprint": "6a85792971a57dd0166e4d07bd36023f1690474e7b15b840bfc2e243eafc3d3d", "lines": ["E       AssertionError: assert {'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'}, 'dashboard': {'port'}, 'ipc': {'kind'}, 'release': {'current'}} == {'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'}, 'dashboard': {'host', 'port'}, 'ipc': {'kind'}, 'release': {'current'}}", "E", "E         Common items:", "E         {'ipc': {'kind'},", "E          'paths': {'backups_dir', 'logs_dir', 'data_dir', 'run_dir'},", "E          'release': {'current'}}", "E         Differing items:", "E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}", "E", "E         Full diff:", "E           {", "E               'paths': {", "E                   'backups_dir',", "E                   'data_dir',", "E                   'logs_dir',", "E                   'run_dir',", "E               },", "E               'dashboard': {", "E         -         'host',", "E                   'port',", "E               },", "E               'ipc': {", "E                   'kind',", "E               },", "E               'release': {", "E                   'current',", "E               },", "E           }"]}, {"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]", "kind": "failed", "fingerprint": "aba6c4a553d6a9ecb6ed49e85ed93aba9523ba7f5a3af4bf67accc2695bd4ac3", "lines": ["E       AssertionError: seed 1:", "E         ........................................................................ [  2%]", "E         ........................................................................ [  4%]", "E         ........................................................................ [  6%]", "E         ........................................................................ [  8%]", "E         ........................................................................ [ 10%]", "E         ........................................................................ [ 12%]", "E         ........................................................................ [ 14%]", "E         ........................................................................ [ 16%]", "E         ........................................................................ [ 18%]", "E         ........................................................................ [ 20%]", "E         ........................................................................ [ 23%]", "E         ........................................................................ [ 25%]", "E         ........................................................................ [ 27%]", "E         ........................................................................ [ 29%]", "E         ........................................................................ [ 31%]", "E         ........................................................................ [ 33%]", "E         ........................................................................ [ 35%]", "E         .................................................F...................... [ 37%]", "E         ........................................................................ [ 39%]", "E         ........................................................................ [ 41%]", "E         ........................................................................ [ 43%]", "E         ........................................................................ [ 46%]", "E         ........................................................................ [ 48%]", "E         ........................................................................ [ 50%]", "E         ........................................................................ [ 52%]", "E         ........................................................................ [ 54%]", "E         ........................................................................ [ 56%]", "E         ........................................................................ [ 58%]", "E         ........................................................................ [ 60%]", "E         ........................................................................ [ 62%]", "E         ........................................................................ [ 64%]", "E         ........................................................................ [ 67%]", "E         ........................................................................ [ 69%]", "E         ........................................................................ [ 71%]", "E         ........................................................................ [ 73%]", "E         ........................................................................ [ 75%]", "E         ........................................................................ [ 77%]", "E         ........................................................................ [ 79%]", "E         ........................................................................ [ 81%]", "E         ........................................................................ [ 83%]", "E         ........................................................................ [ 85%]", "E         ........................................................................ [ 87%]", "E         ........................................................................ [ 90%]", "E         ........................................................................ [ 92%]", "E         ........................................................................ [ 94%]", "E         ........................................................................ [ 96%]", "E         ........................................................................ [ 98%]", "E         .....................................................                    [100%]", "E         =================================== FAILURES ===================================", "E         __________ test_the_example_file_names_exactly_the_keys_of_the_schema __________", "E", "E             def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:", "E                 \"\"\"The legacy example is exact for required fields; L8 optional additions stay pinned.\"\"\"", "E                 expected = {", "E                     \"paths\": set(PathsSection.model_fields),", "E                     \"dashboard\": set(DashboardSection.model_fields),", "E                     \"ipc\": set(IpcSection.model_fields) - {\"socket_path\", \"allowed_peer_uids\"},", "E                     \"release\": set(ReleaseSection.model_fields),", "E                 }", "E         >       assert example_keys() == expected", "E         E       AssertionError: assert {'paths': {'b...: {'current'}} == {'paths': {'b...: {'current'}}", "E         E", "E         E         Omitting 3 identical items, use -vv to show", "E         E         Differing items:", "E         E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}", "E         E         Use -v to get more diff", "E", "E         tests/unit/config/test_bootstrap.py:N: AssertionError", "E         =========================== short test summary info ============================", "E         FAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema", "E         1 failed, 3436 passed in 297.59s (0:04:57)", "E", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/safebox/frozen/test_gate_properties.py', '/work/tests/safebox/vault/test_names.py', '/work/tests/safebox/vault/test_scrub.py', '/work/tests/safebox/vault/test_secret.py', '/work/tests/safebox/vault/test_secret_scan.py', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/tes"]}, {"id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]", "kind": "failed", "fingerprint": "f4339242bd622a20b4f70f33480a67713ec2af3057456179be0038c27d47c647", "lines": ["E       AssertionError: seed 2:", "E         ........................................................................ [  2%]", "E         ........................................................................ [  4%]", "E         ........................................................................ [  6%]", "E         ........................................................................ [  8%]", "E         ........................................................................ [ 10%]", "E         ........................................................................ [ 12%]", "E         ........................................................................ [ 14%]", "E         ........................................................................ [ 16%]", "E         ........................................................................ [ 18%]", "E         ........................................................................ [ 20%]", "E         ........................................................................ [ 23%]", "E         ........................................................................ [ 25%]", "E         ........................................................................ [ 27%]", "E         ........................................................................ [ 29%]", "E         ........................................................................ [ 31%]", "E         ........................................................................ [ 33%]", "E         ........................................................................ [ 35%]", "E         .................................................F...................... [ 37%]", "E         ........................................................................ [ 39%]", "E         ........................................................................ [ 41%]", "E         ........................................................................ [ 43%]", "E         ........................................................................ [ 46%]", "E         ........................................................................ [ 48%]", "E         ........................................................................ [ 50%]", "E         ........................................................................ [ 52%]", "E         ........................................................................ [ 54%]", "E         ........................................................................ [ 56%]", "E         ........................................................................ [ 58%]", "E         ........................................................................ [ 60%]", "E         ........................................................................ [ 62%]", "E         ........................................................................ [ 64%]", "E         ........................................................................ [ 67%]", "E         ........................................................................ [ 69%]", "E         ........................................................................ [ 71%]", "E         ........................................................................ [ 73%]", "E         ........................................................................ [ 75%]", "E         ........................................................................ [ 77%]", "E         ........................................................................ [ 79%]", "E         ........................................................................ [ 81%]", "E         ........................................................................ [ 83%]", "E         ........................................................................ [ 85%]", "E         ........................................................................ [ 87%]", "E         ........................................................................ [ 90%]", "E         ........................................................................ [ 92%]", "E         ........................................................................ [ 94%]", "E         ........................................................................ [ 96%]", "E         ........................................................................ [ 98%]", "E         .....................................................                    [100%]", "E         =================================== FAILURES ===================================", "E         __________ test_the_example_file_names_exactly_the_keys_of_the_schema __________", "E", "E             def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:", "E                 \"\"\"The legacy example is exact for required fields; L8 optional additions stay pinned.\"\"\"", "E                 expected = {", "E                     \"paths\": set(PathsSection.model_fields),", "E                     \"dashboard\": set(DashboardSection.model_fields),", "E                     \"ipc\": set(IpcSection.model_fields) - {\"socket_path\", \"allowed_peer_uids\"},", "E                     \"release\": set(ReleaseSection.model_fields),", "E                 }", "E         >       assert example_keys() == expected", "E         E       AssertionError: assert {'paths': {'b...: {'current'}} == {'paths': {'b...: {'current'}}", "E         E", "E         E         Omitting 3 identical items, use -vv to show", "E         E         Differing items:", "E         E         {'dashboard': {'port'}} != {'dashboard': {'host', 'port'}}", "E         E         Use -v to get more diff", "E", "E         tests/unit/config/test_bootstrap.py:N: AssertionError", "E         =========================== short test summary info ============================", "E         FAILED tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema", "E         1 failed, 3436 passed in 302.24s (0:05:02)", "E", "E", "E       assert 1 == 0", "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/safebox/frozen/test_gate_properties.py', '/work/tests/safebox/vault/test_names.py', '/work/tests/safebox/vault/test_scrub.py', '/work/tests/safebox/vault/test_secret.py', '/work/tests/safebox/vault/test_secret_scan.py', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/tes"]}, {"id": "tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones", "kind": "failed", "fingerprint": "6625b07d48e68017babb08af75af0b861743ba46b780b6e311f2ed1977da9c24", "lines": ["E       AssertionError: assert ['deploy/router/bootstrap.toml'] == []", "E", "E         Left contains one more item: 'deploy/router/bootstrap.toml'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'deploy/router/bootstrap.toml',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/config/test_bootstrap.py::test_the_example_file_names_exactly_the_keys_of_the_schema
+  - failed: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]
+  - failed: tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]
+  - failed: tests/unit/scaffold/test_layout.py::test_git_ignores_no_file_that_the_tree_holds_except_generated_ones
+RED adhoc: pytest-A: 5 finding(s)
+exit=1

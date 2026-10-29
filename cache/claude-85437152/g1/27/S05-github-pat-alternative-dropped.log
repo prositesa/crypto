@@ -1,0 +1,25 @@
+mutant S05-github-pat-alternative-dropped
+target src/trader/obs/sink_scanner.py
+--- old
+            r"(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{20,}|"
+            r"github_pat_[A-Za-z0-9_]{20,})(?![A-Za-z0-9_])"
+
++++ new
+            r"(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{20,})(?![A-Za-z0-9_])"
+
+
+pytest rc=0 (5.5s)
+.....................................                                    [100%]
+37 passed in 0.34s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    assert [x.kind for x in f] == [SecretKind.GITHUB_TOKEN], f
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (SecretFinding(kind=<SecretKind.ENCODED_SECRET: 'ENCODED_SECRET'>, start=2, end=95),)

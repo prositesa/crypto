@@ -1,0 +1,103 @@
+PR #34 mutation run 2 (after the review fixes); worktree HEAD 9eb981346af2c19b59043ead899ea36fa9ff98b7 + working tree
+release_model.py sha256 5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624
+tests sha256 071897eab2c349322927acc4322144166b3eae4b783745f59147d10226513b86
+module resolved to: C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-15\claude-85437152-mut34-r2\src\trader_domain\release_model.py
+BASELINE rc=0 229 passed in 1.03s
+P1 [plan: skip G5] KILLED rc=1 | a failed G5 counts as passed
+    20 failed, 209 passed in 1.82s
+P2 [plan: activate with LIVE RUNNING] KILLED rc=1 | UPDATE_HOLD_REQUIRED guard removed
+    1 failed, 228 passed in 1.14s
+P2b [plan: activate with LIVE RUNNING] KILLED rc=1 | progress LIVE-requires-UPDATE_HOLD invariant removed
+    1 failed, 228 passed in 1.14s
+P3 [plan: a rollback across the schema] KILLED rc=1 | schema choice inverted
+    56 failed, 173 passed in 3.09s
+P3b [plan: a rollback across the schema] KILLED rc=1 | (old M10) G8 crash rollback ignores an unsupported previous schema
+    1 failed, 228 passed in 1.25s
+P3c [plan: a rollback across the schema] KILLED rc=1 | schema refusal ignored: always roll back
+    11 failed, 218 passed in 1.35s
+P4 [plan: the lva_ voided by UPDATE_HOLD] KILLED rc=1 | the switch back voids the lva_ and UPDATE_HOLD
+    33 failed, 196 passed in 1.83s
+P4b [plan: the lva_ voided by UPDATE_HOLD] KILLED rc=1 | ACTIVE voids the lva_ and UPDATE_HOLD
+    4 failed, 225 passed in 0.99s
+P4c [plan: the lva_ voided by UPDATE_HOLD] KILLED rc=1 | STUCK_SAFE (schema) voids the lva_ and UPDATE_HOLD
+    11 failed, 218 passed in 1.23s
+R1 KILLED rc=1 | fail-open default: positions_verified defaults to True
+    2 failed, 227 passed in 1.09s
+R1b KILLED rc=1 | fail-open default: disk_free_gib defaults to 10
+    2 failed, 227 passed in 1.02s
+R1c KILLED rc=1 | fail-open default: live_authorized defaults to False
+    2 failed, 227 passed in 1.28s
+R2 KILLED rc=1 | resume_path: STUCK_SAFE resumes through the predicate
+    29 failed, 200 passed in 1.66s
+R2b KILLED rc=1 | resume_path: a recorded human stop is ignored
+    6 failed, 223 passed in 1.12s
+R2c KILLED rc=1 | resume_path: ROLLING_BACK resumes before the rollback gates finish
+    10 failed, 219 passed in 1.31s
+R2d KILLED rc=1 | resume_path: ROLLED_BACK waits forever (no predicate path)
+    10 failed, 219 passed in 1.22s
+R3 KILLED rc=1 | a failed rollback gate counts as ROLLED_BACK
+    20 failed, 209 passed in 1.54s
+R3b KILLED rc=1 | the rollback phase ignores the G8 crash limit
+    3 failed, 226 passed in 1.19s
+R3c KILLED rc=1 | a forward failure skips the rollback gates (straight to ROLLED_BACK)
+    46 failed, 183 passed in 2.35s
+R4 KILLED rc=1 | HALT_ACTIVE refusal removed
+    4 failed, 225 passed in 1.43s
+R4b KILLED rc=1 | HUMAN_STOP_ACTIVE refusal removed
+    4 failed, 225 passed in 1.25s
+R4c KILLED rc=1 | LVA_VOIDED refusal removed (hold with a voided lva_ starts)
+    4 failed, 225 passed in 1.86s
+R5 KILLED rc=1 | record_human_stop records nothing
+    8 failed, 221 passed in 1.57s
+R5b KILLED rc=1 | lva_kept ignores a recorded human stop
+    7 failed, 222 passed in 1.71s
+R5c KILLED rc=1 | ACTIVE clears a recorded human stop
+    1 failed, 228 passed in 1.56s
+R5d KILLED rc=1 | record_human_stop accepted on INSTALLED
+    1 failed, 228 passed in 1.44s
+R6 KILLED rc=1 | (old M15) apply_gate: native-bool check on passed removed
+    6 failed, 223 passed in 1.51s
+R6b KILLED rc=1 | apply_gate: native-bool check on previous_schema_supported removed
+    4 failed, 225 passed in 1.74s
+R6c KILLED rc=1 | apply_gate: crashes_in_10m check removed
+    6 failed, 223 passed in 1.72s
+R7 KILLED rc=1 | (old M16) ReleaseFacts: positions_verified dropped from the native-bool check
+    5 failed, 224 passed in 1.85s
+R7b KILLED rc=1 | ReleaseFacts: halt_active dropped from the native-bool check
+    5 failed, 224 passed in 1.97s
+R7c KILLED rc=1 | ReleaseProgress: human_stop dropped from the native-bool check
+    1 failed, 228 passed in 2.07s
+M01 KILLED rc=1 | BRAIN_ARMED guard removed
+    1 failed, 228 passed in 1.49s
+M03 KILLED rc=1 | brain-release exemption from UPDATE_HOLD dropped
+    1 failed, 228 passed in 2.05s
+M04 KILLED rc=1 | DISK_FREE_MIN_GIB 10 -> 11
+    101 failed, 128 passed in 7.20s
+M05 KILLED rc=1 | ORDER_IN_FLIGHT guard removed
+    4 failed, 225 passed in 1.35s
+M05b KILLED rc=1 | UNPROTECTED guard removed
+    3 failed, 226 passed in 1.25s
+M05c KILLED rc=1 | SNAPSHOT_REQUIRED guard removed
+    3 failed, 226 passed in 1.14s
+M05d KILLED rc=1 | SELFCHECK_FAILED guard removed
+    3 failed, 226 passed in 1.16s
+M06 KILLED rc=1 | CRASH_ROLLBACK_LIMIT 3 -> 4
+    3 failed, 226 passed in 1.92s
+M07 KILLED rc=1 | crash comparison >= -> >
+    6 failed, 223 passed in 1.39s
+M08 KILLED rc=1 | crash rule checked at G7 instead of G8
+    6 failed, 223 passed in 1.53s
+M14 KILLED rc=1 | a passed gate stays in ACTIVATING; HEALTH_WAIT is never entered
+    80 failed, 149 passed in 13.45s
+M18 KILLED rc=1 | HEALTH_WAIT-requires-a-passed-gate check removed
+    1 failed, 228 passed in 1.75s
+M19 KILLED rc=1 | ordered-gate-prefix check removed
+    2 failed, 227 passed in 1.21s
+M20 KILLED rc=1 | the switch back wipes the passed-gate history
+    47 failed, 182 passed in 8.88s
+M21 KILLED rc=1 | STUCK_SAFE schema refusal may carry rollback gates
+    1 failed, 228 passed in 1.21s
+M22 KILLED rc=1 | ROLLED_BACK without every rollback gate passed
+    1 failed, 228 passed in 1.21s
+mutants 48, survived or not run 0
+worktree source sha256 after the run 5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624

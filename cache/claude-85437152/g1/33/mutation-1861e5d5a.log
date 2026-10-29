@@ -1,0 +1,54 @@
+BASELINE rc=0 :: 32 passed in 0.89s
+M01 KILLED rc=1 :: CRASH_LOOP_LIMIT 10 -> 11
+    summary: 1 failed, 9 passed in 0.78s
+    FAILED tests/unit/domain/test_resume_model.py::test_resume_predicate_truth_table
+M02 KILLED rc=1 :: crash loop '>' -> '>='
+    summary: 1 failed in 1.08s
+    FAILED tests/unit/domain/test_resume_model.py::test_all_good_facts_resume_without_an_outage_length_rule
+M03 KILLED rc=1 :: drop the KEY row from _FACTS (same_key never checked)
+    summary: 1 failed, 8 passed in 0.84s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_missing_fact_blocks[same_key-KEY]
+M04 SURVIVED rc=0 :: ResumeFacts default reconciliation_clean False -> True (missing evidence passes)
+    summary: 32 passed in 1.01s
+M05 SURVIVED rc=0 :: ResumeFacts.__post_init__ native-bool check skips the last fact (same_key)
+    summary: 32 passed in 0.48s
+M06 SURVIVED rc=0 :: _nonnegative accepts bool (type(value) is not int -> not isinstance)
+    summary: 32 passed in 0.74s
+M07 SURVIVED rc=0 :: evaluate_arming drops its gap_s validation
+    summary: 32 passed in 0.77s
+M08 SURVIVED rc=0 :: evaluate_plan_gap drops its gap_s validation
+    summary: 32 passed in 0.72s
+M09 SURVIVED rc=0 :: evaluate_plan_gap drops the InvalidationState type guard
+    summary: 32 passed in 0.86s
+M10 KILLED rc=1 :: ARMING_MAX_GAP_S 120 -> 121
+    summary: 1 failed, 20 passed in 0.94s
+    FAILED tests/unit/domain/test_resume_model.py::test_arming_exact_120_and_plan_exact_900_boundaries
+M11 KILLED rc=1 :: arming '<=' -> '<'
+    summary: 1 failed, 20 passed in 0.80s
+    FAILED tests/unit/domain/test_resume_model.py::test_arming_exact_120_and_plan_exact_900_boundaries
+M12 KILLED rc=1 :: plan gap 'and' -> 'or'
+    summary: 1 failed, 20 passed in 0.82s
+    FAILED tests/unit/domain/test_resume_model.py::test_arming_exact_120_and_plan_exact_900_boundaries
+M13 KILLED rc=1 :: plan gap reloads UNKNOWN (is NOT_CROSSED -> is not CROSSED)
+    summary: 1 failed, 23 passed in 0.80s
+    FAILED tests/unit/domain/test_resume_model.py::test_crossed_or_unknown_invalidation_never_reloads[UNKNOWN]
+M14 SURVIVED rc=0 :: ResumeDecision drops the allowed/urgent consistency check
+    summary: 32 passed in 0.70s
+M15 SURVIVED rc=0 :: ResumeDecision drops the native-bool checks on allowed and urgent
+    summary: 32 passed in 0.65s
+M16 SURVIVED rc=0 :: ResumeDecision drops the human_trips type check
+    summary: 32 passed in 0.61s
+M17 KILLED rc=1 :: evaluate_resume names pending trips in frozenset order, not HumanResumeKind order
+    summary: 1 failed, 18 passed in 0.84s
+    FAILED tests/unit/domain/test_resume_model.py::test_every_pending_human_stop_is_named_in_a_stable_order
+M18 SURVIVED rc=0 :: fresh_transition drops the native-bool check on current
+    summary: 32 passed in 0.70s
+M19 KILLED rc=1 :: fresh_transition fires on any true (ignores previous)
+    summary: 1 failed, 24 passed in 1.11s
+    FAILED tests/unit/domain/test_resume_model.py::test_only_fresh_false_to_true_transition_fires
+M20 SURVIVED rc=0 :: _human_kinds drops the isinstance(frozenset | tuple) clause
+    summary: 32 passed in 0.86s
+FINAL rc=0 :: 32 passed in 0.54s
+scratch sha256 6c294791e4625f2b4d571915ff70a88a56735c496b06bede192634e6e2b4bbcc (orig 6c294791e4625f2b4d571915ff70a88a56735c496b06bede192634e6e2b4bbcc)
+tracked sha256 6c294791e4625f2b4d571915ff70a88a56735c496b06bede192634e6e2b4bbcc (orig 6c294791e4625f2b4d571915ff70a88a56735c496b06bede192634e6e2b4bbcc)
+TOTAL 20 mutants, 9 killed, 11 survived

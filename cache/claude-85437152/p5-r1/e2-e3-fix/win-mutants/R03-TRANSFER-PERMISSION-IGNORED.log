@@ -1,0 +1,11 @@
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+..............................F......................................... [ 92%]
+..................                                                       [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = ReconVerdicts(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, as_of_utc_ns=1700000020000000000, v...uthorization=False, actions=(), read_keys=(), order_updates=(), algo_updates=(), take_profits=(), exchange_fault=False).halted
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_decisions.py:352: AssertionError: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does
+1 failed, 233 passed in 20.76s

@@ -1,0 +1,23 @@
+G17i guard_view.py: instrument type check dropped
+edits: [["        if type(self.instrument) is not InstrumentKey:\n            raise TypeError(\"a native instrument key is required\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+.....................................................................F
+================================== FAILURES ===================================
+_____________ test_plain_strings_and_foreign_objects_are_refused ______________
+
+    def test_plain_strings_and_foreign_objects_are_refused() -> None:
+        with pytest.raises(TypeError, match="native protection state"):
+            row(state=cast("Any", "VERIFIED"))
+        with pytest.raises(TypeError, match="native risk book"):
+            row(mode=cast("Any", "LIVE"))
+>       with pytest.raises(TypeError, match="native instrument key"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+tests\unit\domain\test_guard_view.py:166: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_plain_strings_and_foreign_objects_are_refused
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 141 passed in 1.72s

@@ -1,0 +1,114 @@
+[
+  {
+    "id": "M01",
+    "file": "portal_view.py",
+    "what": "_not_negative refuses zero (zero commission/slippage/maint margin)",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 20 passed in 1.00s"
+  },
+  {
+    "id": "M02",
+    "file": "portal_view.py",
+    "what": "_decimal rounds ROUND_DOWN instead of ROUND_HALF_EVEN",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.07s"
+  },
+  {
+    "id": "M03",
+    "file": "portal_view.py",
+    "what": "CALCULATION_PRECISION 80 -> 72",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.04s"
+  },
+  {
+    "id": "M04",
+    "file": "portal_view.py",
+    "what": "upnl_linear drops the mark > 0 guard",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 20 passed in 1.18s"
+  },
+  {
+    "id": "M06",
+    "file": "portal_view.py",
+    "what": "NetPnl drops the funding native-finite check",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.09s"
+  },
+  {
+    "id": "M08",
+    "file": "portal_view.py",
+    "what": "age exactly 0 classified FUTURE (not current)",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.07s"
+  },
+  {
+    "id": "M10",
+    "file": "portal_view.py",
+    "what": "FormattedNumber drops the printable check",
+    "killed": true,
+    "exit": 1,
+    "summary": "2 failed, 20 passed in 1.12s"
+  },
+  {
+    "id": "M12",
+    "file": "portal_view.py",
+    "what": "fmt_signed drops the precision widening for long values",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.22s"
+  },
+  {
+    "id": "M13",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer requires a stop price",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 0.96s"
+  },
+  {
+    "id": "M14",
+    "file": "guard_view.py",
+    "what": "VERIFIED no longer requires an exchange order id",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.05s"
+  },
+  {
+    "id": "M15",
+    "file": "guard_view.py",
+    "what": "MISSING may claim a stop price",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.06s"
+  },
+  {
+    "id": "M16",
+    "file": "guard_view.py",
+    "what": "last_protect_verified_ns must equal the EARLIEST verification",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.15s"
+  },
+  {
+    "id": "M17",
+    "file": "guard_view.py",
+    "what": "ProtectionView drops the native state type check",
+    "killed": true,
+    "exit": 1,
+    "summary": "1 failed, 21 passed in 1.02s"
+  },
+  {
+    "id": "M20",
+    "file": "guard_view.py",
+    "what": "take-profit prices are no longer validated",
+    "killed": true,
+    "exit": 1,
+    "summary": "3 failed, 19 passed in 1.10s"
+  }
+]

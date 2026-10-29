@@ -1,0 +1,25 @@
+F...........                                                             [100%]
+================================== FAILURES ===================================
+_____________ test_probe_v10_triggered_stop_child_is_reduce_only ______________
+
+    def test_probe_v10_triggered_stop_child_is_reduce_only() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        assert engine.quantity == 1
+        stop = _algo(engine.profile, serial=2, side=Side.SELL, close_position=False, quantity=D(2),
+                     reduce_only=True)
+        placed = engine.conditional(stop)
+        clock.advance_ns(1)
+        engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark="95", contract="95",
+                             bids=(("94", "10"),), asks=(("96", "10"),)))
+        assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
+>       assert engine.quantity == 0  # never flips short
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert Decimal('-1') == 0
+E        +  where Decimal('-1') = <trader_domain.venue_core.VenueCore object at 0x000001D65F2357F0>.quantity
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:82: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v10_triggered_stop_child_is_reduce_only - AssertionError:...
+1 failed, 11 passed in 7.94s

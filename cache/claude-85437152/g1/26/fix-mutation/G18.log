@@ -1,0 +1,45 @@
+G18 guard_view.py: same-ms verification refused
+edits: [["            if verified_at is not None and verified_at // _NS_PER_MS > self.as_of_ms:\n", "            if verified_at is not None and verified_at // _NS_PER_MS >= self.as_of_ms:\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.......F
+================================== FAILURES ===================================
+_____________ test_verification_cannot_be_later_than_its_own_fact _____________
+
+    def test_verification_cannot_be_later_than_its_own_fact() -> None:
+>       assert row(legs=(stop(40 * MS + 999_999),)).protection_verified_ns == 40 * MS + 999_999
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\unit\domain\test_guard_view.py:54: in row
+    return ProtectionView(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:15: in __init__
+    ???
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\guard_view.py:171: in __post_init__
+    self._check_legs()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), mode=<RiskBook.LIVE...Kind.STOP: 'STOP'>, exchange_order_id='stop-1', price=Decimal('81518.60'), verified_at_utc_ns=40999999),), reason=None)
+
+    def _check_legs(self) -> None:
+        _native_tuple(self.legs, "legs")
+        if any(type(leg) is not ProtectiveLeg for leg in self.legs):
+            raise TypeError("every protective order must be a ProtectiveLeg")
+        ids = [leg.exchange_order_id for leg in self.legs]
+        if len(set(ids)) != len(ids):
+            raise ValueError("duplicate protective order ids")
+        for leg in self.legs:
+            verified_at = leg.verified_at_utc_ns
+            if verified_at is not None and verified_at // _NS_PER_MS >= self.as_of_ms:
+>               raise ValueError("a protection verification is later than its fact")
+E               ValueError: a protection verification is later than its fact
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\guard_view.py:184: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_verification_cannot_be_later_than_its_own_fact
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 151 passed in 1.54s

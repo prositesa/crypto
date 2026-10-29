@@ -1,0 +1,16 @@
+........................................................................ [ 39%]
+...............................................F........................ [ 78%]
+........................................                                 [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <ProtectionKind.VERIFIED: 'VERIFIED'> is <ProtectionKind.INVALID: 'INVALID'>
+     +  where <ProtectionKind.VERIFIED: 'VERIFIED'> = ProtectionJoin(kind=<ProtectionKind.VERIFIED: 'VERIFIED'>, stop_price=Decimal('90'), keep_id='000124', duplicate_ids=(), guard_ids=(), actions=()).kind
+     +    where ProtectionJoin(kind=<ProtectionKind.VERIFIED: 'VERIFIED'>, stop_price=Decimal('90'), keep_id='000124', duplicate_ids=(), guard_ids=(), actions=()) = <function protection_join at 0x000001D26F48BED0>(ReconLocalState(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, orders=(), algos=(), trades=(Trad...s=None, equity=None, unresolved_since_mono_ns=None, live_authorized=False, quarantines=(), take_profit_requirements=()), ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='boot-a', started_mono_ns=1900000...se, transfer=False, other_groups=(), ip_bound=True, expires_at_ms=None, verdict=<KeyVerdict.PASS: 'PASS'>, reasons=())), InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'))
+     +      where <function protection_join at 0x000001D26F48BED0> = recon.protection_join
+     +      and   ReadSet(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, boot_id='boot-a', started_mono_ns=1900000...se, transfer=False, other_groups=(), ip_bound=True, expires_at_ms=None, verdict=<KeyVerdict.PASS: 'PASS'>, reasons=())) = protected_read(VenueAlgo(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue...: 'MARK_PRICE'>, reduce_only=True, close_position=False, update_time_ms=None, ownership=<Ownership.FOREIGN: 'FOREIGN'>))
+     +      and   InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT') = f.KEY
+     +  and   <ProtectionKind.INVALID: 'INVALID'> = <enum 'ProtectionKind'>.INVALID
+     +    where <enum 'ProtectionKind'> = recon.ProtectionKind
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\recon\test_decisions.py:131: AssertionError: assert <ProtectionKind.VERIFIED: 'VERIFIED'> is <ProtectionKind.INVALID: 'INVALID'>
+=========================== short test summary info ===========================
+FAILED tests/unit/recon/test_decisions.py::test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid[changes1]
+1 failed, 183 passed in 23.18s

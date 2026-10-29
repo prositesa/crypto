@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -564,7 +564,7 @@
+         ):
+             raise RuntimeRefusedError("SIGNIN_EVENT_REFUSED")
+         spec = self._specs.get(session.provider_id)
+-        if native.url is not None and (
++        if native.url is not None and native.state is SignInState.WAITING_USER and (
+             spec is None or urlsplit(native.url).hostname not in spec.login_url_hosts
+         ):
+             # The portal never sees a URL outside the provider spec's exact host allow-list.

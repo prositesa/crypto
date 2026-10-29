@@ -1,0 +1,39 @@
+{
+ "label": "PR30-FIX-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T15:43:16.803502+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 140412,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.6,
+   "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}",
+   "files": 1566,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 647.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1577
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

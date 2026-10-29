@@ -1,0 +1,10 @@
+PR #33 kimi/p19-resume-model, Claude 85437152 takeover, source commit 1861e5d5a (the two PR files).
+Windows quick checks, worktree src first on the path (PYTHONPATH=src / MYPYPATH=src), .venv Python 3.14:
+
+pytest -q tests/unit/domain/test_resume_model.py      -> 32 passed
+ruff check  src/trader_domain/resume_model.py tests/unit/domain/test_resume_model.py -> All checks passed!
+ruff format --check (same 2 files)                      -> 2 files already formatted
+mypy --strict --no-incremental (same 2 files)           -> Success: no issues found in 2 source files
+  (first mypy run was RED: test line 54 replace(_GOOD, **{field: False}) did not type against the
+   new frozenset field; fixed by passing human_trips=frozenset() explicitly, then GREEN as above)
+lint-imports --no-cache (whole project)                 -> Contracts: 32 kept, 0 broken.

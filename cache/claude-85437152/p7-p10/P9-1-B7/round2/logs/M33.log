@@ -1,0 +1,114 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_budget.py -q -p no:cacheprovider
+..........F.F........................................................... [ 96%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_switch_never_resets_or_duplicates_the_provider_ledger __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_switch_never_resets_or_du0')
+
+    def test_switch_never_resets_or_duplicates_the_provider_ledger(tmp_path: Path) -> None:
+        with owners(tmp_path) as (_base, clock, journal, runtime, _files, controller):
+            first, second = add(controller), add(controller)
+            applied(activate(controller, first))
+            journal.append(debit(clock, account_id=first))
+            before = runtime.budget.view(P)
+            clock.advance_ns(NS_PER_S)
+            moved(journal, clock, second, ProviderBookState.OK)
+            applied(activate(controller, second, SwitchReason.BLOCKED))
+            clock.advance_ns(NS_PER_S)
+            after = runtime.budget.view(P)
+            assert (before.hour, before.day, before.week) == (1, 1, 1)
+>           assert (after.hour, after.five_hours, after.day, after.week) == (1, 1, 1, 1)
+E           assert (0, 0, 0, 0) == (1, 1, 1, 1)
+E             
+E             At index 0 diff: 0 != 1
+E             
+E             Full diff:
+E               (
+E             -     1,
+E             ?     ^
+E             +     0,
+E             ?     ^
+E             -     1,
+E             ?     ^
+E             +     0,
+E             ?     ^
+E             -     1,
+E             ?     ^
+E             +     0,
+E             ?     ^
+E             -     1,
+E             ?     ^
+E             +     0,
+E             ?     ^
+E               )
+
+tests/unit/brain/test_admin_accounts.py:411: AssertionError
+________ test_static_only_brain_admin_activate_writes_account_activate _________
+
+    def test_static_only_brain_admin_activate_writes_account_activate() -> None:
+        constructors: set[tuple[str, str]] = set()
+        activate_writers: set[tuple[str, str]] = set()
+        switch_references: set[str] = set()
+        for path in sorted(SRC.rglob("*.py")):
+            name = path.relative_to(SRC).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Attribute) and node.attr == "ACCOUNT_ACTIVATE":
+                    switch_references.add(name)
+            for function, node in _functions(tree):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id == "BrainAdminRecord"
+                ):
+                    constructors.add((name, function))
+                    for keyword in node.keywords:
+                        if (
+                            keyword.arg == "verb"
+                            and isinstance(keyword.value, ast.Attribute)
+                            and keyword.value.attr == "ACCOUNT_ACTIVATE"
+                        ):
+                            activate_writers.add((name, function))
+        service = "trader/sys/service/brain_admin.py"
+        assert constructors == {
+            (service, "_write_request"),
+            (service, "_action"),
+            (service, "_activate"),
+            (service, "_signin_code"),
+        }
+        assert activate_writers == {(service, "_activate")}
+        # Readers only: the record validator, the wire tables, the projection, the dispatch.
+>       assert switch_references == {
+            "trader_domain/brain_records.py",
+            "trader_domain/brain_adminwire.py",
+            "trader/agent/brain/accounts.py",
+            service,
+        }
+E       AssertionError: assert {'trader/agent/brain/accounts.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/budget.py', 'trader_domain/brain_adminwire.py', 'trader_domain/brain_records.py'} == {'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_records.py'}
+E         
+E         Extra items in the left set:
+E         'trader/agent/brain/budget.py'
+E         
+E         Full diff:
+E           {
+E               'trader/agent/brain/accounts.py',
+E         +     'trader/agent/brain/budget.py',
+E               'trader/sys/service/brain_admin.py',
+E               'trader_domain/brain_adminwire.py',
+E               'trader_domain/brain_records.py',
+E           }
+
+tests/unit/brain/test_admin_accounts.py:517: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger
+FAILED tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:13:00.282876+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142892, "steps": {"snapshot": {"exit": 0, "seconds": 57.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 49.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 73}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger", "kind": "failed", "fingerprint": "c9f454ab6dcdb503b814afd37a333853263e23dd8bd685c8abea106356bbeddf", "lines": ["E           assert (0, 0, 0, 0) == (1, 1, 1, 1)", "E", "E             At index 0 diff: 0 != 1", "E", "E             Full diff:", "E               (", "E             -     1,", "E             ?     ^", "E             +     0,", "E             ?     ^", "E             -     1,", "E             ?     ^", "E             +     0,", "E             ?     ^", "E             -     1,", "E             ?     ^", "E             +     0,", "E             ?     ^", "E             -     1,", "E             ?     ^", "E             +     0,", "E             ?     ^", "E               )"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate", "kind": "failed", "fingerprint": "183f4f30ef333cdbde1eb6d944144c8f860cef1f3fdb7c0386669e932eb7e64c", "lines": ["E       AssertionError: assert {'trader/agent/brain/accounts.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/budget.py', 'trader_domain/brain_adminwire.py', 'trader_domain/brain_records.py'} == {'trader_domain/brain_adminwire.py', 'trader/sys/service/brain_admin.py', 'trader/agent/brain/accounts.py', 'trader_domain/brain_records.py'}", "E", "E         Extra items in the left set:", "E         'trader/agent/brain/budget.py'", "E", "E         Full diff:", "E           {", "E               'trader/agent/brain/accounts.py',", "E         +     'trader/agent/brain/budget.py',", "E               'trader/sys/service/brain_admin.py',", "E               'trader_domain/brain_adminwire.py',", "E               'trader_domain/brain_records.py',", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_accounts.py::test_switch_never_resets_or_duplicates_the_provider_ledger
+  - failed: tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate
+RED adhoc: pytest-B: 3 finding(s)

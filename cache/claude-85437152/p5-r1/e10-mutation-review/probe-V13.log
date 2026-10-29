@@ -1,0 +1,21 @@
+...F........                                                             [100%]
+================================== FAILURES ===================================
+___ test_probe_v13_price_protect_blocks_trigger_on_mark_contract_divergence ___
+
+    def test_probe_v13_price_protect_blocks_trigger_on_mark_contract_divergence() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(_algo(engine.profile, serial=2, side=Side.SELL, price_protect=True))
+        clock.advance_ns(1)
+        engine.observe(frame(sequence=2, now=clock.now_utc_ns(), mark="95", contract="101",
+                             bids=(("94", "10"),), asks=(("96", "10"),)))
+>       assert engine.algos[placed.algo_id].status is AlgoStatus.NEW
+E       AssertionError: assert <AlgoStatus.TRIGGERED: 'TRIGGERED'> is <AlgoStatus.NEW: 'NEW'>
+E        +  where <AlgoStatus.TRIGGERED: 'TRIGGERED'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...BTCUSDT-3', extreme=None, activated=False, updated_ns=1800000000000000001, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.NEW: 'NEW'> = AlgoStatus.NEW
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v13_price_protect_blocks_trigger_on_mark_contract_divergence
+1 failed, 11 passed in 7.84s

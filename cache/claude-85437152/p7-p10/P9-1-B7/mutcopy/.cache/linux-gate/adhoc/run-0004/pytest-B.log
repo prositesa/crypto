@@ -1,0 +1,178 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+...........FF.............                                               [100%]
+=================================== FAILURES ===================================
+________ test_quota_and_sign_in_results_never_switch_the_active_account ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_quota_and_sign_in_results0')
+
+    def test_quota_and_sign_in_results_never_switch_the_active_account(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+                account = enable_through_admin(controller, files)
+                spare = add(controller)
+                moved(journal, clock, spare, ProviderBookState.OK)
+                channel = Channel(journal)
+                session = connect(runtime, channel, account)
+                await runtime.start()
+                try:
+                    for index, reason in enumerate(
+                        (BrainReason.QUOTA_EXHAUSTED, BrainReason.NOT_SIGNED_IN)
+                    ):
+                        clock.advance_ns(DAY)
+                        job = probe(clock, index, account)
+                        done = runtime.submit(job)
+                        async with asyncio.timeout(2):
+                            await channel.sent.get()
+                        reset = clock.now_utc_ns() + 60 * NS_PER_S
+                        runtime.receive(
+                            session,
+                            answer(
+                                clock,
+                                job,
+                                outcome=CallOutcome.ABSTAIN,
+                                reason=reason,
+                                output_json=None,
+                                output_sha256=None,
+                                quota_until_utc_ns=reset
+                                if reason is BrainReason.QUOTA_EXHAUSTED
+                                else None,
+                            ),
+                        )
+                        await done
+                        current = book(journal).current(P, clock.now_utc_ns())
+                        assert current is not None
+                        assert current.account_id == account
+                        assert verbs(journal).count(AdminVerb.ACCOUNT_ACTIVATE) == 1
+                        if reason is BrainReason.QUOTA_EXHAUSTED:
+                            await parked_until_reset(runtime, channel, clock, account, reset)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+            account = enable_through_admin(controller, files)
+            spare = add(controller)
+            moved(journal, clock, spare, ProviderBookState.OK)
+            channel = Channel(journal)
+            session = connect(runtime, channel, account)
+            await runtime.start()
+            try:
+                for index, reason in enumerate(
+                    (BrainReason.QUOTA_EXHAUSTED, BrainReason.NOT_SIGNED_IN)
+                ):
+                    clock.advance_ns(DAY)
+                    job = probe(clock, index, account)
+                    done = runtime.submit(job)
+                    async with asyncio.timeout(2):
+                        await channel.sent.get()
+                    reset = clock.now_utc_ns() + 60 * NS_PER_S
+                    runtime.receive(
+                        session,
+                        answer(
+                            clock,
+                            job,
+                            outcome=CallOutcome.ABSTAIN,
+                            reason=reason,
+                            output_json=None,
+                            output_sha256=None,
+                            quota_until_utc_ns=reset
+                            if reason is BrainReason.QUOTA_EXHAUSTED
+                            else None,
+                        ),
+                    )
+                    await done
+                    current = book(journal).current(P, clock.now_utc_ns())
+                    assert current is not None
+>                   assert current.account_id == account
+E                   AssertionError: assert 'acc_RV2TGY60S5RC4HSA8V6WH84JCZ' == 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'
+E                     
+E                     - acc_RXJNRX5R8WSE4ZCYE8Q948XMJD
+E                     + acc_RV2TGY60S5RC4HSA8V6WH84JCZ
+
+tests/unit/brain/test_admin_accounts.py:423: AssertionError
+________ test_static_only_brain_admin_activate_writes_account_activate _________
+
+    def test_static_only_brain_admin_activate_writes_account_activate() -> None:
+        constructors: set[tuple[str, str]] = set()
+        activate_writers: set[tuple[str, str]] = set()
+        switch_references: set[str] = set()
+        for path in sorted(SRC.rglob("*.py")):
+            name = path.relative_to(SRC).as_posix()
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Attribute) and node.attr == "ACCOUNT_ACTIVATE":
+                    switch_references.add(name)
+            for function, node in _functions(tree):
+                if (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id == "BrainAdminRecord"
+                ):
+                    constructors.add((name, function))
+                    for keyword in node.keywords:
+                        if (
+                            keyword.arg == "verb"
+                            and isinstance(keyword.value, ast.Attribute)
+                            and keyword.value.attr == "ACCOUNT_ACTIVATE"
+                        ):
+                            activate_writers.add((name, function))
+        service = "trader/sys/service/brain_admin.py"
+>       assert constructors == {
+            (service, "_write_request"),
+            (service, "_action"),
+            (service, "_activate"),
+            (service, "_signin_code"),
+        }
+E       AssertionError: assert {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py', '_activate'), ('trader/agent/brain/runtime.py', '_state')} == {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py', '_activate')}
+E         
+E         Extra items in the left set:
+E         ('trader/agent/brain/runtime.py', '_state')
+E         
+E         Full diff:
+E           {
+E         +     (
+E         +         'trader/agent/brain/runtime.py',
+E         +         '_state',
+E         +     ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E                   '_action',
+E               ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E                   '_activate',
+E               ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E                   '_signin_code',
+E               ),
+E               (
+E                   'trader/sys/service/brain_admin.py',
+E                   '_write_request',
+E               ),
+E           }
+
+tests/unit/brain/test_admin_accounts.py:482: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account
+FAILED tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:11:14.172609+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142276, "steps": {"snapshot": {"exit": 0, "seconds": 17.9, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 24}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account", "kind": "failed", "fingerprint": "e6fff8a73038c6cf35da51c6a06e0c70c2d7617d58a9d358f167a5160d8be3a7", "lines": ["E                   AssertionError: assert 'acc_RV2TGY60S5RC4HSA8V6WH84JCZ' == 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD'", "E", "E                     - acc_RXJNRX5R8WSE4ZCYE8Q948XMJD", "E                     + acc_RV2TGY60S5RC4HSA8V6WH84JCZ"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_static_only_brain_admin_activate_writes_account_activate", "kind": "failed", "fingerprint": "b1c0a0b6d01d9fa6cc7ce697027a27e4df396fc46c64d90f8f0d075eac0d97df", "lines": ["E       AssertionError: assert {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ('trader/sys/service/brain_admin.py', '_write_request'), ('trader/sys/service/brain_admin.py', '_activate'), ('trader/agent/brain/runtime.py', '_state')} == {('trader/sys/service/brain_admin.py', '_action'), ('trader/sys/service/brain_admin.py', '_signin_code'), ", "E", "E         Extra items in the left set:", "E         ('trader/agent/brain/runtime.py', '_state')", "E", "E         Full diff:", "E           {", "E         +     (", "E         +         'trader/agent/brain/runtime.py',", "E         +         '_state',", "E         +     ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_action',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_activate',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_signin_code',", "E               ),", "E               (", "E                   'trader/sys/service/brain_admin.py',", "E                   '_write_request',", "E               ),", "E           }"]}], "skips": {}}}}}

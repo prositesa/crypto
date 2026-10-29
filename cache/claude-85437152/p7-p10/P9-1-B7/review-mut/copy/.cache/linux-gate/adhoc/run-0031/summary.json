@@ -1,0 +1,54 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_review_b7_kills.py::test_k10_a_failed_durable_cancel_record_leaves_the_sign_in_open"
+ ],
+ "started_utc": "2026-10-29T14:34:52.188669+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142752,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.1,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 66.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 188
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_review_b7_kills.py::test_k10_a_failed_durable_cancel_record_leaves_the_sign_in_open",
+      "kind": "failed",
+      "fingerprint": "7a044f2b224abd8c46b614db4d6c47455d4bf8c709e08dff6969541ec5557deb",
+      "lines": [
+       "E               AssertionError: assert <SignInState.CANCELLED: 'CANCELLED'> is <SignInState.STARTING: 'STARTING'>",
+       "E                +  where <SignInState.CANCELLED: 'CANCELLED'> = SignInView(session_id='sgn_TSXHQTWXNFS3M8Q0B8Z0JPEF5P', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', state=<SignInState.CANCELLED: 'CANCELLED'>, url=None, user_code=None, needs_paste=False, expires_utc_ns=None).state",
+       "E                +  and   <SignInState.STARTING: 'STARTING'> = SignInState.STARTING"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

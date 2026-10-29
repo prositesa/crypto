@@ -1,0 +1,13 @@
+# V22: ADL injection allowed outside SIMULATION/BACKTEST (PAPER)
+# file: src/trader_domain/venue_core.py
+# old:
+        if self.profile.capabilities.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST}:
+
+# new:
+        if self.profile.capabilities.scope.book not in {RiskBook.SIMULATION, RiskBook.BACKTEST, RiskBook.PAPER}:
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.17s

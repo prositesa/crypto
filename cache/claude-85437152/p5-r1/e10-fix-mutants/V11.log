@@ -1,0 +1,218 @@
+........................................................................ [ 48%]
+..................................FFF............F...................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+___ test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True] ____
+
+contract = '101', suppressed = True
+
+    @pytest.mark.parametrize(
+        ("contract", "suppressed"),
+        [
+            ("101", True),  # |95-101|/101 = 6/101 > 1/20: suppressed
+            ("100", False),  # |95-100|/100 = 1/20, not above trigger_protect: triggers
+            ("98", False),  # |95-98|/98 = 3/98 < 1/20: triggers
+        ],
+    )
+    def test_price_protect_suppresses_trigger_beyond_trigger_protect(
+        contract: str, suppressed: bool
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        assert engine.profile.trigger_protect == D("0.05")
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                price_protect=True,
+            )
+        )
+        gap = abs(Fraction(95) - Fraction(D(contract))) / Fraction(D(contract))
+        assert (gap > Fraction(1, 20)) is suppressed
+        _mark(engine, clock, "95", contract=contract)
+        row = engine.algos[placed.algo_id]
+        if suppressed:
+            assert row.status is AlgoStatus.NEW
+            assert row.child_order_id is None
+            assert engine.quantity == 1
+            # The same mark triggers once the contract price is back inside the bound.
+            _mark(engine, clock, "95", contract="96")
+            row = engine.algos[placed.algo_id]
+>       assert row.status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...er_id=None, extreme=None, activated=False, updated_ns=1800000000000000000, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+tests\unit\sim\test_venue_core.py:865: AssertionError
+___ test_price_protect_suppresses_trigger_beyond_trigger_protect[100-False] ___
+
+contract = '100', suppressed = False
+
+    @pytest.mark.parametrize(
+        ("contract", "suppressed"),
+        [
+            ("101", True),  # |95-101|/101 = 6/101 > 1/20: suppressed
+            ("100", False),  # |95-100|/100 = 1/20, not above trigger_protect: triggers
+            ("98", False),  # |95-98|/98 = 3/98 < 1/20: triggers
+        ],
+    )
+    def test_price_protect_suppresses_trigger_beyond_trigger_protect(
+        contract: str, suppressed: bool
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        assert engine.profile.trigger_protect == D("0.05")
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                price_protect=True,
+            )
+        )
+        gap = abs(Fraction(95) - Fraction(D(contract))) / Fraction(D(contract))
+        assert (gap > Fraction(1, 20)) is suppressed
+        _mark(engine, clock, "95", contract=contract)
+        row = engine.algos[placed.algo_id]
+        if suppressed:
+            assert row.status is AlgoStatus.NEW
+            assert row.child_order_id is None
+            assert engine.quantity == 1
+            # The same mark triggers once the contract price is back inside the bound.
+            _mark(engine, clock, "95", contract="96")
+            row = engine.algos[placed.algo_id]
+>       assert row.status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...er_id=None, extreme=None, activated=False, updated_ns=1800000000000000000, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+tests\unit\sim\test_venue_core.py:865: AssertionError
+___ test_price_protect_suppresses_trigger_beyond_trigger_protect[98-False] ____
+
+contract = '98', suppressed = False
+
+    @pytest.mark.parametrize(
+        ("contract", "suppressed"),
+        [
+            ("101", True),  # |95-101|/101 = 6/101 > 1/20: suppressed
+            ("100", False),  # |95-100|/100 = 1/20, not above trigger_protect: triggers
+            ("98", False),  # |95-98|/98 = 3/98 < 1/20: triggers
+        ],
+    )
+    def test_price_protect_suppresses_trigger_beyond_trigger_protect(
+        contract: str, suppressed: bool
+    ) -> None:
+        engine, clock = core(profile(fee="0"))
+        assert engine.profile.trigger_protect == D("0.05")
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                price_protect=True,
+            )
+        )
+        gap = abs(Fraction(95) - Fraction(D(contract))) / Fraction(D(contract))
+        assert (gap > Fraction(1, 20)) is suppressed
+        _mark(engine, clock, "95", contract=contract)
+        row = engine.algos[placed.algo_id]
+        if suppressed:
+            assert row.status is AlgoStatus.NEW
+            assert row.child_order_id is None
+            assert engine.quantity == 1
+            # The same mark triggers once the contract price is back inside the bound.
+            _mark(engine, clock, "95", contract="96")
+            row = engine.algos[placed.algo_id]
+>       assert row.status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...er_id=None, extreme=None, activated=False, updated_ns=1800000000000000000, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+tests\unit\sim\test_venue_core.py:865: AssertionError
+____ test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole _____
+
+    def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> None:
+        p = profile(fee="0")
+        clock = ManualClock(NOW)
+        engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+        engine.observe(
+            frame(mark="1000", contract="1000", bids=(("1000", "1000"),), asks=(("1001", "1000"),))
+        )
+        engine.accept(order(p, quantity="990", side=Side.SELL))
+        assert (engine.quantity, engine.entry_price) == (D(-990), D(1000))
+        resting = engine.accept(
+            order(p, serial=2, quantity="990", price="900", tif=TimeInForce.GTC, reduce_only=True)
+        )
+        placed = engine.conditional(
+            _conditional(p, 3, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="1100")
+        )
+    
+        def state() -> tuple[object, ...]:
+            return (
+                engine.frame,
+                tuple(engine._budget.items()),
+                tuple(engine.orders.items()),
+                tuple(engine.algos.items()),
+                tuple(engine.fills),
+                engine.quantity,
+                engine.wallet,
+                engine.collateral,
+                engine._serial,
+                engine._last_time,
+            )
+    
+        before = state()
+        # Mark 1153: equity 200,000 - 990 x 153 = 48,530 is below the last-tier maintenance
+        # 990 x 1153 x 5% - 8,000 = 49,073.5, and the last tier's own root 1,198,000 / 1,039.5
+        # lies beyond its cap: P4 liquidation_price fails here as well (CALC_FAILURE).
+        assert Fraction(200000 - 990 * 153) < Fraction(990 * 1153 * 5, 100) - 8000
+        assert 990 * Fraction(11980000, 10395) >= 1_000_000
+        clock.advance_ns(1)
+        with pytest.raises(ValueError, match="no positive liquidation boundary"):
+            engine.observe(
+                frame(
+                    sequence=2,
+                    now=clock.now_utc_ns(),
+                    mark="1153",
+                    contract="1153",
+                    bids=(("1152", "1000"),),
+                    asks=(("1154", "1000"),),
+                )
+            )
+        assert state() == before
+        assert engine.orders[resting.order_id].status is OrderStatus.NEW
+        assert engine.algos[placed.algo_id].status is AlgoStatus.NEW
+        # The refused frame consumed nothing: the same sequence applies with a covered mark.
+        engine.observe(
+            frame(
+                sequence=2,
+                now=clock.now_utc_ns(),
+                mark="1100",
+                contract="1100",
+                bids=(("1099", "1000"),),
+                asks=(("1101", "1000"),),
+            )
+        )
+>       assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-3', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>...er_id=None, extreme=None, activated=False, updated_ns=1800000000000000000, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+tests\unit\sim\test_venue_core.py:1142: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[101-True]
+FAILED tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[100-False]
+FAILED tests/unit/sim/test_venue_core.py::test_price_protect_suppresses_trigger_beyond_trigger_protect[98-False]
+FAILED tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole
+4 failed, 146 passed in 3.76s

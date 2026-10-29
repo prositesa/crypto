@@ -1,0 +1,48 @@
+.........F..                                                             [100%]
+================================== FAILURES ===================================
+_______ test_probe_x05_unrelated_capture_emits_no_duplicate_order_event _______
+
+    def test_probe_x05_unrelated_capture_emits_no_duplicate_order_event() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            req = order(p, price="98", tif=TimeInForce.GTC)
+            await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            first = [event async for event in exchange.events()]
+            assert first
+            exchange.advance_to(NOW + 1)
+            again = [event async for event in exchange.events() if isinstance(event, OrderEvent)]
+            assert again == []
+    
+>       asyncio.run(scenario())
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:187: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p, price="98", tif=TimeInForce.GTC)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        first = [event async for event in exchange.events()]
+        assert first
+        exchange.advance_to(NOW + 1)
+        again = [event async for event in exchange.events() if isinstance(event, OrderEvent)]
+>       assert again == []
+E       AssertionError: assert [OrderEvent(k...son_raw=None)] == []
+E         
+E         Left contains one more item: OrderEvent(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), stamp=EventStamp(scope=VenueSc..._asset='USDT', realized_pnl=None, stp_raw='NONE', price_match_raw=None, good_till_date_ms=None, expiry_reason_raw=None)
+E         Use -v to get more diff
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:185: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_x05_unrelated_capture_emits_no_duplicate_order_event - As...
+1 failed, 11 passed in 6.69s

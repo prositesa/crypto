@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan"
+ ],
+ "started_utc": "2026-10-29T14:11:48.448641+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79556,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.5,
+   "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}",
+   "files": 1621,
+   "directories": 164,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 30
+    },
+    "deselected": 2,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan",
+      "kind": "failed",
+      "fingerprint": "1f5aa96d01faa38984a32b7ef40f53f133bce18bceed040d777491347bb330f8",
+      "lines": [
+       "E       AssertionError: assert (33279 & 511) == 493",
+       "E        +  where 33279 = os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136).st_mode",
+       "E        +    where os.stat_result(st_mode=33279, st_ino=259295, st_dev=2096, st_nlink=1, st_uid=1000, st_gid=1000, st_size=301, st_atime=1793283136, st_mtime=1793283136, st_ctime=1793283136) = stat()",
+       "E        +      where stat = PosixPath('<tmp>').stat"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

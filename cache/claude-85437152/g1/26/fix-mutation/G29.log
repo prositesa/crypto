@@ -1,0 +1,41 @@
+G29 guard_view.py: mark price not validated
+edits: [["        _positive_decimal(self.mark_price, \"mark_price\")\n", ""]]
+exit=1
+
+........................................................................ [ 45%]
+...........................................F
+================================== FAILURES ===================================
+_ test_invalid_position_values_are_refused[mark_price-bad6-mark_price must be a positive finite Decimal] _
+
+field = 'mark_price', bad = Decimal('0')
+message = 'mark_price must be a positive finite Decimal'
+
+    @pytest.mark.parametrize(
+        ("field", "bad", "message"),
+        [
+            ("size", D(0), "non-zero finite Decimal"),
+            ("size", D("-0"), "non-zero finite Decimal"),
+            ("size", D("NaN"), "non-zero finite Decimal"),
+            ("size", 1.0, "non-zero finite Decimal"),
+            ("entry_price", D(0), "entry_price must be a positive finite Decimal"),
+            ("entry_price", D("-1"), "entry_price must be a positive finite Decimal"),
+            ("mark_price", D(0), "mark_price must be a positive finite Decimal"),
+            ("mark_price", D("Infinity"), "mark_price must be a positive finite Decimal"),
+            ("liquidation_price", D(0), "liquidation_price must be a positive finite Decimal"),
+            ("liquidation_price", D("NaN"), "liquidation_price must be a positive finite Decimal"),
+            ("as_of_ms", -1, "non-negative integer timestamp"),
+            ("as_of_ms", 40.0, "non-negative integer timestamp"),
+            ("source_version", " ", "source_version must be non-empty text"),
+            ("reason", "", "reason must be non-empty text"),
+        ],
+    )
+    def test_invalid_position_values_are_refused(field: str, bad: object, message: str) -> None:
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_guard_view.py:129: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_invalid_position_values_are_refused[mark_price-bad6-mark_price must be a positive finite Decimal]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 115 passed in 1.67s

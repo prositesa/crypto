@@ -1,0 +1,22 @@
+{
+  "task": "E8",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "run": "win",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+  "failing": [
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[client]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[hash]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[id]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[place-response]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[protect]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[reduce]",
+    ".tmp-review-witness/test_witness_pure.py::test_w1_amend_facts_refuse_even_when_the_durable_hash_matches[unknown]"
+  ],
+  "counts": {
+    "failed": 7,
+    "passed": 162,
+    "deselected": 1
+  }
+}

@@ -1,0 +1,16 @@
+﻿.............F..                                                         [100%]
+================================== FAILURES ===================================
+______ test_post_outage_protection_evidence_must_come_from_the_recovery _______
+
+    def test_post_outage_protection_evidence_must_come_from_the_recovery() -> None:
+        """Pre-outage (stale) evidence must never make an after-position VERIFIED."""
+        window = OutageWindow(start_ms=1_000, end_ms=2_000)
+        stale = _position(verified_at_ms=window.start_ms - 1)
+>       with pytest.raises(ValueError, match="verified_at_ms must be inside the outage window"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_outage_model.py:165: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_outage_model.py::test_post_outage_protection_evidence_must_come_from_the_recovery
+1 failed, 15 passed in 0.19s

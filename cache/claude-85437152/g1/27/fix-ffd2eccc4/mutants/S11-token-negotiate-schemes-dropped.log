@@ -1,0 +1,22 @@
+mutant S11-token-negotiate-schemes-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+(?:bearer|basic|digest|token|negotiate)
++++ new
+(?:bearer|basic|digest)
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (3.5s)
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Token aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Negotiate aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+        begin = text.index(secret)
+        assert findings[0].start <= begin
+>       assert findings[0].end >= begin + len(secret)
+E       AssertionError: assert 24 >= (25 + 18)
+E        +  where 24 = SecretFinding(kind=<SecretKind.KEY_HEADER: 'KEY_HEADER'>, start=0, end=24).end
+E        +  and   18 = len('aB1aB1aB1aB1aB1aB1')
+
+tests\security\test_secret_sinks.py:188: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Token aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+FAILED tests/security/test_secret_sinks.py::test_no_part_of_a_detected_secret_survives_redaction[Authorization: Negotiate aB1aB1aB1aB1aB1aB1-aB1aB1aB1aB1aB1aB1]
+2 failed, 100 passed in 1.47s

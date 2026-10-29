@@ -1,0 +1,11 @@
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -1343,8 +1343,6 @@
+             {name: getattr(self, name) for name in BrainAdminRecord.model_fields if name != "v"},
+             strict=True,
+         )
+-        if self.verb is not AdminVerb.ACCOUNT_ADD:
+-            raise ValueError("only brain.account.add records a vendor plan")
+         if (
+             self.provider_id is None
+             or self.account_id is None

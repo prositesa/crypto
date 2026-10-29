@@ -1,0 +1,10 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -439,7 +439,6 @@
+ 
+     def account_switched(self, provider: ProviderId) -> None:
+         """A recorded switch changes the context; every canary of the provider re-runs."""
+-        self._canaries = {row for row in self._canaries if row[0] is not provider}
+         self._wake.set()
+ 
+     def set_account_state(

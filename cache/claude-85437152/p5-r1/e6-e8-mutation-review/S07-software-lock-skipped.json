@@ -1,0 +1,21 @@
+{
+  "task": "E7",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+  "failing": [
+    ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects",
+    "tests/unit/transport/test_sbox_client.py::test_missing_admission_method_is_closed_before_profile_or_socket",
+    "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[1]",
+    "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[False]",
+    "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[None]",
+    "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[true]",
+    "tests/unit/transport/test_sbox_client.py::test_non_native_or_failed_admission_producer_refuses_before_any_socket[value4]"
+  ],
+  "counts": {
+    "failed": 7,
+    "passed": 164
+  }
+}

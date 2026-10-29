@@ -1,0 +1,161 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_budget.py tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+.......FF....................F..............                             [100%]
+=================================== FAILURES ===================================
+_________ test_quota_parking_is_not_a_call_or_an_account_switch[True] __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_quota_parking_is_not_a_ca0')
+known_until = True
+
+    @pytest.mark.parametrize("known_until", [True, False])
+    def test_quota_parking_is_not_a_call_or_an_account_switch(
+        tmp_path: Path, *, known_until: bool
+    ) -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            until = clock.now_utc_ns() + 100 * NS_PER_S if known_until else None
+            journal.append(
+                ProviderStateRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    provider_id=P,
+                    account_id=ACCOUNT,
+                    previous=None,
+                    state=ProviderBookState.QUOTA,
+                    until_utc_ns=until,
+                    disabled_reason=None,
+                    cause=BrainReason.QUOTA_EXHAUSTED,
+                    consecutive_faults=0,
+                )
+            )
+            budget = CallBudget(journal, clock, policy())
+>           with pytest.raises(BudgetRefusedError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetRefusedError
+
+tests/unit/brain/test_budget.py:199: Failed
+_________ test_quota_parking_is_not_a_call_or_an_account_switch[False] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_quota_parking_is_not_a_ca1')
+known_until = False
+
+    @pytest.mark.parametrize("known_until", [True, False])
+    def test_quota_parking_is_not_a_call_or_an_account_switch(
+        tmp_path: Path, *, known_until: bool
+    ) -> None:
+        clock = ManualClock(old.AT_NS)
+        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+            enabled(journal, clock)
+            until = clock.now_utc_ns() + 100 * NS_PER_S if known_until else None
+            journal.append(
+                ProviderStateRecord(
+                    at_utc_ns=clock.now_utc_ns(),
+                    provider_id=P,
+                    account_id=ACCOUNT,
+                    previous=None,
+                    state=ProviderBookState.QUOTA,
+                    until_utc_ns=until,
+                    disabled_reason=None,
+                    cause=BrainReason.QUOTA_EXHAUSTED,
+                    consecutive_faults=0,
+                )
+            )
+            budget = CallBudget(journal, clock, policy())
+>           with pytest.raises(BudgetRefusedError) as caught:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE BudgetRefusedError
+
+tests/unit/brain/test_budget.py:199: Failed
+________ test_quota_and_sign_in_results_never_switch_the_active_account ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_quota_and_sign_in_results0')
+
+    def test_quota_and_sign_in_results_never_switch_the_active_account(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+                account = enable_through_admin(controller, files)
+                spare = add(controller)
+                moved(journal, clock, spare, ProviderBookState.OK)
+                channel = Channel(journal)
+                session = connect(runtime, channel, account)
+                await runtime.start()
+                try:
+                    for index, reason in enumerate(
+                        (BrainReason.QUOTA_EXHAUSTED, BrainReason.NOT_SIGNED_IN)
+                    ):
+                        clock.advance_ns(DAY)
+                        job = probe(clock, index, account)
+                        done = runtime.submit(job)
+                        async with asyncio.timeout(2):
+                            await channel.sent.get()
+                        reset = clock.now_utc_ns() + 60 * NS_PER_S
+                        runtime.receive(
+                            session,
+                            answer(
+                                clock,
+                                job,
+                                outcome=CallOutcome.ABSTAIN,
+                                reason=reason,
+                                output_json=None,
+                                output_sha256=None,
+                                quota_until_utc_ns=reset
+                                if reason is BrainReason.QUOTA_EXHAUSTED
+                                else None,
+                            ),
+                        )
+                        await done
+                        current = book(journal).current(P, clock.now_utc_ns())
+                        assert current is not None
+                        assert current.account_id == account
+                        assert verbs(journal).count(AdminVerb.ACCOUNT_ACTIVATE) == 1
+                        if reason is BrainReason.QUOTA_EXHAUSTED:
+                            await parked_until_reset(runtime, channel, clock, account, reset)
+                    assert state_of(runtime, account) is ProviderBookState.SIGN_IN_NEEDED
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_accounts.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_admin_accounts.py:426: in run
+    await parked_until_reset(runtime, channel, clock, account, reset)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = <trader.agent.brain.runtime.BrainRuntime object at 0x7d095efc0f50>
+channel = <tests.unit.brain.test_runtime.Channel object at 0x7d095f1c6120>
+clock = <trader_domain.clock.ManualClock object at 0x7d095f29bdd0>
+account = 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', reset = 1792087660000000000
+
+    async def parked_until_reset(
+        runtime: BrainRuntime, channel: Channel, clock: ManualClock, account: str, reset: int
+    ) -> None:
+        """QUOTA parks the account: no retry, no new call (the fake runner counts 0 calls)."""
+        runtime.book.rebuild()
+        state = runtime.book.state_record(P, account)
+        assert state is not None
+        assert (state.state, state.until_utc_ns) == (ProviderBookState.QUOTA, reset)
+        dispatched = len([e for e in runtime.journal.replay() if type(e.record) is AiDispatchRecord])
+>       with pytest.raises(RuntimeRefusedError, match="QUOTA_EXHAUSTED"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'QUOTA_EXHAUSTED'
+E         Actual message: 'PROV.PACING_DEFERRED'
+
+tests/unit/brain/test_admin_accounts.py:443: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[True]
+FAILED tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[False]
+FAILED tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:09:54.855217+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142564, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 41}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[True]", "kind": "failed", "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8", "lines": ["E           Failed: DID NOT RAISE BudgetRefusedError"]}, {"id": "tests/unit/brain/test_budget.py::test_quota_parking_is_not_a_call_or_an_account_switch[False]", "kind": "failed", "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8", "lines": ["E           Failed: DID NOT RAISE BudgetRefusedError"]}, {"id": "tests/unit/brain/test_admin_accounts.py::test_quota_and_sign_in_results_never_switch_the_active_account", "kind": "failed", "fingerprint": "d3a97f0b84d0ce6d19e067ac2e6c2d3730ce332430165475c5bbe42fddc22fc7", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'QUOTA_EXHAUSTED'", "E         Actual message: 'PROV.PACING_DEFERRED'"]}], "skips": {}}}}}

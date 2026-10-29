@@ -1,0 +1,66 @@
+[
+ {
+  "id": "RP1-claude-dir-owner-first@prep-all",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "claude account_dir_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP2-claude-auth-owner-first@prep-all",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"auth_owner\"\n    if view.mode not in AUTH_FILE_MODES:\n        return \"auth_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "claude auth_file_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP3-gemini-dir-owner-first@prep-all",
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "edits": [
+   [
+    "    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n",
+    "    if view.uid is None or view.uid != uid:\n        return \"account_dir_owner\"\n    if view.mode != ACCOUNT_DIR_MODE:\n        return \"account_dir_mode\"\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "gemini account_dir_refusal: owner checked before mode"
+ },
+ {
+  "id": "RP4-account-ancestor-no-traverse@prep-all",
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "edits": [
+   [
+    "        or not view.mode & execute\n",
+    "        or (view.uid != uid and not view.mode & execute)\n"
+   ]
+  ],
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py",
+   "tests/unit/brain/test_prep_claude.py",
+   "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "desc": "an account-owned ancestor without its owner execute bit passes"
+ }
+]

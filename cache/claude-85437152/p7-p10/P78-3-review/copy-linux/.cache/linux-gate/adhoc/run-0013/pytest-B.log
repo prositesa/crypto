@@ -1,0 +1,64 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -k not rsc1 tests/unit/brain/test_rv_killers.py -q -rf -p no:cacheprovider
+....................FF.........                                          [100%]
+=================================== FAILURES ===================================
+_____ test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner] ______
+
+extra = ('c-home-0755-other-owner', 'claude_cli', 'home', (True, False, 'dir', '0755', 'other'), 'account_dir_mode')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799fda6789d0>
+
+    @pytest.mark.parametrize("extra", EXTRA_ROWS, ids=lambda extra: extra[0])
+    def test_k_rp_multi_fault_and_no_traverse_rows(
+        extra: tuple[str, str, str, tuple[object, ...], str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ident, provider, entry, (exists, symlink, kind, mode, owner), oracle = extra
+        row = {
+            "id": ident,
+            "provider": provider,
+            "entry": entry,
+            "owner_uid": matrix.ACCOUNT_UID[ProviderId(provider)],
+            "state": {"exists": exists, "symlink": symlink, "kind": kind, "mode": mode, "owner": owner},
+            "expect": {"oracle": oracle, "helper": oracle},
+        }
+>       assert matrix._oracle(row, monkeypatch) == oracle
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_rv_killers.py:230: AssertionError
+______ test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner] ______
+
+extra = ('c-dir1-0750-root-owner', 'claude_cli', 'dir1', (True, False, 'dir', '0750', 'root'), 'account_dir_mode')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x799fda5b2780>
+
+    @pytest.mark.parametrize("extra", EXTRA_ROWS, ids=lambda extra: extra[0])
+    def test_k_rp_multi_fault_and_no_traverse_rows(
+        extra: tuple[str, str, str, tuple[object, ...], str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        ident, provider, entry, (exists, symlink, kind, mode, owner), oracle = extra
+        row = {
+            "id": ident,
+            "provider": provider,
+            "entry": entry,
+            "owner_uid": matrix.ACCOUNT_UID[ProviderId(provider)],
+            "state": {"exists": exists, "symlink": symlink, "kind": kind, "mode": mode, "owner": owner},
+            "expect": {"oracle": oracle, "helper": oracle},
+        }
+>       assert matrix._oracle(row, monkeypatch) == oracle
+E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'
+E         
+E         - account_dir_mode
+E         ?             - ^
+E         + account_dir_owner
+E         ?              ^^ +
+
+tests/unit/brain/test_rv_killers.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:12:19.172592+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79900, "steps": {"snapshot": {"exit": 0, "seconds": 22.5, "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}", "files": 1621, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 29}, "deselected": 2, "failures": [{"id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}, {"id": "tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-dir1-0750-root-owner]", "kind": "failed", "fingerprint": "a18a8eb61d8c6079df5f2dbb9d83d780a43c6c73687d429623027e1c91d647f5", "lines": ["E       AssertionError: assert 'account_dir_owner' == 'account_dir_mode'", "E", "E         - account_dir_mode", "E         ?             - ^", "E         + account_dir_owner", "E         ?              ^^ +"]}], "skips": {}}}}}

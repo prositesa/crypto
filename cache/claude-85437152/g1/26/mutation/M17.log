@@ -1,0 +1,6 @@
+M17 guard_view.py: ProtectionView drops the native state type check
+edits: [["        if type(self.state) is not ProtectionState:\n            raise TypeError(\"a native protection state is required\")\n", ""]]
+exit=0
+
+..............................................................           [100%]
+62 passed in 2.49s

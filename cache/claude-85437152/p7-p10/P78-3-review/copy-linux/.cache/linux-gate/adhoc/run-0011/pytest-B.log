@@ -1,0 +1,66 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_rv_killers.py -q -rf -p no:cacheprovider
+........FF.......................                                        [100%]
+=================================== FAILURES ===================================
+______________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01] ______________
+
+status = 'K01'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'claude.ai') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'claude.ai',
+E           )
+
+tests/unit/brain/test_rv_killers.py:103: AssertionError
+______________ test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25] ______________
+
+status = 'S25'
+
+    @pytest.mark.parametrize("status", ["K01", "S25"])
+    def test_k_rsc1_a_wrong_binary_reports_no_sign_in(status: str) -> None:
+        """The module docstring: a wrong binary's status is no evidence about the account."""
+        report = claude_status.probe_report(
+            account_id=ACCOUNT,
+            tree_sha256=TREE,
+            version_text="2.1.300 (Claude Code)\n",
+            status_text=_stdout(ProviderId.CLAUDE_CLI, status),
+            observed_utc_ns=OBSERVED_NS,
+        )
+>       assert (report.signed_in, report.auth_method) == (None, None)
+E       AssertionError: assert (True, 'api_key') == (None, None)
+E         
+E         At index 0 diff: True != None
+E         
+E         Full diff:
+E           (
+E         -     None,
+E         -     None,
+E         +     True,
+E         +     'api_key',
+E           )
+
+tests/unit/brain/test_rv_killers.py:103: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]
+FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:11:07.493236+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79892, "steps": {"snapshot": {"exit": 0, "seconds": 23.5, "tail": "{\"files\": 1621, \"directories\": 164, \"skipped\": 0}", "files": 1621, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[K01]", "kind": "failed", "fingerprint": "126c4dc7f6e9fd6aff405f6c43a1709b515763e86b5e984a2cf1568f202329a6", "lines": ["E       AssertionError: assert (True, 'claude.ai') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'claude.ai',", "E           )"]}, {"id": "tests/unit/brain/test_rv_killers.py::test_k_rsc1_a_wrong_binary_reports_no_sign_in[S25]", "kind": "failed", "fingerprint": "2c9875f7b8be6615a97a330bb6b204133492b23b972f6fc9d06aa6b421a47c81", "lines": ["E       AssertionError: assert (True, 'api_key') == (None, None)", "E", "E         At index 0 diff: True != None", "E", "E         Full diff:", "E           (", "E         -     None,", "E         -     None,", "E         +     True,", "E         +     'api_key',", "E           )"]}], "skips": {}}}}}

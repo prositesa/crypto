@@ -1,0 +1,55 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length"
+ ],
+ "started_utc": "2026-10-29T16:30:47.209196+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 142484,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 51.0,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 52.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "kind": "failed",
+      "fingerprint": "492659271a34958def0c555a8f570c85783204c706c9d5dc75a30a2a5f92133f",
+      "lines": [
+       "E       AssertionError: assert 'Synthetic-PasteCode-7Q2xK9' not in 'signin code Synthetic-PasteCode-7Q2xK9\\n'",
+       "E",
+       "E         'Synthetic-PasteCode-7Q2xK9' is contained here:",
+       "E           signin code Synthetic-PasteCode-7Q2xK9"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

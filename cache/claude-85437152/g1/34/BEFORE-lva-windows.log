@@ -1,0 +1,410 @@
+﻿.......F.............FFFFFFFFFFFFFFFFFFFFF.                              [100%]
+================================== FAILURES ===================================
+______________ test_all_gates_activate_and_preserve_update_hold _______________
+
+    def test_all_gates_activate_and_preserve_update_hold() -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+        for gate in ReleaseGate:
+            progress = _apply_gate(progress, gate)
+        assert progress.state is ReleaseState.ACTIVE
+        assert progress.next_gate is None
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:79: AttributeError
+________________ test_progress_cannot_have_terminal_next_gate _________________
+
+    def test_progress_cannot_have_terminal_next_gate() -> None:
+        with pytest.raises(ValueError, match="terminal states"):
+>           ReleaseProgress(
+                state=ReleaseState.ACTIVE,
+                next_gate=ReleaseGate.G1,
+                live_authorized=False,
+                update_hold=False,
+                brain_release=False,
+                brain_disarmed=False,
+            )
+E           TypeError: ReleaseProgress.__init__() got an unexpected keyword argument 'live_authorized'
+
+tests\unit\domain\test_release_model.py:141: TypeError
+_______ test_progress_requires_ordered_history_and_disarmed_activation ________
+
+    def test_progress_requires_ordered_history_and_disarmed_activation() -> None:
+        with pytest.raises(ValueError, match="history"):
+>           ReleaseProgress(
+                state=ReleaseState.ACTIVE,
+                next_gate=None,
+                live_authorized=False,
+                update_hold=False,
+                brain_release=False,
+                brain_disarmed=False,
+            )
+E           TypeError: ReleaseProgress.__init__() got an unexpected keyword argument 'live_authorized'
+
+tests\unit\domain\test_release_model.py:153: TypeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-1] _
+
+failed_gate = <ReleaseGate.G1: 1>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-2] _
+
+failed_gate = <ReleaseGate.G2: 2>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-3] _
+
+failed_gate = <ReleaseGate.G3: 3>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-4] _
+
+failed_gate = <ReleaseGate.G4: 4>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-5] _
+
+failed_gate = <ReleaseGate.G5: 5>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-6] _
+
+failed_gate = <ReleaseGate.G6: 6>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-7] _
+
+failed_gate = <ReleaseGate.G7: 7>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-8] _
+
+failed_gate = <ReleaseGate.G8: 8>, schema_supported = True
+terminal = <ReleaseState.ROLLED_BACK: 'ROLLED_BACK'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-1] _
+
+failed_gate = <ReleaseGate.G1: 1>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-2] _
+
+failed_gate = <ReleaseGate.G2: 2>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-3] _
+
+failed_gate = <ReleaseGate.G3: 3>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-4] _
+
+failed_gate = <ReleaseGate.G4: 4>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-5] _
+
+failed_gate = <ReleaseGate.G5: 5>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-6] _
+
+failed_gate = <ReleaseGate.G6: 6>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-7] _
+
+failed_gate = <ReleaseGate.G7: 7>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+_ test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-8] _
+
+failed_gate = <ReleaseGate.G8: 8>, schema_supported = False
+terminal = <ReleaseState.STUCK_SAFE: 'STUCK_SAFE'>
+
+    @pytest.mark.parametrize("failed_gate", list(ReleaseGate))
+    @pytest.mark.parametrize(
+        ("schema_supported", "terminal"),
+        [(True, ReleaseState.ROLLED_BACK), (False, ReleaseState.STUCK_SAFE)],
+    )
+    def test_update_hold_keeps_lva_through_rollback_and_stuck_safe(
+        failed_gate: ReleaseGate, schema_supported: bool, terminal: ReleaseState
+    ) -> None:
+        progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:190: AttributeError
+___________________ test_update_hold_without_lva_is_refused ___________________
+
+    def test_update_hold_without_lva_is_refused() -> None:
+>       with pytest.raises(ValueError, match="update_hold requires live_authorized"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_release_model.py:206: Failed
+________________ test_progress_refuses_live_running_activation ________________
+
+    def test_progress_refuses_live_running_activation() -> None:
+        with pytest.raises(ValueError, match="UPDATE_HOLD"):
+>           ReleaseProgress(
+                state=ReleaseState.ACTIVATING,
+                next_gate=ReleaseGate.G1,
+                live_authorized=True,
+                update_hold=False,
+                brain_release=False,
+                brain_disarmed=False,
+            )
+E           TypeError: ReleaseProgress.__init__() got an unexpected keyword argument 'live_authorized'
+
+tests\unit\domain\test_release_model.py:228: TypeError
+______________ test_brain_release_keeps_lva_without_update_hold _______________
+
+    def test_brain_release_keeps_lva_without_update_hold() -> None:
+        progress = begin_activation(
+            ReleaseFacts(live_authorized=True, brain_release=True, brain_disarmed=True)
+        )
+        for gate in ReleaseGate:
+            progress = _apply_gate(progress, gate)
+        assert progress.state is ReleaseState.ACTIVE
+>       assert progress.live_authorized
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ReleaseProgress' object has no attribute 'live_authorized'
+
+tests\unit\domain\test_release_model.py:254: AttributeError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_release_model.py::test_all_gates_activate_and_preserve_update_hold
+FAILED tests/unit/domain/test_release_model.py::test_progress_cannot_have_terminal_next_gate
+FAILED tests/unit/domain/test_release_model.py::test_progress_requires_ordered_history_and_disarmed_activation
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-1]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-2]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-3]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-4]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-5]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-6]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-7]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[True-ROLLED_BACK-8]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-1]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-2]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-3]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-4]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-5]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-6]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-7]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_keeps_lva_through_rollback_and_stuck_safe[False-STUCK_SAFE-8]
+FAILED tests/unit/domain/test_release_model.py::test_update_hold_without_lva_is_refused
+FAILED tests/unit/domain/test_release_model.py::test_progress_refuses_live_running_activation
+FAILED tests/unit/domain/test_release_model.py::test_brain_release_keeps_lva_without_update_hold
+22 failed, 21 passed in 0.33s

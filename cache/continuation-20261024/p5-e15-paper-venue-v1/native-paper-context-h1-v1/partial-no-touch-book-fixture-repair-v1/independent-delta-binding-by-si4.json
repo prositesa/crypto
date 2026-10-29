@@ -1,0 +1,19 @@
+{
+  "status": "CLOSED0",
+  "scope": "Bind actual two-literal partial book delta only to completed causal source trace; no full review/replay",
+  "source_head_reported": "5d7017f1c7ed5f7caa8082eb3c1069571da6b29c",
+  "before_sha256": "0cfe89fff7ddd303983fd2ffa6dd938c9ec9fc500fb6718761d5b4ef6c3d49b2",
+  "after_sha256": "55cbfd19fd1ed453b290e05cb4f4ce88ca1a0ba74caae8e96a765006b987c896",
+  "owner_inverse_sha256": "ac2b0365bd14d2e6654160df67f7ece211988543db42016ebd29b6eed356f0bb",
+  "causal_trace_sha256": "1615f6bba8cffe3c03d893a9003ef022a20d600d73ad99f0b303553475a8d1ee",
+  "whole_byte_inverse_exact": true,
+  "whole_AST_inverse_exact": true,
+  "all11_test_bodies_and_parametrize_held": true,
+  "actual_delta": "Only partial frame2 bid99->98 and ask100->99 with quantity0.5. No clock/latency/order/mark/contract/sequence/profile/ledger or assertion changes.",
+  "contract": "Actual latency0/ready=current/restingBUY. Bid98<ask99<limit100, seq2 and realUTC preserve valid book; original plan uses maker=True and executes original limit100. Exact original maker fee50*0.0002=0.01, wallet9999.99/collateral19.99 cover margin5 and tier20. No fill injection or new price formula. Full trace1615 retained.",
+  "retention": "New book data is read only under partial=True; old16 passed paths never select partial and full source elsewhere is byte-exact0cfe. Shared helper7d82/product20/current architecture receipts retained by exact unchanged inputs; no fresh static or functional credit claimed.",
+  "findings": [],
+  "tests_static_functional_native_Docker_runs": 0,
+  "source_git_handoff_edits": 0,
+  "next": "Root only failed/unexecuted20; preserve v7RED/old16; no execution release from this receipt"
+}

@@ -1,0 +1,39 @@
+{
+ "label": "PR34-P20-LVA-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-29T14:58:19.567187+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 138936,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 41.2,
+   "tail": "{\"files\": 1566, \"directories\": 161, \"skipped\": 0}",
+   "files": 1566,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 397.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1278
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

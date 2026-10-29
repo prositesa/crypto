@@ -1,0 +1,44 @@
+[
+  {
+    "id": "C0",
+    "plan": "CONTROL: no edit",
+    "K": {
+      "rc": 0,
+      "summary": "144 passed in 32.86s",
+      "failed": []
+    },
+    "B": {
+      "rc": 0,
+      "summary": "712 passed in 71.49s (0:01:11)",
+      "failed": []
+    },
+    "verdict": "CONTROL PASSES",
+    "seconds": 108.1
+  },
+  {
+    "id": "N11b",
+    "plan": "verifier: the lab's assumed arming is not FAST",
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 14 passed in 9.04s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_guards.py::test_k38_the_lab_assumed_arming_draws_on_the_fast_budget"
+      ]
+    },
+    "verdict": "KILLED",
+    "seconds": 10.6
+  },
+  {
+    "id": "R11",
+    "plan": "engine+verifier: a DepthFact not aged by the price age",
+    "K": {
+      "rc": 1,
+      "summary": "1 failed, 7 passed in 8.15s",
+      "failed": [
+        "FAILED tests/unit/risk/test_op2_guards.py::test_item5_a_depth_fact_is_also_aged_by_the_price_age"
+      ]
+    },
+    "verdict": "KILLED",
+    "seconds": 9.8
+  }
+]

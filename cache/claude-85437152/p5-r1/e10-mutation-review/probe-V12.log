@@ -1,0 +1,26 @@
+..F.........                                                             [100%]
+================================== FAILURES ===================================
+______________ test_probe_v12_trailing_sell_tracks_highest_mark _______________
+
+    def test_probe_v12_trailing_sell_tracks_highest_mark() -> None:
+        engine, clock = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        trail = _algo(engine.profile, serial=2, side=Side.SELL, algo_type=AlgoType.TRAILING_STOP_MARKET,
+                      trigger_price=None, close_position=False, quantity=D(1), reduce_only=True,
+                      callback_rate=D(1))
+        placed = engine.conditional(trail)
+        for seq, mark in ((2, "105"), (3, "103.9")):
+            clock.advance_ns(1)
+            engine.observe(frame(sequence=seq, now=clock.now_utc_ns(), mark=mark, contract=mark,
+                                 bids=(("99", "10"),), asks=(("101", "10"),)))
+        # 103.9 <= 105 x (1 - 1%) = 103.95: the callback from the high has been hit.
+>       assert engine.algos[placed.algo_id].status is AlgoStatus.TRIGGERED
+E       AssertionError: assert <AlgoStatus.NEW: 'NEW'> is <AlgoStatus.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoStatus.NEW: 'NEW'> = CoreAlgo(algo_id='ALGO-USD_M:BTCUSDT-2', request=AlgoRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>... extreme=Decimal('103.9'), activated=True, updated_ns=1800000000000000002, model_version=1, calibration='UNCALIBRATED').status
+E        +  and   <AlgoStatus.TRIGGERED: 'TRIGGERED'> = AlgoStatus.TRIGGERED
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:109: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v12_trailing_sell_tracks_highest_mark - AssertionError: a...
+1 failed, 11 passed in 7.18s

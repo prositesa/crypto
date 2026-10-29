@@ -1,0 +1,14 @@
+﻿PR #34 review fixes, Windows checks, HEAD d6c3d0146a216ccdbbc4f680d17ab8c83c12accc
+All checks passed!
+
+ruff check exit=0
+2 files already formatted
+
+ruff format --check exit=0
+Success: no issues found in 2 source files
+
+mypy --strict exit=0
+.............                                                            [100%]
+229 passed in 0.74s
+
+pytest exit=0

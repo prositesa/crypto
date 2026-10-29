@@ -1,0 +1,64 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+..................................................F....................  [100%]
+=================================== FAILURES ===================================
+__________ test_a_recorded_switch_drops_every_canary_of_the_provider ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_recorded_switch_drops_e0')
+
+    def test_a_recorded_switch_drops_every_canary_of_the_provider(tmp_path: Path) -> None:
+        async def run() -> None:
+            with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+                account = enable_through_admin(controller, files)
+                channel = Channel(journal)
+                session = connect(runtime, channel, account)
+                await runtime.start()
+                try:
+                    await probed(clock, runtime, channel, session, account)
+                    assert (P, account, old.MODEL) in runtime._canaries
+                    spare = add(controller)
+                    moved(journal, clock, spare, ProviderBookState.OK)
+                    applied(activate(controller, spare, SwitchReason.BLOCKED))
+                    assert not {row for row in runtime._canaries if row[0] is P}
+                finally:
+                    await runtime.close()
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_admin_account_rules.py:348: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (_base, clock, journal, runtime, files, controller):
+            account = enable_through_admin(controller, files)
+            channel = Channel(journal)
+            session = connect(runtime, channel, account)
+            await runtime.start()
+            try:
+                await probed(clock, runtime, channel, session, account)
+                assert (P, account, old.MODEL) in runtime._canaries
+                spare = add(controller)
+                moved(journal, clock, spare, ProviderBookState.OK)
+                applied(activate(controller, spare, SwitchReason.BLOCKED))
+>               assert not {row for row in runtime._canaries if row[0] is P}
+E               AssertionError: assert not {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}
+
+tests/unit/brain/test_admin_account_rules.py:344: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T15:56:24.906216+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 142672, "steps": {"snapshot": {"exit": 0, "seconds": 29.0, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 61.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 70}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider", "kind": "failed", "fingerprint": "698b8ca0fd453d7ae955de931873791aad35b10d324ef2d0744409343c6e9017", "lines": ["E               AssertionError: assert not {(<ProviderId.CLAUDE_CLI: 'claude_cli'>, 'acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', 'claude-sonnet-4-5')}"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/brain/test_admin_account_rules.py::test_a_recorded_switch_drops_every_canary_of_the_provider
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_matrix.py -q -rf -p no:cacheprovider
+.............................................................FF......... [ 47%]
+........................................................................ [ 94%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_every_row_gives_its_oracle_code[c-auth-0644-other-owner] _________
+
+row = {'id': 'c-auth-0644-other-owner', 'provider': 'claude_cli', 'entry': 'auth', 'owner_uid': 1101, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b4cdecc280>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'auth_owner' == 'auth_mode'
+E         
+E         - auth_mode
+E         + auth_owner
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+_________ test_every_row_gives_its_oracle_code[c-auth-0644-root-owner] _________
+
+row = {'id': 'c-auth-0644-root-owner', 'provider': 'claude_cli', 'entry': 'auth', 'owner_uid': 1101, ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x75b4cdd62580>
+
+    @pytest.mark.parametrize("row", ROWS, ids=lambda row: str(row["id"]))
+    def test_every_row_gives_its_oracle_code(row: Row, monkeypatch: pytest.MonkeyPatch) -> None:
+        expect = row["expect"]
+        assert isinstance(expect, dict)
+>       assert _oracle(row, monkeypatch) == expect["oracle"]
+E       AssertionError: assert 'auth_owner' == 'auth_mode'
+E         
+E         - auth_mode
+E         + auth_owner
+
+tests/unit/brain/test_account_matrix.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-other-owner]
+FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-root-owner]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:36:52.541927+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74848, "steps": {"snapshot": {"exit": 0, "seconds": 20.9, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 150}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-other-owner]", "kind": "failed", "fingerprint": "b2be4f7f53906d453998df3cf3fe152cb36b173f0c70c9182ca3ef0e48b27ca6", "lines": ["E       AssertionError: assert 'auth_owner' == 'auth_mode'", "E", "E         - auth_mode", "E         + auth_owner"]}, {"id": "tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644-root-owner]", "kind": "failed", "fingerprint": "b2be4f7f53906d453998df3cf3fe152cb36b173f0c70c9182ca3ef0e48b27ca6", "lines": ["E       AssertionError: assert 'auth_owner' == 'auth_mode'", "E", "E         - auth_mode", "E         + auth_owner"]}], "skips": {}}}}}

@@ -1,0 +1,15 @@
+........................................................................ [ 54%]
+.............................F..............................             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <ProtectionForm.FORM_VALID: 'FORM_VALID'> is <ProtectionForm.INVALID: 'INVALID'>
+     +  where <ProtectionForm.FORM_VALID: 'FORM_VALID'> = ProtectionEvidence(result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rul...e', 'GTC'), ('tpslMode', ''), ('triggerBy', 'MarkPrice'), ('triggerDirection', 2), ('triggerPrice', '80')), unknown=()).form
+     +    where ProtectionEvidence(result=VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rul...e', 'GTC'), ('tpslMode', ''), ('triggerBy', 'MarkPrice'), ('triggerDirection', 2), ('triggerPrice', '80')), unknown=()) = <function parse_protection at 0x0000018ABF0EAFB0>(VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='synthetic:native-read',...>, good_till_date_ms=None, reduce_only=False, update_time_ms=1000, ownership=<Ownership.OWN: 'OWN'>), native_code=None), {'retCode': 0, 'result': {'category': 'linear', 'list': [{'orderId': 'order-1', 'orderLinkId': 'stpL0000000000000000000000000000', 'symbol': 'BTCUSDT', 'qty': '4', ...}]}})
+     +      where <function parse_protection at 0x0000018ABF0EAFB0> = protection.parse_protection
+     +      and   VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='synthetic:native-read',...>, good_till_date_ms=None, reduce_only=False, update_time_ms=1000, ownership=<Ownership.OWN: 'OWN'>), native_code=None) = read(VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BY...eInForce.GTC: 'GTC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1000, ownership=<Ownership.OWN: 'OWN'>))
+     +      and   {'retCode': 0, 'result': {'category': 'linear', 'list': [{'orderId': 'order-1', 'orderLinkId': 'stpL0000000000000000000000000000', 'symbol': 'BTCUSDT', 'qty': '4', ...}]}} = payload(<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>)
+     +  and   <ProtectionForm.INVALID: 'INVALID'> = <enum 'ProtectionForm'>.INVALID
+     +    where <enum 'ProtectionForm'> = protection.ProtectionForm
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\venues\test_protection_evidence.py:406: AssertionError: assert <ProtectionForm.FORM_VALID: 'FORM_VALID'> is <ProtectionForm.INVALID: 'INVALID'>
+=========================== short test summary info ===========================
+FAILED tests/unit/venues/test_protection_evidence.py::test_raw_positive_flags_cannot_rewrite_conflicting_normalized_native_row[reduce_only-False]
+1 failed, 131 passed in 1.97s

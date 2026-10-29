@@ -1,0 +1,20 @@
+.....F......                                                             [100%]
+================================== FAILURES ===================================
+_________ test_probe_v19_bracket_max_leverage_refuses_large_increase __________
+
+    def test_probe_v19_bracket_max_leverage_refuses_large_increase() -> None:
+        p = profile(fee="0")
+        engine = VenueCore(p, ManualClock(NOW), wallet=D(100000), isolated_collateral=D(40000),
+                           leverage=10)
+        engine.observe(frame(mark="1000", contract="1000", bids=(("999", "1000"),),
+                             asks=(("1001", "1000"),)))
+        # 300 x 1001 = 300,300 notional: synthetic tier 250k-1M allows 5x, account is at 10x.
+        refused = engine.accept(order(p, quantity="300"))
+>       assert refused.rejection_code == -2019
+E       AssertionError: assert None == -2019
+E        +  where None = CoreOrder(order_id='SIM-USD_M:BTCUSDT-1', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').rejection_code
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:144: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_v19_bracket_max_leverage_refuses_large_increase - Asserti...
+1 failed, 11 passed in 7.95s

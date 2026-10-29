@@ -1,0 +1,22 @@
+mutant S21-pairing-code-separator-forms-dropped
+target src/trader/obs/sink_scanner.py
+--- old
+(?:pair|pairing)[_-]?code
++++ new
+(?:pair|pairing)_code
+
+pytest rc=0 (4.2s)
+.....................................                                    [100%]
+37 passed in 0.47s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    assert [x.kind for x in scan_text(text)] == [SecretKind.PAIRING_CODE], text
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: pairing-code: ABCD2345

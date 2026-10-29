@@ -1,0 +1,44 @@
+{
+ "SC-order-equivalent": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "r1 SC-order alone: EQUIVALENT in r2 (a refused version's status is never read, so the two reasons are never both set)",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "restored_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "172 passed in 4.48s"
+  ]
+ },
+ "SC-order-and-read": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "the status of a refused binary is read AND its reason wins over the version",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "restored_sha256": "80fd053753363b7b148552405e2be5f9c276f72729bbcc0c9e92fa3fa1b4def4",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[K01]",
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]",
+   "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S25]"
+  ],
+  "failed_count": 3,
+  "errors": [],
+  "summary": [
+   "3 failed, 169 passed in 2.66s"
+  ]
+ }
+}

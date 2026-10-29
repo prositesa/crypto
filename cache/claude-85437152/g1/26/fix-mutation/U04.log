@@ -1,0 +1,46 @@
+U04 portal_view.py: BASE accepts a stray contract_value
+edits: [["            _no_size(contract_value, \"contract_value\", unit)\n            return UnrealizedPnl(upnl_linear", "            return UnrealizedPnl(upnl_linear"]]
+exit=1
+
+.......F
+================================== FAILURES ===================================
+_ test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[BASE-sizes2-takes no contract_value] _
+
+unit = <QuantityUnit.BASE: 'BASE'>, sizes = {'contract_value': Decimal('0.01')}
+message = 'takes no contract_value'
+
+    @pytest.mark.parametrize(
+        ("unit", "sizes", "message"),
+        [
+            (QuantityUnit.CONTRACT_LINEAR, {}, "requires contract_value"),
+            (QuantityUnit.CONTRACT_INVERSE, {}, "requires contract_size"),
+            (QuantityUnit.BASE, {"contract_value": D("0.01")}, "takes no contract_value"),
+            (QuantityUnit.BASE, {"contract_size": D("100")}, "takes no contract_size"),
+            (
+                QuantityUnit.CONTRACT_LINEAR,
+                {"contract_value": D("0.01"), "contract_size": D("100")},
+                "takes no contract_size",
+            ),
+            (
+                QuantityUnit.CONTRACT_INVERSE,
+                {"contract_size": D("100"), "contract_value": D("0.01")},
+                "takes no contract_value",
+            ),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D(0)}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("-0.01")}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("NaN")}, "native finite Decimal"),
+            (QuantityUnit.CONTRACT_INVERSE, {"contract_size": D(0)}, "above zero"),
+        ],
+    )
+    def test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size(
+        unit: QuantityUnit, sizes: dict[str, Decimal], message: str
+    ) -> None:
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:133: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[BASE-sizes2-takes no contract_value]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 7 passed in 1.38s

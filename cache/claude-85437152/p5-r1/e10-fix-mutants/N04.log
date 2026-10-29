@@ -1,0 +1,98 @@
+........................................................................ [ 48%]
+..............................................F..F...................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_ test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame _
+
+    def test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame() -> None:
+        p = profile(fee="0")
+        clock = ManualClock(NOW)
+        engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+        engine.observe(
+            frame(mark="1000", contract="1000", bids=(("999", "1000"),), asks=(("1000", "1000"),))
+        )
+        engine.accept(order(p, quantity="990"))
+        # A legal 5x position: 990 x 1000 = 990,000, inside the last cap of 1,000,000.
+        assert (engine.quantity, engine.entry_price) == (D(990), D(1000))
+        placed = engine.conditional(
+            _conditional(p, 2, side=Side.SELL, algo_type=AlgoType.TAKE_PROFIT_MARKET, trigger="1010")
+        )
+        # At mark 1011 the notional 1,000,890 passes the last cap: the last tier measures it,
+        # as P4 liquidation_price does: 1,000,890 x 5% - 8,000 = 42,044.5.
+>       assert engine.maintenance(D(1011)) == D("42044.5")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\sim\test_venue_core.py:1015: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <trader_domain.venue_core.VenueCore object at 0x000001A124B09310>
+price = Decimal('1011')
+
+    def maintenance(self, price: Decimal) -> Decimal:
+        with localcontext(_MATH):
+            table = self.profile.brackets
+            size = (
+                self.notional(self.quantity, price)
+                if table.basis is BracketBasis.NOTIONAL
+                else abs(self.quantity)
+            )
+            tier = next((tier for tier in table.tiers if tier.floor <= size < tier.cap), None)
+            if tier is None and size >= table.tiers[-1].cap:
+                # As P4 liquidation_price: a size that a mark move carries at or above the last
+                # cap is measured on the last tier; the table never refuses an open position.
+                pass
+            if tier is None:
+>               raise ValueError("position exceeds the explicitly supplied bracket table")
+E               ValueError: position exceeds the explicitly supplied bracket table
+
+src\trader_domain\venue_core.py:273: ValueError
+____ test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole _____
+
+    def test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole() -> None:
+        p = profile(fee="0")
+        clock = ManualClock(NOW)
+        engine = VenueCore(p, clock, wallet=D(200000), isolated_collateral=D(200000), leverage=5)
+        engine.observe(
+            frame(mark="1000", contract="1000", bids=(("1000", "1000"),), asks=(("1001", "1000"),))
+        )
+        engine.accept(order(p, quantity="990", side=Side.SELL))
+        assert (engine.quantity, engine.entry_price) == (D(-990), D(1000))
+        resting = engine.accept(
+            order(p, serial=2, quantity="990", price="900", tif=TimeInForce.GTC, reduce_only=True)
+        )
+        placed = engine.conditional(
+            _conditional(p, 3, side=Side.BUY, algo_type=AlgoType.STOP_MARKET, trigger="1100")
+        )
+    
+        def state() -> tuple[object, ...]:
+            return (
+                engine.frame,
+                tuple(engine._budget.items()),
+                tuple(engine.orders.items()),
+                tuple(engine.algos.items()),
+                tuple(engine.fills),
+                engine.quantity,
+                engine.wallet,
+                engine.collateral,
+                engine._serial,
+                engine._last_time,
+            )
+    
+        before = state()
+        # Mark 1153: equity 200,000 - 990 x 153 = 48,530 is below the last-tier maintenance
+        # 990 x 1153 x 5% - 8,000 = 49,073.5, and the last tier's own root 1,198,000 / 1,039.5
+        # lies beyond its cap: P4 liquidation_price fails here as well (CALC_FAILURE).
+        assert Fraction(200000 - 990 * 153) < Fraction(990 * 1153 * 5, 100) - 8000
+        assert 990 * Fraction(11980000, 10395) >= 1_000_000
+        clock.advance_ns(1)
+>       with pytest.raises(ValueError, match="no positive liquidation boundary"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'no positive liquidation boundary'
+E         Actual message: 'position exceeds the explicitly supplied bracket table'
+
+tests\unit\sim\test_venue_core.py:1117: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_mark_rally_above_last_bracket_cap_measures_last_tier_and_applies_frame
+FAILED tests/unit/sim/test_venue_core.py::test_frame_without_a_synthetic_liquidation_boundary_is_refused_whole
+2 failed, 148 passed in 3.23s

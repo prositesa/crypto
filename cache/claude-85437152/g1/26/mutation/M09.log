@@ -1,0 +1,24 @@
+M09 portal_view.py: staleness starts after stale_ms instead of at it
+edits: [["    if age_ms >= stale_ms:\n", "    if age_ms > stale_ms:\n"]]
+exit=1
+
+..............................F
+================================== FAILURES ===================================
+_____________ test_age_boundaries_and_future_data_are_not_current _____________
+
+    def test_age_boundaries_and_future_data_are_not_current() -> None:
+        fresh = AgeState.of(1_000, 1_999, 1_000)
+        stale = AgeState.of(1_000, 2_000, 1_000)
+        future = AgeState.of(1_000, 999, 1_000)
+        assert (fresh.age_ms, fresh.status, fresh.is_current) == (999, AgeStatus.FRESH, True)
+>       assert (stale.age_ms, stale.status, stale.is_current) == (1_000, AgeStatus.STALE, False)
+E       AssertionError: assert (1000, <AgeSt...FRESH'>, True) == (1000, <AgeSt...TALE'>, False)
+E         
+E         At index 1 diff: <AgeStatus.FRESH: 'FRESH'> != <AgeStatus.STALE: 'STALE'>
+E         Use -v to get more diff
+
+tests\unit\domain\test_portal_view.py:160: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_age_boundaries_and_future_data_are_not_current
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 30 passed in 2.86s

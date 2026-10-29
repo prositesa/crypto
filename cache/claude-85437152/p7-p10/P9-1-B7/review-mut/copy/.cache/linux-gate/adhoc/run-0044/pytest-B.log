@@ -1,0 +1,335 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin.py tests/unit/brain/test_adminwire.py tests/unit/brain/test_budget.py tests/unit/brain/test_link_server.py tests/unit/brain/test_runtime.py tests/unit/brain/test_review_b7_kills.py -q -p no:cacheprovider
+......FFF............................................................... [ 38%]
+........................................................................ [ 76%]
+......F......................................                            [100%]
+=================================== FAILURES ===================================
+_ test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped _
+
+tmp_path = PosixPath('/scratch/basetemp/test_kernel_runner_result_is_c0')
+
+    def test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            async with core(tmp_path) as c:
+                job, stray = probe(c.clock), probe(c.clock, 1)
+                data = HELLO + frame(LinkVerb.STATUS_REPORT, status(c.clock))
+                later = (
+                    (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, stray))),
+                    (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, job))),
+                )
+                async with kernel_runner(c.server, 1131, data, later):
+                    await until(lambda: P in c.runtime._reports)
+                    assert c.runtime._sessions[P].peer_uid == 1131
+                    done = c.runtime.submit(job)
+                    await until(
+                        lambda: any(type(e.record) is AiDispatchRecord for e in c.journal.replay())
+                    )
+                    receipt = await asyncio.wait_for(done, 5)
+                assert receipt.result.request_id == job.request.request_id
+                calls = [e.record for e in c.journal.replay() if type(e.record) is AiCallRecord]
+                assert [call.request_id for call in calls] == [job.request.request_id]
+                stray_rows = [
+                    e.record
+                    for e in c.journal.replay()
+                    if type(e.record) is SecurityEventRecord
+                    and e.record.request_id == stray.request.request_id
+                ]
+                assert [(r.event, r.peer_uid) for r in stray_rows] == [
+                    (SecurityEventKind.UNSOLICITED_RESULT, 1131)
+                ]
+                assert security(c.journal) == [(SecurityEventKind.UNSOLICITED_RESULT, 1131, P)]
+                state = c.runtime.book.state_record(P, ACCOUNT)
+                assert state is not None
+                assert state.state is ProviderBookState.OK
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:246: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with core(tmp_path) as c:
+            job, stray = probe(c.clock), probe(c.clock, 1)
+            data = HELLO + frame(LinkVerb.STATUS_REPORT, status(c.clock))
+            later = (
+                (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, stray))),
+                (1.0, frame(LinkVerb.CALL_RESULT, answer(c.clock, job))),
+            )
+            async with kernel_runner(c.server, 1131, data, later):
+                await until(lambda: P in c.runtime._reports)
+                assert c.runtime._sessions[P].peer_uid == 1131
+                done = c.runtime.submit(job)
+                await until(
+                    lambda: any(type(e.record) is AiDispatchRecord for e in c.journal.replay())
+                )
+                receipt = await asyncio.wait_for(done, 5)
+            assert receipt.result.request_id == job.request.request_id
+            calls = [e.record for e in c.journal.replay() if type(e.record) is AiCallRecord]
+            assert [call.request_id for call in calls] == [job.request.request_id]
+            stray_rows = [
+                e.record
+                for e in c.journal.replay()
+                if type(e.record) is SecurityEventRecord
+                and e.record.request_id == stray.request.request_id
+            ]
+            assert [(r.event, r.peer_uid) for r in stray_rows] == [
+                (SecurityEventKind.UNSOLICITED_RESULT, 1131)
+            ]
+>           assert security(c.journal) == [(SecurityEventKind.UNSOLICITED_RESULT, 1131, P)]
+E           AssertionError: assert [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>)]
+E             
+E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)
+E             
+E             Full diff:
+E               [
+E                   (
+E                       <SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>,
+E                       1131,
+E                       <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E                   ),
+E             +     (
+E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E             +         1131,
+E             +         None,
+E             +     ),
+E               ]
+
+tests/integration/brain/test_core_runner_loopback.py:241: AssertionError
+_ test_frame_limits_refuse_the_runner_and_release_its_claim[oversized_header] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_frame_limits_refuse_the_r0')
+attack = 'oversized_header'
+
+    @pytest.mark.parametrize("attack", ["oversized_header", "eleven_frames_in_a_second"])
+    def test_frame_limits_refuse_the_runner_and_release_its_claim(tmp_path: Path, attack: str) -> None:
+        async def run() -> None:
+            async with core(tmp_path) as c:
+                report = frame(LinkVerb.STATUS_REPORT, status(c.clock))
+                data = HELLO + (
+                    (MAX_FRAME_BYTES + 1).to_bytes(4, "big")
+                    if attack == "oversized_header"
+                    else report * 10
+                )
+                async with kernel_runner(c.server, 1131, data):
+                    await until(lambda: bool(security(c.journal)))
+                    await until(lambda: P not in c.runtime._sessions)
+                    assert security(c.journal) == [(FRAME, 1131, None)]
+                async with kernel_runner(c.server, 1131, HELLO):
+                    await until(lambda: P in c.runtime._sessions)
+                assert security(c.journal) == [(FRAME, 1131, None)]
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with core(tmp_path) as c:
+            report = frame(LinkVerb.STATUS_REPORT, status(c.clock))
+            data = HELLO + (
+                (MAX_FRAME_BYTES + 1).to_bytes(4, "big")
+                if attack == "oversized_header"
+                else report * 10
+            )
+            async with kernel_runner(c.server, 1131, data):
+                await until(lambda: bool(security(c.journal)))
+                await until(lambda: P not in c.runtime._sessions)
+                assert security(c.journal) == [(FRAME, 1131, None)]
+            async with kernel_runner(c.server, 1131, HELLO):
+                await until(lambda: P in c.runtime._sessions)
+>           assert security(c.journal) == [(FRAME, 1131, None)]
+E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]
+E             
+E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)
+E             
+E             Full diff:
+E               [
+E                   (
+E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E                       1131,
+E                       None,
+E                   ),
+E             +     (
+E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E             +         1131,
+E             +         None,
+E             +     ),
+E               ]
+
+tests/integration/brain/test_core_runner_loopback.py:265: AssertionError
+_ test_frame_limits_refuse_the_runner_and_release_its_claim[eleven_frames_in_a_second] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_frame_limits_refuse_the_r1')
+attack = 'eleven_frames_in_a_second'
+
+    @pytest.mark.parametrize("attack", ["oversized_header", "eleven_frames_in_a_second"])
+    def test_frame_limits_refuse_the_runner_and_release_its_claim(tmp_path: Path, attack: str) -> None:
+        async def run() -> None:
+            async with core(tmp_path) as c:
+                report = frame(LinkVerb.STATUS_REPORT, status(c.clock))
+                data = HELLO + (
+                    (MAX_FRAME_BYTES + 1).to_bytes(4, "big")
+                    if attack == "oversized_header"
+                    else report * 10
+                )
+                async with kernel_runner(c.server, 1131, data):
+                    await until(lambda: bool(security(c.journal)))
+                    await until(lambda: P not in c.runtime._sessions)
+                    assert security(c.journal) == [(FRAME, 1131, None)]
+                async with kernel_runner(c.server, 1131, HELLO):
+                    await until(lambda: P in c.runtime._sessions)
+                assert security(c.journal) == [(FRAME, 1131, None)]
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with core(tmp_path) as c:
+            report = frame(LinkVerb.STATUS_REPORT, status(c.clock))
+            data = HELLO + (
+                (MAX_FRAME_BYTES + 1).to_bytes(4, "big")
+                if attack == "oversized_header"
+                else report * 10
+            )
+            async with kernel_runner(c.server, 1131, data):
+                await until(lambda: bool(security(c.journal)))
+                await until(lambda: P not in c.runtime._sessions)
+                assert security(c.journal) == [(FRAME, 1131, None)]
+            async with kernel_runner(c.server, 1131, HELLO):
+                await until(lambda: P in c.runtime._sessions)
+>           assert security(c.journal) == [(FRAME, 1131, None)]
+E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]
+E             
+E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)
+E             
+E             Full diff:
+E               [
+E                   (
+E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E                       1131,
+E                       None,
+E                   ),
+E             +     (
+E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E             +         1131,
+E             +         None,
+E             +     ),
+E               ]
+
+tests/integration/brain/test_core_runner_loopback.py:265: AssertionError
+___ test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_clean_close_between_frame0')
+
+    def test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            path, directory = directories(tmp_path)
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
+                listener = native.BrainServer(owner(journal, clock), path=path, socket_gid=os.getegid())
+                reader = asyncio.StreamReader()
+                reader.feed_eof()
+                assert await listener._next_frame(reader) is None
+                reset = asyncio.StreamReader()
+                reset.set_exception(ConnectionResetError())
+                assert await listener._next_frame(reset) is None
+                torn = asyncio.StreamReader()
+                torn.feed_data(b"\x00\x00")
+                torn.feed_eof()
+                with pytest.raises(asyncio.IncompleteReadError):
+                    await listener._next_frame(torn)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_link_server.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_link_server.py:228: in run
+    assert await listener._next_frame(reset) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/server.py:641: in _next_frame
+    first = await reader.read(1)
+            ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <StreamReader exception=ConnectionResetError()>, n = 1
+
+    async def read(self, n=-1):
+        """Read up to `n` bytes from the stream.
+    
+        If `n` is not provided or set to -1,
+        read until EOF, then return all read bytes.
+        If EOF was received and the internal buffer is empty,
+        return an empty bytes object.
+    
+        If `n` is 0, return an empty bytes object immediately.
+    
+        If `n` is positive, return at most `n` available bytes
+        as soon as at least 1 byte is available in the internal buffer.
+        If EOF is received before any byte is read, return an empty
+        bytes object.
+    
+        Returned value is not limited with limit, configured at stream
+        creation.
+    
+        If stream was paused, this function will automatically resume it if
+        needed.
+        """
+    
+        if self._exception is not None:
+>           raise self._exception
+E           ConnectionResetError
+
+/usr/local/lib/python3.14/asyncio/streams.py:728: ConnectionResetError
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[oversized_header]
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[eleven_frames_in_a_second]
+FAILED tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:53:39.871339+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143076, "steps": {"snapshot": {"exit": 0, "seconds": 17.0, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 72.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 185}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_runner_result_is_consumed_once_and_an_unsolicited_one_is_dropped", "kind": "failed", "fingerprint": "d9763a5110d34d6f9e512c5f97af592086b0e612b721e1ac61c63e960b17aa7b", "lines": ["E           AssertionError: assert [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>, 1131, <ProviderId.CLAUDE_CLI: 'claude_cli'>)]", "E", "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)", "E", "E             Full diff:", "E               [", "E                   (", "E                       <SecurityEventKind.UNSOLICITED_RESULT: 'UNSOLICITED_RESULT'>,", "E                       1131,", "E                       <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E                   ),", "E             +     (", "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E             +         1131,", "E             +         None,", "E             +     ),", "E               ]"]}, {"id": "tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[oversized_header]", "kind": "failed", "fingerprint": "07467bb33bd221aaa7dab443d9f2ee95bb46da3b853280a9b28368513d45ef9d", "lines": ["E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]", "E", "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)", "E", "E             Full diff:", "E               [", "E                   (", "E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E                       1131,", "E                       None,", "E                   ),", "E             +     (", "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E             +         1131,", "E             +         None,", "E             +     ),", "E               ]"]}, {"id": "tests/integration/brain/test_core_runner_loopback.py::test_frame_limits_refuse_the_runner_and_release_its_claim[eleven_frames_in_a_second]", "kind": "failed", "fingerprint": "07467bb33bd221aaa7dab443d9f2ee95bb46da3b853280a9b28368513d45ef9d", "lines": ["E           AssertionError: assert [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)] == [(<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)]", "E", "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1131, None)", "E", "E             Full diff:", "E               [", "E                   (", "E                       <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E                       1131,", "E                       None,", "E                   ),", "E             +     (", "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E             +         1131,", "E             +         None,", "E             +     ),", "E               ]"]}, {"id": "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused", "kind": "failed", "fingerprint": "6d730bf42b70caa421a93260f95b664f729633cd63de4ef9a18753afe06dbd3c", "lines": ["E           ConnectionResetError"]}], "skips": {}}}}}

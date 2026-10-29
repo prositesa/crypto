@@ -1,0 +1,33 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................FF.F............ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+      
+      Right contains one more item: <AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET: 'EMERGENCY_REDUCE_ONLY_MARKET'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:233: AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+E   AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+      
+      Right contains one more item: <AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET: 'EMERGENCY_REDUCE_ONLY_MARKET'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:233: AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+E   AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+      
+      Right contains one more item: <AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET: 'EMERGENCY_REDUCE_ONLY_MARKET'>
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_algo_table.py:247: AssertionError: assert () == (<AlgoEffectK...NLY_MARKET'>,)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[False-NOT_SENT]
+FAILED tests/unit/execution/test_algo_table.py::test_a1_locally_refused_cover_is_missing_and_closed_at_the_original_deadline[False-RESTART_NO_TX2]
+FAILED tests/unit/execution/test_algo_table.py::test_rest_refused_cover_is_closed_at_the_original_deadline[False]
+3 failed, 812 passed in 49.06s

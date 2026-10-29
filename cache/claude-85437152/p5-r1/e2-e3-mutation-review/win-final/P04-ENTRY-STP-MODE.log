@@ -1,0 +1,12 @@
+F.....................................................                   [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert 'EXPIRE_MAKER' == 'EXPIRE_TAKER'
+      
+      - EXPIRE_TAKER
+      ?        ^
+      + EXPIRE_MAKER
+      ?        ^
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_plan.py:116: AssertionError: assert 'EXPIRE_MAKER' == 'EXPIRE_TAKER'
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_plan.py::test_entry_retains_sealed_native_approval_and_builds_bound_envelope
+1 failed, 53 passed in 7.06s

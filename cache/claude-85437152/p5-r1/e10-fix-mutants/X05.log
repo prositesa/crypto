@@ -1,0 +1,80 @@
+......F................................................................. [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+____ test_resting_order_emits_one_native_new_without_unscheduled_duplicate ____
+
+    def test_resting_order_emits_one_native_new_without_unscheduled_duplicate() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            req = order(p, price="98", tif=TimeInForce.GTC)
+            await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            events = [event async for event in exchange.events()]
+            native_new = [
+                event
+                for event in events
+                if isinstance(event, OrderEvent) and event.execution_type == "NEW"
+            ]
+            assert len(native_new) == 1
+            # Later captures (advance_to, a new frame, another write) never re-emit the unchanged
+            # resting order: a duplicate is solely a scheduled STREAM_DUP fault.
+            exchange.advance_to(NOW + 1)
+            exchange.observe(
+                p.key, frame(sequence=2, now=NOW + 2, bids=(("99", "100"),), asks=(("101", "100"),))
+            )
+            other = order(p, serial=2, price="97", tif=TimeInForce.GTC)
+            await exchange.submit_order(DispatchToken(other.dispatch_key), other, deadline_ns=DEADLINE)
+            later = [event async for event in exchange.events() if isinstance(event, OrderEvent)]
+            assert [(event.client_id, event.execution_type) for event in later] == [
+                (other.client_id, "NEW")
+            ]
+            assert not [event for event in later if event.client_id == req.client_id]
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:327: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p, price="98", tif=TimeInForce.GTC)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        events = [event async for event in exchange.events()]
+        native_new = [
+            event
+            for event in events
+            if isinstance(event, OrderEvent) and event.execution_type == "NEW"
+        ]
+        assert len(native_new) == 1
+        # Later captures (advance_to, a new frame, another write) never re-emit the unchanged
+        # resting order: a duplicate is solely a scheduled STREAM_DUP fault.
+        exchange.advance_to(NOW + 1)
+        exchange.observe(
+            p.key, frame(sequence=2, now=NOW + 2, bids=(("99", "100"),), asks=(("101", "100"),))
+        )
+        other = order(p, serial=2, price="97", tif=TimeInForce.GTC)
+        await exchange.submit_order(DispatchToken(other.dispatch_key), other, deadline_ns=DEADLINE)
+        later = [event async for event in exchange.events() if isinstance(event, OrderEvent)]
+>       assert [(event.client_id, event.execution_type) for event in later] == [
+            (other.client_id, "NEW")
+        ]
+E       AssertionError: assert [('entS0091Q7...1AFN', 'NEW')] == [('entS00M39J...1AFN', 'NEW')]
+E         
+E         At index 0 diff: ('entS0091Q72YRM44R09HPFK745FZWPSH', 'NEW') != ('entS00M39JRHBC3JAYEPVJQCDZCH1AFN', 'NEW')
+E         Left contains 3 more items, first extra item: ('entS0091Q72YRM44R09HPFK745FZWPSH', 'NEW')
+E         Use -v to get more diff
+
+tests\unit\sim\test_sim_exchange.py:322: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_resting_order_emits_one_native_new_without_unscheduled_duplicate
+1 failed, 149 passed in 3.18s

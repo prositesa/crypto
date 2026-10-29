@@ -1,0 +1,14 @@
+...........F                                                             [100%]
+================================== FAILURES ===================================
+________________ test_probe_x12_sim_settings_refuse_paper_book ________________
+
+    def test_probe_x12_sim_settings_refuse_paper_book() -> None:
+        p = _scoped(RiskBook.PAPER)
+>       with pytest.raises(ValidationError, match="virtual books"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:207: Failed
+=========================== short test summary info ===========================
+FAILED ::test_probe_x12_sim_settings_refuse_paper_book - Failed: DID NOT RAIS...
+1 failed, 11 passed in 5.62s

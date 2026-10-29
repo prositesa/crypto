@@ -1,0 +1,72 @@
+{
+ "label": "adhoc",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/integration/brain/test_core_runner_loopback.py::test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail",
+  "failed: tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state"
+ ],
+ "started_utc": "2026-10-29T13:41:40.919681+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 132876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.5,
+   "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}",
+   "files": 1598,
+   "directories": 161,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/integration/brain/test_core_runner_loopback.py::test_sigterm_mid_admin_record_leaves_no_effect_and_startup_refuses_the_torn_tail",
+      "kind": "failed",
+      "fingerprint": "c06809084988d5cbd4463a906e1ee3b3c16b520168610b26c381edf97a43b1d0",
+      "lines": [
+       "E       AssertionError: assert [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>] == [<class 'trader_domain.brain_records.DayAnchorRecord'>, <class 'trader_domain.brain_records.BrainAdminRecord'>, <class 'trader_domain.brain_records.ProviderStateRecord'>]",
+       "E",
+       "E         At index 1 diff: <class 'trader_domain.brain_records.ProviderStateRecord'> != <class 'trader_domain.brain_records.BrainAdminRecord'>",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               <class 'trader_domain.brain_records.DayAnchorRecord'>,",
+       "E         +     <class 'trader_domain.brain_records.ProviderStateRecord'>,",
+       "E               <class 'trader_domain.brain_records.BrainAdminRecord'>,",
+       "E         -     <class 'trader_domain.brain_records.ProviderStateRecord'>,",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin_accounts.py::test_add_mints_content_account_records_terms_shown_then_new_state",
+      "kind": "failed",
+      "fingerprint": "ff45f13a2f94a6e42b44cc48fe7d2e9dcbaeacfd24d03e71cd33a0c4db66e025",
+      "lines": [
+       "E           AssertionError: assert <class 'trader_domain.brain_records.ProviderStateRecord'> is BrainAdminRecord",
+       "E            +  where <class 'trader_domain.brain_records.ProviderStateRecord'> = type(ProviderStateRecord(kind=<RecordKind.PROVIDER_STATE: 'PROVIDER_STATE'>, at_utc_ns=1792001200000000000, v=1, provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', previous=None, state=<ProviderBookState.NEW: 'NEW'>, until_utc_ns=None, disabled_reason=None, cause=None, con"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

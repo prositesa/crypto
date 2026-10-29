@@ -1,0 +1,21 @@
+mutant N01-tvk1-check-suffix-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+            r"(?:\.[A-Za-z0-9_=-]+)*(?![A-Za-z0-9_=-])"
++++ new
+            r"(?![A-Za-z0-9_=-])"
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (4.0s)
+FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[TVK1-tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw]
+        assert finding.kind is kind
+        assert finding.start == len("prefix ")
+>       assert finding.end == finding.start + len(canary)
+E       AssertionError: assert 55 == (7 + 55)
+E        +  where 55 = SecretFinding(kind=<SecretKind.TVK1: 'TVK1'>, start=7, end=55).end
+E        +  and   7 = SecretFinding(kind=<SecretKind.TVK1: 'TVK1'>, start=7, end=55).start
+E        +  and   55 = len('tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw')
+
+tests\security\test_secret_sinks.py:96: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/security/test_secret_sinks.py::test_every_fn15_canary_is_found_once_and_fully_redacted[TVK1-tvk1.AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM.jL6DGw]
+1 failed, 101 passed in 1.86s

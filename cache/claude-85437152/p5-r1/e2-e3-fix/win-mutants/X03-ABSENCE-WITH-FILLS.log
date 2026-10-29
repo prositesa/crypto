@@ -1,0 +1,20 @@
+....................................................................F... [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+     +  where <OrderState.ABSENT: 'ABSENT'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None).state
+     +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_order_table.py:603: AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_previously_observed_positive_fill_refutes_an_empty_absence_readset
+1 failed, 814 passed in 53.11s

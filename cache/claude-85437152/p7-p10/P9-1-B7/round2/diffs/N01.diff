@@ -1,0 +1,15 @@
+--- a/src/trader/sys/service/brain_admin.py
++++ b/src/trader/sys/service/brain_admin.py
+@@ -882,12 +882,6 @@
+             switch_reason=None,
+             code_chars=None,
+         )
+-        if native.verb is AdminVerb.ACCOUNT_ADD:
+-            # The vendor plan of each account lives in the brain journal (brain plan B0).
+-            candidate = BrainAdminRecordV2.model_validate(
+-                {**candidate.model_dump(mode="python", exclude={"kind", "v"}), "plan": native.plan},
+-                strict=True,
+-            )
+         record = candidate.model_copy(
+             update={
+                 "before_sha256": book.digest(),

@@ -1,0 +1,109 @@
+{
+  "status": "READONLY_CLONE_MODE_AUDIT_KNOWN_FAILURE_ISOLATED_NO_EXECUTION",
+  "scope": "Only Python clone-validation pattern and independent14 dependency closure; no whole review or own-test independent approval",
+  "source_pins": {
+    "tests/unit/risk/test_paper_native_boundaries.py": "fff9e2eaf852aa354fc28ebefaa37e413be9bfaf90ab0e2ee0c31bdff4860caa",
+    "tests/unit/risk/test_paper_native_context.py": "55cbfd19fd1ed453b290e05cb4f4ce88ca1a0ba74caae8e96a765006b987c896",
+    "tests/unit/risk/test_paper_native_inputs.py": "7d82c99d5c9a587557d46f7ba3d1e64a20fec04a7bb1267900128d4894707f2e",
+    "tests/unit/risk/test_paper_native_engine_context.py": "5e7d6cbfd08f3cb5b18cdda9d0537de01879ddfbb2662f1f076c24637f1b2382",
+    "tests/unit/risk/test_r11_context_v2.py": "5b5922bb9f42e66485da3d263960a2f707dde6af7ca266e2692bc4b82f4d80db",
+    "src/trader_domain/paper_financial.py": "7aac09651c264347ca1d5713804ffbd08d50da2f95123cfbc8dd7af38fd9a90e",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+  },
+  "known_failure": {
+    "path": "tests/unit/risk/test_paper_native_context.py",
+    "line": 185,
+    "contract": "Explicit PaperFinancialPolicy.model_validate(rawTypedPolicyFields,strict=True) globally enforces strict Python validation on already-frozen PaperSteps.venues/pending/b3 MappingProxy fields. Rootv8 actual failure preserved; author fix remains cache-only."
+  },
+  "boundary_clones": [
+    {
+      "lines": [
+        83,
+        86,
+        91,
+        94
+      ],
+      "models": [
+        "VenueCapabilities",
+        "VenueProfile",
+        "BracketTable",
+        "VenueProfile"
+      ],
+      "mode": "Python strict raw typed shallow model mappings",
+      "assessment": "No PaperSteps/authority/mappingproxy field enters these models. Actual InstrumentKey/scope/enums/tuples/bracket models retain native types; no dict-producing model_dump clone."
+    },
+    {
+      "line": 239,
+      "model": "PaperFinancialPolicy",
+      "mode": "model_validate_json(original.policy_json,strict=True)",
+      "assessment": "Complete public canonical JSON decode; safe mode for frozen mapping subtrees."
+    },
+    {
+      "line": 243,
+      "model": "PaperFinancialPolicy constructor",
+      "mode": "Public constructor with decoded template.steps, not model_validate(...strict=True)",
+      "assessment": "Same constructor path as already executed native_source and original financial_rig. _Frozen class Config remains strict/always; no bypass. Local installed Pydantic BaseModel.__init__253 calls validate_python(data,self_instance=self) without global strict override; model_validate694 passes strict=strict. Constructor is not inferred to fail merely from matching fields. Template JSON-decoded PaperSteps has native typed shape; final derive/encode full strict JSON validation remains original."
+    },
+    {
+      "line": 288,
+      "model": "RiskInputs",
+      "mode": "canonical_json model_validate_json strict",
+      "assessment": "Canonical Decimal text plus JSON tuple conversion; original corrected roundtrip retained."
+    },
+    {
+      "lines": [
+        654,
+        657,
+        661
+      ],
+      "models": [
+        "PaperWorkingEntry",
+        "PaperAccountState",
+        "RiskInputs"
+      ],
+      "mode": "Python strict shallow typed native models for deliberate metadata tamper negative",
+      "assessment": "Native PaperCashAmount dimensions/nodes are typed tuples/models, not mappingproxy clones or plain JSON lists. Outer _Input fields remain typed; intended same-source consistency refusal still required. No additional known Frozen-Step failure route found."
+    }
+  ],
+  "context_other_clones": [
+    {
+      "lines": [
+        171,
+        203
+      ],
+      "assessment": "VenueProfile raw typed fields/PaperState actual typed snapshot tuples; no PaperSteps mapping fields."
+    },
+    {
+      "lines": [
+        227,
+        314
+      ],
+      "assessment": "PaperFinancialInputs fields copied with registered_authorities explicitly dict; complete ledger tuple/events preserved. Default pending path already executed; these clones do not import or copy Policy.steps."
+    }
+  ],
+  "independent14": {
+    "case_counts": {
+      "context_no_owner_plus_ambiguity": 2,
+      "boundary": 7,
+      "Root_engine": 3,
+      "selected_legacy": 2
+    },
+    "total": 14,
+    "broken_two_source_callers": [
+      "test_valid_later_cut_rederives_h_without_lowering_original_requirement",
+      "test_actual_owned_history_h1_cash_for_credits_native_pending_once_without_publish"
+    ],
+    "both_excluded": true,
+    "source_trace": "No-owner uses native_context(paper_native_case()) default source. Ambiguity uses pending_native_source() with base_sourceNone, so its first context uses original native_source(). Boundaries import basic shared builder, not context two-source. Root native_case uses financial_rig/shared basic source or Root host substitution, neither calls context _two_instrument_source. Legacy two selected tests use original family fixtures. Module collection defines _two_instrument_source but never calls it at top level.",
+    "literal_scope_only_no_collection": true
+  },
+  "new_concrete_blockers_found": [],
+  "limits": {
+    "no_TEST_or_STATIC_or_functional_or_native_or_Docker_runs": true,
+    "no_source_git_handoff_edits": true,
+    "no_14PASS_claim": true,
+    "own_boundary7_independent_approval": false,
+    "context_two_source_fix_not_yet_reviewed": true
+  }
+}

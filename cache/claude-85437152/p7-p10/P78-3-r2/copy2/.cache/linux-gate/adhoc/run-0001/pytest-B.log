@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_fakecli.py -q -rf -p no:cacheprovider
+...................................................................F.... [ 75%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_launcher_bakes_in_the0')
+
+    def test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config(tmp_path: Path) -> None:
+        launcher = write_fake(tmp_path, _CLAUDE, "S01", observe=tmp_path / "seen.json")
+        text = launcher.read_text(encoding="utf-8")
+        config = launcher.with_name(launcher.name + ".json")
+        assert text.splitlines()[0] == f"#!{sys.executable} -I"
+        calls = [node for node in ast.walk(ast.parse(text)) if isinstance(node, ast.Call)]
+        assert [ast.unparse(call) for call in calls] == [
+            f"runpy.run_path({str(FAKE_CLI)!r}, run_name='__main__')"
+        ]
+        assert f"sys.argv[1:1] = ['--config', {str(config)!r}]" in text.splitlines()
+        body = json.loads(config.read_text(encoding="utf-8"))
+        assert body == {
+            "format": 1,
+            "fixture": str(fixture_path(_CLAUDE, "S01")),
+            "observe": str(tmp_path / "seen.json"),
+            "behaviour": {"read_stdin": True},
+            "env_allow": list(env_allow(_CLAUDE)),
+            "ready_fd": None,
+        }
+        assert Path(sys.executable).is_absolute()
+>       assert LAUNCHER_MODE == 0o755
+E       assert 511 == 493
+
+tests/unit/brain/test_fakecli.py:524: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:34:01.641594+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 110920, "steps": {"snapshot": {"exit": 0, "seconds": 44.3, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 95}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_fakecli.py::test_the_launcher_bakes_in_the_interpreter_the_driver_and_the_config", "kind": "failed", "fingerprint": "8e15760cefe4736e0a91f270f602adc80df70ed46b8e0cec8b1c5831b51a0695", "lines": ["E       assert 511 == 493"]}], "skips": {}}}}}

@@ -1,0 +1,63 @@
+# V17: funding id not recorded (booked twice)
+# file: src/trader_domain/venue_core.py
+# old:
+            self._funding_ids.add(transaction_id)
+
+# new:
+
+# rc=1
+
+....................................................F.................F. [ 81%]
+................                                                         [100%]
+================================== FAILURES ===================================
+________________ test_funding_sign_and_exact_once_native_asset ________________
+
+    def test_funding_sign_and_exact_once_native_asset() -> None:
+        engine, _ = core(profile(fee="0"))
+        engine.observe(frame())
+        engine.accept(order(engine.profile, quantity="2"))
+        before = engine.wallet
+        income = engine.funding("fund-1", D("0.001"), utc_ns=NOW)
+        assert income.amount == D("-0.2")
+        assert engine.wallet == before - D("0.2")
+        assert income.income_type == "FUNDING_FEE"
+>       with pytest.raises(ValueError, match="twice"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\sim\test_venue_core.py:181: Failed
+_ test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores _
+
+    def test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores() -> None:
+        engine, resting, protective = _bankruptcy_core()
+        assert engine.quantity == -1
+        income = engine.funding("synthetic-bankruptcy", D(-2), utc_ns=NOW)
+        closing = engine.fills[-1]
+        assert income.amount == -200
+        assert income.income_type == "FUNDING_FEE"
+        assert closing.price == 100
+        assert closing.quantity == 1
+        assert closing.realized_pnl == -1
+        assert closing.commission == D("1.25")
+        assert closing.liquidation
+        assert closing.liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
+        assert closing.liquidation_price_source == "INJECTED_OBSERVED_MARK"
+        assert closing.calibration == "UNCALIBRATED"
+        assert closing.order_id.startswith("autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-")
+        assert engine.wallet == D("-191.25")
+        assert engine.collateral == D("-191.25")
+        assert engine.quantity == 0
+        assert engine.entry_price is None
+        assert engine.orders[resting].status is OrderStatus.CANCELED
+        assert engine.algos[protective].status is AlgoStatus.CANCELED
+        assert len(engine.income) == 1
+        before = _funding_core_state(engine)
+>       with pytest.raises(ValueError, match="twice"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\sim\test_venue_core.py:554: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_funding_sign_and_exact_once_native_asset
+FAILED tests/unit/sim/test_venue_core.py::test_funding_bankruptcy_uses_observed_mark_preserves_debt_and_cancels_both_stores
+2 failed, 86 passed in 3.61s

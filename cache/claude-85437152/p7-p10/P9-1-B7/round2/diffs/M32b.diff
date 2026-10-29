@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/accounts.py
++++ b/src/trader/agent/brain/accounts.py
+@@ -166,7 +166,7 @@
+                 self.current[provider] = pending
+         effective: int | None = at
+         old = self.current.get(provider)
+-        if reason is not SwitchReason.BLOCKED and old is not None:
++        if False:
+             parked, until = _quota(self.states.get(provider, {}), old.account_id, at)
+             if parked:
+                 effective = until

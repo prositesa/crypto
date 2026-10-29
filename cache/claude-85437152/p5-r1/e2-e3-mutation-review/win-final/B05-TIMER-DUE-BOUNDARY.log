@@ -1,0 +1,23 @@
+......................................F................................. [ 10%]
+...............F........................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+................................................................         [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+     +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1101, last_observed_mono_ns=10000000001, verification_due_mono_ns=11000000000, expiry_reason_raw=None).state
+     +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:363: AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+E   AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+     +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1100, last_observed_mono_ns=90000000000, verification_due_mono_ns=91000000000, expiry_reason_raw=None).state
+     +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:689: AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_provisional_stream_deadline_is_not_extended_by_more_stream_events
+FAILED tests/unit/execution/test_order_table.py::test_delayed_absence_batch_cannot_erase_a_later_native_order_observation
+2 failed, 710 passed in 56.06s

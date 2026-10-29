@@ -1,0 +1,22 @@
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -669,7 +669,7 @@
+         try:
+             stamp = _brain_peer(writer)
+             uid = stamp[1]
+-            if uid not in self._allowed or uid in self._peers:
++            if uid not in self._allowed:
+                 self.runtime.security(SecurityEventKind.PEER_REFUSED, uid=uid)
+                 return
+             self._peers.add(uid)
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -351,7 +351,7 @@
+         )
+         provider = native.provider_id
+         spec = self._specs.get(provider)
+-        if RUNNER_UID_OF.get(provider) != uid or provider in self._sessions:
++        if RUNNER_UID_OF.get(provider) != uid:
+             self.security(SecurityEventKind.PEER_REFUSED, uid=uid, provider=provider)
+             raise RuntimeRefusedError("PEER_REFUSED")
+         if (

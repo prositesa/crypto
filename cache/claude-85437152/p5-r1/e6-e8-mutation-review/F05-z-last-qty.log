@@ -1,0 +1,12 @@
+........................................................................ [ 46%]
+...................F.................................................... [ 92%]
+............                                                             [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert ['0.00000000'... '0.00700000'] == ['0.00000000'... '0.01000000']
+      
+      At index 2 diff: '0.00700000' != '0.01000000'
+      Use -v to get more diff
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-7\tests\contract\venue\test_fake_fidelity.py:205: AssertionError: assert ['0.00000000'... '0.00700000'] == ['0.00000000'... '0.01000000']
+=========================== short test summary info ===========================
+FAILED tests/contract/venue/test_fake_fidelity.py::test_cumulative_filled_quantity_never_decreases
+1 failed, 155 passed in 3.17s

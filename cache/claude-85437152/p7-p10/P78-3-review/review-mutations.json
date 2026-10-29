@@ -1,0 +1,884 @@
+{
+ "slice": "P78-3-providers adversarial test-strength review",
+ "head": "4f06a5b3d10075709015e3d3fb74287268301033",
+ "copies": "git archive of the head extracted to copy (Windows), copy-linux (Linux leg B), copy-k (head + tests/unit/brain/test_rv_killers.py); each mutant applied alone, file restored byte-exact (sha256 asserted); copies diffed equal to the head after.",
+ "kill_rule": "KILLED only with a FAILED test line; exit != 0 without one is ERROR, gate infrastructure failure is INFRA (rv-linux-infra-attempt1.json, not counted)",
+ "engineer_rerun": {
+  "windows": {
+   "M01": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_an_answer_never_counts_with_a_failing_exit_a_signal_or_a_stop"
+    ]
+   },
+   "M02": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_signed_out_call_says_success_but_is_an_error"
+    ]
+   },
+   "M03": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_an_empty_output_is_never_an_answer"
+    ]
+   },
+   "M04": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_the_answer_is_never_read_from_the_result_text"
+    ]
+   },
+   "M23": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_the_captured_claude_answer_is_read_field_by_field"
+    ]
+   },
+   "M27": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_only_the_claude_ai_sign_in_is_accepted[]"
+    ]
+   },
+   "M31a": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_fixture_conformance.py::test_every_fixture_gives_the_outcome_it_names[claude_cli/s15-server-throttle]"
+    ]
+   },
+   "M31b": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "M61": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_a_url_off_the_allow_list_refuses_the_screen[Visit https://accounts.google.com.evil.example/o/oauth2-HOST-accounts.google.com.evil.example]"
+    ]
+   },
+   "M68": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_a_password_prompt_is_always_seen[Password:]"
+    ]
+   },
+   "M19": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[GH_TOKEN]"
+    ]
+   },
+   "M22": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set"
+    ]
+   },
+   "M24a": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants"
+    ]
+   },
+   "M24b": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_the_child_environment_is_built_from_constants"
+    ]
+   },
+   "M28": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_the_claude_argument_template_is_the_captured_production_flag_set"
+    ]
+   },
+   "M29": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_specs.py::test_every_name_of_the_plan_is_forbidden_in_a_child[CLAUDE_CODE_OAUTH_TOKEN]"
+    ]
+   },
+   "R06-digit": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: aBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaBaB-False]"
+    ]
+   },
+   "R06b-lower": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12AB12-False]"
+    ]
+   },
+   "R06c-upper": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[Code: ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12-False]"
+    ]
+   },
+   "R09-special": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_prep_claude.py::test_a_special_bit_refuses_a_traversable_ancestor[0-1005]"
+    ]
+   },
+   "G0-uid0": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_prep_gemini.py::test_invalid_identity_refuses_before_filesystem[0]"
+    ]
+   },
+   "L-M61": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l02-look-alike-host]"
+    ]
+   },
+   "L-M68": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l11-english-pw-prompt]"
+    ]
+   },
+   "L-endswith": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l03-sub-domain-host]"
+    ]
+   },
+   "L-arabic-murur": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l13-arabic-kalimat-al-murur]"
+    ]
+   },
+   "L-arabic-sirr": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l14-arabic-kalimat-al-sirr]"
+    ]
+   },
+   "L-userinfo": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l06-userinfo-url]"
+    ]
+   },
+   "L-port": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l09-port]"
+    ]
+   },
+   "L-osc8": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l10-osc8-hidden-target]"
+    ]
+   },
+   "L-digit": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l17-long-run-no-digit]"
+    ]
+   },
+   "L-lower": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l18-long-run-no-lower]"
+    ]
+   },
+   "L-upper": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l19-long-run-no-upper]"
+    ]
+   },
+   "AM-c-mode-bits": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-0500]"
+    ]
+   },
+   "AM-g-mode-bits": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir1-0600]"
+    ]
+   },
+   "AM-c-owner": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-root-owner]"
+    ]
+   },
+   "AM-g-owner": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-auth-root-owner]"
+    ]
+   },
+   "AM-c-dir-owner": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-root-owner]"
+    ]
+   },
+   "AM-c-symlink": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-home-symlink]"
+    ]
+   },
+   "AM-g-symlink": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-dir1-symlink]"
+    ]
+   },
+   "AM-c-auth-symlink": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-symlink]"
+    ]
+   },
+   "AM-c-0644": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-auth-0644]"
+    ]
+   },
+   "AM-g-0644": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-auth-0644]"
+    ]
+   },
+   "AM-c-special": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-sticky]"
+    ]
+   },
+   "AM-c-ancestor-owner": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[c-ancestor-other-owner]"
+    ]
+   },
+   "AM-g-uid0": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_account_matrix.py::test_every_row_gives_its_oracle_code[g-account-uid-root]"
+    ]
+   },
+   "F1": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/k01-status-signed-in]"
+    ]
+   },
+   "F2": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s02-schema-unsatisfiable]"
+    ]
+   },
+   "F3": {
+    "status": "SURVIVED",
+    "first_failure": []
+   },
+   "F4": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_fakecli.py::test_the_observation_names_every_variable_but_copies_only_allow_listed_values"
+    ]
+   },
+   "C1": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_outputs_canary.py::test_anything_else_is_refused_with_its_fault[{\"ok\":true,\"echo\":\"c4n4ry-7f3a9e\",\"extra\":1}-FIELDS]"
+    ]
+   },
+   "C2": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_outputs_canary.py::test_anything_else_is_refused_with_its_fault[{\"ok\":1,\"echo\":\"c4n4ry-7f3a9e\"}-OK_NOT_TRUE]"
+    ]
+   },
+   "C3": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_outputs_canary.py::test_anything_else_is_refused_with_its_fault[{\"ok\":true,\"echo\":\"other-nonce\"}-ECHO_MISMATCH]"
+    ]
+   },
+   "ST-quota": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "ST-fault": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "ST-signin": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "ST-disable": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "ST-none": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_reason_points_to_the_status_of_its_state_effect"
+    ]
+   },
+   "ST-checking": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_book_state_has_exactly_the_tile_of_b7_or_the_glossary"
+    ]
+   },
+   "ST-okwarn": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_every_book_state_has_exactly_the_tile_of_b7_or_the_glossary"
+    ]
+   },
+   "ST-probe": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_what_a_probe_points_to[report0-UNAVAILABLE]"
+    ]
+   },
+   "ST-canary": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_brain_status.py::test_a_canary_answer_that_is_not_the_canary_keeps_the_status[NOT_JSON]"
+    ]
+   },
+   "SC-order": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_provider_status.py::test_another_claude_version_wins_over_any_sign_in[S11]"
+    ]
+   },
+   "SC-auth": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_provider_status.py::test_a_signed_in_claude_on_the_pin_is_reported_and_still_waits_for_its_canary"
+    ]
+   },
+   "SC-unreadable": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_provider_status.py::test_no_version_or_no_tree_is_not_installed[claude version two\\n-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-PROV.CLI_ERROR-ERROR]"
+    ]
+   },
+   "SG-signed": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_provider_status.py::test_agy_on_the_pin_has_an_unknown_sign_in_and_waits_for_its_canary"
+    ]
+   },
+   "SG-version": {
+    "status": "KILLED",
+    "first_failure": [
+     "FAILED tests/unit/brain/test_provider_status.py::test_another_agy_version_is_a_mismatch"
+    ]
+   }
+  },
+  "F3_linux": {
+   "status": "KILLED",
+   "first_failure": [
+    "FAILED tests/unit/brain/test_fakecli.py::test_a_sig_ign_fake_survives_term_and_dies_on_kill"
+   ]
+  }
+ },
+ "own_mutants": [
+  {
+   "id": "RC1-nonce-del",
+   "file": "src/trader_domain/brain_canary.py",
+   "desc": "nonce class widened to DEL (0x7f), a control character",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_outputs_canary.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc1_a_del_nonce_is_the_callers_error"
+   ]
+  },
+  {
+   "id": "RC2-nonce-bang",
+   "file": "src/trader_domain/brain_canary.py",
+   "desc": "nonce class narrowed: '!' (0x21) refused",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_outputs_canary.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[!]"
+   ]
+  },
+  {
+   "id": "RC3-nonce-min2",
+   "file": "src/trader_domain/brain_canary.py",
+   "desc": "one-character nonce refused (minimum 2)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_outputs_canary.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc_every_printable_ascii_nonce_from_one_char_passes[!]"
+   ]
+  },
+  {
+   "id": "RC4-fault-order",
+   "file": "src/trader_domain/brain_canary.py",
+   "desc": "echo checked before ok: a doubly wrong answer reports ECHO_MISMATCH",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_outputs_canary.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rc4_ok_is_judged_before_echo"
+   ]
+  },
+  {
+   "id": "RC5-nonce-max65",
+   "file": "src/trader_domain/brain_canary.py",
+   "desc": "sanity: nonce bound 65 in the regex only",
+   "windows": "KILLED",
+   "windows_tests": [
+    "tests/unit/brain/test_outputs_canary.py"
+   ],
+   "windows_first_failure": [
+    "FAILED tests/unit/brain/test_outputs_canary.py::test_a_nonce_core_could_not_have_drawn_is_the_callers_error[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]"
+   ]
+  },
+  {
+   "id": "RS1-probe-version-clause",
+   "file": "src/trader_domain/brain_status.py",
+   "desc": "probe_display ignores version_ok False when no reason is given",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs1_a_refused_version_is_unavailable_even_when_signed_out"
+   ]
+  },
+  {
+   "id": "RS2-probe-installed-clause",
+   "file": "src/trader_domain/brain_status.py",
+   "desc": "probe_display ignores installed False",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs2_a_missing_cli_is_unavailable_even_when_signed_out"
+   ]
+  },
+  {
+   "id": "RS3-probe-signin-first",
+   "file": "src/trader_domain/brain_status.py",
+   "desc": "probe_display: signed-out checked before missing/refused version",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rs1_a_refused_version_is_unavailable_even_when_signed_out"
+   ]
+  },
+  {
+   "id": "RSC1-wrong-binary-signin-dropped",
+   "file": "src/trader_harness/providers/claude/status.py",
+   "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "SURVIVED",
+   "proposed_killer_failure": []
+  },
+  {
+   "id": "RSC2-tree-before-version",
+   "file": "src/trader_harness/providers/claude/status.py",
+   "desc": "no tree checked before the version parse: unreadable version + no tree loses CLI_ERROR",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc2_an_unreadable_claude_version_is_an_error_even_without_a_tree"
+   ]
+  },
+  {
+   "id": "RSC3-notinstalled-account",
+   "file": "src/trader_harness/providers/claude/status.py",
+   "desc": "claude not-installed report drops the account id",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[None]"
+   ]
+  },
+  {
+   "id": "RSC4-notinstalled-time",
+   "file": "src/trader_harness/providers/claude/status.py",
+   "desc": "claude not-installed report carries another observation time",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsc3_a_claude_not_installed_report_keeps_its_account_and_time[None]"
+   ]
+  },
+  {
+   "id": "RSG1-tree-digest",
+   "file": "src/trader_harness/providers/gemini/status.py",
+   "desc": "agy report carries another tree digest than the helper verified",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+   ]
+  },
+  {
+   "id": "RSG2-account",
+   "file": "src/trader_harness/providers/gemini/status.py",
+   "desc": "agy installed report drops the account id",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+   ]
+  },
+  {
+   "id": "RSG3-time",
+   "file": "src/trader_harness/providers/gemini/status.py",
+   "desc": "agy installed report carries another observation time",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg1_the_agy_report_binds_account_tree_and_time"
+   ]
+  },
+  {
+   "id": "RSG4-tree-before-version",
+   "file": "src/trader_harness/providers/gemini/status.py",
+   "desc": "agy: no tree checked before the version parse",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_brain_status.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rsg4_an_unreadable_agy_version_is_an_error_even_without_a_tree"
+   ]
+  },
+  {
+   "id": "RF1-count-negative",
+   "file": "tests/unit/brain/fakecli/__init__.py",
+   "desc": "write_fake accepts a negative flood byte count",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rf1_a_negative_flood_is_refused[stdout_flood_bytes]"
+   ]
+  },
+  {
+   "id": "RFC1-driver-raise-signal-check",
+   "file": "tests/unit/brain/fakecli/fake_cli.py",
+   "desc": "the driver no longer refuses a raise_signal of 0 or a non-integer",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_fakecli.py",
+    "tests/unit/brain/test_provider_status.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rfc1_the_driver_refuses_a_bad_raise_signal[-15]"
+   ]
+  },
+  {
+   "id": "RP1-claude-dir-owner-first",
+   "file": "src/trader_harness/providers/claude/prep.py",
+   "desc": "claude account_dir_refusal: owner checked before mode",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "linux": "SURVIVED",
+   "other_existing_tests@prep-all": "SURVIVED",
+   "other_existing_failure@prep-all": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]"
+   ],
+   "proposed_killer_linux": "KILLED",
+   "proposed_killer_linux_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-home-0755-other-owner]"
+   ]
+  },
+  {
+   "id": "RP2-claude-auth-owner-first",
+   "file": "src/trader_harness/providers/claude/prep.py",
+   "desc": "claude auth_file_refusal: owner checked before mode",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "linux": "SURVIVED",
+   "other_existing_tests@prep-all": "SURVIVED",
+   "other_existing_failure@prep-all": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]"
+   ],
+   "proposed_killer_linux": "KILLED",
+   "proposed_killer_linux_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-auth-0644-other-owner]"
+   ]
+  },
+  {
+   "id": "RP3-gemini-dir-owner-first",
+   "file": "src/trader_harness/providers/gemini/prep.py",
+   "desc": "gemini account_dir_refusal: owner checked before mode",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "other_existing_tests@prep-all": "SURVIVED",
+   "other_existing_failure@prep-all": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[g-dir2-0755-other-owner]"
+   ]
+  },
+  {
+   "id": "RP4-account-ancestor-no-traverse",
+   "file": "src/trader_harness/providers/claude/prep.py",
+   "desc": "an account-owned ancestor without its owner execute bit passes",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "other_existing_tests@prep-all": "KILLED",
+   "other_existing_failure@prep-all": [
+    "FAILED tests/unit/brain/test_prep_claude.py::test_ancestor_traversal_does_not_assume_unverified_group_membership[1101-384-ancestor_mode]"
+   ],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rp_multi_fault_and_no_traverse_rows[c-ancestor-account-0600]"
+   ]
+  },
+  {
+   "id": "RP5-claude-negative-uid",
+   "file": "src/trader_harness/providers/claude/prep.py",
+   "desc": "claude call_refusal accepts a negative account uid (matrix alone)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "other_existing_tests@prep": "KILLED",
+   "other_existing_failure@prep": [
+    "FAILED tests/unit/brain/test_prep_claude.py::test_invalid_declared_owner_refuses_before_lstat[-1]"
+   ],
+   "proposed_killer_windows": "SURVIVED",
+   "proposed_killer_failure": []
+  },
+  {
+   "id": "RP6-gemini-bool-uid",
+   "file": "src/trader_harness/providers/gemini/prep.py",
+   "desc": "gemini call_refusal accepts uid True (matrix alone)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_account_matrix.py"
+   ],
+   "windows_first_failure": [],
+   "other_existing_tests@prep": "KILLED",
+   "other_existing_failure@prep": [
+    "FAILED tests/unit/brain/test_prep_gemini.py::test_invalid_identity_refuses_before_filesystem[True]"
+   ],
+   "proposed_killer_windows": "SURVIVED",
+   "proposed_killer_failure": []
+  },
+  {
+   "id": "RL1-long-run-41",
+   "file": "src/trader_domain/brain_cli.py",
+   "desc": "token run threshold 41 (a 40-char mixed run no longer token-shaped)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_login_corpus.py",
+    "tests/unit/brain/test_cli_parsers.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl12_the_token_run_threshold_is_forty[40-True]"
+   ]
+  },
+  {
+   "id": "RL2-long-run-20",
+   "file": "src/trader_domain/brain_cli.py",
+   "desc": "token run threshold 20 (a 20-39 char mixed run token-shaped)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_login_corpus.py",
+    "tests/unit/brain/test_cli_parsers.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl12_the_token_run_threshold_is_forty[39-False]"
+   ]
+  },
+  {
+   "id": "RL3-password-no-boundary",
+   "file": "src/trader_domain/brain_cli.py",
+   "desc": "password prompt without word boundaries (passwordless matches)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_login_corpus.py",
+    "tests/unit/brain/test_cli_parsers.py"
+   ],
+   "windows_first_failure": [],
+   "proposed_killer_windows": "KILLED",
+   "proposed_killer_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rl3_the_password_word_is_whole[Passwordless sign-in is on for this account-False]"
+   ]
+  },
+  {
+   "id": "RL4-no-break-on-refusal",
+   "file": "src/trader_domain/brain_cli.py",
+   "desc": "a later on-list URL clears the refusal of an earlier off-list one",
+   "windows": "KILLED",
+   "windows_tests": [
+    "tests/unit/brain/test_login_corpus.py"
+   ],
+   "windows_first_failure": [
+    "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l10-osc8-hidden-target]"
+   ]
+  },
+  {
+   "id": "RL5-token-in-urls",
+   "file": "src/trader_domain/brain_cli.py",
+   "desc": "URLs no longer left out of the token check (corpus alone)",
+   "windows": "SURVIVED",
+   "windows_tests": [
+    "tests/unit/brain/test_login_corpus.py"
+   ],
+   "windows_first_failure": [],
+   "other_existing_tests@parsers": "KILLED",
+   "other_existing_failure@parsers": [
+    "FAILED tests/unit/brain/test_cli_parsers.py::test_token_shaped_text_is_seen_and_urls_are_left_out[https://accounts.google.com/o?state=AbCdEfGhIjKlMnOpQrStUvWxYz0123456789abcdEFGH-False]"
+   ],
+   "proposed_killer_windows": "SURVIVED",
+   "proposed_killer_failure": []
+  },
+  {
+   "id": "RF2-launcher-world-writable",
+   "file": "tests/unit/brain/fakecli/__init__.py",
+   "desc": "launcher written world-writable (0777) instead of 0755",
+   "linux": "SURVIVED",
+   "linux_tests": [
+    "tests/unit/brain/test_fakecli.py"
+   ],
+   "linux_first_failure": [],
+   "proposed_killer_linux": "KILLED",
+   "proposed_killer_linux_failure": [
+    "FAILED tests/unit/brain/test_rv_killers.py::test_k_rf2_the_launcher_mode_is_0755_by_the_plan"
+   ]
+  },
+  {
+   "id": "RFC2-ready-before-output",
+   "file": "tests/unit/brain/fakecli/fake_cli.py",
+   "desc": "READY reported before any output byte is written",
+   "linux": "KILLED",
+   "linux_tests": [
+    "tests/unit/brain/test_fakecli.py"
+   ],
+   "linux_first_failure": [
+    "FAILED tests/unit/brain/test_fakecli.py::test_a_fake_replays_its_fixture_bytes_and_ending[claude_cli/s21-output-cap]"
+   ]
+  }
+ ],
+ "proposed_killers_on_head": {
+  "windows": "killers-on-head-windows.log: 29 passed, 1 skipped (Linux-only RF2), 2 failed (test_k_rsc1, pins the module docstring the head contradicts)",
+  "linux": "killers-on-head-linux.log: 31 passed, 2 failed (test_k_rsc1)"
+ }
+}

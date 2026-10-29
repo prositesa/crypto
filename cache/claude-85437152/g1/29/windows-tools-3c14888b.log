@@ -1,0 +1,11 @@
+PR29 fix, Windows quick checks on the tree committed as 3c14888b9 (branch kimi/p19-outage-model).
+source  src/trader_domain/outage_model.py       sha256 94b12416c487720ea0ed1a9f19ef2865646557dabb38bc3ff0e7603bea01d524
+tests   tests/unit/domain/test_outage_model.py  sha256 b0e0509d91bc7acf1884f24b239a1132fc22c6a2ecfcdf97b51d01cccf303717
+Interpreter C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe, PYTHONPATH = the worktree's src (import path checked:
+.claude/worktrees/wf_3c971b1f-27b-17/src/trader_domain/outage_model.py). Output copied from the session's run.
+ruff check (the 2 files): All checks passed!
+ruff format --check (the 2 files): 2 files already formatted
+mypy --strict (the 2 files): Success: no issues found in 2 source files
+pytest -q -p no:cacheprovider tests/unit/domain/test_outage_model.py: 97 passed in 2.57s
+Mutation: mutation-d907769f.log (first run, M52 SURVIVED, kept as the original RED record), then
+mutation-3c14888b.log (70 mutants, 70 KILLED, 0 SURVIVED, 0 SKIP; script mut_pr29_fix.py).

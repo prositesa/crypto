@@ -1,0 +1,120 @@
+...........................................F............................ [  8%]
+..............................................F.....F................... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+................................................F....................... [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+..................................F..................................... [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert Decimal('0') == Decimal('3')
+     +  where Decimal('0') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'Q'>, last_exchange_ms=1100, last_observed_mono_ns=11000000000, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+     +  and   Decimal('3') = D(3)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_order_table.py:415: AssertionError: assert Decimal('0') == Decimal('3')
+E   AssertionError: assert Decimal('0') == Decimal('10')
+     +  where Decimal('0') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...=None, last_exchange_ms=None, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+     +  and   Decimal('10') = D(10)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_order_table.py:810: AssertionError: assert Decimal('0') == Decimal('10')
+E   AssertionError: assert Decimal('1') == Decimal('2')
+     +  where Decimal('1') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'Q'>, last_exchange_ms=1100, last_observed_mono_ns=12000000001, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+     +  and   Decimal('2') = D(2)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_order_table.py:930: AssertionError: assert Decimal('1') == Decimal('2')
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py", line 210, in test_op1_normal_order_terminal_monotone_and_absence_rules
+  |     initial=st.sampled_from(["SENT", "ABSENT", "FILLED", "CANCELED", "EXPIRED", "REJECTED"]),
+  |                ^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\hypothesis\core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py", line 241, in test_op1_normal_order_terminal_monotone_and_absence_rules
+    |     assert current.cumulative_quantity >= previous.cumulative_quantity
+    | AssertionError: assert Decimal('0') >= Decimal('1')
+    |  +  where Decimal('0') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'R'>, last_exchange_ms=None, last_observed_mono_ns=12000000001, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+    |  +  and   Decimal('1') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'R'>, last_exchange_ms=None, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+    | Failing test case: test_op1_normal_order_terminal_monotone_and_absence_rules(
+    |     # The test always failed when commented parts were varied together.
+    |     initial='SENT',  # or any other generated value
+    |     facts=[(
+    |          'R',  # or any other generated value
+    |          'NEW',  # or any other generated value
+    |          1,
+    |          None,  # or any other generated value
+    |      ), (
+    |          'R',  # or any other generated value
+    |          'FILLED',  # or any other generated value
+    |          0,
+    |          None,  # or any other generated value
+    |      )],
+    | )
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAAUEAQQBBAUEAAUEAQQJBAEEAAA==') as a decorator on your test function
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py", line 240, in test_op1_normal_order_terminal_monotone_and_absence_rules
+    |     current, effects = _op1_machine.apply_evidence(previous, evidence)
+    |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py", line 897, in apply_evidence
+    |     return _order_evidence(order, evidence)
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py", line 728, in _order_evidence
+    |     else _native_step(order, evidence, native)
+    |          ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py", line 660, in _native_step
+    |     conflicting = _conflicting_step(order, quantity, evidence, native, candidate, effects)
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py", line 635, in _conflicting_step
+    |     return replace(
+    |            ~~~~~~~^
+    |         order,
+    |         ^^^^^^
+    |         cumulative_quantity=quantity,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |         last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ), effects + _effect(EffectKind.VERIFY_ORDER)
+    |     ^
+    |   File "C:\Python314\Lib\dataclasses.py", line 1778, in replace
+    |     return _replace(obj, **changes)
+    |   File "C:\Python314\Lib\dataclasses.py", line 1812, in _replace
+    |     return self.__class__(**changes)
+    |            ~~~~~~~~~~~~~~^^^^^^^^^^^
+    |   File "<string>", line 23, in __init__
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py", line 232, in __post_init__
+    |     raise ValueError("E2_INCONSISTENT_STATE")
+    | ValueError: E2_INCONSISTENT_STATE
+    | Failing test case: test_op1_normal_order_terminal_monotone_and_absence_rules(
+    |     # The test always failed when commented parts were varied together.
+    |     initial='SENT',  # or any other generated value
+    |     facts=[(
+    |          'R',  # or any other generated value
+    |          'NEW',  # or any other generated value
+    |          1,
+    |          None,  # or any other generated value
+    |      ), (
+    |          'R',  # or any other generated value
+    |          'NEW',  # or any other generated value
+    |          0,
+    |          None,  # or any other generated value
+    |      )],
+    | )
+    | Explanation:
+    |     These lines were always and only run by failing test cases:
+    |         C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o03\trader_domain\exec_machine.py:232
+    | 
+    | You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEAAUEAQQBBAUEAAUEAQQBBAEEAAA==') as a decorator on your test function
+    +------------------------------------
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_oms_properties.py:210: ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+E   assert False
+     +  where False = any(<generator object test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream.<locals>.<genexpr> at 0x000001F6633DA960>)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\recon\test_compare.py:978: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_stale_contradiction_after_settle_keeps_quantity_monotone_and_becomes_unknown
+FAILED tests/unit/execution/test_order_table.py::test_late_absent_unknown_full_quantity_cannot_construct_a_partial_at_full_quantity
+FAILED tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one
+FAILED tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules
+FAILED tests/unit/recon/test_compare.py::test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream
+5 failed, 810 passed in 64.05s (0:01:04)

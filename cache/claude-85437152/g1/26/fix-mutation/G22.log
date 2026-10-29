@@ -1,0 +1,35 @@
+G22 guard_view.py: view freshness uses its own read time
+edits: [["        return AgeState.of(self.oldest_as_of_ms, now_ms, stale_ms)\n", "        return AgeState.of(self.as_of_ms, now_ms, stale_ms)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+...........F
+================================== FAILURES ===================================
+_________________ test_view_freshness_follows_its_oldest_row __________________
+
+    def test_view_freshness_follows_its_oldest_row() -> None:
+        old = row(as_of_ms=2_000, legs=(stop(2_000 * MS),))
+        new = row(instrument=ETH, as_of_ms=9_000, legs=(stop(9_000 * MS, "stop-eth"),))
+        view = RouterDownView((new, old), 10_000, "fixture-v1")
+        assert view.oldest_as_of_ms == 2_000
+        # At 10_500 with a 2_000 ms threshold the view's own read (500 ms) and the newer row
+        # (1_500 ms) are fresh; the 8_500 ms old row makes the whole view stale.
+        assert new.freshness(10_500, 2_000).status is AgeStatus.FRESH
+        assert old.freshness(10_500, 2_000).status is AgeStatus.STALE
+        freshness = view.freshness(10_500, 2_000)
+>       assert (freshness.as_of_ms, freshness.age_ms, freshness.status) == (
+            2_000,
+            8_500,
+            AgeStatus.STALE,
+        )
+E       AssertionError: assert (10000, 500, ...ESH: 'FRESH'>) == (2000, 8500, ...ALE: 'STALE'>)
+E         
+E         At index 0 diff: 10000 != 2000
+E         Use -v to get more diff
+
+tests\unit\domain\test_guard_view.py:293: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_freshness_follows_its_oldest_row
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 155 passed in 1.50s

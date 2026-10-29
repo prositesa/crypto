@@ -1,0 +1,79 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_fakecli.py -q -rf -p no:cacheprovider
+........................................................................ [ 75%]
+....................FFF.                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_driver_refuses_a_rais0')
+value = -15
+
+    @pytest.mark.parametrize("value", BAD_RAISE_SIGNALS, ids=repr)
+    def test_the_driver_refuses_a_raise_signal_that_is_no_signal_number(
+        tmp_path: Path, value: object
+    ) -> None:
+        """Run as its own process: a driver that did not refuse would signal or end its caller."""
+        places = _places(tmp_path)
+        launcher = write_fake(tmp_path, _AGY, "S01")
+        config = launcher.with_name(launcher.name + ".json")
+        body = json.loads(config.read_text(encoding="utf-8"))
+        body["behaviour"] = {"raise_signal": value}
+        config.write_text(json.dumps(body), encoding="utf-8")
+        run = _run(launcher, [], _env(_AGY, places), places.cwd, stdin=None)
+        assert run.returncode == 1
+>       assert b"FakeConfigError: raise_signal must be a signal number" in run.stderr
+E       assert b'FakeConfigError: raise_signal must be a signal number' in b'Traceback (most recent call last):\n  File "/scratch/basetemp/test_the_driver_refuses_a_rais0/fake-agy_cli-s01", line 6, in <module>\n    runpy.run_path(\'/work/tests/unit/brain/fakecli/fake_cli.py\', run_name=\'__main__\')\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<frozen runpy>", line 294, in run_path\n  File "<frozen runpy>", line 98, in _run_module_code\n  File "<frozen runpy>", line 88, in _run_code\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 304, in <module>\n    sys.exit(main(sys.argv))\n             ~~~~^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 294, in main\n    _die_by(raise_signal)\n    ~~~~~~~^^^^^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 221, in _die_by\n    signal.signal(number, signal.SIG_DFL)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/signal.py", line 58, in signal\n    handler = _signal.signal(_enum_to_int(signalnum), _enum_to_int(handler))\nValueError: signal number out of range\n'
+E        +  where b'Traceback (most recent call last):\n  File "/scratch/basetemp/test_the_driver_refuses_a_rais0/fake-agy_cli-s01", line 6, in <module>\n    runpy.run_path(\'/work/tests/unit/brain/fakecli/fake_cli.py\', run_name=\'__main__\')\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<frozen runpy>", line 294, in run_path\n  File "<frozen runpy>", line 98, in _run_module_code\n  File "<frozen runpy>", line 88, in _run_code\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 304, in <module>\n    sys.exit(main(sys.argv))\n             ~~~~^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 294, in main\n    _die_by(raise_signal)\n    ~~~~~~~^^^^^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 221, in _die_by\n    signal.signal(number, signal.SIG_DFL)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/signal.py", line 58, in signal\n    handler = _signal.signal(_enum_to_int(signalnum), _enum_to_int(handler))\nValueError: signal number out of range\n' = Run(returncode=1, stdout=b'{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Finishing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":10.473604908,"num_turns":2,"structured_output":{"n":7,"ok":true},"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":24459,"output_tokens":702,"thinking_tokens":658,"cache_read_tokens":0,"total_tokens":25161}}\n', stderr=b'Traceback (most recent call last):\n  File "/scratch/basetemp/test_the_driver_refuses_a_rais0/fake-agy_cli-s01", line 6, in <module>\n    runpy.run_path(\'/work/tests/unit/brain/fakecli/fake_cli.py\', run_name=\'__main__\')\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "<frozen runpy>", line 294, in run_path\n  File "<frozen runpy>", line 98, in _run_module_code\n  File "<frozen runpy>", line 88, in _run_code\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 304, in <module>\n    sys.exit(main(sys.argv))\n             ~~~~^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 294, in main\n    _die_by(raise_signal)\n    ~~~~~~~^^^^^^^^^^^^^^\n  File "/work/tests/unit/brain/fakecli/fake_cli.py", line 221, in _die_by\n    signal.signal(number, signal.SIG_DFL)\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.14/signal.py", line 58, in signal\n    handler = _signal.signal(_enum_to_int(signalnum), _enum_to_int(handler))\nValueError: signal number out of range\n').stderr
+
+tests/unit/brain/test_fakecli.py:641: AssertionError
+____ test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15'] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_driver_refuses_a_rais1')
+value = '15'
+
+    @pytest.mark.parametrize("value", BAD_RAISE_SIGNALS, ids=repr)
+    def test_the_driver_refuses_a_raise_signal_that_is_no_signal_number(
+        tmp_path: Path, value: object
+    ) -> None:
+        """Run as its own process: a driver that did not refuse would signal or end its caller."""
+        places = _places(tmp_path)
+        launcher = write_fake(tmp_path, _AGY, "S01")
+        config = launcher.with_name(launcher.name + ".json")
+        body = json.loads(config.read_text(encoding="utf-8"))
+        body["behaviour"] = {"raise_signal": value}
+        config.write_text(json.dumps(body), encoding="utf-8")
+        run = _run(launcher, [], _env(_AGY, places), places.cwd, stdin=None)
+>       assert run.returncode == 1
+E       assert 0 == 1
+E        +  where 0 = Run(returncode=0, stdout=b'{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Finishing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":10.473604908,"num_turns":2,"structured_output":{"n":7,"ok":true},"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":24459,"output_tokens":702,"thinking_tokens":658,"cache_read_tokens":0,"total_tokens":25161}}\n', stderr=b'').returncode
+
+tests/unit/brain/test_fakecli.py:640: AssertionError
+____ test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_driver_refuses_a_rais2')
+value = True
+
+    @pytest.mark.parametrize("value", BAD_RAISE_SIGNALS, ids=repr)
+    def test_the_driver_refuses_a_raise_signal_that_is_no_signal_number(
+        tmp_path: Path, value: object
+    ) -> None:
+        """Run as its own process: a driver that did not refuse would signal or end its caller."""
+        places = _places(tmp_path)
+        launcher = write_fake(tmp_path, _AGY, "S01")
+        config = launcher.with_name(launcher.name + ".json")
+        body = json.loads(config.read_text(encoding="utf-8"))
+        body["behaviour"] = {"raise_signal": value}
+        config.write_text(json.dumps(body), encoding="utf-8")
+        run = _run(launcher, [], _env(_AGY, places), places.cwd, stdin=None)
+>       assert run.returncode == 1
+E       assert -1 == 1
+E        +  where -1 = Run(returncode=-1, stdout=b'{"conversation_id":"<redacted:uuid>","status":"SUCCESS","response":"{\\"ok\\": true, \\"n\\": 7}\\n{\\"n\\":7,\\"ok\\":true,\\"toolAction\\":\\"Finishing task\\",\\"toolSummary\\":\\"Task completion\\"}\\n","duration_seconds":10.473604908,"num_turns":2,"structured_output":{"n":7,"ok":true},"json_schema":{"type":"object","properties":{"ok":{"type":"boolean"},"n":{"type":"integer"}},"required":["ok","n"],"additionalProperties":false},"usage":{"input_tokens":24459,"output_tokens":702,"thinking_tokens":658,"cache_read_tokens":0,"total_tokens":25161}}\n', stderr=b'').returncode
+
+tests/unit/brain/test_fakecli.py:640: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15]
+FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']
+FAILED tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T14:35:01.345441+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111268, "steps": {"snapshot": {"exit": 0, "seconds": 20.1, "tail": "{\"files\": 1630, \"directories\": 164, \"skipped\": 0}", "files": 1630, "directories": 164, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 93}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[-15]", "kind": "failed", "fingerprint": "46b1287d610f5642876c38fa65a9bec4feabad6284b5b384761bdbd6ede995ca", "lines": ["E       assert b'FakeConfigError: raise_signal must be a signal number' in b'Traceback (most recent call last):\\n  File \"<tmp>\", line N, in <module>\\n    runpy.run_path(\\'/work/tests/unit/brain/fakecli/fake_cli.py\\', run_name=\\'__main__\\')\\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"<frozen runpy>\", line N, in run_path\\n  File \"<frozen runpy>\", l", "E        +  where b'Traceback (most recent call last):\\n  File \"<tmp>\", line N, in <module>\\n    runpy.run_path(\\'/work/tests/unit/brain/fakecli/fake_cli.py\\', run_name=\\'__main__\\')\\n    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"<frozen runpy>\", line N, in run_path\\n  File \"<frozen runpy>\", line N, in _run_module_code\\n  File \"<frozen runpy>\", line"]}, {"id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number['15']", "kind": "failed", "fingerprint": "9e96233579a7a548f0ede64c35b225040657e14d66c7c561d3582528de134ce4", "lines": ["E       assert 0 == 1", "E        +  where 0 = Run(returncode=0, stdout=b'{\"conversation_id\":\"<redacted:uuid>\",\"status\":\"SUCCESS\",\"response\":\"{\\\\\"ok\\\\\": true, \\\\\"n\\\\\": 7}\\\\n{\\\\\"n\\\\\":7,\\\\\"ok\\\\\":true,\\\\\"toolAction\\\\\":\\\\\"Finishing task\\\\\",\\\\\"toolSummary\\\\\":\\\\\"Task completion\\\\\"}\\\\n\",\"duration_seconds\":10.473604908,\"num_turns\":2,\"structured_output\":{\"n\":7,\"ok\":true},\"json_schema\":{\"type\":\"object\",\"properties\":{\"ok\":{\"type\":\"b"]}, {"id": "tests/unit/brain/test_fakecli.py::test_the_driver_refuses_a_raise_signal_that_is_no_signal_number[True]", "kind": "failed", "fingerprint": "38c8eba336a3eb8d2f33ccaf5c28ac21966ee7ffa25feac74d13409775f393aa", "lines": ["E       assert -1 == 1", "E        +  where -1 = Run(returncode=-1, stdout=b'{\"conversation_id\":\"<redacted:uuid>\",\"status\":\"SUCCESS\",\"response\":\"{\\\\\"ok\\\\\": true, \\\\\"n\\\\\": 7}\\\\n{\\\\\"n\\\\\":7,\\\\\"ok\\\\\":true,\\\\\"toolAction\\\\\":\\\\\"Finishing task\\\\\",\\\\\"toolSummary\\\\\":\\\\\"Task completion\\\\\"}\\\\n\",\"duration_seconds\":10.473604908,\"num_turns\":2,\"structured_output\":{\"n\":7,\"ok\":true},\"json_schema\":{\"type\":\"object\",\"properties\":{\"ok\":{\"type\":"]}], "skips": {}}}}}

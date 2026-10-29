@@ -1,0 +1,11 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -1003,7 +1003,7 @@
+             return
+         effect = reason.state_effect
+         if effect is StateEffect.QUOTA:
+-            self._transition(result, ProviderBookState.QUOTA, until=result.quota_until_utc_ns)
++            pass
+         elif effect is StateEffect.SIGN_IN_NEEDED:
+             self._transition(result, ProviderBookState.SIGN_IN_NEEDED)
+         elif effect is StateEffect.DISABLE:

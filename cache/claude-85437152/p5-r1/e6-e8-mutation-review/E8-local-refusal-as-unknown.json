@@ -1,0 +1,16 @@
+{
+  "task": "E8",
+  "file": "src/trader/adapters/binance/trade_face.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "9c21cdcbd1eb68427ddd1bfd20b8af15137ff37ed751d5bca294180c7f74fd5c",
+  "failing": [
+    ".tmp-review-witness/test_witness_linux.py::test_w9_lg6_with_a_real_profile_and_first_five_phases_never_connects",
+    "tests/unit/adapters/binance/test_trade_face.py::test_lg6_actual_client_with_only_first_five_phases_never_opens_socket"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 169
+  }
+}

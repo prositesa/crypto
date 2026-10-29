@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py tests/unit/brain/test_admin_account_rules.py tests/unit/brain/test_runtime.py -q -p no:cacheprovider
+.....................................................FF................  [100%]
+=================================== FAILURES ===================================
+_____ test_a_foreign_url_is_refused_in_every_open_sign_in_state[STARTING] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_foreign_url_is_refused_0')
+phase = <SignInState.STARTING: 'STARTING'>
+
+    @pytest.mark.parametrize("phase", [SignInState.STARTING, SignInState.VERIFYING])
+    def test_a_foreign_url_is_refused_in_every_open_sign_in_state(
+        tmp_path: Path, phase: SignInState
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account = add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(
+                session, event(sid, account, state=phase, url=FOREIGN, needs_paste=False)
+            )
+            events = [e.record.event for e in journal.replay() if type(e.record) is SecurityEventRecord]
+>           assert events == [SecurityEventKind.SIGNIN_URL_REFUSED]
+E           AssertionError: assert [] == [<SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>]
+E             
+E             Right contains one more item: <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>,
+E             - ]
+
+tests/unit/brain/test_admin_account_rules.py:406: AssertionError
+_____ test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_a_foreign_url_is_refused_1')
+phase = <SignInState.VERIFYING: 'VERIFYING'>
+
+    @pytest.mark.parametrize("phase", [SignInState.STARTING, SignInState.VERIFYING])
+    def test_a_foreign_url_is_refused_in_every_open_sign_in_state(
+        tmp_path: Path, phase: SignInState
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, runtime, _files, controller):
+            account = add(controller)
+            session = runtime.attach(1131, hello(), Channel(journal))
+            start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+            sid = start.session_id
+            assert sid is not None
+            runtime.signin_event(
+                session, event(sid, account, state=phase, url=FOREIGN, needs_paste=False)
+            )
+            events = [e.record.event for e in journal.replay() if type(e.record) is SecurityEventRecord]
+>           assert events == [SecurityEventKind.SIGNIN_URL_REFUSED]
+E           AssertionError: assert [] == [<SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>]
+E             
+E             Right contains one more item: <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>
+E             
+E             Full diff:
+E             + []
+E             - [
+E             -     <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>,
+E             - ]
+
+tests/unit/brain/test_admin_account_rules.py:406: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[STARTING]
+FAILED tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T16:24:55.755246+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 141860, "steps": {"snapshot": {"exit": 0, "seconds": 27.5, "tail": "{\"files\": 1598, \"directories\": 161, \"skipped\": 0}", "files": 1598, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 4.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 77.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 69}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[STARTING]", "kind": "failed", "fingerprint": "3e4cc895b8b57f5df03e74b5e7d7a38b7bba7db70e577818047615e5e26ba815", "lines": ["E           AssertionError: assert [] == [<SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>]", "E", "E             Right contains one more item: <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>", "E", "E             Full diff:", "E             + []", "E             - [", "E             -     <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>,", "E             - ]"]}, {"id": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state[VERIFYING]", "kind": "failed", "fingerprint": "3e4cc895b8b57f5df03e74b5e7d7a38b7bba7db70e577818047615e5e26ba815", "lines": ["E           AssertionError: assert [] == [<SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>]", "E", "E             Right contains one more item: <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>", "E", "E             Full diff:", "E             + []", "E             - [", "E             -     <SecurityEventKind.SIGNIN_URL_REFUSED: 'SIGNIN_URL_REFUSED'>,", "E             - ]"]}], "skips": {}}}}}

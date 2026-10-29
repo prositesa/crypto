@@ -1,0 +1,94 @@
+......................F................................................. [ 48%]
+........................................................................ [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+_____ test_leverage_change_is_refused_with_a_position_or_a_working_order ______
+
+    def test_leverage_change_is_refused_with_a_position_or_a_working_order() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            base = order(p)
+    
+            def setting(leverage: int) -> SettingRequest:
+                return SettingRequest(
+                    scope=base.scope,
+                    key=base.key,
+                    dispatch_key=base.dispatch_key,
+                    leverage=leverage,
+                    margin_type=None,
+                )
+    
+            working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+            await exchange.submit_order(
+                DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+            )
+            refused = await exchange.set_leverage(
+                DispatchToken(base.dispatch_key), setting(5), deadline_ns=DEADLINE
+            )
+            assert refused.outcome.outcome_class is OutcomeClass.REJECTED
+            assert refused.snapshot is None
+            assert exchange.cores[p.key].leverage == 10
+            cancel = CancelRequest(
+                scope=working.scope,
+                key=working.key,
+                dispatch_key=working.dispatch_key,
+                client_id=working.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            await exchange.cancel_order(
+                DispatchToken(cancel.dispatch_key), cancel, deadline_ns=DEADLINE
+            )
+            await exchange.submit_order(DispatchToken(base.dispatch_key), base, deadline_ns=DEADLINE)
+            assert exchange.cores[p.key].quantity == 1
+            holding = await exchange.set_leverage(
+                DispatchToken(base.dispatch_key), setting(5), deadline_ns=DEADLINE
+            )
+            assert holding.outcome.outcome_class is OutcomeClass.REJECTED
+            assert exchange.cores[p.key].leverage == 10
+    
+>       asyncio.run(scenario())
+
+tests\unit\sim\test_sim_exchange.py:1035: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        base = order(p)
+    
+        def setting(leverage: int) -> SettingRequest:
+            return SettingRequest(
+                scope=base.scope,
+                key=base.key,
+                dispatch_key=base.dispatch_key,
+                leverage=leverage,
+                margin_type=None,
+            )
+    
+        working = order(p, serial=2, price="98", tif=TimeInForce.GTC)
+        await exchange.submit_order(
+            DispatchToken(working.dispatch_key), working, deadline_ns=DEADLINE
+        )
+        refused = await exchange.set_leverage(
+            DispatchToken(base.dispatch_key), setting(5), deadline_ns=DEADLINE
+        )
+>       assert refused.outcome.outcome_class is OutcomeClass.REJECTED
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.REJECTED: 'REJECTED'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exch...>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', h...ssets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None).outcome
+E        +  and   <OutcomeClass.REJECTED: 'REJECTED'> = OutcomeClass.REJECTED
+
+tests\unit\sim\test_sim_exchange.py:1013: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_sim_exchange.py::test_leverage_change_is_refused_with_a_position_or_a_working_order
+1 failed, 149 passed in 3.14s

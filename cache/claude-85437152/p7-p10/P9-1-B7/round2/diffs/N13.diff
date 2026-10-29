@@ -1,0 +1,10 @@
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -1348,7 +1348,6 @@
+         if (
+             self.provider_id is None
+             or self.account_id is None
+-            or self.plan not in PLANS_OF[self.provider_id]
+         ):
+             raise ValueError("the plan is one of the added account's provider plans")
+         return self

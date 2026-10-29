@@ -1,0 +1,37 @@
+mutant N06-quoted-value-alternatives-dropped on head ffd2eccc4c56595b67da74caa5e1b613f69bb5b9
+--- old
+    r"(?P<value>\"(?:[^\"\\\n]|\\.)*\"?"
+    r"|'(?:[^'\\\n]|\\.)*'?"
+    r"|\\*
++++ new
+    r"(?P<value>"
+    r"\\*
+
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-20\.cache\p27-mut\src\trader\obs\sink_scanner.py
+pytest rc=1 (4.0s)
+FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{"api_key": "aB1aB1aB1aB1aB1aB1"}-{"***}]
+FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{"secret": "aB1aB1aB1aB1aB1aB1"}-{"***}]
+FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[{'token': 'aB1aB1aB1aB1aB1aB1'}-{'***}]
+FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[password="two words"-***]
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{"passphrase": "Tr4der pass phrase"}-Tr4der pass phrase]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-mbx-apikey]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-sign]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-key]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-sign]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[apikey]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[authent]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[api_key]
+FAILED tests/security/test_secret_sinks.py::test_prefixed_and_quoted_secret_names_are_found[password="two words"-***]
+FAILED tests/security/test_secret_sinks.py::test_every_venue_secret_shape_is_found_and_fully_redacted[SECRET_ASSIGNMENT-{"passphrase": "Tr4der pass phrase"}-Tr4der pass phrase]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-mbx-apikey]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-api-key]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[x-bapi-sign]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-key]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-sign]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[ok-access-passphrase]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[apikey]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[authent]
+FAILED tests/security/test_secret_sinks.py::test_every_secret_name_of_the_transport_scrubber_is_found[api_key]
+14 failed, 88 passed in 1.81s

@@ -1,0 +1,50 @@
+..................................FF.................................... [ 10%]
+..................................................FF.................... [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+.........F.............................................................. [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+................................................................         [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.CANCELED: 'CANCELED'>
+     +  where <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:326: AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.CANCELED: 'CANCELED'>
+E   AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.EXPIRED: 'EXPIRED'>
+     +  where <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:326: AssertionError: assert <OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'> is <OrderState.EXPIRED: 'EXPIRED'>
+E   AssertionError: assert 'ACKED' == 'CANCELED'
+      
+      - CANCELED
+      + ACKED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:896: AssertionError: assert 'ACKED' == 'CANCELED'
+E   AssertionError: assert 'ACKED' == 'EXPIRED'
+      
+      - EXPIRED
+      + ACKED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:896: AssertionError: assert 'ACKED' == 'EXPIRED'
+E   AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.CANCELED: 'CANCELED'>
+     +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'R'>, last_exchange_ms=None, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).state
+     +  and   <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None).state
+    Failing test case: test_op1_normal_order_terminal_monotone_and_absence_rules(
+        # The test always failed when commented parts were varied together.
+        initial='CANCELED',
+        facts=[(
+             'R',  # or any other generated value
+             'NEW',
+             0,  # or any other generated value
+             None,  # or any other generated value
+         )],
+    )
+    
+    You can reproduce this test case by temporarily adding @reproduce_failure('6.168.5', b'AEEDAUEAQQBBAEEAAA==') as a decorator on your test function
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_oms_properties.py:246: AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.CANCELED: 'CANCELED'>
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection[CANCELED]
+FAILED tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection[EXPIRED]
+FAILED tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]
+FAILED tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]
+FAILED tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules
+5 failed, 707 passed in 63.90s (0:01:03)

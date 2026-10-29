@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_admin_accounts.py -q -p no:cacheprovider
+.F........................                                               [100%]
+=================================== FAILURES ===================================
+_ test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_add_without_a_register_ro0')
+provider = <ProviderId.CLAUDE_CLI: 'claude_cli'>
+plan = <VendorPlan.GEMINI_FREE: 'GEMINI_FREE'>
+
+    @pytest.mark.parametrize(
+        ("provider", "plan"),
+        [(P, VendorPlan.GEMINI_FREE), (ProviderId.ANTHROPIC_API, VendorPlan.API_KEY)],
+    )
+    def test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal(
+        tmp_path: Path, provider: ProviderId, plan: VendorPlan
+    ) -> None:
+        with owners(tmp_path) as (_base, _clock, journal, _runtime, _files, controller):
+>           refused(
+                controller.handle(action(AdminVerb.ACCOUNT_ADD, provider=provider, plan=plan)),
+                "TERMS_RECORD_REQUIRED",
+            )
+
+tests/unit/brain/test_admin_accounts.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+reply = AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.acco...CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id=None, effective_utc_ns=1792001200000000000)
+code = 'TERMS_RECORD_REQUIRED'
+
+    def refused(reply: aw.AdminReply, code: str) -> None:
+>       assert type(reply) is aw.AdminRefusedV2, reply
+E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id=None, effective_utc_ns=1792001200000000000)
+E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>
+E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='acc_RXJNRX5R8WSE4ZCYE8Q948XMJD', session_id=None, effective_utc_ns=1792001200000000000))
+E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2
+
+tests/unit/brain/test_admin_accounts.py:68: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:16:55.862924+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 140760, "steps": {"snapshot": {"exit": 0, "seconds": 15.1, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 25}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_admin_accounts.py::test_add_without_a_register_row_or_for_an_api_adapter_is_refused_before_journal[claude_cli-GEMINI_FREE]", "kind": "failed", "fingerprint": "a8f4b165a3735eac5dc5578284df42d0c9e1b4c1f3b41d873627574d301950f8", "lines": ["E       AssertionError: AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provider_id=<ProviderId.CLAUDE_CLI: 'claude_cli'>, account_id='ac", "E       assert <class 'trader_domain.brain_adminwire.AdminActionStateV2'> is <class 'trader_domain.brain_adminwire.AdminRefusedV2'>", "E        +  where <class 'trader_domain.brain_adminwire.AdminActionStateV2'> = type(AdminActionStateV2(v=2, request_id='synthetic-action', verb='brain.action', action=<AdminVerb.ACCOUNT_ADD: 'brain.account.add'>, state='APPLIED', journal_hash='9e4ac19491794b78ed93c5c039de9cbf668da0751a35628cfcd3a87dca1b8ebc', accounts_sha256='9804b1082c9079f1ee572849b16e20bee75ed15a3ad59ca4e91474898c255585', provi", "E        +  and   <class 'trader_domain.brain_adminwire.AdminRefusedV2'> = aw.AdminRefusedV2"]}], "skips": {}}}}}

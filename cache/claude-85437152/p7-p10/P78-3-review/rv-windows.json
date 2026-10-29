@@ -1,0 +1,545 @@
+{
+ "RC1-nonce-del": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "nonce class widened to DEL (0x7f), a control character",
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "42 passed in 1.22s"
+  ]
+ },
+ "RC2-nonce-bang": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "nonce class narrowed: '!' (0x21) refused",
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "42 passed in 1.29s"
+  ]
+ },
+ "RC3-nonce-min2": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "one-character nonce refused (minimum 2)",
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "42 passed in 1.19s"
+  ]
+ },
+ "RC4-fault-order": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "echo checked before ok: a doubly wrong answer reports ECHO_MISMATCH",
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "42 passed in 1.10s"
+  ]
+ },
+ "RC5-nonce-max65": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_canary.py",
+  "desc": "sanity: nonce bound 65 in the regex only",
+  "tests": [
+   "tests/unit/brain/test_outputs_canary.py"
+  ],
+  "runner": "win",
+  "original_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "restored_sha256": "1fb6cacffebb186dcbf1700abda1e10a2252a36c661467ff4d9a58e1a810039e",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_outputs_canary.py::test_a_nonce_core_could_not_have_drawn_is_the_callers_error[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]"
+  ],
+  "failed_count": 1,
+  "errors": [],
+  "summary": [
+   "1 failed, 41 passed in 1.57s"
+  ]
+ },
+ "RS1-probe-version-clause": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display ignores version_ok False when no reason is given",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 5.60s"
+  ]
+ },
+ "RS2-probe-installed-clause": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display ignores installed False",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 5.97s"
+  ]
+ },
+ "RS3-probe-signin-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_status.py",
+  "desc": "probe_display: signed-out checked before missing/refused version",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "restored_sha256": "d6dd3700d3b4a8986de132811d7d9fb7090f803ba32c45e776252fe36a5cacd4",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 5.45s"
+  ]
+ },
+ "RSC1-wrong-binary-signin-dropped": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "a refused version blanks signed_in/auth_method (docstring: wrong binary is no evidence)",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 7.63s"
+  ]
+ },
+ "RSC2-tree-before-version": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "no tree checked before the version parse: unreadable version + no tree loses CLI_ERROR",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 5.29s"
+  ]
+ },
+ "RSC3-notinstalled-account": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "claude not-installed report drops the account id",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 6.79s"
+  ]
+ },
+ "RSC4-notinstalled-time": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/status.py",
+  "desc": "claude not-installed report carries another observation time",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "restored_sha256": "378227fc27a92fbae0038b7f6cf9b0e7e19451974bee7eb5acea409e579c379a",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 4.50s"
+  ]
+ },
+ "RSG1-tree-digest": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy report carries another tree digest than the helper verified",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 6.41s"
+  ]
+ },
+ "RSG2-account": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy installed report drops the account id",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 6.25s"
+  ]
+ },
+ "RSG3-time": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy installed report carries another observation time",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 4.60s"
+  ]
+ },
+ "RSG4-tree-before-version": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/status.py",
+  "desc": "agy: no tree checked before the version parse",
+  "tests": [
+   "tests/unit/brain/test_brain_status.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "restored_sha256": "a8caef1b6d27c146bff8261779987571034538b81effd60268e774ecd10e3060",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "168 passed in 4.96s"
+  ]
+ },
+ "RF1-count-negative": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "tests/unit/brain/fakecli/__init__.py",
+  "desc": "write_fake accepts a negative flood byte count",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "restored_sha256": "0e6c6b127af0bd5b9666c9805877f62f57603d289b6caed0342fa451ad68c7a7",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "105 passed, 16 skipped in 30.95s"
+  ]
+ },
+ "RFC1-driver-raise-signal-check": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "tests/unit/brain/fakecli/fake_cli.py",
+  "desc": "the driver no longer refuses a raise_signal of 0 or a non-integer",
+  "tests": [
+   "tests/unit/brain/test_fakecli.py",
+   "tests/unit/brain/test_provider_status.py"
+  ],
+  "runner": "win",
+  "original_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "restored_sha256": "c5573d058a211b532851ac3525cd71756d4970446bbb47c800464ad6e9007818",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "105 passed, 16 skipped in 29.95s"
+  ]
+ },
+ "RP1-claude-dir-owner-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 0.99s"
+  ]
+ },
+ "RP2-claude-auth-owner-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude auth_file_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 1.04s"
+  ]
+ },
+ "RP3-gemini-dir-owner-first": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini account_dir_refusal: owner checked before mode",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 1.38s"
+  ]
+ },
+ "RP4-account-ancestor-no-traverse": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "an account-owned ancestor without its owner execute bit passes",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 0.91s"
+  ]
+ },
+ "RP5-claude-negative-uid": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/claude/prep.py",
+  "desc": "claude call_refusal accepts a negative account uid (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "restored_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 1.06s"
+  ]
+ },
+ "RP6-gemini-bool-uid": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_harness/providers/gemini/prep.py",
+  "desc": "gemini call_refusal accepts uid True (matrix alone)",
+  "tests": [
+   "tests/unit/brain/test_account_matrix.py"
+  ],
+  "runner": "win",
+  "original_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "restored_sha256": "08167c99289d83021a03796ff955175499f5454fd7f9b49f65695aa8590c1001",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "118 passed, 3 skipped in 0.89s"
+  ]
+ },
+ "RL1-long-run-41": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "token run threshold 41 (a 40-char mixed run no longer token-shaped)",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "334 passed in 1.98s"
+  ]
+ },
+ "RL2-long-run-20": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "token run threshold 20 (a 20-39 char mixed run token-shaped)",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "334 passed in 1.94s"
+  ]
+ },
+ "RL3-password-no-boundary": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "password prompt without word boundaries (passwordless matches)",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py",
+   "tests/unit/brain/test_cli_parsers.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "334 passed in 2.76s"
+  ]
+ },
+ "RL4-no-break-on-refusal": {
+  "status": "KILLED",
+  "exit": 1,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "a later on-list URL clears the refusal of an earlier off-list one",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [
+   "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[agy_cli/l10-osc8-hidden-target]",
+   "FAILED tests/unit/brain/test_login_corpus.py::test_every_cell_gives_the_view_it_names[claude_cli/l10-osc8-hidden-target]"
+  ],
+  "failed_count": 2,
+  "errors": [],
+  "summary": [
+   "2 failed, 102 passed in 1.65s"
+  ]
+ },
+ "RL5-token-in-urls": {
+  "status": "SURVIVED",
+  "exit": 0,
+  "file": "src/trader_domain/brain_cli.py",
+  "desc": "URLs no longer left out of the token check (corpus alone)",
+  "tests": [
+   "tests/unit/brain/test_login_corpus.py"
+  ],
+  "runner": "win",
+  "original_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "restored_sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+  "failed_tests": [],
+  "failed_count": 0,
+  "errors": [],
+  "summary": [
+   "104 passed in 1.30s"
+  ]
+ }
+}

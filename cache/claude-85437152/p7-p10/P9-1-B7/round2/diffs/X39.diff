@@ -1,0 +1,12 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -491,8 +491,7 @@
+         view = self._open_signin(provider, session_id)
+         spec = self._specs.get(provider)
+         if (
+-            view.state is not SignInState.WAITING_USER
+-            or not view.needs_paste
++            not view.needs_paste
+             or spec is None
+             or type(code) is not str
+             or not paste_code_accepted(spec, code)

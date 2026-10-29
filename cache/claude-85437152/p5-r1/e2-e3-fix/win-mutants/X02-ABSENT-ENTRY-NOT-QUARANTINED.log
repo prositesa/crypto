@@ -1,0 +1,20 @@
+...............................F........................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> in (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>)
+     +  where <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> = E.QUARANTINE_ENTRY
+     +  and   (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>) = kinds((OrderEffect(kind=<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, quantity=None), OrderEffect(kind=<EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>, quantity=None)))
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_order_table.py:299: AssertionError: assert <EffectKind.QUARANTINE_ENTRY: 'QUARANTINE_ENTRY'> in (<EffectKind.INTENT_FAILED: 'INTENT_FAILED'>, <EffectKind.RELEASE_RESERVATION: 'RELEASE_RESERVATION'>)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown
+1 failed, 814 passed in 53.04s

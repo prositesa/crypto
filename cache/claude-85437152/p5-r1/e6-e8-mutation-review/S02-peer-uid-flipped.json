@@ -1,0 +1,16 @@
+{
+  "task": "E7",
+  "file": "src/trader/adapters/base/sbox_client.py",
+  "run": "linux",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "bdb076763f602ba9f3665522a9071667780a62e9e02e1c4fd28dbaa5ef379054",
+  "failing": [
+    ".tmp-review-witness/test_witness_linux.py::test_w7_full_write_path_refuses_wrong_peer_before_any_request_byte",
+    "tests/unit/transport/test_sbox_client.py::test_actual_unix_kernel_wrong_peer_is_rejected_before_any_bytes"
+  ],
+  "counts": {
+    "failed": 2,
+    "passed": 169
+  }
+}

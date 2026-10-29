@@ -1,0 +1,22 @@
+mutant S09-token-keyword-dropped
+target src/trader/obs/sink_scanner.py
+--- old
+(?:api[_-]?key|secret|passw(?:or)?d|token)
++++ new
+(?:api[_-]?key|secret|passw(?:or)?d)
+
+pytest rc=0 (3.0s)
+.....................................                                    [100%]
+37 passed in 0.20s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 8, in <module>
+    assert [x.kind for x in scan_text(text)] == [SecretKind.SECRET_ASSIGNMENT]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

@@ -1,0 +1,23 @@
+mutant S01-kind-guard-removed
+target src/trader/obs/sink_scanner.py
+--- old
+        if type(self.kind) is not SecretKind:
+            raise ValueError("kind must be a SecretKind")
+
++++ new
+
+
+pytest rc=0 (4.1s)
+.....................................                                    [100%]
+37 passed in 0.49s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 11, in <module>
+    raise AssertionError('a plain str kind was accepted')
+AssertionError: a plain str kind was accepted

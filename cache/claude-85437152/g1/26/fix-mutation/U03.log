@@ -1,0 +1,48 @@
+U03 portal_view.py: CONTRACT_INVERSE missing size not refused
+edits: [["            if contract_size is None:\n                raise ValueError(\"a CONTRACT_INVERSE quantity requires contract_size\")\n", ""]]
+exit=1
+
+......F
+================================== FAILURES ===================================
+_ test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes1-requires contract_size] _
+
+unit = <QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>, sizes = {}
+message = 'requires contract_size'
+
+    @pytest.mark.parametrize(
+        ("unit", "sizes", "message"),
+        [
+            (QuantityUnit.CONTRACT_LINEAR, {}, "requires contract_value"),
+            (QuantityUnit.CONTRACT_INVERSE, {}, "requires contract_size"),
+            (QuantityUnit.BASE, {"contract_value": D("0.01")}, "takes no contract_value"),
+            (QuantityUnit.BASE, {"contract_size": D("100")}, "takes no contract_size"),
+            (
+                QuantityUnit.CONTRACT_LINEAR,
+                {"contract_value": D("0.01"), "contract_size": D("100")},
+                "takes no contract_size",
+            ),
+            (
+                QuantityUnit.CONTRACT_INVERSE,
+                {"contract_size": D("100"), "contract_value": D("0.01")},
+                "takes no contract_value",
+            ),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D(0)}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("-0.01")}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("NaN")}, "native finite Decimal"),
+            (QuantityUnit.CONTRACT_INVERSE, {"contract_size": D(0)}, "above zero"),
+        ],
+    )
+    def test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size(
+        unit: QuantityUnit, sizes: dict[str, Decimal], message: str
+    ) -> None:
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'requires contract_size'
+E         Actual message: 'contract_size must be a native finite Decimal'
+
+tests\unit\domain\test_portal_view.py:133: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes1-requires contract_size]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 6 passed in 1.24s

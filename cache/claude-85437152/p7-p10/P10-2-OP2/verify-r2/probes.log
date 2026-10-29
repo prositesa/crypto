@@ -1,0 +1,30 @@
+﻿head 33799a53ba6636bad900e4d73dc936ae088bd053 (Windows venv python), verifier probes
+== Finding 3/8 (Probe A): ARMING class omitted ==
+ARMING recorded FAST: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+ARMING class omitted: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+ARMING omitted, budget exhausted (9 open, loss 10000): REJECTED q=None codes=['RISK.FAST_POSITIONS_MAX', 'RISK.FAST_DAILY_LOSS'] bind=None verified=None
+ARMING omitted, fast limits None: REJECTED q=None codes=['RISK.CALC_FAILURE'] bind=None verified=None
+PLAN, fast limits None: APPROVED_CLIPPED q=0.018 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+LAB_ASSUMED_ARMED on SIMULATION omitted: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+LAB_ASSUMED_ARMED on SIMULATION, fast limits None: REJECTED q=None codes=['RISK.CALC_FAILURE'] bind=None verified=None
+== Finding 1 (Probe B/C): sample the gate refuses + fresh lower bound ==
+stale sample alone (6 s): REJECTED q=None codes=['RISK.LIQUIDITY_UNKNOWN'] bind=None verified=None
+stale sample 6 s + lower bound 1000: APPROVED_CLIPPED q=0.001 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+lower bound 1000 only: APPROVED_CLIPPED q=0.001 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+wide-band sample alone: REJECTED q=None codes=['RISK.LIQUIDITY_UNKNOWN'] bind=None verified=None
+wide-band sample + lower bound 1000: APPROVED_CLIPPED q=0.001 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+counting sample + lower bound 1000: APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+== Extra: price age 3 s < snapshot age 5 s; sample 4 s (gate counts, size does not) ==
+no facts: REJECTED q=None codes=['RISK.LIQUIDITY_UNKNOWN'] bind=None verified=None
+facts both sides 1000: APPROVED_CLIPPED q=0.001 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+ask fact only (bid fact missing): REJECTED q=None codes=['RISK.CALC_FAILURE'] bind=None verified=None
+counting sample 2 s + ask fact only (bid fact missing): APPROVED_CLIPPED q=0.009 codes=['RISK.LIMIT_RISK_PER_TRADE', 'RISK.SIZE_CLIPPED'] bind=RISK.LIMIT_RISK_PER_TRADE verified=True
+== Finding 2 (probe3): warm pair (book_judged False) ==
+book_judged=True, facts only 5000: APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+book_judged=False, facts only 5000: APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+book_judged=False, stale sample + facts 5000: APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+book_judged=False, wide-band fresh sample + facts 5000: APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+book_judged=False, no sample no facts: REJECTED q=None codes=['NTC.MISSING_ORDER_BOOK', 'RISK.LIQUIDITY_UNKNOWN'] bind=None verified=None
+book_judged=False, PLAN facts 5000: APPROVED_CLIPPED q=0.006 codes=['RISK.SIZE_CLIPPED', 'RISK.DEPTH_TOO_THIN'] bind=RISK.DEPTH_TOO_THIN verified=True
+== Reductions under an ARMING with fast limits unknown ==
+management_case action: MOVE_PROTECTION

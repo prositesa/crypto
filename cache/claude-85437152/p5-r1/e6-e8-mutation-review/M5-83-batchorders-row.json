@@ -1,0 +1,24 @@
+{
+  "task": "E8",
+  "file": "src/trader/adapters/binance/trade_endpoints.py",
+  "run": "win",
+  "exit": 1,
+  "verdict": "KILLED",
+  "restored_sha256": "8187f05ee62983f858224a51debddec583ff6760cba461b793ca8526bb1a943a",
+  "failing": [
+    ".tmp-review-witness/test_witness_pure.py::test_w5_m5_27_accepted_place_reply_never_becomes_a_fill_snapshot",
+    "tests/unit/adapters/binance/test_trade_endpoints.py::test_exact_core_fourteen_builder_rows_and_no_stream_session_route",
+    "tests/unit/adapters/binance/test_trade_face.py::test_foreign_reply_is_unknown_and_never_retried",
+    "tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill",
+    "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[CONNECT]",
+    "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[READ]",
+    "tests/unit/adapters/binance/test_trade_face.py::test_local_channel_failure_never_becomes_a_remote_not_sent_or_retry[WRITE]",
+    "tests/unit/adapters/binance/test_trade_face.py::test_mutable_context_alias_cannot_change_wire_after_hash_check_and_rate_await",
+    "tests/unit/adapters/binance/test_trade_face.py::test_shared_rate_producer_refusal_never_reaches_gate"
+  ],
+  "counts": {
+    "failed": 9,
+    "passed": 160,
+    "deselected": 1
+  }
+}

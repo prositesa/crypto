@@ -1,0 +1,69 @@
+.......................................FFF.............................. [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+..........F............................................................. [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 80%]
+........................................................................ [ 91%]
+................................................................         [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+     +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen... 'R'>, last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).state
+     +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:377: AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+E   AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+     +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+     +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:377: AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+E   AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+     +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+     +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_order_table.py:377: AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_oms_properties.py", line 273, in test_op1_literal_q_over_r_over_s_and_unknown_status_laws
+  |     first_source=st.sampled_from(["S", "R", "Q"]),
+  |                ^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\hypothesis\core.py", line 2215, in wrapped_test
+  |     _raise_to_user(errors, state.settings, [], " in explicit examples")
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\hypothesis\core.py", line 1691, in _raise_to_user
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_oms_properties.py", line 313, in test_op1_literal_q_over_r_over_s_and_unknown_status_laws
+    |     assert changed.state.value == "ACKED"
+    | AssertionError: assert 'CANCELED' == 'ACKED'
+    |   
+    |   - ACKED
+    |   + CANCELED
+    | (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
+    |     first_source='Q',
+    |     incoming_source='R',
+    |     native_time=0,
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_oms_properties.py", line 319, in test_op1_literal_q_over_r_over_s_and_unknown_status_laws
+    |     assert changed.state.value == "CANCELED"
+    | AssertionError: assert 'ACKED' == 'CANCELED'
+    |   
+    |   - CANCELED
+    |   + ACKED
+    | (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
+    |     first_source='R',
+    |     incoming_source='Q',
+    |     native_time=0,
+    | )
+    +------------------------------------
+C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\hypothesis\core.py:1691: ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-R]
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-S]
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[R-S]
+FAILED tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws
+4 failed, 708 passed in 64.36s (0:01:04)

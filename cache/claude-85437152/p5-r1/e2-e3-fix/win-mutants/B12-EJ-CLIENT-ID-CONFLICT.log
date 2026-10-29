@@ -1,0 +1,9 @@
+.......................................................F................ [ 79%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert False
+     +  where False = JournalReplay(dispatches=(ReplayDispatch(key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchP...RIMARY'>, attempt=0, slice=1)}), client_ids=frozenset({'entL0000000000000000000000000000'}), halted=False, problems=()).halted
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_journal_model.py:451: AssertionError: assert False
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_journal_model.py::test_one_client_id_on_two_dispatch_keys_halts_replay
+1 failed, 90 passed in 2.68s

@@ -1,0 +1,17 @@
+# V10: triggered stop child is not reduce-only
+# file: src/trader_domain/venue_core.py
+# old:
+                reduce_only=True,
+            )
+            accepted = self.accept(child)
+
+# new:
+                reduce_only=False,
+            )
+            accepted = self.accept(child)
+
+# rc=0
+
+........................................................................ [ 81%]
+................                                                         [100%]
+88 passed in 3.51s

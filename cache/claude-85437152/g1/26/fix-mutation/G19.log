@@ -1,0 +1,41 @@
+G19 guard_view.py: row at the view's ms refused
+edits: [["        if any(row.as_of_ms > self.as_of_ms for row in self.rows):\n", "        if any(row.as_of_ms >= self.as_of_ms for row in self.rows):\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.........F
+================================== FAILURES ===================================
+________ test_view_headline_is_the_oldest_verification_of_several_rows ________
+
+    def test_view_headline_is_the_oldest_verification_of_several_rows() -> None:
+        rows = (row(legs=(stop(42),)), row(instrument=ETH, legs=(stop(30, "stop-eth"),)))
+>       view = RouterDownView(rows, 40, "fixture-v1")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\unit\domain\test_guard_view.py:261: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:6: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...top-eth', price=Decimal('81518.60'), verified_at_utc_ns=30),), reason=None)), as_of_ms=40, source_version='fixture-v1')
+
+    def __post_init__(self) -> None:
+        _time(self.as_of_ms, "as_of_ms")
+        _text(self.source_version, "source_version", required=True)
+        _native_tuple(self.rows, "rows")
+        if any(type(row) is not ProtectionView for row in self.rows):
+            raise TypeError("every router-down row must be a ProtectionView")
+        instruments = [row.instrument for row in self.rows]
+        if len(set(instruments)) != len(instruments):
+            raise ValueError("duplicate instrument protection rows")
+        if any(row.as_of_ms >= self.as_of_ms for row in self.rows):
+>           raise ValueError("a protection fact is later than its view")
+E           ValueError: a protection fact is later than its view
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\mut26\src\trader_domain\guard_view.py:244: ValueError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_headline_is_the_oldest_verification_of_several_rows
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 153 passed in 1.62s

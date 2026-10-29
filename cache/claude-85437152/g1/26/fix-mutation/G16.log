@@ -1,0 +1,24 @@
+G16 guard_view.py: view headline is the NEWEST verification
+edits: [["        return min(ns for row in self.rows if (ns := row.protection_verified_ns) is not None)\n", "        return max(ns for row in self.rows if (ns := row.protection_verified_ns) is not None)\n"]]
+exit=1
+
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+.........F
+================================== FAILURES ===================================
+________ test_view_headline_is_the_oldest_verification_of_several_rows ________
+
+    def test_view_headline_is_the_oldest_verification_of_several_rows() -> None:
+        rows = (row(legs=(stop(42),)), row(instrument=ETH, legs=(stop(30, "stop-eth"),)))
+        view = RouterDownView(rows, 40, "fixture-v1")
+        assert view.verified_count == 2
+        assert view.unprotected_count == 0
+>       assert view.protection_verified_ns == 30
+E       AssertionError: assert 42 == 30
+E        +  where 42 = RouterDownView(rows=(ProtectionView(instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT')...top-eth', price=Decimal('81518.60'), verified_at_utc_ns=30),), reason=None)), as_of_ms=40, source_version='fixture-v1').protection_verified_ns
+
+tests\unit\domain\test_guard_view.py:264: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_guard_view.py::test_view_headline_is_the_oldest_verification_of_several_rows
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 153 passed in 1.79s

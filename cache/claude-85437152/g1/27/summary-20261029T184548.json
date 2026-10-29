@@ -1,0 +1,32 @@
+[
+  {
+    "id": "C01-obs-dropped-from-AR-SB-03",
+    "target": "pyproject.toml",
+    "suite": "arch",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 209.8,
+    "restored_sha256": "708ecb0d9cb23b53eaba4241b339b2111056c694d63471900003ee8ed9337a3f",
+    "pytest_tail": "\ntests\\architecture\\test_import_contracts_sb.py:151: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the observability helpers sign]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 125 passed, 1 deselected in 207.81s (0:03:27)"
+  },
+  {
+    "id": "C02-obs-dropped-from-AR-P-10-ROOT-ONLY",
+    "target": "pyproject.toml",
+    "suite": "arch",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 269.0,
+    "restored_sha256": "708ecb0d9cb23b53eaba4241b339b2111056c694d63471900003ee8ed9337a3f",
+    "pytest_tail": "\ntests\\architecture\\test_import_contracts.py:146: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-P-10-ROOT-ONLY]\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 163 passed, 1 deselected in 266.61s (0:04:26)"
+  },
+  {
+    "id": "C03-obs-init-plan-reference-dropped",
+    "target": "src/trader/obs/__init__.py",
+    "suite": "arch",
+    "status": "KILLED",
+    "pytest_rc": 1,
+    "seconds": 211.8,
+    "restored_sha256": "291ac57b001cb70c46027b08e6f5c90b6574c601fbd55e1b19fe476cb35036af",
+    "pytest_tail": "\ntests\\architecture\\test_tripwires.py:902: AssertionError\n=========================== short test summary info ===========================\nFAILED tests/architecture/test_tripwires.py::test_phase18_obs_package_exists_and_names_its_plan\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed, 49 passed, 1 deselected in 209.46s (0:03:29)"
+  }
+]

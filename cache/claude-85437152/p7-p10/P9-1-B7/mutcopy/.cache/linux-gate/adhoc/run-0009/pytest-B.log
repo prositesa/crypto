@@ -1,0 +1,126 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/integration/brain/test_core_runner_loopback.py -q -p no:cacheprovider
+.FF........                                                              [100%]
+=================================== FAILURES ===================================
+____ test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1000] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_kernel_uid_outside_the_ru1')
+uid = 1000
+
+    @pytest.mark.parametrize("uid", [0, 1000, 1002, 65534])
+    def test_kernel_uid_outside_the_runner_table_is_refused_before_hello(
+        tmp_path: Path, uid: int
+    ) -> None:
+        assert uid not in RUNNER_UID_OF.values()
+    
+        async def run() -> None:
+            async with core(tmp_path) as c, kernel_runner(c.server, uid, HELLO):
+                await until(lambda: bool(security(c.journal)))
+                # Refused on the kernel uid alone: no provider read, no HELLO decoded or echoed.
+                assert security(c.journal) == [(REFUSED, uid, None)]
+                assert not c.runtime._sessions
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with core(tmp_path) as c, kernel_runner(c.server, uid, HELLO):
+            await until(lambda: bool(security(c.journal)))
+            # Refused on the kernel uid alone: no provider read, no HELLO decoded or echoed.
+>           assert security(c.journal) == [(REFUSED, uid, None)]
+E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)]
+E             
+E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)
+E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)
+E             
+E             Full diff:
+E               [
+E                   (
+E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,
+E                       1000,
+E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E             +     ),
+E             +     (
+E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E             +         1000,
+E                       None,
+E                   ),
+E               ]
+
+tests/integration/brain/test_core_runner_loopback.py:178: AssertionError
+____ test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1002] ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_kernel_uid_outside_the_ru2')
+uid = 1002
+
+    @pytest.mark.parametrize("uid", [0, 1000, 1002, 65534])
+    def test_kernel_uid_outside_the_runner_table_is_refused_before_hello(
+        tmp_path: Path, uid: int
+    ) -> None:
+        assert uid not in RUNNER_UID_OF.values()
+    
+        async def run() -> None:
+            async with core(tmp_path) as c, kernel_runner(c.server, uid, HELLO):
+                await until(lambda: bool(security(c.journal)))
+                # Refused on the kernel uid alone: no provider read, no HELLO decoded or echoed.
+                assert security(c.journal) == [(REFUSED, uid, None)]
+                assert not c.runtime._sessions
+    
+>       asyncio.run(run())
+
+tests/integration/brain/test_core_runner_loopback.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        async with core(tmp_path) as c, kernel_runner(c.server, uid, HELLO):
+            await until(lambda: bool(security(c.journal)))
+            # Refused on the kernel uid alone: no provider read, no HELLO decoded or echoed.
+>           assert security(c.journal) == [(REFUSED, uid, None)]
+E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)]
+E             
+E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)
+E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)
+E             
+E             Full diff:
+E               [
+E                   (
+E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,
+E                       1002,
+E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,
+E             +     ),
+E             +     (
+E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,
+E             +         1002,
+E                       None,
+E                   ),
+E               ]
+
+tests/integration/brain/test_core_runner_loopback.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1000]
+FAILED tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1002]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T13:14:15.684601+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 129076, "steps": {"snapshot": {"exit": 0, "seconds": 13.9, "tail": "{\"files\": 1599, \"directories\": 161, \"skipped\": 0}", "files": 1599, "directories": 161, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1000]", "kind": "failed", "fingerprint": "a575612f7bc96dff01a946f8c98ef1f0b92b91433e39d55b82464f0416634c4c", "lines": ["E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)]", "E", "E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1000, None)", "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1000, None)", "E", "E             Full diff:", "E               [", "E                   (", "E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,", "E                       1000,", "E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E             +     ),", "E             +     (", "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E             +         1000,", "E                       None,", "E                   ),", "E               ]"]}, {"id": "tests/integration/brain/test_core_runner_loopback.py::test_kernel_uid_outside_the_runner_table_is_refused_before_hello[1002]", "kind": "failed", "fingerprint": "60bcd592267fecbc398b4b53a453509ab22f2f6a94371c90f500a84dd3233fc3", "lines": ["E           AssertionError: assert [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>), (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)] == [(<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)]", "E", "E             At index 0 diff: (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, <ProviderId.CLAUDE_CLI: 'claude_cli'>) != (<SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>, 1002, None)", "E             Left contains one more item: (<SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>, 1002, None)", "E", "E             Full diff:", "E               [", "E                   (", "E                       <SecurityEventKind.PEER_REFUSED: 'PEER_REFUSED'>,", "E                       1002,", "E             +         <ProviderId.CLAUDE_CLI: 'claude_cli'>,", "E             +     ),", "E             +     (", "E             +         <SecurityEventKind.FRAME_REFUSED: 'FRAME_REFUSED'>,", "E             +         1002,", "E                       None,", "E                   ),", "E               ]"]}], "skips": {}}}}}

@@ -1,0 +1,47 @@
+..........F.                                                             [100%]
+================================== FAILURES ===================================
+__________ test_probe_x08_leverage_change_refused_with_open_position __________
+
+    def test_probe_x08_leverage_change_refused_with_open_position() -> None:
+        async def scenario() -> None:
+            exchange, p = simulation()
+            req = order(p)
+            await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+            setting = SettingRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key,
+                                     leverage=5, margin_type=None)
+            answer = await exchange.set_leverage(DispatchToken(setting.dispatch_key), setting,
+                                                 deadline_ns=DEADLINE)
+            assert answer.snapshot is None
+            assert exchange.cores[p.key].leverage == 10
+    
+>       asyncio.run(scenario())
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:202: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Python314\Lib\asyncio\runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Python314\Lib\asyncio\base_events.py:719: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def scenario() -> None:
+        exchange, p = simulation()
+        req = order(p)
+        await exchange.submit_order(DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE)
+        setting = SettingRequest(scope=req.scope, key=req.key, dispatch_key=req.dispatch_key,
+                                 leverage=5, margin_type=None)
+        answer = await exchange.set_leverage(DispatchToken(setting.dispatch_key), setting,
+                                             deadline_ns=DEADLINE)
+>       assert answer.snapshot is None
+E       AssertionError: assert VenueConfig(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=...ition=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None) is None
+E        +  where VenueConfig(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=...ition=None, multi_assets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='sim:accepted', htt...ssets_margin=None, trading_status=None, brackets=None, maker_commission=None, taker_commission=None), native_code=None).snapshot
+
+..\..\..\..\AppData\Local\Temp\claude\C--Users-NSDAA-CRYPTO--claude-worktrees-project-status-remaining-dd262f\85437152-55c0-479b-ac80-6607b16cd72c\scratchpad\e10mut\probe_survivors.py:199: AssertionError
+=========================== short test summary info ===========================
+FAILED ::test_probe_x08_leverage_change_refused_with_open_position - Assertio...
+1 failed, 11 passed in 5.80s

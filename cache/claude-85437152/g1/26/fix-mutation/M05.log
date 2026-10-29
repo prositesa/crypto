@@ -1,0 +1,46 @@
+M05 portal_view.py: inverse drops the contract_size > 0 guard
+edits: [["    size = _positive(contract_size, \"contract_size\")\n", "    size = Fraction(_finite(contract_size, \"contract_size\"))\n"]]
+exit=1
+
+..............F
+================================== FAILURES ===================================
+_ test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes9-above zero] _
+
+unit = <QuantityUnit.CONTRACT_INVERSE: 'CONTRACT_INVERSE'>
+sizes = {'contract_size': Decimal('0')}, message = 'above zero'
+
+    @pytest.mark.parametrize(
+        ("unit", "sizes", "message"),
+        [
+            (QuantityUnit.CONTRACT_LINEAR, {}, "requires contract_value"),
+            (QuantityUnit.CONTRACT_INVERSE, {}, "requires contract_size"),
+            (QuantityUnit.BASE, {"contract_value": D("0.01")}, "takes no contract_value"),
+            (QuantityUnit.BASE, {"contract_size": D("100")}, "takes no contract_size"),
+            (
+                QuantityUnit.CONTRACT_LINEAR,
+                {"contract_value": D("0.01"), "contract_size": D("100")},
+                "takes no contract_size",
+            ),
+            (
+                QuantityUnit.CONTRACT_INVERSE,
+                {"contract_size": D("100"), "contract_value": D("0.01")},
+                "takes no contract_value",
+            ),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D(0)}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("-0.01")}, "above zero"),
+            (QuantityUnit.CONTRACT_LINEAR, {"contract_value": D("NaN")}, "native finite Decimal"),
+            (QuantityUnit.CONTRACT_INVERSE, {"contract_size": D(0)}, "above zero"),
+        ],
+    )
+    def test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size(
+        unit: QuantityUnit, sizes: dict[str, Decimal], message: str
+    ) -> None:
+>       with pytest.raises(ValueError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests\unit\domain\test_portal_view.py:133: Failed
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_unit_aware_upnl_refuses_a_missing_stray_or_invalid_size[CONTRACT_INVERSE-sizes9-above zero]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 14 passed in 1.16s

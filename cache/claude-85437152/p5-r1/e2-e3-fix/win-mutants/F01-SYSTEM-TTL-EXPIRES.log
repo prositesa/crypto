@@ -1,0 +1,51 @@
+........................................................................ [  8%]
+...............................................................FFF...... [ 17%]
+........................................................................ [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+      
+      Omitting 12 identical items, use -vv to show
+      Differing attributes:
+      ['state']
+      
+      Drill down into differing attribute state:
+        state: <IntentState.EXPIRED: 'EXPIRED'> != <IntentState.APPROVED: 'APPROVED'>
+        - APPROVED
+        + EXPIRED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:211: AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+E   AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+      
+      Omitting 12 identical items, use -vv to show
+      Differing attributes:
+      ['state']
+      
+      Drill down into differing attribute state:
+        state: <IntentState.EXPIRED: 'EXPIRED'> != <IntentState.APPROVED: 'APPROVED'>
+        - APPROVED
+        + EXPIRED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:211: AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+E   AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+      
+      Omitting 12 identical items, use -vv to show
+      Differing attributes:
+      ['state']
+      
+      Drill down into differing attribute state:
+        state: <IntentState.EXPIRED: 'EXPIRED'> != <IntentState.APPROVED: 'APPROVED'>
+        - APPROVED
+        + EXPIRED
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\tests\unit\execution\test_intent_table.py:211: AssertionError: assert IntentRecord(...=Decimal('0')) == IntentRecord(...=Decimal('0'))
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[0]
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[1]
+FAILED tests/unit/execution/test_intent_table.py::test_system_safety_intent_is_never_expired_by_the_ttl_timer[3600000000000]
+3 failed, 812 passed in 49.55s

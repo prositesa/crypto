@@ -1,0 +1,6 @@
+M12 portal_view.py: fmt_signed drops the precision widening for long values
+edits: [["    precision = max(CALCULATION_PRECISION, len(digits.digits) + decimals + abs(exponent))\n", "    precision = CALCULATION_PRECISION\n"]]
+exit=0
+
+..............................................................           [100%]
+62 passed in 3.13s

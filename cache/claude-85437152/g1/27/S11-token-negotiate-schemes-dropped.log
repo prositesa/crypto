@@ -1,0 +1,22 @@
+mutant S11-token-negotiate-schemes-dropped
+target src/trader/obs/sink_scanner.py
+--- old
+(?:bearer|basic|digest|token|negotiate)
++++ new
+(?:bearer|basic|digest)
+
+pytest rc=0 (2.8s)
+.....................................                                    [100%]
+37 passed in 0.22s
+
+
+probe on original rc=0
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+
+probe on mutant rc=1
+module C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_3c971b1f-27b-14\.tmp-mut\src\trader\obs\sink_scanner.py
+Traceback (most recent call last):
+  File "<string>", line 9, in <module>
+    assert secret not in redact_text(text), text
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Authorization: Token aB1aB1aB1aB1aB1aB1

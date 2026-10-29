@@ -1,0 +1,69 @@
+# V04: M5-78 reduce-only may flip (no clamp to |position|)
+# file: src/trader_domain/venue_core.py
+# old:
+        return min(request.quantity, abs(self.quantity))
+
+# new:
+        return request.quantity
+
+# rc=1
+
+.................................................F...................... [ 81%]
+...............F                                                         [100%]
+================================== FAILURES ===================================
+_______ test_reduce_only_closes_without_flipping_and_wrong_side_expires _______
+
+    def test_reduce_only_closes_without_flipping_and_wrong_side_expires() -> None:
+        engine, _ = core()
+        engine.observe(frame())
+        engine.accept(order(engine.profile, quantity="2"))
+        wrong = engine.accept(order(engine.profile, serial=2, reduce_only=True))
+        assert not wrong.fills
+        assert engine.quantity == 2
+        closing = engine.accept(
+            order(engine.profile, serial=3, quantity="5", side=Side.SELL, reduce_only=True)
+        )
+>       assert closing.executed_quantity == 2
+E       AssertionError: assert Decimal('5') == 2
+E        +  where Decimal('5') = CoreOrder(order_id='SIM-USD_M:BTCUSDT-3', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').executed_quantity
+
+tests\unit\sim\test_venue_core.py:137: AssertionError
+_____ test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees _____
+  + Exception Group Traceback (most recent call last):
+  |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-9\tests\unit\execution\test_oms_properties.py", line 442, in test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+  |     quantity=st.integers(min_value=1, max_value=8),
+  |                ^^^
+  |   File "C:\Users\NSDAA\CRYPTO\.venv\Lib\site-packages\hypothesis\core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-9\tests\unit\execution\test_oms_properties.py", line 478, in test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+    |     assert abs(engine.quantity) <= abs(before)
+    | AssertionError: assert Decimal('2') <= Decimal('1')
+    |  +  where Decimal('2') = abs(Decimal('2'))
+    |  +    where Decimal('2') = <trader_domain.venue_core.VenueCore object at 0x000001D33DABDFD0>.quantity
+    |  +  and   Decimal('1') = abs(Decimal('-1'))
+    | Failing test case: test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees(
+    |     quantity=1,
+    |     liquidity=3,
+    |     buy=False,  # or any other generated value
+    |     extra=2,
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-9\tests\unit\execution\test_oms_properties.py", line 479, in test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+    |     assert engine.quantity * before >= 0
+    | AssertionError: assert (Decimal('1') * Decimal('-1')) >= 0
+    |  +  where Decimal('1') = <trader_domain.venue_core.VenueCore object at 0x000001D33DB0F070>.quantity
+    | Failing test case: test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees(
+    |     quantity=1,
+    |     liquidity=2,
+    |     buy=False,  # or any other generated value
+    |     extra=1,
+    | )
+    +------------------------------------
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_reduce_only_closes_without_flipping_and_wrong_side_expires
+FAILED tests/unit/execution/test_oms_properties.py::test_op3_fills_conserve_quantity_prices_reduce_only_and_linear_fees
+2 failed, 86 passed in 4.58s

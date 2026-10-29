@@ -1,0 +1,37 @@
+........................................................................ [ 48%]
+............................F........................................... [ 96%]
+......                                                                   [100%]
+================================== FAILURES ===================================
+__________ test_triggered_stop_child_is_reduce_only_and_never_flips ___________
+
+    def test_triggered_stop_child_is_reduce_only_and_never_flips() -> None:
+        engine, clock = core(profile(fee="0"))
+        engine.observe(frame())
+        engine.accept(order(engine.profile))
+        assert engine.quantity == 1
+        placed = engine.conditional(
+            _conditional(
+                engine.profile,
+                2,
+                side=Side.SELL,
+                algo_type=AlgoType.STOP_MARKET,
+                trigger="95",
+                quantity="2",
+                reduce_only=True,
+            )
+        )
+        _mark(engine, clock, "94")
+        triggered = engine.algos[placed.algo_id]
+        assert triggered.status is AlgoStatus.TRIGGERED
+        assert triggered.child_order_id is not None
+        child = engine.orders[triggered.child_order_id]
+        # Section 8: a stop triggers a reduce-only MARKET walk; quantity 2 against long 1.
+>       assert child.request.reduce_only
+E       AssertionError: assert False
+E        +  where False = OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('2'), price=None, tif=None, good_till_date_ms=None, reduce_only=False).reduce_only
+E        +    where OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment...e=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('2'), price=None, tif=None, good_till_date_ms=None, reduce_only=False) = CoreOrder(order_id='SIM-USD_M:BTCUSDT-3', request=OrderRequest(scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION...expiry_reason=None, rejection_code=None, ownership=<Ownership.OWN: 'OWN'>, model_version=1, calibration='UNCALIBRATED').request
+
+tests\unit\sim\test_venue_core.py:739: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/sim/test_venue_core.py::test_triggered_stop_child_is_reduce_only_and_never_flips
+1 failed, 149 passed in 3.65s

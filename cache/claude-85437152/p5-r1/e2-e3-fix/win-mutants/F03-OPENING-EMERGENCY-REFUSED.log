@@ -1,0 +1,21 @@
+........................................................................ [  8%]
+........................................................................ [ 17%]
+....................FF.................................................. [ 26%]
+........................................................................ [ 35%]
+........................................................................ [ 44%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 70%]
+........................................................................ [ 79%]
+........................................................................ [ 88%]
+........................................................................ [ 97%]
+.......................                                                  [100%]
+================================== FAILURES ===================================
+E   ValueError: E2_ILLEGAL_TRADE_TRANSITION
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o49\trader_domain\exec_machine.py:3195: ValueError: E2_ILLEGAL_TRADE_TRANSITION
+E   ValueError: E2_ILLEGAL_TRADE_TRANSITION
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-13\.tmp-e2e3\m5f\ov\o49\trader_domain\exec_machine.py:3195: ValueError: E2_ILLEGAL_TRADE_TRANSITION
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_trade_table.py::test_unverified_opening_emergency_close_is_recordable_only_after_its_deadline[OPENING]
+FAILED tests/unit/execution/test_trade_table.py::test_unverified_opening_emergency_close_is_recordable_only_after_its_deadline[ADJUSTING]
+2 failed, 813 passed in 50.04s

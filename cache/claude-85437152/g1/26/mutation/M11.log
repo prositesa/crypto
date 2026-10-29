@@ -1,0 +1,43 @@
+M11 portal_view.py: fmt_signed rounds ROUND_HALF_UP
+edits: [["    rounded = Context(prec=precision, rounding=ROUND_HALF_EVEN).quantize", "    rounded = Context(prec=precision, rounding=ROUND_HALF_UP).quantize"], ["from decimal import ROUND_HALF_EVEN, Context, Decimal", "from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Context, Decimal"]]
+exit=1
+
+.....................................F
+================================== FAILURES ===================================
+_________ test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.34] __________
+
+value = '12.345', places = 2, expected = '+12.34'
+
+    @pytest.mark.parametrize(
+        ("value", "places", "expected"),
+        [
+            ("12.345", 2, "+12.34"),
+            ("-12.345", 2, "-12.34"),
+            ("0", 2, "0.00"),
+            ("-0", 2, "0.00"),
+            ("-0.001", 2, "0.00"),
+            ("1.25", 1, "+1.2"),
+            ("1.35", 1, "+1.4"),
+            ("2", 0, "+2"),
+            ("0.0001", 3, "0.000"),
+        ],
+    )
+    def test_fmt_signed_fixed_point_and_half_even(value: str, places: int, expected: str) -> None:
+        formatted = fmt_signed(D(value), places)
+>       assert formatted == FormattedNumber(text=expected, isolate=True)
+E       AssertionError: assert FormattedNumb... isolate=True) == FormattedNumb... isolate=True)
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing attributes:
+E         ['text']
+E         
+E         Drill down into differing attribute text:
+E           text: '+12.35' != '+12.34'...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+tests\unit\domain\test_portal_view.py:191: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.34]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 37 passed in 2.56s

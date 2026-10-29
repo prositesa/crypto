@@ -1,0 +1,21 @@
+.........................................F.............................. [ 80%]
+.FFF..............                                                       [100%]
+================================== FAILURES ===================================
+E   assert False
+     +  where False = all(<generator object test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified.<locals>.<genexpr> at 0x000001FB5A893E00>)
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_journal_model.py:309: assert False
+E   assert not True
+     +  where True = EjReplayRow(ej_file='broken-notes.ejl', ej_seq=2, ts_utc_ns=200, original_ts_utc_ns=124, ej_row_hash='10ee7c5d83d47cc8...ey":{"attempt":0,"intent_id":"ti_00000000000000000000000000","purpose":"PRIMARY","slice":0},"original_ts_utc_ns":124}').verified
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_journal_model.py:684: assert not True
+E   assert not True
+     +  where True = EjReplayRow(ej_file='broken-notes.ejl', ej_seq=2, ts_utc_ns=200, original_ts_utc_ns=124, ej_row_hash='974aec329f1aaf9a...ey":{"attempt":0,"intent_id":"ti_00000000000000000000000000","purpose":"PRIMARY","slice":0},"original_ts_utc_ns":124}').verified
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_journal_model.py:684: assert not True
+E   assert not True
+     +  where True = EjReplayRow(ej_file='broken-notes.ejl', ej_seq=2, ts_utc_ns=200, original_ts_utc_ns=124, ej_row_hash='acb0f1b8a175efa7...ey":{"attempt":0,"intent_id":"ti_00000000000000000000000000","purpose":"PRIMARY","slice":0},"original_ts_utc_ns":124}').verified
+C:\Users\NSDAA\CRYPTO\.claude\worktrees\wf_727bfb2f-74e-3\tests\unit\execution\test_journal_model.py:684: assert not True
+=========================== short test summary info ===========================
+FAILED tests/unit/execution/test_journal_model.py::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified
+FAILED tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[algo]
+FAILED tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[engine]
+FAILED tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[position]
+4 failed, 86 passed in 3.81s

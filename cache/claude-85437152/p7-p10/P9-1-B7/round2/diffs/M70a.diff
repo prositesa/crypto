@@ -1,0 +1,11 @@
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -669,7 +669,7 @@
+         try:
+             stamp = _brain_peer(writer)
+             uid = stamp[1]
+-            if uid not in self._allowed or uid in self._peers:
++            if uid not in self._allowed:
+                 self.runtime.security(SecurityEventKind.PEER_REFUSED, uid=uid)
+                 return
+             self._peers.add(uid)

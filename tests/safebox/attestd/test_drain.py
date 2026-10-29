@@ -17,10 +17,12 @@ from trader_safebox.attestd.drain import (
     drain_owned_pipes,
     limits_for,
 )
+from trader_safebox.attestd.live_watch import LiveWatch
 from trader_safebox.attestd.reply import STDOUT_CAP_BYTES, OutputStop
 from trader_safebox.attestd.spawn_profile import STDERR_CAP_BYTES, ProfileHeldError, load_profiles
 
 LIMITS: Final = DrainLimits(STDOUT_CAP_BYTES, STDERR_CAP_BYTES)
+QUIET: Final = LiveWatch((), lockdown=False)
 DEADLINE_S: Final = 20.0
 
 
@@ -78,12 +80,14 @@ def closed(descriptor: int) -> bool:
     return False
 
 
-def drain(child: Child, limits: DrainLimits = LIMITS) -> tuple[Drained, tuple[int, int]]:
+def drain(
+    child: Child, limits: DrainLimits = LIMITS, watch: LiveWatch = QUIET
+) -> tuple[Drained, tuple[int, int]]:
     descriptors = child.start()
 
     async def run() -> Drained:
         return await asyncio.wait_for(
-            drain_owned_pipes(*descriptors, limits=limits), timeout=DEADLINE_S
+            drain_owned_pipes(*descriptors, limits=limits, watch=watch), timeout=DEADLINE_S
         )
 
     try:
@@ -158,7 +162,7 @@ def test_cancellation_closes_both_owned_pipes() -> None:
     descriptors = child.start()
 
     async def run() -> None:
-        task = asyncio.create_task(drain_owned_pipes(*descriptors, limits=LIMITS))
+        task = asyncio.create_task(drain_owned_pipes(*descriptors, limits=LIMITS, watch=QUIET))
         await asyncio.sleep(0.05)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
@@ -177,14 +181,14 @@ def test_a_non_pipe_or_write_end_is_refused_and_both_ends_are_closed() -> None:
         regular = os.dup(handle.fileno())
     read_end, write_end = os.pipe()
     with pytest.raises(DrainError):
-        asyncio.run(drain_owned_pipes(regular, read_end, limits=LIMITS))
+        asyncio.run(drain_owned_pipes(regular, read_end, limits=LIMITS, watch=QUIET))
     assert closed(regular)
     assert closed(read_end)
     os.close(write_end)
     read_end, write_end = os.pipe()
     other_read, other_write = os.pipe()
     with pytest.raises(DrainError, match="read pipe"):
-        asyncio.run(drain_owned_pipes(other_read, write_end, limits=LIMITS))
+        asyncio.run(drain_owned_pipes(other_read, write_end, limits=LIMITS, watch=QUIET))
     assert closed(write_end)
     assert closed(other_read)
     os.close(read_end)
@@ -203,7 +207,7 @@ def test_invalid_limits_refuse_and_close_both_ends(limits: object) -> None:
     out_read, out_write = os.pipe()
     err_read, err_write = os.pipe()
     with pytest.raises(DrainError):
-        asyncio.run(drain_owned_pipes(out_read, err_read, limits=limits))  # type: ignore[arg-type]
+        asyncio.run(drain_owned_pipes(out_read, err_read, limits=limits, watch=QUIET))  # type: ignore[arg-type]
     assert closed(out_read)
     assert closed(err_read)
     os.close(out_write)
@@ -232,9 +236,9 @@ def test_the_same_or_negative_descriptors_are_refused_before_ownership() -> None
     read_end, write_end = os.pipe()
     try:
         with pytest.raises(DrainError, match="transferred"):
-            asyncio.run(drain_owned_pipes(read_end, read_end, limits=LIMITS))
+            asyncio.run(drain_owned_pipes(read_end, read_end, limits=LIMITS, watch=QUIET))
         with pytest.raises(DrainError, match="transferred"):
-            asyncio.run(drain_owned_pipes(read_end, -1, limits=LIMITS))
+            asyncio.run(drain_owned_pipes(read_end, -1, limits=LIMITS, watch=QUIET))
         assert not closed(read_end)
     finally:
         os.close(read_end)

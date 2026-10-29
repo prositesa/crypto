@@ -12,6 +12,12 @@ its pinned extractor and returns only after sbox acknowledged the exact attest f
 non-attested kind never reaches attest.sock. A refusal before any spawn is a closed
 ``call.refused`` reply; a listed runner refused at admission (profile held, slot busy) gets the
 same record without call identity. An unauthenticated or unlisted peer still gets no body.
+
+P78-2 R8: the record must agree with the live watch of THIS call's profile and kind
+(``live_watch``): a lockdown stop keeps standard output exactly up to its first breaching line,
+a sign-in stop shows a pinned prompt, and output that ended without any stop (two EOFs) or at a
+cap holds nothing the watch would have stopped on, so a backend that skipped the watch is
+refused (M23).
 """
 
 import asyncio
@@ -27,7 +33,8 @@ from typing import Final, Protocol, cast
 from trader_safebox import wire
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
-from trader_safebox.attestd.drain import Drained
+from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
+from trader_safebox.attestd.live_watch import LiveScan, watch_for
 from trader_safebox.attestd.output import digest as sha256_hex
 from trader_safebox.attestd.output import seal_output
 from trader_safebox.attestd.protocol import (
@@ -81,8 +88,9 @@ class ExecutedCall:
 
     ``rendered`` is what attestd wrote (``render.render_prompt``; None exactly for STATUS and
     VERSION, which run a frozen command row), ``drained`` what it read itself
-    (``drain.drain_owned_pipes``), ``stop`` the owner's own stop (deadline, cancel, RSS cap,
-    spawn error, sign-in prompt) and the process end as the IMAGE helper reported it.
+    (``drain.drain_owned_pipes`` under ``live_watch.watch_for`` of the call: its cap, sign-in
+    and lockdown stops), ``stop`` the owner's own stop (deadline, cancel, RSS cap, spawn error)
+    and the process end as the IMAGE helper reported it.
     """
 
     rendered: RenderedPrompt | None
@@ -237,7 +245,7 @@ def _checked_execution(
     signal = _optional(value.signal, 1, MAX_SIGNAL)
     if exit_code is not None and signal is not None:
         raise ServiceRefusedError("invalid process end")
-    if value.stop is not None and type(value.stop) is not OutputStop:
+    if value.stop is not None and (type(value.stop) is not OutputStop or value.stop in DRAIN_STOPS):
         raise ServiceRefusedError("invalid owner stop")
     start, end = value.t_start_ns, value.t_end_ns
     if type(start) is not int or type(end) is not int or not 0 <= start <= end <= _MAX_NS:
@@ -255,8 +263,34 @@ def _checked_execution(
         if expected != rendered:
             raise ServiceRefusedError("written bytes differ from this call's rendering")
         found = prompt_digests(rendered)
+    _check_live(call, value)
     stop = value.drained.stop if value.drained.stop is not None else value.stop
     return found, stop
+
+
+def _check_live(call: BoundCall, value: ExecutedCall) -> None:
+    """The drained bytes agree with this call's live watch (R8; a skipped watch is M23).
+
+    The drainer reads every complete line and, at EOF, the last one, so an ordinary end (no
+    stop at all) and a cap stop keep nothing the watch stops on. A record that the owner stopped
+    itself (deadline, cancel, RSS cap, spawn error) carries whatever was read and is not judged.
+    """
+    drained = value.drained
+    scan = LiveScan(watch_for(call.profile, call.request.kind.value))
+    out, err = drained.stdout, drained.stderr
+    if drained.lockdown:
+        agrees = scan.breach(out, len(out), eof=True) == len(out)
+    elif drained.stop is OutputStop.SIGN_IN_PROMPT:
+        agrees = scan.prompt(err, len(err), eof=True)
+    elif drained.stop is OutputStop.OUTPUT_LIMIT or value.stop is None:
+        eof = drained.stop is None
+        agrees = not scan.prompt(err, len(err), eof=eof) and (
+            scan.breach(out, len(out), eof=eof) is None
+        )
+    else:
+        agrees = True
+    if not agrees:
+        raise ServiceRefusedError("drained output disagrees with this call's live watch")
 
 
 def _close_quietly(descriptor: int) -> None:

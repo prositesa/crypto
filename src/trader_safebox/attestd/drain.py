@@ -8,9 +8,16 @@ Both pipes are read CONCURRENTLY on the event loop, so a CLI that writes a lot t
 its answer never blocks on a full pipe (brain plan B6: "10 MB on stderr causes no deadlock").
 The caps of brain plan 5.2 hold: stdout 4 MiB, stderr 256 KiB. One byte over either cap stops
 the drain at once with ``OUTPUT_LIMIT``; the bytes kept are exactly the first ``cap`` bytes and
-the owner then cancels the child through its IMAGE control connection. No raw output is ever
-logged, echoed in an error or parsed here; no clock is read (the owner enforces the deadline by
-cancelling this coroutine, which closes both pipes).
+the owner then cancels the child through its IMAGE control connection.
+
+The live watch of the call (``live_watch.watch_for``: the profile's pinned sign-in prompts, the
+claude stream-json lockdown) reads the same bytes as they arrive, inside the caps, and also
+stops the drain at once: ``SIGN_IN_PROMPT`` (the L0 ``RunnerStop``), or a lockdown breach, for
+which the kept standard output ends exactly with the breaching line (``Drained.lockdown``; B5
+has no RunnerStop for it, L0 ``classify`` reads the breach from those bytes first). The first
+stop wins; the owner then cancels the child the same way. No raw output is ever logged or echoed
+in an error; no clock is read (the owner enforces the deadline by cancelling this coroutine,
+which closes both pipes).
 """
 
 import asyncio
@@ -20,6 +27,7 @@ import stat
 from dataclasses import dataclass
 from typing import Final
 
+from trader_safebox.attestd.live_watch import LiveScan, LiveWatch
 from trader_safebox.attestd.reply import STDOUT_CAP_BYTES, OutputStop
 from trader_safebox.attestd.spawn_profile import (
     STDERR_CAP_BYTES,
@@ -29,6 +37,8 @@ from trader_safebox.attestd.spawn_profile import (
 )
 
 READ_CHUNK_BYTES: Final = 64 * 1024
+DRAIN_STOPS: Final = frozenset({OutputStop.OUTPUT_LIMIT, OutputStop.SIGN_IN_PROMPT})
+"""The stops a drain takes itself; every other stop is the owner's."""
 
 
 class DrainError(ValueError):
@@ -65,19 +75,29 @@ def limits_for(profiles: ProfileTable, profile: LaunchProfile) -> DrainLimits:
 
 @dataclass(frozen=True, slots=True)
 class Drained:
-    """The bytes attestd read itself, at most the caps, and its own stop (None: both EOF)."""
+    """The bytes attestd read itself, at most the caps, and its own stop (None: both EOF).
+
+    ``lockdown`` is the live lockdown stop: ``stdout`` then ends with the breaching line and
+    ``stop`` is None (no RunnerStop exists for it).
+    """
 
     stdout: bytes
     stderr: bytes
     stop: OutputStop | None
+    lockdown: bool = False
 
     def __post_init__(self) -> None:
         if type(self.stdout) is not bytes or type(self.stderr) is not bytes:
             raise DrainError("drained output must be bytes")
         if len(self.stdout) > STDOUT_CAP_BYTES or len(self.stderr) > STDERR_CAP_BYTES:
             raise DrainError("drained output exceeds its cap")
-        if self.stop is not None and self.stop is not OutputStop.OUTPUT_LIMIT:
-            raise DrainError("a drain stops only on its own output cap")
+        if self.stop is not None and (
+            type(self.stop) is not OutputStop or self.stop not in DRAIN_STOPS
+        ):
+            raise DrainError("a drain stops only on its own cap or live watch")
+        flag: object = self.lockdown
+        if type(flag) is not bool or (flag and (self.stop is not None or not self.stdout)):
+            raise DrainError("a lockdown stop keeps its breaching line and no other stop")
 
 
 def _validate(descriptor: int) -> None:
@@ -102,32 +122,54 @@ def _check_limits(limits: object) -> None:
     limits.__post_init__()
 
 
-def _take(descriptors: tuple[int, int], limits: DrainLimits) -> None:
+def _take(descriptors: tuple[int, int], limits: DrainLimits, watch: LiveWatch) -> LiveScan:
     """Validate the transferred read ends; on any refusal both are closed (owned from here)."""
     try:
         _check_limits(limits)
+        scan = LiveScan(watch)
         for descriptor in descriptors:
             _validate(descriptor)
     except DrainError:
         _close_both(descriptors)
         raise
-    except (OSError, AttributeError, TypeError):
+    except (OSError, AttributeError, TypeError, ValueError):
         _close_both(descriptors)
-        raise DrainError("owned output descriptors or limits are unusable") from None
+        raise DrainError("owned output descriptors, limits or watch are unusable") from None
+    return scan
 
 
 class _PipePair:
-    """Event-loop reader callbacks for the two owned pipes; the first cap breach wins."""
+    """Event-loop reader callbacks for the two owned pipes; the first cap breach or live stop
+    wins (the live watch reads only the bytes inside the cap, before the cap is judged)."""
 
     def __init__(
-        self, loop: asyncio.AbstractEventLoop, descriptors: tuple[int, int], limits: DrainLimits
+        self,
+        loop: asyncio.AbstractEventLoop,
+        descriptors: tuple[int, int],
+        limits: DrainLimits,
+        scan: LiveScan,
     ) -> None:
         self.loop = loop
-        self.finished: asyncio.Future[OutputStop | None] = loop.create_future()
+        self.finished: asyncio.Future[None] = loop.create_future()
+        self.stdout_fd, self.stderr_fd = descriptors
         self.buffers = {descriptor: bytearray() for descriptor in descriptors}
         self.caps = dict(zip(descriptors, (limits.stdout_cap, limits.stderr_cap), strict=True))
         self.chunk = limits.read_chunk
         self.open_ends = set(descriptors)
+        self.scan = scan
+        self.stop: OutputStop | None = None
+        self.breach_end: int | None = None
+
+    def _live(self, descriptor: int, *, eof: bool) -> bool:
+        buffer = self.buffers[descriptor]
+        end = min(len(buffer), self.caps[descriptor])
+        if descriptor == self.stdout_fd:
+            self.breach_end = self.scan.breach(buffer, end, eof=eof)
+            return self.breach_end is not None
+        if self.scan.prompt(buffer, end, eof=eof):
+            self.stop = OutputStop.SIGN_IN_PROMPT
+            return True
+        return False
 
     def ready(self, descriptor: int) -> None:
         if self.finished.done():
@@ -143,33 +185,47 @@ class _PipePair:
         if not data:
             self.loop.remove_reader(descriptor)
             self.open_ends.discard(descriptor)
-            if not self.open_ends:
+            if self._live(descriptor, eof=True) or not self.open_ends:
                 self.finished.set_result(None)
             return
         buffer += data
-        if len(buffer) > self.caps[descriptor]:
-            self.finished.set_result(OutputStop.OUTPUT_LIMIT)
+        if self._live(descriptor, eof=False):
+            self.finished.set_result(None)
+        elif len(buffer) > self.caps[descriptor]:
+            self.stop = OutputStop.OUTPUT_LIMIT
+            self.finished.set_result(None)
 
-    def kept(self, descriptor: int) -> bytes:
-        return bytes(self.buffers[descriptor][: self.caps[descriptor]])
+    def drained(self) -> Drained:
+        """The kept bytes: at most the caps; stdout up to the breaching line after a lockdown."""
+        breach = self.breach_end
+        stdout_end = self.caps[self.stdout_fd] if breach is None else breach
+        return Drained(
+            bytes(self.buffers[self.stdout_fd][:stdout_end]),
+            bytes(self.buffers[self.stderr_fd][: self.caps[self.stderr_fd]]),
+            self.stop,
+            breach is not None,
+        )
 
 
-async def drain_owned_pipes(stdout_fd: int, stderr_fd: int, *, limits: DrainLimits) -> Drained:
-    """Read both transferred pipes to EOF or to the first cap breach; always close both."""
+async def drain_owned_pipes(
+    stdout_fd: int, stderr_fd: int, *, limits: DrainLimits, watch: LiveWatch
+) -> Drained:
+    """Read both transferred pipes to EOF, to the first cap breach or to the first live stop of
+    ``watch`` (``live_watch.watch_for`` of the bound call); always close both."""
     descriptors = (stdout_fd, stderr_fd)
     if any(type(value) is not int or value < 0 for value in descriptors) or stdout_fd == stderr_fd:
         raise DrainError("invalid transferred descriptors")
-    _take(descriptors, limits)
+    scan = _take(descriptors, limits, watch)
     loop = asyncio.get_running_loop()
-    pair = _PipePair(loop, descriptors, limits)
+    pair = _PipePair(loop, descriptors, limits, scan)
     try:
         for descriptor in descriptors:
             loop.add_reader(descriptor, pair.ready, descriptor)
-        stop = await pair.finished
+        await pair.finished
     finally:
         for descriptor in descriptors:
             loop.remove_reader(descriptor)
         _close_both(descriptors)
         if not pair.finished.done():
             pair.finished.cancel()
-    return Drained(pair.kept(stdout_fd), pair.kept(stderr_fd), stop)
+    return pair.drained()

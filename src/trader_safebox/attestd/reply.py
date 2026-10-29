@@ -92,7 +92,12 @@ ADMISSION_CODES: Final = frozenset(
 
 
 class OutputStop(StrEnum):
-    """attestd's own reason for ending a call (the L0 ``brain_cli.RunnerStop`` vocabulary)."""
+    """attestd's own reason for ending a call (the L0 ``brain_cli.RunnerStop`` vocabulary).
+
+    OUTPUT_LIMIT and SIGN_IN_PROMPT are the drainer's own stops (``drain.DRAIN_STOPS``), the
+    rest the owner's. A live lockdown stop has no member, as in B5: the drainer keeps standard
+    output up to the breaching line and L0 ``classify`` reads that breach before any stop.
+    """
 
     TIMEOUT = "TIMEOUT"
     CANCELLED = "CANCELLED"

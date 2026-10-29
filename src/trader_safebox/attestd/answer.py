@@ -24,6 +24,9 @@ is tested on the S01-S26 corpus and on refusal cells (tests/safebox/attestd/test
 One pinned divergence, in the safe direction only: the L0 reader keeps the LAST init event's
 API-key source and CLI version and the LAST assistant error, while this copy refuses as soon as
 ANY of them is wrong, so attestd may decline to attest an answer, never attest a refused one.
+
+``claude_lockdown_breach`` gives the lockdown part of the claude path, line by line, to the R8
+live watch (``live_watch.py``), so the live stop and this extractor share one definition.
 """
 
 import json
@@ -141,7 +144,8 @@ def _terminal_piece(match: re.Match[str]) -> str:
     return ""
 
 
-def _strip_terminal(text: str) -> str:
+def strip_terminal(text: str) -> str:
+    """``text`` without terminal escapes, as L0 ``brain_cli.strip_terminal`` (live_watch too)."""
     plain = _TERMINAL.sub(_terminal_piece, text)
     plain = plain.replace("\r\n", "\n").replace("\r", "\n")
     return _CONTROL.sub("", plain)
@@ -167,12 +171,50 @@ def _events(lines: Iterable[str]) -> Iterable[dict[str, object]]:
         raise _RefusedError
 
 
-def _claude_init(event: Mapping[str, object], version: str) -> None:
+def _init_breach(event: Mapping[str, object]) -> bool:
+    """The init event does not prove the lockdown (L0 ``_on_init`` read by ``lockdown_fault``)."""
     tools = event.get("tools")
     servers = event.get("mcp_servers")
     if not isinstance(tools, list) or not isinstance(servers, list) or servers:
-        raise _RefusedError
-    if any(_name(tool) not in _CLAUDE_TOOLS for tool in tools):
+        return True
+    return any(_name(tool) not in _CLAUDE_TOOLS for tool in tools)
+
+
+def _foreign_tool_use(event: Mapping[str, object]) -> bool:
+    """An assistant event uses a tool other than StructuredOutput (L0 ``_on_assistant``)."""
+    message = event.get("message")
+    blocks = message.get("content") if isinstance(message, dict) else None
+    for block in blocks if isinstance(blocks, list) else []:
+        used = isinstance(block, dict) and (_text(block, "type") or "").endswith("tool_use")
+        if used and _name(cast("dict[str, object]", block).get("name")) not in _CLAUDE_TOOLS:
+            return True
+    return False
+
+
+def claude_lockdown_breach(line: str) -> bool:
+    """One claude stream-json line breaches the lockdown (the P78-2 R8 live watch, M23).
+
+    The line is read as the L0 reader reads it (stripped, one strict JSON object with a text
+    ``type``). An init event that does not report ``tools`` and ``mcp_servers`` as lists, or
+    lists a tool other than StructuredOutput or any MCP server, and an assistant event that uses
+    a tool other than StructuredOutput, are breaches (L0 ``lockdown_fault``). A line the L0 reader
+    refuses is no breach here: the live watch only ends a call sooner, the L0 reason stands.
+    """
+    text = line.strip()
+    if not text:
+        return False
+    try:
+        event = _strict_object(text)
+    except _RefusedError:
+        return False
+    kind = event.get("type")
+    if kind == "system" and _text(event, "subtype") == "init":
+        return _init_breach(event)
+    return kind == "assistant" and _foreign_tool_use(event)
+
+
+def _claude_init(event: Mapping[str, object], version: str) -> None:
+    if _init_breach(event):
         raise _RefusedError
     source = _text(event, "apiKeySource")
     reported = _text(event, "claude_code_version")
@@ -186,12 +228,8 @@ def _claude_assistant(event: Mapping[str, object]) -> None:
     error = _text(event, "error")
     if error and _name(error) == _AUTHENTICATION_FAILED:
         raise _RefusedError
-    message = event.get("message")
-    blocks = message.get("content") if isinstance(message, dict) else None
-    for block in blocks if isinstance(blocks, list) else []:
-        used = isinstance(block, dict) and (_text(block, "type") or "").endswith("tool_use")
-        if used and _name(cast("dict[str, object]", block).get("name")) not in _CLAUDE_TOOLS:
-            raise _RefusedError
+    if _foreign_tool_use(event):
+        raise _RefusedError
 
 
 def _claude(text: str, version: str) -> str:
@@ -246,7 +284,7 @@ def _codex(text: str, _version: str) -> str:
                 raise _RefusedError
     if finals != 1 or candidate is None:
         raise _RefusedError
-    return _answer_object(_strict_object(_strip_terminal(candidate)))
+    return _answer_object(_strict_object(strip_terminal(candidate)))
 
 
 _EXTRACTORS: Final[Mapping[str, Callable[[str, str], str]]] = {

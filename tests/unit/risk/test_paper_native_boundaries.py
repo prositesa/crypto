@@ -5,6 +5,7 @@ The literal fractions check preservation of the existing exact source graph;
 these fixtures are neither audited Store captures nor RESTORED Risk issuers.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Context, Decimal
 from fractions import Fraction
@@ -42,17 +43,22 @@ from trader_domain.paper_ports import (
     encode_state,
     native_facts,
 )
+from trader_domain.risk_book import BookError, ExposureKind, RiskScope, _matched, book_exposures
 from trader_domain.risk_ceilings import (
     PaperNativeGuardFacts,
     native_guard_from_record,
     native_guard_record,
 )
+from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import (
     NativePaperSource,
+    NativeWorkingEntry,
     PaperAccountState,
     PaperWorkingEntry,
+    ReservationView,
     RiskInputs,
+    working_price,
 )
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, canonical_json
@@ -574,7 +580,8 @@ def test_actual_inverse_weighted_entry_and_liquidation400_are_not_real40_coerced
     assert restored.payload.decision.inputs.accounts[0].positions == account.positions
 
 
-def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference() -> None:
+def _pending_market_source() -> tuple[_Scenario, OrderRequest, CoreOrder, NativePaperSource]:
+    """The original pending native MARKET setup, shared without changing its payload."""
     scenario = _scenario(wallet="1", collateral="0.01", inverse=True, latency_ns=1000)
     core = scenario.cores[0]
     core.observe(
@@ -593,6 +600,14 @@ def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_
     assert pending.status is OrderStatus.NEW
     assert pending.executed_quantity == 0
     source = scenario.capture("MARKET")
+    return scenario, payload, pending, source
+
+
+def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    scenario, payload, pending, source = _pending_market_source()
+    core = scenario.cores[0]
     projection = native_paper_projection(source)
     account = projection.accounts[0]
     working = account.working_entries[0]
@@ -601,16 +616,94 @@ def test_actual_pending_market_keeps_none_order_price_and_binds_separate_native_
     assert working.native_order_kind == "MARKET"
     assert working.price is None
     assert working.price_basis == "NATIVE_MARKET_BOUND"
-    assert working.exposure_price == 21000
+    assert working.native_price_bound == 21000
+    # For inverse q=1, CS=100, I=20000, HIGH is not an upper delta bound.
+    assert Fraction(2_000_000, 21000) == Fraction(2000, 21)
+    assert Fraction(2_000_000, 19000) == Fraction(2000, 19)
+    assert Fraction(2000, 21) < Fraction(2000, 19)
+    with pytest.raises(
+        ValueError,
+        match=r"^native PAPER MARKET has no original price for risk-increasing calculation$",
+    ):
+        working_price(working)
     assert projection.cut.pools[0].pending_margin == Context(prec=400).divide(D(1), D(1900))
+    matcher_calls = 0
+
+    def observed_matched(
+        entries: Sequence[NativeWorkingEntry], reservations: Sequence[ReservationView]
+    ) -> tuple[set[str], set[str]]:
+        nonlocal matcher_calls
+        matcher_calls += 1
+        return _matched(entries, reservations)
+
+    monkeypatch.setattr("trader_domain.risk_book._matched", observed_matched)
+    case = paper_native_case(source)
+    with pytest.raises(
+        BookError,
+        match="native PAPER MARKET has no original price for risk-increasing calculation",
+    ) as refused:
+        book_exposures(case[1], case[5].book_terms)
+    assert refused.value.code is RiskCode.CALC_FAILURE
+    assert matcher_calls == 0
     restored = _roundtrip(source)
+    assert matcher_calls == 0
+    assert RiskCode.CALC_FAILURE in restored.payload.expected_answer.verdict.reason_codes
+    assert restored.payload.expected_answer.approval is None
+    assert restored.payload.expected_answer.protection_approval is None
     assert restored.payload.decision.inputs.accounts[0].working_entries == (working,)
     changed = PaperWorkingEntry.model_validate(
-        {**dict(working), "exposure_price": D(21001)}, strict=True
+        {**dict(working), "native_price_bound": D(21001)}, strict=True
     )
     altered_account = PaperAccountState.model_validate(
         {**dict(account), "working_entries": (changed,)}, strict=True
     )
-    inputs = restored.payload.decision.inputs
     with pytest.raises(ValueError, match="native PAPER accounts/reservations differ"):
-        RiskInputs.model_validate({**dict(inputs), "accounts": (altered_account,)}, strict=True)
+        RiskInputs.model_validate(
+            {**dict(restored.payload.decision.inputs), "accounts": (altered_account,)}, strict=True
+        )
+
+    # Refusing an increasing calculation does not prevent the actual cancellation.
+    cancelled = core.cancel(pending.order_id)
+    assert cancelled.status is OrderStatus.CANCELED
+    assert cancelled.executed_quantity == 0
+    assert core.fills == []
+    assert (
+        native_paper_projection(scenario.capture("CANCEL_ORDER")).accounts[0].working_entries == ()
+    )
+
+
+def test_unpriced_native_market_refusal_is_limited_to_actual_calculation_scope() -> None:
+    _, _, _, source = _pending_market_source()
+    case = paper_native_case(source)
+    inputs, terms = case[1], case[5].book_terms
+    original_source = source.cut_json
+    original_accounts = inputs.accounts
+    original_inputs = canonical_json(
+        inputs.model_dump(exclude_computed_fields=True, warnings="error")
+    )
+    assert tuple(account.venue_id for account in inputs.accounts) == (VenueId.BINANCE,)
+    working = inputs.accounts[0].working_entries[0]
+    assert type(working) is PaperWorkingEntry
+    assert working.native_order_kind == "MARKET"
+    assert working.price is None
+
+    for scope in (RiskScope.of_venue(VenueId.BINANCE), RiskScope.aggregate()):
+        with pytest.raises(
+            BookError,
+            match="native PAPER MARKET has no original price for risk-increasing calculation",
+        ) as refused:
+            book_exposures(inputs, terms, native_scope=scope)
+        assert refused.value.code is RiskCode.CALC_FAILURE
+
+    # BYBIT has no account in this source; this is only a scope-isolation control.
+    rows = book_exposures(inputs, terms, native_scope=RiskScope.of_venue(VenueId.BYBIT))
+    assert all(row.kind is not ExposureKind.WORKING_ENTRY for row in rows)
+    assert all(row.venue is not VenueId.BYBIT for row in rows)
+    assert source.cut_json == original_source
+    assert native_paper_projection(source).accounts == original_accounts
+    assert inputs.accounts == original_accounts
+    assert inputs.accounts[0].working_entries == (working,)
+    assert (
+        canonical_json(inputs.model_dump(exclude_computed_fields=True, warnings="error"))
+        == original_inputs
+    )

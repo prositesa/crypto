@@ -2407,7 +2407,8 @@ class _EntryCase:
             reference_capital=policy.reference_equity,
         )
         _require(self.base > 0)
-        exposures = book_exposures(inputs, policy.book_terms)
+        native_scope = None if self.aggregate is not None else state.scope
+        exposures = book_exposures(inputs, policy.book_terms, native_scope=native_scope)
         self.all_exposures = tuple(row for row in exposures if state.scope.covers(row.venue))
         post_add_risk = None
         if intent.action is IntentAction.ADD:
@@ -2425,7 +2426,9 @@ class _EntryCase:
                 for account in inputs.accounts
             )
             post_rows = book_exposures(
-                inputs.model_copy(update={"accounts": post_accounts}), policy.book_terms
+                inputs.model_copy(update={"accounts": post_accounts}),
+                policy.book_terms,
+                native_scope=native_scope,
             )
             post_add_risk = next(
                 (

@@ -108,6 +108,7 @@ from trader_domain.risk_inputs import (
     NativeAccountState,
     NativeWorkingEntry,
     PaperPoolBalance,
+    PaperWorkingEntry,
     PoolBalance,
     ReservationView,
     RiskInputs,
@@ -964,16 +965,29 @@ def _matched(
     return skip_entries, skip_reservations
 
 
-def book_exposures(inputs: RiskInputs, terms: BookTerms) -> tuple[Exposure, ...]:
+def book_exposures(
+    inputs: RiskInputs, terms: BookTerms, *, native_scope: RiskScope | None = None
+) -> tuple[Exposure, ...]:
     """Every row of every venue of ``inputs`` (plan task R7): the positions, the COIN-M collateral,
     the working entries and the reservations, in a total order that does not depend on the order
     of the inputs. ``book_metrics`` keeps the rows of one scope.
+
+    ``native_scope`` limits only the refusal of unpriced native PAPER MARKET rows:
+    unrelated native MARKET rows are not valued; all other rows keep their original path.
+    None means every venue, as required for an AGGREGATE calculation.
 
     Raises:
         BookError: CALC_FAILURE for a row whose filters, fees, mark or coin index is missing or
             stale; STATS_UNAVAILABLE for a coin without its stress move or cluster.
     """
     entries = [entry for account in inputs.accounts for entry in account.working_entries]
+    if any(
+        type(entry) is PaperWorkingEntry
+        and entry.native_order_kind == "MARKET"
+        and (native_scope is None or native_scope.covers(venue_of(entry.venue)))
+        for entry in entries
+    ):
+        raise _failure("native PAPER MARKET has no original price for risk-increasing calculation")
     skip_entries, skip_reservations = _matched(entries, inputs.reservations)
     rows: list[Exposure] = []
     for account in inputs.accounts:
@@ -986,6 +1000,7 @@ def book_exposures(inputs: RiskInputs, terms: BookTerms) -> tuple[Exposure, ...]
             _row_exposure(inputs, _entry_row(inputs, entry), terms)
             for entry in account.working_entries
             if entry.client_order_id not in skip_entries
+            and not (type(entry) is PaperWorkingEntry and entry.native_order_kind == "MARKET")
         )
     rows.extend(
         _row_exposure(inputs, _reservation_row(inputs, item, terms), terms)

@@ -2129,7 +2129,11 @@ class PaperHeldPosition(HeldPosition):
 
 
 class PaperWorkingEntry(_Input):
-    """A resting LIMIT entry order that has not filled (yet): it may still add exposure."""
+    """A native working order: its absent MARKET price is never a valuation proxy.
+
+    native_price_bound retains the original current cap/band endpoint as source
+    metadata only. It is not a universal worst execution/exposure price.
+    """
 
     symbol: Symbol
     venue: ContractVenue
@@ -2137,7 +2141,7 @@ class PaperWorkingEntry(_Input):
     quantity: Annotated[ExactDecimal, AfterValidator(_positive)]
     native_order_kind: Literal["LIMIT", "MARKET"]
     price_basis: Literal["ORDER_LIMIT", "NATIVE_MARKET_BOUND"]
-    exposure_price: Annotated[ExactDecimal, AfterValidator(_positive)]
+    native_price_bound: Annotated[ExactDecimal, AfterValidator(_positive)]
     price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
     stop_price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
     client_order_id: Identifier
@@ -2150,7 +2154,7 @@ class PaperWorkingEntry(_Input):
             if (
                 self.price is None
                 or self.price_basis != "ORDER_LIMIT"
-                or self.price != self.exposure_price
+                or self.price != self.native_price_bound
             ):
                 raise ValueError("native PAPER LIMIT reference differs from its original order")
         elif self.price is not None or self.price_basis != "NATIVE_MARKET_BOUND":
@@ -2304,9 +2308,13 @@ type NativePoolBalance = PoolBalance | PaperPoolBalance
 
 
 def working_price(entry: NativeWorkingEntry) -> Decimal:
-    """Valuation reference only; a native MARKET order's actual price stays absent."""
+    """An original LIMIT price only; a native MARKET bound cannot value every risk."""
     if type(entry) is PaperWorkingEntry:
-        return entry.exposure_price
+        if entry.price is None:
+            raise ValueError(
+                "native PAPER MARKET has no original price for risk-increasing calculation"
+            )
+        return entry.price
     if not isinstance(entry, WorkingEntry):
         raise TypeError("an exact original working entry is required")
     return entry.price

@@ -1418,3 +1418,59 @@ review, verified merge, required deployment, current HANDOFF and memory).
 ### 2026-10-29 — توقف ROOT وتسليم عمله إلى كلاودي
 
 أمر المستخدم ROOT بالتوقف وتسليم كل عمله غير المكتمل إلى كلاودي. يتوقف ROOT ووكلاؤه وفحوصه، ويكون Claude 85437152-55c0-479b-ac80-6607b16cd72c الخلف المعيّن لنفس عمل المرحلتين 5 و6، مع حفظ مصادر الفروع والأدلة والإصلاح الجاهز غير المطبّق في المسارات الحالية. لا يبدأ مسارًا أو ذاكرة بديلة ولا يعيد الناجح المؤهل دون سبب ملموس. تبقى مهام كلاودي القائمة وبقية المساعدين محفوظة، ولا يعد هذا إغلاقًا للمرحلتين أو تغييرًا لحسابات المنتج أو قبولًا لتداول LIVE أو طلبات مدفوعة أو نشر على الراوتر. نقطة الاستئناف الدقيقة في HANDOFF الحالي.
+
+
+## 2026-10-29 — Close the phases one after another: 5, then 6, 7, 8, 9, 10
+
+The user to Claude (session 85437152): «خلص بالتوازي كامل ٥ ثم ٦ ثم ٧ قم ٨ ثم ٩ ثم ١٠», then «مو بالتوازي اقصد ورا
+بعض» and «يعني اول شي خلص ٥ كامل ثم ٦ كامل ثم ٧ كامل ثم ٨ كامل ثم ٩ كامل ثم ١٠ كامل الى الاغلاق التام والنشر
+عالراوتر وكل شي».
+
+Claude finishes Phase 5 completely (full scope, authoritative gates, reviews, verified merges, deployment to the
+router, formal exit) before working on Phase 6, then Phase 6 before 7, and so on up to 10. Work on later phases
+stops meanwhile; their reviewed branches and PRs are kept unchanged and continued when their phase comes. Inside
+the phase being closed, independent slices may still run side by side. This replaces, for the order of work, the
+earlier 2026-10-29 rule that a phase among 7-19 closes as soon as it does not depend on 5/6. The closure contract
+itself is unchanged.
+
+
+## 2026-10-29 — Tests on the router itself, never emulated
+
+Asked whether the arm64 checks of Phase 5 should run on the router or under emulation on the laptop, the user
+chose the router: «مافي اختبارات محاكاه عالجهاز ابدا لاتوهقني», «وحتى كل المراحل الاختبارات مباشره عالراوتر».
+
+1. The laptop never runs emulated arm64 checks again (the emulated arm64 spot step, the arm64 image under
+   emulation). Their results so far stay recorded as they are (the ARM56 timeout and the 180 s attempt stay RED).
+2. For every phase, the target-hardware test runs (arm64 legs, container and acceptance runs) run directly on
+   the router, in the trader-vps container (read 2026-10-29: aarch64, 14 cores, 16 GiB, Debian 13, Python 3.14.8,
+   NVMe /data with 687 GB free, internet for PyPI). A runner in scripts/linux_gate.py copies a snapshot of the
+   tracked source, installs the locked packages into a cached venv, runs the legs, brings the reports back and
+   removes its run directory. It writes only under /data/test-runs and /data/test-venv and never touches the
+   product data (/data/tape, /data/archive, /data/recorder, /data/ollama, /data/selftest).
+3. The laptop's native x86_64 Docker legs are not emulation and stay as the fast development check beside the
+   router runs. RouterOS commands, if any become necessary, are given to him to run himself.
+
+
+## 2026-10-29 — Claude finishes Phase 5; Kimi Code takes Phase 6
+
+The user to Claude (session 85437152): «كمل الخامسه ووقف كيمي بياخذ ٦». Claude continues Phase 5 to its complete
+closure (scope, gates on the router per the previous section, reviews, merges, deployment, exit) and does no
+Phase 6 work; Kimi Code takes Phase 6. Claude hands Kimi its Phase 6 state in HANDOFF (board row "Phase 6 full
+closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes. The earlier rows that gave
+Claude phases 5-20 stay in force for every phase not named here.
+
+
+## 2026-10-29 — Codex takes Phase 7; independent work may start before Phases 5 and 6 finish
+
+The user asked Codex (session 01a187fc): «والمرحله ٧ مين يستلمها لين ينهيها كامل انت ؟؟ تقدر الان ثبل نهايه ٥ و ٦».
+Codex takes responsibility for Phase 7 (Claude provider) through complete closure, including qualified release and
+required router deployment. Independent Phase 7 work starts now; this narrowly supersedes the earlier stop and
+sequential-work instruction for Phase 7. Claude continues Phase 5, Kimi Code Phase 6. Existing P7 work, PR42/PR46,
+qualified evidence, reviews and failures are preserved. This does not transfer Phase 8 or other phases, nor permit
+concurrent edits to another owner's files. The shared P7/P8 payload is reused under an explicit file lease.
+
+Starting early does not establish independence of final acceptance. The actual P6 runner/attestd/helper/B10 runtime,
+PR31 B7/B8/B9 integration and L12/B11 portal pieces required by B12 remain named dependencies. Full scope,
+authoritative gates and target-hardware acceptance on the router, mutations, integrated independent review,
+verified merges, required deployment, current HANDOFF/shared memory and the existing user acceptance requirements
+remain in force. No new LIVE, payment, secret access or user-only sign-in/RouterOS authorization is added.

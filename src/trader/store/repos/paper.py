@@ -24,10 +24,12 @@ from trader.store.repos.base import (
     sql_values,
 )
 from trader.store.repos.events import Outbox, read_events
+from trader.store.repos.paper_financial import PaperFinancialRepository
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_machine import EvidenceSource
+from trader_domain.paper_financial import PaperFinancialCut, PaperFinancialInputs, PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD, PaperMoneyCodec
 from trader_domain.paper_ports import (
     PaperFillFacts,
@@ -133,13 +135,23 @@ def _fill(facts: PaperFillFacts) -> PaperFillRow:
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
-    def __init__(self, owner: WriterThread) -> None:
+    def __init__(
+        self, owner: WriterThread, *,
+        financial_policy: PaperFinancialPolicy | None = None,
+        financial_source: PaperFinancialSource | None = None,
+    ) -> None:
         if type(owner) is not WriterThread or owner.settings.path.name != "paper.db":
             raise RepositoryError("ORIGINAL_PAPER_WRITER_REQUIRED")
         self.owner = owner
         self.context = AuditContext("SYSTEM", "paper.venue", RiskBook.PAPER)
         self.outbox = Outbox(owner)
         owner.call(self._home)
+        if (financial_policy is None) != (financial_source is None):
+            raise RepositoryError("PAPER_FINANCIAL_POLICY_AND_SOURCE_REQUIRED_TOGETHER")
+        self.financial = (
+            None if financial_policy is None or financial_source is None else
+            PaperFinancialRepository(owner, financial_policy, financial_source)
+        )
 
     @staticmethod
     def _home(writer: WriterConnection) -> None:
@@ -244,12 +256,36 @@ class PaperRepository:
             if actual_fill != expected_fill:
                 raise AuditIntegrityError("PAPER_FILL_MIRROR_CHANGED")
 
+    def _financial_native(self, writer: WriterConnection) -> tuple[PaperSaved, ...]:
+        if self.financial is None:
+            raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
+        scopes = {r.profile.capabilities.scope for r in self.financial.policy.instruments}
+        rows = [r for scope in scopes for r in self._read(writer, scope)]
+        return tuple(sorted(rows, key=lambda r: r.audit_sequence))
+
+    def financial_cut(self) -> PaperFinancialCut | None:
+        if self.financial is None:
+            raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
+
+        def read(writer: WriterConnection) -> PaperFinancialCut | None:
+            if self.financial is None:
+                raise RepositoryError("PAPER_FINANCIAL_NOT_BOUND")
+            return self.financial.read_pending(writer, self._financial_native(writer))
+
+        return self.owner.call(read)
+
+    def _validated_read(self, writer: WriterConnection, scope: VenueScope) -> tuple[PaperSaved, ...]:
+        rows = self._read(writer, scope)
+        if self.financial is not None:
+            self.financial.read_pending(writer, self._financial_native(writer))
+        return rows
+
     def latest(self, scope: VenueScope) -> PaperSaved | None:
-        rows = self.owner.call(lambda writer: self._read(writer, scope))
+        rows = self.owner.call(lambda writer: self._validated_read(writer, scope))
         return rows[-1] if rows else None
 
     def operation(self, scope: VenueScope, operation_id: str) -> PaperSaved | None:
-        rows = self.owner.call(lambda writer: self._read(writer, scope))
+        rows = self.owner.call(lambda writer: self._validated_read(writer, scope))
         return next((row for row in rows if row.transition.operation_id == operation_id), None)
 
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
@@ -261,7 +297,7 @@ class PaperRepository:
         ):
             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
         return self.owner.call(
-            lambda writer: tuple(row for row in self._read(writer, scope) if row.sequence > after)[
+            lambda writer: tuple(row for row in self._validated_read(writer, scope) if row.sequence > after)[
                 :limit
             ]
         )
@@ -342,7 +378,10 @@ class PaperRepository:
         if updated.rowcount != 1:
             raise RepositoryConflictError("PAPER_ORDER_CAS_LOST")
 
-    def _commit_pending(self, writer: WriterConnection, proposed: PaperTransition) -> PaperSaved:
+    def _commit_pending(
+        self, writer: WriterConnection, proposed: PaperTransition,
+        financial_inputs: PaperFinancialInputs | None = None,
+    ) -> PaperSaved:
         rows = self._read(writer, proposed.scope)
         duplicate = next(
             (row for row in rows if row.transition.operation_id == proposed.operation_id), None
@@ -359,6 +398,15 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_REVISION_OR_GENESIS_REFUSED")
         if previous is not None and proposed.utc_ns < previous.transition.utc_ns:
             raise RepositoryConflictError("PAPER_TIME_REGRESSION")
+        financial_cut = None
+        if self.financial is not None:
+            if financial_inputs is None:
+                raise RepositoryError("PAPER_FINANCIAL_CAPTURE_MISSING")
+            financial_cut = self.financial.propose_pending(
+                writer, self._financial_native(writer), proposed, financial_inputs
+            )
+        elif financial_inputs is not None:
+            raise RepositoryError("PAPER_FINANCIAL_CAPTURE_WITHOUT_OWNER")
         orders, fills = self._changes(writer, proposed)
         effects = {
             effect_key(row, money_codec=_MONEY_CODEC): effect_hash(row, money_codec=_MONEY_CODEC)
@@ -392,21 +440,32 @@ class PaperRepository:
         sequence = writer.query("SELECT seq FROM event_outbox WHERE event_id=?", (event_id,))[0][0]
         if type(sequence) is not int:
             raise AuditIntegrityError("PAPER_EVENT_SEQUENCE_CHANGED")
-        return PaperSaved(
+        saved = PaperSaved(
             transition=proposed,
             revision=revision,
             sequence=sequence,
             audit_sequence=audit.sequence,
             event_id=event_id,
         )
+        if self.financial is not None and financial_cut is not None:
+            self.financial.publish_pending(writer, saved, financial_cut)
+        return saved
 
     async def commit(self, transition: PaperTransition) -> PaperSaved:
         proposed = decode_transition(encode_transition(transition))
+        financial_inputs = None
+        if self.financial is not None:
+            known = self.operation(proposed.scope, proposed.operation_id)
+            if known is not None:
+                if encode_transition(known.transition) != encode_transition(proposed):
+                    raise RepositoryConflictError("PAPER_OPERATION_CONTENT_CHANGED")
+                return known
+            financial_inputs = self.financial.capture(proposed)
 
         def apply(writer: WriterConnection) -> PaperSaved:
             self._home(writer)
             with writer.transaction():
-                return self._commit_pending(writer, proposed)
+                return self._commit_pending(writer, proposed, financial_inputs)
 
         # WriterThread delivers only after the original FULL transaction exits.
         return await self.owner.run(apply)

@@ -832,11 +832,12 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
     ),
     Grant(
-        "src/trader/adapters/binance/trade_face.py",
+        "src/trader_domain/binance_write.py",
         "SCOPE-STREAM",
         "literal 'newOrderRespType'",
-        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
-        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+        "ARCHITECTURE AR-P-05 E8/E11; P5 AMENDMENT 5; PR20 review M1; the one pure request builder",
+        "Exact builder data only (moved unchanged from the face so TX1 storage and the face "
+        "share one builder); mandatory E8 AST guard; no I/O, HTTP or signing.",
     ),
     Grant(
         "src/trader/adapters/binance/trade_face.py",
@@ -896,6 +897,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Only the four frozen import/type-union/type-tuple/FULL_RESYNC isinstance contexts; "
         "mandatory AST guard refuses constructors, aliases, rebinding and extra uses; "
         "no stream I/O.",
+    ),
+    Grant(
+        "src/trader/execution/engine.py",
+        "SCOPE-LATER",
+        "class ExecEngine",
+        _PHASE_5 + " E11; section 2 steps 3-7; approved entry to plan, TX1, dispatch and OMS",
+        "Exact ExecEngine definition; injected admission, journal, face and OMS ports only, "
+        "no risk arithmetic, signing, network or trading-authority capability.",
     ),
     Grant(
         "src/trader/execution/oms.py",

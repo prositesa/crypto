@@ -12,13 +12,13 @@ import hashlib
 from typing import TYPE_CHECKING, Final
 
 from trader.adapters.binance.trade_face import DispatchContext
+from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.execution.ejournal import JournalChain
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.repos.base import load_row
 from trader.store.repos.models import DispatchRow
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
-from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.guard_wire import WriteRequest, decode, encode
 from trader_domain.risk_records import canonical_json
@@ -86,10 +86,16 @@ class StoreDispatchContexts:
     """
 
     def __init__(
-        self, journal: DbJournal, *, boot_id: str, chain: JournalChain | None = None
+        self,
+        journal: DbJournal,
+        *,
+        boot_id: str,
+        bounds: AcceptanceBounds,
+        chain: JournalChain | None = None,
     ) -> None:
         if (
-            type(journal) is not DbJournal
+            type(bounds) is not AcceptanceBounds
+            or type(journal) is not DbJournal
             or type(journal.owner) is not WriterThread
             or journal.clock is not journal.owner.clock
             or type(journal.timeout_ms) is not int
@@ -106,6 +112,7 @@ class StoreDispatchContexts:
         self._clock = journal.clock
         self._timeout_ms = journal.timeout_ms
         self._boot_id = boot_id
+        self._bounds = bounds
         self._chain = chain
 
     def _reading(self) -> int:
@@ -115,9 +122,11 @@ class StoreDispatchContexts:
         return value
 
     def _bound(self, record: DispatchRecord, before: int) -> tuple[DispatchContext, int]:
-        # The stored horizon is never a signing deadline: a request signed later than
-        # horizon - recvWindow could still be accepted after the horizon (P5 6, T3).
-        latest_sign = record.horizon_local_ns - record.recv_window_ms * NS_PER_MS
+        # The stored horizon is never a signing deadline. The context ends at the SAME last
+        # signing time the dispatcher uses (send_window: horizon - recvWindow - clock
+        # uncertainty - acceptance margin), so a request signed while it is served is
+        # still covered by the stored horizon (P5 6, T3; PR20 review).
+        _, latest_sign = send_window(record, self._bounds)
         if record.tx2_boot_id != self._boot_id or latest_sign <= before:
             raise DispatchContextError("DISPATCH_CONTEXT_STALE_TX2")
         wire = decode(WriteRequest, record.canonical_request)

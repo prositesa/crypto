@@ -1942,22 +1942,30 @@ _BUFFER_EVENT_TYPES: Final = (
     OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent,
     TradeLiteHint, ListenKeyExpired, StreamState
 )
-def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> bool:
     event = buffered.event
+    previous_effects = len(join.reducer_effects)
     issue = _event_problem(join.packet, buffered, join.now, join.limits)
     if issue is not None:
         join.note(issue, buffered, None)
-    elif isinstance(event, OrderEvent):
+        return False
+    if isinstance(event, OrderEvent):
         _apply_buffered_order(join, buffered, event)
     elif isinstance(event, AlgoEvent):
         _apply_buffered_algo(join, buffered, event)
     else:
+        # These native partial/lifecycle payloads are retained, never converted to
+        # a fabricated complete VenuePosition/AccountState/fill or healthy cache.
         code = (
             StreamJoinCode.FULL_RESYNC
             if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))
             else StreamJoinCode.UNSUPPORTED_PROJECTION
         )
         join.note(code, buffered, None)
+        return True
+    # Stale/superseded observations have not handled a later eligible delivery.
+    # Native unresolved contributions still consume their identity exactly once.
+    return len(join.reducer_effects) > previous_effects
 """)
     imports = [
         (node, alias)

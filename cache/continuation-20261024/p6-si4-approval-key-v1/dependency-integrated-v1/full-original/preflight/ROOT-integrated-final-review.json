@@ -1,0 +1,40 @@
+{
+  "status": "CLOSED0",
+  "findings_count": 0,
+  "findings": [],
+  "reviewer": "ROOT01a18144",
+  "source_head": "ab84768914b0b3120daced38d6c08e8e6b8527da",
+  "bundle": {
+    "controller.py": "cd68ce493ed62784a79cb563462419282f8e0ac19e7b3426f6e7b3ef3300baa9",
+    "common.py": "4714ecac9edf167b3f70d4b92a44d2a462a3d50f95ce2546a5c965a3426e3d59",
+    "policy.json": "bcced7579efc4a90276fc4b37bb301401e8ed6ba9d1a6cd4481d6157c749aedc"
+  },
+  "bundle_sha256": "a1077affef4b99b8b0c761c7381e5ab77ebaca40beb4fad5cb41447bbad0647a",
+  "wrapper_sha256": "8dce0c375fd0437990f903416da182abc6a8e9fb8a65698af0ce0e57e340ed3e",
+  "original_stock_wrapper_sha256": "5fe5f1ed498be7a33c6e446158a1af610b56ba58a015a75a3c5fb325696d7f50",
+  "stock_wrapper_AST_inverse_only_binder_hash_path_label_and_source_count": true,
+  "actual_current15_qualification_sha256": "610d503414e927b042034e4f41879b2c2bff5feb5956286d415ff111c1be8a62",
+  "actual_current15_raw": {
+    "A": {
+      "raw_sha256": "6ac15d795eaa1562c66bb4b67a186ea36e07cfca674302f9d6fa9ee3eeb4ed47",
+      "passed": 15,
+      "machine": "x86_64",
+      "zero_other": true
+    },
+    "B": {
+      "raw_sha256": "e8c29f8ec16eccfc9de86a6391c2e41d276c5bdff90a52b067a9d11551fa4009",
+      "passed": 15,
+      "machine": "x86_64",
+      "zero_other": true
+    },
+    "ARM": {
+      "raw_sha256": "6609a14147c79ef00658efcf70adede0973afc112b442f5e28df6fbe980b467d",
+      "passed": 15,
+      "machine": "aarch64",
+      "zero_other": true
+    }
+  },
+  "retained_source_finite_independent_reviews_bound": true,
+  "all_source_zip_current_inputs_proofs_actual_preflight_exact": true,
+  "scope": "Final integrated source/controller/stock wrapper and actual affected15 readiness for ONE original full gate; no full phase or full gate acceptance."
+}

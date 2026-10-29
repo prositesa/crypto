@@ -12,7 +12,7 @@
   },
   "owned_paths": [
     "src/trader/store/repos/execution.py",
-    "src/trader/service/trade_wiring.py",
+    "src/trader/sys/service/trade_wiring.py",
     "tests/unit/execution/test_ownership_supplier.py"
   ],
   "goal": "Actual Store-derived per-book instrument ownership and manual-lock supplier for existing OccupiedInstruments; fixed nativequeries and realStore tests, source before actual Engine dispatch composition.",
@@ -22,5 +22,9 @@
   "inputs_to_qualify": "Reuse original preflight while actual product pins held; source nowcontains acceptedRC12 plusmain39/E10source/context. Current e148 adds only ARM1x rejection tooldanswers; no ownership semantics changed. Qualify actual enum/schema/Store/lifecycle dependencies before code.",
   "gate_policy": "Native new/affected realStore/architecture scope only afterAST/requestchecks/sourcefreeze; retaincompleted37/finite14/E10timing+mutants byexactinputproof, no ARM/full/profiling untilseparaterelease.",
   "source_changes_now": 0,
-  "next": "ClaimonP20branchNow/row/summary+commit/push and ordinarysync before product; preserve originalriskcost/ARMtimeout and all evidence."
+  "next": "ClaimonP20branchNow/row/summary+commit/push and ordinarysync before product; preserve originalriskcost/ARMtimeout and all evidence.",
+  "namespace_path_correction": {
+    "prior_claim_sha256": "9c0f2bf90bfb1d0b85fd707f4ac4f3b96aa4b47532361c4dc2f652e29eff0025",
+    "reason": "Correct existing sys/service namespace to match released scope and original preflight675dc; no capability expansion."
+  }
 }

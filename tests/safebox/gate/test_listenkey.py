@@ -1,4 +1,8 @@
-"""sbox's own Binance listenKey against FakeBinance over TLS: create, keepalive, no DELETE (SI5)."""
+"""sbox's own Binance listenKey against FakeBinance over TLS: create, keepalive, no DELETE (SI5).
+
+Its requests are G18 GUARD-lane requests on the Binance pool: costed, never sent during the
+after-429 hold, and their 429 or 418 answers set that hold and raise HOLD_429 / BANNED_418.
+"""
 
 import copy
 import pickle
@@ -7,7 +11,9 @@ from dataclasses import dataclass
 
 import pytest
 
+from tests.contract.venue.faults import Fault, FaultKind
 from tests.contract.venue.fixtures import SYNTHETIC_API
+from tests.safebox.gate.fakes import Events
 from tests.safebox.gate.loopback import (
     LOOPBACK,
     Certs,
@@ -25,12 +31,14 @@ from trader_safebox import venues
 from trader_safebox.gate.http import Connector, rehearsal_origins
 from trader_safebox.gate.listenkey import LISTEN_METHODS, ListenKey, ListenKeys
 from trader_safebox.gate.senders import read_pool
-from trader_safebox.gate.weight import WeightBook
-from trader_safebox.venues import Kind
+from trader_safebox.gate.weight import WeightBook, WeightEvent
+from trader_safebox.guard.rules import GUARD_LANE_MAX
+from trader_safebox.venues import Kind, Minter
 from trader_safebox.wire import Venue
 
 FB_UTC_NS = 1_790_000_000_000_000_000
 MINUTE_NS = 60_000_000_000
+MS_NS = 1_000_000
 
 
 @dataclass
@@ -39,6 +47,14 @@ class World:
     server: HttpsFake
     keys: ListenKeys
     clock: VenueClock
+    weights: WeightBook
+    events: Events
+
+    def now_ms(self) -> int:
+        return self.clock.monotonic_ns() // MS_NS
+
+    def guard_room(self) -> int:
+        return self.weights.guard_room(Venue.BINANCE, now_ms=self.now_ms())
 
 
 @pytest.fixture(scope="module")
@@ -54,14 +70,17 @@ def _world(certs: Certs, source: StaticKeys) -> Iterator[World]:
         dict.fromkeys(("fapi.binance.com", "dapi.binance.com"), (LOOPBACK, server.port))
     )
     pool = read_pool()
+    weights = WeightBook()
+    events = Events()
     keys = ListenKeys(
         keys=source,
         opener=Connector(context=certs.client(), origins=origins, clock=clock),
         pool=pool,
-        weights=WeightBook(),
+        weights=weights,
+        events=events,
         clock=clock,
     )
-    yield World(venue, server, keys, clock)
+    yield World(venue, server, keys, clock, weights, events)
     pool.stop()
     server.stop()
 
@@ -179,6 +198,7 @@ def test_an_answer_that_is_not_exactly_one_plain_key_gives_no_key(certs: Certs) 
             ),
             pool=pool,
             weights=WeightBook(),
+            events=Events(),
             clock=clock,
         )
         assert [keys.create("USD_M") for _ in range(5)] == [None] * 5
@@ -186,3 +206,75 @@ def test_an_answer_that_is_not_exactly_one_plain_key_gives_no_key(certs: Certs) 
     finally:
         pool.stop()
         server.stop()
+
+
+# --- G18 ------------------------------------------------------------------------------------------
+
+
+def _row_weight(row: str) -> int:
+    return venues.build(Venue.BINANCE, "USD_M", row, {}, minter=Minter.GUARD).weight
+
+
+def test_each_request_is_costed_in_the_guard_lane(world: World) -> None:
+    new, keep = _row_weight("BN-UM-LISTEN-KEY-NEW"), _row_weight("BN-UM-LISTEN-KEY-KEEP")
+    assert new >= 1
+    assert keep >= 1
+    assert world.guard_room() == GUARD_LANE_MAX
+    key = world.keys.create("USD_M")
+    assert key is not None
+    assert world.guard_room() == GUARD_LANE_MAX - new
+    assert world.keys.keepalive(key)
+    assert world.guard_room() == GUARD_LANE_MAX - new - keep
+    assert world.events.rows == []
+
+
+def test_no_request_leaves_during_the_after_429_hold(world: World) -> None:
+    key = world.keys.create("USD_M")
+    assert key is not None
+    events = world.weights.note_response(
+        Venue.BINANCE, status=429, headers={}, now_ms=world.now_ms()
+    )
+    assert events == (WeightEvent.HOLD_429,)
+    room = world.guard_room()
+    assert world.keys.held_ms() == 60_000
+    assert world.keys.create("USD_M") is None
+    assert world.keys.create("COIN_M") is None  # fapi and dapi are one pool
+    assert not world.keys.keepalive(key)
+    assert [row.method for row in world.server.requests()] == ["POST"]
+    assert world.server.connections == 1
+    assert world.guard_room() == room  # a request held back costs nothing
+    world.clock.advance(60_000 * MS_NS)
+    assert world.keys.held_ms() == 0
+    assert world.keys.keepalive(key)
+    assert [row.method for row in world.server.requests()] == ["POST", "PUT"]
+
+
+@pytest.mark.parametrize(
+    ("kind", "raised"),
+    [
+        (FaultKind.RATE_429, ["HOLD_429"]),
+        (FaultKind.BAN_418, ["HOLD_429", "BANNED_418"]),
+    ],
+)
+def test_a_429_or_418_answer_sets_the_hold_and_raises_its_event(
+    world: World, kind: FaultKind, raised: list[str]
+) -> None:
+    world.venue.faults.append(Fault(kind, path="/fapi/v1/listenKey", method="POST"))
+    assert world.keys.create("USD_M") is None
+    assert world.events.kinds() == raised
+    assert all(fields == {"venue": "BINANCE"} for _, fields in world.events.rows)
+    assert world.keys.held_ms() == 60_000  # no Retry-After: the default 60 s
+    assert world.keys.create("USD_M") is None
+    assert world.keys.create("COIN_M") is None
+    assert len(world.server.requests()) == 1  # nothing else left during the hold
+
+
+def test_a_429_answer_to_a_keepalive_sets_the_hold_and_keeps_the_key(world: World) -> None:
+    key = world.keys.create("USD_M")
+    assert key is not None
+    world.venue.faults.append(Fault(FaultKind.RATE_429, path="/fapi/v1/listenKey", method="PUT"))
+    assert not world.keys.keepalive(key)
+    assert world.events.kinds() == ["HOLD_429"]
+    assert world.keys.held_ms() > 0  # a hold, not a lapsed key: the session waits it out
+    world.clock.advance(60_000 * MS_NS)
+    assert world.keys.keepalive(key)

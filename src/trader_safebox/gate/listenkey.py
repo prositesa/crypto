@@ -13,8 +13,12 @@ recorded, answered or relayed, and its one use is the private stream path of web
 The requests are the SI2 rows BN-UM/CM-LISTEN-KEY-NEW and -KEEP, built with minter GUARD and no
 parameters, authenticated with the API key header alone (Binance's USER_STREAM security: no
 timestamp and no signature), costed in the G18 GUARD lane and sent once each on a single-use
-connection of the read pool (never a write thread). A keepalive the venue does not answer with
-200 means the key is gone: the session creates a new one and reopens its stream.
+connection of the read pool (never a write thread). They are G18 requests like any other on the
+Binance pool (fapi and dapi): none leaves during the after-429 hold (G18 keeps only the guard's
+positionRisk and openAlgoOrders reads then), and every answer reaches ``WeightBook.note_response``,
+so a 429 or 418 here sets the hold and records HOLD_429 / BANNED_418 (the URGENT alarm) like an
+answer to gate.write (ATK-05). A keepalive the venue does not answer with 200 outside a hold means
+the key is gone: the session creates a new one and reopens its stream.
 """
 
 import json
@@ -31,8 +35,8 @@ from trader_safebox.gate.senders import (
     PoolStoppedError,
     SenderPool,
 )
-from trader_safebox.gate.server import Delivered, Undelivered
-from trader_safebox.gate.weight import WeightBook
+from trader_safebox.gate.server import Delivered, Events, Undelivered
+from trader_safebox.gate.weight import WeightBook, WeightEvent
 from trader_safebox.guard.rules import Lane
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.errors import VaultError
@@ -100,6 +104,10 @@ class ListenKey:
         """The user-stream path of the private session (websock.py) and nothing else."""
         return "/ws/" + self._value
 
+    def found_in(self, text: str) -> bool:
+        """True when ``text`` holds this key (websock.py never relays such a frame)."""
+        return self._value in text
+
 
 class ListenKeys:
     """Create and keep alive sbox's own listenKeys; there is no delete."""
@@ -111,6 +119,7 @@ class ListenKeys:
         opener: Opener,
         pool: SenderPool,
         weights: WeightBook,
+        events: Events,
         clock: Clock,
         timeout_s: float = REQUEST_TIMEOUT_S,
     ) -> None:
@@ -118,8 +127,20 @@ class ListenKeys:
         self._opener = opener
         self._pool = pool
         self._weights = weights
+        self._events = events
         self._clock = clock
         self._timeout = timeout_s
+
+    def _now_ms(self) -> int:
+        return self._clock.monotonic_ns() // _NS_PER_MS
+
+    def held_ms(self) -> int:
+        """What is left of the Binance pool's after-429 hold; no request leaves before it ends."""
+        return self._weights.hold_ms(Venue.BINANCE, now_ms=self._now_ms())
+
+    def _record(self, events: tuple[WeightEvent, ...]) -> None:
+        for event in events:
+            self._events.record(event.value, {"venue": Venue.BINANCE.value})
 
     def create(self, segment: str) -> ListenKey | None:
         """A new listenKey of ``segment`` (USD_M or COIN_M), or None."""
@@ -138,7 +159,8 @@ class ListenKeys:
             return None
 
     def keepalive(self, key: ListenKey) -> bool:
-        """True when the venue extended ``key``; False means it is gone (create a new one)."""
+        """True when the venue extended ``key``; otherwise False: the key is gone (create a new
+        one), unless ``held_ms`` shows a hold, which a later keepalive waits out."""
         if type(key) is not ListenKey:
             return False
         answer = self._send(key.segment, keep=True)
@@ -167,16 +189,29 @@ class ListenKeys:
         return request, canonical.weight
 
     def _send(self, segment: str, *, keep: bool) -> Delivered | Undelivered:
+        if self.held_ms() > 0:
+            return Undelivered(FaultPhase.CONNECT)  # G18: zero bytes and no cost during a hold
         built = self._request(segment, keep=keep)
         if built is None:
             return Undelivered(FaultPhase.CONNECT)
         request, weight = built
-        now_ms = self._clock.monotonic_ns() // _NS_PER_MS
-        self._weights.charge(Venue.BINANCE, Lane.GUARD, weight, now_ms=now_ms)
+        self._record(self._weights.charge(Venue.BINANCE, Lane.GUARD, weight, now_ms=self._now_ms()))
         try:
-            return self._pool.run(request.host, protect=False, work=lambda: self._exchange(request))
+            answer = self._pool.run(
+                request.host, protect=False, work=lambda: self._exchange(request)
+            )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)
+        if isinstance(answer, Delivered):
+            self._record(
+                self._weights.note_response(
+                    Venue.BINANCE,
+                    status=answer.status,
+                    headers=answer.headers,
+                    now_ms=self._now_ms(),
+                )
+            )
+        return answer
 
     def _exchange(self, request: sign.SignedRequest) -> Delivered | Undelivered:
         try:

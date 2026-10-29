@@ -9,15 +9,19 @@ operation.
 import json
 import threading
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from tests.safebox.gate.fakes import Events
 from tests.safebox.gate.loopback import (
     CLOCK,
+    KRAKEN_CHALLENGE,
     LOOPBACK,
     Certs,
+    DocFakeBinance,
     HttpsFake,
     StaticKeys,
     VenueClock,
@@ -30,6 +34,7 @@ from tests.safebox.gate.loopback import (
     make_certs,
     okx_key,
 )
+from trader_safebox.gate import websock
 from trader_safebox.gate.http import Connector, rehearsal_origins
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKeys
 from trader_safebox.gate.relay import Relay, Subscription
@@ -40,6 +45,7 @@ from trader_safebox.gate.websock import (
     STREAMS,
     PrivateSession,
     SessionError,
+    Streams,
     StreamSpec,
     bybit_auth,
     kraken_challenge,
@@ -51,11 +57,13 @@ from trader_safebox.gate.websock import (
     subscribe_frames,
 )
 from trader_safebox.gate.weight import WeightBook
+from trader_safebox.sign import wsauth
 from trader_safebox.vault.keys import HmacSigningKey
 from trader_safebox.vault.secret import Secret
 from trader_safebox.wire import Venue
 
 FB_UTC_NS = 1_790_000_000_000_000_000
+S_NS = 1_000_000_000
 SPEC = {spec.venue: spec for spec in reversed(STREAMS)}  # Binance: its USD_M stream
 ORDER_OPS = (
     "order", "batch-orders", "cancel-order", "amend-order", "order.create", "order.cancel",
@@ -74,6 +82,10 @@ def keys() -> StaticKeys:
             Venue.KRAKEN: kraken_key(),
         }
     )
+
+
+def pause(seconds: float) -> None:
+    threading.Event().wait(seconds)
 
 
 def wait_until(check: Callable[[], bool], timeout_s: float = 10.0) -> bool:
@@ -226,6 +238,30 @@ def test_the_venues_control_answers_are_not_relayed() -> None:
     assert relayable(Venue.BINANCE, '{"e":"ORDER_TRADE_UPDATE"}')
 
 
+@pytest.mark.parametrize(
+    ("venue", "frame"),
+    [
+        (Venue.KRAKEN, ('{"event":"subscribed","feed":"fills","api_key":"k",'
+                        '"original_challenge":"c","signed_challenge":"s"}')),
+        (Venue.KRAKEN, ('{"event":"unsubscribed","feed":"fills","api_key":"k",'
+                        '"original_challenge":"c","signed_challenge":"s"}')),
+        (Venue.KRAKEN, '{"event":"subscribed_failed","feed":"fills","api_key":"k"}'),
+        (Venue.KRAKEN, '{"event":"unsubscribed_failed","feed":"fills"}'),
+        (Venue.KRAKEN, '{"event":"pong"}'),
+        (Venue.KRAKEN, '{"feed":"fills","api_key":"k"}'),
+        (Venue.KRAKEN, '{"feed":"fills","original_challenge":"c"}'),
+        (Venue.KRAKEN, '{"feed":"fills","signed_challenge":"s"}'),
+        (Venue.BINANCE, '{"e":"listenKeyExpired","E":1,"listenKey":"abc"}'),
+        (Venue.BINANCE, '{"e":"listenKeyExpired","E":1}'),
+        (Venue.BINANCE, '{"e":"ACCOUNT_UPDATE","listenKey":"abc"}'),
+    ],
+)  # fmt: skip
+def test_answers_that_echo_a_session_secret_are_never_relayed(venue: Venue, frame: str) -> None:
+    assert not relayable(venue, frame)
+    assert relayable(Venue.KRAKEN, '{"feed":"fills","fills":[]}')
+    assert relayable(Venue.KRAKEN, '{"event":"info","version":1}')
+
+
 def test_a_stream_outside_the_allow_list_or_a_binance_stream_without_a_listen_key_is_refused(
     certs: Certs, relay: Relay
 ) -> None:
@@ -315,14 +351,19 @@ def test_okx_logs_in_before_it_subscribes_and_pings_with_its_text_ping(
 
 
 def test_kraken_answers_its_challenge_and_subscribes_every_feed(certs: Certs, relay: Relay) -> None:
+    """The fake answers each subscribe as Kraken does, echoing the API key, the challenge and the
+    signed challenge; none of them reaches core, nor a later frame that holds one of them."""
+    api_key, signed = wsauth.kraken(kraken_key(), challenge=KRAKEN_CHALLENGE)
     ws = WsFake(certs, Venue.KRAKEN)
     collected = Collected(relay.attach(Venue.KRAKEN))
     stop, thread = running(session(certs, SPEC[Venue.KRAKEN], ws, relay))
     try:
         assert ws.subscribed.wait(10)
+        ws.push(json.dumps({"feed": "notifications_auth", "notifications": [{"note": signed}]}))
         event = '{"feed":"fills","fills":[]}'
         ws.push(event)
         assert wait_until(lambda: collected.has(event))
+        assert collected.items == [None, event]  # the frame with the secret: withheld, a gap
     finally:
         stop.set()
         thread.join(10)
@@ -330,17 +371,41 @@ def test_kraken_answers_its_challenge_and_subscribes_every_feed(certs: Certs, re
     sent = [json.loads(frame) for frame in ws.received]
     assert sent[0] == {"event": "challenge", "api_key": kraken_key().api_key_id}
     assert [frame["feed"] for frame in sent[1:]] == list(KRAKEN_FEEDS)
-    assert not [item for item in collected.items if item is not None and "challenge" in item]
+    relayed = [item for item in collected.items if item is not None]
+    for secret in (api_key, KRAKEN_CHALLENGE, signed, "challenge", "api_key"):
+        assert not [item for item in relayed if secret in item], secret
 
 
-def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
-    certs: Certs, relay: Relay
-) -> None:
+@dataclass
+class BinanceWorld:
+    clock: VenueClock
+    venue: DocFakeBinance
+    server: HttpsFake
+    ws: WsFake
+    weights: WeightBook
+    listen: ListenKeys
+
+    def methods(self) -> list[str]:
+        return [row.method for row in self.server.requests()]
+
+    def hold(self, retry_after_s: int) -> None:
+        now_ms = self.clock.monotonic_ns() // 1_000_000
+        headers = {"Retry-After": str(retry_after_s)}
+        self.weights.note_response(Venue.BINANCE, status=429, headers=headers, now_ms=now_ms)
+
+    def session(self, certs: Certs, relay: Relay) -> PrivateSession:
+        spec = SPEC[Venue.BINANCE]
+        return session(certs, spec, self.ws, relay, listen=self.listen, clock=self.clock)
+
+
+@pytest.fixture
+def binance(certs: Certs) -> Iterator[BinanceWorld]:
     clock = VenueClock(utc_ns=FB_UTC_NS)
     venue = fake_binance(clock)
     server = HttpsFake(certs, binance_model(venue))
     ws = WsFake(certs, Venue.BINANCE, listen_keys=lambda: set(venue.listenkeys))
     pool = read_pool()
+    weights = WeightBook()
     listen = ListenKeys(
         keys=keys(),
         opener=Connector(
@@ -349,29 +414,129 @@ def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
             clock=clock,
         ),
         pool=pool,
-        weights=WeightBook(),
+        weights=weights,
+        events=Events(),
         clock=clock,
     )
+    yield BinanceWorld(clock, venue, server, ws, weights, listen)
+    pool.stop()
+    ws.stop()
+    server.stop()
+
+
+def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
+    certs: Certs, relay: Relay, binance: BinanceWorld
+) -> None:
     collected = Collected(relay.attach(Venue.BINANCE))
-    target = session(certs, SPEC[Venue.BINANCE], ws, relay, listen=listen, clock=clock)
-    stop, thread = running(target)
+    stop, thread = running(binance.session(certs, relay))
     try:
-        assert ws.subscribed.wait(10)
-        (value,) = venue.listenkeys
-        assert ws.paths == ["/ws/" + value]
+        assert binance.ws.subscribed.wait(10)
+        (value,) = binance.venue.listenkeys
+        assert binance.ws.paths == ["/ws/" + value]
         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
-        ws.push(event)
+        binance.ws.push(event)
         assert wait_until(lambda: collected.has(event))
-        clock.advance((KEEPALIVE_S + 1) * 1_000_000_000)
-        assert wait_until(lambda: [row.method for row in server.requests()] == ["POST", "PUT"])
+        binance.clock.advance((KEEPALIVE_S + 1) * S_NS)
+        assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
     finally:
         stop.set()
         thread.join(10)
-        pool.stop()
-        ws.stop()
-        server.stop()
-    assert ws.received == []
+    assert binance.ws.received == []
     assert not [item for item in collected.items if item is not None and value in item]
+
+
+def test_listen_key_expired_is_never_relayed_and_ends_the_session(
+    certs: Certs, relay: Relay, binance: BinanceWorld
+) -> None:
+    collected = Collected(relay.attach(Venue.BINANCE))
+    stop, thread = running(binance.session(certs, relay))
+    try:
+        assert binance.ws.subscribed.wait(10)
+        (value,) = binance.venue.listenkeys
+        binance.ws.push(json.dumps({"e": "ACCOUNT_UPDATE", "note": value}))
+        event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
+        binance.ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert collected.items == [None, event]  # the frame with the key: withheld, a gap
+        binance.ws.push(json.dumps({"e": "listenKeyExpired", "E": 1, "listenKey": value}))
+        thread.join(10)
+        assert not thread.is_alive()  # ended by itself: the next session creates a new key
+    finally:
+        stop.set()
+        thread.join(10)
+    assert collected.has(None)
+    assert collected.items == [None, event, None]
+    assert binance.ws.received == []
+
+
+def test_a_keepalive_the_venue_refuses_ends_the_session(
+    certs: Certs, relay: Relay, binance: BinanceWorld
+) -> None:
+    collected = Collected(relay.attach(Venue.BINANCE))
+    stop, thread = running(binance.session(certs, relay))
+    try:
+        assert binance.ws.subscribed.wait(10)
+        binance.clock.advance(61 * 60 * S_NS)  # the key lapsed (60 min) before its keepalive
+        thread.join(10)
+        assert not thread.is_alive()
+    finally:
+        stop.set()
+        thread.join(10)
+    assert binance.methods() == ["POST", "PUT"]
+    assert collected.has(None)
+
+
+def test_a_keepalive_due_during_a_g18_hold_waits_for_its_end(
+    certs: Certs, relay: Relay, binance: BinanceWorld
+) -> None:
+    stop, thread = running(binance.session(certs, relay))
+    try:
+        assert binance.ws.subscribed.wait(10)
+        binance.hold(retry_after_s=2_000)  # held until 2,010 s from now
+        binance.clock.advance((KEEPALIVE_S + 1) * S_NS)  # the keepalive is due, but held
+        pause(1.5)
+        assert binance.methods() == ["POST"]
+        assert thread.is_alive()  # a hold is not a lapsed key: the session goes on
+        binance.clock.advance(300 * S_NS)  # the hold ended; the key (60 min) still lives
+        assert wait_until(lambda: binance.methods() == ["POST", "PUT"])
+        pause(0.6)
+        assert thread.is_alive()
+    finally:
+        stop.set()
+        thread.join(10)
+
+
+def test_streams_wait_out_a_g18_hold_before_the_next_binance_session(
+    certs: Certs, relay: Relay, binance: BinanceWorld
+) -> None:
+    collected = Collected(relay.attach(Venue.BINANCE))
+    binance.hold(retry_after_s=2_000)
+    streams = Streams([binance.session(certs, relay)], pauses_s=(0.01,))
+    streams.start()
+    try:
+        assert wait_until(lambda: collected.has(None))
+        pause(0.5)
+    finally:
+        streams.stop()
+    collected.has(None)
+    assert collected.items == [None]  # one session, refused with zero bytes; then the hold
+    assert binance.server.requests() == []
+    assert binance.server.connections == 0
+    assert binance.ws.paths == []
+
+
+def test_a_frame_outside_the_grammar_is_refused_before_it_is_sent(
+    certs: Certs, relay: Relay, bybit_ws: WsFake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    order = '{"op":"order.create","args":[{"symbol":"BTCUSDT"}]}'
+    monkeypatch.setattr(websock, "subscribe_frames", lambda _venue: (order,))
+    collected = Collected(relay.attach(Venue.BYBIT))
+    stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay))
+    thread.join(5)
+    stop.set()
+    thread.join(10)
+    assert collected.has(None)
+    assert [json.loads(frame)["op"] for frame in bybit_ws.received] == ["auth"]
 
 
 def test_a_venue_without_a_key_opens_nothing_and_leaves_a_gap(

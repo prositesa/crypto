@@ -1,0 +1,51 @@
+{
+  "status": "GREEN",
+  "reason": "actual new CID consumer imports combined RiskInputs/native-PAPER type closure; changed source/config/dependency union receives only scoped two-file preflight",
+  "source_pins": {
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "tests/unit/risk/test_native_client_reference.py": "e156a5488860e6ce1986554ad29b1833a42c63f247a86fb7c52a98695099ce3e"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/risk_intent.py",
+        "tests/unit/risk/test_native_client_reference.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\dependency-native-cid-union-f3e0-v1\\mypy-cache",
+        "src/trader_domain/risk_intent.py",
+        "tests/unit/risk/test_native_client_reference.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "native44_replayed": false,
+  "whole_strict_replayed": false,
+  "functional": 0,
+  "native": 0
+}

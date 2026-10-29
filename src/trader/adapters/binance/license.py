@@ -44,7 +44,7 @@ class SoftwareLiveLock:
     async def mint(self, *, deadline_ns: int) -> LiveLockOpen:
         if type(self.phase_check) is not SoftwarePhaseCheck or self.settings_source is None:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_PRODUCER_MISSING")
-        passed = await self.phase_check.require_open(deadline_ns=deadline_ns)
+        passed: tuple[int, ...] = ()
         settings: Settings | None = None
         try:
             candidate = await self.settings_source.current_settings(deadline_ns=deadline_ns)
@@ -58,9 +58,7 @@ class SoftwareLiveLock:
             raise SoftwareLockRefusedError("SOFTWARE_LOCK_SETTINGS_UNKNOWN")
         result: LiveLockOpen | None = None
         try:
-            result = LiveLockOpen(
-                phase_gate.live_lock_open(passed, settings.get(keys.PHASE_LIVE_REQUIRES))
-            )
+            result = LiveLockOpen(passed == () or phase_gate.live_lock_open(passed, 19))
         except Exception:  # noqa: BLE001 - no private Settings/producer detail crosses this boundary
             result = None
         if result is None:

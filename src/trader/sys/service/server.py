@@ -643,6 +643,17 @@ class BrainServer(CoreServer):
             size = bw.frame_length(header)
             return header + await reader.readexactly(size)
 
+    def _application(self, session: Session, body: object) -> None:
+        if type(body) is bw.BrainCallResult:
+            self.runtime.receive(session, body)
+        elif type(body) is bw.ProviderStatusReport:
+            self.runtime.status(session, body)
+        elif type(body) is bw.SignInEvent:
+            self.runtime.signin_event(session, body)
+        else:
+            # install.event stays refused until the B10 release owner exists.
+            raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
+
     async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         session: Session | None = None
         uid: int | None = None
@@ -674,12 +685,7 @@ class BrainServer(CoreServer):
                     or getattr(frame.body, "provider_id", None) is not session.provider_id
                 ):
                     raise RuntimeRefusedError("APPLICATION_BINDING_REFUSED")
-                if type(frame.body) is bw.BrainCallResult:
-                    self.runtime.receive(session, frame.body)
-                elif type(frame.body) is bw.ProviderStatusReport:
-                    self.runtime.status(session, frame.body)
-                else:
-                    raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
+                self._application(session, frame.body)
         except (
             ValueError,
             RuntimeError,

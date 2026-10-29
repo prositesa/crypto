@@ -109,9 +109,13 @@ def _native_group() -> int:
     if group not in {*os.getgroups(), os.getegid()}:
         raise RuntimeRefusedError("NATIVE_BRAINRUN_MEMBERSHIP_REQUIRED")
     parent = _BRAIN_SOCKET.parent
-    if parent.resolve(strict=True) != parent:
+    try:
+        resolved, info = parent.resolve(strict=True), parent.lstat()
+    except OSError:
+        # A missing IMAGE socket directory is a refusal, never created here.
+        raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED") from None
+    if resolved != parent:
         raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED")
-    info = parent.lstat()
     if (
         not stat.S_ISDIR(info.st_mode)
         or info.st_uid != _CORE_UID

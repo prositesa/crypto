@@ -88,13 +88,13 @@ def hello() -> RunnerHello:
     )
 
 
-def connect(runtime: BrainRuntime, channel: Channel) -> Session:
+def connect(runtime: BrainRuntime, channel: Channel, account: str = ACCOUNT) -> Session:
     session = runtime.attach(1131, hello(), channel)
     runtime.status(
         session,
         ProviderStatusReport(
             provider_id=P,
-            account_id=ACCOUNT,
+            account_id=account,
             installed=True,
             cli_version="2.1.292",
             tree_sha256=TREE,
@@ -120,7 +120,7 @@ def owner(journal: BrainJournal, clock: ManualClock, *, charter: bool = False) -
     )
 
 
-def probe(clock: ManualClock, index: int = 0) -> BrainJob:
+def probe(clock: ManualClock, index: int = 0, account: str = ACCOUNT) -> BrainJob:
     row = debit(clock, index)
     native = BrainCallRequest(
         request_id=row.request_id,
@@ -133,7 +133,7 @@ def probe(clock: ManualClock, index: int = 0) -> BrainJob:
         system_text="",
         user_text="Return the fixed Core echo",
         model_id=old.MODEL,
-        account_id=ACCOUNT,
+        account_id=account,
         deadline_utc_ns=row.deadline_utc_ns,
     )
     return BrainJob(P, native, None, None, 0, 0, None, "unit-echo")
@@ -143,6 +143,7 @@ def answer(clock: ManualClock, job: BrainJob, **changes: object) -> BrainCallRes
     text = json.dumps({"ok": True, "echo": "unit-echo"})
     fields: dict[str, object] = {
         "request_id": job.request.request_id,
+        "account_id": job.request.account_id,
         "output_json": text,
         "output_sha256": hashlib.sha256(text.encode()).hexdigest(),
         "model_reported": old.MODEL,

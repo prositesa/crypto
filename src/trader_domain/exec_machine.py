@@ -2727,6 +2727,8 @@ class TradeRecord:
     entry_to_stop_window_ns: int | None
     slippage_bps: Decimal | None
     verification_latency_ns: int | None
+    reduced_quantity: Decimal = Decimal(0)
+    """Own opposite-side reduce/close/stop/take-profit fills; filled_quantity never shrinks."""
 
     def __post_init__(self) -> None:
         if (
@@ -2749,6 +2751,8 @@ class TradeRecord:
             or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
         ):
             raise ValueError("E2_INVALID_TRADE")
+        if not _decimal(self.reduced_quantity) or self.reduced_quantity > self.filled_quantity:
+            raise ValueError("E2_INVALID_TRADE_QUANTITY")
         if (
             type(self.entry_client_ids) is not tuple
             or self.entry_client_id not in self.entry_client_ids
@@ -2787,6 +2791,12 @@ class TradeRecord:
         if self.slippage_bps is not None and not _decimal(abs(self.slippage_bps)):
             raise ValueError("E2_INVALID_TRADE")
 
+    @property
+    def open_quantity(self) -> Decimal:
+        """Entry fills less own reductions: the size this trade still holds."""
+        with localcontext(_ARITHMETIC):
+            return self.filled_quantity - self.reduced_quantity
+
 
 @dataclass(frozen=True, slots=True)
 class TradeFillEvidence:
@@ -2816,32 +2826,95 @@ type TradeEvidence = (
 )
 
 
+_REDUCING_ROLES: Final = frozenset(
+    {
+        "red",
+        "cls",
+        "stp",
+        "tkp",
+        "trl",
+        "emg",
+        "bkp",
+        "brc",
+        "lqr",
+        "xsc",
+        "kfl",
+        "lgu",
+        "gps",
+        "gfl",
+        "gfd",
+    }
+)
+
+
+def _trade_reduce_fill(record: TradeRecord, fill: VenueFill) -> bool:
+    """An own opposite-side fill of a reducing role on this trade's book and instrument.
+
+    Entry roles (ent, add, rpl, man) and drills never reduce a trade; an unbound or
+    foreign opposite fill stays a binding mismatch for the caller.
+    """
+    cid = fill.client_id
+    return (
+        (fill.scope, fill.key, fill.ownership) == (record.scope, record.key, Ownership.OWN)
+        and fill.side is (Side.SELL if record.entry_side is Side.BUY else Side.BUY)
+        and cid is not None
+        and OWN_CLIENT_ID_RE.fullmatch(cid) is not None
+        and cid[:3] in _REDUCING_ROLES
+        and cid[3] == _BOOK_LETTER[record.scope.book]
+    )
+
+
+@dataclass(slots=True)
+class _TradeFillBatch:
+    seen: set[tuple[str, str]]
+    quantity: Decimal = Decimal(0)
+    cost: Decimal = Decimal(0)
+    reduced: Decimal = Decimal(0)
+
+
+def _trade_fill_batch(record: TradeRecord, fills: tuple[VenueFill, ...]) -> _TradeFillBatch:
+    """New entry fills (quantity, cost) and own reductions, each native identity once."""
+    batch = _TradeFillBatch(set(record.fill_ids))
+    for raw in fills:
+        fill = VenueFill.model_validate(raw, strict=True)
+        reducing = _trade_reduce_fill(record, fill)
+        if not reducing and (
+            (fill.scope, fill.key, fill.side, fill.ownership)
+            != (record.scope, record.key, record.entry_side, Ownership.OWN)
+            or fill.client_id not in record.entry_client_ids
+        ):
+            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
+        identity = (fill.order_id, fill.trade_id)
+        if identity in batch.seen:
+            continue
+        batch.seen.add(identity)
+        with localcontext(_ARITHMETIC):
+            if reducing:
+                batch.reduced += fill.quantity
+            else:
+                batch.quantity += fill.quantity
+                batch.cost += fill.quantity * fill.price
+    return batch
+
+
 def _trade_fills(
     record: TradeRecord, evidence: TradeFillEvidence
 ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
     if record.state is TradeState.CLOSED or type(evidence.fills) is not tuple:
         raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
     _time(evidence.observed_mono_ns)
-    seen = set(record.fill_ids)
-    quantity = Decimal(0)
-    cost = Decimal(0)
-    for raw in evidence.fills:
-        fill = VenueFill.model_validate(raw, strict=True)
-        if (fill.scope, fill.key, fill.side, fill.ownership) != (
-            record.scope,
-            record.key,
-            record.entry_side,
-            Ownership.OWN,
-        ) or fill.client_id not in record.entry_client_ids:
-            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
-        identity = (fill.order_id, fill.trade_id)
-        if identity not in seen:
-            seen.add(identity)
-            with localcontext(_ARITHMETIC):
-                quantity += fill.quantity
-                cost += fill.quantity * fill.price
+    batch = _trade_fill_batch(record, evidence.fills)
+    seen, quantity, cost = batch.seen, batch.quantity, batch.cost
+    with localcontext(_ARITHMETIC):
+        reduced_total = record.reduced_quantity + batch.reduced
+    if reduced_total > record.filled_quantity + quantity:
+        # More reduced than this trade ever filled: not attributable, never a flip.
+        raise ValueError("E2_TRADE_REDUCE_EXCEEDS_FILL")
     if quantity == 0:
-        return record, ()
+        if batch.reduced == 0:
+            return record, ()
+        # A reduction never weakens a verified cover (reduce-only or closePosition).
+        return replace(record, reduced_quantity=reduced_total, fill_ids=tuple(sorted(seen))), ()
     first = record.first_fill_mono_ns
     if first is None:
         first = evidence.observed_mono_ns
@@ -2865,6 +2938,7 @@ def _trade_fills(
         record,
         state=state,
         filled_quantity=total,
+        reduced_quantity=reduced_total,
         fill_ids=tuple(sorted(seen)),
         first_fill_mono_ns=first,
         protection_verified_mono_ns=None,

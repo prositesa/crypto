@@ -1,0 +1,101 @@
+{
+  "status": "OWNED_SOURCE_STATIC_READY_FOR_ONE_JOINT_QUIET_FUNCTIONAL_PREFLIGHT_NOT_NATIVE",
+  "base": "c6532217eb905bbd33faa6f0d84bbc765484a545",
+  "native": false,
+  "functional_complete_path": false,
+  "checks": {
+    "src/trader_domain/paper_financial.py": {
+      "old_defs": 68,
+      "all_old_defs_AST_held": true,
+      "new_sha256": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429"
+    },
+    "src/trader/risk/paper_financial.py": {
+      "old_defs": 1,
+      "all_old_defs_AST_held": true,
+      "new_sha256": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1"
+    },
+    "src/trader_domain/paper_cash.py": {
+      "old_defs": 20,
+      "all_old_defs_AST_held": true,
+      "new_sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+    },
+    "src/trader_domain/risk_aggregate.py": {
+      "freshness_body_AST_held": true,
+      "new_sha256": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c"
+    },
+    "tests/unit/risk/engine_support.py": {
+      "all_old_assert_AST_held": true,
+      "all_test_names_parameters_decorators_counts_held": true,
+      "new_sha256": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1"
+    },
+    "tests/unit/risk/gate_support.py": {
+      "all_old_assert_AST_held": true,
+      "all_test_names_parameters_decorators_counts_held": true,
+      "new_sha256": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151"
+    },
+    "tests/unit/risk/strategies.py": {
+      "all_old_assert_AST_held": true,
+      "all_test_names_parameters_decorators_counts_held": true,
+      "new_sha256": "734c90410a94baf892de8ffbde246ee98fd82292508a86438f9a973d4e8cab13"
+    },
+    "tests/unit/risk/fakes.py": {
+      "all_old_assert_AST_held": true,
+      "all_test_names_parameters_decorators_counts_held": true,
+      "new_sha256": "3733ef3b318694e02392c450bfba068bb646ce5d144cd87c0ffd386cb77595c8"
+    }
+  },
+  "protected": {
+    "src/trader_domain/risk_sizing.py": {
+      "byte_held": true,
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "src/trader_domain/risk_records.py": {
+      "byte_held": true,
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+    },
+    "src/trader_domain/risk_state.py": {
+      "byte_held": true,
+      "sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f"
+    },
+    "src/trader_domain/guard_wire.py": {
+      "byte_held": true,
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "src/trader_domain/contract_family.py": {
+      "byte_held": true,
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "src/trader/risk/prepared.py": {
+      "byte_held": true,
+      "sha256": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2"
+    }
+  },
+  "old_cash_text_equivalence": {
+    "original_venue_text_function_AST_exact": true,
+    "oldcash20model_function_AST_exact": true,
+    "schema_and_strict_values_control": "test_cash_import_edge_preserves_strict_text_and_json_schema authored notrununtiljointwindow"
+  },
+  "pins": {
+    "src/trader/risk/paper_financial.py": "fea26b0e48494f402b2f8ea3000f61834c106cff53531a9f24d26b996ef516f1",
+    "src/trader_domain/paper_financial.py": "6ed2e214b59254bb138dc5503e581e69e0092302871485a0caa9dd09d4f95429",
+    "src/trader_domain/risk_inputs.py": "83b004827470075e4789ea524d50db70f43188664794a13a7f72de6daf0ca82c",
+    "src/trader_domain/risk_ports.py": "ce5bda05916ade3998abcc6bd3c9e841abc062207c9b4c2978f24aa6727ba06d",
+    "src/trader/risk/inputs.py": "8b758968959ca63e7b643bb490bdfae3515057591a30b6b09637dc68f9aa147a",
+    "src/trader_domain/risk_ceilings.py": "a701e97ef4185e5e3435e2bf6966976b4a310dc5a7ff9cfa0f4fc88567481ba1",
+    "src/trader_domain/risk_book.py": "adda06edb8a09ab369864034b9df6b954e8dc28ea845d09dfabc8a56e652f131",
+    "src/trader_domain/risk_evaluate.py": "81b97b13482353811f9dc5d1ddfeb941ada1ef7c9fbb8ea92b34dd7b965cdcd4",
+    "src/trader_domain/risk_verify.py": "b678ef28f86fead6f83f48e224b8af83408cd72f154db3f66e0e341d27b10480",
+    "src/trader_domain/paper_cash.py": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296",
+    "tests/unit/risk/test_paper_native_inputs.py": "851d49ae4097f3e0d235ffbb79a4ed5428e438d552d43b51ded6bcba6c5806a4",
+    "src/trader_domain/risk_aggregate.py": "d334659046ac203aa1ebf8e4f63e52c5a5321533581ff6824fa779e8cbb3b49c",
+    "tests/unit/risk/engine_support.py": "d231b42da079410ab2d4a7e9c17f383636fcb54b3220ae52632e9a97043a3aa1",
+    "tests/unit/risk/gate_support.py": "a34a909ab4076d13ece80f209017659e7dbc8079327cc041bf6a5566456ea151",
+    "tests/unit/risk/strategies.py": "734c90410a94baf892de8ffbde246ee98fd82292508a86438f9a973d4e8cab13",
+    "tests/unit/risk/fakes.py": "3733ef3b318694e02392c450bfba068bb646ce5d144cd87c0ffd386cb77595c8"
+  },
+  "static_receipts": [
+    "phase-closure-owned-complete-static-batch-v2.json (15unchangedtargetfiles noissues; newtestonlyfailed)",
+    "phase-closure-owned-complete-static-batch-v3.json86d8414c (newtestfailed-onlyrepairPASS/all15held)",
+    "phase-closure-owned-reader-text-static-v1.json54627ba1 (finalnewtestRuff/strictmypyPASS)"
+  ]
+}

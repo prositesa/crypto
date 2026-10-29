@@ -719,7 +719,8 @@ def test_the_router_side_refuses_any_uid_but_its_own(tmp_path: Path) -> None:
 # --- the laptop side with a fake ssh/scp runner -------------------------------------------------
 def _result(steps: Mapping[str, Any], *, machine: str = "aarch64") -> dict[str, Any]:
     setup = {"snapshot": {"exit": 0}, "venv": {"exit": 0}}
-    return {"machine": machine, "complete": True, "steps": {**setup, **steps}}
+    side = {"run": RUN, "stale_lock": "", "swept": []}  # what router-inner reports of itself
+    return {"machine": machine, "complete": True, "steps": {**setup, **steps}, "router": side}
 
 
 def _leg(leg: str, report: object, code: int = 0) -> dict[str, Any]:
@@ -840,7 +841,8 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
     )
     summary = json.loads((laptop / "summary.json").read_text("utf-8"))
     assert summary["router"] == {"host": TARGET.host, "run": f"/data/test-runs/{RUN}",
-                                 "removed": True}  # fmt: skip
+                                 "removed": True, "stale_lock": "", "swept": []}  # fmt: skip
+    assert (summary["verdict"], summary["machine"]) == ("GREEN", "aarch64")
     assert summary["pack"]["refused"] == {"secret directory": 1, "secret name": 1}
     assert (laptop / "router-pytest-A.log").is_file()
 
@@ -1006,8 +1008,8 @@ ROUTER_MOUNTINFO = "\n".join(ROUTER_MOUNTS)
 
 def test_the_jail_makes_every_mount_read_only_but_the_parts_own() -> None:
     part, venv = f"/data/test-runs/{RUN}/A", f"/data/test-venv/{KEY}"
-    private = {gate.TMP_MOUNT: f"{part}/{TMP}", SHM: f"{part}/shm"}
-    plan = gate.jail_plan(ROUTER_MOUNTINFO, part, venv, private)
+    private = {gate.TMP_MOUNT: f"{part}/{TMP}"}
+    plan = gate.jail_plan(ROUTER_MOUNTINFO, part, venv, private, gate.JAIL_TMPFS)
     readonly = gate.MS_REMOUNT | gate.MS_BIND | gate.MS_RDONLY
     locked = gate.MS_NOSUID | gate.MS_NODEV
     assert plan == [
@@ -1015,7 +1017,9 @@ def test_the_jail_makes_every_mount_read_only_but_the_parts_own() -> None:
         gate.MountStep(part, part, gate.MS_BIND),
         gate.MountStep(venv, venv, gate.MS_BIND),
         gate.MountStep(f"{part}/{TMP}", gate.TMP_MOUNT, gate.MS_BIND),
-        gate.MountStep(f"{part}/shm", SHM, gate.MS_BIND),
+        gate.MountStep(
+            "tmpfs", SHM, gate.MS_NOSUID | gate.MS_NODEV, "tmpfs", "size=65536k,mode=1777"
+        ),  # a tmpfs: tests judge /dev/shm by its type
         gate.MountStep("", "/", readonly | gate.MS_NODEV),
         gate.MountStep("", "/home/trader", readonly | locked),
         gate.MountStep("", "/data", readonly | locked),

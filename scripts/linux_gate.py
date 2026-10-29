@@ -42,7 +42,7 @@ stale only when that group has no process left), under ``ionice -c 2 -n 7`` and 
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
 database, scratch, HOME and TMPDIR) and runs CONFINED (``jail_plan``, ``enter_jail``): new user,
 mount and network namespaces in which every mount is read-only except that part's directory and
-the venv, /tmp, /var/tmp and /dev/shm are that part's own, only a loopback interface exists, and
+the venv, /tmp and /var/tmp are that part's own, /dev/shm a fresh tmpfs, only a loopback exists, and
 each process may hold ``ROUTER_DATA_LIMIT`` bytes of data. The inner run checks the confinement
 first (step ``jail``) and runs no test without it. ``result.json`` is copied back and the run
 directory removed on success, failure and Ctrl-C: ``router-clean`` stops the run's process group
@@ -55,7 +55,13 @@ is read-only to every test process.
 Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
 way round): the router has no root, so there is no UID peer broker (scripts/
 linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
-tests/safebox/gate/test_admission.py cannot pass there; the memory limit is per process
+tests/safebox/gate/test_admission.py cannot pass there; inside the jail's user namespace (an
+unprivileged one may map only uid 1000) a root-owned path such as / reads as owned by the
+overflow uid 65534, so the tests that require root-owned ancestors (the vault's directory checks,
+tests/unit/vault/test_vault_states.py: 16 errors in the first router run, 2026-10-29) fail there.
+A dedicated test container on the router (root inside it, only /data/test-runs and
+/data/test-venv mounted; RouterOS commands the user runs) would remove these differences. Further:
+the memory limit is per process
 (RLIMIT_DATA), not one cgroup for the leg; git-ignored files are never sent (the Docker snapshot
 copies the whole working tree); the Hypothesis database starts empty in every run. No limit is
 relaxed and no skip is allowed to hide these differences.
@@ -356,13 +362,12 @@ ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
 ROUTER_DATA_LIMIT: Final = 4 * 1024**3
 JAIL_KEPT_MOUNTS: Final = ("/proc", "/sys", "/dev")
 TMP_MOUNT: Final = "/tmp"  # noqa: S108 - a mount point the jail covers, never written here
-JAIL_PRIVATE: Final[Mapping[str, str]] = {
-    TMP_MOUNT: "tmp",
-    "/var/tmp": "tmp",  # noqa: S108
-    "/dev/shm": "shm",  # noqa: S108
-}
+JAIL_PRIVATE: Final[Mapping[str, str]] = {TMP_MOUNT: "tmp", "/var/tmp": "tmp"}  # noqa: S108
+# /dev/shm stays a tmpfs (tests judge it by its file system), a fresh one of the size the
+# container's own has, so no part sees the product's shared memory.
+JAIL_TMPFS: Final[Mapping[str, str]] = {"/dev/shm": "size=65536k,mode=1777"}  # noqa: S108
 MOUNTINFO_FIELDS: Final = 6  # a mountinfo line has at least: id parent dev root point options
-PART_DIRECTORIES: Final = ("scratch", "home", "tmp", "shm")
+PART_DIRECTORIES: Final = ("scratch", "home", "tmp")
 # mount(2) flags and the interface flags of the loopback (linux/fs.h, linux/if.h, linux/sockios.h).
 MS_RDONLY: Final = 0x1
 MS_NOSUID: Final = 0x2
@@ -2133,11 +2138,13 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
 
 @dataclass(frozen=True, slots=True)
 class MountStep:
-    """One mount(2) call of the jail ("" = no source)."""
+    """One mount(2) call of the jail ("" = no source, no file system type, no options)."""
 
     source: str
     target: str
     flags: int
+    fstype: str = ""
+    options: str = ""
 
 
 def parse_mounts(mountinfo: str) -> list[tuple[str, frozenset[str]]]:
@@ -2152,17 +2159,27 @@ def parse_mounts(mountinfo: str) -> list[tuple[str, frozenset[str]]]:
     return mounts
 
 
-def jail_plan(mountinfo: str, part: str, venv: str, private: Mapping[str, str]) -> list[MountStep]:
+def jail_plan(
+    mountinfo: str,
+    part: str,
+    venv: str,
+    private: Mapping[str, str],
+    tmpfs: Mapping[str, str] | None = None,
+) -> list[MountStep]:
     """The mounts of a part's jail, in order: nothing propagates out; the part's directory and the
     venv are bound onto themselves (writable mounts of their own, made before the rest turns
-    read-only); ``private`` (mount point -> a directory of the part) covers /tmp, /var/tmp and
-    /dev/shm; then every other writable mount except the kernel file systems
-    (``JAIL_KEPT_MOUNTS``) is remounted read-only with its locked flags (nosuid, nodev, noexec).
-    A mount point the jail's own binds cover is not remounted (the remount would hit the bind)."""
+    read-only); ``private`` (mount point -> a directory of the part) covers /tmp and /var/tmp,
+    ``tmpfs`` (mount point -> options) puts a fresh tmpfs on /dev/shm; then every other writable
+    mount except the kernel file systems (``JAIL_KEPT_MOUNTS``) is remounted read-only with its
+    locked flags (nosuid, nodev, noexec). A mount point the jail's own mounts cover is not
+    remounted (the remount would hit the jail's mount)."""
+    tmpfs = tmpfs or {}
     steps = [MountStep("", "/", MS_REC | MS_PRIVATE)]
     steps += [MountStep(path, path, MS_BIND) for path in (part, venv)]
     steps += [MountStep(source, target, MS_BIND) for target, source in private.items()]
-    covered = {part, venv, *private}
+    steps += [MountStep("tmpfs", target, MS_NOSUID | MS_NODEV, "tmpfs", options)
+              for target, options in tmpfs.items()]  # fmt: skip
+    covered = {part, venv, *private, *tmpfs}
     for point, options in parse_mounts(mountinfo):
         kept = any(point == top or point.startswith(f"{top}/") for top in JAIL_KEPT_MOUNTS)
         if kept or point in covered or "rw" not in options:
@@ -2192,7 +2209,9 @@ def enter_jail(steps: Sequence[MountStep], data_limit: int = ROUTER_DATA_LIMIT) 
                       ctypes.c_void_p)  # fmt: skip
     for step in steps:
         source = os.fsencode(step.source) if step.source else None
-        if mount(source, os.fsencode(step.target), None, step.flags, None) != 0:
+        fstype = os.fsencode(step.fstype) if step.fstype else None
+        options = os.fsencode(step.options) if step.options else None
+        if mount(source, os.fsencode(step.target), fstype, step.flags, options) != 0:
             errno = ctypes.get_errno()
             raise OSError(errno, f"mount {step.source or '-'} {step.target} {step.flags:#x}: "
                                  f"{os.strerror(errno)}")  # fmt: skip
@@ -2265,9 +2284,11 @@ def router_part_main(run: str, part: str) -> int:
     part_dir = base / part
     private = {target: str(part_dir / name) for target, name in JAIL_PRIVATE.items()
                if Path(target).is_dir()}  # fmt: skip
+    tmpfs = {target: options for target, options in JAIL_TMPFS.items() if Path(target).is_dir()}
     try:
         mountinfo = Path("/proc/self/mountinfo").read_text(encoding="utf-8")
-        enter_jail(jail_plan(mountinfo, str(part_dir), f"{ROUTER_VENVS}/{key}", private))
+        venv = f"{ROUTER_VENVS}/{key}"
+        enter_jail(jail_plan(mountinfo, str(part_dir), venv, private, tmpfs))
     except (OSError, ValueError) as exc:
         print(f"{JAIL_REFUSED}{exc}", flush=True)
         return EXIT_INFRA
@@ -2842,11 +2863,18 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     link = link or RouterLink.default()
     run_dir = new_run_directory(label)
     run, result, removed, counts = _router_run(link, label, job, run_dir)
+    side = (result or {}).get("router", {})  # the router's own notes: stale lock, swept runs
     summary: dict[str, Any] = {
+        **(result or {}),
         "label": label,
         "head": git_head(),
         "job": {"mode": job.mode, "leg": job.leg, "args": list(job.args), "floor": job.floor},
-        "router": {"host": link.target.host, "run": f"{ROUTER_RUNS}/{run}", "removed": removed},
+        "router": {
+            **side,
+            "host": link.target.host,
+            "run": f"{ROUTER_RUNS}/{run}",
+            "removed": removed,
+        },
         "pack": counts,
         "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
     }
@@ -2855,8 +2883,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         problems = [f"step {s} failed with exit {o.get('exit')}: {str(o.get('tail', ''))[-300:]}"
                     for s, o in steps.items() if o.get("exit") != 0] or [
             "no result came back from the router"]  # fmt: skip
-        _write_json(run_dir / "summary.json", {**summary, "verdict": "INFRA", "findings": problems,
-                                               **(result or {})})  # fmt: skip
+        _write_json(run_dir / "summary.json", {**summary, "verdict": "INFRA", "findings": problems})
         for problem in problems:
             print(f"  - {problem}")
         print(f"RED {label}: router {job.step}: the run could not be judged ({shown(run_dir)})")
@@ -2868,8 +2895,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
         _write_json(run_dir / "observed-results.json", observed_results(observed, about))
         _write_json(run_dir / "failures.json", {**about, "failures": failure_evidence(observed)})
     verdict = "RED" if findings else "GREEN"
-    _write_json(run_dir / "summary.json", {**summary, "verdict": verdict, "findings": findings,
-                                           **result})  # fmt: skip
+    _write_json(run_dir / "summary.json", {**summary, "verdict": verdict, "findings": findings})
     for finding in findings:
         print(f"  - {finding}")
     counted = "; ".join(f"{step} {dict(c)}" for step, c in _counts({"router": result}).items())

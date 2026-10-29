@@ -1,0 +1,63 @@
+"""Reversion mutants for the E2-E3 fixes: each re-introduces one reviewed defect.
+
+Same shape as the review catalogue (id, file, old, new, what). A fix is covered only if
+its reversion is KILLED by the group tests.
+"""
+
+M = "exec_machine.py"
+R = "recon_model.py"
+
+FIXES = [
+    dict(id="F01-SYSTEM-TTL-EXPIRES", file=M,
+         old="            record.origin is not GateOrigin.SYSTEM\n            and record.state in {IntentState.RECEIVED, IntentState.APPROVED}\n",
+         new="            record.state in {IntentState.RECEIVED, IntentState.APPROVED}\n",
+         what="TTL timer expires SYSTEM safety intents again"),
+    dict(id="F02-UNKNOWN-EMERGENCY-REFUSED", file=M,
+         old="    if record.state in {TradeState.OPEN_UNPROTECTED, TradeState.UNKNOWN}:\n",
+         new="    if record.state is TradeState.OPEN_UNPROTECTED:\n",
+         what="EMERGENCY_CLOSE refused in trade UNKNOWN"),
+    dict(id="F03-OPENING-EMERGENCY-REFUSED", file=M,
+         old="        record.state in {TradeState.OPENING, TradeState.ADJUSTING}\n        and record.protection_verified_mono_ns is None\n",
+         new="        False\n        and record.protection_verified_mono_ns is None\n",
+         what="EMERGENCY_CLOSE refused in OPENING/ADJUSTING after the deadline"),
+    dict(id="F04-ENGINE-LOST-SILENT", file=M,
+         old="        state is not AlgoState.FILLED\n        and record.pending_op is not PendingOp.CANCEL\n",
+         new="        False\n        and record.pending_op is not PendingOp.CANCEL\n",
+         what="engine CANCELED/EXPIRED short of cover emits nothing"),
+    dict(id="F05-LOCAL-NOT-SENT-SILENT", file=M,
+         old="            EffectKind.RELEASE_RESERVATION,\n            AlgoEffectKind.PROTECTION_MISSING,\n            _algo_replace_or_close(record, evidence.observed_mono_ns),\n",
+         new="            EffectKind.RELEASE_RESERVATION,\n",
+         what="locally refused protective algo only releases the reservation"),
+    dict(id="F06-REJECTED-TIMER-WHOLE-ONLY", file=M,
+         old="    if record.state is AlgoState.REJECTED and now >= record.protection_deadline_mono_ns:\n",
+         new="    if (\n        record.state is AlgoState.REJECTED\n        and record.request.close_position\n        and now >= record.protection_deadline_mono_ns\n    ):\n",
+         what="REJECTED quantity-cover stop never closed at the deadline"),
+    dict(id="F07-ATTRIBUTION-BY-FILLED", file=R,
+         old="        or trade.open_quantity != abs(position.signed_quantity)\n",
+         new="        or trade.filled_quantity != abs(position.signed_quantity)\n",
+         what="recon attributes by gross filled quantity (partial TP unverifiable)"),
+    dict(id="F08-REDUCE-FILL-REFUSED", file=M,
+         old="        reducing = _trade_reduce_fill(record, fill)\n",
+         new="        reducing = False\n",
+         what="trade_step refuses own reduce/take-profit fills"),
+    dict(id="F09-P02-NEVER-ESCALATES", file=R,
+         old="                and _protection_unknown_past_resolve(c, actual_position)\n",
+         new="                and False\n",
+         what="UNKNOWN cover at max_resolve never becomes P01"),
+    dict(id="F10-WITHDRAW-IGNORED", file=R,
+         old="    if any(e.reason_raw in _WITHDRAW_REASONS for e in v.packet.account_events):\n",
+         new="    if False:\n",
+         what="WITHDRAW/ADMIN_WITHDRAW event neither halts nor voids LIVE"),
+    dict(id="F11-BALANCE-NEVER-EXPLAINED", file=R,
+         old="                abs(delta - flow) <= tolerance for flow in _explained_flows(v, pool.asset)\n",
+         new="                False for flow in _explained_flows(v, pool.asset)\n",
+         what="explained balance drift treated as unexplained"),
+    dict(id="F12-N12-NO-DECISION", file=R,
+         old="    if not cancels and excess <= 0:\n",
+         new="    if True:\n",
+         what="excess exposure for one ti_ never decided"),
+    dict(id="F13-Q05-NO-ACTION", file=R,
+         old="            if excess is not None and excess > 0\n",
+         new="            if False\n",
+         what="Q05 late-fill excess gets no REDUCE_EXCESS action"),
+]

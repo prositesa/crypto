@@ -1,0 +1,89 @@
+{
+  "status": "STATIC_OWN3_GREEN",
+  "source_pins": {
+    "src/trader_domain/venue_core.py": "a1d7099fa7d5b98aacc607d7f58d6e712e306ee33fbb48cde7e99ed252560584",
+    "src/trader_domain/paper_ports.py": "f6261865ac29ac55744c2bf2cb464f61aef5533a05f64b09c4cd51543e5143c8",
+    "tests/unit/paper/test_gap_provenance.py": "9ed60537c0aea2a06b955d208ba0b464be79c6cea33dff48bb2ed057cba36a69"
+  },
+  "format_supported_stdin_byte_current_AST_same": [
+    {
+      "path": "src/trader_domain/venue_core.py",
+      "AST_unchanged": true,
+      "formatted_bytes_current": true
+    },
+    {
+      "path": "src/trader_domain/paper_ports.py",
+      "AST_unchanged": true,
+      "formatted_bytes_current": true
+    },
+    {
+      "path": "tests/unit/paper/test_gap_provenance.py",
+      "AST_unchanged": true,
+      "formatted_bytes_current": true
+    }
+  ],
+  "commands": [
+    {
+      "name": "ruff-check",
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "AST_test_functions": [
+    {
+      "name": "test_original_published_v1_bytes_and_money_remain_exact",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_v2_keeps_gap_marker_in_global_order_and_projected_fill_facts",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_v1_refuses_injected_false_field_instead_of_discarding_it",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_v2_refuses_missing_gap_fields_even_when_all_mirrors_match",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_unsupported_or_coerced_format_version_refuses",
+      "literal_cases": 6
+    },
+    {
+      "name": "test_true_gap_cannot_be_downgraded_to_old_unlabelled_state",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_state_and_transition_format_must_match",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_non_native_gap_flag_refuses_before_funding_mutates_state",
+      "literal_cases": 4
+    },
+    {
+      "name": "test_gap_funding_liquidation_propagates_native_fill_provenance",
+      "literal_cases": 2
+    },
+    {
+      "name": "test_simulation_cannot_carry_paper_outage_flag",
+      "literal_cases": 1
+    },
+    {
+      "name": "test_gap_v2_survives_actual_full_store_audit_and_restart",
+      "literal_cases": 1
+    }
+  ],
+  "literal_cases": 20,
+  "reserved_request_absent": true,
+  "first_static_RED_preserved": "source-own3-static-v1.json d6e5c920",
+  "native_runs": 0
+}

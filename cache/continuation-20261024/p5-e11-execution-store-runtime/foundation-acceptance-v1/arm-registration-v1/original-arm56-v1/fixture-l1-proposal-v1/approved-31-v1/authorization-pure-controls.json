@@ -1,0 +1,53 @@
+{
+  "status": "ACTUAL_AUTHORIZE_PURE_CONTROLS_NATIVE0",
+  "runner_sha256": "90e77bef65d71c39a30af348742435fac39a66c686ab6e5df4b71385de29c102",
+  "results": [
+    {
+      "case": "exact_positive",
+      "accepted": true
+    },
+    {
+      "case": "payload",
+      "rejected": true
+    },
+    {
+      "case": "prepared_controls",
+      "rejected": true
+    },
+    {
+      "case": "prepared_pinfile_hash",
+      "rejected": true
+    },
+    {
+      "case": "release_prepared",
+      "rejected": true
+    },
+    {
+      "case": "release_controls",
+      "rejected": true
+    },
+    {
+      "case": "release_status",
+      "rejected": true
+    },
+    {
+      "case": "release_source",
+      "rejected": true
+    },
+    {
+      "case": "release_timeout",
+      "rejected": true
+    },
+    {
+      "case": "release_selector",
+      "rejected": true
+    },
+    {
+      "case": "final_byte_identity_detects_semantically_matching_release_rewrite",
+      "before_after_different": true
+    }
+  ],
+  "positive": 1,
+  "negative": 9,
+  "final_byte_delta": 1
+}

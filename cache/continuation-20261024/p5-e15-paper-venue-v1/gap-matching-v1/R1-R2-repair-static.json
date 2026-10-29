@@ -1,0 +1,267 @@
+{
+  "status": "HOST_STATIC_GREEN_NATIVE0",
+  "native": 0,
+  "source_imports": 0,
+  "findings_repaired": [
+    "RootconfirmedGAP-R1 minimum_notional MARKET reference guard",
+    "RootconfirmedGAP-R2 phase-gate entry/riskstopchild/otherRO incl recursiveaccept",
+    "deferredROready events do not advance riskphaseclock",
+    "nativeadvanceexpiry atpostbarcut withnoexecutionoutsidebar"
+  ],
+  "records": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_domain/venue_gap.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "src/trader_domain/venue_gap.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/paper/test_gap_matching.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/paper/test_gap_matching.py",
+        "-"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir=nul",
+        "src/trader_domain/venue_gap.py",
+        "tests/unit/paper/test_gap_matching.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  ],
+  "paths": {
+    "src/trader_domain/venue_gap.py": {
+      "sha256": "be4bd06459a0d6d8383afa2255f231bc04a65de7aa2db5fac702e66b94dd6db0",
+      "lines": 499,
+      "tests": [],
+      "cases": 0,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    },
+    "tests/unit/paper/test_gap_matching.py": {
+      "sha256": "1817bd2ab4ba739399c4e0d9d286a4ae18d082dc5eda1b3c5d28cc21697c40f1",
+      "lines": 653,
+      "tests": [
+        {
+          "name": "test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book",
+          "cases": 1
+        },
+        {
+          "name": "test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first",
+          "cases": 1
+        },
+        {
+          "name": "test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar",
+          "cases": 1
+        },
+        {
+          "name": "test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book",
+          "cases": 1
+        },
+        {
+          "name": "test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first",
+          "cases": 2
+        },
+        {
+          "name": "test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases",
+          "cases": 1
+        },
+        {
+          "name": "test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book",
+          "cases": 1
+        },
+        {
+          "name": "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order",
+          "cases": 1
+        },
+        {
+          "name": "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill",
+          "cases": 1
+        },
+        {
+          "name": "test_original_order_readiness_is_respected_inside_the_source_bar",
+          "cases": 1
+        },
+        {
+          "name": "test_child_latency_is_not_collapsed_to_bar_open",
+          "cases": 1
+        },
+        {
+          "name": "test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes",
+          "cases": 1
+        },
+        {
+          "name": "test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math",
+          "cases": 1
+        },
+        {
+          "name": "test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable",
+          "cases": 2
+        },
+        {
+          "name": "test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot",
+          "cases": 1
+        },
+        {
+          "name": "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock",
+          "cases": 1
+        },
+        {
+          "name": "test_unclosed_future_history_cannot_be_used_as_observed_source",
+          "cases": 1
+        },
+        {
+          "name": "test_nonpaper_book_is_refused_before_gap_matching",
+          "cases": 1
+        },
+        {
+          "name": "test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark",
+          "cases": 2
+        },
+        {
+          "name": "test_detached_result_preserves_the_original_fill_type_and_native_provenance",
+          "cases": 1
+        },
+        {
+          "name": "test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing",
+          "cases": 1
+        },
+        {
+          "name": "test_price_protect_still_refuses_an_actual_mark_contract_divergence",
+          "cases": 1
+        },
+        {
+          "name": "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume",
+          "cases": 1
+        },
+        {
+          "name": "test_short_position_takes_its_adverse_high_stop_before_the_favorable_low",
+          "cases": 1
+        },
+        {
+          "name": "test_market_minimum_notional_uses_actual_ohlc_reference_including_equality",
+          "cases": 2
+        },
+        {
+          "name": "test_existing_reduce_only_profit_limit_cannot_beat_a_stop_crossed_at_gap_open",
+          "cases": 1
+        },
+        {
+          "name": "test_deferred_profit_readiness_does_not_move_stop_child_past_its_original_latency",
+          "cases": 1
+        },
+        {
+          "name": "test_complete_native_gtd_expiry_runs_at_postbar_cut_without_an_outside_bar_fill",
+          "cases": 1
+        }
+      ],
+      "cases": 32,
+      "AST": "PASS",
+      "reserved_request": "ABSENT"
+    }
+  },
+  "old_test_AST": {
+    "engine": "HELD",
+    "bars": "HELD",
+    "close_window": "HELD",
+    "position": "HELD",
+    "conditional": "HELD",
+    "test_gap_candidate_is_a_complete_detached_clone_with_source_utc_and_no_invented_book": "HELD",
+    "test_stop_wins_adverse_bar_even_when_take_profit_was_inserted_first": "HELD",
+    "test_entry_fill_is_followed_by_its_stop_in_the_same_closed_bar": "HELD",
+    "test_gap_beyond_stop_executes_at_contract_open_instead_of_trigger_or_old_book": "HELD",
+    "test_liquidation_precedes_stop_only_when_its_mark_threshold_is_crossed_first": "HELD",
+    "test_contract_volume_is_one_aggregate_budget_across_orders_sides_and_ohlc_phases": "HELD",
+    "test_zero_volume_never_becomes_mark_volume_or_a_synthetic_book": "HELD",
+    "test_fok_refuses_partial_bar_budget_without_consuming_it_for_the_next_order": "HELD",
+    "test_reduce_only_and_gtd_refusals_remain_native_before_any_gap_fill": "HELD",
+    "test_original_order_readiness_is_respected_inside_the_source_bar": "HELD",
+    "test_child_latency_is_not_collapsed_to_bar_open": "HELD",
+    "test_order_not_ready_until_after_the_bar_cannot_fill_from_its_past_extremes": "HELD",
+    "test_aligned_actual_funding_uses_its_own_mark_time_and_original_financial_math": "HELD",
+    "test_ambiguous_intrabar_funding_or_contradictory_open_mark_is_unavailable": "HELD",
+    "test_actual_funding_identity_is_deduplicated_against_the_complete_snapshot": "HELD",
+    "test_late_clone_failure_cannot_publish_any_earlier_bar_or_mutate_the_callers_clock": "HELD",
+    "test_unclosed_future_history_cannot_be_used_as_observed_source": "HELD",
+    "test_nonpaper_book_is_refused_before_gap_matching": "HELD",
+    "test_market_take_bound_and_percent_price_guards_use_actual_named_ohlc_mark": "HELD",
+    "test_detached_result_preserves_the_original_fill_type_and_native_provenance": "HELD",
+    "test_gap_open_price_protect_uses_actual_paired_open_before_a_later_liquidation_crossing": "HELD",
+    "test_price_protect_still_refuses_an_actual_mark_contract_divergence": "HELD",
+    "test_inverse_kline_volume_is_integer_contracts_and_never_its_base_coin_quote_volume": "HELD",
+    "test_short_position_takes_its_adverse_high_stop_before_the_favorable_low": "HELD"
+  },
+  "preserved_old_source": {
+    "src/trader_domain/venue_gap.py": "8cf90564b2f2cc89c7b10efa4af26a91eae205f99e5a9c934422064fc3c60413",
+    "tests/unit/paper/test_gap_matching.py": "0de540e89a499d237cf0045921800e0b37f8e7678284bef6d722b34964cf2720"
+  },
+  "dependency_pins": {
+    "src/trader_domain/venue_core.py": "f607056bb2d3f689a1300a31eb7bbd38cfaeb1b975c450ec29390f23607dcf19",
+    "src/trader_domain/paper_ports.py": "64a711359b92ccacad23ddedb8046f6212948fcafe5c3997d3e148ec9a64ff6e",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader_domain/venue_profile.py": "245cae4d247b379d4ce6905d53d7ee873a4f1ca37bc8c29da82ce54016ecef4f",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  }
+}

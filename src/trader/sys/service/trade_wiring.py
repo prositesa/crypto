@@ -286,10 +286,13 @@ def _closed_orders(
     systems: dict[str, DispatchRecord],
     closed: dict[str, int],
 ) -> set[str]:
-    sequences = dict(snapshot.order_sequences)
+    current_sequences = dict(snapshot.order_sequences)
+    sequences = dict(snapshot.order_economic_sequences)
     _require(
-        value=len(sequences) == len(snapshot.order_sequences)
-        and set(sequences) == {row.client_id for row in snapshot.orders},
+        value=len(sequences) == len(snapshot.order_economic_sequences)
+        and len(current_sequences) == len(snapshot.order_sequences)
+        and set(sequences) == set(current_sequences) == {row.client_id for row in snapshot.orders}
+        and all(1 <= sequence <= current_sequences[key] for key, sequence in sequences.items()),
         reason="OWNERSHIP_ORDER_AUDIT_INVENTORY_CHANGED",
     )
     result = set()

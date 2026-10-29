@@ -42,7 +42,13 @@ from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_
 from trader.store.repos.risk import append_pending, checked_record
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_intent import RiskBook, TradeIntent, parse_intent_json
-from trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object
+from trader_domain.risk_records import (
+    JsonObject,
+    RiskCheckRecord,
+    canonical_json,
+    content_hash,
+    plain_object,
+)
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationLedger,
@@ -174,6 +180,7 @@ class OwnershipSnapshot:
     position_history: tuple[OwnershipPositionObservation, ...]
     order_sequences: tuple[tuple[str, int], ...]
     trade_sequences: tuple[tuple[str, int], ...]
+    order_economic_sequences: tuple[tuple[str, int], ...]
 
 
 def _ownership_rows[R: Record](
@@ -204,38 +211,83 @@ def _ownership_sequences(
     return tuple(result)
 
 
-def _ownership_position_history(
-    writer: WriterConnection, book: RiskBook, clock: Clock
-) -> tuple[OwnershipPositionObservation, ...]:
+def _ownership_order_projection(
+    payload: JsonObject,
+    book: RiskBook,
+    sequence: int,
+    previous: dict[str, tuple[OrderRow, int, int]],
+) -> None:
+    after = payload.get("after")
+    if type(after) is not dict:
+        raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_REFUSED")
+    row = OrderRow.model_validate_json(canonical_json(after), strict=True)
+    if (
+        row.book is not book
+        or plain_object(row) != after
+        or payload.get("effect_hash") != effect_hash(row)
+        or payload.get("key") != [row.client_id]
+    ):
+        raise RepositoryConflictError("OWNERSHIP_ORDER_HISTORY_EFFECT_CHANGED")
+    anchor = sequence
+    prior = previous.get(row.client_id)
+    if prior is not None:
+        old, old_sequence, old_anchor = prior
+        metadata = {"revision", "ts_utc_ns"}
+        if (
+            sequence > old_sequence
+            and row.revision == old.revision + 1
+            and payload.get("before_hash") == effect_hash(old)
+            and row.model_dump(exclude=metadata) == old.model_dump(exclude=metadata)
+        ):
+            anchor = old_anchor
+    previous[row.client_id] = row, sequence, anchor
+
+
+def _ownership_history(
+    writer: WriterConnection,
+    book: RiskBook,
+    clock: Clock,
+    orders: tuple[OrderRow, ...],
+    order_sequences: tuple[tuple[str, int], ...],
+) -> tuple[tuple[OwnershipPositionObservation, ...], tuple[tuple[str, int], ...]]:
     audit = Audit(writer, clock)
     verified = audit.verify()
     observations = []
+    projections: dict[str, tuple[OrderRow, int, int]] = {}
     for values in writer.query(
-        "SELECT seq FROM audit_log WHERE book=? AND action IN ('ROW_INSERT','ROW_REPLACE') "
-        "ORDER BY seq",
-        (book.value,),
+        "SELECT seq FROM audit_log WHERE book=? ORDER BY seq", (book.value,)
     ):
         sequence = values[0]
         if type(sequence) is not int or not 1 <= sequence <= verified.sequence:
             raise RepositoryConflictError("OWNERSHIP_HISTORY_SEQUENCE_REFUSED")
         payload = audit.payload(sequence)
-        if payload.get("table") != "position":
-            continue
-        after = payload.get("after")
-        if type(after) is not dict:
-            raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_REFUSED")
-        row = PositionRow.model_validate_json(canonical_json(after), strict=True)
-        if (
-            row.book is not book
-            or plain_object(row) != after
-            or payload.get("effect_hash") != effect_hash(row)
-            or payload.get("key")
-            != [row.book.value, row.venue_id.value, row.venue.value, row.symbol]
-        ):
-            raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_EFFECT_CHANGED")
-        if row.signed_qty == 0:
-            observations.append(OwnershipPositionObservation(row, sequence))
-    return tuple(observations)
+        if payload.get("table") == "order":
+            _ownership_order_projection(payload, book, sequence, projections)
+        elif payload.get("table") == "position":
+            after = payload.get("after")
+            if type(after) is not dict:
+                raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_REFUSED")
+            row = PositionRow.model_validate_json(canonical_json(after), strict=True)
+            if (
+                row.book is not book
+                or plain_object(row) != after
+                or payload.get("effect_hash") != effect_hash(row)
+                or payload.get("key")
+                != [row.book.value, row.venue_id.value, row.venue.value, row.symbol]
+            ):
+                raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_EFFECT_CHANGED")
+            if row.signed_qty == 0:
+                observations.append(OwnershipPositionObservation(row, sequence))
+    current_sequences = dict(order_sequences)
+    anchors = []
+    for row in orders:
+        sequence = current_sequences[row.client_id]
+        prior = projections.get(row.client_id)
+        anchor = sequence
+        if prior is not None and prior[1] == sequence and effect_hash(prior[0]) == effect_hash(row):
+            anchor = prior[2]
+        anchors.append((row.client_id, anchor))
+    return tuple(observations), tuple(anchors)
 
 
 class IntentRepository:
@@ -874,7 +926,6 @@ class IntentRepository:
                     book,
                     clock,
                 )
-                position_history = _ownership_position_history(writer, book, clock)
                 order_sequences = _ownership_sequences(
                     writer,
                     'SELECT client_id,audit_seq FROM "order" WHERE book=? ORDER BY client_id',
@@ -884,6 +935,9 @@ class IntentRepository:
                     writer,
                     "SELECT trade_id,audit_seq FROM trade WHERE book=? ORDER BY trade_id",
                     book,
+                )
+                position_history, order_economic_sequences = _ownership_history(
+                    writer, book, clock, orders, order_sequences
                 )
                 monotonic = clock.monotonic_ns()
                 observed = now(clock)
@@ -903,6 +957,7 @@ class IntentRepository:
                     position_history,
                     order_sequences,
                     trade_sequences,
+                    order_economic_sequences,
                 )
 
         result = owner.call(read)

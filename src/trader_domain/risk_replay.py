@@ -10,6 +10,11 @@ The frozen v1 API represents its original legacy policy fields only. Configured
 paper fee models and KR12 settlement operands require the explicit outer v2 declaration and complete
 evaluation_policy(); the inner decision.policy remains a legacy projection.
 
+The user's FAST hard limits (Phase 10 task OP2, ``EvaluationPolicy.fast_limits``) are a v2
+operand too: v1 refuses them, v2 stores them in its outer model (left out when None), and the
+partial-depth age of the gate settings (``GatePolicy.partial_depth_max_age_ns``) is kept in the
+stored gate settings, left out when None, so every earlier context keeps its bytes and its hash.
+
 A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
 model too (``aggregate``: its record, ``aggregate_states``: its state slots as models, as the
 decision's own pre-state is kept), so its replay decides both layers again. A decision without
@@ -54,7 +59,7 @@ from trader_domain.risk_inputs import (
     RiskInputs,
 )
 from trader_domain.risk_intent import LiveStage, TradeIntent
-from trader_domain.risk_limits import METHOD_KEYS, RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import METHOD_KEYS, FastLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import (
     ExactDecimal,
@@ -162,6 +167,9 @@ class _Gates(_Stored):
     schedule_max_age_ns: NonnegativeInt | None
     integrity_enabled: StrictBool
     integrity_max_age_ns: NonnegativeInt | None
+    partial_depth_max_age_ns: NonnegativeInt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     def restore(self) -> GatePolicy:
         return GatePolicy(
@@ -173,6 +181,7 @@ class _Gates(_Stored):
             schedule_max_age_ns=self.schedule_max_age_ns,
             integrity_enabled=self.integrity_enabled,
             integrity_max_age_ns=self.integrity_max_age_ns,
+            partial_depth_max_age_ns=self.partial_depth_max_age_ns,
         )
 
 
@@ -492,6 +501,8 @@ class DecisionContext(_Stored):
             or policy.settlement_total_loss_fraction is not None
         ):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
+        if policy.fast_limits is not None:
+            raise ValueError("v1 cannot store the FAST hard limits; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {
@@ -592,6 +603,7 @@ class _PayloadV2(_Stored):
     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    fast_limits: FastLimits | None = Field(default=None, exclude_if=lambda value: value is None)
 
     def aggregate_context(self) -> AggregateContext | None:
         """The AGGREGATE scope the decision was judged on, or None (one venue)."""
@@ -736,7 +748,12 @@ class DecisionContextV2(_Stored):
             limits,
             pre_state,
             derived,
-            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
+            replace(
+                policy,
+                settlement_limits=None,
+                settlement_total_loss_fraction=None,
+                fast_limits=None,
+            ),
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
         )
@@ -765,6 +782,7 @@ class DecisionContextV2(_Stored):
                     "aggregate_states": None if aggregate is None else aggregate.states,
                     "settlement_limits": policy.settlement_limits,
                     "settlement_total_loss_fraction": policy.settlement_total_loss_fraction,
+                    "fast_limits": policy.fast_limits,
                 }
             )
         )
@@ -794,6 +812,7 @@ class DecisionContextV2(_Stored):
             self.payload.decision.policy.restore(),
             settlement_limits=self.payload.settlement_limits,
             settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
+            fast_limits=self.payload.fast_limits,
         )
         if self.payload.paper_fee_model is None:
             return policy

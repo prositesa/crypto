@@ -1,0 +1,119 @@
+{
+  "status": "READ_ONLY_P3_PARTIAL_BOUNDARY_INPUT_PREFLIGHT_COMPLETE_SOURCE0_NATIVE0",
+  "owner": "ROOT01a18144/si4_acceptance_audit/win-naji",
+  "effective_P5_plan_sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+  "Root_preflight_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\paper-gap-history-v1\\partial-minute-readonly-preflight-root.json",
+    "sha256": "8e87e3d097c1a8c10a798d22472ed410fe4681285b507d463010957a94427910",
+    "no_repeated_claim_of_new_KlinePage_or_mark_closed_API_discovery": true
+  },
+  "inspected_source_base": "003116e4d2f031b374612935f7b39b7c4a017e1a/1714",
+  "all_named_P3_inputs_byteexact_at_final_integrated_source": "240302d696baa14b277dc880fafc6beb3f3f60b1",
+  "source_pins": {
+    "src/trader_domain/market_ports.py": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/stream_seam.py": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769",
+    "src/trader/marketdata/state.py": "7966079827596d7912e1c37d3ef061696b18f291d41ad6af80d82af963d78782",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader/marketdata/feeds.py": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+    "src/trader/adapters/binance/parse_stream.py": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+    "src/trader/adapters/binance/market_client.py": "f873dc0475bcf80970d631212eb262ab9ffc850e66d885e8872cb9d8d25603e7",
+    "src/trader_domain/funding_history.py": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0",
+    "src/trader_domain/paper_gap.py": "0727f00d18a798f80f4f40006b7b0509c6b13126a14d5153a9a5a54cd1cf4c2d",
+    "src/trader/adapters/paper/gap_replay.py": "419bfd130b4dc08dae75a1424b9fe4a426a96014c6f89df8f015b53cea4c1da5"
+  },
+  "actual_available_inputs": [
+    {
+      "path": "src/trader_domain/market_ports.py",
+      "lines": "261-293",
+      "API": "KlineEvent",
+      "available": "Immutable stream/symbol/interval/KlineBar/closed and exchange event_ms; full cumulative contract volume comes from bar.volume. Parser parse_stream.py323-358 preserves E and OHLC/v/q/n/V/Q, does not carry first/last trade identifiers or each trade."
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "lines": "159-180;721-732",
+      "API": "Receipt, MarketStateStore.apply_kline",
+      "available": "Actual frame UTC and monotonic receipts are stamped at the seam and passed together with KlineEvent to the registered handler. This is a viable existing interception seam; not a historical event store or clock-authority grant."
+    },
+    {
+      "path": "src/trader/marketdata/candle_store.py",
+      "lines": "516-523;590-642",
+      "API": "CandleStore.forming/on_kline/_note_forming",
+      "available": "Latest forming Candle only, one bucket slot. on_kline drops event_ms and Receipt for forming state; _note_forming replaces equal open_time buckets. Closed data remains separate. Candle has cumulative OHLC/v and future bar-close coordinate, no observation E/receipt or prior cumulative checkpoints."
+    },
+    {
+      "path": "src/trader/marketdata/feeds.py",
+      "lines": "217-246;259-275",
+      "API": "BoundedFeed",
+      "available": "Live pending queue: CONFLATE_BY_KEY replaces a prior row; DROP_OLDEST evicts; get_nowait removes delivered rows. This API is not a durable replay ring or complete interval proof."
+    },
+    {
+      "path": "src/trader/marketdata/state.py",
+      "lines": "603-669",
+      "API": "MarketStateStore.apply_mark/_apply_one_mark",
+      "available": "Screens real MarkPriceTick by venue/age/regression then replaces the latest per-symbol snapshot; no historical mark path is exposed here. event_ms and received_mono_ns are retained only with latest snapshot."
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "lines": "326-390",
+      "API": "MarkPriceTick",
+      "available": "Actual mark/index/E and optional current funding_rate/next_funding_ms. T is NEXT time, not proof of an applied funding transaction or complete historical funding list."
+    },
+    {
+      "path": "src/trader_domain/funding_history.py",
+      "lines": "90-169",
+      "API": "FundingHistoryRow/FundingHistoryObservation",
+      "available": "Existing COIN-M history rows have exact funding_time_ms/rate, optional mark_price and opaque rate_type. Observation explicitly supplies unqualified monotonic/body facts, no Clock/provenance/risk authority."
+    },
+    {
+      "path": "src/trader/adapters/binance/market_client.py",
+      "lines": "576-622",
+      "API": "fetch_coin_m_funding_history_observed",
+      "available": "Existing fixed COIN_M_FUNDING_HISTORY endpoint and original shared request pipeline, body digest and body/page monotonic samples. No invocation made. No corresponding USD-M history method was found in this class; no endpoint invented."
+    }
+  ],
+  "ring_not_reused": {
+    "path": "src/trader_domain/scan_features.py",
+    "source_sha256": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "owner": "Module documents P10/11 OP7 at80-86, not a P3 raw replay supplier.",
+    "data": "KlinePush315 stores close and cumulative quote_volume/taker quote/trades, not raw contract volume or full OHLC. SymbolScan ring retains last close/volume increments per1second for900seconds, scan-grade with coalescing. It cannot be promoted into a P3 exact-volume/chronological record or used as an unclaimed later-phase runtime dependency."
+  },
+  "boundary_findings": {
+    "clipped_start": "Even retaining a cumulative raw forming row at the cut does not recover post-cut OHLC extrema. Existing exposed forming slot does not retain that cut checkpoint at all. Cumulative contract volume can be differenced only when both actual same-bucket source checkpoints and chronology/units/reset are proven; no zero or full-bar fallback.",
+    "tail": "Raw forming OHLC applies from minute open through some source observation; current Candle slot has no event/receipt cut. A latest row or REST response time alone does not prove complete [last_processed,now] coverage or absence of missing observations. No shortening the requested interval into success.",
+    "chronology": "OHLC adverse ordering is an explicit model for whole bars. It does not establish actual partial-boundary chronology, eligibility or unchanged last_processed budgets. Any extension must preserve modeled UTC versus observed UTC distinction and original latency/one aggregate volume budget.",
+    "funding": "Existing optional historical mark and unqualified body samples are not sufficient native source evidence. Missing event/mark/coverage cannot become zero funding or implied completion; required event UTC/mark/quantity provenance remains separate."
+  },
+  "literal_ambiguity_counterexample": {
+    "cut_snapshot": "At30s within a minute, cumulative O100/H110/L90/C100/V5.",
+    "final_snapshot": "At minute end, O100/H110/L90/C100/V10.",
+    "two_compatible_suffixes": [
+      "100 ->101 ->100 with remaining volume5 and no post-cut touch95",
+      "100 ->90 ->100 with remaining volume5 and a post-cut touch95"
+    ],
+    "consequence": "Same cut and final cumulative OHLCV, different fate of a stop95 eligible only after the cut. Neither subtracting OHLC nor a P10 last-close ring can prove the missing suffix extremes. Existing API lacks even that durable cut V5 checkpoint. No native experiment is needed to establish this information loss."
+  },
+  "smallest_compatible_extension_proposal_not_authorized": {
+    "first_concrete_producer": "Retain actual already-parsed forming KlineEvent plus actual Receipt and original raw-forming REST metadata as explicit public DATA tied to instrument/bucket/source/Clock cut. Reuse MarketStateStore.apply_kline -> CandleStore.on_kline seam and MarketClient original _get/_get_observed/shared budget; preserve all current closed-only KlinePage/MarkPriceKlinePage/indicator consumers and request weights. No second HTTP request/free URL.",
+    "durable_boundary_requirement": "A checkpoint used for the starting partial minute must be bound to the same actual durable last_processed Paper cut, retaining original cumulative contract v and source UTC/mono evidence. A replaceable in-memory latest Candle is insufficient across restart. Root must grant exact Store/consumer ownership before any such change; no file lease inferred here.",
+    "consumer_requirement": "Extend existing PaperGapRange/loader/GapReplayCore boundary contract only after actual checkpoint/mark/funding availability and explicit adverse clipped-boundary disposition are fixed. Reject unavailable/reset/regressing/foreign-unit or incomplete requested windows. Never reuse pre-gap volume, invent depth/mark volume, stamp computed prices as observed frames, or call partial data complete.",
+    "existing_paths_to_consider_under_new_exact_claim": [
+      "src/trader_domain/market_ports.py",
+      "src/trader/marketdata/candle_store.py",
+      "src/trader/adapters/binance/market_client.py",
+      "src/trader_domain/paper_gap.py",
+      "src/trader/adapters/paper/gap_replay.py"
+    ],
+    "not_a_complete_partial_gap_solution": "Retaining raw forming metadata is the smallest missing DATA producer, but alone cannot resolve the stated clipped-start ambiguity or restore old outages without a genuine checkpoint/qualified chronology source. This remains OPEN; no new trades endpoint or user policy was invented."
+  },
+  "already_completed_evidence_retained": [
+    "Root8e87 closed-page/loader preflight",
+    "Original Gap56 A64RED and fixture-copy repair82f697/676a preserved",
+    "Financial source reviewCLOSED0c60 source-only, native still separately queued"
+  ],
+  "source_Git_HANDOFF_memory_edits": 0,
+  "native_or_source_imports": 0,
+  "network_calls": 0,
+  "next": "Root choose and claim one actual compatible partial-boundary DATA producer only after current combined Gap/financial native terminal; current finalsource240 and source/controller inputs remain frozen. No implementation authorized by this preflight."
+}

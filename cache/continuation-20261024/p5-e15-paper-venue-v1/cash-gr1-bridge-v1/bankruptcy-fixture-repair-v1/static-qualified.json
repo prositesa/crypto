@@ -1,0 +1,37 @@
+[
+  {
+    "args": [
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 1,
+    "stdout": "too-many-statements: Too many statements (58 > 50)\n   --> tests\\unit\\paper\\test_financial_restart.py:285:5\n    |\n285 | def test_actual_funding_bankruptcy_and_negative_midnight_opening_reopen_without_clamping(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n286 |     tmp_path: Path,\n287 | ) -> None:\n    |\n\ntoo-many-statements: Too many statements (56 > 50)\n   --> tests\\unit\\paper\\test_financial_restart.py:288:15\n    |\n286 |     tmp_path: Path,\n287 | ) -> None:\n288 |     async def scenario() -> None:\n    |               ^^^^^^^^\n289 |         with financial_rig(\n290 |             tmp_path / \"bankrupt-midnight\", wallet=\"0.1\", collateral=\"0.1\", inverse=True\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e15-paper-venue-v1\\cash-gr1-bridge-v1\\bankruptcy-fixture-repair-v1\\mypy-cache",
+      "tests/unit/paper/test_financial_restart.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

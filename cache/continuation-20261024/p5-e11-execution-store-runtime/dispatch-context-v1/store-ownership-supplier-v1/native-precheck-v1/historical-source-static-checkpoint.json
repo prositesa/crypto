@@ -1,0 +1,86 @@
+{
+  "status": "STATIC_READY_NATIVE_NOT_RUN",
+  "checks": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "src/trader/store/repos/execution.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "1 file reformatted, 2 files left unchanged\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/store/repos/execution.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/store/repos/execution.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "src/trader/store/repos/execution.py",
+        "src/trader/sys/service/trade_wiring.py",
+        "tests/unit/execution/test_ownership_supplier.py"
+      ],
+      "returncode": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "pins": {
+    "src/trader/store/repos/execution.py": "2857f61afa6b15e3ef22b5113a38752879752d3f9b102860d97ae2fa4a4c9c13",
+    "src/trader/sys/service/trade_wiring.py": "fc264c0b8bf64b87f75a29e02f9ee33616acd2925706adfd8f2f5dc6ba973a90",
+    "tests/unit/execution/test_ownership_supplier.py": "1e72d78313fb57ff59c6fb4cff9b7c8cfcd6be2de6fcfce75ee0649abb52e9c6"
+  },
+  "all_old_execution_functions_held": [
+    "_money",
+    "intent_row",
+    "_duplicate_ledger",
+    "IntentRepository.__init__",
+    "IntentRepository.receive",
+    "IntentRepository.record_verdict",
+    "IntentRepository.tx1",
+    "IntentRepository.receive_pending",
+    "IntentRepository.verdict_pending",
+    "IntentRepository.tx1_pending"
+  ],
+  "literal_tests": [
+    "test_actual_fresh_restored_store_empty_observation_is_read_only",
+    "test_actual_native_working_order_preserves_explicit_owner",
+    "test_unknown_order_and_filled_quantity_cannot_become_unoccupied",
+    "test_native_financial_full_fill_retains_ownership_without_working_remainder",
+    "test_actual_system_reduce_record_uses_entry_trade_lineage_not_an_invented_owner",
+    "test_system_actor_or_unproven_lineage_never_supplies_an_owner",
+    "test_missing_actual_state_account_or_clock_refuses_instead_of_empty",
+    "test_actual_age_policy_and_current_clock_are_read_afresh",
+    "test_paper_or_foreign_real_full_owner_cannot_borrow_live_facts",
+    "test_foreign_book_intent_cannot_lend_its_origin_to_a_live_order",
+    "test_nonflat_position_without_explicit_entry_lineage_is_not_assumed_manual",
+    "test_closed_writer_and_changed_financial_predecessor_never_return_empty",
+    "test_actual_reopen_keeps_owner_but_requires_a_new_native_clock_probe"
+  ],
+  "reserved_request": false
+}

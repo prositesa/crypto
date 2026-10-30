@@ -1,0 +1,109 @@
+{
+  "format": "p6.root2.closed-exception-diagnostic.prepared.v1",
+  "status": "PREPARED_UNEXECUTED_DIAGNOSTIC_ONLY",
+  "at_utc": "2026-10-30T21:13:27.394221+00:00",
+  "native_executed": false,
+  "qualified": false,
+  "phase_ready": false,
+  "merge_ready": false,
+  "target_or_P0_acceptance": false,
+  "provider_acceptance": false,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\runner.py",
+    "--frozen",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "--expected-head",
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "--label",
+    "P6-ROOT2-OBSERVED-EXCEPTION-DIAG-ec703"
+  ],
+  "command_powershell": "& 'C:/Python314/python.exe' -I 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\runner.py' --frozen 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2' --expected-head ec703afe64684eb46c75d17a8b65500e5002cde7 --label P6-ROOT2-OBSERVED-EXCEPTION-DIAG-ec703",
+  "source": {
+    "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "critical_pins": {
+      "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+      "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+      "tests/unit/deploy/test_brain_version_startup.py": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+    },
+    "file_count": 2019,
+    "format": "p6.root-version2-finalized-frozen.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "inner_sha256": "5211ce4c3f17bc10a75a8e8bdf8f5df33c0a855cd967e34b0028e3fc487b531a",
+    "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "native_control_ast_proof_sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897",
+    "runner_sha256": "c7f0bf4ffa84643d2e2a275feff8c422b711bd04597e716dab6a567cbe15bfc9"
+  },
+  "artifacts": {
+    "runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\runner.py",
+      "sha256": "c7f0bf4ffa84643d2e2a275feff8c422b711bd04597e716dab6a567cbe15bfc9"
+    },
+    "container_driver.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\container_driver.py",
+      "sha256": "5211ce4c3f17bc10a75a8e8bdf8f5df33c0a855cd967e34b0028e3fc487b531a"
+    },
+    "frozen-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\frozen-proof.json",
+      "sha256": "f925f4edd09f93b99a4969ad318ec2dbc0e92cc6eac79ebc28ab2e2af619026e"
+    },
+    "native-control-AST.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\native-control-AST.json",
+      "sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897"
+    },
+    "AST-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\AST-proof.json",
+      "sha256": "00ae2248e9c0b371abc44cbb770802fcc6e34f18e2bd7079db51965d1f1b940d"
+    },
+    "source-preservation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\source-preservation.json",
+      "sha256": "955af5b436e8d9bddbdee78877d6f769f813513c3ddb00185d5b5701d8dc18d0"
+    }
+  },
+  "original_immutable": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\P6-ROOT2-MODEL-FREE-VERSION-ec703\\result.json",
+    "result_sha256": "7c173e07c56ad2f31acc0432aba677fdad8bf79ecd20b59c98dc512fc323e4c5",
+    "raw_sha256": "10dbbe5e26ee7b340e512e8a7a6b9c420359d722115941ecf59c71dbbc249e05",
+    "state": "ROOT_VERSION2_RED_OR_UNQUALIFIED",
+    "qualified": false,
+    "resources_held": false,
+    "root2_pass": false,
+    "authored_returned": false,
+    "root_pass_marker_absent": true,
+    "actual_final_controls": {
+      "native_cleanup_complete": true,
+      "fd_identity_held": true,
+      "protected_source_identity_held": true,
+      "source_identity_held": true,
+      "fixture_removed": true,
+      "children_after": [],
+      "actual_root_resuid": [
+        0,
+        0,
+        0
+      ],
+      "actual_caps": "00000000a80425fb",
+      "owned_container_removed": true
+    }
+  },
+  "evidence_basis": "Original first observed entry failed with only UNLISTED_EXCEPTION; no concrete exception/cause or mismatch result proven. Existing source/private Root2 data/control and all guard/input/resource AST exact. New hook only reveals closed known exception labels/context/cause and hash-bound frozen source function/line metadata. It never formats error/args/locals/foreign text. Frozen source checked2019files plus allZIPmembers; no test/import/native/Docker execution by reviewer.",
+  "scope": "Keep authored control/call AST EXACT. The first observed case repeats only for its concrete hidden-exception diagnosis. If it unexpectedly succeeds, mismatch-held is the previously unexecuted second case within original Root2 scope, not replay. No Root4/Root6/CLOCK/ordinary/provider/login/model scope.",
+  "host_reporting_delta": "Exclusive HERE+embedded inner+frozen-proof hashes; final bounded_pass=False and state DIAGNOSTIC_EXECUTED_NOT_ACCEPTANCE/qualified=False/root2_pass=False. Resource/guard/run_owned_slot/ownership cleanup logic unchanged. Diagnostic never qualifies this or originalattempt even if full control returns.",
+  "output_limits": {
+    "exception_nodes": 8,
+    "frames_per_node": 32,
+    "class_unknown": "UNLISTED_EXCEPTION",
+    "foreign_frames": "count only; no name/path/text",
+    "messages_args_locals": false,
+    "all_acceptance_flags": false
+  },
+  "static_only": "ast.parse + compile without execution, declared-delta AST comparison, hash/ZIP member proof; no imports of project or drivers.",
+  "next": "ROOT may execute this exact new label once; retain raw and output even failure. Inspect bounded class/context/cause/known frame metadata before any causal source change. Never relabel original failed/UNQUAL result."
+}

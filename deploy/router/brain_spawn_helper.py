@@ -768,13 +768,25 @@ def _signal_orphan(pid: int, uid: int, started: int, kind: signal.Signals) -> bo
     return True
 
 
+def _ancestors() -> set[int]:
+    found = {os.getpid()}
+    current = os.getppid()
+    while current > 1 and current not in found:
+        found.add(current)
+        status = (Path("/proc") / str(current) / "status").read_bytes()
+        parent = next(line for line in status.splitlines() if line.startswith(b"PPid:"))
+        current = int(parent.split()[1])
+    return found
+
+
 def _orphans(uid: int) -> list[tuple[int, int]]:
     found: list[tuple[int, int]] = []
+    excluded = _ancestors()
     for entry in Path("/proc").iterdir():
         if not entry.name.isdecimal():
             continue
         pid = int(entry.name)
-        if pid == os.getpid():
+        if pid in excluded:
             continue
         identity = _proc_identity(pid)
         if identity is not None and identity[0] == uid:

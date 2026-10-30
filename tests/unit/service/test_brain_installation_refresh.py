@@ -1218,3 +1218,145 @@ def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
             await service.close()
 
     asyncio.run(run())
+
+
+async def _ir18_login_fixture(
+    tmp_path: Path, patch: pytest.MonkeyPatch
+) -> tuple[brain.BrainService, ProjectionData, str, rt_data.Channel, Session]:
+    clock = _clock()
+    source = ProjectionData(tmp_path / "projection-DATA.json", clock, patch)
+    source.publish()
+    patch.setattr(brain, "installation_boot_id", lambda: projection_data._BOOT)
+    patch.setattr(brain, "installation_clock_domain", lambda: projection_data._TIME)
+    service = brain.production_brain(
+        factory_data._settings(tmp_path, patch), clock, factory_data.Log()
+    )
+    try:
+        assert service.admin is not None
+        account = add(service.admin)
+        channel = rt_data.Channel(service.runtime.journal)
+        session = service.runtime.attach(1131, _hello(), channel)
+    except BaseException:
+        await service.close()
+        raise
+    return service, source, account, channel, session
+
+
+class _Ir18CustodyWithdrawal(_Ir18Withdrawal):
+    before_data: bytes
+    before_inode: tuple[int, int]
+
+    def publish(
+        self,
+        start: SignInStart,
+        runner: Session,
+        account_add: JournalEntry,
+        signin_admin: JournalEntry,
+        *,
+        mint_tip: str,
+        deadline_utc_ns: int | None = None,
+    ) -> account_context.PublishedContext:
+        receipt = super().publish(
+            start,
+            runner,
+            account_add,
+            signin_admin,
+            mint_tip=mint_tip,
+            deadline_utc_ns=deadline_utc_ns,
+        )
+        self.before_data = self.permit.read_bytes()
+        info = self.permit.lstat()
+        self.before_inode = info.st_dev, info.st_ino
+        # Actual unprivileged OS denial at the real retire owner's directory open.
+        self.permit.parent.chmod(0o000)
+        return receipt
+
+
+def test_real_unstarted_retirement_permission_failure_latches_debt_without_start(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        assert os.geteuid() != 0  # This unit fixture requires a genuine unprivileged denial.
+        service, source, account, channel, _session = await _ir18_login_fixture(
+            tmp_path, monkeypatch
+        )
+        assert service.admin is not None
+        witness = _Ir18CustodyWithdrawal(
+            service, source, account, files, "after-context-publication"
+        )
+        monkeypatch.setattr(witness.publisher, "publish_login", witness.publish)
+        try:
+            reply = service.admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+            witness.permit.parent.chmod(0o755)
+            assert type(reply) is aw.AdminRefusedV2
+            assert reply.code == "PENDING_OR_BROKEN"
+            assert witness.permit.read_bytes() == witness.before_data
+            info = witness.permit.lstat()
+            assert (info.st_dev, info.st_ino) == witness.before_inode
+            assert service.runtime.available is False
+            assert service.runtime._broken is True
+            assert service.runtime._login_context_failed is True
+            assert service.runtime.signin_view(witness.sid) is None
+            assert not service.runtime._outbox
+            assert channel.sent.empty()
+            source.publish()  # Fresh metadata cannot heal actual retirement debt.
+            with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                service.runtime.check_context_retirement()
+            assert service.runtime.available is False
+        finally:
+            witness.permit.parent.chmod(0o755)
+            with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                await service.close()
+
+    asyncio.run(run())
+
+
+def test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit(
+    files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def run() -> None:
+        service, source, account, channel, _session = await _ir18_login_fixture(
+            tmp_path, monkeypatch
+        )
+        runtime = service.runtime
+        assert service.admin is not None
+        publisher = service.admin._contexts
+        assert type(publisher) is account_context.AccountContextPublisher
+        started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+        sid = started.session_id
+        assert sid is not None
+        path = files / "login" / f"{_P.value}.json"
+        before, info = path.read_bytes(), path.lstat()
+        try:
+            with pytest.raises(RuntimeRefusedError, match="SIGNIN_REFUSED"):
+                runtime.retire_unstarted_signin(_P, sid)
+            assert path.read_bytes() == before
+            health_before = runtime.available
+            assert health_before is True
+            runtime.check_context_retirement()
+            # Deliberately foreign internal compensation input is no SID authority.
+            foreign = signin_session_id_of(_P, account, runtime.journal.tip)
+            assert foreign != sid
+            with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                runtime.retire_unstarted_signin(_P, foreign)
+            assert path.read_bytes() == before
+            assert (path.lstat().st_dev, path.lstat().st_ino) == (info.st_dev, info.st_ino)
+            assert publisher._failed is True
+            assert runtime._login_context_failed is True
+            assert runtime.available is False
+            view = runtime.signin_view(sid)
+            assert view is not None
+            assert view.state is SignInState.STARTING
+            assert len(runtime._outbox) == 1
+            runtime.signin_cancel(_P, sid)  # Genuine owned cleanup survives the latched debt.
+            assert not path.exists()
+            await runtime._flush()
+            assert channel.sent.get_nowait().verb is LinkVerb.SIGNIN_CANCEL
+            assert channel.sent.empty()  # The cancelled queued START was never delivered.
+            source.publish()
+            assert runtime.available is False
+        finally:
+            with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
+                await service.close()
+
+    asyncio.run(run())

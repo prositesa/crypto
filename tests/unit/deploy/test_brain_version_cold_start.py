@@ -318,11 +318,29 @@ def _publication_data_profile(public: Path, patch: pytest.MonkeyPatch) -> None:
         assert (info.st_uid, info.st_gid) == (custody.st_uid, custody.st_gid)
         assert not info.st_mode & 0o022
 
+    class PublicationOS:
+        """Scoped privileged-write DATA port; all other native calls stay live."""
+
+        @staticmethod
+        def fchown(descriptor: int, uid: int, gid: int) -> None:
+            assert (uid, gid) == (0, 0)  # Exact production Root-write intent.
+            before = os.fstat(descriptor)
+            actual_owner = custody.st_uid, custody.st_gid
+            assert (before.st_uid, before.st_gid) == actual_owner
+            os.fchown(descriptor, *actual_owner)
+            after = os.fstat(descriptor)
+            assert (after.st_uid, after.st_gid) == actual_owner
+            assert (before.st_dev, before.st_ino) == (after.st_dev, after.st_ino)
+
+        def __getattr__(self, name: str) -> object:
+            return cast("object", getattr(os, name))
+
     for module in (coor, installation):
         patch.setattr(module, "PUBLIC_PATH", public)
         patch.setattr(module, "_parent", parent)
         patch.setattr(module, "_file", file)
     patch.setattr(coor, "_directory", directory)
+    patch.setattr(coor, "os", PublicationOS())
     for module, mode in ((coor, "rw"), (installation, "ro")):
         mount = public.parent / (mode + "-mountinfo-DATA")
         mount.write_text(f"1 2 0:3 / {public.parent} {mode} - tmpfs none rw\n", encoding="utf-8")

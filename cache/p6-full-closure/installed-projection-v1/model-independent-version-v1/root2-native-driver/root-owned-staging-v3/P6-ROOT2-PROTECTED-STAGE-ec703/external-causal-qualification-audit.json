@@ -1,0 +1,162 @@
+{
+  "format": "p6.root2.protected-stage.external-causal-qualification-audit.v1",
+  "status": "ACTUAL_TWO_CONTROLS_PASS_EXTERNAL_CLEANUP_QUALIFICATION_HELD_MISSING_MOUNT_PROOF",
+  "at_utc": "2026-10-30T21:57:50.892062+00:00",
+  "qualified": false,
+  "bounded_only": true,
+  "phase_ready": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+  "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+  "tracked_files": 2019,
+  "immutable_driver_artifacts": {
+    "runner.py": "932b479c0b4490308c88872dd39ef45b9b3582405e18dcac681b25536b61ca8b",
+    "container_driver.py": "77537424e72cae635359996635cd3e4382db57588f1acad71bf1accbb2087f20",
+    "PREPARED.json": "990f63e21019685038398374bb5318dca1965c5519a201b090b39bcf474a349b",
+    "AST-proof.json": "4d79029d74409f4eccd84c91b7e1bef3790dd5b24ae0e48fb8850eb1a3495370",
+    "frozen-proof.json": "b8776223e20efbefd48b7631c182ec799a5cade4a5be2153457bbf94181c146f"
+  },
+  "immutable_native_case_artifacts": {
+    "result.json": "e9276142813df5f085d4d90604aee34afffd037900b097dc346b107fd1955b71",
+    "raw.log": "68e7092757849a281d39869dd5119ebc13ebb46338fd87b72862b9529b244b8a",
+    "owned-container.json": "6c075cda031053b78a3ba5286927e0d87c16a602fa82a00ba728009692e4e61a"
+  },
+  "original_flags_retained": {
+    "state": "ROOT_VERSION2_PROTECTED_STAGE_RED_OR_UNQUALIFIED",
+    "qualified": false,
+    "resources_held": false,
+    "staging_ok": false,
+    "stage_removed": false,
+    "stage_cleanup_complete": false,
+    "actual_child_wait_complete": false,
+    "native_cleanup_complete": false
+  },
+  "corrected_actual_facts": {
+    "input_custody_cause": "CONFIRMED_BOUNDED_INPUT_GUARD: actual native /work UID/GID1000/mode755; other bridge ancestorsRoot0/protected modes and bridgeRoot0644. Actual unchanged helper._root_file refuses originalWorkbridge; same unchanged helper admits protectedRootstage. Original helper _spawn940 guard failure is an input-custody boundary, not source5 model-free API defect.",
+    "both_original_Root2_controls_pass": {
+      "cases": [
+        {
+          "case": "observed",
+          "cleanup": "COMPLETE",
+          "helper_pid": 15,
+          "helper_uid": 0,
+          "peer_gid": 1120,
+          "peer_pid": 16,
+          "peer_uid": 1120,
+          "reason": "EXITED",
+          "wait_status": 0
+        },
+        {
+          "case": "mismatch-held",
+          "cleanup": "COMPLETE",
+          "helper_pid": 18,
+          "helper_uid": 0,
+          "peer_gid": 1120,
+          "peer_pid": 19,
+          "peer_uid": 1120,
+          "reason": "EXITED",
+          "wait_status": 0
+        }
+      ],
+      "fixture_removed": true,
+      "provider_acceptance": false,
+      "root_uid": 0,
+      "status": "NATIVE_ROOT_VERSION_PASS"
+    },
+    "staging_all2019_beforeafter_exact": {
+      "files": 2019,
+      "directories": 175,
+      "inventory_sha256": "17acb20c55e7150638c5b549368c6ee5946e7b7767f0c88a49e4aa95f6c3c576",
+      "all_file_hashes_exact": true,
+      "all_files_root0644_nlink1": true,
+      "all_directories_root0755": true,
+      "stage_identity": [
+        84,
+        340667,
+        16877,
+        0,
+        0,
+        11,
+        4096,
+        1793396964673977336,
+        1793396964673977336,
+        0
+      ]
+    },
+    "modules_beforeafter_exact": {
+      "count": 17,
+      "module_source_sha256": "e6878229100c924390ed27bebbb84a24970b683c8de26eb34e87416e06481e3c"
+    },
+    "root_defaultcaps_UID_GID_held": {
+      "pid": 14,
+      "uid": [
+        0,
+        0,
+        0
+      ],
+      "gid": [
+        0,
+        0,
+        0
+      ],
+      "cap_eff": "00000000a80425fb",
+      "cap_bnd": "00000000a80425fb"
+    },
+    "FD_identity_held": true,
+    "protected_original_source_identity_and_all_source_hashes_held": true,
+    "fixture_removed": true,
+    "children_empty_and_source_waiter_checks_completed": true,
+    "child_wait_label_caveat": "Original actual_child_wait_complete=False is a conjunction including stage_held. Do not rewrite it; independent actual child proof comes from unchanged control waitpid assertions, emitted two-case proof, children[] and later successfully completed no_owned_waitable_children/protected_identity/root_identity/FD sequence."
+  },
+  "exact_wrapper_failure": {
+    "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\container_driver.py",
+    "comparison_line": 369,
+    "assertion_line": 370,
+    "expression": "_ancestry(original_work_bridge)==STAGE_WORK_BEFORE",
+    "actual_result": false,
+    "effect": "Skips own-stage shutil.rmtree376; false stage_held forces completeFalse and RuntimeError410. Original result remainsUNQUAL despite functional controls passing.",
+    "after_full_ancestry": "NOT RECORDED; exact differing path/field cannot be recovered. No /run mtime/ctime or other cause asserted.",
+    "future_contract_only": "Future cache wrapper may compare guard-relevant directory dev/inode/type/mode/UID/GID/rdev while retaining full regular-file identity/hash and recording both native metadata arrays. Requires explicit DATA controls; no relaxation of actual helper._root_file. No future wrapper prepared or executed in this audit."
+  },
+  "after_guard_evidence_boundary": {
+    "actual_staged_helper_root_file_call": "Beforecontrols only; no postcontrol function call claimed.",
+    "actual_after_stage_snapshot": "Postcontrol _stage_snapshot rechecks every2019file regular/nativeRoot0644/nlink1, byteSHA and exact full inventory; validates all outside-stage ancestors /,/run and stage with native nofollow directory fd/path identity and Root/mode predicates. Those measured predicates imply unchanged _root_file would pass, but do not relabel them as an executed postcontrol call."
+  },
+  "owned_container_cleanup_evidence": {
+    "owned_id": "24b9b37147529c119ba521279573036be2730e7a9eac56f3e80e8e694c262ad1",
+    "matching_labels_image_UID_network_memory_caps_inspected": {
+      "id": "24b9b37147529c119ba521279573036be2730e7a9eac56f3e80e8e694c262ad1",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 1,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-ROOT2-PROTECTED-STAGE-ec703",
+      "label": "P6-ROOT2-PROTECTED-STAGE-ec703",
+      "step": "native-root2-version-control",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false
+    },
+    "actual_remove_exit": 0,
+    "strict_casefold_exact_ID_absence_confirmed_by_unchanged_executor": true,
+    "no_foreign_touches": 0,
+    "matching_container_ids_after": [],
+    "container_postcheck_completed": true,
+    "original_native_stage_removal_confirmed": false,
+    "root_and_stage_same_actual_st_dev": 84,
+    "same_device_limit": "Supports private rootfs location, not complete Docker mount inventory; a same-filesystem bind mount cannot be excluded solely by device equality."
+  },
+  "missing_mandatory_external_cleanup_proof": [
+    "Contemporaneous actual Docker Mounts + HostConfig.Tmpfs/readonlyrootfs/configured volumes (or equivalent exact observed mountinfo), bound to this ownedID/image/labels, showing /run/p6-root-version-stage-h71_c9w7 was private disposable container rootfs and not a host bind/persistent volume. Saved immediate_inspect discards Mounts; create argv explicit mounts /srcRO,/scratchvolume,manifestRO do not alone constitute actual inspected mount inventory.",
+    "Full after originalWork ancestry was not retained; cannot identify which metadata field caused the overly broad comparison to fail. This limits explanation; accepted code was protected stage and its actual after snapshot is available."
+  ],
+  "qualification_boundary": "Can retain native functional two-control PASS and confirmed inputguard cause without replay. Cannot close complete Root2 resource/native qualification under parent actual-mount proof requirement yet. Inner stage removal remainsfalse. External exact owned-container filesystem cleanup may complete only when private-rootfs location is independently proven and paired with saved ownID rm0/strict absence. No native rerun requested.",
+  "reviewer_actions": "Cache/source/evidence reads and JSON assertions only; no native/test/Git/source/docs/Docker/network/provider action. Source6 WIP excluded."
+}

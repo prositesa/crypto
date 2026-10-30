@@ -1,0 +1,1236 @@
+{
+  "state": "ROOT_VERSION2_PROTECTED_STAGE_RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+  "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+  "file_count": 2019,
+  "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "932b479c0b4490308c88872dd39ef45b9b3582405e18dcac681b25536b61ca8b",
+  "label": "P6-ROOT2-PROTECTED-STAGE-ec703",
+  "cases": [
+    "observed",
+    "mismatch-held"
+  ],
+  "docker_create_argv_template": [
+    "docker",
+    "create",
+    "--name",
+    "trader-linux-slot-0",
+    "--init",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--user",
+    "0:0",
+    "--memory",
+    "4g",
+    "--workdir",
+    "/work",
+    "--label",
+    "trader.linux-gate=1",
+    "--label",
+    "trader.linux-gate.label=P6-ROOT2-PROTECTED-STAGE-ec703",
+    "--label",
+    "trader.linux-gate.step=native-root2-version-control",
+    "--label",
+    "trader.root-audit.owner=P6-ROOT2-PROTECTED-STAGE-ec703",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\source,target=/src,readonly",
+    "--mount",
+    "type=volume,target=/scratch",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\manifest.json,target=/root-version-frozen-manifest.json,readonly",
+    "trader-linux-test:c4c2f8cdce5c",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport errno,hashlib,json,os,runpy,shutil,stat,sys,tempfile\nsys.dont_write_bytecode=True\ndef closed_hook(_kind,error,_tb):\n    # Closed diagnostic only: never format exception values, arguments or locals.\n    import ast\n    known_classes={\n        ('builtins',name):name for name in (\n            'AssertionError','RuntimeError','OSError','PermissionError','FileNotFoundError',\n            'ValueError','TypeError','KeyError','ImportError','ModuleNotFoundError',\n            'AttributeError','KeyboardInterrupt','TimeoutError','ChildProcessError',\n            'ProcessLookupError','BrokenPipeError','ConnectionResetError','EOFError')}\n    known_classes.update({\n        ('json.decoder','JSONDecodeError'):'JSONDecodeError',\n        ('_pytest.outcomes','Failed'):'PytestFailed',\n        ('_pytest.outcomes','Skipped'):'PytestSkipped',\n        ('subprocess','CalledProcessError'):'CalledProcessError',\n        ('subprocess','TimeoutExpired'):'TimeoutExpired',\n        ('struct','error'):'StructError',\n        ('tomllib','TOMLDecodeError'):'TOMLDecodeError',\n        ('tomllib._parser','TOMLDecodeError'):'TOMLDecodeError',\n        ('deploy.router.brain_startup','StartupHeldError'):'StartupHeldError',\n        ('deploy.router.supervisor_image','ImageError'):'ImageError'})\n    for name in ('HelperError','HeldError','NotSignedInError','AccountMetadataRefusedError',\n                 'CleanupFailedError','WorkerShutdownError','RemoteRefusalError','RemoteFailureError'):\n        known_classes[('deploy.router.brain_spawn_helper',name)]=name\n    known_pins={\n        'deploy/router/brain_root_policy.py':'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79',\n        'deploy/router/brain_startup.py':'3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1',\n        'deploy/router/supervisor_image.py':'340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c',\n        'deploy/router/brain_spawn_helper.py':'8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f',\n        'deploy/router/supervisor.py':'788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04',\n        'scripts/linux_gate.py':'d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67',\n        'tests/unit/deploy/test_brain_version_startup.py':'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\n    catalog={}\n    def known_frame(frame,line):\n        filename=frame.f_code.co_filename\n        relative=None\n        for candidate in known_pins:\n            if filename in ('/work/'+candidate,'/src/'+candidate) or (globals().get('STAGE') is not None and filename==str(STAGE/candidate)):\n                relative=candidate\n                break\n        if relative is None:return None\n        if relative not in catalog:\n            raw=(Path('/src')/relative).read_bytes()\n            if hashlib.sha256(raw).hexdigest()!=known_pins[relative]:return None\n            tree=ast.parse(raw.decode('utf-8'))\n            definitions=[(node.name,node.lineno,node.end_lineno) for node in ast.walk(tree)\n                         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))]\n            catalog[relative]=(definitions,len(raw.splitlines()))\n        definitions,total=catalog[relative]\n        name=frame.f_code.co_name\n        if name=='<module>' and 1<=line<=total:\n            return {'file':relative,'function':'<module>','line':line,'source_sha256':known_pins[relative]}\n        matches=[entry for entry in definitions if entry[0]==name and entry[1]<=line<=entry[2]]\n        if not matches:return None\n        match=min(matches,key=lambda entry:entry[2]-entry[1])\n        return {'file':relative,'function':match[0],'line':line,'source_sha256':known_pins[relative]}\n    queue=[error]\n    seen={id(error):0}\n    nodes=[]\n    index=0\n    while index<len(queue) and index<8:\n        current=queue[index]\n        cls=type(current)\n        row={'index':index,'exception_class':known_classes.get((cls.__module__,cls.__name__),'UNLISTED_EXCEPTION'),\n             'frames':[],'unknown_frames':0,'trace_truncated':False,\n             'context_suppressed':current.__suppress_context__ is True}\n        for label,linked in (('cause',current.__cause__),('context',current.__context__)):\n            if linked is None:row[label]=None\n            elif id(linked) in seen:row[label]=seen[id(linked)]\n            elif len(queue)<8:\n                seen[id(linked)]=len(queue)\n                row[label]=len(queue)\n                queue.append(linked)\n            else:row[label]='CHAIN_LIMIT'\n        trace=current.__traceback__\n        count=0\n        while trace is not None and count<32:\n            try:metadata=known_frame(trace.tb_frame,trace.tb_lineno)\n            except BaseException:metadata=None\n            if metadata is None:row['unknown_frames']+=1\n            else:row['frames'].append(metadata)\n            trace=trace.tb_next\n            count+=1\n        row['trace_truncated']=trace is not None\n        nodes.append(row)\n        index+=1\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_EXCEPTION_DIAGNOSTIC',\n          'exception_chain':nodes,'chain_limit':8,'frame_limit_per_exception':32,\n          'diagnostic_only':True,'qualified':False,'provider_calls':0,'phase_ready':False,\n          'target_or_P0_acceptance':False}),flush=True)\nsys.excepthook=closed_hook\nexpected_manifest,expected_head,expected_archive,expected_count=sys.argv[1:]\nmanifest_path=Path('/root-version-frozen-manifest.json')\nmanifest_raw=manifest_path.read_bytes()\nassert hashlib.sha256(manifest_raw).hexdigest()==expected_manifest\nmanifest=json.loads(manifest_raw.decode('utf-8'))\nassert manifest['head']==expected_head and manifest['archive_sha256']==expected_archive and manifest['file_count']==int(expected_count)\nassert sys.version.split()[0]=='3.14.8' and os.uname().machine=='x86_64'\nwork=Path('/work')\nPINS={'deploy/router/brain_root_policy.py': 'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79', 'deploy/router/brain_startup.py': '3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1', 'deploy/router/supervisor_image.py': '340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c', 'deploy/router/brain_spawn_helper.py': '8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f', 'deploy/router/supervisor.py': '788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04', 'src/trader_safebox/attestd/data/deciders.toml': '6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea', 'scripts/linux_gate.py': 'd51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67', 'tests/unit/deploy/test_brain_version_startup.py': 'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\ndef digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()\ndef identity():\n    changed=[name for name,pin in manifest['files'].items() if digest(work/name)!=pin]\n    assert not changed\n    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest()==expected_manifest\n    for name,pin in PINS.items():assert digest(work/name)==pin and digest(Path('/src')/name)==pin\ndef root_identity():\n    fields={line.split(':',1)[0]:line.split(':',1)[1].strip() for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines() if ':' in line}\n    assert os.getresuid()==(0,0,0) and os.getresgid()==(0,0,0)\n    assert fields.get('CapEff')==fields.get('CapBnd')=='00000000a80425fb'\n    return {'pid':os.getpid(),'uid':list(os.getresuid()),'gid':list(os.getresgid()),'cap_eff':fields['CapEff'],'cap_bnd':fields['CapBnd']}\ndef children():\n    raw=Path(f'/proc/self/task/{os.getpid()}/children').read_text(encoding='ascii')\n    return tuple(int(value) for value in raw.split())\ndef no_owned_waitable_children():\n    try:observed=os.waitpid(-1,os.WNOHANG)\n    except ChildProcessError:return\n    raise AssertionError('owned waitable child remains')\ndef descriptor_identity():\n    result={}\n    vanished=[]\n    for name in os.listdir('/proc/self/fd'):\n        assert name.isascii() and name.isdecimal()\n        fd=int(name)\n        try:info=os.fstat(fd)\n        except OSError as error:\n            assert error.errno==errno.EBADF\n            vanished.append(fd)\n        else:result[str(fd)]=[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_rdev]\n    assert len(vanished)<=1  # the closed directory stream used by listdir itself\n    return result\ndef protected_identity():\n    # The input is a real read-only /src mount. /work is the original gate's\n    # disposable snapshot, never represented as product installation custody.\n    assert os.statvfs('/src').f_flag & os.ST_RDONLY\n    result={}\n    for top in (Path('/src'),work):\n        for name,pin in PINS.items():\n            path=top/name\n            assert path.resolve(strict=True)==path\n            before=path.lstat()\n            assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<before.st_size<=1024*1024\n            fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                held=os.fstat(fd)\n                key=lambda info:[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns]\n                assert key(held)==key(before)\n                chunks=[]\n                remaining=before.st_size\n                while remaining:\n                    part=os.read(fd,min(8192,remaining))\n                    assert part\n                    chunks.append(part)\n                    remaining-=len(part)\n                assert not os.read(fd,1)\n                assert hashlib.sha256(b''.join(chunks)).hexdigest()==pin\n                assert key(os.fstat(fd))==key(before)==key(path.lstat())\n                result[str(path)]=key(before)\n            finally:os.close(fd)\n    return result\n# Wrapper-owned private stage only; never chmod/chown the input, /work or image.\nSTAGE=None\nSTAGE_ID=None\nSTAGE_BEFORE=None\nSTAGE_MODULES_BEFORE=None\nSTAGE_READY=False\nSTAGE_WORK_BEFORE=None\nCWD_BEFORE=os.getcwd()\nSYSPATH_BEFORE=tuple(sys.path)\n_STAGE_PREFIX='p6-root-version-stage-'\ndef _entry_identity(info):\n    return [info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,\n            info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_rdev]\ndef _ancestry(path):\n    return [{'path':str(parent),'identity':_entry_identity(parent.lstat())}\n            for parent in (*reversed(path.parents),path)]\ndef _safe_root_directory(path):\n    entry=path.lstat()\n    assert stat.S_ISDIR(entry.st_mode) and entry.st_uid==entry.st_gid==0\n    assert stat.S_IMODE(entry.st_mode) in (0o711,0o755)\n    descriptor=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    try:assert _entry_identity(os.fstat(descriptor))==_entry_identity(entry)==_entry_identity(path.lstat())\n    finally:os.close(descriptor)\n    return entry\ndef _write_stage_file(relative):\n    parts=relative.split('/')\n    assert parts and all(part not in ('','.','..') and '\\x00' not in part for part in parts)\n    destination=STAGE\n    for part in parts[:-1]:\n        destination=destination/part\n        try:destination.mkdir(mode=0o755)\n        except FileExistsError:pass\n        else:destination.chmod(0o755)\n        _safe_root_directory(destination)\n    source=Path('/src')/relative\n    assert source.resolve(strict=True)==source\n    before=source.lstat()\n    assert stat.S_ISREG(before.st_mode) and before.st_nlink==1\n    read_fd=os.open(source,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    write_fd=None\n    try:\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)\n        write_fd=os.open(STAGE/relative,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)\n        os.fchmod(write_fd,0o644)\n        copied=hashlib.sha256()\n        while True:\n            chunk=os.read(read_fd,65536)\n            if not chunk:break\n            copied.update(chunk)\n            view=memoryview(chunk)\n            while view:\n                count=os.write(write_fd,view)\n                assert count>0\n                view=view[count:]\n        assert copied.hexdigest()==manifest['files'][relative]\n        os.fsync(write_fd)\n        info=os.fstat(write_fd)\n        assert stat.S_ISREG(info.st_mode) and info.st_uid==info.st_gid==0\n        assert stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1 and info.st_size==before.st_size\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)==_entry_identity(source.lstat())\n    finally:\n        os.close(read_fd)\n        if write_fd is not None:os.close(write_fd)\ndef _stage_snapshot():\n    assert STAGE is not None and STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n    assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n    assert stat.S_IMODE(STAGE.lstat().st_mode)==0o755\n    for parent in (*reversed(STAGE.parents),STAGE):_safe_root_directory(parent)\n    actual_files=set()\n    actual_directories={'.'}\n    inventory={'.':_entry_identity(STAGE.lstat())}\n    for path in sorted(STAGE.rglob('*')):\n        relative=path.relative_to(STAGE).as_posix()\n        info=path.lstat()\n        assert info.st_uid==info.st_gid==0\n        if stat.S_ISDIR(info.st_mode):\n            assert stat.S_IMODE(info.st_mode)==0o755\n            actual_directories.add(relative)\n            inventory[relative]=_entry_identity(info)\n        else:\n            assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1\n            assert relative in manifest['files'] and path.resolve(strict=True)==path\n            descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)\n                digest=hashlib.sha256()\n                while True:\n                    chunk=os.read(descriptor,65536)\n                    if not chunk:break\n                    digest.update(chunk)\n                assert digest.hexdigest()==manifest['files'][relative]\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)==_entry_identity(path.lstat())\n            finally:os.close(descriptor)\n            actual_files.add(relative)\n            inventory[relative]=_entry_identity(info)\n    expected_directories={'.'}\n    for relative in manifest['files']:\n        expected_directories.update(parent.as_posix() for parent in Path(relative).parents if parent.as_posix()!='.')\n    assert actual_files==set(manifest['files']) and len(actual_files)==2019\n    assert actual_directories==expected_directories\n    encoded=json.dumps(inventory,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'files':len(actual_files),'directories':len(actual_directories),\n            'inventory_sha256':hashlib.sha256(encoded).hexdigest(),'all_file_hashes_exact':True,\n            'all_files_root0644_nlink1':True,'all_directories_root0755':True,\n            'stage_identity':_entry_identity(STAGE.lstat())}\ndef _stage_modules():\n    measured={}\n    for module in tuple(sys.modules.values()):\n        filename=getattr(module,'__file__',None)\n        if type(filename) is not str:continue\n        assert not filename.startswith(('/work/','/src/'))\n        if filename.startswith(str(STAGE)+'/'):\n            path=Path(filename)\n            assert path.resolve(strict=True)==path\n            relative=path.relative_to(STAGE).as_posix()\n            assert relative in manifest['files'] and digest(path)==manifest['files'][relative]\n            measured[relative]=manifest['files'][relative]\n    encoded=json.dumps(measured,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'count':len(measured),'module_source_sha256':hashlib.sha256(encoded).hexdigest()}\n\nidentity()\nroot_before=root_identity()\nprotected_before=protected_identity()\nassert children()==()\nno_owned_waitable_children()\ndef fixture_paths():return tuple(sorted(str(path) for path in Path('/run').glob('brain-version-fixture-*')))\nassert fixture_paths()==()\nfd_before=descriptor_identity()\nprint(json.dumps({'status':'ROOT_VERSION_PRECONDITIONS','root':root_before,'python':sys.version.split()[0],'machine':os.uname().machine,'source_head':expected_head,'source_archive':expected_archive,'test_sha256':PINS['tests/unit/deploy/test_brain_version_startup.py'],'helper_sha256':PINS['deploy/router/brain_spawn_helper.py'],'source_readonly':bool(os.statvfs('/src').f_flag & os.ST_RDONLY),'protected_source_identity':protected_before,'fixture_paths_before':[],'fixture_preexisting':False,'official_provider_calls':0,'synthetic_cli_cases_requested':2}),flush=True)\nauthored_returned=False\nhad_failure=False\nmodule='tests.unit.deploy.test_brain_version_startup'\ntry:\n    try:\n        assert not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n        original_bridge=work/'deploy/router/brain_spawn_helper.py'\n        STAGE_WORK_BEFORE=_ancestry(original_bridge)\n        print(json.dumps({'status':'ROOT_VERSION_WORK_CUSTODY_OBSERVATION',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'helper_source_sha256':PINS['deploy/router/brain_spawn_helper.py'],\n              'guard_called_yet':False,'native_measurement_only':True,'phase_ready':False}),flush=True)\n        # Measure first; do not assume the Dockerfile predicts this runtime's metadata.\n        original_work=work.lstat()\n        assert stat.S_ISDIR(original_work.st_mode) and original_work.st_uid==1000\n        assert stat.S_IMODE(original_work.st_mode)==0o755\n        for entry in STAGE_WORK_BEFORE[:-1]:\n            mode,uid=entry['identity'][2:4]\n            assert stat.S_ISDIR(mode) and stat.S_IMODE(mode) in (0o711,0o755)\n            assert uid==(1000 if entry['path']=='/work' else 0)\n        bridge_info=original_bridge.lstat()\n        assert stat.S_ISREG(bridge_info.st_mode) and bridge_info.st_uid==0\n        assert stat.S_IMODE(bridge_info.st_mode)==0o644 and bridge_info.st_nlink==1\n        root_identity()\n        _safe_root_directory(Path('/'))\n        _safe_root_directory(Path('/run'))\n        STAGE=Path(tempfile.mkdtemp(prefix=_STAGE_PREFIX,dir='/run'))\n        STAGE.chmod(0o755)\n        STAGE_ID=(STAGE.lstat().st_dev,STAGE.lstat().st_ino)\n        _safe_root_directory(STAGE)\n        for relative in sorted(manifest['files']):_write_stage_file(relative)\n        STAGE_BEFORE=_stage_snapshot()\n        os.chdir(STAGE)\n        sys.path[:]=[str(STAGE),str(STAGE/'src'),*(path for path in SYSPATH_BEFORE if path not in ('/work','/work/src','/src','/src/src'))]\n        namespace=runpy.run_module(module,run_name='p6_frozen_model_free_version_control')\n        control=namespace['_native_model_free_version_control']\n        assert callable(control) and control.__code__.co_filename==str(STAGE/'tests/unit/deploy/test_brain_version_startup.py')\n        assert Path(namespace['startup'].__file__).resolve()==STAGE/'deploy/router/brain_startup.py'\n        assert Path(namespace['helper'].__file__).resolve()==STAGE/'deploy/router/brain_spawn_helper.py'\n        assert Path(namespace['policy'].__file__).resolve()==STAGE/'deploy/router/brain_root_policy.py'\n        actual_helper=namespace['helper']\n        work_refused=False\n        try:actual_helper._root_file(original_bridge)\n        except actual_helper.HelperError:work_refused=True\n        assert work_refused\n        actual_helper._root_file(STAGE/'deploy/router/brain_spawn_helper.py')\n        STAGE_MODULES_BEFORE=_stage_modules()\n        identity()\n        STAGE_READY=True\n        print(json.dumps({'status':'ROOT_VERSION_STAGING_PRECONDITIONS',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'original_work_actual_uid':original_work.st_uid,'actual_unchanged_work_bridge_guard_refused':work_refused,\n              'actual_unchanged_staged_bridge_guard_admitted':True,'stage':str(STAGE),\n              'snapshot':STAGE_BEFORE,'modules':STAGE_MODULES_BEFORE,'cwd_is_stage':Path.cwd()==STAGE,\n              'syspath_stage_first':sys.path[:2]==[str(STAGE),str(STAGE/'src')],\n              'no_work_or_input_metadata_mutation':True,'synthetic_cli_only':True,'phase_ready':False}),flush=True)\n        control()  # The sole authored closed Root2 function, exactly once.\n        authored_returned=True\n    except BaseException:\n        had_failure=True\n        raise\nfinally:\n    stage_after=None\n    stage_modules_after=None\n    stage_removed=False\n    stage_work_held=False\n    stage_held=False\n    try:\n        if STAGE_READY:\n            assert children()==()\n            no_owned_waitable_children()\n            stage_after=_stage_snapshot()\n            stage_modules_after=_stage_modules()\n            assert stage_after==STAGE_BEFORE\n            # Additional imports during the control are allowed only from the same\n            # protected stage; module source identity is checked in _stage_modules.\n            stage_work_held=_ancestry(work/'deploy/router/brain_spawn_helper.py')==STAGE_WORK_BEFORE\n            assert stage_work_held\n            os.chdir(CWD_BEFORE)\n            sys.path[:]=SYSPATH_BEFORE\n            # Only this exclusive, exact-inventory Root-owned stage is removed.\n            assert STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n            assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n            shutil.rmtree(STAGE)\n            stage_removed=not STAGE.exists() and not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n            stage_held=stage_removed\n    except BaseException as stage_error:\n        closed_hook(type(stage_error),stage_error,None)\n    finally:\n        os.chdir(CWD_BEFORE)\n        sys.path[:]=SYSPATH_BEFORE\n    print(json.dumps({'status':'ROOT_VERSION_STAGING_FINAL','stage_ready':STAGE_READY,\n          'snapshot_before':STAGE_BEFORE,'snapshot_after':stage_after,\n          'snapshot_identity_held':stage_after==STAGE_BEFORE and STAGE_BEFORE is not None,\n          'modules_before':STAGE_MODULES_BEFORE,'modules_after':stage_modules_after,\n          'original_work_ancestry_held':stage_work_held,'stage_removed':stage_removed,\n          'stage_cleanup_complete':stage_held,'source_readonly_unchanged':True,'phase_ready':False}),flush=True)\n    complete=False\n    after_children=None\n    fd_after=None\n    root_after=None\n    protected_after=None\n    source_held=False\n    fixture_absent=False\n    try:\n        after_children=children()\n        no_owned_waitable_children()\n        fixture_absent=fixture_paths()==()\n        identity()\n        source_held=True\n        protected_after=protected_identity()\n        root_after=root_identity()\n        fd_after=descriptor_identity()\n        complete=(after_children==() and fixture_absent and source_held and protected_after==protected_before and root_after==root_before and fd_after==fd_before and stage_held)\n    except BaseException as cleanup_error:\n        closed_hook(type(cleanup_error),cleanup_error,None)\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_FINAL','authored_returned':authored_returned,'original_failure_reraised':had_failure,'controls_requested':2,'root_before':root_before,'root_after':root_after,'children_before':[],'children_after':None if after_children is None else list(after_children),'actual_child_wait_complete':complete,'fd_before':fd_before,'fd_after':fd_after,'fd_identity_held':fd_before==fd_after,'source_identity_held':source_held,'protected_source_identity_before':protected_before,'protected_source_identity_after':protected_after,'protected_source_identity_held':protected_after==protected_before,'fixture_removed':fixture_absent,'native_cleanup_complete':complete,'official_provider_calls':0,'synthetic_cli_only':True,'phase_ready':False,'target_or_P0_acceptance':False}),flush=True)\n    if not had_failure and not complete:raise RuntimeError('ROOT_VERSION_CLEANUP_UNCONFIRMED')\n",
+    "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "2019"
+  ],
+  "extra_capabilities": [],
+  "scope": "Actual Root2 model-free VERSION controls only. Synthetic local CLI/table/receipt DATA, exact --version oracle and mismatch refusal; no official provider/model/CLOCK/login/service/P0/phase acceptance.",
+  "owned_container": {
+    "owner": "P6-ROOT2-PROTECTED-STAGE-ec703",
+    "owned_id": "24b9b37147529c119ba521279573036be2730e7a9eac56f3e80e8e694c262ad1",
+    "slot": "trader-linux-slot-0",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-0",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-ROOT2-PROTECTED-STAGE-ec703",
+      "--label",
+      "trader.linux-gate.step=native-root2-version-control",
+      "--label",
+      "trader.root-audit.owner=P6-ROOT2-PROTECTED-STAGE-ec703",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,target=/scratch",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\manifest.json,target=/root-version-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "\nfrom pathlib import Path\nimport errno,hashlib,json,os,runpy,shutil,stat,sys,tempfile\nsys.dont_write_bytecode=True\ndef closed_hook(_kind,error,_tb):\n    # Closed diagnostic only: never format exception values, arguments or locals.\n    import ast\n    known_classes={\n        ('builtins',name):name for name in (\n            'AssertionError','RuntimeError','OSError','PermissionError','FileNotFoundError',\n            'ValueError','TypeError','KeyError','ImportError','ModuleNotFoundError',\n            'AttributeError','KeyboardInterrupt','TimeoutError','ChildProcessError',\n            'ProcessLookupError','BrokenPipeError','ConnectionResetError','EOFError')}\n    known_classes.update({\n        ('json.decoder','JSONDecodeError'):'JSONDecodeError',\n        ('_pytest.outcomes','Failed'):'PytestFailed',\n        ('_pytest.outcomes','Skipped'):'PytestSkipped',\n        ('subprocess','CalledProcessError'):'CalledProcessError',\n        ('subprocess','TimeoutExpired'):'TimeoutExpired',\n        ('struct','error'):'StructError',\n        ('tomllib','TOMLDecodeError'):'TOMLDecodeError',\n        ('tomllib._parser','TOMLDecodeError'):'TOMLDecodeError',\n        ('deploy.router.brain_startup','StartupHeldError'):'StartupHeldError',\n        ('deploy.router.supervisor_image','ImageError'):'ImageError'})\n    for name in ('HelperError','HeldError','NotSignedInError','AccountMetadataRefusedError',\n                 'CleanupFailedError','WorkerShutdownError','RemoteRefusalError','RemoteFailureError'):\n        known_classes[('deploy.router.brain_spawn_helper',name)]=name\n    known_pins={\n        'deploy/router/brain_root_policy.py':'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79',\n        'deploy/router/brain_startup.py':'3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1',\n        'deploy/router/supervisor_image.py':'340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c',\n        'deploy/router/brain_spawn_helper.py':'8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f',\n        'deploy/router/supervisor.py':'788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04',\n        'scripts/linux_gate.py':'d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67',\n        'tests/unit/deploy/test_brain_version_startup.py':'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\n    catalog={}\n    def known_frame(frame,line):\n        filename=frame.f_code.co_filename\n        relative=None\n        for candidate in known_pins:\n            if filename in ('/work/'+candidate,'/src/'+candidate) or (globals().get('STAGE') is not None and filename==str(STAGE/candidate)):\n                relative=candidate\n                break\n        if relative is None:return None\n        if relative not in catalog:\n            raw=(Path('/src')/relative).read_bytes()\n            if hashlib.sha256(raw).hexdigest()!=known_pins[relative]:return None\n            tree=ast.parse(raw.decode('utf-8'))\n            definitions=[(node.name,node.lineno,node.end_lineno) for node in ast.walk(tree)\n                         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))]\n            catalog[relative]=(definitions,len(raw.splitlines()))\n        definitions,total=catalog[relative]\n        name=frame.f_code.co_name\n        if name=='<module>' and 1<=line<=total:\n            return {'file':relative,'function':'<module>','line':line,'source_sha256':known_pins[relative]}\n        matches=[entry for entry in definitions if entry[0]==name and entry[1]<=line<=entry[2]]\n        if not matches:return None\n        match=min(matches,key=lambda entry:entry[2]-entry[1])\n        return {'file':relative,'function':match[0],'line':line,'source_sha256':known_pins[relative]}\n    queue=[error]\n    seen={id(error):0}\n    nodes=[]\n    index=0\n    while index<len(queue) and index<8:\n        current=queue[index]\n        cls=type(current)\n        row={'index':index,'exception_class':known_classes.get((cls.__module__,cls.__name__),'UNLISTED_EXCEPTION'),\n             'frames':[],'unknown_frames':0,'trace_truncated':False,\n             'context_suppressed':current.__suppress_context__ is True}\n        for label,linked in (('cause',current.__cause__),('context',current.__context__)):\n            if linked is None:row[label]=None\n            elif id(linked) in seen:row[label]=seen[id(linked)]\n            elif len(queue)<8:\n                seen[id(linked)]=len(queue)\n                row[label]=len(queue)\n                queue.append(linked)\n            else:row[label]='CHAIN_LIMIT'\n        trace=current.__traceback__\n        count=0\n        while trace is not None and count<32:\n            try:metadata=known_frame(trace.tb_frame,trace.tb_lineno)\n            except BaseException:metadata=None\n            if metadata is None:row['unknown_frames']+=1\n            else:row['frames'].append(metadata)\n            trace=trace.tb_next\n            count+=1\n        row['trace_truncated']=trace is not None\n        nodes.append(row)\n        index+=1\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_EXCEPTION_DIAGNOSTIC',\n          'exception_chain':nodes,'chain_limit':8,'frame_limit_per_exception':32,\n          'diagnostic_only':True,'qualified':False,'provider_calls':0,'phase_ready':False,\n          'target_or_P0_acceptance':False}),flush=True)\nsys.excepthook=closed_hook\nexpected_manifest,expected_head,expected_archive,expected_count=sys.argv[1:]\nmanifest_path=Path('/root-version-frozen-manifest.json')\nmanifest_raw=manifest_path.read_bytes()\nassert hashlib.sha256(manifest_raw).hexdigest()==expected_manifest\nmanifest=json.loads(manifest_raw.decode('utf-8'))\nassert manifest['head']==expected_head and manifest['archive_sha256']==expected_archive and manifest['file_count']==int(expected_count)\nassert sys.version.split()[0]=='3.14.8' and os.uname().machine=='x86_64'\nwork=Path('/work')\nPINS={'deploy/router/brain_root_policy.py': 'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79', 'deploy/router/brain_startup.py': '3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1', 'deploy/router/supervisor_image.py': '340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c', 'deploy/router/brain_spawn_helper.py': '8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f', 'deploy/router/supervisor.py': '788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04', 'src/trader_safebox/attestd/data/deciders.toml': '6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea', 'scripts/linux_gate.py': 'd51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67', 'tests/unit/deploy/test_brain_version_startup.py': 'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\ndef digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()\ndef identity():\n    changed=[name for name,pin in manifest['files'].items() if digest(work/name)!=pin]\n    assert not changed\n    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest()==expected_manifest\n    for name,pin in PINS.items():assert digest(work/name)==pin and digest(Path('/src')/name)==pin\ndef root_identity():\n    fields={line.split(':',1)[0]:line.split(':',1)[1].strip() for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines() if ':' in line}\n    assert os.getresuid()==(0,0,0) and os.getresgid()==(0,0,0)\n    assert fields.get('CapEff')==fields.get('CapBnd')=='00000000a80425fb'\n    return {'pid':os.getpid(),'uid':list(os.getresuid()),'gid':list(os.getresgid()),'cap_eff':fields['CapEff'],'cap_bnd':fields['CapBnd']}\ndef children():\n    raw=Path(f'/proc/self/task/{os.getpid()}/children').read_text(encoding='ascii')\n    return tuple(int(value) for value in raw.split())\ndef no_owned_waitable_children():\n    try:observed=os.waitpid(-1,os.WNOHANG)\n    except ChildProcessError:return\n    raise AssertionError('owned waitable child remains')\ndef descriptor_identity():\n    result={}\n    vanished=[]\n    for name in os.listdir('/proc/self/fd'):\n        assert name.isascii() and name.isdecimal()\n        fd=int(name)\n        try:info=os.fstat(fd)\n        except OSError as error:\n            assert error.errno==errno.EBADF\n            vanished.append(fd)\n        else:result[str(fd)]=[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_rdev]\n    assert len(vanished)<=1  # the closed directory stream used by listdir itself\n    return result\ndef protected_identity():\n    # The input is a real read-only /src mount. /work is the original gate's\n    # disposable snapshot, never represented as product installation custody.\n    assert os.statvfs('/src').f_flag & os.ST_RDONLY\n    result={}\n    for top in (Path('/src'),work):\n        for name,pin in PINS.items():\n            path=top/name\n            assert path.resolve(strict=True)==path\n            before=path.lstat()\n            assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<before.st_size<=1024*1024\n            fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                held=os.fstat(fd)\n                key=lambda info:[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns]\n                assert key(held)==key(before)\n                chunks=[]\n                remaining=before.st_size\n                while remaining:\n                    part=os.read(fd,min(8192,remaining))\n                    assert part\n                    chunks.append(part)\n                    remaining-=len(part)\n                assert not os.read(fd,1)\n                assert hashlib.sha256(b''.join(chunks)).hexdigest()==pin\n                assert key(os.fstat(fd))==key(before)==key(path.lstat())\n                result[str(path)]=key(before)\n            finally:os.close(fd)\n    return result\n# Wrapper-owned private stage only; never chmod/chown the input, /work or image.\nSTAGE=None\nSTAGE_ID=None\nSTAGE_BEFORE=None\nSTAGE_MODULES_BEFORE=None\nSTAGE_READY=False\nSTAGE_WORK_BEFORE=None\nCWD_BEFORE=os.getcwd()\nSYSPATH_BEFORE=tuple(sys.path)\n_STAGE_PREFIX='p6-root-version-stage-'\ndef _entry_identity(info):\n    return [info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,\n            info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_rdev]\ndef _ancestry(path):\n    return [{'path':str(parent),'identity':_entry_identity(parent.lstat())}\n            for parent in (*reversed(path.parents),path)]\ndef _safe_root_directory(path):\n    entry=path.lstat()\n    assert stat.S_ISDIR(entry.st_mode) and entry.st_uid==entry.st_gid==0\n    assert stat.S_IMODE(entry.st_mode) in (0o711,0o755)\n    descriptor=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    try:assert _entry_identity(os.fstat(descriptor))==_entry_identity(entry)==_entry_identity(path.lstat())\n    finally:os.close(descriptor)\n    return entry\ndef _write_stage_file(relative):\n    parts=relative.split('/')\n    assert parts and all(part not in ('','.','..') and '\\x00' not in part for part in parts)\n    destination=STAGE\n    for part in parts[:-1]:\n        destination=destination/part\n        try:destination.mkdir(mode=0o755)\n        except FileExistsError:pass\n        else:destination.chmod(0o755)\n        _safe_root_directory(destination)\n    source=Path('/src')/relative\n    assert source.resolve(strict=True)==source\n    before=source.lstat()\n    assert stat.S_ISREG(before.st_mode) and before.st_nlink==1\n    read_fd=os.open(source,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    write_fd=None\n    try:\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)\n        write_fd=os.open(STAGE/relative,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)\n        os.fchmod(write_fd,0o644)\n        copied=hashlib.sha256()\n        while True:\n            chunk=os.read(read_fd,65536)\n            if not chunk:break\n            copied.update(chunk)\n            view=memoryview(chunk)\n            while view:\n                count=os.write(write_fd,view)\n                assert count>0\n                view=view[count:]\n        assert copied.hexdigest()==manifest['files'][relative]\n        os.fsync(write_fd)\n        info=os.fstat(write_fd)\n        assert stat.S_ISREG(info.st_mode) and info.st_uid==info.st_gid==0\n        assert stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1 and info.st_size==before.st_size\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)==_entry_identity(source.lstat())\n    finally:\n        os.close(read_fd)\n        if write_fd is not None:os.close(write_fd)\ndef _stage_snapshot():\n    assert STAGE is not None and STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n    assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n    assert stat.S_IMODE(STAGE.lstat().st_mode)==0o755\n    for parent in (*reversed(STAGE.parents),STAGE):_safe_root_directory(parent)\n    actual_files=set()\n    actual_directories={'.'}\n    inventory={'.':_entry_identity(STAGE.lstat())}\n    for path in sorted(STAGE.rglob('*')):\n        relative=path.relative_to(STAGE).as_posix()\n        info=path.lstat()\n        assert info.st_uid==info.st_gid==0\n        if stat.S_ISDIR(info.st_mode):\n            assert stat.S_IMODE(info.st_mode)==0o755\n            actual_directories.add(relative)\n            inventory[relative]=_entry_identity(info)\n        else:\n            assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1\n            assert relative in manifest['files'] and path.resolve(strict=True)==path\n            descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)\n                digest=hashlib.sha256()\n                while True:\n                    chunk=os.read(descriptor,65536)\n                    if not chunk:break\n                    digest.update(chunk)\n                assert digest.hexdigest()==manifest['files'][relative]\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)==_entry_identity(path.lstat())\n            finally:os.close(descriptor)\n            actual_files.add(relative)\n            inventory[relative]=_entry_identity(info)\n    expected_directories={'.'}\n    for relative in manifest['files']:\n        expected_directories.update(parent.as_posix() for parent in Path(relative).parents if parent.as_posix()!='.')\n    assert actual_files==set(manifest['files']) and len(actual_files)==2019\n    assert actual_directories==expected_directories\n    encoded=json.dumps(inventory,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'files':len(actual_files),'directories':len(actual_directories),\n            'inventory_sha256':hashlib.sha256(encoded).hexdigest(),'all_file_hashes_exact':True,\n            'all_files_root0644_nlink1':True,'all_directories_root0755':True,\n            'stage_identity':_entry_identity(STAGE.lstat())}\ndef _stage_modules():\n    measured={}\n    for module in tuple(sys.modules.values()):\n        filename=getattr(module,'__file__',None)\n        if type(filename) is not str:continue\n        assert not filename.startswith(('/work/','/src/'))\n        if filename.startswith(str(STAGE)+'/'):\n            path=Path(filename)\n            assert path.resolve(strict=True)==path\n            relative=path.relative_to(STAGE).as_posix()\n            assert relative in manifest['files'] and digest(path)==manifest['files'][relative]\n            measured[relative]=manifest['files'][relative]\n    encoded=json.dumps(measured,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'count':len(measured),'module_source_sha256':hashlib.sha256(encoded).hexdigest()}\n\nidentity()\nroot_before=root_identity()\nprotected_before=protected_identity()\nassert children()==()\nno_owned_waitable_children()\ndef fixture_paths():return tuple(sorted(str(path) for path in Path('/run').glob('brain-version-fixture-*')))\nassert fixture_paths()==()\nfd_before=descriptor_identity()\nprint(json.dumps({'status':'ROOT_VERSION_PRECONDITIONS','root':root_before,'python':sys.version.split()[0],'machine':os.uname().machine,'source_head':expected_head,'source_archive':expected_archive,'test_sha256':PINS['tests/unit/deploy/test_brain_version_startup.py'],'helper_sha256':PINS['deploy/router/brain_spawn_helper.py'],'source_readonly':bool(os.statvfs('/src').f_flag & os.ST_RDONLY),'protected_source_identity':protected_before,'fixture_paths_before':[],'fixture_preexisting':False,'official_provider_calls':0,'synthetic_cli_cases_requested':2}),flush=True)\nauthored_returned=False\nhad_failure=False\nmodule='tests.unit.deploy.test_brain_version_startup'\ntry:\n    try:\n        assert not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n        original_bridge=work/'deploy/router/brain_spawn_helper.py'\n        STAGE_WORK_BEFORE=_ancestry(original_bridge)\n        print(json.dumps({'status':'ROOT_VERSION_WORK_CUSTODY_OBSERVATION',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'helper_source_sha256':PINS['deploy/router/brain_spawn_helper.py'],\n              'guard_called_yet':False,'native_measurement_only':True,'phase_ready':False}),flush=True)\n        # Measure first; do not assume the Dockerfile predicts this runtime's metadata.\n        original_work=work.lstat()\n        assert stat.S_ISDIR(original_work.st_mode) and original_work.st_uid==1000\n        assert stat.S_IMODE(original_work.st_mode)==0o755\n        for entry in STAGE_WORK_BEFORE[:-1]:\n            mode,uid=entry['identity'][2:4]\n            assert stat.S_ISDIR(mode) and stat.S_IMODE(mode) in (0o711,0o755)\n            assert uid==(1000 if entry['path']=='/work' else 0)\n        bridge_info=original_bridge.lstat()\n        assert stat.S_ISREG(bridge_info.st_mode) and bridge_info.st_uid==0\n        assert stat.S_IMODE(bridge_info.st_mode)==0o644 and bridge_info.st_nlink==1\n        root_identity()\n        _safe_root_directory(Path('/'))\n        _safe_root_directory(Path('/run'))\n        STAGE=Path(tempfile.mkdtemp(prefix=_STAGE_PREFIX,dir='/run'))\n        STAGE.chmod(0o755)\n        STAGE_ID=(STAGE.lstat().st_dev,STAGE.lstat().st_ino)\n        _safe_root_directory(STAGE)\n        for relative in sorted(manifest['files']):_write_stage_file(relative)\n        STAGE_BEFORE=_stage_snapshot()\n        os.chdir(STAGE)\n        sys.path[:]=[str(STAGE),str(STAGE/'src'),*(path for path in SYSPATH_BEFORE if path not in ('/work','/work/src','/src','/src/src'))]\n        namespace=runpy.run_module(module,run_name='p6_frozen_model_free_version_control')\n        control=namespace['_native_model_free_version_control']\n        assert callable(control) and control.__code__.co_filename==str(STAGE/'tests/unit/deploy/test_brain_version_startup.py')\n        assert Path(namespace['startup'].__file__).resolve()==STAGE/'deploy/router/brain_startup.py'\n        assert Path(namespace['helper'].__file__).resolve()==STAGE/'deploy/router/brain_spawn_helper.py'\n        assert Path(namespace['policy'].__file__).resolve()==STAGE/'deploy/router/brain_root_policy.py'\n        actual_helper=namespace['helper']\n        work_refused=False\n        try:actual_helper._root_file(original_bridge)\n        except actual_helper.HelperError:work_refused=True\n        assert work_refused\n        actual_helper._root_file(STAGE/'deploy/router/brain_spawn_helper.py')\n        STAGE_MODULES_BEFORE=_stage_modules()\n        identity()\n        STAGE_READY=True\n        print(json.dumps({'status':'ROOT_VERSION_STAGING_PRECONDITIONS',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'original_work_actual_uid':original_work.st_uid,'actual_unchanged_work_bridge_guard_refused':work_refused,\n              'actual_unchanged_staged_bridge_guard_admitted':True,'stage':str(STAGE),\n              'snapshot':STAGE_BEFORE,'modules':STAGE_MODULES_BEFORE,'cwd_is_stage':Path.cwd()==STAGE,\n              'syspath_stage_first':sys.path[:2]==[str(STAGE),str(STAGE/'src')],\n              'no_work_or_input_metadata_mutation':True,'synthetic_cli_only':True,'phase_ready':False}),flush=True)\n        control()  # The sole authored closed Root2 function, exactly once.\n        authored_returned=True\n    except BaseException:\n        had_failure=True\n        raise\nfinally:\n    stage_after=None\n    stage_modules_after=None\n    stage_removed=False\n    stage_work_held=False\n    stage_held=False\n    try:\n        if STAGE_READY:\n            assert children()==()\n            no_owned_waitable_children()\n            stage_after=_stage_snapshot()\n            stage_modules_after=_stage_modules()\n            assert stage_after==STAGE_BEFORE\n            # Additional imports during the control are allowed only from the same\n            # protected stage; module source identity is checked in _stage_modules.\n            stage_work_held=_ancestry(work/'deploy/router/brain_spawn_helper.py')==STAGE_WORK_BEFORE\n            assert stage_work_held\n            os.chdir(CWD_BEFORE)\n            sys.path[:]=SYSPATH_BEFORE\n            # Only this exclusive, exact-inventory Root-owned stage is removed.\n            assert STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n            assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n            shutil.rmtree(STAGE)\n            stage_removed=not STAGE.exists() and not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n            stage_held=stage_removed\n    except BaseException as stage_error:\n        closed_hook(type(stage_error),stage_error,None)\n    finally:\n        os.chdir(CWD_BEFORE)\n        sys.path[:]=SYSPATH_BEFORE\n    print(json.dumps({'status':'ROOT_VERSION_STAGING_FINAL','stage_ready':STAGE_READY,\n          'snapshot_before':STAGE_BEFORE,'snapshot_after':stage_after,\n          'snapshot_identity_held':stage_after==STAGE_BEFORE and STAGE_BEFORE is not None,\n          'modules_before':STAGE_MODULES_BEFORE,'modules_after':stage_modules_after,\n          'original_work_ancestry_held':stage_work_held,'stage_removed':stage_removed,\n          'stage_cleanup_complete':stage_held,'source_readonly_unchanged':True,'phase_ready':False}),flush=True)\n    complete=False\n    after_children=None\n    fd_after=None\n    root_after=None\n    protected_after=None\n    source_held=False\n    fixture_absent=False\n    try:\n        after_children=children()\n        no_owned_waitable_children()\n        fixture_absent=fixture_paths()==()\n        identity()\n        source_held=True\n        protected_after=protected_identity()\n        root_after=root_identity()\n        fd_after=descriptor_identity()\n        complete=(after_children==() and fixture_absent and source_held and protected_after==protected_before and root_after==root_before and fd_after==fd_before and stage_held)\n    except BaseException as cleanup_error:\n        closed_hook(type(cleanup_error),cleanup_error,None)\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_FINAL','authored_returned':authored_returned,'original_failure_reraised':had_failure,'controls_requested':2,'root_before':root_before,'root_after':root_after,'children_before':[],'children_after':None if after_children is None else list(after_children),'actual_child_wait_complete':complete,'fd_before':fd_before,'fd_after':fd_after,'fd_identity_held':fd_before==fd_after,'source_identity_held':source_held,'protected_source_identity_before':protected_before,'protected_source_identity_after':protected_after,'protected_source_identity_held':protected_after==protected_before,'fixture_removed':fixture_absent,'native_cleanup_complete':complete,'official_provider_calls':0,'synthetic_cli_only':True,'phase_ready':False,'target_or_P0_acceptance':False}),flush=True)\n    if not had_failure and not complete:raise RuntimeError('ROOT_VERSION_CLEANUP_UNCONFIRMED')\n",
+      "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+      "ec703afe64684eb46c75d17a8b65500e5002cde7",
+      "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+      "2019"
+    ],
+    "immediate_inspect": {
+      "id": "24b9b37147529c119ba521279573036be2730e7a9eac56f3e80e8e694c262ad1",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 1,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-ROOT2-PROTECTED-STAGE-ec703",
+      "label": "P6-ROOT2-PROTECTED-STAGE-ec703",
+      "step": "native-root2-version-control",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false
+    },
+    "remove_exit": 0,
+    "attach_exit": 1,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 95243
+  },
+  "docker_create_argv": [
+    "docker",
+    "create",
+    "--name",
+    "trader-linux-slot-0",
+    "--init",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--user",
+    "0:0",
+    "--memory",
+    "4g",
+    "--workdir",
+    "/work",
+    "--label",
+    "trader.linux-gate=1",
+    "--label",
+    "trader.linux-gate.label=P6-ROOT2-PROTECTED-STAGE-ec703",
+    "--label",
+    "trader.linux-gate.step=native-root2-version-control",
+    "--label",
+    "trader.root-audit.owner=P6-ROOT2-PROTECTED-STAGE-ec703",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\source,target=/src,readonly",
+    "--mount",
+    "type=volume,target=/scratch",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2\\manifest.json,target=/root-version-frozen-manifest.json,readonly",
+    "trader-linux-test:c4c2f8cdce5c",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport errno,hashlib,json,os,runpy,shutil,stat,sys,tempfile\nsys.dont_write_bytecode=True\ndef closed_hook(_kind,error,_tb):\n    # Closed diagnostic only: never format exception values, arguments or locals.\n    import ast\n    known_classes={\n        ('builtins',name):name for name in (\n            'AssertionError','RuntimeError','OSError','PermissionError','FileNotFoundError',\n            'ValueError','TypeError','KeyError','ImportError','ModuleNotFoundError',\n            'AttributeError','KeyboardInterrupt','TimeoutError','ChildProcessError',\n            'ProcessLookupError','BrokenPipeError','ConnectionResetError','EOFError')}\n    known_classes.update({\n        ('json.decoder','JSONDecodeError'):'JSONDecodeError',\n        ('_pytest.outcomes','Failed'):'PytestFailed',\n        ('_pytest.outcomes','Skipped'):'PytestSkipped',\n        ('subprocess','CalledProcessError'):'CalledProcessError',\n        ('subprocess','TimeoutExpired'):'TimeoutExpired',\n        ('struct','error'):'StructError',\n        ('tomllib','TOMLDecodeError'):'TOMLDecodeError',\n        ('tomllib._parser','TOMLDecodeError'):'TOMLDecodeError',\n        ('deploy.router.brain_startup','StartupHeldError'):'StartupHeldError',\n        ('deploy.router.supervisor_image','ImageError'):'ImageError'})\n    for name in ('HelperError','HeldError','NotSignedInError','AccountMetadataRefusedError',\n                 'CleanupFailedError','WorkerShutdownError','RemoteRefusalError','RemoteFailureError'):\n        known_classes[('deploy.router.brain_spawn_helper',name)]=name\n    known_pins={\n        'deploy/router/brain_root_policy.py':'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79',\n        'deploy/router/brain_startup.py':'3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1',\n        'deploy/router/supervisor_image.py':'340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c',\n        'deploy/router/brain_spawn_helper.py':'8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f',\n        'deploy/router/supervisor.py':'788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04',\n        'scripts/linux_gate.py':'d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67',\n        'tests/unit/deploy/test_brain_version_startup.py':'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\n    catalog={}\n    def known_frame(frame,line):\n        filename=frame.f_code.co_filename\n        relative=None\n        for candidate in known_pins:\n            if filename in ('/work/'+candidate,'/src/'+candidate) or (globals().get('STAGE') is not None and filename==str(STAGE/candidate)):\n                relative=candidate\n                break\n        if relative is None:return None\n        if relative not in catalog:\n            raw=(Path('/src')/relative).read_bytes()\n            if hashlib.sha256(raw).hexdigest()!=known_pins[relative]:return None\n            tree=ast.parse(raw.decode('utf-8'))\n            definitions=[(node.name,node.lineno,node.end_lineno) for node in ast.walk(tree)\n                         if isinstance(node,(ast.FunctionDef,ast.AsyncFunctionDef))]\n            catalog[relative]=(definitions,len(raw.splitlines()))\n        definitions,total=catalog[relative]\n        name=frame.f_code.co_name\n        if name=='<module>' and 1<=line<=total:\n            return {'file':relative,'function':'<module>','line':line,'source_sha256':known_pins[relative]}\n        matches=[entry for entry in definitions if entry[0]==name and entry[1]<=line<=entry[2]]\n        if not matches:return None\n        match=min(matches,key=lambda entry:entry[2]-entry[1])\n        return {'file':relative,'function':match[0],'line':line,'source_sha256':known_pins[relative]}\n    queue=[error]\n    seen={id(error):0}\n    nodes=[]\n    index=0\n    while index<len(queue) and index<8:\n        current=queue[index]\n        cls=type(current)\n        row={'index':index,'exception_class':known_classes.get((cls.__module__,cls.__name__),'UNLISTED_EXCEPTION'),\n             'frames':[],'unknown_frames':0,'trace_truncated':False,\n             'context_suppressed':current.__suppress_context__ is True}\n        for label,linked in (('cause',current.__cause__),('context',current.__context__)):\n            if linked is None:row[label]=None\n            elif id(linked) in seen:row[label]=seen[id(linked)]\n            elif len(queue)<8:\n                seen[id(linked)]=len(queue)\n                row[label]=len(queue)\n                queue.append(linked)\n            else:row[label]='CHAIN_LIMIT'\n        trace=current.__traceback__\n        count=0\n        while trace is not None and count<32:\n            try:metadata=known_frame(trace.tb_frame,trace.tb_lineno)\n            except BaseException:metadata=None\n            if metadata is None:row['unknown_frames']+=1\n            else:row['frames'].append(metadata)\n            trace=trace.tb_next\n            count+=1\n        row['trace_truncated']=trace is not None\n        nodes.append(row)\n        index+=1\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_EXCEPTION_DIAGNOSTIC',\n          'exception_chain':nodes,'chain_limit':8,'frame_limit_per_exception':32,\n          'diagnostic_only':True,'qualified':False,'provider_calls':0,'phase_ready':False,\n          'target_or_P0_acceptance':False}),flush=True)\nsys.excepthook=closed_hook\nexpected_manifest,expected_head,expected_archive,expected_count=sys.argv[1:]\nmanifest_path=Path('/root-version-frozen-manifest.json')\nmanifest_raw=manifest_path.read_bytes()\nassert hashlib.sha256(manifest_raw).hexdigest()==expected_manifest\nmanifest=json.loads(manifest_raw.decode('utf-8'))\nassert manifest['head']==expected_head and manifest['archive_sha256']==expected_archive and manifest['file_count']==int(expected_count)\nassert sys.version.split()[0]=='3.14.8' and os.uname().machine=='x86_64'\nwork=Path('/work')\nPINS={'deploy/router/brain_root_policy.py': 'da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79', 'deploy/router/brain_startup.py': '3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1', 'deploy/router/supervisor_image.py': '340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c', 'deploy/router/brain_spawn_helper.py': '8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f', 'deploy/router/supervisor.py': '788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04', 'src/trader_safebox/attestd/data/deciders.toml': '6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea', 'scripts/linux_gate.py': 'd51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67', 'tests/unit/deploy/test_brain_version_startup.py': 'c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a'}\ndef digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()\ndef identity():\n    changed=[name for name,pin in manifest['files'].items() if digest(work/name)!=pin]\n    assert not changed\n    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest()==expected_manifest\n    for name,pin in PINS.items():assert digest(work/name)==pin and digest(Path('/src')/name)==pin\ndef root_identity():\n    fields={line.split(':',1)[0]:line.split(':',1)[1].strip() for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines() if ':' in line}\n    assert os.getresuid()==(0,0,0) and os.getresgid()==(0,0,0)\n    assert fields.get('CapEff')==fields.get('CapBnd')=='00000000a80425fb'\n    return {'pid':os.getpid(),'uid':list(os.getresuid()),'gid':list(os.getresgid()),'cap_eff':fields['CapEff'],'cap_bnd':fields['CapBnd']}\ndef children():\n    raw=Path(f'/proc/self/task/{os.getpid()}/children').read_text(encoding='ascii')\n    return tuple(int(value) for value in raw.split())\ndef no_owned_waitable_children():\n    try:observed=os.waitpid(-1,os.WNOHANG)\n    except ChildProcessError:return\n    raise AssertionError('owned waitable child remains')\ndef descriptor_identity():\n    result={}\n    vanished=[]\n    for name in os.listdir('/proc/self/fd'):\n        assert name.isascii() and name.isdecimal()\n        fd=int(name)\n        try:info=os.fstat(fd)\n        except OSError as error:\n            assert error.errno==errno.EBADF\n            vanished.append(fd)\n        else:result[str(fd)]=[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_rdev]\n    assert len(vanished)<=1  # the closed directory stream used by listdir itself\n    return result\ndef protected_identity():\n    # The input is a real read-only /src mount. /work is the original gate's\n    # disposable snapshot, never represented as product installation custody.\n    assert os.statvfs('/src').f_flag & os.ST_RDONLY\n    result={}\n    for top in (Path('/src'),work):\n        for name,pin in PINS.items():\n            path=top/name\n            assert path.resolve(strict=True)==path\n            before=path.lstat()\n            assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<before.st_size<=1024*1024\n            fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                held=os.fstat(fd)\n                key=lambda info:[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns]\n                assert key(held)==key(before)\n                chunks=[]\n                remaining=before.st_size\n                while remaining:\n                    part=os.read(fd,min(8192,remaining))\n                    assert part\n                    chunks.append(part)\n                    remaining-=len(part)\n                assert not os.read(fd,1)\n                assert hashlib.sha256(b''.join(chunks)).hexdigest()==pin\n                assert key(os.fstat(fd))==key(before)==key(path.lstat())\n                result[str(path)]=key(before)\n            finally:os.close(fd)\n    return result\n# Wrapper-owned private stage only; never chmod/chown the input, /work or image.\nSTAGE=None\nSTAGE_ID=None\nSTAGE_BEFORE=None\nSTAGE_MODULES_BEFORE=None\nSTAGE_READY=False\nSTAGE_WORK_BEFORE=None\nCWD_BEFORE=os.getcwd()\nSYSPATH_BEFORE=tuple(sys.path)\n_STAGE_PREFIX='p6-root-version-stage-'\ndef _entry_identity(info):\n    return [info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,\n            info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns,info.st_rdev]\ndef _ancestry(path):\n    return [{'path':str(parent),'identity':_entry_identity(parent.lstat())}\n            for parent in (*reversed(path.parents),path)]\ndef _safe_root_directory(path):\n    entry=path.lstat()\n    assert stat.S_ISDIR(entry.st_mode) and entry.st_uid==entry.st_gid==0\n    assert stat.S_IMODE(entry.st_mode) in (0o711,0o755)\n    descriptor=os.open(path,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    try:assert _entry_identity(os.fstat(descriptor))==_entry_identity(entry)==_entry_identity(path.lstat())\n    finally:os.close(descriptor)\n    return entry\ndef _write_stage_file(relative):\n    parts=relative.split('/')\n    assert parts and all(part not in ('','.','..') and '\\x00' not in part for part in parts)\n    destination=STAGE\n    for part in parts[:-1]:\n        destination=destination/part\n        try:destination.mkdir(mode=0o755)\n        except FileExistsError:pass\n        else:destination.chmod(0o755)\n        _safe_root_directory(destination)\n    source=Path('/src')/relative\n    assert source.resolve(strict=True)==source\n    before=source.lstat()\n    assert stat.S_ISREG(before.st_mode) and before.st_nlink==1\n    read_fd=os.open(source,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    write_fd=None\n    try:\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)\n        write_fd=os.open(STAGE/relative,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)\n        os.fchmod(write_fd,0o644)\n        copied=hashlib.sha256()\n        while True:\n            chunk=os.read(read_fd,65536)\n            if not chunk:break\n            copied.update(chunk)\n            view=memoryview(chunk)\n            while view:\n                count=os.write(write_fd,view)\n                assert count>0\n                view=view[count:]\n        assert copied.hexdigest()==manifest['files'][relative]\n        os.fsync(write_fd)\n        info=os.fstat(write_fd)\n        assert stat.S_ISREG(info.st_mode) and info.st_uid==info.st_gid==0\n        assert stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1 and info.st_size==before.st_size\n        assert _entry_identity(os.fstat(read_fd))==_entry_identity(before)==_entry_identity(source.lstat())\n    finally:\n        os.close(read_fd)\n        if write_fd is not None:os.close(write_fd)\ndef _stage_snapshot():\n    assert STAGE is not None and STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n    assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n    assert stat.S_IMODE(STAGE.lstat().st_mode)==0o755\n    for parent in (*reversed(STAGE.parents),STAGE):_safe_root_directory(parent)\n    actual_files=set()\n    actual_directories={'.'}\n    inventory={'.':_entry_identity(STAGE.lstat())}\n    for path in sorted(STAGE.rglob('*')):\n        relative=path.relative_to(STAGE).as_posix()\n        info=path.lstat()\n        assert info.st_uid==info.st_gid==0\n        if stat.S_ISDIR(info.st_mode):\n            assert stat.S_IMODE(info.st_mode)==0o755\n            actual_directories.add(relative)\n            inventory[relative]=_entry_identity(info)\n        else:\n            assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1\n            assert relative in manifest['files'] and path.resolve(strict=True)==path\n            descriptor=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)\n                digest=hashlib.sha256()\n                while True:\n                    chunk=os.read(descriptor,65536)\n                    if not chunk:break\n                    digest.update(chunk)\n                assert digest.hexdigest()==manifest['files'][relative]\n                assert _entry_identity(os.fstat(descriptor))==_entry_identity(info)==_entry_identity(path.lstat())\n            finally:os.close(descriptor)\n            actual_files.add(relative)\n            inventory[relative]=_entry_identity(info)\n    expected_directories={'.'}\n    for relative in manifest['files']:\n        expected_directories.update(parent.as_posix() for parent in Path(relative).parents if parent.as_posix()!='.')\n    assert actual_files==set(manifest['files']) and len(actual_files)==2019\n    assert actual_directories==expected_directories\n    encoded=json.dumps(inventory,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'files':len(actual_files),'directories':len(actual_directories),\n            'inventory_sha256':hashlib.sha256(encoded).hexdigest(),'all_file_hashes_exact':True,\n            'all_files_root0644_nlink1':True,'all_directories_root0755':True,\n            'stage_identity':_entry_identity(STAGE.lstat())}\ndef _stage_modules():\n    measured={}\n    for module in tuple(sys.modules.values()):\n        filename=getattr(module,'__file__',None)\n        if type(filename) is not str:continue\n        assert not filename.startswith(('/work/','/src/'))\n        if filename.startswith(str(STAGE)+'/'):\n            path=Path(filename)\n            assert path.resolve(strict=True)==path\n            relative=path.relative_to(STAGE).as_posix()\n            assert relative in manifest['files'] and digest(path)==manifest['files'][relative]\n            measured[relative]=manifest['files'][relative]\n    encoded=json.dumps(measured,sort_keys=True,separators=(',',':')).encode('ascii')\n    return {'count':len(measured),'module_source_sha256':hashlib.sha256(encoded).hexdigest()}\n\nidentity()\nroot_before=root_identity()\nprotected_before=protected_identity()\nassert children()==()\nno_owned_waitable_children()\ndef fixture_paths():return tuple(sorted(str(path) for path in Path('/run').glob('brain-version-fixture-*')))\nassert fixture_paths()==()\nfd_before=descriptor_identity()\nprint(json.dumps({'status':'ROOT_VERSION_PRECONDITIONS','root':root_before,'python':sys.version.split()[0],'machine':os.uname().machine,'source_head':expected_head,'source_archive':expected_archive,'test_sha256':PINS['tests/unit/deploy/test_brain_version_startup.py'],'helper_sha256':PINS['deploy/router/brain_spawn_helper.py'],'source_readonly':bool(os.statvfs('/src').f_flag & os.ST_RDONLY),'protected_source_identity':protected_before,'fixture_paths_before':[],'fixture_preexisting':False,'official_provider_calls':0,'synthetic_cli_cases_requested':2}),flush=True)\nauthored_returned=False\nhad_failure=False\nmodule='tests.unit.deploy.test_brain_version_startup'\ntry:\n    try:\n        assert not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n        original_bridge=work/'deploy/router/brain_spawn_helper.py'\n        STAGE_WORK_BEFORE=_ancestry(original_bridge)\n        print(json.dumps({'status':'ROOT_VERSION_WORK_CUSTODY_OBSERVATION',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'helper_source_sha256':PINS['deploy/router/brain_spawn_helper.py'],\n              'guard_called_yet':False,'native_measurement_only':True,'phase_ready':False}),flush=True)\n        # Measure first; do not assume the Dockerfile predicts this runtime's metadata.\n        original_work=work.lstat()\n        assert stat.S_ISDIR(original_work.st_mode) and original_work.st_uid==1000\n        assert stat.S_IMODE(original_work.st_mode)==0o755\n        for entry in STAGE_WORK_BEFORE[:-1]:\n            mode,uid=entry['identity'][2:4]\n            assert stat.S_ISDIR(mode) and stat.S_IMODE(mode) in (0o711,0o755)\n            assert uid==(1000 if entry['path']=='/work' else 0)\n        bridge_info=original_bridge.lstat()\n        assert stat.S_ISREG(bridge_info.st_mode) and bridge_info.st_uid==0\n        assert stat.S_IMODE(bridge_info.st_mode)==0o644 and bridge_info.st_nlink==1\n        root_identity()\n        _safe_root_directory(Path('/'))\n        _safe_root_directory(Path('/run'))\n        STAGE=Path(tempfile.mkdtemp(prefix=_STAGE_PREFIX,dir='/run'))\n        STAGE.chmod(0o755)\n        STAGE_ID=(STAGE.lstat().st_dev,STAGE.lstat().st_ino)\n        _safe_root_directory(STAGE)\n        for relative in sorted(manifest['files']):_write_stage_file(relative)\n        STAGE_BEFORE=_stage_snapshot()\n        os.chdir(STAGE)\n        sys.path[:]=[str(STAGE),str(STAGE/'src'),*(path for path in SYSPATH_BEFORE if path not in ('/work','/work/src','/src','/src/src'))]\n        namespace=runpy.run_module(module,run_name='p6_frozen_model_free_version_control')\n        control=namespace['_native_model_free_version_control']\n        assert callable(control) and control.__code__.co_filename==str(STAGE/'tests/unit/deploy/test_brain_version_startup.py')\n        assert Path(namespace['startup'].__file__).resolve()==STAGE/'deploy/router/brain_startup.py'\n        assert Path(namespace['helper'].__file__).resolve()==STAGE/'deploy/router/brain_spawn_helper.py'\n        assert Path(namespace['policy'].__file__).resolve()==STAGE/'deploy/router/brain_root_policy.py'\n        actual_helper=namespace['helper']\n        work_refused=False\n        try:actual_helper._root_file(original_bridge)\n        except actual_helper.HelperError:work_refused=True\n        assert work_refused\n        actual_helper._root_file(STAGE/'deploy/router/brain_spawn_helper.py')\n        STAGE_MODULES_BEFORE=_stage_modules()\n        identity()\n        STAGE_READY=True\n        print(json.dumps({'status':'ROOT_VERSION_STAGING_PRECONDITIONS',\n              'actual_root':root_identity(),'original_work_ancestry':STAGE_WORK_BEFORE,\n              'original_work_actual_uid':original_work.st_uid,'actual_unchanged_work_bridge_guard_refused':work_refused,\n              'actual_unchanged_staged_bridge_guard_admitted':True,'stage':str(STAGE),\n              'snapshot':STAGE_BEFORE,'modules':STAGE_MODULES_BEFORE,'cwd_is_stage':Path.cwd()==STAGE,\n              'syspath_stage_first':sys.path[:2]==[str(STAGE),str(STAGE/'src')],\n              'no_work_or_input_metadata_mutation':True,'synthetic_cli_only':True,'phase_ready':False}),flush=True)\n        control()  # The sole authored closed Root2 function, exactly once.\n        authored_returned=True\n    except BaseException:\n        had_failure=True\n        raise\nfinally:\n    stage_after=None\n    stage_modules_after=None\n    stage_removed=False\n    stage_work_held=False\n    stage_held=False\n    try:\n        if STAGE_READY:\n            assert children()==()\n            no_owned_waitable_children()\n            stage_after=_stage_snapshot()\n            stage_modules_after=_stage_modules()\n            assert stage_after==STAGE_BEFORE\n            # Additional imports during the control are allowed only from the same\n            # protected stage; module source identity is checked in _stage_modules.\n            stage_work_held=_ancestry(work/'deploy/router/brain_spawn_helper.py')==STAGE_WORK_BEFORE\n            assert stage_work_held\n            os.chdir(CWD_BEFORE)\n            sys.path[:]=SYSPATH_BEFORE\n            # Only this exclusive, exact-inventory Root-owned stage is removed.\n            assert STAGE.parent==Path('/run') and STAGE.name.startswith(_STAGE_PREFIX)\n            assert (STAGE.lstat().st_dev,STAGE.lstat().st_ino)==STAGE_ID\n            shutil.rmtree(STAGE)\n            stage_removed=not STAGE.exists() and not tuple(Path('/run').glob(_STAGE_PREFIX+'*'))\n            stage_held=stage_removed\n    except BaseException as stage_error:\n        closed_hook(type(stage_error),stage_error,None)\n    finally:\n        os.chdir(CWD_BEFORE)\n        sys.path[:]=SYSPATH_BEFORE\n    print(json.dumps({'status':'ROOT_VERSION_STAGING_FINAL','stage_ready':STAGE_READY,\n          'snapshot_before':STAGE_BEFORE,'snapshot_after':stage_after,\n          'snapshot_identity_held':stage_after==STAGE_BEFORE and STAGE_BEFORE is not None,\n          'modules_before':STAGE_MODULES_BEFORE,'modules_after':stage_modules_after,\n          'original_work_ancestry_held':stage_work_held,'stage_removed':stage_removed,\n          'stage_cleanup_complete':stage_held,'source_readonly_unchanged':True,'phase_ready':False}),flush=True)\n    complete=False\n    after_children=None\n    fd_after=None\n    root_after=None\n    protected_after=None\n    source_held=False\n    fixture_absent=False\n    try:\n        after_children=children()\n        no_owned_waitable_children()\n        fixture_absent=fixture_paths()==()\n        identity()\n        source_held=True\n        protected_after=protected_identity()\n        root_after=root_identity()\n        fd_after=descriptor_identity()\n        complete=(after_children==() and fixture_absent and source_held and protected_after==protected_before and root_after==root_before and fd_after==fd_before and stage_held)\n    except BaseException as cleanup_error:\n        closed_hook(type(cleanup_error),cleanup_error,None)\n    print(json.dumps({'status':'ROOT_VERSION_DRIVER_FINAL','authored_returned':authored_returned,'original_failure_reraised':had_failure,'controls_requested':2,'root_before':root_before,'root_after':root_after,'children_before':[],'children_after':None if after_children is None else list(after_children),'actual_child_wait_complete':complete,'fd_before':fd_before,'fd_after':fd_after,'fd_identity_held':fd_before==fd_after,'source_identity_held':source_held,'protected_source_identity_before':protected_before,'protected_source_identity_after':protected_after,'protected_source_identity_held':protected_after==protected_before,'fixture_removed':fixture_absent,'native_cleanup_complete':complete,'official_provider_calls':0,'synthetic_cli_only':True,'phase_ready':False,'target_or_P0_acceptance':False}),flush=True)\n    if not had_failure and not complete:raise RuntimeError('ROOT_VERSION_CLEANUP_UNCONFIRMED')\n",
+    "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "2019"
+  ],
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "bounded_only": true,
+  "root2_pass": false,
+  "exit": 1,
+  "timed_out": false,
+  "native": {
+    "started_utc": "2026-10-30T21:47:53.404906+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52824,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.0,
+        "tail": "{\"files\": 2019, \"directories\": 175, \"skipped\": 0}",
+        "files": 2019,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 69.4,
+        "tail": ""
+      }
+    }
+  },
+  "root_version_proofs": [
+    {
+      "cases": [
+        {
+          "case": "observed",
+          "cleanup": "COMPLETE",
+          "helper_pid": 15,
+          "helper_uid": 0,
+          "peer_gid": 1120,
+          "peer_pid": 16,
+          "peer_uid": 1120,
+          "reason": "EXITED",
+          "wait_status": 0
+        },
+        {
+          "case": "mismatch-held",
+          "cleanup": "COMPLETE",
+          "helper_pid": 18,
+          "helper_uid": 0,
+          "peer_gid": 1120,
+          "peer_pid": 19,
+          "peer_uid": 1120,
+          "reason": "EXITED",
+          "wait_status": 0
+        }
+      ],
+      "fixture_removed": true,
+      "provider_acceptance": false,
+      "root_uid": 0,
+      "status": "NATIVE_ROOT_VERSION_PASS"
+    }
+  ],
+  "driver_final_reports": [
+    {
+      "status": "ROOT_VERSION_DRIVER_FINAL",
+      "authored_returned": true,
+      "original_failure_reraised": false,
+      "controls_requested": 2,
+      "root_before": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "root_after": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "children_before": [],
+      "children_after": [],
+      "actual_child_wait_complete": false,
+      "fd_before": {
+        "0": [
+          99,
+          5,
+          8630,
+          0,
+          0,
+          1,
+          259
+        ],
+        "1": [
+          14,
+          1289595,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ],
+        "2": [
+          14,
+          1289596,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "fd_after": {
+        "0": [
+          99,
+          5,
+          8630,
+          0,
+          0,
+          1,
+          259
+        ],
+        "1": [
+          14,
+          1289595,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ],
+        "2": [
+          14,
+          1289596,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "fd_identity_held": true,
+      "source_identity_held": true,
+      "protected_source_identity_before": {
+        "/src/deploy/router/brain_root_policy.py": [
+          67,
+          281474979726329,
+          33279,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793393594169364600
+        ],
+        "/src/deploy/router/brain_startup.py": [
+          67,
+          281474979726332,
+          33279,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793393594177249500
+        ],
+        "/src/deploy/router/supervisor_image.py": [
+          67,
+          281474979726340,
+          33279,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793393594189908500
+        ],
+        "/src/deploy/router/brain_spawn_helper.py": [
+          67,
+          281474979726331,
+          33279,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793393594172898000
+        ],
+        "/src/deploy/router/supervisor.py": [
+          67,
+          281474979726339,
+          33279,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793393594188398300
+        ],
+        "/src/src/trader_safebox/attestd/data/deciders.toml": [
+          67,
+          281474979726971,
+          33279,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793393595224788100
+        ],
+        "/src/scripts/linux_gate.py": [
+          67,
+          281474979726435,
+          33279,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793393594337446800
+        ],
+        "/src/tests/unit/deploy/test_brain_version_startup.py": [
+          67,
+          281474979727961,
+          33279,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793393597056999300
+        ],
+        "/work/deploy/router/brain_root_policy.py": [
+          84,
+          337976,
+          33188,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793396873535754310
+        ],
+        "/work/deploy/router/brain_startup.py": [
+          84,
+          337979,
+          33188,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793396873555755300
+        ],
+        "/work/deploy/router/supervisor_image.py": [
+          84,
+          337987,
+          33188,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793396873603757676
+        ],
+        "/work/deploy/router/brain_spawn_helper.py": [
+          84,
+          337978,
+          33188,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793396873547754903
+        ],
+        "/work/deploy/router/supervisor.py": [
+          84,
+          337986,
+          33188,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793396873595757280
+        ],
+        "/work/src/trader_safebox/attestd/data/deciders.toml": [
+          84,
+          338832,
+          33188,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793396879876068715
+        ],
+        "/work/scripts/linux_gate.py": [
+          84,
+          338078,
+          33188,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793396874171785802
+        ],
+        "/work/tests/unit/deploy/test_brain_version_startup.py": [
+          84,
+          339960,
+          33188,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793396889852573287
+        ]
+      },
+      "protected_source_identity_after": {
+        "/src/deploy/router/brain_root_policy.py": [
+          67,
+          281474979726329,
+          33279,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793393594169364600
+        ],
+        "/src/deploy/router/brain_startup.py": [
+          67,
+          281474979726332,
+          33279,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793393594177249500
+        ],
+        "/src/deploy/router/supervisor_image.py": [
+          67,
+          281474979726340,
+          33279,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793393594189908500
+        ],
+        "/src/deploy/router/brain_spawn_helper.py": [
+          67,
+          281474979726331,
+          33279,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793393594172898000
+        ],
+        "/src/deploy/router/supervisor.py": [
+          67,
+          281474979726339,
+          33279,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793393594188398300
+        ],
+        "/src/src/trader_safebox/attestd/data/deciders.toml": [
+          67,
+          281474979726971,
+          33279,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793393595224788100
+        ],
+        "/src/scripts/linux_gate.py": [
+          67,
+          281474979726435,
+          33279,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793393594337446800
+        ],
+        "/src/tests/unit/deploy/test_brain_version_startup.py": [
+          67,
+          281474979727961,
+          33279,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793393597056999300
+        ],
+        "/work/deploy/router/brain_root_policy.py": [
+          84,
+          337976,
+          33188,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793396873535754310
+        ],
+        "/work/deploy/router/brain_startup.py": [
+          84,
+          337979,
+          33188,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793396873555755300
+        ],
+        "/work/deploy/router/supervisor_image.py": [
+          84,
+          337987,
+          33188,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793396873603757676
+        ],
+        "/work/deploy/router/brain_spawn_helper.py": [
+          84,
+          337978,
+          33188,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793396873547754903
+        ],
+        "/work/deploy/router/supervisor.py": [
+          84,
+          337986,
+          33188,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793396873595757280
+        ],
+        "/work/src/trader_safebox/attestd/data/deciders.toml": [
+          84,
+          338832,
+          33188,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793396879876068715
+        ],
+        "/work/scripts/linux_gate.py": [
+          84,
+          338078,
+          33188,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793396874171785802
+        ],
+        "/work/tests/unit/deploy/test_brain_version_startup.py": [
+          84,
+          339960,
+          33188,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793396889852573287
+        ]
+      },
+      "protected_source_identity_held": true,
+      "fixture_removed": true,
+      "native_cleanup_complete": false,
+      "official_provider_calls": 0,
+      "synthetic_cli_only": true,
+      "phase_ready": false,
+      "target_or_P0_acceptance": false
+    }
+  ],
+  "preconditions": [
+    {
+      "status": "ROOT_VERSION_PRECONDITIONS",
+      "root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "python": "3.14.8",
+      "machine": "x86_64",
+      "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+      "source_archive": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+      "test_sha256": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a",
+      "helper_sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "source_readonly": true,
+      "protected_source_identity": {
+        "/src/deploy/router/brain_root_policy.py": [
+          67,
+          281474979726329,
+          33279,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793393594169364600
+        ],
+        "/src/deploy/router/brain_startup.py": [
+          67,
+          281474979726332,
+          33279,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793393594177249500
+        ],
+        "/src/deploy/router/supervisor_image.py": [
+          67,
+          281474979726340,
+          33279,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793393594189908500
+        ],
+        "/src/deploy/router/brain_spawn_helper.py": [
+          67,
+          281474979726331,
+          33279,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793393594172898000
+        ],
+        "/src/deploy/router/supervisor.py": [
+          67,
+          281474979726339,
+          33279,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793393594188398300
+        ],
+        "/src/src/trader_safebox/attestd/data/deciders.toml": [
+          67,
+          281474979726971,
+          33279,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793393595224788100
+        ],
+        "/src/scripts/linux_gate.py": [
+          67,
+          281474979726435,
+          33279,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793393594337446800
+        ],
+        "/src/tests/unit/deploy/test_brain_version_startup.py": [
+          67,
+          281474979727961,
+          33279,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793393597056999300
+        ],
+        "/work/deploy/router/brain_root_policy.py": [
+          84,
+          337976,
+          33188,
+          0,
+          0,
+          1,
+          50638,
+          1793393594169364600,
+          1793396873535754310
+        ],
+        "/work/deploy/router/brain_startup.py": [
+          84,
+          337979,
+          33188,
+          0,
+          0,
+          1,
+          18989,
+          1793393594177249500,
+          1793396873555755300
+        ],
+        "/work/deploy/router/supervisor_image.py": [
+          84,
+          337987,
+          33188,
+          0,
+          0,
+          1,
+          46464,
+          1793393594189908500,
+          1793396873603757676
+        ],
+        "/work/deploy/router/brain_spawn_helper.py": [
+          84,
+          337978,
+          33188,
+          0,
+          0,
+          1,
+          90932,
+          1793393594172898000,
+          1793396873547754903
+        ],
+        "/work/deploy/router/supervisor.py": [
+          84,
+          337986,
+          33188,
+          0,
+          0,
+          1,
+          63047,
+          1793393594188398300,
+          1793396873595757280
+        ],
+        "/work/src/trader_safebox/attestd/data/deciders.toml": [
+          84,
+          338832,
+          33188,
+          0,
+          0,
+          1,
+          7322,
+          1793393595224788100,
+          1793396879876068715
+        ],
+        "/work/scripts/linux_gate.py": [
+          84,
+          338078,
+          33188,
+          0,
+          0,
+          1,
+          129786,
+          1793393594337446800,
+          1793396874171785802
+        ],
+        "/work/tests/unit/deploy/test_brain_version_startup.py": [
+          84,
+          339960,
+          33188,
+          0,
+          0,
+          1,
+          16777,
+          1793393597056999300,
+          1793396889852573287
+        ]
+      },
+      "fixture_paths_before": [],
+      "fixture_preexisting": false,
+      "official_provider_calls": 0,
+      "synthetic_cli_cases_requested": 2
+    }
+  ],
+  "resources_held": false,
+  "staging_preconditions": [
+    {
+      "status": "ROOT_VERSION_STAGING_PRECONDITIONS",
+      "actual_root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "original_work_ancestry": [
+        {
+          "path": "/",
+          "identity": [
+            84,
+            337800,
+            16877,
+            0,
+            0,
+            1,
+            4096,
+            1793396872539704991,
+            1793396896520525517,
+            0
+          ]
+        },
+        {
+          "path": "/work",
+          "identity": [
+            84,
+            178825,
+            16877,
+            1000,
+            1000,
+            1,
+            4096,
+            1793393598397648000,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy",
+          "identity": [
+            84,
+            337965,
+            16877,
+            0,
+            0,
+            3,
+            4096,
+            1793393594153802600,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy/router",
+          "identity": [
+            84,
+            337966,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793393594191929200,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy/router/brain_spawn_helper.py",
+          "identity": [
+            84,
+            337978,
+            33188,
+            0,
+            0,
+            1,
+            90932,
+            1793393594172898000,
+            1793396873547754903,
+            0
+          ]
+        }
+      ],
+      "original_work_actual_uid": 1000,
+      "actual_unchanged_work_bridge_guard_refused": true,
+      "actual_unchanged_staged_bridge_guard_admitted": true,
+      "stage": "/run/p6-root-version-stage-h71_c9w7",
+      "snapshot": {
+        "files": 2019,
+        "directories": 175,
+        "inventory_sha256": "17acb20c55e7150638c5b549368c6ee5946e7b7767f0c88a49e4aa95f6c3c576",
+        "all_file_hashes_exact": true,
+        "all_files_root0644_nlink1": true,
+        "all_directories_root0755": true,
+        "stage_identity": [
+          84,
+          340667,
+          16877,
+          0,
+          0,
+          11,
+          4096,
+          1793396964673977336,
+          1793396964673977336,
+          0
+        ]
+      },
+      "modules": {
+        "count": 17,
+        "module_source_sha256": "e6878229100c924390ed27bebbb84a24970b683c8de26eb34e87416e06481e3c"
+      },
+      "cwd_is_stage": true,
+      "syspath_stage_first": true,
+      "no_work_or_input_metadata_mutation": true,
+      "synthetic_cli_only": true,
+      "phase_ready": false
+    }
+  ],
+  "staging_finals": [
+    {
+      "status": "ROOT_VERSION_STAGING_FINAL",
+      "stage_ready": true,
+      "snapshot_before": {
+        "files": 2019,
+        "directories": 175,
+        "inventory_sha256": "17acb20c55e7150638c5b549368c6ee5946e7b7767f0c88a49e4aa95f6c3c576",
+        "all_file_hashes_exact": true,
+        "all_files_root0644_nlink1": true,
+        "all_directories_root0755": true,
+        "stage_identity": [
+          84,
+          340667,
+          16877,
+          0,
+          0,
+          11,
+          4096,
+          1793396964673977336,
+          1793396964673977336,
+          0
+        ]
+      },
+      "snapshot_after": {
+        "files": 2019,
+        "directories": 175,
+        "inventory_sha256": "17acb20c55e7150638c5b549368c6ee5946e7b7767f0c88a49e4aa95f6c3c576",
+        "all_file_hashes_exact": true,
+        "all_files_root0644_nlink1": true,
+        "all_directories_root0755": true,
+        "stage_identity": [
+          84,
+          340667,
+          16877,
+          0,
+          0,
+          11,
+          4096,
+          1793396964673977336,
+          1793396964673977336,
+          0
+        ]
+      },
+      "snapshot_identity_held": true,
+      "modules_before": {
+        "count": 17,
+        "module_source_sha256": "e6878229100c924390ed27bebbb84a24970b683c8de26eb34e87416e06481e3c"
+      },
+      "modules_after": {
+        "count": 17,
+        "module_source_sha256": "e6878229100c924390ed27bebbb84a24970b683c8de26eb34e87416e06481e3c"
+      },
+      "original_work_ancestry_held": false,
+      "stage_removed": false,
+      "stage_cleanup_complete": false,
+      "source_readonly_unchanged": true,
+      "phase_ready": false
+    }
+  ],
+  "staging_ok": false,
+  "work_custody_observations": [
+    {
+      "status": "ROOT_VERSION_WORK_CUSTODY_OBSERVATION",
+      "actual_root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "original_work_ancestry": [
+        {
+          "path": "/",
+          "identity": [
+            84,
+            337800,
+            16877,
+            0,
+            0,
+            1,
+            4096,
+            1793396872539704991,
+            1793396896520525517,
+            0
+          ]
+        },
+        {
+          "path": "/work",
+          "identity": [
+            84,
+            178825,
+            16877,
+            1000,
+            1000,
+            1,
+            4096,
+            1793393598397648000,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy",
+          "identity": [
+            84,
+            337965,
+            16877,
+            0,
+            0,
+            3,
+            4096,
+            1793393594153802600,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy/router",
+          "identity": [
+            84,
+            337966,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793393594191929200,
+            1793396895352476788,
+            0
+          ]
+        },
+        {
+          "path": "/work/deploy/router/brain_spawn_helper.py",
+          "identity": [
+            84,
+            337978,
+            33188,
+            0,
+            0,
+            1,
+            90932,
+            1793393594172898000,
+            1793396873547754903,
+            0
+          ]
+        }
+      ],
+      "helper_source_sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "guard_called_yet": false,
+      "native_measurement_only": true,
+      "phase_ready": false
+    }
+  ],
+  "container_auto_remove_requested": false,
+  "owned_container_removed_immediately_before_host_hashes": true,
+  "matching_container_ids_after": [],
+  "container_postcheck_completed": true,
+  "log_sha256": "68e7092757849a281d39869dd5119ebc13ebb46338fd87b72862b9529b244b8a",
+  "phase_ready": false,
+  "target_or_P0_acceptance": false,
+  "official_provider_acceptance": false
+}

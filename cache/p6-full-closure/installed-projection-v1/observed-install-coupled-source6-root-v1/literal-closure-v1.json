@@ -1,0 +1,29 @@
+{
+  "status": "SOURCE_LITERAL_CLOSURE_ONLY_NO_NATIVE_ACCEPTANCE",
+  "records": {
+    "deploy/router/brain_clock_probe.py": {
+      "only_literal": "_COORDINATOR_SHA",
+      "before": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
+      "after": "2d6ea58a91e03fb6a45d9b0b7eefd9885876b53f640680d5c32cb3200bd829cc"
+    },
+    "deploy/router/supervisor_image.py": {
+      "only_literal": "KERNEL_SHA",
+      "before": "a03e016463435cb61cf4fbf519ee9c3fb7ab404138c1405e4b49c6ac07346873",
+      "after": "0eb831361f2259d502ddd066ea9fe6a3ce5409ce2ee3f33fcc604df4e904acfd"
+    },
+    "deploy/router/brain_root_policy.py": {
+      "only_literal": "_PRODUCTION_PROBE_SHA",
+      "before": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "after": "529876db8b24548e957274ad4b2cf1de73110e0ad2c7cbcd06b9713b75f07ca3",
+      "probe": "2d6ea58a91e03fb6a45d9b0b7eefd9885876b53f640680d5c32cb3200bd829cc"
+    }
+  },
+  "helper_pins": {
+    "deploy/router/brain_startup_coordinator.py": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "6614ed899a53b4c4084d98e2c5ad59659d66eac5f51fc966d32dd29b289385ac"
+  },
+  "allother_module_AST_held": true,
+  "old_test_image_context_unchanged": "Digest fixture158 knownlaterinputdebt; notpreedited, actualfailure+claimneeded",
+  "MF_context_artifacts": "No currentSource6 entriesinroutermanifest; existing25contextnames/modes unchanged, bytes/artifactrefresh stillrequired"
+}

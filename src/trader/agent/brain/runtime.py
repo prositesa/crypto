@@ -782,10 +782,13 @@ class BrainRuntime:
         self._set_state(provider, account, ProviderBookState.SIGNING_IN)
         self._relay(session, frame)
 
-    def _open_signin(self, provider: ProviderId, session_id: str) -> _SignIn:
+    def _open_signin(
+        self, provider: ProviderId, session_id: str, *, cleanup: bool = False
+    ) -> _SignIn:
         view = self._signins.get(session_id)
         if (
-            not self.available
+            self._closed
+            or (not cleanup and not self.available)
             or view is None
             or view.provider_id is not provider
             or view.state in SIGNIN_FINAL_STATES
@@ -816,10 +819,10 @@ class BrainRuntime:
         self._relay(view.runner, frame)
 
     def signin_account(self, provider: ProviderId, session_id: str) -> str:
-        return self._open_signin(provider, session_id).account_id
+        return self._open_signin(provider, session_id, cleanup=True).account_id
 
     def signin_cancel(self, provider: ProviderId, session_id: str) -> None:
-        view = self._open_signin(provider, session_id)
+        view = self._open_signin(provider, session_id, cleanup=True)
         self._finish_signin(view, SignInState.CANCELLED)
         self._relay(
             view.runner, LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=session_id))

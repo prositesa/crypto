@@ -12,6 +12,7 @@ import json
 from collections import Counter
 from collections.abc import Callable
 from functools import partial
+from hashlib import sha256
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ import pytest
 
 import trader.store.repos.paper as paper_repo
 from tests.unit.paper import DEADLINE, Rig, order, rig
+from tests.unit.paper.test_financial_root import financial_rig, open_position
 from trader.store import audit_db
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -28,7 +30,12 @@ from trader.store.repos.base import load_row
 from trader.store.repos.events import read_events
 from trader.store.repos.paper import PaperRepository
 from trader_domain.paper_money import PAPER_MONEY_CODEC_FIELD
-from trader_domain.paper_ports import PaperSaved, decode_transition, encode_transition
+from trader_domain.paper_ports import (
+    PaperSaved,
+    PaperTransition,
+    decode_transition,
+    encode_transition,
+)
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import JsonObject, JsonValue
 from trader_domain.venue_ports import DispatchToken
@@ -364,5 +371,230 @@ def test_a_refresh_that_changes_nothing_commits_nothing(tmp_path: Path) -> None:
             later = await _market(r)
             assert later.revision == first.revision + 1
             assert later.transition.state.wire_counter == first.transition.state.wire_counter + 1
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["dropped", "malformed"])
+def test_a_delta_that_would_not_reproduce_its_transition_is_written_as_a_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    original = paper_delta.diff
+    used: list[int] = []
+
+    def wrong(old: JsonObject, new: JsonObject) -> list[JsonValue]:
+        change = original(old, new)
+        used.append(len(change))
+        if fault == "dropped":
+            return change[:-1]
+        return [*change[:-1], ["S", ["no_such_transition_field"], 1]]
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            scope = r.settings.scope
+            await _filled(r)
+            await _history(r, 8)
+            # Right after a checkpoint, so the correct change would be written as a delta.
+            for _ in range(256):
+                if _rows(r)[-1]["checkpoint"] is not None:
+                    break
+                await _market(r)
+            assert _rows(r)[-1]["checkpoint"] is not None
+            monkeypatch.setattr(paper_delta, "diff", wrong)
+            bad = await _market(r)
+            monkeypatch.setattr(paper_delta, "diff", original)
+            # The faulty diff really ran, on a change of more than one operation.
+            assert len(used) == 1
+            assert used[0] >= 2
+            row = _rows(r)[bad.revision - 1]
+            assert row["revision"] == bad.revision
+            assert row["delta"] is None
+            assert row["checkpoint"] is not None
+            assert r.repo.latest(scope) == bad
+            latest = bad
+            for _ in range(3):
+                latest = await _market(r)
+            assert latest.revision == bad.revision + 3
+            assert any(later.get("delta") is not None for later in _rows(r)[bad.revision :])
+            history = r.repo.batches(scope, after=0, limit=256)
+            assert history[bad.revision - 1] == bad
+            assert history[-1] == latest
+            r.restart()
+            assert r.repo.latest(scope) == latest
+            assert r.repo.batches(scope, after=0, limit=256) == history
+
+    asyncio.run(scenario())
+
+
+def test_a_checkpoint_that_would_not_reproduce_its_transition_is_refused() -> None:
+    raw = b'{"a": 1}'
+    with pytest.raises(AuditIntegrityError, match="PAPER_TRANSITION_NOT_REPRODUCIBLE"):
+        PaperRepository._storage(None, {"a": 1}, raw, sha256(raw).hexdigest())
+
+
+def test_a_commit_whose_bytes_no_reader_can_rebuild_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pending = PaperRepository.__dict__["_commit_pending"]
+    encode = encode_transition
+    inside: list[bool] = []
+
+    def commit_pending(self: PaperRepository, *args: Any) -> Any:
+        inside.append(True)
+        try:
+            return pending(self, *args)
+        finally:
+            inside.pop()
+
+    def noncanonical(value: PaperTransition) -> bytes:
+        raw = encode(value)
+        # Inside the commit only: commit() itself must still normalize its input.
+        return raw.replace(b",", b", ", 1) if inside else raw
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            scope = r.settings.scope
+            await _filled(r)
+            before = await _history(r, 8)
+            rows = len(_rows(r))
+            monkeypatch.setattr(PaperRepository, "_commit_pending", commit_pending)
+            monkeypatch.setattr(paper_repo, "encode_transition", noncanonical)
+            with pytest.raises(AuditIntegrityError, match="PAPER_TRANSITION_NOT_REPRODUCIBLE"):
+                await _market(r)
+            monkeypatch.setattr(paper_repo, "encode_transition", encode)
+            monkeypatch.setattr(PaperRepository, "_commit_pending", pending)
+            assert len(_rows(r)) == rows
+            assert r.repo.latest(scope) == before
+            r.restart()
+            assert r.repo.latest(scope) == before
+            assert (await _market(r)).revision == before.revision + 1
+
+    asyncio.run(scenario())
+
+
+def test_a_transition_that_loses_a_committed_fill_is_refused(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            scope = r.settings.scope
+            await _filled(r)
+            latest = await _market(r)
+            assert latest.transition.fills
+            genesis = r.repo.operation(scope, "GENESIS")
+            assert genesis is not None
+            assert not genesis.transition.fills
+            # A valid transition whose engine state and fills no longer hold the committed fill.
+            lost = latest.transition.model_copy(
+                update={
+                    "format_version": genesis.transition.format_version,
+                    "operation_id": "E15-LOST-COMMITTED-FILL",
+                    "expected_revision": latest.revision,
+                    "utc_ns": latest.transition.utc_ns + 1,
+                    "state": genesis.transition.state,
+                    "orders": (),
+                    "fills": (),
+                    "events": (),
+                }
+            )
+            saved = await r.repo.commit(lost)
+            assert saved.revision == latest.revision + 1
+            assert not saved.transition.fills
+            with pytest.raises(AuditIntegrityError, match="PAPER_FILL_MIRROR_SET_CHANGED"):
+                r.repo.latest(scope)
+            with pytest.raises(AuditIntegrityError, match="PAPER_FILL_MIRROR_SET_CHANGED"):
+                r.restart()
+
+    asyncio.run(scenario())
+
+
+def test_a_financial_scope_transition_without_its_publication_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def suppressed(writer: WriterConnection, saved: PaperSaved, cut: object) -> Any:
+        del writer, saved, cut
+        return "E15-SUPPRESSED-PUBLICATION", {}
+
+    async def scenario() -> None:
+        with financial_rig(tmp_path / "financial") as f:
+            scope = f.r.settings.scope
+            await open_position(f)
+            financial = f.r.repo.financial
+            assert financial is not None
+            rows = len(_rows(f.r))
+            unpublished = "PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED"
+            with monkeypatch.context() as patch:
+                patch.setattr(financial, "publish_pending", suppressed)
+                # The venue's own read right after the commit is the first to refuse.
+                with pytest.raises(AuditIntegrityError, match=unpublished):
+                    await _market(f.r)
+            assert len(_rows(f.r)) == rows + 1
+            with pytest.raises(AuditIntegrityError, match=unpublished):
+                f.r.repo.latest(scope)
+            with pytest.raises(AuditIntegrityError, match=unpublished):
+                f.restart()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["unknown", "repeated"])
+def test_a_financial_publication_must_name_one_unpublished_native_transition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    async def scenario() -> None:
+        with financial_rig(tmp_path / fault) as f:
+            scope = f.r.settings.scope
+            await open_position(f)
+            financial = f.r.repo.financial
+            assert financial is not None
+            original = financial.publish_pending
+
+            def publish(writer: WriterConnection, saved: PaperSaved, cut: Any) -> Any:
+                if fault == "unknown":
+                    other = saved.model_copy(update={"audit_sequence": saved.audit_sequence + 1000})
+                    return original(writer, other, cut)
+                first = original(writer, saved, cut)
+                original(writer, saved, cut)
+                return first
+
+            rows = len(_rows(f.r))
+            missing = "PAPER_FINANCIAL_NATIVE_TRANSITION_MISSING"
+            with monkeypatch.context() as patch:
+                patch.setattr(financial, "publish_pending", publish)
+                # The venue's own read right after the commit is the first to refuse.
+                with pytest.raises(AuditIntegrityError, match=missing):
+                    await _market(f.r)
+            assert len(_rows(f.r)) == rows + 1
+            with pytest.raises(AuditIntegrityError, match=missing):
+                f.r.repo.latest(scope)
+            with pytest.raises(AuditIntegrityError, match=missing):
+                f.restart()
+
+    asyncio.run(scenario())
+
+
+def test_an_acknowledge_after_a_foreign_write_keeps_full_verification(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    work = Work(monkeypatch)
+
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            scope = r.settings.scope
+            await _filled(r)
+            latest = await _history(r, 12)
+            assert work.measure(lambda: r.repo.latest(scope)) == {}
+            context = AuditContext("SYSTEM", "paper.delta.foreign", RiskBook.PAPER)
+            r.owner.call(lambda writer: AuditLog(writer, r.clock).append("FOREIGN", {}, context))
+            assert r.repo.cursor(scope) is None
+            await r.repo.acknowledge(scope, sequence=1, expected_revision=None)
+            assert r.repo.cursor(scope) == (1, 1)
+            # Only an already trusted replay stays trusted through an acknowledgement.
+            full = work.measure(lambda: r.repo.latest(scope))
+            assert full["decoded"] == latest.revision
+            assert full["audit_rows"] > latest.revision
+            assert work.measure(lambda: r.repo.latest(scope)) == {}
+            # An acknowledgement on a trusted replay stays incremental.
+            await r.repo.acknowledge(scope, sequence=2, expected_revision=1)
+            incremental = work.measure(lambda: r.repo.latest(scope))
+            assert not set(incremental) - {"audit_rows"}
 
     asyncio.run(scenario())

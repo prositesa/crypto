@@ -77,3 +77,11 @@ No whole-gate pass or merge readiness is claimed for this new tool. Original45 i
 Frozen d4d5226c4 ran the five new cases: **3 failed + 2 passed**, rawd9136644, with all source/ZIP/image identities held. The ABA case and both malformed-tail cases reproduce the original defects. Extra-member and corrupt-deflate cases passed already; the latter is not described as a reproduced old failure. Original failures remain unchanged in the saved receipt.
 
 The repair hashes and inspects one bounded immutable compressed snapshot. It parses the vendor's single flat tar header, consumes exactly the member bytes and zero padding, then requires complete zero end blocks and refuses invalid data after them. The new direct gzip reader catches deflate errors explicitly. Repair Ruff/format/strictmypy and AST preflight pass; repaired native50, actual vendor-input run and final integrated review/gates remain **PENDING**.
+
+### Qualified repair and dependency precheck
+
+Frozen1c672 passed native x86 B50 (rawc1f03ff2), trader-test aarch64 B50 (raw2d9aceec), and the actual official1.4.10 archive through the repaired qualifier. All1636 source files/ZIPeb0882d3 held, and the remote run directory was removed. The same integrated review is CLOSED0.
+
+The architecture precheck preserved **1234 passed + 1 failed** (rawe878813b). The only failure is ENC-3 at the previously merged router runner: proc-stat read with `encoding="ascii"`. A narrow prerequisite changes that single argument to UTF-8; `errors="replace"`, field parsing and every other file byte remain unchanged. The failed scanner and two existing process-cleanup controls are next; the other1234 successes are not replayed. The complete authoritative gate has not started.
+
+The first router attempt packed zero files from the ignored export (INFRA, rawf5ee8a36; no tests). The qualified retry bound the real existing worktree HEAD/index to the byte-exact frozen source for tracked inventory; no Git metadata was fabricated. Initial architecture directory-selector rejection was preflight only; both are retained separately.

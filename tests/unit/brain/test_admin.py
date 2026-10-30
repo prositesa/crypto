@@ -21,6 +21,9 @@ from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.marketdata.hubrig import make_hub
 from tests.unit.service.test_app import make_ports, settings_at
+from tests.unit.service.test_brain_account_context import (
+    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+)
 from tests.unit.service.test_server import FakePublicHub, health
 from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.journal import BrainJournal
@@ -597,6 +600,7 @@ def test_actual_unpatched_kernel_uid1000_never_reaches_admin(tmp_path: Path) -> 
     asyncio.run(run())
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

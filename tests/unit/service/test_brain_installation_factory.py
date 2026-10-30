@@ -18,6 +18,9 @@ import pytest
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.config.support import row
 from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_brain_account_context import (
+    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+)
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
@@ -94,6 +97,7 @@ def _status(service: brain.BrainService) -> aw.AdminStateV2:
     return result
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -162,6 +166,7 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         "synthetic-private-native-detail",
     ],
 )
+@pytest.mark.usefixtures("account_context_files")
 def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -197,6 +202,7 @@ def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administra
         asyncio.run(service.close())
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -229,6 +235,7 @@ def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_insta
         asyncio.run(service.close())
 
 
+@pytest.mark.usefixtures("account_context_files")
 def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

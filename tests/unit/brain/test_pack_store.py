@@ -12,6 +12,9 @@ from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -
 from tests.unit.brain.test_pack_builder import COUNTS, CUT, Facts, built
 from tests.unit.brain.test_runtime import owner
 from tests.unit.service.test_app import settings_at
+from tests.unit.service.test_brain_account_context import (
+    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+)
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.pack import PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
@@ -226,6 +229,7 @@ def test_uncertain_directory_fsync_keeps_published_bytes_without_an_ack(
 
 
 @pytest.mark.parametrize("failure", [False, True])
+@pytest.mark.usefixtures("account_context_files")
 def test_production_factory_binds_single_real_pack_owner_and_releases_on_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, failure: bool
 ) -> None:

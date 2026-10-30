@@ -134,6 +134,7 @@ class PublishedBeforeChannel(Channel):
         await super().send(frame)
 
 
+@pytest.mark.usefixtures("files")
 def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -171,6 +172,7 @@ def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
 @pytest.mark.parametrize(
     "cut", ["reader", "publisher", "settings", "admin", "server", "bind-login", "bind-call"]
 )
+@pytest.mark.usefixtures("files")
 def test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

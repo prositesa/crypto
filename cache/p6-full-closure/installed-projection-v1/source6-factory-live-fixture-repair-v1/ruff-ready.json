@@ -1,0 +1,21 @@
+{
+  "after": {
+    "tests/unit/service/test_brain_installation_factory.py": "95f24146bd0dba30d867b2f0ae5d316b176073354714ebd03ff8f896ec713246",
+    "tests/unit/service/test_brain_installation_refresh.py": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "before": {
+    "tests/unit/service/test_brain_installation_factory.py": "95f24146bd0dba30d867b2f0ae5d316b176073354714ebd03ff8f896ec713246",
+    "tests/unit/service/test_brain_installation_refresh.py": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "identity_held": true,
+  "returncode": 1,
+  "stderr": "",
+  "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\service\\test_brain_installation_factory.py:116:9\n    |\n114 |     def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:\n115 |         # Stable unit DATA for the live owner, not a protected-file custody receipt.\n116 |         assert owner_clock is clock and max_age_ms == 300_000\n    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n117 |         return InstallationSnapshot(\n118 |             b\"factory-live-snapshot-DATA-v1\",\n    |\nhelp: Break down assertion into multiple parts\n    |\n115 |         # Stable unit DATA for the live owner, not a protected-file custody receipt.\n    -         assert owner_clock is clock and max_age_ms == 300_000\n116 +         assert owner_clock is clock\n117 +         assert max_age_ms == 300_000\n118 |         return InstallationSnapshot(\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+}

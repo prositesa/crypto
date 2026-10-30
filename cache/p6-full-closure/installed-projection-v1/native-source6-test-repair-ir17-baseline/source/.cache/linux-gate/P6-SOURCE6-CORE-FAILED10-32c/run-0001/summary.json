@@ -1,0 +1,39 @@
+{
+ "label": "P6-SOURCE6-CORE-FAILED10-32c",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T22:43:20.631927+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 154700,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.6,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 10.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

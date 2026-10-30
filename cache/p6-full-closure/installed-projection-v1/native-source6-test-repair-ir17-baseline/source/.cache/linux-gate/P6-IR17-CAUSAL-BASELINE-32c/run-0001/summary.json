@@ -1,0 +1,112 @@
+{
+ "label": "P6-IR17-CAUSAL-BASELINE-32c",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]"
+ ],
+ "started_utc": "2026-10-30T22:43:18.713364+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79880,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.9,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+      "kind": "failed",
+      "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+      "lines": [
+       "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+       "E",
+       "E         Left contains one more item: ('codex_cli', 100)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               (",
+       "E                   'claude_cli',",
+       "E                   100,",
+       "E               ),",
+       "E         +     (",
+       "E         +         'codex_cli',",
+       "E         +         100,",
+       "E         +     ),",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+      "kind": "failed",
+      "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+      "lines": [
+       "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+       "E",
+       "E         Left contains one more item: ('codex_cli', 100)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               (",
+       "E                   'claude_cli',",
+       "E                   100,",
+       "E               ),",
+       "E         +     (",
+       "E         +         'codex_cli',",
+       "E         +         100,",
+       "E         +     ),",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]",
+      "kind": "failed",
+      "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+      "lines": [
+       "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+       "E",
+       "E         Left contains one more item: ('codex_cli', 100)",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               (",
+       "E                   'claude_cli',",
+       "E                   100,",
+       "E               ),",
+       "E         +     (",
+       "E         +         'codex_cli',",
+       "E         +         100,",
+       "E         +     ),",
+       "E           )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

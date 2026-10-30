@@ -1,0 +1,225 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider
+.....FFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH] _
+
+coordinated = (['verified', 'observe:codex_cli', 'verified', 'publish'], PosixPath('/scratch/basetemp/test_completed_failed_due_rene..., model_pattern='no-default-model')), installed_providers=<function coordinated.<locals>.<lambda> at 0x7356b1951fe0>)))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7356b191bdf0>
+code = 'CLI_VERSION_MISMATCH'
+
+    @pytest.mark.parametrize(
+        "code",
+        ["CLI_VERSION_MISMATCH", "CLI_VERSION_UNOBSERVED", "CLI_EXIT_NONZERO"],
+    )
+    def test_completed_failed_due_renewal_removes_only_its_retained_provider(
+        coordinated: tuple[list[str], Path, SimpleNamespace],
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        """Real retained bytes and raw exit facts; typed operational carrier is unit DATA."""
+        events, public, state = coordinated
+        coor.coordinate_installed(_release(), generation_mono_ns=0)
+        retained = public.read_bytes()
+        retained_digest = hashlib.sha256(retained).hexdigest()
+        prior = json.loads(retained)
+        other = next(row for row in prior["observations"] if row["provider_id"] == "claude_cli")
+        assert [row["provider_id"] for row in prior["observations"]] == ["claude_cli", _P]
+        assert other["measured_mono_ns"] == 100
+        # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.
+        state.now = 165 * sup.NS + 100
+        assert (
+            state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+        )
+        status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+        events.clear()
+    
+        def failed_observation(_trusted: object, provider: str) -> Path:
+            assert provider == _P
+            events.append("observe:" + provider)
+            raise RowFailureError(code, status)
+    
+        monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+        assert (
+            coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+            == coor.PUBLIC_PATH
+        )
+        assert events == ["verified", "observe:" + _P, "verified", "publish"]
+        data, rows = coor.read_installed_projection(
+            _release(),
+            generation_mono_ns=0,
+            started_mono_ns=state.now,
+            retained=retained,
+            expected_sha256=hashlib.sha256(public.read_bytes()).hexdigest(),
+        )
+        observations = json.loads(data)["observations"]
+        assert next(row for row in observations if row["provider_id"] == "claude_cli") == other
+        assert hashlib.sha256(retained).hexdigest() == retained_digest
+>       assert rows == (("claude_cli", 100),)
+E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)
+E         
+E         Left contains one more item: ('codex_cli', 100)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'claude_cli',
+E                   100,
+E               ),
+E         +     (
+E         +         'codex_cli',
+E         +         100,
+E         +     ),
+E           )
+
+tests/unit/deploy/test_brain_version_cold_start.py:252: AssertionError
+_ test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED] _
+
+coordinated = (['verified', 'observe:codex_cli', 'verified', 'publish'], PosixPath('/scratch/basetemp/test_completed_failed_due_rene..., model_pattern='no-default-model')), installed_providers=<function coordinated.<locals>.<lambda> at 0x7356b1951640>)))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7356b179c050>
+code = 'CLI_VERSION_UNOBSERVED'
+
+    @pytest.mark.parametrize(
+        "code",
+        ["CLI_VERSION_MISMATCH", "CLI_VERSION_UNOBSERVED", "CLI_EXIT_NONZERO"],
+    )
+    def test_completed_failed_due_renewal_removes_only_its_retained_provider(
+        coordinated: tuple[list[str], Path, SimpleNamespace],
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        """Real retained bytes and raw exit facts; typed operational carrier is unit DATA."""
+        events, public, state = coordinated
+        coor.coordinate_installed(_release(), generation_mono_ns=0)
+        retained = public.read_bytes()
+        retained_digest = hashlib.sha256(retained).hexdigest()
+        prior = json.loads(retained)
+        other = next(row for row in prior["observations"] if row["provider_id"] == "claude_cli")
+        assert [row["provider_id"] for row in prior["observations"]] == ["claude_cli", _P]
+        assert other["measured_mono_ns"] == 100
+        # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.
+        state.now = 165 * sup.NS + 100
+        assert (
+            state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+        )
+        status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+        events.clear()
+    
+        def failed_observation(_trusted: object, provider: str) -> Path:
+            assert provider == _P
+            events.append("observe:" + provider)
+            raise RowFailureError(code, status)
+    
+        monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+        assert (
+            coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+            == coor.PUBLIC_PATH
+        )
+        assert events == ["verified", "observe:" + _P, "verified", "publish"]
+        data, rows = coor.read_installed_projection(
+            _release(),
+            generation_mono_ns=0,
+            started_mono_ns=state.now,
+            retained=retained,
+            expected_sha256=hashlib.sha256(public.read_bytes()).hexdigest(),
+        )
+        observations = json.loads(data)["observations"]
+        assert next(row for row in observations if row["provider_id"] == "claude_cli") == other
+        assert hashlib.sha256(retained).hexdigest() == retained_digest
+>       assert rows == (("claude_cli", 100),)
+E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)
+E         
+E         Left contains one more item: ('codex_cli', 100)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'claude_cli',
+E                   100,
+E               ),
+E         +     (
+E         +         'codex_cli',
+E         +         100,
+E         +     ),
+E           )
+
+tests/unit/deploy/test_brain_version_cold_start.py:252: AssertionError
+_ test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO] _
+
+coordinated = (['verified', 'observe:codex_cli', 'verified', 'publish'], PosixPath('/scratch/basetemp/test_completed_failed_due_rene..., model_pattern='no-default-model')), installed_providers=<function coordinated.<locals>.<lambda> at 0x7356b1951590>)))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7356b1b6b150>
+code = 'CLI_EXIT_NONZERO'
+
+    @pytest.mark.parametrize(
+        "code",
+        ["CLI_VERSION_MISMATCH", "CLI_VERSION_UNOBSERVED", "CLI_EXIT_NONZERO"],
+    )
+    def test_completed_failed_due_renewal_removes_only_its_retained_provider(
+        coordinated: tuple[list[str], Path, SimpleNamespace],
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        """Real retained bytes and raw exit facts; typed operational carrier is unit DATA."""
+        events, public, state = coordinated
+        coor.coordinate_installed(_release(), generation_mono_ns=0)
+        retained = public.read_bytes()
+        retained_digest = hashlib.sha256(retained).hexdigest()
+        prior = json.loads(retained)
+        other = next(row for row in prior["observations"] if row["provider_id"] == "claude_cli")
+        assert [row["provider_id"] for row in prior["observations"]] == ["claude_cli", _P]
+        assert other["measured_mono_ns"] == 100
+        # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.
+        state.now = 165 * sup.NS + 100
+        assert (
+            state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+        )
+        status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+        events.clear()
+    
+        def failed_observation(_trusted: object, provider: str) -> Path:
+            assert provider == _P
+            events.append("observe:" + provider)
+            raise RowFailureError(code, status)
+    
+        monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+        assert (
+            coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+            == coor.PUBLIC_PATH
+        )
+        assert events == ["verified", "observe:" + _P, "verified", "publish"]
+        data, rows = coor.read_installed_projection(
+            _release(),
+            generation_mono_ns=0,
+            started_mono_ns=state.now,
+            retained=retained,
+            expected_sha256=hashlib.sha256(public.read_bytes()).hexdigest(),
+        )
+        observations = json.loads(data)["observations"]
+        assert next(row for row in observations if row["provider_id"] == "claude_cli") == other
+        assert hashlib.sha256(retained).hexdigest() == retained_digest
+>       assert rows == (("claude_cli", 100),)
+E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)
+E         
+E         Left contains one more item: ('codex_cli', 100)
+E         
+E         Full diff:
+E           (
+E               (
+E                   'claude_cli',
+E                   100,
+E               ),
+E         +     (
+E         +         'codex_cli',
+E         +         100,
+E         +     ),
+E           )
+
+tests/unit/deploy/test_brain_version_cold_start.py:252: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]
+3 failed, 5 passed in 0.97s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T22:43:18.713364+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79880, "steps": {"snapshot": {"exit": 0, "seconds": 19.9, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]", "kind": "failed", "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab", "lines": ["E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)", "E", "E         Left contains one more item: ('codex_cli', 100)", "E", "E         Full diff:", "E           (", "E               (", "E                   'claude_cli',", "E                   100,", "E               ),", "E         +     (", "E         +         'codex_cli',", "E         +         100,", "E         +     ),", "E           )"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]", "kind": "failed", "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab", "lines": ["E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)", "E", "E         Left contains one more item: ('codex_cli', 100)", "E", "E         Full diff:", "E           (", "E               (", "E                   'claude_cli',", "E                   100,", "E               ),", "E         +     (", "E         +         'codex_cli',", "E         +         100,", "E         +     ),", "E           )"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]", "kind": "failed", "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab", "lines": ["E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)", "E", "E         Left contains one more item: ('codex_cli', 100)", "E", "E         Full diff:", "E           (", "E               (", "E                   'claude_cli',", "E                   100,", "E               ),", "E         +     (", "E         +         'codex_cli',", "E         +         100,", "E         +     ),", "E           )"]}], "skips": {}}}}}

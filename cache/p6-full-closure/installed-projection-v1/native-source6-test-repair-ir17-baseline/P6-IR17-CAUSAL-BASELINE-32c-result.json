@@ -1,0 +1,156 @@
+{
+  "head": "32c6987131bb59bddb179ce2fd984796d44f52bb",
+  "archive_sha256": "c23e2a92f6d2ac8cc5123af3a9b828ddbaf0dcb684f31e2353a353fbaa72467c",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR17-CAUSAL-BASELINE-32c",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-test-repair-ir17-baseline\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR17-CAUSAL-BASELINE-32c",
+    "--",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 28.2142060000333,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR17-CAUSAL-BASELINE-32c",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]"
+    ],
+    "started_utc": "2026-10-30T22:43:18.713364+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79880,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.9,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 5
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+              "kind": "failed",
+              "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+              "lines": [
+                "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+                "E",
+                "E         Left contains one more item: ('codex_cli', 100)",
+                "E",
+                "E         Full diff:",
+                "E           (",
+                "E               (",
+                "E                   'claude_cli',",
+                "E                   100,",
+                "E               ),",
+                "E         +     (",
+                "E         +         'codex_cli',",
+                "E         +         100,",
+                "E         +     ),",
+                "E           )"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+              "kind": "failed",
+              "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+              "lines": [
+                "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+                "E",
+                "E         Left contains one more item: ('codex_cli', 100)",
+                "E",
+                "E         Full diff:",
+                "E           (",
+                "E               (",
+                "E                   'claude_cli',",
+                "E                   100,",
+                "E               ),",
+                "E         +     (",
+                "E         +         'codex_cli',",
+                "E         +         100,",
+                "E         +     ),",
+                "E           )"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]",
+              "kind": "failed",
+              "fingerprint": "1ee9ec58025fc1261b41eb70a873550dc44bb9111540088a52dd9a6cc29fe4ab",
+              "lines": [
+                "E       AssertionError: assert (('claude_cli', 100), ('codex_cli', 100)) == (('claude_cli', 100),)",
+                "E",
+                "E         Left contains one more item: ('codex_cli', 100)",
+                "E",
+                "E         Full diff:",
+                "E           (",
+                "E               (",
+                "E                   'claude_cli',",
+                "E                   100,",
+                "E               ),",
+                "E         +     (",
+                "E         +         'codex_cli',",
+                "E         +         100,",
+                "E         +     ),",
+                "E           )"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "910e46ac222fcc29425bad2d655e7754b0cc95f5bc876d0f6ddac02d660a504f"
+}

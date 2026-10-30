@@ -1,0 +1,8 @@
+{
+  "retained_preflight_issues": [
+    {"stage": "first new IR17 static", "outcome": "Ruff line-too-long and format-only violation on new assertion; mypy0. Corrected only wrapping; original logs retained as static-first-*."},
+    {"stage": "second static and first AST extraction", "outcome": "All static0. Cache-only AST extractor ast.literal_eval could not evaluate existing literal arithmetic 7<<8. Source remained unchanged; extractor changed to closed integer-left-shift/list/tuple evaluator. Only proof rerun, static results reused unchanged-source."}
+  ],
+  "native_tests_executed": false,
+  "source_guards_or_assertions_relaxed": false
+}

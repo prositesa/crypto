@@ -1,0 +1,12 @@
+{
+  "id": "P6-IR-17",
+  "severity": "MAJOR",
+  "state": "OPEN_CLAIMED_BEFORE_REPAIR",
+  "source_head": "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+  "source_sha256": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+  "review_owner": "p7_integrated_review",
+  "implementation_owner": "ROOT01a187fc / p6_helper_runtime coordinator and NEWcoldtest; ROOT literal clock-probe/RootPolicy pins",
+  "cause": "coordinate_installed validated operational failure continues without removing a retained prior row; when prior observation remains fresh at renewal lead it is republished and accepted via exact previous row equality, despite newer genuinely failed observation.",
+  "scope": "First add causal retained+due+confirmed failed VERSION renewal cases (CLI_VERSION_MISMATCH, CLI_VERSION_UNOBSERVED, CLI_EXIT_NONZERO with actual completed rawstatus shape) in new cold-start module; preserve other provider rows and original timestamps, no common-custody waiver. Freeze TESTONLY source and prove RED before production repair. Then remove only failed provider retained row after validated operational failure, keep unknown/common failure HELD semantics and all old coordinate contracts; ROOT updates only literal hash chain coordinator->clockprobe->RootPolicy same repair commit. No source predicate changes/capability/time/UID/MATRIX/wire widening.",
+  "verification": "Original Source6 122PASS12FAIL retained. Fix existing fixture failures separately. IR17 closure requires causalRED, same assertionsPASS after minimal source fix, concreteaffected native/ARM, independent same-batch reassessment. Whole6/merge/release/deploy OPEN."
+}

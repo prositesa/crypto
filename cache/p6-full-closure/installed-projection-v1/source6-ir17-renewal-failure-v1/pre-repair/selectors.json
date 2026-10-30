@@ -1,0 +1,20 @@
+{
+  "source_sha256": "578adae80bc29be02e2a5bcfe99f95a1689b50c58d8b5200fd1608ed25e14960",
+  "previously_failed": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"
+  ],
+  "new_fixture_controls": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames[False]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames[True]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary"
+  ],
+  "ir17_expected_red": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]"
+  ],
+  "literal_parametrize_proof": "source-proof.json",
+  "reserved_request_clear": true,
+  "pytest_imports_used": false
+}

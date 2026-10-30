@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_brain_version_cold_start.py:225:12
+    |
+224 |     state.now = 165 * sup.NS + 100
+    -     assert state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+225 +     assert (
+226 +         state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+227 +     )
+228 |     status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+    |
+
+1 file would be reformatted

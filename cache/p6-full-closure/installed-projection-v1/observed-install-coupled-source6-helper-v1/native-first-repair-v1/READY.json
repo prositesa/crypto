@@ -1,0 +1,37 @@
+{
+  "state": "FIXTURE_REPAIR_STATIC_READY_NATIVE_UNRUN",
+  "claim": "a1eef39acd08dc69",
+  "file": "tests/unit/deploy/test_brain_version_cold_start.py",
+  "before_sha256": "6614ed899a53b4c4084d98e2c5ad59659d66eac5f51fc966d32dd29b289385ac",
+  "after_sha256": "ffdd429d3318a80fb0ddfa67bf12352b447c863dc0e48d080d84fa11747bdd89",
+  "snapshot": "fixture-repaired.py",
+  "original_red_result": "installed-projection-v1/native-source6-b10/P6-SOURCE6-IMAGE_HELPER-B10-result.json",
+  "original_red_result_sha256": "772c2192a1c215b2666de596f932e8edd00a8751cdb265038c0be07a008df727",
+  "static": "static.json",
+  "ast_proof": "ast-proof.json",
+  "original_21_test_function_ast_exact": true,
+  "all_production_preimages_held": true,
+  "changed_original_functions": ["DataOwner.start", "DataOwner.accept", "DataOwner.check"],
+  "causes": {
+    "DataOwner.start": "Only descendant mode now consumes exact one-line native pipe frames; original producer program and descendant cleanup assertions remain exact.",
+    "DataOwner.check": "COMMON-only contract now checks actual helper liveness and held endpoint identity. Own renewal may replace the publication before acceptance; no equality against old retained data here.",
+    "DataOwner.accept": "Actual regular/nlink1/tester UID+GID/0444 custody checks moved intact from check to acceptance, alongside existing marker/digest/time/native-helper checks. New actual chmod negative verifies the guard remains enforced."
+  },
+  "failed_selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"
+  ],
+  "new_control_selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames[False]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_control_lines_preserve_coalesced_and_partial_following_frames[True]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_fixture_projection_custody_is_still_required_at_accept_boundary"
+  ],
+  "branch_mapping": {
+    "DataOwner.start_descendant": ["test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"],
+    "DataOwner.check_old_lease_after_wrong_new_marker": ["test_unknown_attempt_holds_new_admission_without_killing_existing_consumer"],
+    "DataOwner.accept_moved_actual_custody_guard": ["test_fixture_projection_custody_is_still_required_at_accept_boundary"],
+    "other_native_owner_cases": "Start non-descendant path remains the same borrowed single-frame reader. Successful acceptance retains the same custody predicates, marker/digest/time and native helper checks. Empty receipt remains unchanged. Existing 59 passing cases have no additional concrete behavior concern requiring replay; common mutable-projection contradiction occurs in the already-failed bad-marker renewal case."
+  },
+  "no_native_or_git_or_provider_operations": true,
+  "scope": "Explicit ordinary-UID actual-files/process DATA fixtures; no Root0/Core1001/1120/RO/P0 or whole-phase acceptance claim."
+}

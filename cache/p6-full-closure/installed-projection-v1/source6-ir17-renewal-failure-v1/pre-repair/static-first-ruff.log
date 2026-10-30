@@ -1,0 +1,12 @@
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\deploy\test_brain_version_cold_start.py:225:101
+    |
+223 |     # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.
+224 |     state.now = 165 * sup.NS + 100
+225 |     assert state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+    |                                                                                                     ^^^
+226 |     status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+227 |     events.clear()
+    |
+
+Found 1 error.

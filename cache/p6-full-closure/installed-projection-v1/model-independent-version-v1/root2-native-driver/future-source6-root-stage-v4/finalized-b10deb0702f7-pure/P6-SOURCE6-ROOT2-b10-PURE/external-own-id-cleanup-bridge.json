@@ -1,0 +1,51 @@
+{
+  "original_ownership_sha256": "0bd367ab1be88ba6d0693fa4d956127a099b991fcf304513cf51fbb1083cf998",
+  "owned_id": "bfd591330fab2cb3aaf304ff9a3f25f26e9fca0129ee6684e1ae12e31babd8d5",
+  "owner": "P6-SOURCE6-ROOT2-b10-PURE",
+  "original_unchanged": true,
+  "inspect_exit": 0,
+  "actual_own_inspect": {
+    "Id": "bfd591330fab2cb3aaf304ff9a3f25f26e9fca0129ee6684e1ae12e31babd8d5",
+    "Name": "/trader-linux-slot-2",
+    "State": {
+      "Status": "exited",
+      "Running": false,
+      "ExitCode": 0
+    },
+    "labels": {
+      "trader.linux-gate": "1",
+      "trader.linux-gate.key": "c4c2f8cdce5c",
+      "trader.linux-gate.label": "P6-SOURCE6-ROOT2-b10-PURE",
+      "trader.linux-gate.step": "native-root2-version-control",
+      "trader.root-audit.owner": "P6-SOURCE6-ROOT2-b10-PURE"
+    },
+    "Mounts": [
+      {
+        "Type": "bind",
+        "Destination": "/root-version-frozen-manifest.json",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      {
+        "Type": "volume",
+        "Destination": "/scratch",
+        "RW": true,
+        "Propagation": ""
+      },
+      {
+        "Type": "bind",
+        "Destination": "/src",
+        "RW": false,
+        "Propagation": "rprivate"
+      }
+    ],
+    "Tmpfs": null,
+    "Volumes": [],
+    "ReadonlyRootfs": false
+  },
+  "rm_exit": 0,
+  "rm_exact_id": true,
+  "final_inspect_exit": 1,
+  "strict_same_id_absent": true,
+  "qualified_original_rewritten": false
+}

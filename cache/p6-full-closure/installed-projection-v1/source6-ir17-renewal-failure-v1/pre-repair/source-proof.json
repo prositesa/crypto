@@ -1,0 +1,78 @@
+{
+  "fixture_repaired_before_sha256": "ffdd429d3318a80fb0ddfa67bf12352b447c863dc0e48d080d84fa11747bdd89",
+  "test_only_after_sha256": "578adae80bc29be02e2a5bcfe99f95a1689b50c58d8b5200fd1608ed25e14960",
+  "all_existing_module_ast_exact_after_removing_two_new_functions": true,
+  "added_functions": [
+    "_completed_status",
+    "test_completed_failed_due_renewal_removes_only_its_retained_provider"
+  ],
+  "all_production_and_owner_test_preimages_held": true,
+  "literal_parametrize_identities": [
+    {
+      "function": "test_unknown_mediator_failure_never_becomes_provider_local_success",
+      "names": [
+        "code",
+        "status",
+        "cleanup"
+      ],
+      "values": [
+        [
+          "PROFILE_HELD",
+          null,
+          "COMPLETE"
+        ],
+        [
+          "CLI_EXIT_NONZERO",
+          true,
+          "COMPLETE"
+        ],
+        [
+          "CLI_EXIT_NONZERO",
+          1792,
+          "FAILED"
+        ],
+        [
+          "CLI_EXIT_NONZERO",
+          -256,
+          "COMPLETE"
+        ]
+      ]
+    },
+    {
+      "function": "test_completed_failed_due_renewal_removes_only_its_retained_provider",
+      "names": "code",
+      "values": [
+        "CLI_VERSION_MISMATCH",
+        "CLI_VERSION_UNOBSERVED",
+        "CLI_EXIT_NONZERO"
+      ]
+    },
+    {
+      "function": "test_fixture_control_lines_preserve_coalesced_and_partial_following_frames",
+      "names": "partial_tail",
+      "values": [
+        false,
+        true
+      ]
+    },
+    {
+      "function": "test_actual_zero_exit_with_missing_wrong_or_empty_proof_has_no_admission",
+      "names": "mode",
+      "values": [
+        "exit-only",
+        "bad-marker",
+        "empty"
+      ]
+    }
+  ],
+  "reserved_request_clear": true,
+  "source_pins": {
+    "tests/unit/deploy/test_brain_version_cold_start.py": "578adae80bc29be02e2a5bcfe99f95a1689b50c58d8b5200fd1608ed25e14960",
+    "deploy/router/brain_startup_coordinator.py": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "deploy/router/supervisor_image.py": "568090c3641cca80238d87661238363fd82358c3580187655e48b3e9ca877396",
+    "deploy/router/brain_startup.py": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+    "tests/unit/deploy/test_brain_installation_owner.py": "95de1d02960af9d131bdfcee7fe2619809550b4f177956646649226f17aa2585"
+  },
+  "utf8_lf": true
+}

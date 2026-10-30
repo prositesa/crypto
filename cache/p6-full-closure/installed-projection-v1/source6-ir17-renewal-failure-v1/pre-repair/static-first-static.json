@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\pre-repair\\ruff",
+      "tests\\unit\\deploy\\test_brain_version_cold_start.py"
+    ],
+    "exit_code": 1,
+    "log_sha256": "a9b84aaed2ec6ae6a330f1573a54198329ac5c0229a9e3449b00f5e004cdb4d9",
+    "output": "line-too-long: Line too long (103 > 100)\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:225:101\n    |\n223 |     # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.\n224 |     state.now = 165 * sup.NS + 100\n225 |     assert state.now - other[\"measured_mono_ns\"] < timing.defaults().observation_max_age_ms * 1_000_000\n    |                                                                                                     ^^^\n226 |     status = _completed_status(7 if code == \"CLI_EXIT_NONZERO\" else 0)\n227 |     events.clear()\n    |\n\nFound 1 error.\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "tests\\unit\\deploy\\test_brain_version_cold_start.py"
+    ],
+    "exit_code": 1,
+    "log_sha256": "a1dd63625d5c05d39ba90de6d57f5edd6217629d16358f1981ce12afac38de0d",
+    "output": "unformatted: File would be reformatted\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:225:12\n    |\n224 |     state.now = 165 * sup.NS + 100\n    -     assert state.now - other[\"measured_mono_ns\"] < timing.defaults().observation_max_age_ms * 1_000_000\n225 +     assert (\n226 +         state.now - other[\"measured_mono_ns\"] < timing.defaults().observation_max_age_ms * 1_000_000\n227 +     )\n228 |     status = _completed_status(7 if code == \"CLI_EXIT_NONZERO\" else 0)\n    |\n\n1 file would be reformatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\pre-repair\\mypy",
+      "tests\\unit\\deploy\\test_brain_version_cold_start.py"
+    ],
+    "exit_code": 0,
+    "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "output": "Success: no issues found in 1 source file\r\n"
+  }
+]

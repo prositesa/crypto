@@ -1,0 +1,78 @@
+{
+  "at_utc": "2026-10-30T22:34:40.269940+00:00",
+  "changed_scope": "Only authorized four old functions, exact Snapshot data type import, and NEWtest _refresh helper. No production edits.",
+  "claim": "b7d38be41; NEWhelper2987e6bf1",
+  "claim_sha256": "ba22c4158e8d9c0d8fe70cecc9b38e27169abc3f77a0c3cadaaef6ae76d5b489",
+  "cold_fixture_coordination": "Finite 5s test-only loop joins and rechecks active real watcher operations before requesting its own refresh; prevents correct Busy=False being mistaken for a failed producer. All test assertions/payloads remain exact.",
+  "diagnosis": "../core-refresh-native-repair-v1/diagnosis.json",
+  "failed_scope": {
+    "cases": 10,
+    "functions": 5
+  },
+  "format": "p6.source6.factory-live-fixture-repair.static-ready.v1",
+  "historical_static_reds_retained": [
+    "ruff.json",
+    "ruff-ready.json"
+  ],
+  "literal_selectors": "failed10-selectors.txt",
+  "native_pytest_git_network_provider_credentials_shared_docs_actions": false,
+  "original63_passes_retained_no_replay": true,
+  "owner": "ROOT01a187fc / p6_core_invocation",
+  "preservation_proof": "AST-proof-ready.json",
+  "preserved_original_actual_result": "../native-source6-b10/P6-SOURCE6-CORE-B10-result.json",
+  "production4_byteheld": [
+    {
+      "AST_parse": true,
+      "bytes": 66303,
+      "path": "src/trader/agent/brain/runtime.py",
+      "sha256": "b9c7c05e65951aa0d944e2fed4ba803d13c5e82a52e7810080420468adb0532f",
+      "utf8_LF": true
+    },
+    {
+      "AST_parse": true,
+      "bytes": 22103,
+      "path": "src/trader/sys/service/brain.py",
+      "sha256": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+      "utf8_LF": true
+    },
+    {
+      "AST_parse": true,
+      "bytes": 35079,
+      "path": "src/trader/sys/service/server.py",
+      "sha256": "9971551d7405d4eb1c4c2fbcdc983a7298d4f5db45fda089f8065018b07b3f9f",
+      "utf8_LF": true
+    },
+    {
+      "AST_parse": true,
+      "bytes": 29908,
+      "path": "src/trader/sys/service/brain_installation.py",
+      "sha256": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536",
+      "utf8_LF": true
+    }
+  ],
+  "public_reason_contract": "Current missing/invalid source/provider is typed INSTALLATION_UNAVAILABLE before cached pins. Valid current provider + wrong HELLO pin still PINNED_RELEASE_REQUIRED, followed by successful actual Runtime.attach on correct A. No fallback to bootstrap data.",
+  "remaining": "ROOT adopt/freeze failed10 only, integrated review/gates/real producers/wholeP6/target acceptance remain separate.",
+  "selectors": "failed10-selectors.json",
+  "source": [
+    {
+      "UTF8_LF": true,
+      "bytes": 14827,
+      "path": "tests/unit/service/test_brain_installation_factory.py",
+      "sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+      "stdin_format_held": true
+    },
+    {
+      "UTF8_LF": true,
+      "bytes": 42815,
+      "path": "tests/unit/service/test_brain_installation_refresh.py",
+      "sha256": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47",
+      "stdin_format_held": true
+    }
+  ],
+  "static": [
+    "ruff-ready2.json",
+    "mypy-ready2.json"
+  ],
+  "status": "STATIC_READY_FAILED10_NATIVE_UNRUN",
+  "synthetic_DATA": "Live Snapshot callback is explicit unit DATA only; actual Runtime/Journal/SettingsFile/Admin owners remain. It proves no native RO mount/custody/UID/CLI/P0 authority. Failure callbacks preserve exact original typed failure input at both bootstrap and live seams."
+}

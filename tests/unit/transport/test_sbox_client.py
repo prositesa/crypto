@@ -215,7 +215,7 @@ def test_unknown_profile_or_unimplemented_peer_mode_refuses_before_connection(
     monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
     client = _client(ProfileData(value))
     with pytest.raises(ClientRefusedError) as caught:
-        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+        asyncio.run(client.write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
     assert calls == []
     assert "SYNTHETIC_PRIVATE" not in str(caught.value)
     assert caught.value.__context__ is None
@@ -229,10 +229,10 @@ def test_missing_profile_and_software_lock_are_closed_before_socket(
 
     monkeypatch.setattr(asyncio, "open_unix_connection", prohibited_connect)
     with pytest.raises(ClientRefusedError, match="PROFILE_PRODUCER_MISSING"):
-        asyncio.run(_client().write(_request(), deadline_ns=1000000000))
+        asyncio.run(_client().write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
     client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
     with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_MISSING"):
-        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+        asyncio.run(client.write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
 
 
 def test_connect_failure_is_local_not_a_forged_remote_outcome(
@@ -249,7 +249,7 @@ def test_connect_failure_is_local_not_a_forged_remote_outcome(
         ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
     )
     with pytest.raises(ChannelFailureError) as caught:
-        asyncio.run(_client(profile).write(_request(), deadline_ns=1000000000))
+        asyncio.run(_client(profile).write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
     assert paths == ["/run/trader-sbox/sbox.sock"]
     assert caught.value.phase is ChannelPhase.CONNECT
     assert caught.value.may_have_reached_gate is False
@@ -330,7 +330,7 @@ def test_full_write_path_refuses_a_wrong_peer_before_any_request_byte(
         )
         try:
             with pytest.raises(ClientRefusedError, match="PEER_REFUSED") as caught:
-                await _client(profile).write(_request(), deadline_ns=2000000000)
+                await _client(profile).write(_request(), send_by_ns=2000000000, deadline_ns=2000000000)
             await asyncio.wait_for(done.wait(), timeout=2)
             assert seen == [b""]
             assert profile.calls == 1
@@ -369,7 +369,13 @@ def test_reply_frame_ceiling_bites_long_before_a_long_caller_deadline(tmp_path: 
             reader, writer = await asyncio.open_unix_connection(str(path))
             data, request_id = request_frame(_request())
             call = _client()._roundtrip(
-                reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 30000000000
+                reader,
+                writer,
+                data,
+                request_id,
+                ChannelLimits(100, 10, 65536),
+                30000000000,
+                send_by_ns=30000000000,
             )
             with pytest.raises(ChannelFailureError) as caught:
                 await asyncio.wait_for(call, timeout=3)
@@ -508,7 +514,13 @@ def test_actual_unix_framing_and_after_send_unknown_semantics(fault: str, tmp_pa
             data, request_id = request_frame(_request())
             # The caller deadline bounds idle reply; the frame deadline starts at FIRST byte.
             call = _client()._roundtrip(
-                reader, writer, data, request_id, ChannelLimits(100, 10, 65536), 100000000
+                reader,
+                writer,
+                data,
+                request_id,
+                ChannelLimits(100, 10, 65536),
+                100000000,
+                send_by_ns=100000000,
             )
             if fault == "valid":
                 assert (await call).outcome is GateOutcomeKind.REFUSED
@@ -542,7 +554,7 @@ def test_actual_unix_framing_and_after_send_unknown_semantics(fault: str, tmp_pa
 def test_invalid_native_deadline_refuses_before_producers(deadline: object) -> None:
     profile = ProfileData(None)
     with pytest.raises(ClientRefusedError, match="DEADLINE_REFUSED"):
-        asyncio.run(_client(profile).write(_request(), deadline_ns=cast("int", deadline)))
+        asyncio.run(_client(profile).write(_request(), send_by_ns=1, deadline_ns=cast("int", deadline)))
     assert profile.calls == 0
 
 
@@ -565,7 +577,7 @@ def test_profile_source_timeout_refuses_before_rpc_and_has_no_payload_context(
         live_lock=_admission(),
     )
     with pytest.raises(ClientRefusedError, match="PRODUCER_DEADLINE") as caught:
-        asyncio.run(client.write(_request(), deadline_ns=10000000))
+        asyncio.run(client.write(_request(), send_by_ns=10000000, deadline_ns=10000000))
     assert caught.value.__context__ is None
 
 
@@ -600,7 +612,7 @@ def test_non_native_or_failed_admission_producer_refuses_before_any_socket(
     monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
     client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=AdmissionData())
     with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_CLOSED") as caught:
-        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+        asyncio.run(client.write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
     assert attempts == []
     assert "SYNTHETIC_PRIVATE" not in str(caught.value)
     assert caught.value.__context__ is None
@@ -611,7 +623,7 @@ def test_missing_admission_method_is_closed_before_profile_or_socket() -> None:
         ManualClock(0), profile_source=None, live_lock=cast("SoftwareAdmission", object())
     )
     with pytest.raises(ClientRefusedError, match="SOFTWARE_LOCK_CLOSED"):
-        asyncio.run(client.write(_request(), deadline_ns=1000000000))
+        asyncio.run(client.write(_request(), send_by_ns=1000000000, deadline_ns=1000000000))
 
 
 @pytest.mark.parametrize("variant", ["whitespace", "member_order", "escape"])
@@ -634,3 +646,141 @@ def test_noncanonical_outer_reply_is_local_refusal_without_payload_echo(variant:
     with pytest.raises(ProtocolRefusedError, match=r"^SBOX_REPLY_REFUSED$") as caught:
         decode_reply(raw, "SYNTHETIC_E7_REQUEST")
     assert caught.value.__context__ is None
+
+
+@pytest.mark.parametrize("send_by", [True, 0, -1, "100", 1000000001])
+def test_invalid_or_late_send_cutoff_refuses_before_producers(send_by: object) -> None:
+    """The frame-write cutoff is a native int in (0, deadline]; anything else is refused."""
+    profile = ProfileData(None)
+    with pytest.raises(ClientRefusedError, match="DEADLINE_REFUSED"):
+        asyncio.run(
+            _client(profile).write(
+                _request(), send_by_ns=cast("int", send_by), deadline_ns=1000000000
+            )
+        )
+    assert profile.calls == 0
+
+
+def test_send_cutoff_reached_in_the_producers_opens_no_socket(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """P5 6/T3: the producers end at the frame-write cutoff, not at the reply deadline. A
+    cutoff reached while the profile is read is a CONNECT failure before any byte (NOT_SENT)."""
+    clock = ManualClock(0)
+    attempts: list[str] = []
+
+    class LateProfile:
+        async def channel_profile(self, *, deadline_ns: int) -> ChannelProfile:
+            assert deadline_ns == 50_000_000
+            clock.advance_ns(50_000_000)
+            return ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
+
+    async def no_connection(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
+        attempts.append(path)
+        raise AssertionError("no connection after the send cutoff")
+
+    monkeypatch.setattr(asyncio, "open_unix_connection", no_connection)
+    client = SignedVenueClient(clock, profile_source=LateProfile(), live_lock=_admission())
+    with pytest.raises(ChannelFailureError) as caught:
+        asyncio.run(client.write(_request(), send_by_ns=50_000_000, deadline_ns=10_000_000_000))
+    assert attempts == []
+    assert caught.value.phase is ChannelPhase.CONNECT
+    assert caught.value.reason == "DEADLINE"
+    assert caught.value.may_have_reached_gate is False
+
+
+def test_send_cutoff_reached_while_connecting_writes_no_request_byte(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The peer is checked, then the cutoff once more, BEFORE the first frame byte."""
+    clock = ManualClock(0)
+
+    def checked_late(writer: asyncio.StreamWriter, pin: ImagePeerPin) -> None:
+        assert writer.get_extra_info("socket") is not None
+        assert pin.uid == 1010
+        clock.advance_ns(50_000_000)
+
+    async def check() -> None:
+        seen: list[bytes] = []
+        done = asyncio.Event()
+
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                seen.append(await reader.read())
+            finally:
+                writer.close()
+                await writer.wait_closed()
+                done.set()
+
+        path = tmp_path / "sbox.sock"
+        listener = await asyncio.start_unix_server(server, path=str(path))
+        monkeypatch.setattr(sbox_client, "_SOCKET_PATH", str(path))
+        monkeypatch.setattr(SignedVenueClient, "_check_peer", staticmethod(checked_late))
+        profile = ProfileData(
+            ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), ChannelLimits(100, 1000, 65536))
+        )
+        client = SignedVenueClient(clock, profile_source=profile, live_lock=_admission())
+        try:
+            with pytest.raises(ChannelFailureError) as caught:
+                await client.write(_request(), send_by_ns=50_000_000, deadline_ns=10_000_000_000)
+            await asyncio.wait_for(done.wait(), timeout=2)
+            assert seen == [b""]
+            assert caught.value.phase is ChannelPhase.CONNECT
+            assert caught.value.may_have_reached_gate is False
+        finally:
+            listener.close()
+            await listener.wait_closed()
+
+    asyncio.run(check())
+
+
+def test_reply_after_the_send_cutoff_but_before_the_deadline_is_still_read(
+    tmp_path: Path,
+) -> None:
+    """Only the frame write ends at the cutoff: the gate answers after it (it may sign until
+    cutoff + its timeout) and the client still decodes that answer."""
+    clock = ManualClock(0)
+
+    async def check() -> None:
+        seen: list[bytes] = []
+        server_done = asyncio.Event()
+
+        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                size = struct.unpack("!I", await reader.readexactly(4))[0]
+                seen.append(await reader.readexactly(size))
+                clock.advance_ns(2_000_000_000)  # past the 1 s cutoff, before the 3 s deadline
+                reply = _reply()
+                writer.write(struct.pack("!I", len(reply)) + reply)
+                await writer.drain()
+            finally:
+                writer.close()
+                await writer.wait_closed()
+                server_done.set()
+
+        listener = await asyncio.start_unix_server(server, path=str(tmp_path / "late.sock"))
+        writer: asyncio.StreamWriter | None = None
+        try:
+            reader, writer = await asyncio.open_unix_connection(str(tmp_path / "late.sock"))
+            data, request_id = request_frame(_request())
+            client = SignedVenueClient(clock, profile_source=None, live_lock=_admission())
+            outcome = await client._roundtrip(
+                reader,
+                writer,
+                data,
+                request_id,
+                ChannelLimits(100, 1000, 65536),
+                3_000_000_000,
+                send_by_ns=1_000_000_000,
+            )
+            assert outcome.outcome is GateOutcomeKind.REFUSED
+            assert seen == [data]
+        finally:
+            if writer is not None:
+                writer.close()
+                await writer.wait_closed()
+            await asyncio.wait_for(server_done.wait(), timeout=2)
+            listener.close()
+            await listener.wait_closed()
+
+    asyncio.run(check())

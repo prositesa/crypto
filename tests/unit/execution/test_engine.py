@@ -8,7 +8,7 @@ the rebuilt frame hashes equal to the stored gate_request_sha256.
 """
 
 import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -236,11 +236,17 @@ class Publisher:
 
 
 class AnsweringWrites:
-    """A synthetic VenueWrites that answers one fixed classified outcome."""
+    """A synthetic VenueWrites that answers one fixed classified outcome (and snapshot)."""
 
-    def __init__(self, scope: VenueScope, outcome: OutcomeClass) -> None:
+    def __init__(
+        self,
+        scope: VenueScope,
+        outcome: OutcomeClass,
+        snapshot: Callable[[OrderRequest], VenueOrder] | None = None,
+    ) -> None:
         self._scope = scope
         self.outcome = outcome
+        self.snapshot = snapshot
         self.calls: list[OrderRequest] = []
 
     @property
@@ -257,7 +263,7 @@ class AnsweringWrites:
             ClassifiedWriteOutcome(
                 self.outcome, "synthetic:engine_answer", segment=self._scope.segment
             ),
-            None,
+            None if self.snapshot is None else self.snapshot(request),
         )
 
 
@@ -382,6 +388,9 @@ def test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once(
         assert record.horizon_local_ns == stored_horizon_ns(DEADLINE, TIMING, BOUNDS)
         assert record.tx2_boot_id == BOOT
         assert len(current.gate.calls) == 1
+        # The frame-write deadline is the stored send cutoff (the caller's handoff deadline);
+        # only the reply wait runs to the last signing time (cutoff + gate timeout).
+        assert current.gate.deadlines == [(DEADLINE, DEADLINE + 6000 * NS_PER_MS)]
         sent = current.gate.calls[0]
         # The face rebuilt exactly the stored frame: same bytes, same SHA-256.
         assert encode(sent) == record.canonical_request
@@ -565,17 +574,22 @@ def test_engine_never_takes_a_non_entry_or_foreign_approval(tmp_path: Path) -> N
         assert current.gate.calls == []
 
 
-def test_context_reader_and_dispatcher_share_one_signing_end(tmp_path: Path) -> None:
-    """The face's durable context ends at the dispatcher's last signing time, not later."""
+def test_context_reader_and_dispatcher_share_one_send_cutoff(tmp_path: Path) -> None:
+    """The face's durable context ends at the dispatcher's send cutoff and carries it as the
+    frame-write deadline; a context read at the cutoff is refused."""
     with engine_rig(tmp_path) as current:
         report = asyncio.run(current.engine().submit(current.intent, deadline_ns=DEADLINE))
         assert report.status is ExecStatus.UNKNOWN_OUTCOME
         record = current.admission.committed[0]
-        _, latest_sign = send_window(record, BOUNDS)
+        cutoff, latest_sign = send_window(record, BOUNDS)
+        assert cutoff == DEADLINE
         source = StoreDispatchContexts(current.runtime.journal, boot_id=BOOT, bounds=BOUNDS)
-        assert asyncio.run(source.context(record.key, deadline_ns=latest_sign)) is not None
-        current.clock.advance_ns(latest_sign - START_MONO)
+        current.clock.advance_ns(cutoff - 1 - START_MONO)
+        served = asyncio.run(source.context(record.key, deadline_ns=latest_sign))
+        assert served is not None
+        assert served.send_by_ns == cutoff
+        current.clock.advance_ns(1)
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
-            asyncio.run(source.context(record.key, deadline_ns=latest_sign + 10**9))
+            asyncio.run(source.context(record.key, deadline_ns=latest_sign))
         assert decode(WriteRequest, record.canonical_request).request_id == request_id(record.key)
         assert DispatchStage.CLAIMED_NOT_SENT.value == "CLAIMED_NOT_SENT"

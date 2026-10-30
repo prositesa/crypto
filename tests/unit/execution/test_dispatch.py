@@ -80,6 +80,10 @@ def test_actual_sent_context_is_bound_to_canonical_wire_without_any_write(tmp_pa
         assert result.client_id == wire.client_id
         assert result.envelope == wire.envelope
         assert result.gate_request_sha256 == current.record.request_hash
+        # The face's frame-write deadline is the dispatcher's send cutoff, not the last
+        # signing time (the gate may sign up to its timeout after the frame write).
+        cutoff, latest_sign = send_window(current.record, BOUNDS)
+        assert result.send_by_ns == cutoff == latest_sign - BOUNDS.gate_timeout_ns
         assert result.amendment is None
         assert current.runtime.outbox.read(after=0, limit=20) == events
         assert (
@@ -104,7 +108,7 @@ def test_missing_and_created_dispatch_never_become_sendable_context(tmp_path: Pa
         assert row.sent_utc_ns is None
 
 
-@pytest.mark.parametrize("fault", ["boot", "horizon", "signing", "acceptance"])
+@pytest.mark.parametrize("fault", ["boot", "horizon", "signing", "acceptance", "cutoff"])
 def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
     tmp_path: Path, fault: str
 ) -> None:
@@ -121,14 +125,31 @@ def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
             window = current.record.recv_window_ms * 1_000_000
             current.clock.advance_ns(current.record.horizon_local_ns - window)
             source = current.source
-        else:
+        elif fault == "acceptance":
             # The dispatcher's own last signing time: horizon - recvWindow - clock
-            # uncertainty - acceptance margin. The context ends there too.
+            # uncertainty - acceptance margin.
             _, latest_sign = send_window(current.record, BOUNDS)
             current.clock.advance_ns(latest_sign)
             source = current.source
+        else:
+            # The context already ends at the send cutoff (last signing time minus the gate
+            # timeout): a frame written after it could be signed after the covered time.
+            cutoff, _ = send_window(current.record, BOUNDS)
+            current.clock.advance_ns(cutoff)
+            source = current.source
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(source.context(current.record.key, deadline_ns=10_000_000_000))
+
+
+def test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff(tmp_path: Path) -> None:
+    with context_rig(tmp_path) as current:
+        current.journal.reserve(current.record)
+        current.journal.mark_sent(current.record.key)
+        cutoff, _ = send_window(current.record, BOUNDS)
+        current.clock.advance_ns(cutoff - 1)
+        served = asyncio.run(current.source.context(current.record.key, deadline_ns=cutoff + 10))
+        assert served is not None
+        assert served.send_by_ns == cutoff
 
 
 @pytest.mark.parametrize("deadline", [True, 0, -1])

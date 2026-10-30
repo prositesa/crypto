@@ -17,7 +17,8 @@ import sys
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from deploy.router import release_manifest as rm
@@ -533,3 +534,141 @@ def test_scan_refuses_actual_link_replacing_cached_regular_metadata(
         build._scan(root)
     assert calls == []
     assert retained.read_bytes() == b"retained foreign bytes"
+
+
+WINDOWS_BASIC: build.WindowsBasic = (
+    116_444_736_000_010_000,
+    116_444_736_000_020_000,
+    116_444_736_000_030_000,
+    32,
+)
+
+
+def windows_stat_data(*, ctime: int) -> SimpleNamespace:
+    """Synthetic complete Windows metadata DATA, never a native observation."""
+    return SimpleNamespace(
+        st_dev=5,
+        st_ino=7,
+        st_mode=0o100666,
+        st_nlink=1,
+        st_size=24,
+        st_mtime_ns=2_000_000,
+        st_ctime_ns=ctime,
+        st_birthtime_ns=1_000_000,
+        st_file_attributes=32,
+        st_reparse_tag=0,
+    )
+
+
+def test_windows_native_birth_and_change_bind_despite_python_ctime_disagreement() -> None:
+    path_info = cast("os.stat_result", windows_stat_data(ctime=1_000_000))
+    fd_info = cast("os.stat_result", windows_stat_data(ctime=3_000_000))
+    assert build._identity(path_info) != build._identity(fd_info)
+    path_identity = build._windows_metadata(path_info, WINDOWS_BASIC, 24)
+    fd_identity = build._windows_metadata(fd_info, WINDOWS_BASIC, 24)
+    assert path_identity == fd_identity
+    assert path_identity[1] == WINDOWS_BASIC
+    assert path_identity[0][-3:] == (1_000_000, 32, 0)
+
+
+@pytest.mark.parametrize(
+    "bad_field",
+    [
+        "missing-birth",
+        "missing-attributes",
+        "missing-tag",
+        "hardlink",
+        "reparse",
+        "directory",
+        "size",
+        "birth",
+        "write",
+        "attributes",
+        "native-creation",
+        "native-change",
+    ],
+)
+def test_windows_full_metadata_and_native_timestamp_correlation_are_required(
+    bad_field: str,
+) -> None:
+    info = windows_stat_data(ctime=3_000_000)
+    basic = WINDOWS_BASIC
+    if bad_field == "missing-birth":
+        del info.st_birthtime_ns
+    elif bad_field == "missing-attributes":
+        del info.st_file_attributes
+    elif bad_field == "missing-tag":
+        del info.st_reparse_tag
+    elif bad_field == "hardlink":
+        info.st_nlink = 2
+    elif bad_field == "reparse":
+        info.st_file_attributes |= 0x400
+        info.st_reparse_tag = 1
+    elif bad_field == "directory":
+        info.st_mode = 0o040777
+    elif bad_field == "size":
+        info.st_size = 25
+    elif bad_field == "birth":
+        info.st_birthtime_ns += 1
+    elif bad_field == "write":
+        info.st_mtime_ns += 1
+    elif bad_field == "attributes":
+        info.st_file_attributes = 1
+    elif bad_field == "native-creation":
+        basic = (0, basic[1], basic[2], basic[3])
+    else:
+        basic = (basic[0], basic[1], 0, basic[3])
+    with pytest.raises(build.ContextError):
+        build._windows_metadata(cast("os.stat_result", info), basic, 24)
+
+
+@pytest.mark.parametrize("native_slot", [0, 1, 2, 3])
+def test_windows_reader_refuses_changed_native_birth_write_change_or_attributes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, native_slot: int
+) -> None:
+    payload = tmp_path / "payload"
+    payload.write_bytes(b"synthetic read bytes....")
+    metadata = build._windows_metadata(
+        cast("os.stat_result", windows_stat_data(ctime=3_000_000)), WINDOWS_BASIC, 24
+    )
+    changed_values = list(WINDOWS_BASIC)
+    changed_values[native_slot] += 1
+    changed: build.WindowsIdentity = metadata[0], cast("build.WindowsBasic", tuple(changed_values))
+    calls = 0
+    original_open = build._open_read
+    opened: list[int] = []
+
+    def opening(path: Path) -> int:
+        descriptor = original_open(path)
+        opened.append(descriptor)
+        return descriptor
+
+    def path_identity(path: Path, maximum: int) -> build.WindowsIdentity:
+        assert path == payload
+        assert maximum == 24
+        assert len(opened) == 1
+        assert os.fstat(opened[0]).st_size == 24
+        return metadata
+
+    def path_stat(info: os.stat_result, maximum: int) -> tuple[int, ...]:
+        assert info.st_size == 24
+        assert maximum == 24
+        return metadata[0]
+
+    def handle_identity(descriptor: int, maximum: int) -> build.WindowsIdentity:
+        nonlocal calls
+        assert os.fstat(descriptor).st_size == len(b"synthetic read bytes....")
+        assert maximum == 24
+        calls += 1
+        return metadata if calls == 1 else changed
+
+    monkeypatch.setattr(build, "_windows_path_identity", path_identity)
+    monkeypatch.setattr(build, "_windows_stat", path_stat)
+    monkeypatch.setattr(build, "_windows_identity", handle_identity)
+    monkeypatch.setattr(build, "_open_read", opening)
+    with pytest.raises(build.ContextError, match="changed while reading"):
+        build._read_windows(payload, 24)
+    assert calls == 2
+    assert len(opened) == 1
+    with pytest.raises(OSError, match=r"\[Errno 9\]"):
+        os.fstat(opened[0])

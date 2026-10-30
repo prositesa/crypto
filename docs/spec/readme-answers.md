@@ -1480,3 +1480,17 @@ remain in force. No new LIVE, payment, secret access or user-only sign-in/Router
 
 The user confirmed «ابدا» after Codex explained the Phase 7 ownership and named runtime/integration dependencies.
 Continue the assigned Phase 7 work now within those recorded boundaries and the existing closure contract.
+
+
+### 2026-10-30 — Exact RouterOS trader-test setup delegated
+
+The user explicitly asked Codex to execute the supplied eight RouterOS commands and return
+the actual result: the dedicated veth-test172.31.0.3/24 and br-vps port, test mounts, the supplied
+public SSH authorized key, trader-test from the existing0.1.2 arm64 tar with the stated resources
+and no automatic start/restart, and the existing forwardSSH destination range172.31.0.2-172.31.0.3.
+This specific request supersedes the earlier user-only RouterOS action restriction for these
+commands only. It adds no general admin/credential access, LIVE, paid request, service enabling
+or container-start authority. Existing router file deployment rules remain.
+No configuration command could be executed: no authenticated host administration channel was
+available. The user cannot open WinBox now. Preserve the exact script and read-only access
+evidence in.cache/sync-router, and resume the already authorized request when access is available.

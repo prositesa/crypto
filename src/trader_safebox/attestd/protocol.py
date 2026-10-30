@@ -70,6 +70,17 @@ def is_attested(kind: object) -> bool:
     return type(kind) is wire.CallKind
 
 
+def validate_episode_id(value: object, kind: CallRunKind) -> None:
+    """A cycle/probe has no invented discussion episode; every attested call has one."""
+    if (
+        value is None
+        and type(kind) is RunKind
+        and kind in (RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION)
+    ):
+        return
+    _token(value)
+
+
 def _kind(value: object) -> CallRunKind:
     """Decode a kind name; an attested name always decodes to ``wire.CallKind``."""
     if type(value) is not str:
@@ -166,7 +177,7 @@ class CallRun:
     """The six fields of SI4.7 call.run; no command, provider or authority override."""
 
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: CallRunKind
     role: str
     model: str
@@ -174,7 +185,7 @@ class CallRun:
 
     def __post_init__(self) -> None:
         _token(self.call_id)
-        _token(self.episode_id)
+        validate_episode_id(self.episode_id, self.kind)
         _token(self.model)
         _check_kind_role(self.kind, self.role)
         if type(self.body) is not CallBody:
@@ -271,7 +282,7 @@ def decode_call(data: bytes) -> CallRun:
     schema_json = body.get("schema_json")
     request = CallRun(
         _token(row["call_id"]),
-        _token(row["episode_id"]),
+        None if row["episode_id"] is None else _token(row["episode_id"]),
         kind,
         _text(row["role"], MAX_ROLE_BYTES),
         _token(row["model"]),
@@ -372,13 +383,14 @@ def fault_for_call(call: BoundCall) -> CallFault:
     encode_call(call.request)
     call.profile.check_model(call.request.model)
     kind = call.request.kind
-    if not isinstance(kind, wire.CallKind):
-        raise ProtocolError("a tool fault v1 names an attested kind only")
+    episode_id = call.request.episode_id
+    if not isinstance(kind, wire.CallKind) or episode_id is None:
+        raise ProtocolError("a tool fault v1 names an attested kind with its episode only")
     return CallFault(
         call.profile.provider,
         call.profile.runner_uid,
         call.request.call_id,
-        call.request.episode_id,
+        episode_id,
         kind,
         call.request.role,
         call.request.model,

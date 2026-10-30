@@ -31,6 +31,7 @@ from trader_safebox.attestd.protocol import (
     ProtocolError,
     encode_call,
     is_attested,
+    validate_episode_id,
 )
 from trader_safebox.attestd.spawn_profile import STDERR_CAP_BYTES, LaunchProfile, RunKind
 
@@ -174,8 +175,8 @@ class PreSpawnFault:
                 raise ProtocolError("an admission refusal names no call")
             return
         _text(self.call_id, _TOKEN)
-        _text(self.episode_id, _TOKEN)
-        _kind_member(self.kind)
+        kind = _kind_member(self.kind)
+        validate_episode_id(self.episode_id, kind)
         _text(self.role, _ROLE)
         _text(self.model, _TOKEN)
 
@@ -299,7 +300,7 @@ class CallOutput:
     provider_id: str
     runner_uid: int
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: CallRunKind
     role: str
     model: str
@@ -318,11 +319,11 @@ class CallOutput:
     answer_sha256: str | None
 
     def __post_init__(self) -> None:
-        for value in (self.provider_id, self.call_id, self.episode_id, self.model):
+        for value in (self.provider_id, self.call_id, self.model):
             _text(value, _TOKEN)
         _text(self.cli_version, _TOKEN)
         _runner_uid(self.runner_uid)
-        _kind_member(self.kind)
+        validate_episode_id(self.episode_id, _kind_member(self.kind))
         _text(self.role, _ROLE)
         exit_code = _optional_count(self.exit_code, 0, MAX_EXIT_CODE)
         signal = _optional_count(self.signal, 1, MAX_SIGNAL)
@@ -394,7 +395,7 @@ def decode_output(data: bytes) -> CallOutput:
         _text(row["provider_id"], _TOKEN),
         _runner_uid(row["runner_uid"]),
         _text(row["call_id"], _TOKEN),
-        _text(row["episode_id"], _TOKEN),
+        None if row["episode_id"] is None else _text(row["episode_id"], _TOKEN),
         _kind(row["kind"]),
         _text(row["role"], _ROLE),
         _text(row["model"], _TOKEN),

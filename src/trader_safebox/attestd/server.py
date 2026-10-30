@@ -425,6 +425,8 @@ class AttestServer:
         answer_sha256: str | None = None
         kind = request.kind
         if answer is not None and found is not None and isinstance(kind, wire.CallKind):
+            if request.episode_id is None:
+                raise ServiceRefusedError("an attested answer requires its actual episode")
             frame = _checked_frame(
                 call,
                 wire.AttestFrame(

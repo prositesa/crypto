@@ -341,6 +341,7 @@ class _Unlimited(RateBook):
 
 def main(argv: Sequence[str] | None = None) -> int:
     del argv
+    sys.setswitchinterval(0.001)  # as sbx sets it (PC2-12)
     with tempfile.TemporaryDirectory(prefix="sbox-bench-") as folder:
         report = run(Path(folder))
     sys.stdout.write(

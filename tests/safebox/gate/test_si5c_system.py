@@ -44,9 +44,6 @@ from tests.safebox.gate.loopback import (
     make_certs,
 )
 from tests.safebox.gate.test_server import Watched, peer, wait_until
-from tests.safebox.gate.test_web_pins_leaf import (  # noqa: F401 - a fixture, used by name
-    earlier_garbage_collected,
-)
 from tests.safebox.gate.wirepeer import lease_for, request_frame
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
@@ -157,9 +154,9 @@ def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR091
     )
     verbs: dict[str, VerbHandler] = {"halt": Halt(stops), "venue.stop": VenueStop(stops)}
     sbox_at, web_at = address(), address()
+    served = Watched(serve_sbox(gate.pipeline, Relay(), CLOCK, verbs))
     sbox_listener = Listener(
-        "sbox.sock", sbox_at, handler=serve_sbox(gate.pipeline, Relay(), CLOCK, verbs),
-        events=ledger, clock=CLOCK,
+        "sbox.sock", sbox_at, handler=served, events=ledger, clock=CLOCK,
     )  # fmt: skip
     devices = Devices(tmp_path / "sbox.db")
     devices.add(COOKIE, "iphone", clock.now_utc_ns())
@@ -221,8 +218,9 @@ def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR091
         actors = sorted(str(fields["actor"]) for _, fields in ledger.rows(LedgerKind.HALT))
         assert actors == ["HUMAN", "HUMAN_SAFEBOX"]
         assert stops.switch(Venue.OKX).value == "STOPPED"
-        refusals = sbox_listener.refusals._windows
-        assert refusals[os.getuid()][1] >= 2_000
+        # Not one flood connection was ever served: only core's six and the portal's halt.
+        assert sorted(served.roles) == ["core"] * 6 + ["portal"]
+        assert sbox_listener.refusals._windows[os.getuid()][1] > 0  # recorded at accept
     finally:
         for holder in holders:
             holder.close()
@@ -645,10 +643,19 @@ def test_protect_writes_obey_the_per_host_cap_and_go_first() -> None:
 
 
 @LINUX
-@pytest.mark.usefixtures("earlier_garbage_collected")
-def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999(tmp_path: Path) -> None:
-    sys.setswitchinterval(0.001)
-    report = bench.run(tmp_path)
-    assert report.decoded_documents >= 3  # markPrice at 1 Hz plus both reloads in the window
-    assert report.p99_ms <= bench.P99_MS, report
-    assert report.p999_ms <= bench.P999_MS, report
+def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999() -> None:
+    """The plan's entry point in its own process (as sbox runs: its own heap and threads,
+    switch interval 0.001), never inside the test runner's process."""
+    done = subprocess.run(
+        [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        timeout=600,
+        check=False,
+    )
+    words = dict(item.split("=", 1) for item in done.stdout.split() if "=" in item)
+    assert int(words["documents"]) >= 3, done.stdout  # 1 Hz markPrice and both reloads
+    assert float(words["p99_ms"]) <= bench.P99_MS, done.stdout
+    assert float(words["p999_ms"]) <= bench.P999_MS, done.stdout
+    assert done.returncode == 0, done.stdout + done.stderr

@@ -123,6 +123,30 @@ class ImageError(ValueError):
     """A closed diagnostic that never contains input, key or subprocess output."""
 
 
+class VersionOperationalError(RuntimeError):
+    """Stable IMAGE type for completed local VERSION failures across held module loads."""
+
+    def __init__(self, code: str, wait_status: int, cleanup: str = "COMPLETE") -> None:
+        if (
+            type(code) is not str
+            or code not in {"CLI_EXIT_NONZERO", "CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"}
+            or type(wait_status) is not int
+            or not 0 <= wait_status <= 0xFFFF
+            or not os.WIFEXITED(wait_status)
+            or (code == "CLI_EXIT_NONZERO") != (os.WEXITSTATUS(wait_status) != 0)
+            or cleanup != "COMPLETE"
+        ):
+            raise ImageError("IMAGE VERSION result refused")
+        super().__init__(code)
+        self.code, self.wait_status, self.cleanup = code, wait_status, cleanup
+
+
+class VersionFailure(Protocol):
+    code: str
+    wait_status: int
+    cleanup: str
+
+
 class Kernel(Protocol):
     ServiceSpec: type[kernel_types.ServiceSpec]
     Supervisor: type[kernel_types.Supervisor]
@@ -177,6 +201,8 @@ class RuntimePolicyModule(Protocol):
 
 
 class BrainStartupModule(Protocol):
+    VersionOperationalError: type[RuntimeError]
+
     def observe(
         self,
         trusted_release: Path,
@@ -832,7 +858,13 @@ def observe_brain_version(release: BrainRelease, provider: str) -> Path:
     require_root()
     settings = _RUNTIME_POLICY.load()
     startup = cast("BrainStartupModule", _image_module(BRAIN_STARTUP, "_brain_startup"))
-    return startup.observe_version(release.path, provider, **settings.version_arguments())
+    try:
+        return startup.observe_version(release.path, provider, **settings.version_arguments())
+    except startup.VersionOperationalError as raised:
+        error = cast("VersionFailure", raised)
+        # The freshly held module has a distinct Python class identity. Copy only
+        # its closed completed-result fields; every other failure remains global.
+        raise VersionOperationalError(error.code, error.wait_status, error.cleanup) from None
 
 
 def brain_declarations(k: Kernel) -> Services:

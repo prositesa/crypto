@@ -15,7 +15,7 @@ import re
 import stat
 import sys
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol, cast
@@ -776,7 +776,19 @@ def _boot_id() -> str:
     return value[:-1]
 
 
-def installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+@dataclass(frozen=True, slots=True)
+class InstallationSnapshot:
+    """Retained projection DATA and specs decoded from precisely those bytes.
+
+    Constructing this record establishes no producer/file authority. Only the
+    fixed native installed_snapshot reader supplies it to production composition.
+    """
+
+    data: bytes
+    specs: Mapping[ProviderId, ProviderSpec]
+
+
+def installed_snapshot(clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
     """Actual fixed RO mount/root-custody/kernel-boot reader; no fallback pins."""
     if sys.platform != "linux":
         raise InstallationUnavailableError("BRAIN_INSTALLATION_LINUX_REQUIRED")
@@ -802,4 +814,9 @@ def installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, Pro
     except (OSError, ValueError, UnicodeError):
         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE") from None
     else:
-        return result
+        return InstallationSnapshot(data, result)
+
+
+def installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+    """Compatibility API over the same single native retained-copy producer."""
+    return installed_snapshot(clock, max_age_ms=max_age_ms).specs

@@ -599,6 +599,12 @@ class BrainServer(CoreServer):
     frame-size maximum (readexactly supports bodies beyond its watermark).
     """
 
+    class InstallationOwner(Protocol):
+        @property
+        def runtime(self) -> BrainRuntime: ...
+
+        async def before_attach(self, hello: bw.RunnerHello) -> None: ...
+
     def __init__(self, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:
         if (
             type(runtime) is not BrainRuntime
@@ -619,6 +625,113 @@ class BrainServer(CoreServer):
         self._closing = False
         self._close_lock = asyncio.Lock()
         self._peers: set[int] = set()
+        self._installation: BrainServer.InstallationOwner | None = None
+        self._connections: dict[int, tuple[Session, _BrainChannel, asyncio.Task[None]]] = {}
+        self._retirements: set[asyncio.Task[None]] = set()
+        self._cleanups: set[asyncio.Task[None]] = set()
+
+    def bind_installation(self, owner: "BrainServer.InstallationOwner") -> None:
+        if (
+            owner.runtime is not self.runtime
+            or self._installation is not None
+            or self._server is not None
+            or self._tasks
+            or self._writers
+            or self._closing
+        ):
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        self._installation = owner
+
+    def _owned_connection(
+        self, session: Session
+    ) -> tuple[Session, _BrainChannel, asyncio.Task[None]]:
+        record = self._connections.get(session.peer_uid)
+        if (
+            record is None
+            or record[0] is not session
+            or type(session.channel) is not _BrainChannel
+            or record[1] is not session.channel
+            or record[1].server is not self
+            or record[1].writer not in self._writers
+            or record[2] not in self._tasks
+            or record[2].done()
+            or self.runtime._sessions.get(session.provider_id) is not session  # noqa: SLF001 -- Same Core owner; cleanup must not depend on available.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        record[1].current()  # Actual native socket stamp, never a caller UID label.
+        if record[1].stamp[1] != session.peer_uid:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        return record
+
+    def installation_quiescent(self, sessions: tuple[Session, ...]) -> bool:
+        records = tuple(self._owned_connection(session) for session in sessions)
+        return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    async def _retire_connection(
+        self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]
+    ) -> None:
+        session, channel, task = record
+        await _close_writer(channel.writer)
+        try:
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await asyncio.shield(task)
+        except TimeoutError:
+            channel.writer.transport.abort()
+            task.cancel()
+            try:
+                async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                    await asyncio.shield(task)
+            except TimeoutError:
+                raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED") from None
+            except asyncio.CancelledError:
+                if not task.done():
+                    raise
+        except asyncio.CancelledError:
+            if not task.done():
+                raise
+        if (
+            not task.done()
+            or self._connections.get(session.peer_uid) is record
+            or channel.writer in self._writers
+            or self.runtime._sessions.get(session.provider_id) is session  # noqa: SLF001 -- Exact old session identity only.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
+
+    async def retire_installation_sessions(self, sessions: tuple[Session, ...]) -> None:
+        # Validate every target before closing any writer, including foreign/stale refs.
+        records = tuple(self._owned_connection(session) for session in sessions)
+        if any(channel.lock.locked() for _session, channel, _task in records):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_BUSY")
+        if not records:
+            return
+
+        async def retire() -> None:
+            await asyncio.gather(*(self._retire_connection(record) for record in records))
+
+        task = asyncio.create_task(retire())
+        self._retirements.add(task)
+        cancelled = False
+        try:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    cancelled = True
+            task.result()
+        finally:
+            if task.done():
+                self._retirements.discard(task)
+        if cancelled:
+            raise asyncio.CancelledError
+
+    async def close(self) -> None:
+        if self._retirements:
+            await asyncio.gather(*tuple(self._retirements), return_exceptions=True)
+        await super().close()
+        if self._cleanups:
+            await asyncio.gather(*tuple(self._cleanups), return_exceptions=True)
+        if self._connections:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
 
     @property
     def closing(self) -> bool:
@@ -681,7 +794,15 @@ class BrainServer(CoreServer):
             hello = bw.decode_frame(first, accept=frozenset({bw.LinkVerb.HELLO}))
             if type(hello.body) is not bw.RunnerHello or bw.encode_frame(hello) != first:
                 raise RuntimeRefusedError("HELLO_REFUSED")
+            if self._installation is not None:
+                async with asyncio.timeout(self.seconds):
+                    await self._installation.before_attach(hello.body)
+                channel.current()
             session = self.runtime.attach(uid, hello.body, channel)
+            task = asyncio.current_task()
+            if task is None or task not in self._tasks or writer not in self._writers:
+                raise RuntimeRefusedError("BRAIN_SESSION_OWNER_REQUIRED")
+            self._connections[uid] = session, channel, task
             await channel.write(first)
             while not self._closing and (raw := await self._next_frame(reader)) is not None:
                 channel.current()
@@ -700,14 +821,35 @@ class BrainServer(CoreServer):
             TimeoutError,
             struct.error,
             asyncio.IncompleteReadError,
-        ):
-            if uid is not None:
+        ) as error:
+            if uid is not None and not (
+                isinstance(error, RuntimeRefusedError) and error.code == "INSTALLATION_UNAVAILABLE"
+            ):
                 with suppress(ValueError, RuntimeError):
                     self.runtime.security(SecurityEventKind.FRAME_REFUSED, uid=uid)
         finally:
-            if session is not None:
-                self.runtime.detach(session)
-            if claimed and uid is not None:
-                self._peers.discard(uid)
-            self._writers.discard(writer)
-            await _close_writer(writer)
+            # Keep the UID/session owned until the actual close/abort has completed.
+            # Repeated cancellation cannot turn a still-running cleanup into release.
+            cleanup = asyncio.create_task(_close_writer(writer))
+            self._cleanups.add(cleanup)
+            cancelled = False
+            try:
+                while not cleanup.done():
+                    try:
+                        await asyncio.shield(cleanup)
+                    except asyncio.CancelledError:
+                        cancelled = True
+                cleanup.result()
+                if session is not None:
+                    self.runtime.detach(session)
+                if claimed and uid is not None:
+                    record = self._connections.get(uid)
+                    if record is not None and record[0] is session and record[1].writer is writer:
+                        del self._connections[uid]
+                    self._peers.discard(uid)
+                self._writers.discard(writer)
+            finally:
+                if cleanup.done():
+                    self._cleanups.discard(cleanup)
+            if cancelled:
+                raise asyncio.CancelledError

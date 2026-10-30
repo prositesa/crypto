@@ -39,7 +39,7 @@ ENTRY_ROLES: Final = frozenset(
 PROTECTIVE_ROLES: Final = frozenset({ClientIdRole.STP, ClientIdRole.TKP, ClientIdRole.TRL})
 _ROLE_CHARS: Final = 3
 BEGUN: Final = "BEGUN"
-_VENUE_ORDER: Final = {venue: index for index, venue in enumerate(VenueId)}
+_VENUE_ORDER: Final = tuple(VenueId)
 
 
 class EmergencyError(ValueError):
@@ -250,7 +250,7 @@ type StopLevels = Mapping[tuple[VenueId, str], Decimal]
 
 
 def _largest_first(position: ListedPosition) -> tuple[Decimal, int, str]:
-    return (-position.notional_usd, _VENUE_ORDER[position.venue], position.symbol)
+    return (-position.notional_usd, _VENUE_ORDER.index(position.venue), position.symbol)
 
 
 class EmergencyProcedures:

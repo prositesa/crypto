@@ -1,0 +1,281 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_venue_static.py -q
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+......................................................F.FE.............. [ 38%]
+..............F......................................................... [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 67%]
+........................................................................ [ 77%]
+........................................................................ [ 87%]
+........................................................................ [ 96%]
+.......................                                                  [100%]
+==================================== ERRORS ====================================
+____ ERROR at teardown of test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 873, in pytest_runtest_teardown
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 905, in pytest_runtest_teardown
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 188, in pytest_runtest_teardown
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/bench.py", line 172, in exchange_info_document
+    |     {
+    |     ...<5 lines>...
+    |     }
+    | ResourceWarning: unclosed <socket.socket fd=92, family=1, type=1, proto=0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=92, family=1, type=1, proto=0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/bench.py", line 172, in exchange_info_document
+    |     {
+    |     ...<5 lines>...
+    |     }
+    | ResourceWarning: unclosed <socket.socket fd=90, family=1, type=1, proto=0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=90, family=1, type=1, proto=0>: None
+    | 
+    +------------------------------------
+=================================== FAILURES ===================================
+________ test_kraken_reducing_requests_are_signed_at_once_during_a_1015 ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_kraken_reducing_requests_0')
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5c-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5c-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5c-certs0/leaf.key'))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x748fa0a0b110>
+
+    def test_kraken_reducing_requests_are_signed_at_once_during_a_1015(  # noqa: PLR0915
+        tmp_path: Path, certs: Certs, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(venues, "build", kraken_build)
+        paths: list[str] = []
+        server = HttpsFake(certs, kraken_model(paths))
+        server.delay_s = 0.05
+        clock = SystemClock()
+        origins = rehearsal_origins({"futures.kraken.com": (LOOPBACK, server.port)})
+        connector = Connector(context=certs.client(), origins=origins, clock=clock)
+        reads, writes = read_pool(), write_pool()
+        weights = WeightBook()
+        events = Events()
+        probe = TimeProbe(
+            opener=connector,
+            pool=reads,
+            weights=weights,
+            events=events,
+            clock=clock,
+        )
+        clocks = ExchangeClocks(clock, probe)
+        probe.attach(clocks)
+        keys = StaticKeys({Venue.KRAKEN: kraken_key()})
+        dispatcher = GateDispatcher(
+            keys=keys, opener=connector, spares=None, pool=writes, nonces=Nonces()
+        )
+        journal = Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+    
+        def gate(guard: object) -> GateWrite:
+            return GateWrite(
+                journal=journal, clocks=clocks, weights=weights, rates=RateBook(), guard=guard,  # type: ignore[arg-type]
+                dispatcher=dispatcher, view=NoView(), events=events, clock=clock,
+            )  # fmt: skip
+    
+        try:
+            close_id = own_id("cls", 3)
+            close = write_request(
+                "KR-W1",
+                {"orderType": "mkt", "symbol": "PF_XBTUSD", "side": "sell", "size": "1",
+                 "cliOrdId": close_id, "reduceOnly": "true"},
+                client_id=close_id, venue=Venue.KRAKEN, segment="KRAKEN_PF",
+            )  # fmt: skip
+            started = CLOCK.monotonic_ns()
+            outcome = gate(RiskIncreasingRefused()).handle(close, role="core")
+            assert outcome.outcome is GateOutcomeKind.SENT, outcome
+            assert CLOCK.monotonic_ns() - started < 1_500_000_000  # no 2,000 ms hold
+            probed = wait_until(lambda: any(p.startswith("/derivatives/api/v3/tickers") for p in paths))
+            assert probed  # the keyless read was tried and met the 1015
+            assert wait_until(lambda: clocks._venues[Venue.KRAKEN].quiet_until_ns is not None)
+            stp = kraken_canonical(
+                {"orderType": "stp", "symbol": "PF_XBTUSD", "side": "sell", "size": "1",
+                 "cliOrdId": own_id("gps", 2), "stopPrice": "50000", "triggerSignal": "mark",
+                 "reduceOnly": "true"}
+            )  # fmt: skip  # B1's stp (role gps, minted by sbox's guard)
+            started = CLOCK.monotonic_ns()
+            placed = dispatcher.send(
+                Venue.KRAKEN, stp, sign_basis_ms=clocks.sign_basis_ms(Venue.KRAKEN), protect=True
+            )
+            assert getattr(placed, "status", None) == 200
+            assert CLOCK.monotonic_ns() - started < 1_500_000_000
+            reader = SignedReader(keys=keys, opener=connector, pool=reads, nonces=Nonces())
+            accounts = GateRead(
+                clocks=clocks, weights=weights, reader=reader, events=events, clock=clock
+            )
+            peer_end, lease = lease_for("sbox.sock", "core")
+            read = {
+                "request_id": "A1", "venue": "KRAKEN", "segment": "KRAKEN_PF",
+                "path": "/derivatives/api/v3/accounts", "params": {},
+            }  # fmt: skip
+            answer = accounts(lease, read)
+            assert answer is not None
+>           assert answer["outcome"] == "SENT", answer
+E           AssertionError: {'fault_phase': None, 'not_ready': None, 'outcome': 'REFUSED', 'refusal': {'code': 'GUARD.WEIGHT', 'kind': 'RACE', 'retry_after_ms': 599942}, ...}
+E           assert 'REFUSED' == 'SENT'
+E             
+E             - SENT
+E             + REFUSED
+
+tests/safebox/gate/test_si5c_system.py:566: AssertionError
+______________ test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_gate_adds_at_most_3_m0')
+
+    @LINUX
+    def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999(tmp_path: Path) -> None:
+        sys.setswitchinterval(0.001)
+        report = bench.run(tmp_path)
+        assert report.decoded_documents >= 3  # markPrice at 1 Hz plus both reloads in the window
+>       assert report.p99_ms <= bench.P99_MS, report
+E       AssertionError: Report(writes=3000, p50_ms=4.489045, p99_ms=54.435378, p999_ms=81.816825, max_ms=145.996461, decoded_documents=28)
+E       assert 54.435378 <= 3.0
+E        +  where 54.435378 = Report(writes=3000, p50_ms=4.489045, p99_ms=54.435378, p999_ms=81.816825, max_ms=145.996461, decoded_documents=28).p99_ms
+E        +  and   3.0 = bench.P99_MS
+
+tests/safebox/gate/test_si5c_system.py:649: AssertionError
+__________ test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms ___________
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x748fa0a08a90>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x748fa0a08a90>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x748fa0a084f0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x748fa0a084f0>: None
+    | 
+    +------------------------------------
+=========================== short test summary info ============================
+ERROR tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+FAILED tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T23:49:04.595887+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161276, "steps": {"snapshot": {"exit": 0, "seconds": 326.5, "tail": "{\"files\": 10126, \"directories\": 8505, \"skipped\": 0}", "files": 10126, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 294.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"error": 1, "failed": 3, "passed": 739}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015", "kind": "failed", "fingerprint": "127b1638520976239f2458b024e818219e9bfe2d944b3415efcaff666b3e304d", "lines": ["E           AssertionError: {'fault_phase': None, 'not_ready': None, 'outcome': 'REFUSED', 'refusal': {'code': 'GUARD.WEIGHT', 'kind': 'RACE', 'retry_after_ms': 599942}, ...}", "E           assert 'REFUSED' == 'SENT'", "E", "E             - SENT", "E             + REFUSED"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "failed", "fingerprint": "d8d25810c2186f2731d2529d9e6994e8da814196c9d77a88b8be1e515498cb9c", "lines": ["E       AssertionError: Report(writes=3000, p50_ms=4.489045, p99_ms=54.435378, p999_ms=81.816825, max_ms=145.996461, decoded_documents=28)", "E       assert 54.435378 <= 3.0", "E        +  where 54.435378 = Report(writes=3000, p50_ms=4.489045, p99_ms=54.435378, p999_ms=81.816825, max_ms=145.996461, decoded_documents=28).p99_ms", "E        +  and   3.0 = bench.P99_MS"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "error", "fingerprint": "09bed458fc9120f9258236e948264da0ae37170cf82fb2638bee538c06cce135", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_teardown", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_teardown", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_teardown", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/bench.py\", line N, in exchange_info_document", "    |     {", "    |     ...<5 lines>...", "    |     }", "    | ResourceWarning: unclosed <socket.socket fd=92, family=1, type=1, proto=0>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=92, family=1, type=1, proto=0>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/bench.py\", line N, in exchange_info_document", "    |     {", "    |     ...<5 lines>...", "    |     }", "    | ResourceWarning: unclosed <socket.socket fd=90, family=1, type=1, proto=0>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=90, family=1, type=1, proto=0>: None", "    |", "    +------------------------------------"]}, {"id": "tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms", "kind": "failed", "fingerprint": "887b0012fb8ff2f95c63920ccc981f61eb9563b6e22287d6da86730d7c1db9c0", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/decoder.py\", line N, in quiet_gc", "    |     gc.collect()", "    |     ~~~~~~~~~~^^", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/decoder.py\", line N, in quiet_gc", "    |     gc.collect()", "    |     ~~~~~~~~~~^^", "    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x?>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x?>: None"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+  - error: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+  - failed: tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms
+RED SI5c-A2: pytest-A: 5 finding(s)

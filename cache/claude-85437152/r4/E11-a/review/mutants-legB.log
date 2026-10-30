@@ -1,0 +1,70 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q -s .tmp-mut/test_mut_driver.py
+BASELINE rc=0 378 passed in 38.02s
+MUTANT KILLED rc=1 M01 claimed-not-sent goes to O2 :: FAILED tests/unit/execution/test_engine.py::test_claim_that_crosses_the_cutoff_leaves_sent_for_recon_without_o2
+MUTANT SURVIVED rc=0 M02 binding refusal always O2 (no CREATED check) :: 17 passed in 3.45s
+MUTANT KILLED rc=1 M03 horizon drops acceptance margin :: FAILED tests/unit/execution/test_engine.py::test_one_bounds_value_makes_the_send_cutoff_exactly_the_handoff_deadline
+MUTANT KILLED rc=1 M04 K3 cap loosened by 1 ms :: FAILED tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]
+MUTANT SURVIVED rc=0 M05 ACK with effects acknowledged :: 17 passed in 3.28s
+MUTANT SURVIVED rc=0 M06 ACK routed to outcome publisher :: 17 passed in 3.34s
+MUTANT SURVIVED rc=0 M07 unsettleable E2 answer raises instead of UNKNOWN :: 17 passed in 3.26s
+MUTANT SURVIVED rc=0 M08 request id drops attempt and slice :: 17 passed in 3.46s
+MUTANT SURVIVED rc=0 M09 write deadline is the handoff cutoff, not the last signing time :: 17 passed in 3.28s
+MUTANT KILLED rc=1 M10 no execution lock :: FAILED tests/unit/execution/test_engine.py::test_twenty_identical_intents_give_one_dispatch
+MUTANT SURVIVED rc=0 M11 lock per intent, not per instrument :: 17 passed in 3.22s
+MUTANT KILLED rc=1 M12 committed UNKNOWN reported as RECORDED :: FAILED tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid
+MUTANT SURVIVED rc=0 M13 ALREADY_HANDED reported as UNKNOWN_OUTCOME :: 17 passed in 3.20s
+MUTANT SURVIVED rc=0 M14 builder client-id binding removed :: 297 passed in 23.50s
+Timeout (0:02:00)!
+Thread 0x000075b24d7d8380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/.tmp-mut/test_mut_driver.py", line 187 in _run
+  File "/work/.tmp-mut/test_mut_driver.py", line 208 in test_mutants
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+MUTANT KILLED rc=1 M15 frame hash salted (both sides) :: FAILED tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill
+MUTANT KILLED rc=1 M16 post-claim not-sent back to NOT_SENT stage :: FAILED tests/unit/execution/test_dispatch_runtime.py::test_claim_that_ends_at_the_cutoff_offers_no_byte
+MUTANT KILLED rc=1 M17 context signing end back to horizon - recvWindow :: FAILED tests/unit/execution/test_dispatch.py::test_old_boot_and_expired_horizon_refuse_committed_sent_data[acceptance]
+MUTANT SURVIVED rc=0 M18 context signing end boundary <= to < :: 99 passed in 28.90s
+MUTANT KILLED rc=1 M19 dispatch_state always None :: FAILED tests/unit/execution/test_engine.py::test_twenty_identical_intents_give_one_dispatch
+MUTANT KILLED rc=1 M20 face composed without the governor rate source :: FAILED tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once
+MUTATION-SUMMARY {"killed": 10, "total": 20}
+MUTATION-RESULTS [{"mutant": "M01 claimed-not-sent goes to O2", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_claim_that_crosses_the_cutoff_leaves_sent_for_recon_without_o2"}, {"mutant": "M02 binding refusal always O2 (no CREATED check)", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.45s"}, {"mutant": "M03 horizon drops acceptance margin", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_one_bounds_value_makes_the_send_cutoff_exactly_the_handoff_deadline"}, {"mutant": "M04 K3 cap loosened by 1 ms", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]"}, {"mutant": "M05 ACK with effects acknowledged", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.28s"}, {"mutant": "M06 ACK routed to outcome publisher", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.34s"}, {"mutant": "M07 unsettleable E2 answer raises instead of UNKNOWN", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.26s"}, {"mutant": "M08 request id drops attempt and slice", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.46s"}, {"mutant": "M09 write deadline is the handoff cutoff, not the last signing time", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.28s"}, {"mutant": "M10 no execution lock", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_twenty_identical_intents_give_one_dispatch"}, {"mutant": "M11 lock per intent, not per instrument", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.22s"}, {"mutant": "M12 committed UNKNOWN reported as RECORDED", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid"}, {"mutant": "M13 ALREADY_HANDED reported as UNKNOWN_OUTCOME", "rc": 0, "verdict": "SURVIVED", "evidence": "17 passed in 3.20s"}, {"mutant": "M14 builder client-id binding removed", "rc": 0, "verdict": "SURVIVED", "evidence": "297 passed in 23.50s"}, {"mutant": "M15 frame hash salted (both sides)", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/adapters/binance/test_trade_face.py::test_literal_normal_builder_vector_is_sent_only_to_gate_and_never_becomes_fill"}, {"mutant": "M16 post-claim not-sent back to NOT_SENT stage", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_dispatch_runtime.py::test_claim_that_ends_at_the_cutoff_offers_no_byte"}, {"mutant": "M17 context signing end back to horizon - recvWindow", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_dispatch.py::test_old_boot_and_expired_horizon_refuse_committed_sent_data[acceptance]"}, {"mutant": "M18 context signing end boundary <= to <", "rc": 0, "verdict": "SURVIVED", "evidence": "99 passed in 28.90s"}, {"mutant": "M19 dispatch_state always None", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_twenty_identical_intents_give_one_dispatch"}, {"mutant": "M20 face composed without the governor rate source", "rc": 1, "verdict": "KILLED", "evidence": "FAILED tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once"}]
+.
+1 passed in 170.45s (0:02:50)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T23:58:17.398661+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 151996, "steps": {"snapshot": {"exit": 0, "seconds": 38.9, "tail": "{\"files\": 1718, \"directories\": 169, \"skipped\": 0}", "files": 1718, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 171.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1}, "deselected": 0, "failures": [], "skips": {}}}}}

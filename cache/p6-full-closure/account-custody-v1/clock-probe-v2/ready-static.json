@@ -1,0 +1,78 @@
+{
+  "API": {
+    "ClockProbe.measure()": "ClockStamp(boot_id,time_namespace,monotonic_ns), actual Root/main/single-thread guard, fixed native guard own mnt/user/clock domain beforeafter.",
+    "ClockProbe.observe_peer(pid,uid,gid)": "Trusted native Root dispatcher supplies actual SO_PEERCRED only; pid plain positive <=INT32, uid/gid exactly1120. PeerStamp extends ClockStamp with peer_pid,peer_uid,peer_start_ticks,peer_proc_dev,peer_proc_ino,peer_ns_dev,peer_ns_ino.",
+    "anchors": "peer_proc = held /proc/<peer_pid> directory; peer_ns = held /proc/<peer_pid>/ns directory. Not proc mountroot or time-link target. Consumer compares actual own PID/start/boot/process/ns anchors plus fresh nonce; no verified flag.",
+    "private_error": "ClockProbeHeldError(CLOCK_NATIVE_OBSERVATION_UNAVAILABLE), closed diagnostic; no raw errno/path/proc text."
+  },
+  "claim": "ec1365ec8; exactly two NEW paths; Root owns all integration/Git/native/MF/grants",
+  "contract_sha256": "401bea460d2eeb9871f4031d9fa64b5b33a6c1bbe8df7e283afdae4775a69027",
+  "format": "p6.clock-probe-v2.source-static.v1",
+  "guard": {
+    "custody": "Root0:0 protected held ancestors; file0644/nlink1/cap1MiB; nofollow path/fd full file identity beforeafter excluding atime; exact SHA checked BEFORE executing held bytes; no namespace-package fallback",
+    "fixed_path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+    "qualification": "Parent-reported old native22 guard reused without source edits or replay; new adapter native proof remains UNRUN",
+    "sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111"
+  },
+  "limitation": "SO_PEERCRED numeric3tuple cannot bind original connect-time generation if PID reuse preceded pidfd_open. Fences prove current peer generation during measurement. Root rechecks actual socket credentials before reply; SafeBox own current PID/start/anchors + fresh nonce match is mandatory. No connect-time generation pin, optional verified bypass or fake positive is claimed.",
+  "native_controls": "pidfd_open + poll beforeafter; protected proc/fstatfs/openat2 NO_XDEV/NO_SYMLINKS/BENEATH; actual status Pid/Tgid and all4 Uid/Gid; stat field22 after entire comm; reject dead/zombie/zero/overflow; held/path proc+ns identity beforeafter; own mountinfo forbids peer/self critical overrides; root current-domain equals peer current BEFORE root mono. Entire peer feature triple+offsets stable; distinct child namespace allowed, partial/denied/unknown syscall/mutation/different domain refuse. No extra peer mnt/user readlink; only exact all3 ENOENT in both verified views yields conditional-global.",
+  "native_fixture_notes": "Actual AF_UNIX connect from an owned fork AFTER actual setuid/gid1120 (or1000 wrong-uid); kernel SO_PEERCRED. Mandatory actual self measure qualifies fixed source/native rights even on negative cases. Exit uses native pidfd exit readiness and keeps zombie UNREAPED during observation, preventing numeric reuse in that causal test. Only own unreaped child is signalled/reaped. No CLI/provider/credentials/production home/data/network calls.",
+  "preserved_failure": "ruff-first.log records first30 style/private-reuse diagnostics. SLF001 file exception is scoped to contract-approved exact pinned IMAGE private guard reuse, not architecture/grant weakening; remaining style/native fixture size fixed. mypy-first was GREEN, final2 GREEN.",
+  "remaining": [
+    "Root same-loaded Home KernelStamp/PeerKernelStamp adapter and trusted dispatch integration",
+    "Root CLOCK reply closed codec/nonce/recheck/socket/zero credential bytes/ownership tests",
+    "Actual installed new module/current IMAGE context+MF/grants registration",
+    "New unit cases and actual standalone Root legs; native rights unavailable must remain FAILED, not inferred global",
+    "Actual target/P0/UID mapping/signed release/account HOME/STATUS/canary/fullgates/review/release remain OPEN"
+  ],
+  "source": {
+    "deploy/router/brain_clock_probe.py": {
+      "bytes": 15057,
+      "sha256": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428"
+    },
+    "tests/unit/deploy/test_brain_clock_probe.py": {
+      "bytes": 12244,
+      "sha256": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87"
+    }
+  },
+  "standalone_native_cases": [
+    {
+      "argv": [
+        "tests.unit.deploy.test_brain_clock_probe",
+        "--root-native-clock",
+        "peer"
+      ],
+      "case": "peer",
+      "status": "AUTHORED_UNRUN; actual Root/fixed installed guard/native rights REQUIRED, no skip"
+    },
+    {
+      "argv": [
+        "tests.unit.deploy.test_brain_clock_probe",
+        "--root-native-clock",
+        "exit"
+      ],
+      "case": "exit",
+      "status": "AUTHORED_UNRUN; actual Root/fixed installed guard/native rights REQUIRED, no skip"
+    },
+    {
+      "argv": [
+        "tests.unit.deploy.test_brain_clock_probe",
+        "--root-native-clock",
+        "wrong-uid"
+      ],
+      "case": "wrong-uid",
+      "status": "AUTHORED_UNRUN; actual Root/fixed installed guard/native rights REQUIRED, no skip"
+    }
+  ],
+  "static": {
+    "UTF8_LF_AST_stdin_format": "PASS",
+    "no_Core_SafeBox_imports": "PASS",
+    "old_guard_and_test_byteexact": "PASS",
+    "ruff_no_cache": "PASS",
+    "selectors_reserved_request": "PASS",
+    "strict_mypy2": "PASS"
+  },
+  "status": "SOURCE_STATIC_READY; UNIT_AND_NATIVE_UNRUN; WHOLE_PHASE6_OPEN",
+  "unit_literal_cases": 32,
+  "unit_test_functions": 10
+}

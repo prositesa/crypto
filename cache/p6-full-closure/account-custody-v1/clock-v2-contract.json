@@ -1,0 +1,58 @@
+{
+  "format": "p6.private-helper-clock-v2-claim.v1",
+  "scope": "SI IMAGE trust anchors385/458-460/792 and private helper; engineering metadata refinement, not MATRIX/public raw6/R7/AttestFrame/INVARIANT amendment. TW2 remains byteexact; no ctypes/cffi/native-import/subprocess escape in SAFE_BOX.",
+  "request": {
+    "helper_mode": "CLOCK",
+    "helper_version": 2,
+    "nonce": "<fresh64lowerhex>"
+  },
+  "reply_fields": [
+    "helper_reply",
+    "helper_version",
+    "nonce",
+    "peer_pid",
+    "peer_uid",
+    "peer_start_ticks",
+    "boot_id",
+    "time_namespace",
+    "measured_mono_ns",
+    "peer_proc_dev",
+    "peer_proc_ino",
+    "peer_ns_dev",
+    "peer_ns_ino"
+  ],
+  "reply_constants": {
+    "helper_reply": "CLOCK",
+    "helper_version": 2,
+    "peer_uid": 1120
+  },
+  "root": "Authenticate same AF_UNIX SO_PEERCRED1120/pid>0 before input; request supplies NO pid/uid/path/domain. Native protected proc/fstatfs/openat2 +held root/process/ns descriptors, own mountinfo for peer path, status real/effective/saved/fsuid1120, process start ticks and pidfd liveness/context beforeafter; Root current-domain MUST equal peer current-domain before Root monotonic stamp. all3absent nativeverified both =>conditionalglobal; present-time read denied/unknown/unsupported/partial/mutating/different domain HELD, no capability/setns addition. Recheck socket peer before reply.",
+  "no_launch": "Intercept bounded strict CLOCK before policy.resolve/UID notice/CLI lease/sweep. Return distinct ClockObservation metadata, never Exit/raw wait/cleanup success or SCM_RIGHTS. Existing no-UID EOF retirement and worker limits unchanged. Native failure fixed HELD, no filewrite/provision/provider/paid request.",
+  "client": "Actual uid1120 +rootuid0/pid>0 SO_PEERCRED before bytes; canonical closed duplicate-free reply/nonce/native own pid+start/boot and own process/ns fd/path anchors; rootmono lies in own Clock before/after bracket only after validated domain. Root certificate is DATA from actual native owner, no verified boolean.",
+  "concurrency": "NEVER nested CLOCK after opening credential helper stream. Initial bind/for_call may refresh via CLOCK before credential connection. HelperClient refreshes/checks before connect, then post-root-auth/prebytes revalidate uses cached proof ONLY; expired/missing/changed anchor refuses/close, no fallback or RPC while credential worker waits. Cache lives <=existing helper frame_timeout_ms and actual same local process/boot/domain/anchors. No helper worker count/CLI capacity/budget/time increase.",
+  "identity_port": "Shared SAFE_BOX identity.py pure DATA ContextIdentity+IdentityPort. HelperClient async measure() performs native Root CLOCK and returns actual own SafeBox Clock reading after verified peer-domain equality; measure_cached() performs local process/boot/ns anchor+existing frame-age checks and returns actual own Clock stamp, NEVER wire. AccountBindings initial reader uses measure, revalidate uses measure_cached; no caller namespace label.",
+  "leases": {
+    "coreworker": [
+      "deploy/router/brain_clock_probe.py",
+      "tests/unit/deploy/test_brain_clock_probe.py"
+    ],
+    "helperworker": [
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_account_homes.py"
+    ],
+    "signedworker": [
+      "src/trader_safebox/attestd/identity.py",
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/execution.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "tests/safebox/attestd/test_accounts.py"
+    ],
+    "ROOT": [
+      "production glue/supervisor/mount/context/MF/grants/docs/Git/native/release"
+    ]
+  },
+  "native_probe_API": "ClockProbe.measure()->ClockStamp(boot_id,time_namespace,monotonic_ns); observe_peer(pid,uid,gid)->PeerStamp(same stamp plus peer_pid/uid/start_ticks/proc_dev/ino/ns_dev/ino). Pure data types belong native probe; ROOT same-loaded Home adapter wraps native values into Home KernelStamp/PeerKernelStamp. No module-import from Core/SAFE_BOX into IMAGE. Actual root UID/main thread required; fixed protected coordinator native guard2449 reused without altering it.",
+  "acceptance": "Exact codec/noFD/nonce/foreignUID/PID drift/exit/anchor mutations/expired cache/zero credential bytes, same-stream deadlock prevention, no CLI/UID lease on CLOCK; native Root actual peer and rights limitations preserved. Root actual target rights/UID mapping/P0 still UNRUN. No phase acceptance inferred."
+}

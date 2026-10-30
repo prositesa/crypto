@@ -1,0 +1,95 @@
+{
+  "head": "ec1365ec8c32cdba9ae11c3471efc6e958de3b0e",
+  "archive_sha256": "c69f6365c9e07a0617c7f925e2a91c51a2f13f19b650bcdfcbea52d5ab5d07c1",
+  "file_count": 1956,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-ACCOUNT-AFFECTED-CORE-ec1",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context",
+    "tests/unit/brain/test_invocation_runtime.py::test_names_alone_cannot_create_a_cycle_or_episode",
+    "tests/unit/brain/test_invocation_runtime.py::test_closed_scope_cannot_authorize_an_invocation",
+    "tests/unit/brain/test_invocation_runtime.py::test_existing_debit_cannot_be_bound_to_a_different_native_prompt",
+    "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+    "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-ACCOUNT-AFFECTED-CORE-ec1",
+    "--",
+    "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context",
+    "tests/unit/brain/test_invocation_runtime.py::test_names_alone_cannot_create_a_cycle_or_episode",
+    "tests/unit/brain/test_invocation_runtime.py::test_closed_scope_cannot_authorize_an_invocation",
+    "tests/unit/brain/test_invocation_runtime.py::test_existing_debit_cannot_be_bound_to_a_different_native_prompt",
+    "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+    "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 36.68264430004638,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-ACCOUNT-AFFECTED-CORE-ec1",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T14:41:18.943488+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 144644,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.6,
+        "tail": "{\"files\": 1956, \"directories\": 174, \"skipped\": 0}",
+        "files": 1956,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 10.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 23
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "268cf62996b25bccfb86b8c84b3a61f0f6fe783c1f0fd33eb23015812ebaa422"
+}

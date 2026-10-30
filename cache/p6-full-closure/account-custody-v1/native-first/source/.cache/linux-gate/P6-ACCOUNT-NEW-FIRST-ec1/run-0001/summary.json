@@ -1,0 +1,39 @@
+{
+ "label": "P6-ACCOUNT-NEW-FIRST-ec1",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T14:40:46.908953+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91620,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.3,
+   "tail": "{\"files\": 1956, \"directories\": 174, \"skipped\": 0}",
+   "files": 1956,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 139
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

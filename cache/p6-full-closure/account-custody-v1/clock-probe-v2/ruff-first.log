@@ -1,0 +1,325 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `0o644` with a constant variable
+   --> deploy\router\brain_clock_probe.py:163:49
+    |
+161 |             condition=stat.S_ISREG(before.st_mode)
+162 |             and before.st_uid == before.st_gid == 0
+163 |             and stat.S_IMODE(before.st_mode) == 0o644
+    |                                                 ^^^^^
+164 |             and before.st_nlink == 1
+165 |             and 0 < before.st_size <= _MODULE_CAP
+    |
+
+private-member-access: Private member accessed: `_clock_native`
+   --> deploy\router\brain_clock_probe.py:272:27
+    |
+270 |             self.descriptors.append(self.pidfd)
+271 |             _alive(self.pidfd)
+272 |             self.native = guard._clock_native()
+    |                           ^^^^^^^^^^^^^^^^^^^
+273 |             fs_type, open_at = self.native
+274 |             self.root = os.open(_PROC, _DIR)
+    |
+
+private-member-access: Private member accessed: `_clock_proc_fd`
+   --> deploy\router\brain_clock_probe.py:276:13
+    |
+274 |             self.root = os.open(_PROC, _DIR)
+275 |             self.descriptors.append(self.root)
+276 |             guard._clock_proc_fd(self.root, fs_type)
+    |             ^^^^^^^^^^^^^^^^^^^^
+277 |             self.process = open_at(self.root, str(pid), _DIR)
+278 |             self.descriptors.append(self.process)
+    |
+
+private-member-access: Private member accessed: `_clock_proc_fd`
+   --> deploy\router\brain_clock_probe.py:291:22
+    |
+289 |         fs_type, _open_at = self.native
+290 |         fds = self.root, self.process, self.namespaces
+291 |         held = tuple(self.guard._clock_proc_fd(fd, fs_type) for fd in fds)
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+292 |         _require(condition=all(stat.S_ISDIR(info.st_mode) for info in held))
+293 |         paths = (
+    |
+
+private-member-access: Private member accessed: `_clock_identity`
+   --> deploy\router\brain_clock_probe.py:298:28
+    |
+296 |             os.stat("ns", dir_fd=self.process, follow_symlinks=False),
+297 |         )
+298 |         identities = tuple(self.guard._clock_identity(info) for info in held)
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+299 |         _require(condition=identities == tuple(self.guard._clock_identity(info) for info in paths))
+300 |         status = self.guard._clock_data(self.process, "status", _CAP, self.native)
+    |
+
+private-member-access: Private member accessed: `_clock_identity`
+   --> deploy\router\brain_clock_probe.py:299:48
+    |
+297 |         )
+298 |         identities = tuple(self.guard._clock_identity(info) for info in held)
+299 |         _require(condition=identities == tuple(self.guard._clock_identity(info) for info in paths))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+300 |         status = self.guard._clock_data(self.process, "status", _CAP, self.native)
+301 |         _credentials(status, self.pid, self.uid, self.gid)
+    |
+
+private-member-access: Private member accessed: `_clock_data`
+   --> deploy\router\brain_clock_probe.py:300:18
+    |
+298 |         identities = tuple(self.guard._clock_identity(info) for info in held)
+299 |         _require(condition=identities == tuple(self.guard._clock_identity(info) for info in paths))
+300 |         status = self.guard._clock_data(self.process, "status", _CAP, self.native)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^
+301 |         _credentials(status, self.pid, self.uid, self.gid)
+302 |         ticks = _start_ticks(
+    |
+
+private-member-access: Private member accessed: `_clock_data`
+   --> deploy\router\brain_clock_probe.py:303:13
+    |
+301 |         _credentials(status, self.pid, self.uid, self.gid)
+302 |         ticks = _start_ticks(
+303 |             self.guard._clock_data(self.process, "stat", _CAP, self.native), self.pid
+    |             ^^^^^^^^^^^^^^^^^^^^^^
+304 |         )
+305 |         mounts = self.guard._clock_data(self.root, f"{os.getpid()}/mountinfo", _CAP, self.native)
+    |
+
+private-member-access: Private member accessed: `_clock_data`
+   --> deploy\router\brain_clock_probe.py:305:18
+    |
+303 |             self.guard._clock_data(self.process, "stat", _CAP, self.native), self.pid
+304 |         )
+305 |         mounts = self.guard._clock_data(self.root, f"{os.getpid()}/mountinfo", _CAP, self.native)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^
+306 |         self.guard._clock_mounts(mounts, self.pid, held[0].st_dev)
+307 |         # Only time features; peer mnt/user readlink can need unrelated ptrace rights.
+    |
+
+private-member-access: Private member accessed: `_clock_mounts`
+   --> deploy\router\brain_clock_probe.py:306:9
+    |
+304 |         )
+305 |         mounts = self.guard._clock_data(self.root, f"{os.getpid()}/mountinfo", _CAP, self.native)
+306 |         self.guard._clock_mounts(mounts, self.pid, held[0].st_dev)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^
+307 |         # Only time features; peer mnt/user readlink can need unrelated ptrace rights.
+308 |         features = self.guard._clock_features(self.process, self.namespaces, self.native)
+    |
+
+private-member-access: Private member accessed: `_clock_features`
+   --> deploy\router\brain_clock_probe.py:308:20
+    |
+306 |         self.guard._clock_mounts(mounts, self.pid, held[0].st_dev)
+307 |         # Only time features; peer mnt/user readlink can need unrelated ptrace rights.
+308 |         features = self.guard._clock_features(self.process, self.namespaces, self.native)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+309 |         domain = self.guard._clock_feature_domain(features, features)
+310 |         _alive(self.pidfd)
+    |
+
+private-member-access: Private member accessed: `_clock_feature_domain`
+   --> deploy\router\brain_clock_probe.py:309:18
+    |
+307 |         # Only time features; peer mnt/user readlink can need unrelated ptrace rights.
+308 |         features = self.guard._clock_features(self.process, self.namespaces, self.native)
+309 |         domain = self.guard._clock_feature_domain(features, features)
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+310 |         _alive(self.pidfd)
+311 |         return _PeerSnapshot(identities, ticks, domain, features, mounts)
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> deploy\router\brain_clock_probe.py:326:28
+    |
+324 |             _root()
+325 |             guard = _load_guard()
+326 |             boot, domain = guard._boot_id(), guard._clock_domain()
+    |                            ^^^^^^^^^^^^^^
+327 |             measured = guard._mono()
+328 |             _require(condition=(guard._boot_id(), guard._clock_domain()) == (boot, domain))
+    |
+
+private-member-access: Private member accessed: `_clock_domain`
+   --> deploy\router\brain_clock_probe.py:326:46
+    |
+324 |             _root()
+325 |             guard = _load_guard()
+326 |             boot, domain = guard._boot_id(), guard._clock_domain()
+    |                                              ^^^^^^^^^^^^^^^^^^^
+327 |             measured = guard._mono()
+328 |             _require(condition=(guard._boot_id(), guard._clock_domain()) == (boot, domain))
+    |
+
+private-member-access: Private member accessed: `_mono`
+   --> deploy\router\brain_clock_probe.py:327:24
+    |
+325 |             guard = _load_guard()
+326 |             boot, domain = guard._boot_id(), guard._clock_domain()
+327 |             measured = guard._mono()
+    |                        ^^^^^^^^^^^
+328 |             _require(condition=(guard._boot_id(), guard._clock_domain()) == (boot, domain))
+329 |             _root()
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> deploy\router\brain_clock_probe.py:328:33
+    |
+326 |             boot, domain = guard._boot_id(), guard._clock_domain()
+327 |             measured = guard._mono()
+328 |             _require(condition=(guard._boot_id(), guard._clock_domain()) == (boot, domain))
+    |                                 ^^^^^^^^^^^^^^
+329 |             _root()
+330 |             return ClockStamp(boot, domain, measured)
+    |
+
+private-member-access: Private member accessed: `_clock_domain`
+   --> deploy\router\brain_clock_probe.py:328:51
+    |
+326 |             boot, domain = guard._boot_id(), guard._clock_domain()
+327 |             measured = guard._mono()
+328 |             _require(condition=(guard._boot_id(), guard._clock_domain()) == (boot, domain))
+    |                                                   ^^^^^^^^^^^^^^^^^^^
+329 |             _root()
+330 |             return ClockStamp(boot, domain, measured)
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> deploy\router\brain_clock_probe.py:354:28
+    |
+352 |             )
+353 |             guard = _load_guard()
+354 |             boot, domain = guard._boot_id(), guard._clock_domain()
+    |                            ^^^^^^^^^^^^^^
+355 |             view = _PeerView(guard, pid, uid, gid)
+356 |             try:
+    |
+
+private-member-access: Private member accessed: `_clock_domain`
+   --> deploy\router\brain_clock_probe.py:354:46
+    |
+352 |             )
+353 |             guard = _load_guard()
+354 |             boot, domain = guard._boot_id(), guard._clock_domain()
+    |                                              ^^^^^^^^^^^^^^^^^^^
+355 |             view = _PeerView(guard, pid, uid, gid)
+356 |             try:
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> deploy\router\brain_clock_probe.py:360:26
+    |
+358 |                 _require(
+359 |                     condition=before.domain == domain
+360 |                     and (guard._boot_id(), guard._clock_domain()) == (boot, domain)
+    |                          ^^^^^^^^^^^^^^
+361 |                 )
+362 |                 measured = guard._mono()
+    |
+
+private-member-access: Private member accessed: `_clock_domain`
+   --> deploy\router\brain_clock_probe.py:360:44
+    |
+358 |                 _require(
+359 |                     condition=before.domain == domain
+360 |                     and (guard._boot_id(), guard._clock_domain()) == (boot, domain)
+    |                                            ^^^^^^^^^^^^^^^^^^^
+361 |                 )
+362 |                 measured = guard._mono()
+    |
+
+private-member-access: Private member accessed: `_mono`
+   --> deploy\router\brain_clock_probe.py:362:28
+    |
+360 |                     and (guard._boot_id(), guard._clock_domain()) == (boot, domain)
+361 |                 )
+362 |                 measured = guard._mono()
+    |                            ^^^^^^^^^^^
+363 |                 _require(
+364 |                     condition=view.snapshot() == before
+    |
+
+private-member-access: Private member accessed: `_boot_id`
+   --> deploy\router\brain_clock_probe.py:365:26
+    |
+363 |                 _require(
+364 |                     condition=view.snapshot() == before
+365 |                     and (guard._boot_id(), guard._clock_domain()) == (boot, domain)
+    |                          ^^^^^^^^^^^^^^
+366 |                 )
+367 |                 _root()
+    |
+
+private-member-access: Private member accessed: `_clock_domain`
+   --> deploy\router\brain_clock_probe.py:365:44
+    |
+363 |                 _require(
+364 |                     condition=view.snapshot() == before
+365 |                     and (guard._boot_id(), guard._clock_domain()) == (boot, domain)
+    |                                            ^^^^^^^^^^^^^^^^^^^
+366 |                 )
+367 |                 _root()
+    |
+
+implicit-namespace-package: File `tests\unit\deploy\test_brain_clock_probe.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\deploy\test_brain_clock_probe.py:1:1
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_brain_clock_probe.py:200:28
+    |
+198 |     assert coordinator._clock_feature_domain(present, present) == "time:[42]"
+199 |     for features in [(None, "time:[42]", None), ("time:[42]", "time:[43]", None)]:
+200 |         with pytest.raises(ValueError):
+    |                            ^^^^^^^^^^
+201 |             coordinator._clock_feature_domain(features, features)
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_brain_clock_probe.py:216:28
+    |
+214 |             raise OSError(selected, "synthetic denied native lookup")
+215 |
+216 |         with pytest.raises(OSError):
+    |                            ^^^^^^^
+217 |             coordinator._clock_open_feature(0, "time", 0, denied)
+    |
+
+too-many-statements: Too many statements (56 > 50)
+   --> tests\unit\deploy\test_brain_clock_probe.py:253:5
+    |
+253 | def _native(case: str) -> None:
+    |     ^^^^^^^
+254 |     """Explicit actual Root leg; missing native prerequisites fail, never skip."""
+255 |     if case not in {"peer", "exit", "wrong-uid"}:
+    |
+
+print: `print` found
+   --> tests\unit\deploy\test_brain_clock_probe.py:314:5
+    |
+312 |             if pid is not None and pid > 0:
+313 |                 _reap_owned(pid)
+314 |     print(
+    |     ^^^^^
+315 |         json.dumps(
+316 |             {
+    |
+help: Remove `print`
+
+unused-noqa: [*] Unused `noqa` directive (unused: `T201`)
+   --> tests\unit\deploy\test_brain_clock_probe.py:321:8
+    |
+319 |             }
+320 |         )
+321 |     )  # noqa: T201 -- Explicit actual native test result.
+    |        ^^^^^^^^^^^^
+help: Remove unused `noqa` directive
+    |
+320 |         )
+    -     )  # noqa: T201 -- Explicit actual native test result.
+321 +     )
+322 |
+    |
+
+Found 30 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

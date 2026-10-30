@@ -12,15 +12,18 @@ from __future__ import annotations
 
 import ctypes
 import errno
+import fcntl
 import hashlib
 import importlib.util
 import json
 import os
 import re
 import stat
+import struct
 import sys
 import time
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
@@ -94,6 +97,10 @@ class InstallationHeldError(RuntimeError):
     """Closed IMAGE diagnostic without foreign bytes, paths or process output."""
 
 
+class NoQualifiedProviderError(InstallationHeldError):
+    """A completed clean operation has no qualifying row; never a projection proof."""
+
+
 class BrainRelease(Protocol):
     path: Path
     sv: str
@@ -126,6 +133,9 @@ class PolicyModule(Protocol):
 
 class TransportSettings(Protocol):
     observation_max_age_ms: int
+    version_timeout_ms: int
+    version_frame_timeout_ms: int
+    version_cleanup_timeout_ms: int
 
 
 class TransportModule(Protocol):
@@ -138,6 +148,8 @@ class ImageModule(Protocol):
     _image_module: Callable[[Path, str], ModuleType]
     verified_brain_release: Callable[[], BrainRelease]
     observe_brain_startup: Callable[[BrainRelease, str, str], Path]
+    observe_brain_version: Callable[[BrainRelease, str], Path]
+    VersionOperationalError: type[RuntimeError]
 
 
 def _root() -> None:

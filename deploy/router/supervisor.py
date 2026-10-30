@@ -672,6 +672,64 @@ class Child:
     pid_fd: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class HelperGeneration:
+    """Native owned handles, never a Ready claim accepted from a caller."""
+
+    child: Child
+    endpoint_fd: int
+    endpoint_identity: tuple[int, ...]
+    ready_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class InstallationLease:
+    """Independently read protected bytes and their actual per-provider measurements."""
+
+    data: bytes
+    providers: tuple[tuple[str, int], ...]
+
+    def __post_init__(self) -> None:
+        if self.data == b"" and self.providers == ():
+            return
+        if (
+            type(self.data) is not bytes
+            or not 0 < len(self.data) <= 64 * 1024
+            or type(self.providers) is not tuple
+            or not self.providers
+            or tuple(sorted(set(self.providers))) != self.providers
+            or len({provider for provider, _measured in self.providers}) != len(self.providers)
+            or any(
+                provider not in PROVIDER_UIDS or type(measured) is not int or measured < 0
+                for provider, measured in self.providers
+            )
+        ):
+            raise SupervisorError("installation lease refused")
+
+
+class InstallationOwner(Protocol):
+    observation_max_age_ms: int
+    version_timeout_ms: int
+    version_frame_timeout_ms: int
+    version_cleanup_timeout_ms: int
+    helper_cleanup_timeout_ms: int
+
+    def start(
+        self, generation: HelperGeneration, retained: InstallationLease | None, now: int
+    ) -> Child: ...
+
+    def accept(
+        self,
+        generation: HelperGeneration,
+        retained: InstallationLease | None,
+        started: int,
+        receipt: bytes,
+        now: int,
+    ) -> InstallationLease: ...
+
+    def check(self, generation: HelperGeneration, lease: InstallationLease, now: int) -> None: ...
+
+
 def _child_exec(
     argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
 ) -> None:
@@ -720,6 +778,7 @@ def _fork_exec(
     incoming: int | None,
     *,
     ready_fd: int | None = None,
+    track_pidfd: bool = False,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -749,7 +808,7 @@ def _fork_exec(
             _child_exec(argv, cwd, env, tuple(safe))
             os._exit(_CHILD_FAILURE)
         os.set_blocking(reader, False)
-        pid_fd = None if ready_reader is None else _owned_pidfd(pid)
+        pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
         if pid_fd is not None:
             opened.append(pid_fd)
         opened.remove(reader)
@@ -894,6 +953,7 @@ class _HelperBarrier:
     pending: bytearray = field(default_factory=bytearray)
     endpoint_fd: int | None = None
     endpoint_identity: tuple[int, ...] | None = None
+    ready_mono_ns: int | None = None
 
     def poll(self, now: int) -> bool:
         _helper_live(self.child)
@@ -925,6 +985,7 @@ class _HelperBarrier:
         _helper_live(self.child)
         os.close(self.child.ready_fd)
         self.child.ready_fd = None
+        self.ready_mono_ns = now
         return True
 
     def close(self) -> None:
@@ -1101,6 +1162,21 @@ class Runtime:
     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
 
 
+@dataclass(slots=True)
+class _InstallationRun:
+    child: Child
+    generation: HelperGeneration
+    retained: InstallationLease | None
+    started: int
+    deadline: int
+    pending: bytearray = field(default_factory=bytearray)
+    wait_status: int | None = None
+    eof: bool = False
+    cancelled_at: int | None = None
+    cleanup_deadline: int | None = None
+    descendants: dict[int, int] = field(default_factory=dict)
+
+
 class Supervisor:
     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
 
@@ -1118,6 +1194,7 @@ class Supervisor:
         watchdog_poll_s: int | None,
         jitter: Callable[[], float] | None = None,
         helper_cleanup_timeout_ms: int | None = None,
+        installation_owner: InstallationOwner | None = None,
     ) -> None:
         if (
             not services
@@ -1140,6 +1217,20 @@ class Supervisor:
             != ("--ready-fd", str(HELPER_READY_FD))
         ):
             raise SupervisorError("helper readiness composition refused")
+        if installation_owner is not None:
+            limits = (
+                installation_owner.observation_max_age_ms,
+                installation_owner.version_timeout_ms,
+                installation_owner.version_frame_timeout_ms,
+                installation_owner.version_cleanup_timeout_ms,
+                installation_owner.helper_cleanup_timeout_ms,
+            )
+            if (
+                helper_cleanup_timeout_ms is None
+                or any(type(value) is not int or not 0 < value <= _HELPER_CLEANUP_MAX_MS for value in limits)
+                or installation_owner.helper_cleanup_timeout_ms != helper_cleanup_timeout_ms
+            ):
+                raise SupervisorError("installation policy composition refused")
         self.services = {spec.name: Runtime(spec) for spec in services}
         self.clock, self.keys, self.run_dir = clock, keys, run
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
@@ -1165,6 +1256,12 @@ class Supervisor:
         self._helper_barrier: _HelperBarrier | None = None
         self._helper_cleanup_until: int | None = None
         self._helper_cleanup_held = False
+        self._installation_owner = installation_owner
+        self._installation_run: _InstallationRun | None = None
+        self._installation_lease: InstallationLease | None = None
+        self._installation_generation: HelperGeneration | None = None
+        self._installation_retry_at = now
+        self._installation_held = False
 
     def start(self, runtime: Runtime, now: int) -> None:
         if os.geteuid() != 0:
@@ -1173,6 +1270,7 @@ class Supervisor:
             raise SupervisorError("initialized supervisor required")
         barrier_enabled = self.helper_timeout_ns is not None
         self._require_helper_generation(runtime.spec.name, now)
+        self._require_installation(runtime.spec.name, now)
         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
         if runtime.spec.name == "attestd":
             incoming = runtime.spec.listener_fd
@@ -1187,6 +1285,7 @@ class Supervisor:
             )
             if runtime.spec.name != "brain-helper":
                 self._require_helper_generation(runtime.spec.name, now)
+                self._require_installation(runtime.spec.name, now)
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = _fork_exec(*arguments, ready_fd=HELPER_READY_FD)
             else:

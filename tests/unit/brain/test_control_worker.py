@@ -870,6 +870,93 @@ def _root_peer_fixture() -> None:
         base.rmdir()
 
 
+async def _ir10_close_owned_fixture(
+    pending: asyncio.Task[owner.SignInConnection],
+    owned: list[asyncio.StreamWriter],
+    server: asyncio.AbstractServer,
+    finished: asyncio.Event,
+) -> None:
+    if not pending.done():
+        pending.cancel()
+        await asyncio.gather(pending, return_exceptions=True)
+    for writer in owned:
+        writer.close()
+        await writer.wait_closed()
+    server.close()
+    await server.wait_closed()
+    async with asyncio.timeout(1):
+        await finished.wait()
+
+
+def test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """IR10 actual stream ownership only, with declared synthetic admission.
+
+    The UID1000 unit fixture bypasses ONLY _open's admission using real streams
+    and their ACTUAL kernel metadata. No uid/stat/HELLO/STARTING/cleanup receipt
+    is forged. The server receives the real request, sends no R7 response, then
+    must observe EOF caused by start() cancellation BEFORE the fixture closes it.
+    """
+
+    async def exercise() -> None:
+        assert os.geteuid() == 1000
+        path = tmp_path / "r7-cancel-start.sock"
+        received, peer_eof, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
+
+        async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                length = int.from_bytes(await reader.readexactly(4), "big")
+                assert await reader.readexactly(length) == owner.encode_start(ACCOUNT)
+                received.set()
+                assert await reader.read(1) == b""
+                peer_eof.set()
+            finally:
+                try:
+                    writer.close()
+                    await writer.wait_closed()
+                finally:
+                    finished.set()
+
+        server = await asyncio.start_unix_server(serve, str(path))
+        owned: list[asyncio.StreamWriter] = []
+
+        async def actual_stream_admission() -> tuple[
+            asyncio.StreamReader, asyncio.StreamWriter, tuple[int, ...]
+        ]:
+            reader, writer = await asyncio.open_unix_connection(str(path))
+            owned.append(writer)
+            peer = writer.get_extra_info("socket")
+            pid, uid, gid = struct.unpack(
+                "3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            )
+            metadata = os.fstat(peer.fileno())
+            assert uid == 1000
+            return reader, writer, (pid, uid, gid, metadata.st_dev, metadata.st_ino)
+
+        client = owner.AttestSignInClient(
+            ProviderId.CLAUDE_CLI, frame_timeout_ms=1000, cancel_timeout_ms=1000
+        )
+        monkeypatch.setattr(client, "_open", actual_stream_admission)
+        pending = asyncio.create_task(client.start(ACCOUNT))
+        try:
+            async with asyncio.timeout(1):
+                await received.wait()
+            pending.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await pending
+            assert pending.cancelled()
+            assert len(owned) == 1
+            assert owned[0].is_closing(), "cancelled start leaked its owned real Unix writer"
+            async with asyncio.timeout(1):
+                await peer_eof.wait()
+        finally:
+            await _ir10_close_owned_fixture(pending, owned, server, finished)
+
+    run_unit(exercise())
+
+
 if __name__ == "__main__":
     if sys.argv[1:] != ["--root-control-peer"]:
         raise SystemExit("explicit native root control peer mode required")

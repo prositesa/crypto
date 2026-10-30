@@ -1,0 +1,11 @@
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_image_context.py:673:24
+    |
+671 |     assert calls == 2
+672 |     assert len(opened) == 1
+673 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+674 |         os.fstat(opened[0])
+    |
+
+Found 1 error.

@@ -1,0 +1,47 @@
+{
+  "pins": {
+    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "tests/unit/deploy/test_brain_startup.py": "19ec85f08260ead05fd38b8169841e983cf2e64c9b992f687cc7d8c2bcb6a062"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-19ec85f08260ead0\\0.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-19ec85f08260ead0\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\mypy-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-19ec85f08260ead0\\2.txt",
+      "sha256": "19273882b5cbfcc76589cdfc2982a9f9578346ed98b54ff2ba03ed5499fcd0f7"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "identities": [
+    [
+      [
+        6829146060074517327,
+        1125899909653415,
+        33206,
+        1,
+        17,
+        1793351456488076900,
+        1793351456488076900,
+        32,
+        0
+      ],
+      [
+        134378250564880769,
+        134378250564880769,
+        134378250564880769,
+        32
+      ]
+    ],
+    [
+      [
+        6829146060074517327,
+        1125899909653415,
+        33206,
+        1,
+        17,
+        1793351456490209600,
+        1793351456488076900,
+        32,
+        0
+      ],
+      [
+        134378250564880769,
+        134378250564902096,
+        134378250564902096,
+        32
+      ]
+    ]
+  ],
+  "outcome": {
+    "reason": "Windows frozen input identity changed",
+    "status": "READ_REFUSED",
+    "type": "ContextError"
+  },
+  "owned_data_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-handle-v1\\own-data-gap-diagnostic-a661gjct",
+  "prior_controls_failure": "real same-size write between snapshot handle close and data handle open was admitted in initial diagnostic; failed closed before ready receipt",
+  "remedy": "hold initial actual read handle continuously across native path correlation and data read; no close/reopen window",
+  "scope": "own DATA only; original evidence and frozen source untouched",
+  "source_sha256": "e91c8362bc25e897035fbe8f7ee930bccdd4120f5b291969b7453708b386a667",
+  "status": "INTERMEDIATE_REOPEN_GAP_CONTROL"
+}

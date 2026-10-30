@@ -1,0 +1,265 @@
+{
+  "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+  "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+  "file_count": 1891,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-OBSERVATION-BASELINE-7e9",
+  "mode": "baseline",
+  "state": "CONFIRMED_NATIVE_DEFECT_BASELINE",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "22933c9c97fbf6b3ce59f4361f35cbb22d18f6984befb8f9028450f96bcf2e05",
+  "scope": "Actual native x86 Linux ROOT observation refresh causal controls only; no provider call/production release/ARM acceptance",
+  "exit": 1,
+  "seconds": 22.312187600007746,
+  "timed_out": false,
+  "native": {
+    "started_utc": "2026-10-30T09:23:41.130954+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 53192,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 16.7,
+        "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}",
+        "files": 1891,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 1.0,
+        "tail": ""
+      }
+    }
+  },
+  "reports": [
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_FAILED",
+      "case": "read",
+      "controls": [
+        "actual_root_observation_refresh_read"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240154453460,
+          "ctime_ns": 1793352240182455022,
+          "atime_ns": 0
+        },
+        "reader_uid": 1131,
+        "reader_wait_status": 0,
+        "interleaved": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240154453460,
+          "ctime_ns": 1793352240182455022,
+          "atime_ns": 1793352240182455022
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "content",
+      "controls": [
+        "actual_root_observation_refresh_content"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240198455915,
+          "ctime_ns": 1793352240222457255,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 35,
+          "mtime_ns": 1793352240222457255,
+          "ctime_ns": 1793352240222457255,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "mode",
+      "controls": [
+        "actual_root_observation_refresh_mode"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240246458594,
+          "ctime_ns": 1793352240278460380,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33024,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240246458594,
+          "ctime_ns": 1793352240278460380,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "inode",
+      "controls": [
+        "actual_root_observation_refresh_inode"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240290461051,
+          "ctime_ns": 1793352240306461944,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 84,
+          "ino": 336830,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240290461051,
+          "ctime_ns": 1793352240306461944,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "symlink",
+      "controls": [
+        "actual_root_observation_refresh_symlink"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240322462836,
+          "ctime_ns": 1793352240350464399,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 41471,
+          "nlink": 1,
+          "size": 69,
+          "mtime_ns": 1793352240350464399,
+          "ctime_ns": 1793352240350464399,
+          "atime_ns": 1793352240350464399
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "removed",
+      "controls": [
+        "actual_root_observation_refresh_removed"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 84,
+          "ino": 336828,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793352240374465739,
+          "ctime_ns": 1793352240402467301,
+          "atime_ns": 0
+        },
+        "interleaved": null
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    }
+  ],
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "baseline_confirmed": true,
+  "repair_qualified": false,
+  "qualified": false,
+  "log_sha256": "0d8e16d6fec26f02c5cb3aaf7f848b07f2901f8ac4afd54dd6916395f91922ca"
+}

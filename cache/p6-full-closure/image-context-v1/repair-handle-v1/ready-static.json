@@ -1,0 +1,120 @@
+{
+  "acceptance": "Windows development DATA metadata-read repair only; no image/release/phase acceptance",
+  "actual191862_inventory_sha256": "705a0dde6987b71a7610ad33b6bd3e7f38e4389eeffa7444a9ca11993a08766e",
+  "actual_windows_own_data_controls": [
+    {
+      "control": "write_while_locked",
+      "exception": "PermissionError",
+      "status": "REFUSED_BY_REAL_OS",
+      "winerror": null
+    },
+    {
+      "control": "rename_while_locked",
+      "exception": "PermissionError",
+      "status": "REFUSED_BY_REAL_OS",
+      "winerror": 32
+    },
+    {
+      "control": "actual_hardlink_before_read",
+      "nlink": 2,
+      "reason": "complete regular Windows input required",
+      "status": "REFUSED"
+    },
+    {
+      "control": "write_during_native_path_correlation",
+      "primary_handle_stayed_open": true,
+      "status": "REFUSED",
+      "type": "PermissionError",
+      "winerror": null
+    },
+    {
+      "control": "rename_during_native_path_correlation",
+      "primary_handle_stayed_open": true,
+      "status": "REFUSED",
+      "type": "PermissionError",
+      "winerror": 32
+    },
+    {
+      "control": "actual_native_metadata_change_during_read",
+      "reason": "Windows frozen input changed while reading",
+      "status": "REFUSED"
+    }
+  ],
+  "affected_old_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes"
+  ],
+  "all_other_old_production_ast_exact": true,
+  "checks_not_run": [
+    "pytest",
+    "native gates",
+    "full CLI actual ARM context",
+    "ARM execution",
+    "Docker/build/install/deploy/router",
+    "Git/HANDOFF"
+  ],
+  "claim": "1e271436c",
+  "current_inputs": {
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/unit/deploy/test_bundle.py": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe"
+  },
+  "dependency_architecture_acceptance": "ROOT must qualify current AR-SB-03/package-data inputs; no historical51 behavior upgrade inferred from AST",
+  "dependency_delta_summary": {
+    "added_contract_ids": [],
+    "changed_contract_ids": [
+      "AR-SB-03"
+    ],
+    "new_package_data": {
+      "trader.store": [
+        "migrations/*.sql"
+      ]
+    },
+    "removed_contract_ids": [],
+    "ruff_mypy_pytest_project_dependencies_unchanged": true
+  },
+  "first_read_handle_held_continuously": true,
+  "formatter_stdin_ast_utf8_lf_idempotent": true,
+  "historical_intermediate_positive": "actual-read-positive.json is pre-hold intermediate source; actual-own-data-controls.json is final source-pinned proof",
+  "isolated_cli_import_help_only": true,
+  "linux_identity_ast_exact": true,
+  "linux_read_body_ast_exact_in_read_posix": true,
+  "native_change_creation_write_attributes_preserved": true,
+  "native_tests_not_run": true,
+  "new_literal_cases": 17,
+  "new_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_windows_native_birth_and_change_bind_despite_python_ctime_disagreement",
+    "tests/unit/deploy/test_image_context.py::test_windows_full_metadata_and_native_timestamp_correlation_are_required",
+    "tests/unit/deploy/test_image_context.py::test_windows_reader_refuses_changed_native_birth_write_change_or_attributes"
+  ],
+  "nlink1_regular_no_reparse_share_read_only_guards_preserved": true,
+  "old_19_test_function_51_cases_ast_exact": true,
+  "old_47_plus_4_not_replayed": true,
+  "preimage_head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+  "preserved_failures": [
+    "actual-metadata-before.json",
+    "actual-controls-initial-failure.json intermediate reopen gap",
+    "ruff-first.log",
+    "mypy-first.log",
+    "ruff-frozen.log",
+    "input-delta.json initial qualification comparison refused"
+  ],
+  "qualified_other_inputs_unchanged": true,
+  "recommended_native_cases": 18,
+  "remaining_owner": "ROOT adopts final source, runs new17 plus affected old1, full actual ARM CLI context on clean tracked export, dependency architecture checks, integrated review/integration",
+  "root_owned_dependency_delta": {
+    "pyproject.toml": {
+      "new": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+      "old": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+    }
+  },
+  "ruff_no_cache": true,
+  "source": {
+    "scripts/deploy/build_image_context.py": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+    "tests/unit/deploy/test_image_context.py": "376e4c0a7f3e464a713e882f685909286c63fcb8495b0772c2629f8f31ca287f"
+  },
+  "status": "FROZEN_SCOPED_STATIC_GREEN_ACTUAL_WINDOWS_DATA_CONTROLS_PASS_NATIVE_NOT_RUN",
+  "strict_mypy_linux_2": true,
+  "strict_mypy_win32_tool": true
+}

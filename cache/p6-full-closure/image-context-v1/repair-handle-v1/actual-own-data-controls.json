@@ -1,0 +1,86 @@
+{
+  "actual_positive_bytes": 191862,
+  "actual_positive_sha256": "705a0dde6987b71a7610ad33b6bd3e7f38e4389eeffa7444a9ca11993a08766e",
+  "full_context_not_run": true,
+  "native_metadata_after": [
+    [
+      6829146060074517327,
+      281474979533334,
+      33206,
+      1,
+      20,
+      1793351558926122300,
+      1793351558926122300,
+      34,
+      0
+    ],
+    [
+      134378251589261223,
+      134378251589261223,
+      134378251589393926,
+      34
+    ]
+  ],
+  "native_metadata_before": [
+    [
+      6829146060074517327,
+      281474979533334,
+      33206,
+      1,
+      20,
+      1793351558926122300,
+      1793351558926122300,
+      32,
+      0
+    ],
+    [
+      134378251589261223,
+      134378251589261223,
+      134378251589261223,
+      32
+    ]
+  ],
+  "observations": [
+    {
+      "control": "write_while_locked",
+      "exception": "PermissionError",
+      "status": "REFUSED_BY_REAL_OS",
+      "winerror": null
+    },
+    {
+      "control": "rename_while_locked",
+      "exception": "PermissionError",
+      "status": "REFUSED_BY_REAL_OS",
+      "winerror": 32
+    },
+    {
+      "control": "actual_hardlink_before_read",
+      "nlink": 2,
+      "reason": "complete regular Windows input required",
+      "status": "REFUSED"
+    },
+    {
+      "control": "write_during_native_path_correlation",
+      "primary_handle_stayed_open": true,
+      "status": "REFUSED",
+      "type": "PermissionError",
+      "winerror": null
+    },
+    {
+      "control": "rename_during_native_path_correlation",
+      "primary_handle_stayed_open": true,
+      "status": "REFUSED",
+      "type": "PermissionError",
+      "winerror": 32
+    },
+    {
+      "control": "actual_native_metadata_change_during_read",
+      "reason": "Windows frozen input changed while reading",
+      "status": "REFUSED"
+    }
+  ],
+  "owned_data_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-handle-v1\\own-data-controls-final-950o9k64",
+  "scope": "own new Windows input DATA plus unchanged191862 inventory; real OS controls with explicit diagnostic callbacks; no pytest/native/ARM execution/full CLI context",
+  "source_sha256_before_after": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+  "status": "ACTUAL_WINDOWS_OWN_DATA_READ_AND_NEGATIVE_CONTROLS_PASS"
+}

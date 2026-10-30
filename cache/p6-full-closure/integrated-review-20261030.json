@@ -1,14 +1,38 @@
 {
-  "status": "OPEN_NEW_RUNTIME_SOURCE_AND_IR06",
-  "at_utc": "2026-10-30T05:55:52.177397+00:00",
+  "status": "OPEN_OBSERVATION_ATIME_CONTEXT_WINDOWS_AND_FINAL_INTEGRATION",
+  "at_utc": "2026-10-30T09:11:14.307482+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
-  "scope": "Same independent integrated review of the delivered Phase6 Core invocation/runner receiver/SafeBox execution-protocol/release/helper/IMAGE source batch and five recorded findings. This closes this named source review, not delivery, merge readiness or whole Phase6 acceptance.",
-  "reviewed_source_head": "82b951c86319dd184736a8b8fae02234af3dd079",
-  "observed_tip": "465ef1f3ab6b5acdc2fa766c6ab8c114a98d745d",
+  "scope": "Same continuing independent Phase6 integrated batch: original five repairs, IR06 repair, new attestd and runner startup, SI6A durable receiver/client, offline context producer and actual full x86 offline release fixture. Source review uses committed Git objects only; active Windows two-file WIP excluded.",
+  "reviewed_source_head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
+  "observed_tip": "dfab36e3a1ed55d02a59921818fe75bfd2ba632a",
   "source_pins": {
+    "deploy/router/.dockerignore": "0a2bedc308091262f9d9e2f32e2f2f1763d4817d52db92e126e242cc2199073c",
+    "deploy/router/Dockerfile": "729ce29fc57d3082e6b7def2aa6c7058064129b8832fcc82132d605de61c55e3",
+    "deploy/router/README.md": "5b23f52b7d68d601546be110ad0a41721603b3213e45159cb0564d9f39cf3a76",
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "scripts/deploy/build_image_context.py": "ef144b27ead58d0acfb31933eb7acc61ab79632b15d2582d5901d4e98e83e247",
+    "scripts/linux_gate.py": "6fc6f6052e5700e91d9678a329ca9095fc4c730ee4dce68893fb979b316364bf",
+    "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
+    "src/trader_safebox/attestd/__main__.py": "09d9c8364a405b2c91ae0f1a04cae9342043ddb5e3a5a6e3ed35ffc07da67e41",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+    "src/trader_safebox/data/MANIFEST.toml": "97afe7dd78404a5c1e45180fa135fbbe7e7b65f0107869a832919d0d372d265a",
+    "src/trader_safebox/gate/attest.py": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+    "tests/architecture/rules/scope_sb.py": "f95b28219b0bfce2ceba5082fc321acd268864b4e874b5e2bbca7a411b282713",
+    "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+    "tests/safebox/attestd/test_sbox_client.py": "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94",
+    "tests/safebox/gate/test_attest.py": "b0f310e14fe71250210cb4dad09e40c758531221ca7eec83f6047ffe136efc85",
+    "tests/unit/brain/test_runner_startup.py": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
+    "tests/unit/deploy/test_brain_offline_release.py": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+    "tests/unit/deploy/test_brain_root_policy.py": "c9639fe16460e4b471828efb288ae120d36790d9665d3dd3778ad887f7aa94af",
+    "tests/unit/deploy/test_brain_startup.py": "a8db1915a3da5147709f408019cd3391c82a036913f6f21832992e974aa2dd45",
+    "tests/unit/deploy/test_entrypoint_static.py": "2d31e73914581aa23d2d58e206cf617c3b929128c4c914b944e7e626d9ef6a44",
+    "tests/unit/deploy/test_image_context.py": "2675fc67c68eeec1a35ea1a6e30c9334fbb09fa929ebee2f9ecf0c60a4395e0f",
     "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
-    "deploy/router/brain_root_policy.py": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
     "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
     "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
     "deploy/router/supervisor_image.py": "3f1b70d68b0d4a22666be92e0faa6b8d9f6734dddbe4b2dcdd0f5ff1943170de",
@@ -20,8 +44,6 @@
     "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809",
     "src/trader_safebox/attestd/export.py": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
     "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
-    "src/trader_safebox/data/MANIFEST.toml": "a32aea68611c8734efa2daaac4543f77e83b69029341cc3a2436e393541c121c",
-    "src/trader_harness/supervisor/invocation.py": "e6fe66912a5822cb8259c787ac113e2af7c5047e293ce45eac229eeae69376ff",
     "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
     "src/trader_harness/supervisor/attest_output.py": "31e1d3bcceb24c70b6a4272d0db5dd5236c653723244ff43f8713103189b3640",
     "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
@@ -155,12 +177,65 @@
       "discovered_by": "ROOT native Linux first1FAIL2PASS on94c, not an invented independent-review verdict",
       "reviewed_source_sha256": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
       "owner": "p6_helper_runtime; claima1932d58f ONLYpolicy/testpolicy",
-      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_SAME_BATCH_REVIEW_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "actual_failure": "root-policy-selfread-v1/native-before/P6-SELFREAD-BEFORE-94c-result.json",
-      "raw_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c"
+      "raw_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c",
+      "repaired_source_sha256": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+      "repaired_test_sha256": "c9639fe16460e4b471828efb288ae120d36790d9665d3dd3778ad887f7aa94af",
+      "repaired_lines": [
+        253,
+        291,
+        294,
+        313,
+        818,
+        855
+      ],
+      "reason": "Excludes only self-updated atime. Keeps dev/inode/uid/gid/mode/nlink/size plus nanosecond mtime/ctime, and adds settings path correlation before/after reads. Original real Linux self-read RED preserved; fixed selected13 pass within initial45PASS/1manifestFAIL cohort, root10 positive/mutation/custody controls PASS. That mixed cohort remains RED; no whole-gate upgrade.",
+      "evidence": [
+        "IR06_original_actual_RED",
+        "startup_IR06_initial_manifest_RED",
+        "IR06_root10"
+      ]
+    },
+    {
+      "id": "P6-IR-07",
+      "severity": "MINOR",
+      "path": "deploy/router/brain_startup.py",
+      "lines": [
+        355,
+        378,
+        379,
+        380
+      ],
+      "reviewed_source_sha256": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+      "finding": "Observation refresh compares complete stat_result; an ordinary reader of the existing root0444 observation can update atime between target snapshots, falsely refusing unchanged observation publication.",
+      "effect": "Fail-closed availability error OBSERVATION_TARGET_CHANGED; no authority bypass. Do not inflate to blocker/major.",
+      "minimal_fix": "Compare the target dev/inode/uid/gid/mode/nlink/size/mtime_ns/ctime_ns identity, excluding atime; retain actual replacement/content/custody changes as refusal.",
+      "owner": "existing helper owner, TEST-FIRST claim72a7b9d6c published by ROOT",
+      "status": "OPEN_CAUSAL_NATIVE_BASELINE_AND_REPAIR_PENDING",
+      "acceptance": "No production fix or native proof credited here; same batch will qualify actual repair."
     }
   ],
-  "new_confirmed_source_findings": [],
+  "new_confirmed_source_findings": [
+    {
+      "id": "P6-IR-07",
+      "severity": "MINOR",
+      "path": "deploy/router/brain_startup.py",
+      "lines": [
+        355,
+        378,
+        379,
+        380
+      ],
+      "reviewed_source_sha256": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+      "finding": "Observation refresh compares complete stat_result; an ordinary reader of the existing root0444 observation can update atime between target snapshots, falsely refusing unchanged observation publication.",
+      "effect": "Fail-closed availability error OBSERVATION_TARGET_CHANGED; no authority bypass. Do not inflate to blocker/major.",
+      "minimal_fix": "Compare the target dev/inode/uid/gid/mode/nlink/size/mtime_ns/ctime_ns identity, excluding atime; retain actual replacement/content/custody changes as refusal.",
+      "owner": "existing helper owner, TEST-FIRST claim72a7b9d6c published by ROOT",
+      "status": "OPEN_CAUSAL_NATIVE_BASELINE_AND_REPAIR_PENDING",
+      "acceptance": "No production fix or native proof credited here; same batch will qualify actual repair."
+    }
+  ],
   "input_qualification": {
     "integrated_frozen_archive_sha256": "bbd5e7dc1cca032edb67b9bc6d422d9e7a8668064604690be9f00b93af4acc87",
     "integrated_frozen_file_count": 1726,
@@ -435,10 +510,11 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
-    "Preserve and diagnose newly executed root-policy RED: tests/unit/deploy/test_brain_root_policy.py:371 expected CLI tree entry refused, observed CLI tree mutable/foreign-owned; no cause or waiver inferred. Same helper owner lease; separate from closed five repairs.",
-    "Actual attestd/runner __main__ composition and authenticated charter/attestation-ack/active-account/canary producers; SI9 confirmed export publisher and monotonic reservation remain OPEN, no authority fallback.",
-    "Actual offline wheels/dedicated venv/full signed loader, root-read-only/capability/mount/startup and required native ARM/router target controls remain OPEN.",
-    "Affected integrated architecture checks, authoritative whole gate, final integrated review for future production changes, verified merges and required release/deployment remain OPEN."
+    "IR07 actual causal baseline, minimal claimed repair and meaningful native negative/positive/source identity proof; then same integrated review disposition.",
+    "Actual clean Windows context preparation must qualify on exact committed repaired source; current REDs and all failed copies remain historical evidence. No acceptance from focused B10 alone.",
+    "Ordinary main64c/PR49 dependency integration, conflicts and exact actual package/grant/doc/config/lock inputs must be qualified before affected architecture checks and authoritative full gate; final source/gate review cannot preapprove future source.",
+    "Actual trusted finite RuntimeInputs and SI5 handler factory, SI7 charter owner, official active account/HOME/canary and Core installed-pin admission, SI9 confirmed publisher/monotonic reservation remain OPEN/default HELD.",
+    "Required native ARM/trader-test target P0/UID/mount/root-RO/container controls, complete authoritative phase acceptance, verified merges and required release/deployment remain OPEN. No emulated ARM or product-container tests."
   ],
   "historical_failures_preserved": {
     "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
@@ -451,9 +527,626 @@
     "source_edits": 0,
     "git_mutations": 0,
     "tests_launched": 0,
+    "network_or_provider_actions": 0,
     "new_reviewers": 0,
-    "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
+    "committed_source_only": true,
+    "writes": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
+    ]
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
-  "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN"
+  "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
+  "reviewed_production_source_head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
+    "sha256": "39662a9e1e26b2f6527832bfd44abf443e5094064d064ff5be6ce34a2fb4f494",
+    "original_five_closed_receipt": "review-before-ir06-279c05a1.json",
+    "original_five_closed_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
+    "old_input_qualification_is_historical": true
+  },
+  "continuation_evidence": {
+    "IR06_original_actual_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\native-before\\P6-SELFREAD-BEFORE-94c-result.json",
+      "sha256": "35e0870e61ad668a4790638ed67704f1646200a2886adad159257d1dd61cf428",
+      "head": "94c0c794c283f2118ddee8d0ecfecb385771971e",
+      "archive_sha256": "d9d35cfca7714b1d7b656c894508ae6c411c8bb40e82518d0db89d9df32d1eee",
+      "file_count": 1726,
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "log_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "failed: tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update"
+        ],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 2
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+                "kind": "failed",
+                "fingerprint": "08c9b95ec40d7be065c3370a350bb5426fe6c403a3fd1c02f07d3585f5571b14",
+                "lines": [
+                  "E               deploy.router.brain_spawn_helper.HelperError: CLI file changed"
+                ]
+              }
+            ],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "startup_IR06_initial_manifest_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\startup-ir06-native-first\\P6-STARTUP-IR06-FIRST-6279-result.json",
+      "sha256": "ab03d47a45b0891842262d04912f7a9f3dc58e3bc4786d8cb007323f72c91db8",
+      "head": "6279cbc573c6191fb010b7fe17e5a2d0326441d4",
+      "archive_sha256": "ece49668f43af504cbdcfb21ed0f8ba6263289f74093370f42ba19e716ef8577",
+      "file_count": 1729,
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "log_sha256": "8e65418fd93acfb6826961c2d9fa18b21e3a27cd60d1ce63cb2fee5405757341",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "failed: tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+        ],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 45
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+                "kind": "failed",
+                "fingerprint": "f6db084a35837ad54956ca46fce68aa1d94d6436425599658c17d870c0879e3b",
+                "lines": [
+                  "E       AssertionError: MANIFEST.toml sha256 differs (path: actual sha256)",
+                  "E       assert {'tests/safebox/attestd/test_runtime.py': '942137e292aa96d236d5f971e697047424538193ff296aab59b0439739498098'} == {}",
+                  "E",
+                  "E         Left contains 1 more item:",
+                  "E         {'tests/safebox/attestd/test_runtime.py': '942137e292aa96d236d5f971e697047424538193ff296aab59b0439739498098'}",
+                  "E",
+                  "E         Full diff:",
+                  "E         - {}",
+                  "E         + {",
+                  "E         +     'tests/safebox/attestd/test_runtime.py': '942137e292aa96d236d5f971e697047424538193ff296aab59b0439739498098',",
+                  "E         + }"
+                ]
+              }
+            ],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "IR06_root10": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\startup-ir06-native-first\\P6-ROOT-IR06-FIRST-6279\\result.json",
+      "sha256": "289c270434b4140cc93b9c98cedb52ba453ee3e7dd35ee418bd24310bac2c651",
+      "head": "6279cbc573c6191fb010b7fe17e5a2d0326441d4",
+      "archive_sha256": "ece49668f43af504cbdcfb21ed0f8ba6263289f74093370f42ba19e716ef8577",
+      "file_count": 1729,
+      "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "e41a4f6817f2e7c50ebee8254a44c32da20f0beff1941670b31430ff532d7620",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+      "retained": {
+        "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+      },
+      "report": {
+        "status": "ROOT_POLICY_FIXTURE_PASS",
+        "controls": [
+          "actual_root_tree_positive",
+          "actual_symlink_hardlink_foreign_uid_refused",
+          "actual_tree_and_table_mutation_refused",
+          "actual_agy_settings_private_chain_owner_mode_unicode_merge",
+          "actual_rename_failure_keeps_previous_and_cleans_temp",
+          "actual_settings_symlink_does_not_read_auth",
+          "actual_protected_receipt_table_old_atime_positive",
+          "actual_settings_old_atime_positive",
+          "actual_protected_read_content_mutation_refused",
+          "actual_protected_read_metadata_mutation_refused"
+        ],
+        "production_release_accepted": false
+      }
+    },
+    "runtime_root_listener": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\startup-ir06-native-first\\P6-ROOT-ATTESTD-LISTENER-6279\\result.json",
+      "sha256": "4396c020de1a54b54c9ccb62f13fad2f689f23602da17000bdc1d31bca572acf",
+      "head": "6279cbc573c6191fb010b7fe17e5a2d0326441d4",
+      "archive_sha256": "ece49668f43af504cbdcfb21ed0f8ba6263289f74093370f42ba19e716ef8577",
+      "file_count": 1729,
+      "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "0affc9d426368e0d71ec4ffb99861a36d24d0fb1172dfeb02d9213b64c6bcfa6",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+      "retained": {
+        "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+      },
+      "report": {
+        "control": "ROOT_PREBIND_DROP_RELISTEN",
+        "scope": "native_listener_kernel_only_no_release_or_producer_acceptance",
+        "status": "PASS"
+      }
+    },
+    "runner_startup_B320": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-startup-v1\\native-first\\P6-RUNNER-STARTUP-FIRST-b4e-result.json",
+      "sha256": "a0dfa80be4013b05ce22abcd36c1ae2d989e6c4783d7f98c8e4788ce9df59013",
+      "head": "b4e005c09cea9eb1fcbbb6d1d35d7d1a384c06c9",
+      "archive_sha256": "6bbd22a72ff9a619178bac86f33890900574f6fd3104d37dabe4be1ed0483c53",
+      "file_count": 1734,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "1b7abff0f24d9ac23de6ca080dffc68d55ffb29847362518ccd9d0f9c9f542b8",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "GREEN",
+        "findings": [],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 320
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "SI6A_B62": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-attest-producer-v1\\native-first\\P6-SBOX-ATTEST-FIRST-c516-result.json",
+      "sha256": "383b40885f87e4001baf657d1ee347536bccb9b90a74f7501429326e95bc8da2",
+      "head": "c5161046fe685561d8c87297c198391ee66face9",
+      "archive_sha256": "8f6eca033cd4ec810afdb9139c08db48a9bd2911a7f63e51d3b449dbec492f81",
+      "file_count": 1738,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "21ff2ed7f9a4f830057df4f8d26aa2191c09a3b84105663b67068eeac3d3d3e8",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "GREEN",
+        "findings": [],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 62
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "context_original_B47": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\native-first\\P6-IMAGE-CONTEXT-FIRST-e001-result.json",
+      "sha256": "9d28015c24807a485b2d7a6962059859127c0359b20a5d5f2d42767926818698",
+      "head": "e0014109f8f8d5badc579d4c59aca3da784bd2df",
+      "archive_sha256": "65fd89037cc27dca7a7470af9ae53b123cab5ac8f21398b6ba55a82e88ed49ca",
+      "file_count": 1740,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "a90237b99587cfb910dfc0237a5a039edd46963fd3ab13a0323e4616b63efcba",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "GREEN",
+        "findings": [],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 47
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "context_original_glue_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\native-first\\P6-IMAGE-CONTEXT-GLUE-e001-result.json",
+      "sha256": "0a0d187a7ea975e0a5f936bfa5e255717dbcd350d7062f8e4e1433b5a37ec341",
+      "head": "e0014109f8f8d5badc579d4c59aca3da784bd2df",
+      "archive_sha256": "65fd89037cc27dca7a7470af9ae53b123cab5ac8f21398b6ba55a82e88ed49ca",
+      "file_count": 1740,
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "log_sha256": "d396e2d53246dd458da5063b87358ee42cf3aeeaa46e28205823bba8353013bd",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "RED",
+        "findings": [
+          "step pytest-B failed with exit 1",
+          "failed: tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context"
+        ],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 1,
+            "outcomes": {
+              "failed": 1,
+              "passed": 1
+            },
+            "deselected": 0,
+            "failures": [
+              {
+                "id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+                "kind": "failed",
+                "fingerprint": "71f25ef85d61983ae69688b28573bfb94de8ed858d30382363c635160b799ac3",
+                "lines": [
+                  "E       AssertionError: assert {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'safe-box-wheels/', 'safe-box-wheels/*.whl', 'bootstrap.toml', 'brain_root_policy.py', 'brain_release.py', 'safe-box-wheels/safebox.lock', 'supervisor.py', 'supervisor_image.py', 'health.sh', 'sshd_config', 'entrypoint.sh', 'brain_startup.py'} == {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'bootstrap.t",
+                  "E",
+                  "E         Extra items in the left set:",
+                  "E         'safe-box-wheels/'",
+                  "E         'brain_startup.py'",
+                  "E         'safe-box-wheels/*.whl'",
+                  "E         'safe-box-wheels/safebox.lock'",
+                  "E",
+                  "E         Full diff:",
+                  "E           {",
+                  "E               'bootstrap.toml',",
+                  "E               'brain_release.py',",
+                  "E               'brain_root_policy.py',",
+                  "E               'brain_spawn_helper.py',",
+                  "E         +     'brain_startup.py',",
+                  "E               'entrypoint.sh',",
+                  "E               'health.sh',",
+                  "E               'profile.sh',",
+                  "E         +     'safe-box-wheels/',",
+                  "E         +     'safe-box-wheels/*.whl',",
+                  "E         +     'safe-box-wheels/safebox.lock',",
+                  "E               'sshd_config',",
+                  "E               'supervisor.py',",
+                  "E               'supervisor_image.py',",
+                  "E               'wrappers.sh',",
+                  "E           }"
+                ]
+              }
+            ],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "context_repair_B10": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-direntry-v1\\native-repair\\P6-IMAGE-CONTEXT-REPAIR-b09-result.json",
+      "sha256": "cb4f9b05f7be64908a602fa705496b77e19acb0ef15fd3e34f9ab8610a28ca66",
+      "head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+      "archive_sha256": "b6e258a53930250d9f5d8d9a76607a4c4666431b9b820b93954a3b0a0c720aea",
+      "file_count": 1740,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "6b5aa87145fc0687569a2e64a46551ff6d3c715619583009b3e8d6dadaafef00",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "GREEN",
+        "findings": [],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 10
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "context_actual_Windows_original_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-first\\result.json",
+      "sha256": "3ff2da177e51680c5a28fcba3466c1533bc011b822fd917af77424bf77f47998",
+      "source_head": "e0014109f8f8d5badc579d4c59aca3da784bd2df",
+      "archive_sha256": "65fd89037cc27dca7a7470af9ae53b123cab5ac8f21398b6ba55a82e88ed49ca",
+      "file_count": 1740,
+      "qualified": false,
+      "scope": "Actual locked ARM wheel DATA, native Windows context preparation only; no wheel execution/imagebuild/install/router/target acceptance",
+      "runs": [
+        {
+          "exit": 2,
+          "stdout": "",
+          "stderr": "image context refused\n"
+        }
+      ]
+    },
+    "context_actual_Windows_current_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-repair\\result.json",
+      "sha256": "f64d259bf4cb3e4c95042937168620857653efab8f6de85ebdbf83ccc4305784",
+      "source_head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+      "archive_sha256": "b6e258a53930250d9f5d8d9a76607a4c4666431b9b820b93954a3b0a0c720aea",
+      "file_count": 1740,
+      "qualified": false,
+      "scope": "Actual locked ARM wheel DATA, native Windows context preparation only; no wheel execution/imagebuild/install/router/target acceptance",
+      "runs": [
+        {
+          "exit": 2,
+          "stdout": "",
+          "stderr": "image context refused\n"
+        }
+      ]
+    },
+    "offline_guard_B2": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\full-offline-release-v1\\native-first\\P6-OFFLINE-GUARDS-FIRST-b3f-result.json",
+      "sha256": "cdd104df993875d8317fca80e416aea0c1b274d04eb8809925a1d0730745fdaf",
+      "head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
+      "archive_sha256": "f80a5ec683b90869362df04d4ab1328c2549ea09a839d44989a90f6a8fccff39",
+      "file_count": 1741,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "b8e801dba9af044ea9960779c4d0542cc540c942a7d795666bebdfd31975de91",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "summary": {
+        "verdict": "GREEN",
+        "findings": [],
+        "reports": {
+          "pytest-B": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 2
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "offline_full_root6": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\full-offline-release-v1\\native-first\\P6-OFFLINE-FULL-FIRST-b3f\\result.json",
+      "sha256": "7ebc5817e039e68bf4e6de069adbb2ff3e45d93d8820867902b591da1fba545d",
+      "head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
+      "archive_sha256": "f80a5ec683b90869362df04d4ab1328c2549ea09a839d44989a90f6a8fccff39",
+      "file_count": 1741,
+      "state": "QUALIFIED_NATIVE_X86_ROOT_ONLY",
+      "qualified": true,
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "scope": "Actual native x86 Linux ROOT offline full loader fixture only; no ARM/confirmed SI9/wholephase/deployment acceptance",
+      "retained": {
+        "retained-fixtures.tar": "a7257ac1788b512e2b268c8ab69c17db2b4f15ac5ef8fb64dfc373e3f4ffaa9c"
+      },
+      "steps": [
+        {
+          "name": "prepare",
+          "exit": 0,
+          "qualified": true,
+          "log_sha256": "2108ece3713624d11f8714cdafd611bcc639b99a305a4ffbe9e9db10be2fe5ac"
+        },
+        {
+          "name": "root-offline",
+          "exit": 0,
+          "qualified": true,
+          "log_sha256": "da29dc3aae4dd61658716d24b3642be29ba3fea2650a187438d6365dab88df29"
+        }
+      ],
+      "result": {
+        "status": "PASS",
+        "scope": "DEVELOPMENT_NATIVE_X86_FULL_OFFLINE_RELEASE_ONLY",
+        "controls": [
+          "actual-ro-export-source-wheel-parity",
+          "actual-load-offline-venv-install-freeze-record-check",
+          "installed-venv-real-uid1120-identity-and-full-package-import-closure",
+          "actual-same-generation-restart-revalidates-existing-runtime",
+          "actual-installed-entrypoint-missing-producers-held78",
+          "actual-installed-code-tamper-refused-original-and-failure-bytes-retained"
+        ],
+        "count": 6,
+        "runtime_build": "PASS_ACTUAL_FROZEN_LOADER",
+        "installed_uid1120_identity": "PASS",
+        "full_startup": "EXPECTED_HELD78_ACTUAL_PRODUCERS_ABSENT_NO_READY",
+        "provider_calls": 0,
+        "source": {
+          "archive_sha256": "fe5017760a8c86e3ea4a9212b62b2784562641e9f602165445af7424dedb54e6",
+          "lock_sha256": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+          "manifest_rows": 175,
+          "manifest_sha256": "97afe7dd78404a5c1e45180fa135fbbe7e7b65f0107869a832919d0d372d265a",
+          "package_files": 88,
+          "table_sha256": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea"
+        },
+        "source_test_sha256": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+        "loader_sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+        "final_fixture_state": "INTENTIONALLY_TAMPERED_AND_HELD_AFTER_POSITIVE_CONTROLS"
+      },
+      "identity_measurement": {
+        "added_top_levels": [
+          "_asyncio",
+          "_bisect",
+          "_blake2",
+          "_colorize",
+          "_datetime",
+          "_decimal",
+          "_hashlib",
+          "_heapq",
+          "_hmac",
+          "_interpreters",
+          "_locale",
+          "_posixsubprocess",
+          "_random",
+          "_socket",
+          "_sqlite3",
+          "_ssl",
+          "_string",
+          "_uuid",
+          "asyncio",
+          "atexit",
+          "base64",
+          "bisect",
+          "codeop",
+          "concurrent",
+          "contextvars",
+          "copy",
+          "dataclasses",
+          "datetime",
+          "decimal",
+          "fractions",
+          "hashlib",
+          "heapq",
+          "hmac",
+          "ipaddress",
+          "locale",
+          "logging",
+          "math",
+          "numbers",
+          "random",
+          "secrets",
+          "select",
+          "selectors",
+          "signal",
+          "socket",
+          "sqlite3",
+          "ssl",
+          "string",
+          "subprocess",
+          "tomllib",
+          "traceback",
+          "trader_safebox",
+          "urllib",
+          "uuid"
+        ],
+        "base_prefix": "/usr/local",
+        "bundle_sha256": "fe5017760a8c86e3ea4a9212b62b2784562641e9f602165445af7424dedb54e6",
+        "distributions": {
+          "cffi": "2.1.1",
+          "cryptography": "50.0.2",
+          "pycparser": "3.0",
+          "websockets": "17.2"
+        },
+        "dont_write_bytecode": true,
+        "executable": "/run/brain-offline-fixture-103d0c96c9dc3fd42984295277742ac0/install/offline-fixture-1/venv/bin/python",
+        "gid": [
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "ignore_environment": 1,
+        "imported_package_modules": 76,
+        "isolated": 1,
+        "kernel": {
+          "CapAmb": "0000000000000000",
+          "CapBnd": "0000000000000000",
+          "CapEff": "0000000000000000",
+          "CapInh": "0000000000000000",
+          "CapPrm": "0000000000000000",
+          "NoNewPrivs": "1"
+        },
+        "no_user_site": 1,
+        "optimize": 0,
+        "path": "/run/brain-offline-fixture-103d0c96c9dc3fd42984295277742ac0/install/offline-fixture-1",
+        "prefix": "/run/brain-offline-fixture-103d0c96c9dc3fd42984295277742ac0/install/offline-fixture-1/venv",
+        "sequence": 1,
+        "table_sha256": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+        "uid": [
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "startup_outcome": {
+        "returncode": 78,
+        "status": "EXPECTED_HELD78_NO_READY_NO_PROVIDER_CALL",
+        "stderr_bytes": 43,
+        "stderr_sha256": "bfb072a3ddfcb0d4c8908c8d741be9577da7cc35a3f6c8ffecc1a0bf9a9fea11",
+        "stdout_bytes": 0,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "continuation_input_qualification": {
+    "committed_bytes_only": true,
+    "active_untracked_or_WIP_source_read": false,
+    "post_review_committed_paths": [
+      "docs/HANDOFF.md"
+    ],
+    "runner_native_b4e": {
+      "selected": 36,
+      "changed": [],
+      "actual_inputs": "harness supervisor modules, brain domain inputs, startup/invocation tests"
+    },
+    "SI6A_native_c516": {
+      "selected": 90,
+      "changed": [],
+      "actual_inputs": "entire SafeBox package and paired gate/client tests"
+    },
+    "IR06_native_6279": {
+      "selected": 4,
+      "changed": [],
+      "actual_inputs": "policy+testpolicy+runtime+main; original separate manifest failure retained"
+    },
+    "offline_native_b3f": {
+      "selected": 90,
+      "changed": [],
+      "actual_inputs": "unchanged real loader, entire SafeBox package and committed offline test"
+    },
+    "context": "B47 retained on e001 source; B10 actual affected repair/glue cohort on b09 source. Current actual Windows clean-context command remains RED; no completed native/actual proof for active newer repair.",
+    "future_dependency_merge": "Current-main64c/PR49 still future. These source-input proofs do not qualify that eventual dependency merge or final batch gate."
+  },
+  "continuation_composition_review": [
+    "Actual attestd validates numeric UID/GID/groups, all capabilities/NoNewPrivs, real isolated venv interpreter inode/path, package/archive/MANIFEST/receipt/profile byte closure and inherited fd3 custody; UID1120 relisten/self-peer happens before READY. Runtime factory remains absent/default HELD78, explicitly no ready claim.",
+    "Runner establishes actual umask/core-dump/dumpable guard, measured root-owned observation, version/tree/age, native provider UID, random HELLO and authenticated invocation. Per-call RunnerInstallation derives only Core-requested account data; actual official account/HOME binding and sign-in/status/canary owner are still required, no authenticated CLI-account acceptance inferred.",
+    "SI6A checks admitted uid1120 lease, fixed canonical64KiB outer frames, exact chunks/full512KiB cap, first-call-id immutable storage, sbox-own receive timestamp and WAL/FULL transaction before exact ACK; progress/EOF/refusal never success. Client authenticates fixed RO socket uid1010 before bytes, binds actual installed approval identity, and refuses PA2 without its real key owner. 32KiB charter cap fits the outer frame; real stored SI7 charter owner remains absent.",
+    "Offline context admits closed tracked source inventory and only reviewed IMAGE allowlist plus four actual hash-locked ARM wheel data files, safe publication and link/extra/mutation refusals. ARM wheel DATA validation executes no ARM binary. Windows actual stat/FD metadata disagreement is unresolved in reviewed source; active WIP not inspected.",
+    "Committed offline fixture uses complete current MANIFEST+lock source, public RFC8032 signer, real RO volumes and four locked x86 wheels; actual loader/OpenSSL/pip hash/RECORD/freeze, installed UID1120 isolated interpreter/import closure, restart and tamper controls remain real. Native6PASS qualifies only this x86 fixture, default startup still expected HELD78, no confirmed SI9 publisher/ARM/production-startup acceptance."
+  ],
+  "open_actual_failures": [
+    {
+      "id": "CTX-WINDOWS-METADATA",
+      "owner": "ROOT existing two-file image-context repair lease",
+      "status": "OPEN_ACTUAL_RED_REPAIR_WIP_NOT_REVIEWED",
+      "path": "scripts/deploy/build_image_context.py",
+      "lines": [
+        233,
+        244,
+        254,
+        255
+      ],
+      "evidence": [
+        "context_actual_Windows_original_RED",
+        "context_actual_Windows_current_RED"
+      ],
+      "cause": "ROOT diagnosed native Windows path-versus-FD ctime metadata disagreement. Preserve all fields; no timestamp-check waiver or fake source acceptance. Current uncommitted native Win32 repair excluded."
+    }
+  ]
 }

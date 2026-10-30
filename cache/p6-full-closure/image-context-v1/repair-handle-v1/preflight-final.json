@@ -1,0 +1,26 @@
+{
+  "all_old_other_production_ast_exact": true,
+  "files": [
+    {
+      "format_ast_exact_idempotent": true,
+      "path": "scripts/deploy/build_image_context.py",
+      "sha256": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+      "utf8_lf": true
+    },
+    {
+      "format_ast_exact_idempotent": true,
+      "path": "tests/unit/deploy/test_image_context.py",
+      "sha256": "d954eba1f29f232be40c8d3865d1b27aa12e8dc62441ba8bb5c3eb39efb44692",
+      "utf8_lf": true
+    }
+  ],
+  "linux_identity_ast_exact": true,
+  "linux_read_body_ast_exact_in_read_posix": true,
+  "new_literal_cases": 17,
+  "new_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_windows_native_birth_and_change_bind_despite_python_ctime_disagreement",
+    "tests/unit/deploy/test_image_context.py::test_windows_full_metadata_and_native_timestamp_correlation_are_required",
+    "tests/unit/deploy/test_image_context.py::test_windows_reader_refuses_changed_native_birth_write_change_or_attributes"
+  ],
+  "old_19_test_functions_51_cases_ast_exact": true
+}

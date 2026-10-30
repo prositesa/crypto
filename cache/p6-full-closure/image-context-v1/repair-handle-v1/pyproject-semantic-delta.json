@@ -1,0 +1,1593 @@
+[
+  {
+    "new": [
+      {
+        "broken_contract_guidance": "AR-R-01: shim, harness, ctl, dash and lab import trader_domain and third-party packages only; the shim runs in an environment without trader.",
+        "forbidden_modules": [
+          "trader"
+        ],
+        "id": "AR-R-01",
+        "name": "AR-R-01: satellite processes never import the process core",
+        "source_modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-R-01 lets a satellite import trader_domain and third-party packages only, so no satellite may import another one, directly or through a third module.",
+        "id": "AR-R-01-IND",
+        "modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "name": "AR-R-01: satellite processes do not import each other",
+        "type": "independence"
+      },
+      {
+        "broken_contract_guidance": "AR-D-01: layers import downwards only and trader_domain is the lowest layer (L0).",
+        "forbidden_modules": [
+          "trader",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_safebox"
+        ],
+        "id": "AR-D-01-L0",
+        "name": "AR-D-01: trader_domain (L0) imports no other project package",
+        "source_modules": [
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "SW-4 (AR-D-07): shim, harness and lab workers never open a database; lab returns hashed result files and core ingests them (LR-19). trader_domain is listed too: every process imports it, so it stays free of database libraries.",
+        "forbidden_modules": [
+          "sqlite3",
+          "sqlalchemy",
+          "alembic",
+          "apsw"
+        ],
+        "id": "SW-4",
+        "name": "SW-4: shim, harness, lab and the shared domain never import a database library",
+        "source_modules": [
+          "trader_shim",
+          "trader_harness",
+          "trader_lab",
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "GLOSSARY 1.1 / SECURITY 3-4 and Q-SI3-1/A3: exchange-key custody stays within the approved native Linux CORE vault/KeyManager until SI9; satellites and trader_domain receive no secret-backend imports. Legacy Windows credential modules remain prohibited; they are not runtime dependencies.",
+        "forbidden_modules": [
+          "win32cred",
+          "win32crypt",
+          "keyring",
+          "cryptography"
+        ],
+        "id": "AR-B-01-NOCRED",
+        "name": "AR-B-01: satellite processes and the shared domain hold no credentials",
+        "source_modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+        "forbidden_modules": [
+          "trader.adapters"
+        ],
+        "id": "AR-R-01-ENG",
+        "name": "AR-R-01: engines never import adapters",
+        "source_modules": [
+          "trader.risk",
+          "trader.execution",
+          "trader.recon"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository.",
+        "forbidden_modules": [
+          "sqlite3",
+          "sqlalchemy",
+          "alembic",
+          "apsw"
+        ],
+        "id": "AR-R-01-SQL",
+        "name": "AR-R-01: SQL lives in the store package only",
+        "source_modules": [
+          "trader.config",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7.",
+        "forbidden_modules": [
+          "win32cred",
+          "win32crypt"
+        ],
+        "id": "AR-B-01-VAULT",
+        "name": "AR-B-01: credential backends stay within the admin package",
+        "source_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "ancestors": [
+          "trader",
+          "trader.adapters"
+        ],
+        "broken_contract_guidance": "AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+        "depth": 0,
+        "id": "AR-D-01-ACYC",
+        "name": "AR-D-01: core sub-packages form no import cycle",
+        "type": "acyclic_siblings"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06: BinanceAdapter reaches HTTP only through the HttpTransport interface in trader.adapters.base.transport. The two implementations (httpx2, stdlib http.client) and every HTTP library are imported by that package alone; the composition root picks the implementation (create_transport).",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM",
+        "name": "AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam",
+        "source_modules": [
+          "trader.adapters.binance"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "id": "AR-D-08-MD",
+        "name": "AR-D-08: market data imports L0 ports, never adapters, admin or config",
+        "source_modules": [
+          "trader.marketdata"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS",
+        "name": "AR-D-06: only the transport package speaks WebSocket",
+        "source_modules": [
+          "trader.adapters.binance",
+          "trader.marketdata"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Current product custody targets the encrypted native Linux vault under Q-SI3-1/A3; the old Windows credential backend is retired platform work, not a runtime requirement.",
+        "forbidden_modules": [
+          "keyring"
+        ],
+        "id": "AR-T-NOKEYRING",
+        "name": "AR-T-03: keyring is not used anywhere (CRED-04)",
+        "source_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_safebox"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.",
+        "forbidden_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader.plans"
+        ],
+        "id": "AR-P-04-RISK",
+        "name": "AR-P-04: the risk engine imports no other core package and no satellite",
+        "source_modules": [
+          "trader.risk"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 (multi-venue plan, task MV0): the Bybit and OKX adapters reach HTTP only through the HttpTransport interface of trader.adapters.base.transport, exactly as the Binance adapter does (AR-D-06-SEAM). The two implementations and every HTTP library are imported by that package alone; the composition root picks the implementation.",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam",
+        "source_modules": [
+          "trader.adapters.bybit",
+          "trader.adapters.okx"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05 (multi-venue plan, task MV0): websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets), for the Bybit and OKX stream codecs exactly as for the Binance one (AR-D-06-WS).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves",
+        "source_modules": [
+          "trader.adapters.bybit",
+          "trader.adapters.okx"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "Multi-venue plan (task MV0, section 4.2) and Kraken plan (task KR0): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module.",
+        "id": "AR-MV-INDEP",
+        "modules": [
+          "trader.adapters.binance",
+          "trader.adapters.bybit",
+          "trader.adapters.okx",
+          "trader.adapters.kraken"
+        ],
+        "name": "AR-MV: the four venue adapters do not import each other",
+        "type": "independence"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 (Kraken plan, task KR0): the Kraken adapter reaches HTTP only through the HttpTransport interface of trader.adapters.base.transport, exactly as the Binance, Bybit and OKX adapters do (AR-D-06-SEAM, AR-D-06-SEAM-MV). The two implementations and every HTTP library are imported by that package alone; the composition root picks the implementation.",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM-KR",
+        "name": "AR-D-06: the Kraken adapter reaches HTTP only through the seam",
+        "source_modules": [
+          "trader.adapters.kraken"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05 (Kraken plan, task KR0): websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets), for the Kraken stream codec exactly as for the other venues (AR-D-06-WS, AR-D-06-WS-MV).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS-KR",
+        "name": "AR-D-06: the Kraken adapter does not speak WebSocket itself",
+        "source_modules": [
+          "trader.adapters.kraken"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.",
+        "forbidden_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "id": "AR-SB-01",
+        "name": "AR-SB-01: the safe box imports no trader package",
+        "source_modules": [
+          "trader_safebox"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-SB-02 (si-design C28, TW3): nothing in trader* imports trader_safebox, directly or indirectly; the wire schema is mirrored in trader_domain.guard_wire and pinned by tests/safebox/test_wire_parity.py.",
+        "forbidden_modules": [
+          "trader_safebox"
+        ],
+        "id": "AR-SB-02",
+        "name": "AR-SB-02: no trader package imports the safe box",
+        "source_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.",
+        "forbidden_modules": [
+          "cryptography",
+          "smtplib"
+        ],
+        "id": "AR-SB-03",
+        "name": "AR-SB-03: outside the safe box nothing signs, seals or mails",
+        "source_modules": [
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.adapters.binance",
+          "trader.adapters.bybit",
+          "trader.adapters.okx",
+          "trader.adapters.kraken",
+          "trader.adapters.paper",
+          "trader.adapters.sim",
+          "trader.admin.ctl",
+          "trader.plans",
+          "trader.admin.audit"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force.",
+        "forbidden_modules": [
+          "cryptography.hazmat.primitives.ciphers",
+          "cryptography.hazmat.primitives.kdf"
+        ],
+        "id": "AR-B-01-VAULT-PRIMITIVES",
+        "name": "AR-B-01: cipher and KDF primitives stay in admin",
+        "source_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "type": "vault_primitive_imports"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly.",
+        "forbidden_modules": [
+          "trader.store",
+          "trader.execution.oms",
+          "trader.bus",
+          "trader.recon",
+          "trader.risk",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin.api",
+          "trader_dash",
+          "trader_ctl",
+          "trader_harness",
+          "trader_shim",
+          "trader_lab",
+          "trader.intel",
+          "trader.plans"
+        ],
+        "id": "AR-P-05-DISPATCH",
+        "name": "AR-P-05: dispatch and emergency never reach durable services or engines",
+        "source_modules": [
+          "trader.execution.dispatch",
+          "trader.execution.emergency",
+          "trader.execution.ejournal",
+          "trader.execution.volatile",
+          "trader.sys.control.emergency_mode"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.",
+        "forbidden_modules": [
+          "trader.risk"
+        ],
+        "id": "AR-P-05-GUARD",
+        "name": "AR-P-05: protection and reconciliation never call the risk engine",
+        "source_modules": [
+          "trader.execution.guard",
+          "trader.recon"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "as_packages": false,
+        "broken_contract_guidance": "P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.",
+        "forbidden_modules": [
+          "trader.adapters.binance.trade_face",
+          "trader.adapters.binance.trade_endpoints",
+          "trader.adapters.binance.user_stream",
+          "trader.adapters.binance.recon_reads",
+          "trader.adapters.binance.license"
+        ],
+        "id": "AR-P-05-TRADEFACE",
+        "name": "AR-P-05: only the service composes the private Binance faces",
+        "source_modules": [
+          "trader",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader.config.**",
+          "trader.store.**",
+          "trader.bus.**",
+          "trader.marketdata.**",
+          "trader.intel.**",
+          "trader.risk.**",
+          "trader.execution.**",
+          "trader.recon.**",
+          "trader.adapters.**",
+          "trader.agent.**",
+          "trader.tools.**",
+          "trader.learn.**",
+          "trader.admin.**",
+          "trader.sys",
+          "trader.sys.preflight",
+          "trader.sys.marketcheck",
+          "trader.sys.preflight.**",
+          "trader.sys.marketcheck.**",
+          "trader.sys.control.**",
+          "trader.plans",
+          "trader.plans.**"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.",
+        "forbidden_modules": [
+          "trader.adapters.binance",
+          "sqlite3",
+          "sqlalchemy",
+          "alembic"
+        ],
+        "id": "AR-P-05-VENUES",
+        "name": "AR-P-05: simulation and paper never reach Binance or a database",
+        "source_modules": [
+          "trader.adapters.sim",
+          "trader.adapters.paper"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / INV-03: every AI-facing path ends at a typed TradeIntent; it never reaches execution or the private Binance face, including indirect paths.",
+        "forbidden_modules": [
+          "trader.execution",
+          "trader.adapters.binance.trade_face"
+        ],
+        "id": "AR-P-05-INV03",
+        "name": "AR-P-05: AI-facing code ends at an intent and never reaches execution",
+        "source_modules": [
+          "trader.tools",
+          "trader.agent",
+          "trader.learn",
+          "trader_dash",
+          "trader_ctl",
+          "trader_harness",
+          "trader_shim"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-B-10-AGENT (.cache/brain-design/PLAN.md B7): trader.agent imports no listed core owner, provider harness, cryptography, network or process library, even indirectly. Linux service composition owns sockets and supplies typed L0 inputs; do not add a bypass or optional target.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.config",
+          "trader.execution",
+          "trader.marketdata",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader.learn",
+          "trader_harness",
+          "cryptography",
+          "socket",
+          "ssl",
+          "httpx2",
+          "websockets",
+          "subprocess",
+          "multiprocessing",
+          "pty"
+        ],
+        "id": "AR-B-10-AGENT",
+        "name": "AR-B-10: the Core brain stays within its declared import boundary",
+        "source_modules": [
+          "trader.agent"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.agent",
+          "trader.bus",
+          "trader.config",
+          "trader.execution",
+          "trader.learn",
+          "trader.marketdata",
+          "trader.plans",
+          "trader.recon",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader_ctl",
+          "trader_dash",
+          "trader_harness",
+          "trader_lab",
+          "trader_shim"
+        ],
+        "id": "AR-P-10-INTEL",
+        "name": "AR-P-10: intelligence imports only its own package and L0 ports",
+        "source_modules": [
+          "trader.intel"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.agent",
+          "trader.bus",
+          "trader.config",
+          "trader.execution",
+          "trader.intel",
+          "trader.learn",
+          "trader.marketdata",
+          "trader.recon",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader_ctl",
+          "trader_dash",
+          "trader_harness",
+          "trader_lab",
+          "trader_shim"
+        ],
+        "id": "AR-P-10-PLANS",
+        "name": "AR-P-10: plans import only their own package and L0 ports",
+        "source_modules": [
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "as_packages": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.intel",
+          "trader.intel.**",
+          "trader.plans",
+          "trader.plans.**"
+        ],
+        "id": "AR-P-10-ROOT-ONLY",
+        "name": "AR-P-10: only the service composes intelligence and plans",
+        "source_modules": [
+          "trader",
+          "trader.adapters",
+          "trader.adapters.**",
+          "trader.admin",
+          "trader.admin.**",
+          "trader.agent",
+          "trader.agent.**",
+          "trader.bus",
+          "trader.bus.**",
+          "trader.config",
+          "trader.config.**",
+          "trader.execution",
+          "trader.execution.**",
+          "trader.learn",
+          "trader.learn.**",
+          "trader.marketdata",
+          "trader.marketdata.**",
+          "trader.recon",
+          "trader.recon.**",
+          "trader.risk",
+          "trader.risk.**",
+          "trader.store",
+          "trader.store.**",
+          "trader.sys",
+          "trader.sys.control.**",
+          "trader.sys.marketcheck",
+          "trader.sys.marketcheck.**",
+          "trader.sys.preflight",
+          "trader.sys.preflight.**",
+          "trader.tools",
+          "trader.tools.**",
+          "trader_ctl",
+          "trader_ctl.**",
+          "trader_dash",
+          "trader_dash.**",
+          "trader_harness",
+          "trader_harness.**",
+          "trader_lab",
+          "trader_lab.**",
+          "trader_shim",
+          "trader_shim.**"
+        ],
+        "type": "forbidden"
+      }
+    ],
+    "old": [
+      {
+        "broken_contract_guidance": "AR-R-01: shim, harness, ctl, dash and lab import trader_domain and third-party packages only; the shim runs in an environment without trader.",
+        "forbidden_modules": [
+          "trader"
+        ],
+        "id": "AR-R-01",
+        "name": "AR-R-01: satellite processes never import the process core",
+        "source_modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-R-01 lets a satellite import trader_domain and third-party packages only, so no satellite may import another one, directly or through a third module.",
+        "id": "AR-R-01-IND",
+        "modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "name": "AR-R-01: satellite processes do not import each other",
+        "type": "independence"
+      },
+      {
+        "broken_contract_guidance": "AR-D-01: layers import downwards only and trader_domain is the lowest layer (L0).",
+        "forbidden_modules": [
+          "trader",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_safebox"
+        ],
+        "id": "AR-D-01-L0",
+        "name": "AR-D-01: trader_domain (L0) imports no other project package",
+        "source_modules": [
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "SW-4 (AR-D-07): shim, harness and lab workers never open a database; lab returns hashed result files and core ingests them (LR-19). trader_domain is listed too: every process imports it, so it stays free of database libraries.",
+        "forbidden_modules": [
+          "sqlite3",
+          "sqlalchemy",
+          "alembic",
+          "apsw"
+        ],
+        "id": "SW-4",
+        "name": "SW-4: shim, harness, lab and the shared domain never import a database library",
+        "source_modules": [
+          "trader_shim",
+          "trader_harness",
+          "trader_lab",
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "GLOSSARY 1.1 / SECURITY 3-4 and Q-SI3-1/A3: exchange-key custody stays within the approved native Linux CORE vault/KeyManager until SI9; satellites and trader_domain receive no secret-backend imports. Legacy Windows credential modules remain prohibited; they are not runtime dependencies.",
+        "forbidden_modules": [
+          "win32cred",
+          "win32crypt",
+          "keyring",
+          "cryptography"
+        ],
+        "id": "AR-B-01-NOCRED",
+        "name": "AR-B-01: satellite processes and the shared domain hold no credentials",
+        "source_modules": [
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_domain"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-R-01 (spec item M18): exchange specifics live only under trader.adapters behind ExchangeAdapter; RiskEngine, ExecEngine, OMS, Guard and Recon never import that package (they take an adapter by injection).",
+        "forbidden_modules": [
+          "trader.adapters"
+        ],
+        "id": "AR-R-01-ENG",
+        "name": "AR-R-01: engines never import adapters",
+        "source_modules": [
+          "trader.risk",
+          "trader.execution",
+          "trader.recon"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository.",
+        "forbidden_modules": [
+          "sqlite3",
+          "sqlalchemy",
+          "alembic",
+          "apsw"
+        ],
+        "id": "AR-R-01-SQL",
+        "name": "AR-R-01: SQL lives in the store package only",
+        "source_modules": [
+          "trader.config",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7.",
+        "forbidden_modules": [
+          "win32cred",
+          "win32crypt"
+        ],
+        "id": "AR-B-01-VAULT",
+        "name": "AR-B-01: credential backends stay within the admin package",
+        "source_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "ancestors": [
+          "trader",
+          "trader.adapters"
+        ],
+        "broken_contract_guidance": "AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).",
+        "depth": 0,
+        "id": "AR-D-01-ACYC",
+        "name": "AR-D-01: core sub-packages form no import cycle",
+        "type": "acyclic_siblings"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06: BinanceAdapter reaches HTTP only through the HttpTransport interface in trader.adapters.base.transport. The two implementations (httpx2, stdlib http.client) and every HTTP library are imported by that package alone; the composition root picks the implementation (create_transport).",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM",
+        "name": "AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam",
+        "source_modules": [
+          "trader.adapters.binance"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-L-01 / MI: trader.marketdata depends on the L0 ports of trader_domain (stream seam, market ports, order book, quality model) and on no other package of the process core (adapters, admin, config, store, bus, sys, intel, the engines, agent, tools, learn). The composition root (trader.admin.ctl) builds the Binance codec, REST client and WebSocket transport and hands them in; the settings are passed in as values, never read from the registry here.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "id": "AR-D-08-MD",
+        "name": "AR-D-08: market data imports L0 ports, never adapters, admin or config",
+        "source_modules": [
+          "trader.marketdata"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05: websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets). The Binance stream codec and the market-data hub talk to the StreamTransport / StreamSession Protocols of trader_domain.stream_seam; the composition root picks the implementation (create_stream_transport).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS",
+        "name": "AR-D-06: only the transport package speaks WebSocket",
+        "source_modules": [
+          "trader.adapters.binance",
+          "trader.marketdata"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Current product custody targets the encrypted native Linux vault under Q-SI3-1/A3; the old Windows credential backend is retired platform work, not a runtime requirement.",
+        "forbidden_modules": [
+          "keyring"
+        ],
+        "id": "AR-T-NOKEYRING",
+        "name": "AR-T-03: keyring is not used anywhere (CRED-04)",
+        "source_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader_safebox"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-P-04 (Phase 4 plan section 2): trader.risk is a thin application layer over the pure L0 risk modules of trader_domain (risk_*.py), which trader_lab and PaperBroker import too (AR-R-01). Of the project it imports trader_domain only, never another package of the process core (config, store, bus, sys, marketdata, intel, execution, recon, adapters, agent, tools, learn, admin) or a satellite. The composition root (trader.admin.ctl now, the core service later) reads the settings, the market data and the account and hands them in as L0 values and ports.",
+        "forbidden_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader.plans"
+        ],
+        "id": "AR-P-04-RISK",
+        "name": "AR-P-04: the risk engine imports no other core package and no satellite",
+        "source_modules": [
+          "trader.risk"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 (multi-venue plan, task MV0): the Bybit and OKX adapters reach HTTP only through the HttpTransport interface of trader.adapters.base.transport, exactly as the Binance adapter does (AR-D-06-SEAM). The two implementations and every HTTP library are imported by that package alone; the composition root picks the implementation.",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam",
+        "source_modules": [
+          "trader.adapters.bybit",
+          "trader.adapters.okx"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05 (multi-venue plan, task MV0): websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets), for the Bybit and OKX stream codecs exactly as for the Binance one (AR-D-06-WS).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS-MV",
+        "name": "AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves",
+        "source_modules": [
+          "trader.adapters.bybit",
+          "trader.adapters.okx"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "Multi-venue plan (task MV0, section 4.2) and Kraken plan (task KR0): each venue adapter stands alone. What two venues share lives in trader.adapters.base (transport, signing, licence) or in trader_domain (the venue vocabulary), never in another venue's adapter, directly or through a third module.",
+        "id": "AR-MV-INDEP",
+        "modules": [
+          "trader.adapters.binance",
+          "trader.adapters.bybit",
+          "trader.adapters.okx",
+          "trader.adapters.kraken"
+        ],
+        "name": "AR-MV: the four venue adapters do not import each other",
+        "type": "independence"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 (Kraken plan, task KR0): the Kraken adapter reaches HTTP only through the HttpTransport interface of trader.adapters.base.transport, exactly as the Binance, Bybit and OKX adapters do (AR-D-06-SEAM, AR-D-06-SEAM-MV). The two implementations and every HTTP library are imported by that package alone; the composition root picks the implementation.",
+        "forbidden_modules": [
+          "httpx2",
+          "httpcore2",
+          "h11",
+          "http",
+          "socket",
+          "ssl",
+          "requests",
+          "aiohttp",
+          "urllib3",
+          "websockets",
+          "trader.adapters.base.transport.httpx2_transport",
+          "trader.adapters.base.transport.stdlib_transport"
+        ],
+        "id": "AR-D-06-SEAM-KR",
+        "name": "AR-D-06: the Kraken adapter reaches HTTP only through the seam",
+        "source_modules": [
+          "trader.adapters.kraken"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-D-06 / AR-T-05 (Kraken plan, task KR0): websockets, sockets and TLS belong to trader.adapters.base.transport (ws_transport.py is the only module that imports websockets), for the Kraken stream codec exactly as for the other venues (AR-D-06-WS, AR-D-06-WS-MV).",
+        "forbidden_modules": [
+          "websockets",
+          "socket",
+          "ssl",
+          "trader.adapters.base.transport.ws_transport",
+          "_socket",
+          "_ssl",
+          "anyio",
+          "sniffio",
+          "wsproto",
+          "trio",
+          "selectors",
+          "ctypes"
+        ],
+        "id": "AR-D-06-WS-KR",
+        "name": "AR-D-06: the Kraken adapter does not speak WebSocket itself",
+        "source_modules": [
+          "trader.adapters.kraken"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.",
+        "forbidden_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "id": "AR-SB-01",
+        "name": "AR-SB-01: the safe box imports no trader package",
+        "source_modules": [
+          "trader_safebox"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-SB-02 (si-design C28, TW3): nothing in trader* imports trader_safebox, directly or indirectly; the wire schema is mirrored in trader_domain.guard_wire and pinned by tests/safebox/test_wire_parity.py.",
+        "forbidden_modules": [
+          "trader_safebox"
+        ],
+        "id": "AR-SB-02",
+        "name": "AR-SB-02: no trader package imports the safe box",
+        "source_modules": [
+          "trader",
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": true,
+        "broken_contract_guidance": "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them.",
+        "forbidden_modules": [
+          "cryptography",
+          "smtplib"
+        ],
+        "id": "AR-SB-03",
+        "name": "AR-SB-03: outside the safe box nothing signs, seals or mails",
+        "source_modules": [
+          "trader_domain",
+          "trader_harness",
+          "trader_shim",
+          "trader_ctl",
+          "trader_dash",
+          "trader_lab",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.adapters.binance",
+          "trader.adapters.bybit",
+          "trader.adapters.okx",
+          "trader.adapters.kraken",
+          "trader.adapters.paper",
+          "trader.adapters.sim",
+          "trader.admin.ctl",
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "broken_contract_guidance": "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force.",
+        "forbidden_modules": [
+          "cryptography.hazmat.primitives.ciphers",
+          "cryptography.hazmat.primitives.kdf"
+        ],
+        "id": "AR-B-01-VAULT-PRIMITIVES",
+        "name": "AR-B-01: cipher and KDF primitives stay in admin",
+        "source_modules": [
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.sys",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.plans"
+        ],
+        "type": "vault_primitive_imports"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly.",
+        "forbidden_modules": [
+          "trader.store",
+          "trader.execution.oms",
+          "trader.bus",
+          "trader.recon",
+          "trader.risk",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin.api",
+          "trader_dash",
+          "trader_ctl",
+          "trader_harness",
+          "trader_shim",
+          "trader_lab",
+          "trader.intel",
+          "trader.plans"
+        ],
+        "id": "AR-P-05-DISPATCH",
+        "name": "AR-P-05: dispatch and emergency never reach durable services or engines",
+        "source_modules": [
+          "trader.execution.dispatch",
+          "trader.execution.emergency",
+          "trader.execution.ejournal",
+          "trader.execution.volatile",
+          "trader.sys.control.emergency_mode"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.",
+        "forbidden_modules": [
+          "trader.risk"
+        ],
+        "id": "AR-P-05-GUARD",
+        "name": "AR-P-05: protection and reconciliation never call the risk engine",
+        "source_modules": [
+          "trader.execution.guard",
+          "trader.recon"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "as_packages": false,
+        "broken_contract_guidance": "P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module.",
+        "forbidden_modules": [
+          "trader.adapters.binance.trade_face",
+          "trader.adapters.binance.trade_endpoints",
+          "trader.adapters.binance.user_stream",
+          "trader.adapters.binance.recon_reads",
+          "trader.adapters.binance.license"
+        ],
+        "id": "AR-P-05-TRADEFACE",
+        "name": "AR-P-05: only the service composes the private Binance faces",
+        "source_modules": [
+          "trader",
+          "trader.config",
+          "trader.store",
+          "trader.bus",
+          "trader.marketdata",
+          "trader.intel",
+          "trader.risk",
+          "trader.execution",
+          "trader.recon",
+          "trader.adapters",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin",
+          "trader.config.**",
+          "trader.store.**",
+          "trader.bus.**",
+          "trader.marketdata.**",
+          "trader.intel.**",
+          "trader.risk.**",
+          "trader.execution.**",
+          "trader.recon.**",
+          "trader.adapters.**",
+          "trader.agent.**",
+          "trader.tools.**",
+          "trader.learn.**",
+          "trader.admin.**",
+          "trader.sys",
+          "trader.sys.preflight",
+          "trader.sys.marketcheck",
+          "trader.sys.preflight.**",
+          "trader.sys.marketcheck.**",
+          "trader.sys.control.**",
+          "trader.plans",
+          "trader.plans.**"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly.",
+        "forbidden_modules": [
+          "trader.adapters.binance",
+          "sqlite3",
+          "sqlalchemy",
+          "alembic"
+        ],
+        "id": "AR-P-05-VENUES",
+        "name": "AR-P-05: simulation and paper never reach Binance or a database",
+        "source_modules": [
+          "trader.adapters.sim",
+          "trader.adapters.paper"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / INV-03: every AI-facing path ends at a typed TradeIntent; it never reaches execution or the private Binance face, including indirect paths.",
+        "forbidden_modules": [
+          "trader.execution",
+          "trader.adapters.binance.trade_face"
+        ],
+        "id": "AR-P-05-INV03",
+        "name": "AR-P-05: AI-facing code ends at an intent and never reaches execution",
+        "source_modules": [
+          "trader.tools",
+          "trader.agent",
+          "trader.learn",
+          "trader_dash",
+          "trader_ctl",
+          "trader_harness",
+          "trader_shim"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "AR-B-10-AGENT (.cache/brain-design/PLAN.md B7): trader.agent imports no listed core owner, provider harness, cryptography, network or process library, even indirectly. Linux service composition owns sockets and supplies typed L0 inputs; do not add a bypass or optional target.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.config",
+          "trader.execution",
+          "trader.marketdata",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader.learn",
+          "trader_harness",
+          "cryptography",
+          "socket",
+          "ssl",
+          "httpx2",
+          "websockets",
+          "subprocess",
+          "multiprocessing",
+          "pty"
+        ],
+        "id": "AR-B-10-AGENT",
+        "name": "AR-B-10: the Core brain stays within its declared import boundary",
+        "source_modules": [
+          "trader.agent"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.agent",
+          "trader.bus",
+          "trader.config",
+          "trader.execution",
+          "trader.learn",
+          "trader.marketdata",
+          "trader.plans",
+          "trader.recon",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader_ctl",
+          "trader_dash",
+          "trader_harness",
+          "trader_lab",
+          "trader_shim"
+        ],
+        "id": "AR-P-10-INTEL",
+        "name": "AR-P-10: intelligence imports only its own package and L0 ports",
+        "source_modules": [
+          "trader.intel"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.adapters",
+          "trader.admin",
+          "trader.agent",
+          "trader.bus",
+          "trader.config",
+          "trader.execution",
+          "trader.intel",
+          "trader.learn",
+          "trader.marketdata",
+          "trader.recon",
+          "trader.risk",
+          "trader.store",
+          "trader.sys",
+          "trader.tools",
+          "trader_ctl",
+          "trader_dash",
+          "trader_harness",
+          "trader_lab",
+          "trader_shim"
+        ],
+        "id": "AR-P-10-PLANS",
+        "name": "AR-P-10: plans import only their own package and L0 ports",
+        "source_modules": [
+          "trader.plans"
+        ],
+        "type": "forbidden"
+      },
+      {
+        "allow_indirect_imports": false,
+        "as_packages": false,
+        "broken_contract_guidance": "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports.",
+        "forbidden_modules": [
+          "trader.intel",
+          "trader.intel.**",
+          "trader.plans",
+          "trader.plans.**"
+        ],
+        "id": "AR-P-10-ROOT-ONLY",
+        "name": "AR-P-10: only the service composes intelligence and plans",
+        "source_modules": [
+          "trader",
+          "trader.adapters",
+          "trader.adapters.**",
+          "trader.admin",
+          "trader.admin.**",
+          "trader.agent",
+          "trader.agent.**",
+          "trader.bus",
+          "trader.bus.**",
+          "trader.config",
+          "trader.config.**",
+          "trader.execution",
+          "trader.execution.**",
+          "trader.learn",
+          "trader.learn.**",
+          "trader.marketdata",
+          "trader.marketdata.**",
+          "trader.recon",
+          "trader.recon.**",
+          "trader.risk",
+          "trader.risk.**",
+          "trader.store",
+          "trader.store.**",
+          "trader.sys",
+          "trader.sys.control.**",
+          "trader.sys.marketcheck",
+          "trader.sys.marketcheck.**",
+          "trader.sys.preflight",
+          "trader.sys.preflight.**",
+          "trader.tools",
+          "trader.tools.**",
+          "trader_ctl",
+          "trader_ctl.**",
+          "trader_dash",
+          "trader_dash.**",
+          "trader_harness",
+          "trader_harness.**",
+          "trader_lab",
+          "trader_lab.**",
+          "trader_shim",
+          "trader_shim.**"
+        ],
+        "type": "forbidden"
+      }
+    ],
+    "path": "tool.importlinter.contracts"
+  },
+  {
+    "new": [
+      "migrations/*.sql"
+    ],
+    "old": null,
+    "path": "tool.setuptools.package-data.trader.store"
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader/sys/service/app.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/sys/service/app.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+      "--follow-imports=silent",
+      "--strict",
+      "src/trader/sys/service/app.py",
+      "tests/unit/config/test_defaults.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  }
+]

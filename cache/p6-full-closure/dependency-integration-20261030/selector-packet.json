@@ -1,0 +1,476 @@
+{
+  "AST_only_incoming_changed_import_closure": {
+    "trader.agent.brain.runtime": [
+      "src/trader_domain/canonical_json.py"
+    ],
+    "trader.sys.service.app": [
+      "src/trader/adapters/base/transport/__init__.py",
+      "src/trader/adapters/base/transport/ratelimit.py",
+      "src/trader/adapters/binance/budget.py",
+      "src/trader/config/keys.py",
+      "src/trader/risk/durable_repository.py",
+      "src/trader/risk/durable_state.py",
+      "src/trader/risk/engine.py",
+      "src/trader/risk/inputs.py",
+      "src/trader/risk/market_source.py",
+      "src/trader/risk/memory_store.py",
+      "src/trader/risk/prepared.py",
+      "src/trader/store/__init__.py",
+      "src/trader/store/audit_db.py",
+      "src/trader/store/authorizer.py",
+      "src/trader/store/journal_db.py",
+      "src/trader/store/migrate.py",
+      "src/trader/store/repos/amendments.py",
+      "src/trader/store/repos/base.py",
+      "src/trader/store/repos/events.py",
+      "src/trader/store/repos/execution.py",
+      "src/trader/store/repos/models.py",
+      "src/trader/store/repos/native.py",
+      "src/trader/store/repos/portfolio.py",
+      "src/trader/store/repos/reconciliation.py",
+      "src/trader/store/repos/reservations.py",
+      "src/trader/store/repos/risk.py",
+      "src/trader/store/repos/risk_publication.py",
+      "src/trader/store/runtime.py",
+      "src/trader/store/writer_thread.py",
+      "src/trader/sys/service/app.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/exec_journal.py",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_publication.py",
+      "src/trader_domain/rate_budget.py",
+      "src/trader_domain/recon_model.py",
+      "src/trader_domain/risk_book.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_records.py",
+      "src/trader_domain/risk_scope.py",
+      "src/trader_domain/risk_verdict.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/venue_amend.py"
+    ],
+    "trader.sys.service.brain": [
+      "src/trader/config/keys.py",
+      "src/trader_domain/canonical_json.py",
+      "src/trader_domain/risk_intent.py",
+      "src/trader_domain/risk_records.py"
+    ],
+    "trader_domain.brain_invocation": [
+      "src/trader_domain/canonical_json.py"
+    ],
+    "trader_domain.brain_records": [
+      "src/trader_domain/canonical_json.py"
+    ],
+    "trader_harness.supervisor.startup": [
+      "src/trader_domain/canonical_json.py"
+    ]
+  },
+  "architecture_after_this_focused_qualification": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner",
+    "tests/safebox/frozen/test_boundary.py::test_ar_sb_03_keeps_signing_and_mail_inside_the_safe_box"
+  ],
+  "architecture_changed_inputs": [
+    "P5 new exact scope.py grants and SignedVenueClient frontier",
+    "pyproject/contracts AR-SB03 adds trader.admin.audit",
+    "pyproject trader.store package-data migrations/*.sql"
+  ],
+  "ast_validation": {
+    "all_29_literal_nodes_present_in_frozen_AST": true,
+    "canonical_json_plain": {
+      "ast_sha256": "f4e7c67348e92c65759741fbac72a93538889e906ccb2dac19c6d8d0fb67cad6",
+      "changed_from_P6_parent": true,
+      "equals_main_parent": true
+    },
+    "merged_app_nodes": {
+      "ServicePorts": {
+        "ast_sha256": "58f3956030c54d7f01c44afd0442471c91e12eaa998dad2b71fa531e99976147",
+        "equals_P6_parent": true,
+        "equals_main_parent": false
+      },
+      "StorePort": {
+        "ast_sha256": "9ef6161816d88af3885367b4308366411645ce940c975f99c496ec4d8fbbfcbd",
+        "equals_P6_parent": true,
+        "equals_main_parent": true
+      },
+      "_journal_timeout_ms": {
+        "ast_sha256": "5aba1b333523e57adfc1d46ae69de3b511bba9f4d0a6933a4756172f0ccc2599",
+        "equals_P6_parent": false,
+        "equals_main_parent": true
+      },
+      "_load_configuration": {
+        "ast_sha256": "af783a2ee9f165d0f77b55064ce5eb78d63258caf01a5d3b34c5bf39bbe33968",
+        "equals_P6_parent": true,
+        "equals_main_parent": true
+      },
+      "_start_brain": {
+        "ast_sha256": "2457292593309e2e042d97dbff546bf530437c0ae222e44548bc7b1a02b969b1",
+        "equals_P6_parent": true,
+        "equals_main_parent": false
+      },
+      "main": {
+        "ast_sha256": "75eda4144f3490fc57289acd322554c86bdc7cc920fb20c77e2897815154f46e",
+        "equals_P6_parent": false,
+        "equals_main_parent": true
+      },
+      "production_ports": {
+        "ast_sha256": "c96b5f64bd4a7a74726a53074797f608d34eef6f467367b9078673697d92fe87",
+        "equals_P6_parent": false,
+        "equals_main_parent": false
+      },
+      "run_service": {
+        "ast_sha256": "c57b6721d9edd2bcdf574004cf36fd2737606ec342ca1270b8fc2a72717c8e4a",
+        "equals_P6_parent": false,
+        "equals_main_parent": false
+      }
+    },
+    "no_project_or_test_imports_executed": true,
+    "nodes": {
+      "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners": {
+        "function_ast_sha256": "1b4f9e534897f484215f91e2ee2993d9afb4adee42ca68e5270b5eebf54db06a",
+        "line": 599
+      },
+      "tests/unit/brain/test_admin.py::test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation": {
+        "function_ast_sha256": "3775db31b8fe7229b3eb36a873917c9509da3d40fbd809edef0aa24e815dc1b5",
+        "line": 711
+      },
+      "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect": {
+        "function_ast_sha256": "a2e56a724b70b56f266feefc74635984af9e3ff6ab3181b5289732f3bceb7ee1",
+        "line": 298
+      },
+      "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules": {
+        "function_ast_sha256": "97c92a352b6fc420779041c4de61b0b4360d65d162f8fb44852d373b1daf2abc",
+        "line": 192
+      },
+      "tests/unit/brain/test_invocation_wire.py::test_invocation_composite_is_additive_and_keeps_the_exact_native_request": {
+        "function_ast_sha256": "fa24d7cba1f00b6fbbae960b1f91e69b3fdec5d36a810be0927afa395d1352f2",
+        "line": 93
+      },
+      "tests/unit/brain/test_pack_builder.py::test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green": {
+        "function_ast_sha256": "99dddd6317754fb8a9b4acd098708e149551d6cccf44a27045d5c8f885f4c694",
+        "line": 204
+      },
+      "tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen": {
+        "function_ast_sha256": "85716d598a197400a188f8e3bb26f4af0314e231cb553d7690e3d17d0176028a",
+        "line": 148
+      },
+      "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair": {
+        "function_ast_sha256": "93a62c08c9896876042332550320f7c3438ed5a90717afae792274bcfa991c9a",
+        "line": 111
+      },
+      "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip": {
+        "function_ast_sha256": "407f3cdb935a785f894f71a20dcf3bb939a5f8062dac0000924d7d24842f9313",
+        "line": 488
+      },
+      "tests/unit/brain/test_runner_startup.py::test_stale_or_noncanonical_observation_is_refused": {
+        "function_ast_sha256": "35c8176ce336cd439958b4c347c7b45d413b774b356af15af5527d6cafe4944e",
+        "line": 254
+      },
+      "tests/unit/brain/test_wire.py::test_money_travels_as_canonical_decimal_text": {
+        "function_ast_sha256": "d191fe8905b390d08143eda961092c43f1026845e746a388c56b0b8cd9c377e1",
+        "line": 430
+      },
+      "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel": {
+        "function_ast_sha256": "bb759427a4526faef9d5c2ee9ad8ef3ddb6403e2888c410a4bc9fe4d19e64d1c",
+        "line": 417
+      },
+      "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset": {
+        "function_ast_sha256": "715a4ea1010b6be7f531b6e8a39311e86032b6520bdb0d1517f68b878caec421",
+        "line": 119
+      },
+      "tests/unit/config/test_brain_keys.py::test_every_new_key_is_class_h_and_ai_never_without_new_namespace": {
+        "function_ast_sha256": "0f7c48b286381c4a6b3c26bfc3fd8c378110e72a5441f97003b70b623063b009",
+        "line": 149
+      },
+      "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings": {
+        "function_ast_sha256": "b6d3d9e04a36f6a1bf55df35c159173d0f2e8c1fa31da8468dfe04a2b4356add",
+        "line": 272
+      },
+      "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row": {
+        "function_ast_sha256": "da6051771d898e11ebc3aa08a9536edf8c7cf1ef5f168c8e90d0a80942d2659b",
+        "line": 282
+      },
+      "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry": {
+        "function_ast_sha256": "6fd07c305c2f42dbcb6d6406741f2032edbb8f7893845add983dbae6aa649596",
+        "line": 26
+      },
+      "tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults": {
+        "function_ast_sha256": "1ccb27651e9dd11cba7474cd2413f002bfc3bfdc56201eee91123c008a61b476",
+        "line": 40
+      },
+      "tests/unit/config/test_journal_keys.py::test_promoted_defaults_are_exactly_the_five_old_literals_and_not_still_deferred": {
+        "function_ast_sha256": "d8c26b25c54b0f2cdf3cd2c570c41e39d941900e3a1409cee4ba72cc40f84049",
+        "line": 19
+      },
+      "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys": {
+        "function_ast_sha256": "14066bef7db4a07c0637d02cb3fa2ba537747f994f97d0869207fea35f27e9bd",
+        "line": 377
+      },
+      "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group": {
+        "function_ast_sha256": "47c49c5b14afad24e15ebc858ac048d4f34ab444c3433e4545d85633799f5a89",
+        "line": 398
+      },
+      "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports": {
+        "function_ast_sha256": "b5786bc80b36e48829ae8e57200f1d952856fbf8b2f7ebeca8805364c74e7fb4",
+        "line": 460
+      },
+      "tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models": {
+        "function_ast_sha256": "df4afe033e3f0590246eff9a8affcc11ce5e3de0ac10c0eb00fb3e869a742594",
+        "line": 510
+      },
+      "tests/unit/service/test_app.py::test_fake_runtime_exchange_time_is_explicitly_unavailable": {
+        "function_ast_sha256": "273a93a174d7d2e89fcc3b78c8afb22b52ea018ecc1a51b8678a86d700d4394a",
+        "line": 535
+      },
+      "tests/unit/service/test_execution_store.py::test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor": {
+        "function_ast_sha256": "76f953311bd651ac24264042d8222c8f4844a79c417c39b54d4c9de5e3215f13",
+        "line": 114
+      },
+      "tests/unit/service/test_execution_store.py::test_missing_or_unchecked_configuration_is_refused_before_external_owners": {
+        "function_ast_sha256": "01dbcef71b1a475333f20c3e6e1455496d98df90bd1d94390d3a8099d8b00abf",
+        "line": 92
+      },
+      "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget": {
+        "function_ast_sha256": "c55c264ef64d07006452dd177509ae2d076ccd971cad55a125dab2b2abad8ece",
+        "line": 69
+      },
+      "tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready": {
+        "function_ast_sha256": "e63e77e597068da696443f4335ae459092265fe838f8a503eff60210a0152048",
+        "line": 171
+      },
+      "tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store": {
+        "function_ast_sha256": "e646e725daba8085475fb59931c1c7349b406386ce0d93820b852073cc7468cb",
+        "line": 207
+      }
+    },
+    "reserved_request_parametrize_names": false
+  },
+  "causal_groups": [
+    {
+      "group": "A",
+      "inputs": [
+        "src/trader/sys/service/app.py",
+        "src/trader/store/runtime.py",
+        "src/trader/store/migrate.py",
+        "src/trader/config/keys.py"
+      ],
+      "reason": "Merged real ExecutionStoreRuntime and SchemaFact/budget/main refusal lifetime with retained P6 BrainFactory/_start_brain/OwnedExchangeTime. StorePort structural API unchanged; actual source/behavior inputs changed.",
+      "selectors": [
+        "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+        "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+        "tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models",
+        "tests/unit/service/test_app.py::test_fake_runtime_exchange_time_is_explicitly_unavailable",
+        "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+        "tests/unit/service/test_execution_store.py::test_missing_or_unchecked_configuration_is_refused_before_external_owners",
+        "tests/unit/service/test_execution_store.py::test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor",
+        "tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready",
+        "tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store"
+      ]
+    },
+    {
+      "group": "B",
+      "inputs": [
+        "src/trader/config/keys.py",
+        "src/trader/config/deferred.py",
+        "src/trader/config/registry.py",
+        "config/settings/defaults.export.toml",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/config/test_properties.py"
+      ],
+      "reason": "Registry adds four entry+five journal H keys while retaining brain keys; tests literal decision/type tables and committed export changed. Unchanged function AST is not unchanged behavior.",
+      "selectors": [
+        "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+        "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+        "tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults",
+        "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+        "tests/unit/config/test_brain_keys.py::test_every_new_key_is_class_h_and_ai_never_without_new_namespace",
+        "tests/unit/config/test_journal_keys.py::test_promoted_defaults_are_exactly_the_five_old_literals_and_not_still_deferred"
+      ]
+    },
+    {
+      "group": "C",
+      "inputs": [
+        "src/trader/sys/service/brain_admin.py",
+        "src/trader_domain/canonical_json.py",
+        "src/trader_domain/risk_intent.py",
+        "src/trader_domain/risk_records.py"
+      ],
+      "reason": "Real brain service/admin/market bridge and all record/invocation/wire/runner-observation hashing reach changed canonical_json._plain. BrainAdmin scope remains explicit _scope projection; new exec keys do not become brain permissions.",
+      "selectors": [
+        "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+        "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect",
+        "tests/unit/brain/test_admin.py::test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation",
+        "tests/unit/brain/test_pack_builder.py::test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green",
+        "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+        "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+        "tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen",
+        "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+        "tests/unit/brain/test_invocation_wire.py::test_invocation_composite_is_additive_and_keeps_the_exact_native_request",
+        "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+        "tests/unit/brain/test_wire.py::test_money_travels_as_canonical_decimal_text",
+        "tests/unit/brain/test_runner_startup.py::test_stale_or_noncanonical_observation_is_refused"
+      ]
+    }
+  ],
+  "concerns_and_limits": [
+    "No concrete compatibility RED established by this read-only map; native result is still required.",
+    "Existing selected tests exercise realStore and realBrainService on separate seams; not one fully native UID1001 production lifetime simultaneously both with authoritative account/factory.",
+    "SchemaFact logging remains metadata; preflight UNVERIFIED is not authority.",
+    "New migrations SQL must reach the actual program wheel/image; editable-source Store tests and SAFEBOX offline6 do not prove program packaging.",
+    "Incoming linux_gate budget10800/UTF8 proc-stat and UID broker ceiling11100 affect harness identity; no UID/request ABI widening inferred.",
+    "Actual SI5 handler integration, SI7 stored charter, SI9 confirmed publisher+sequence, account binding/factory, ARM P0/target and full phase gates/review/verified merge/release/deploy remain OPEN."
+  ],
+  "frozen_source": {
+    "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+    "file_count": 1891,
+    "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+    "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\manifest.json",
+    "manifest_sha256": "98cbc7b0b5effbf914c8d306f360bf9cc823758c43e60f08b8a7bb01f0a16328",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\source"
+  },
+  "merge": {
+    "commit": "4ff151a48b0ff0f5d364ce92985571c1461cb704",
+    "merge_base": "bcb28a30ff7ad2ebabb770790cc7043a65dd57e5",
+    "parents": [
+      "dfab36e3a1ed55d02a59921818fe75bfd2ba632a",
+      "d742abe05a6e73d0771af6c061add5c1624b57c1"
+    ]
+  },
+  "native_collection": "UNRUN; no collected-case-count claim",
+  "native_execution": "UNRUN_BY_THIS_WORKER; ROOT judges actual Linux counts/status/source identity",
+  "retained_inputs": {
+    "protected_Windows2_helper_observation2": "incoming main did not touch them; separately-owned pending deltas are not qualified/overwritten by this packet",
+    "safebox_loader_runtime_manifest_lock": "unchanged and explicitly hashed; full-offline ROOT6 remains bounded reusable on its original inputs",
+    "scope_brain_and_scope_sb": "exact P6-parent inputs unchanged by incoming main"
+  },
+  "schema_version": 1,
+  "selector_node_count": 29,
+  "selectors": [
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+    "tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models",
+    "tests/unit/service/test_app.py::test_fake_runtime_exchange_time_is_explicitly_unavailable",
+    "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget",
+    "tests/unit/service/test_execution_store.py::test_missing_or_unchecked_configuration_is_refused_before_external_owners",
+    "tests/unit/service/test_execution_store.py::test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor",
+    "tests/unit/service/test_execution_store.py::test_service_normal_heartbeat_lifecycle_uses_real_store_without_claiming_preflight_ready",
+    "tests/unit/service/test_execution_store.py::test_service_startup_audit_failure_never_starts_market_and_releases_actual_store",
+    "tests/unit/config/test_defaults.py::test_every_key_with_a_default_appears_in_the_settings",
+    "tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row",
+    "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+    "tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry",
+    "tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults",
+    "tests/unit/config/test_brain_keys.py::test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local_week_unset",
+    "tests/unit/config/test_brain_keys.py::test_every_new_key_is_class_h_and_ai_never_without_new_namespace",
+    "tests/unit/config/test_journal_keys.py::test_promoted_defaults_are_exactly_the_five_old_literals_and_not_still_deferred",
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect",
+    "tests/unit/brain/test_admin.py::test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation",
+    "tests/unit/brain/test_pack_builder.py::test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green",
+    "tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip",
+    "tests/unit/brain/test_record_v2.py::test_v2_terminal_has_an_independent_literal_golden_and_exact_pair",
+    "tests/unit/brain/test_record_v2.py::test_mixed_history_checkpoint_rotation_and_actual_reopen",
+    "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+    "tests/unit/brain/test_invocation_wire.py::test_invocation_composite_is_additive_and_keeps_the_exact_native_request",
+    "tests/unit/brain/test_wire.py::test_the_golden_frame_of_a_cancel",
+    "tests/unit/brain/test_wire.py::test_money_travels_as_canonical_decimal_text",
+    "tests/unit/brain/test_runner_startup.py::test_stale_or_noncanonical_observation_is_refused"
+  ],
+  "source_sha256": {
+    "config/settings/defaults.export.toml": "af68dab776b787e6ccae69030089b84023684a15cb441c6db79aeecc3f8beca0",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "scripts/linux_uid_peer_fixture.py": "2b57a4b6fe9afbf5b2150b17ea26fd1d5fc582e3ec764a8667e90a51c916c073",
+    "src/trader/adapters/base/transport/__init__.py": "4d3796ea5cc7645e9d1e32e69686ad662e7a9da439e1a05ec1a5000d066b92ac",
+    "src/trader/adapters/base/transport/ratelimit.py": "dec4bedb80f50821f1bb5b6944d9bd733d4fb6d481184a43a3846a8a37d4c4e3",
+    "src/trader/adapters/binance/budget.py": "3ecf102b83a2faaedbab2379841d34c0fe6545d3d406399d0f57cf95c7285a71",
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader/agent/brain/runtime.py": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4",
+    "src/trader/config/brain_keys.py": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2",
+    "src/trader/config/deferred.py": "08434a3efa346b26911b5a0da313d5d6dd4eb6ff068bfe58da181333a24a6e47",
+    "src/trader/config/export.py": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d",
+    "src/trader/config/keys.py": "ea99df1ef3c652887cd53c66f6fc6e2d9a49d1f76e1f95d4f2d68d27de73b7e7",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/risk/durable_repository.py": "45e8ce848c87e9bf9ff489b5e30bc8035fe08c76044d283c9687d7aec0047f8f",
+    "src/trader/risk/durable_state.py": "cb56150c0ec1151e472d7c7a0c11f117cefa8e44e34bf8308d1c3712878ed649",
+    "src/trader/risk/engine.py": "27fc76b4ad11d2f0994418e82a9dd71d513b67f8e7d701bc9b917ec2287bad7c",
+    "src/trader/risk/inputs.py": "e65bf6ef3f065ed4ac95a9327e6f132524e06bafab24d6b5143dda0f2b5191c9",
+    "src/trader/risk/market_source.py": "c6279ff6ceb0f970beb78aac03f3e4dc657f90a46de00302beeddf6346632ff8",
+    "src/trader/risk/memory_store.py": "d6fcf76b53620a3ac0f117a490ffe01e8d11f5644e6ec82fced9d88b9648a725",
+    "src/trader/risk/prepared.py": "9ea14f73b0f3f825a40faed9127e858a9f5be4bbd8918fa48a733678529e33c2",
+    "src/trader/store/__init__.py": "3867e9596ef503cfb5de3fb61d77216525135c6b42dfef57f47b4f12d5ae31da",
+    "src/trader/store/audit_db.py": "6e4f05429ba92365c7cec09cf521519a8be71f407330d323c6b277e8c22f31fa",
+    "src/trader/store/authorizer.py": "d2908b8bda136b04638558c0540a843ea977b11f8ee41986f880ff5d5a8acd1b",
+    "src/trader/store/journal_db.py": "4eaa6b465e54e86e0e53bb11669fd155715c8741b82d06f1094f182459e6edbc",
+    "src/trader/store/migrate.py": "3639c6704e5fdd79efeb01ee21f93629633229c0fe0db028a617eaeb1fa96bfd",
+    "src/trader/store/repos/amendments.py": "136f8e7cc63014447faad0f40a36b6bbf9528bce82662bd4485d1d0c03126f18",
+    "src/trader/store/repos/base.py": "800e38fc70f52402f35e76c6ae0b1cf7c4f4968a0c6c9301aa07e7255c314542",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/store/repos/execution.py": "ca9ad443a8152b591ee0f31a244951fce50420b724ca1a9c63f8391927b0d2d1",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/native.py": "ad742419c29f98683668dca1b9124cb60149dc977810fd2cdfa13bc25ae055f2",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/store/repos/reconciliation.py": "cfdd2fe82498fdbde2e66e2c5e32067e1753823328bd93dec95b0d3b6e8ae82b",
+    "src/trader/store/repos/reservations.py": "5052e6601c6b6ea48bb81d62c3ba9b140ec4dc4b622b2d724ea37b8daa3610d4",
+    "src/trader/store/repos/risk.py": "bb9d9856d080002ee8ec9b8211210fd989f7898bdfd0f04d20148a6cc0efd726",
+    "src/trader/store/repos/risk_publication.py": "aba6ffa05a60ad8ddfdae13c56148fe19e58ca6358ff337ab9d1a88a5f1edead",
+    "src/trader/store/runtime.py": "0477922fd902a9859da612b022be46e413f7311c44428f7dcf8d26b9a1e0af09",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/sys/service/app.py": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f",
+    "src/trader/sys/service/brain.py": "14be30c886a572182481e10ae975c93d6cfbad1afbedc0126f8b8a29efc12bff",
+    "src/trader/sys/service/brain_admin.py": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787",
+    "src/trader/sys/service/brain_market.py": "9cfa0a03acb8c06481166f07f423d8cc571a568038fb41ac5cb42b26e04a5e52",
+    "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/exec_machine.py": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+    "src/trader_domain/exec_publication.py": "5efdbaaab02f3eb2179f17357c2a6022387a2a85156bf76eecdfdd05ab41cde6",
+    "src/trader_domain/rate_budget.py": "6acc9e9377b2894f63a2443c6901c94980adf8c92ecf19127bb78a2c8ed41fb6",
+    "src/trader_domain/recon_model.py": "02ef7f44d188ace70998a3a96490d2f6e34abdf02e6e1638e9457e54905658c5",
+    "src/trader_domain/risk_book.py": "32ba69d65b4ec710aa608bcfc5c5654f20cef7ddb003cb72ecb214ee0db33c47",
+    "src/trader_domain/risk_intent.py": "210c46aae85e998d94ce698a9538eba883e4876cfc1feeea54da04a20da020bf",
+    "src/trader_domain/risk_records.py": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38",
+    "src/trader_domain/risk_scope.py": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85",
+    "src/trader_domain/risk_verdict.py": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "src/trader_domain/venue_amend.py": "28ccc26c859f095f960bb2ffb8162f7d3a57deafd6b4c786ab4e3b3680968485",
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "src/trader_safebox/data/MANIFEST.toml": "97afe7dd78404a5c1e45180fa135fbbe7e7b65f0107869a832919d0d372d265a",
+    "tests/architecture/rules/contracts.py": "6f4e0d7f0311d13997be327ff28bebe3dbf0d8dafa21ce261ad40d9f96dbcbde",
+    "tests/architecture/rules/exec_static.py": "1eaa455a411262c4153cbe5465632fd0c08fd1e371f7a452607337503d6f6c2e",
+    "tests/architecture/rules/scope.py": "3da128ada7eb68d2b3bd7a00c7ebdd340bc1c9495acca6b46f80e51b24713060",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/scope_sb.py": "f95b28219b0bfce2ceba5082fc321acd268864b4e874b5e2bbca7a411b282713",
+    "tests/architecture/test_exec_static.py": "b483d850dd8f003ad0ae9d2d05a55b7bdb4a19ac3e482a49febc8c97983ddb43",
+    "tests/architecture/test_import_contracts.py": "77d04d4ef4881b3f10cf8df43a2efe1a3a2ff858cef7184c235b317a915ffa07",
+    "tests/architecture/test_tripwires.py": "e1859a018dd92e1117c08490ec8bbacd8ff503fc6f855d246f89e6573f5c4914",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+    "tests/unit/brain/test_admin.py": "1af1e271a001ae24c6e6fabc19aa68e77a9f75b0eb8aa72880b5c7e8112bd452",
+    "tests/unit/brain/test_invocation_runtime.py": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34",
+    "tests/unit/brain/test_invocation_wire.py": "fd4fe0bb66b3c59ae5fc85214fe9a23d15a880d26d762da7b3292101567917ae",
+    "tests/unit/brain/test_pack_builder.py": "0fcb04dc25c5ff8f4724791fc4836f365f5f1dbd0c2d5d9d418b442f4dcf8093",
+    "tests/unit/brain/test_record_v2.py": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4",
+    "tests/unit/brain/test_records.py": "e0d461c5d94c650e1a7e2fa1fc925509539b32da2d126293dcf1ae521e52a436",
+    "tests/unit/brain/test_runner_startup.py": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
+    "tests/unit/brain/test_wire.py": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+    "tests/unit/config/test_brain_keys.py": "9d5086751b36369fcfe08b2c149ee96a62811d2f8cf9f884706ee9307e0a7909",
+    "tests/unit/config/test_defaults.py": "78cce6df914a80c9d62207dfc42a13c3d0d8e816d33efef17ed7805407fc4f62",
+    "tests/unit/config/test_export_and_scan.py": "533f9ff8f8d421282d5d873be2ea7a9e511dafd04fb3dacd6344dcfac0310e04",
+    "tests/unit/config/test_journal_keys.py": "4f3a0f94a74c95cc9db55ce74a675daa861946d782a3dbd2b890a772e17628d2",
+    "tests/unit/config/test_properties.py": "c5501b84bf47c3d611c4adc49e3262ef031010235b12f999d0f7a3c3a649e009",
+    "tests/unit/service/test_app.py": "1c2f859edb6cd8849c8d82479c6764639eedc808f5f2ee22d462fcfa0f7e0899",
+    "tests/unit/service/test_execution_store.py": "fa850c23e25525cb01bcaf6c4edc1bfb734c50661e62aebbe40ecd49d37a4857"
+  },
+  "status": "AST_VALIDATED_INPUT_QUALIFICATION_ONLY_NATIVE_UNRUN",
+  "worker_actions": "Only this explicitly authorized cache JSON written. No source/docs/test/Git mutation, native/model/network/provider/credential action."
+}

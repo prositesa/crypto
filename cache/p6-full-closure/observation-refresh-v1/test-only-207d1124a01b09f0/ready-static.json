@@ -1,0 +1,159 @@
+{
+  "status": "TEST_ONLY_STATIC_GREEN_NATIVE_NOTRUN_PRODUCTION_FROZEN",
+  "claim": "72a7b9d6c",
+  "source_pins": {
+    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "tests/unit/deploy/test_brain_startup.py": "207d1124a01b09f04f2abbe4e66c43faba60e2e6f063883a74e8ff590f7c016c"
+  },
+  "preimage_pins": {
+    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "tests/unit/deploy/test_brain_startup.py": "a8db1915a3da5147709f408019cd3391c82a036913f6f21832992e974aa2dd45"
+  },
+  "existing_functions_AST_exact": [
+    "test_actual_clean_raw_status_is_the_only_completion_shape_admitted",
+    "test_actual_root_and_uid1120_are_required_before_any_production_connection",
+    "test_an_actual_different_version_stays_different_until_policy_rejects_it",
+    "test_eof_failure_or_missing_cleanup_is_not_a_version_observation",
+    "test_forged_mediator_payload_does_not_substitute_for_measured_output",
+    "test_missing_or_unbounded_native_probe_limits_stay_held",
+    "test_native_nonroot_peer_cannot_impersonate_the_helper_and_receives_no_request",
+    "test_no_desired_version_is_invented_for_missing_wrong_or_extra_output",
+    "test_termination_reaps_the_actual_owned_child_instead_of_one_wnohang_probe",
+    "test_unconfirmed_owned_child_is_retained_as_held_cleanup_debt",
+    "test_version_is_extracted_from_actual_bytes_and_patterns_match_l0"
+  ],
+  "all_existing_cases_payloads_assertions_unchanged": true,
+  "production_preimage_byte_exact": true,
+  "new_functions": [
+    "_check_refresh_interleaving",
+    "_check_refreshed_target",
+    "_interleave_refresh",
+    "_native_observation_refresh",
+    "_native_observation_refresh_main",
+    "_read_observation_as_runner",
+    "_refresh_stat",
+    "test_observation_publisher_refuses_actual_nonroot_ancestry_before_writing"
+  ],
+  "ordinary_selectors": [
+    "tests/unit/deploy/test_brain_startup.py::test_observation_publisher_refuses_actual_nonroot_ancestry_before_writing"
+  ],
+  "ordinary_case_count": 1,
+  "literal_selector_AST_preflight": true,
+  "reserved_request_absent": true,
+  "native_commands": [
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "read"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "content"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "mode"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "inode"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "symlink"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "removed"
+    ]
+  ],
+  "native_expected_terminal_schema": {
+    "status": "ROOT_OBSERVATION_REFRESH_PASS (successful oracle) or ROOT_OBSERVATION_REFRESH_FAILED (actual failing oracle; process remains nonzero)",
+    "case": "one literal case",
+    "controls": [
+      "actual_root_observation_refresh_<case>"
+    ],
+    "evidence": "actual before/interleaved stat integers including atime; synthetic old/new bytes hex; read case actual UID1131 raw waitpid status0; successful read refresh final stat",
+    "fixture_removed": true,
+    "production_release_accepted": false
+  },
+  "native_fixture_prefix": "/run/brain-observation-fixture-",
+  "native_control_count": 6,
+  "positive_oracle": "real root0444 previous observation with atime0; real child drops groups and real/effective UID/GID1131, reads exact previous bytes; actual atime must advance and all dev/ino/uid/gid/fullmode/nlink/size/mtime_ns/ctime_ns remain exact; publisher must successfully replace with exact canonical successor bytes",
+  "negative_oracles": {
+    "content": "append valid JSON whitespace then restore0444; real size+1/sameinode/mode; exact OBSERVATION_TARGET_CHANGED before replacing",
+    "mode": "chmod0400/sameinode+size; exact refusal",
+    "inode": "atomic same-byte regular-file replacement, mode0444 and same mtime_ns; actual inode differs; exact refusal",
+    "symlink": "replace target with real symlink to synthetic sentinel; exact refusal and sentinel intact",
+    "removed": "unlink target between snapshots; exact refusal and no successor published"
+  },
+  "scheduling_hook": "Only _write_all interleave after real temporary write. _target, os.stat/lstat/fstat, UID, atime, identity predicates, and clocks are never mocked. Fixture path selection alone is injected.",
+  "expected_first_stage": "Read control is a desired-success oracle, not an expected-failure assertion. ROOT must run unchanged production first; any failed atime-change precondition is unqualified, never faked.",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-207d1124a01b09f0\\0.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-207d1124a01b09f0\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\mypy-cache",
+        "tests/unit/deploy/test_brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\test-only-207d1124a01b09f0\\2.txt",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "input_pins": {
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "native": "NOTRUN_BY_WORKER",
+  "Git_HANDOFF_services_provider_CLI_credentials": "NOT_TOUCHED",
+  "remaining": "ROOT freeze/new ordinary1 and ROOT6 causal controls against frozen79447142; production repair only after actual proof or explicit release; same reviewer disposition remains OPEN",
+  "phase6_accepted": false
+}

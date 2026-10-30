@@ -1,0 +1,83 @@
+{
+  "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+  "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+  "file_count": 1891,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-WINDOWS-HANDLE-AND-OBS-GUARD-7e9",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_image_context.py::test_windows_native_birth_and_change_bind_despite_python_ctime_disagreement",
+    "tests/unit/deploy/test_image_context.py::test_windows_full_metadata_and_native_timestamp_correlation_are_required",
+    "tests/unit/deploy/test_image_context.py::test_windows_reader_refuses_changed_native_birth_write_change_or_attributes",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_brain_startup.py::test_observation_publisher_refuses_actual_nonroot_ancestry_before_writing"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-WINDOWS-HANDLE-AND-OBS-GUARD-7e9",
+    "--",
+    "tests/unit/deploy/test_image_context.py::test_windows_native_birth_and_change_bind_despite_python_ctime_disagreement",
+    "tests/unit/deploy/test_image_context.py::test_windows_full_metadata_and_native_timestamp_correlation_are_required",
+    "tests/unit/deploy/test_image_context.py::test_windows_reader_refuses_changed_native_birth_write_change_or_attributes",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_brain_startup.py::test_observation_publisher_refuses_actual_nonroot_ancestry_before_writing"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 30.579026599996723,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-WINDOWS-HANDLE-AND-OBS-GUARD-7e9",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T09:21:31.014450+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78656,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.6,
+        "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}",
+        "files": 1891,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 19
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "576ace4b3f8f66fe4a893041e2b4bfe30e4a0ba98df1a095a33f63e279760f4c"
+}

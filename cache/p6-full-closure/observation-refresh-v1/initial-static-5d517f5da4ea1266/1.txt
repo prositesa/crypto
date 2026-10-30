@@ -1,0 +1,49 @@
+complex-structure: `_native_observation_refresh` is too complex (15 > 12)
+   --> tests\unit\deploy\test_brain_startup.py:214:5
+    |
+214 | def _native_observation_refresh(root: Path, case: str, evidence: dict[str, object]) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+215 |     """Test the publisher leaf with synthetic JSON and real Linux root metadata."""
+216 |     provider = "claude_cli"
+    |
+
+too-many-statements: Too many statements (106 > 50)
+   --> tests\unit\deploy\test_brain_startup.py:214:5
+    |
+214 | def _native_observation_refresh(root: Path, case: str, evidence: dict[str, object]) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+215 |     """Test the publisher leaf with synthetic JSON and real Linux root metadata."""
+216 |     provider = "claude_cli"
+    |
+
+too-many-statements: Too many statements (61 > 50)
+   --> tests\unit\deploy\test_brain_startup.py:239:13
+    |
+237 |         scheduled = False
+238 |
+239 |         def write_then_interleave(descriptor: int, data: bytes) -> None:
+    |             ^^^^^^^^^^^^^^^^^^^^^
+240 |             nonlocal scheduled
+241 |             write_all(descriptor, data)  # The temporary successor is really written.
+    |
+
+os-replace: [*] `os.replace()` should be replaced by `Path.replace()`
+   --> tests\unit\deploy\test_brain_startup.py:260:17
+    |
+258 |                 replacement.chmod(0o444)
+259 |                 os.utime(replacement, ns=(0, staged.st_mtime_ns))
+260 |                 os.replace(replacement, target)
+    |                 ^^^^^^^^^^
+261 |             elif case == "symlink":
+262 |                 sentinel = observations / "sentinel-fixture.json"
+    |
+help: Replace with `Path(...).replace(...)`
+    |
+259 |                 os.utime(replacement, ns=(0, staged.st_mtime_ns))
+    -                 os.replace(replacement, target)
+260 +                 Path(replacement).replace(target)
+261 |             elif case == "symlink":
+    |
+
+Found 4 errors.
+[*] 1 fixable with the `--fix` option.

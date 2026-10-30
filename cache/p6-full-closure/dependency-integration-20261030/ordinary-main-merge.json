@@ -1,0 +1,68 @@
+{
+  "head": "4ff151a48b0ff0f5d364ce92985571c1461cb704",
+  "parents": [
+    "dfab36e3a1ed55d02a59921818fe75bfd2ba632a",
+    "d742abe05a6e73d0771af6c061add5c1624b57c1"
+  ],
+  "tree": "233055d33dcb7569877c879d60e4c2c67257e2d5",
+  "staged_incoming_files": 198,
+  "source_AST_parse": true,
+  "scoped_static_checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader/sys/service/app.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/config/test_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader/sys/service/app.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/config/test_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+        "--follow-imports=silent",
+        "--strict",
+        "src/trader/sys/service/app.py",
+        "tests/unit/config/test_defaults.py",
+        "tests/unit/config/test_properties.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "active_WIP_excluded": [
+    "deploy/router/brain_startup.py",
+    "scripts/deploy/build_image_context.py",
+    "tests/unit/deploy/test_brain_startup.py",
+    "tests/unit/deploy/test_image_context.py"
+  ],
+  "status": "M scripts/deploy/build_image_context.py\n M tests/unit/deploy/test_brain_startup.py\n M tests/unit/deploy/test_image_context.py",
+  "qualification": "INTERNAL_INTEGRATION_SOURCE_ONLY; affectedarchitecture/native/fullgates/review/target/verifiedmainPRmerge/release/deploy OPEN",
+  "user_decision_record": "docs/spec/readme-answers.md 2026-10-30 phases10-20dependencyreference"
+}

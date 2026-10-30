@@ -9,20 +9,23 @@ versioned cleanup receipt. Unknown/failed cleanup latches this client HELD.
 from __future__ import annotations
 
 import asyncio
+import errno
 import fcntl
 import hashlib
 import json
 import os
 import re
+import secrets
 import socket
 import stat
 import struct
 import sys
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
+from trader_safebox.attestd.identity import ContextIdentity
 from trader_safebox.attestd.protocol import MAX_CALL_BYTES, BoundCall, encode_call
 from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.spawn_profile import SCHEMALESS_KIND_NAMES, LaunchProfile
@@ -35,6 +38,7 @@ if TYPE_CHECKING:
 
 HELPER_SOCKET: Final = Path("/run/brain/helper.sock")
 _ATTESTD_GID: Final = 1120
+_ATTESTD_UID: Final = 1120
 _SOCKET_MODE: Final = 0o660
 _RECEIPT_CAP: Final = 1024
 _RIGHTS_CAP: Final = 64
@@ -53,6 +57,33 @@ _INTEGER: Final = struct.Struct("i")
 _ACCOUNT: Final = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
 _CALL_ID: Final = re.compile(r"cal_[0-9A-HJKMNP-TV-Z]{26}")
 _CONTEXT_SHA: Final = re.compile(r"[0-9a-f]{64}")
+_CLOCK_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_CLOCK_NAMESPACE: Final = re.compile(r"time:\[[1-9][0-9]{0,19}\]")
+_CLOCK_FIELDS: Final = frozenset(
+    {
+        "helper_reply",
+        "helper_version",
+        "nonce",
+        "peer_pid",
+        "peer_uid",
+        "peer_start_ticks",
+        "boot_id",
+        "time_namespace",
+        "measured_mono_ns",
+        "peer_proc_dev",
+        "peer_proc_ino",
+        "peer_ns_dev",
+        "peer_ns_ino",
+    }
+)
+_CLOCK_VERSION: Final = 2
+_CLOCK_LOCAL_CAP: Final = 8192
+_CLOCK_OFFSET_CAP: Final = 4096
+_CLOCK_BOOT_CAP: Final = 37
+_CLOCK_START_INDEX: Final = 19
+_CLOCK_OFFSET_ROWS: Final = 2
+_CLOCK_OFFSET_COLUMNS: Final = 3
+_UINT64_MAX: Final = 2**64 - 1
 _REASONS: Final = frozenset(
     {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
 )
@@ -366,6 +397,284 @@ def authenticate_root(connection: socket.socket) -> None:
         raise HelperHeldError("IMAGE root peer required")
 
 
+def _local_inode(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _local_read(descriptor: int, cap: int) -> bytes:
+    before = os.fstat(descriptor)
+    if not stat.S_ISREG(before.st_mode):
+        raise HelperHeldError("local clock anchor refused")
+    data = bytearray()
+    while len(data) <= cap:
+        part = os.read(descriptor, cap + 1 - len(data))
+        if not part:
+            break
+        data.extend(part)
+    if len(data) > cap or _local_inode(os.fstat(descriptor)) != _local_inode(before):
+        raise HelperHeldError("local clock anchor changed")
+    return bytes(data)
+
+
+def _local_file(directory: int, name: str, cap: int) -> bytes:
+    descriptor = os.open(
+        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        before = _local_inode(os.fstat(descriptor))
+        value = _local_read(descriptor, cap)
+        if _local_inode(os.stat(name, dir_fd=directory, follow_symlinks=False)) != before:
+            raise HelperHeldError("local clock path changed")
+        return value
+    finally:
+        os.close(descriptor)
+
+
+def _local_start(data: bytes, pid: int) -> int:
+    prefix, separator, tail = data.rpartition(b") ")
+    columns = tail.split()
+    if (
+        not separator
+        or not prefix.startswith(str(pid).encode("ascii") + b" (")
+        or len(columns) <= _CLOCK_START_INDEX
+        or len(columns[0]) != 1
+        or columns[0] not in {b"R", b"S", b"D", b"T", b"t", b"W", b"P", b"I"}
+        or re.fullmatch(rb"[0-9]+", columns[_CLOCK_START_INDEX]) is None
+    ):
+        raise HelperHeldError("local process clock identity refused")
+    value = int(columns[_CLOCK_START_INDEX])
+    if not 0 < value <= _MAX_NS:
+        raise HelperHeldError("local process clock identity refused")
+    return value
+
+
+def _local_feature(directory: int, name: str, *, link: bool) -> str | None:
+    flags = (os.O_PATH if link else os.O_RDONLY | os.O_NONBLOCK) | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        descriptor = os.open(name, flags, dir_fd=directory)
+    except FileNotFoundError as error:
+        if error.errno != errno.ENOENT:
+            raise
+        return None  # Absence is DATA only until a native Root proof agrees.
+    try:
+        info = os.fstat(descriptor)
+        if link:
+            if not stat.S_ISLNK(info.st_mode):
+                raise HelperHeldError("local namespace link refused")
+            value = os.readlink("", dir_fd=descriptor)
+            if _CLOCK_NAMESPACE.fullmatch(value) is None:
+                raise HelperHeldError("local namespace link refused")
+        else:
+            raw = _local_read(descriptor, _CLOCK_OFFSET_CAP)
+            rows = [row.split() for row in raw.splitlines()]
+            if len(rows) != _CLOCK_OFFSET_ROWS or {row[0] for row in rows if row} != {
+                b"monotonic",
+                b"boottime",
+            }:
+                raise HelperHeldError("local clock offsets refused")
+            for row in rows:
+                if (
+                    len(row) != _CLOCK_OFFSET_COLUMNS
+                    or re.fullmatch(rb"-?[0-9]+", row[1]) is None
+                    or re.fullmatch(rb"[0-9]+", row[2]) is None
+                    or not 0 <= int(row[2]) < _NANOSECONDS
+                ):
+                    raise HelperHeldError("local clock offsets refused")
+            value = hashlib.sha256(raw).hexdigest()
+        if _local_inode(os.fstat(descriptor)) != _local_inode(info) or (
+            _local_inode(os.stat(name, dir_fd=directory, follow_symlinks=False))
+            != _local_inode(info)
+        ):
+            raise HelperHeldError("local clock feature changed")
+        return value
+    finally:
+        os.close(descriptor)
+
+
+@dataclass(frozen=True, slots=True)
+class _LocalSnapshot:
+    pid: int
+    start_ticks: int
+    boot_id: str
+    root: tuple[int, ...]
+    process: tuple[int, ...]
+    namespaces: tuple[int, ...]
+    features: tuple[str | None, str | None, str | None]
+
+
+class _LocalClockView:
+    """Actual held local anchors, matched to Root's independently native proc proof."""
+
+    def __init__(self) -> None:
+        if sys.platform != "linux" or os.getresuid() != (_ATTESTD_UID,) * 3:
+            raise HelperHeldError("clock measurement requires actual attestd UID")
+        self.pid = os.getpid()
+        self.descriptors: list[int] = []
+        flags = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        try:
+            self.descriptors.append(os.open("/proc", flags))
+            self.descriptors.append(os.open(str(self.pid), flags, dir_fd=self.descriptors[0]))
+            self.descriptors.append(os.open("ns", flags, dir_fd=self.descriptors[1]))
+            self.identities = tuple(_local_inode(os.fstat(fd)) for fd in self.descriptors)
+            self.snapshot()
+        except BaseException:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        _close(self.descriptors)
+        self.descriptors.clear()
+
+    def _boot(self) -> str:
+        held: list[int] = []
+        directory = self.descriptors[0]
+        flags = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        try:
+            for name in ("sys", "kernel", "random"):
+                opened = os.open(name, flags, dir_fd=directory)
+                held.append(opened)
+                info = os.fstat(opened)
+                if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+                    raise HelperHeldError("local kernel boot ancestry refused")
+                directory = opened
+            raw = _local_file(directory, "boot_id", _CLOCK_BOOT_CAP)
+            if not raw.endswith(b"\n"):
+                raise HelperHeldError("local kernel boot identity refused")
+            value = raw[:-1].decode("ascii")
+            if _CLOCK_BOOT.fullmatch(value) is None:
+                raise HelperHeldError("local kernel boot identity refused")
+            return value
+        finally:
+            _close(held)
+
+    def snapshot(self) -> _LocalSnapshot:
+        if (
+            len(self.descriptors) != _PIPE_COUNT
+            or os.getpid() != self.pid
+            or os.getresuid() != (_ATTESTD_UID,) * 3
+        ):
+            raise HelperHeldError("local clock process changed")
+        root, process, namespaces = self.descriptors
+        actual = tuple(_local_inode(os.fstat(fd)) for fd in self.descriptors)
+        paths = (
+            Path("/proc").lstat(),
+            os.stat(str(self.pid), dir_fd=root, follow_symlinks=False),
+            os.stat("ns", dir_fd=process, follow_symlinks=False),
+        )
+        if actual != self.identities or tuple(_local_inode(info) for info in paths) != actual:
+            raise HelperHeldError("local clock directory changed")
+        if any(not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022 for info in paths):
+            raise HelperHeldError("local clock directory refused")
+        if paths[0].st_uid != 0 or os.readlink("self", dir_fd=root) != str(self.pid):
+            raise HelperHeldError("local proc view refused")
+        start = _local_start(_local_file(process, "stat", _CLOCK_LOCAL_CAP), self.pid)
+        features = (
+            _local_feature(namespaces, "time", link=True),
+            _local_feature(namespaces, "time_for_children", link=True),
+            _local_feature(process, "timens_offsets", link=False),
+        )
+        if any(value is None for value in features) and features != (None, None, None):
+            raise HelperHeldError("partial local clock feature view refused")
+        return _LocalSnapshot(
+            self.pid, start, self._boot(), actual[0], actual[1], actual[2], features
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class _ClockProof:
+    raw: bytes
+    nonce: str
+    view: _LocalClockView
+    snapshot: _LocalSnapshot
+    before_ns: int
+    received_ns: int
+    seal: str
+
+
+def _proof_seal(
+    raw: bytes, nonce: str, snapshot: _LocalSnapshot, before_ns: int, received_ns: int
+) -> str:
+    # Local cache-integrity DATA, not a signature or a source of authority.
+    data = _encode(
+        {
+            "raw": raw.decode("ascii"),
+            "nonce": nonce,
+            "snapshot": asdict(snapshot),
+            "before_ns": before_ns,
+            "received_ns": received_ns,
+        }
+    )
+    return hashlib.sha256(data).hexdigest()
+
+
+def _clock_reply(
+    raw: bytes, nonce: str, snapshot: _LocalSnapshot, before: int, after: int
+) -> dict[str, object]:
+    try:
+        value = json.loads(raw.decode("ascii"), object_pairs_hook=_pairs, parse_constant=_constant)
+    except (ValueError, UnicodeError, RecursionError):
+        raise HelperHeldError("IMAGE clock metadata refused") from None
+    if type(value) is not dict or set(value) != _CLOCK_FIELDS or _encode(value) != raw:
+        raise HelperHeldError("IMAGE clock metadata schema refused")
+    if type(nonce) is not str or _CONTEXT_SHA.fullmatch(nonce) is None:
+        raise HelperHeldError("IMAGE clock nonce refused")
+    row = cast("dict[str, object]", value)
+    native_fields = (
+        "peer_pid",
+        "peer_uid",
+        "peer_start_ticks",
+        "measured_mono_ns",
+        "peer_proc_dev",
+        "peer_proc_ino",
+        "peer_ns_dev",
+        "peer_ns_ino",
+    )
+    if any(type(row[name]) is not int for name in native_fields):
+        raise HelperHeldError("IMAGE clock native fields refused")
+    root_mono = cast("int", row["measured_mono_ns"])
+    if (
+        row["helper_reply"] != "CLOCK"
+        or type(row["helper_version"]) is not int
+        or row["helper_version"] != _CLOCK_VERSION
+        or row["nonce"] != nonce
+        or row["peer_uid"] != _ATTESTD_UID
+        or row["peer_pid"] != snapshot.pid
+        or row["peer_start_ticks"] != snapshot.start_ticks
+        or row["boot_id"] != snapshot.boot_id
+        or not before <= root_mono <= after <= _MAX_NS
+    ):
+        raise HelperHeldError("IMAGE clock peer identity refused")
+    anchors = {
+        "peer_proc_dev": snapshot.process[0],
+        "peer_proc_ino": snapshot.process[1],
+        "peer_ns_dev": snapshot.namespaces[0],
+        "peer_ns_ino": snapshot.namespaces[1],
+    }
+    if any(
+        not 0 <= cast("int", row[name]) <= _UINT64_MAX or row[name] != expected
+        for name, expected in anchors.items()
+    ):
+        raise HelperHeldError("IMAGE clock native anchors differ")
+    # All-absent local DATA becomes a domain only after the actual Root owner
+    # has independently proved native proc/global absence and domain equality.
+    domain = "kernel-global" if snapshot.features == (None, None, None) else snapshot.features[0]
+    if type(row["time_namespace"]) is not str or row["time_namespace"] != domain:
+        raise HelperHeldError("IMAGE clock current domain differs")
+    return row
+
+
+async def _clock_frame(connection: socket.socket, deadline: int, clock: Clock) -> bytes:
+    length = _LENGTH.unpack(await _read_exact(connection, _LENGTH.size, deadline, clock))[0]
+    if not 0 < length <= _RECEIPT_CAP:
+        raise HelperHeldError("IMAGE clock metadata bound refused")
+    raw = await _read_exact(connection, length, deadline, clock)
+    payload, ancillary, flags = await _message(connection, 1, deadline, clock)
+    _close(_rights(ancillary))
+    if payload or ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        raise HelperHeldError("IMAGE clock metadata must end without rights or trailing DATA")
+    return raw
+
+
 def validate_account_binding(
     binding: AccountBinding | None, profile: LaunchProfile, *, call: BoundCall | None = None
 ) -> dict[str, object]:
@@ -548,10 +857,110 @@ class HelperClient:
         self.frame_timeout_ms = _timeout(frame_timeout_ms)
         self.cleanup_timeout_ms = _timeout(cleanup_timeout_ms)
         self._held = False
+        self._clock_cache: _ClockProof | None = None
+        self._clock_view: _LocalClockView | None = None
         now(clock)
 
     def hold(self) -> None:
         self._held = True
+        self.close_identity()
+
+    def close_identity(self) -> None:
+        # Descriptor ownership is separate from cache DATA: even a corrupt
+        # cache cannot redirect cleanup to an arbitrary object or descriptor.
+        view, self._clock_view = self._clock_view, None
+        self._clock_cache = None
+        if view is not None:
+            view.close()
+
+    async def measure(self) -> ContextIdentity:
+        """One actual Root-authenticated metadata RPC, never inside a credential stream.
+
+        Root proves the native proc/domain equality. Local inode/boot/start and
+        nonce/bracket checks bind its reply to this process, not a supplied PID.
+        Only this path can populate the private ephemeral proof cache.
+        """
+        if self._held:
+            raise HelperHeldError("IMAGE clock transport held")
+        view = _LocalClockView()
+        connection: socket.socket | None = None
+        retained = False
+        try:
+            first = view.snapshot()
+            nonce = secrets.token_hex(32)
+            data = _encode({"helper_mode": "CLOCK", "helper_version": 2, "nonce": nonce})
+            before = now(self.clock)
+            deadline = before + self.frame_timeout_ms * _MILLISECONDS
+            connection = await self._connect(deadline)
+            authenticate_root(connection)
+            async with asyncio.timeout(max(0, deadline - now(self.clock)) / _NANOSECONDS):
+                await asyncio.get_running_loop().sock_sendall(
+                    connection, _LENGTH.pack(len(data)) + data
+                )
+                raw = await _clock_frame(connection, deadline, self.clock)
+            authenticate_root(connection)
+            second = view.snapshot()
+            received = now(self.clock)
+            if first != second or received > deadline:
+                raise HelperHeldError("IMAGE clock local anchors changed")
+            row = _clock_reply(raw, nonce, second, before, received)
+            stamp = now(self.clock)
+            if not received <= stamp <= deadline:
+                raise HelperHeldError("IMAGE clock validation deadline")
+            proof = _ClockProof(
+                raw,
+                nonce,
+                view,
+                second,
+                before,
+                stamp,
+                _proof_seal(raw, nonce, second, before, stamp),
+            )
+            self.close_identity()
+            self._clock_cache = proof
+            self._clock_view = view
+            retained = True
+            return ContextIdentity(second.boot_id, cast("str", row["time_namespace"]), stamp)
+        except (OSError, ValueError, TypeError, AttributeError, OverflowError):
+            self.close_identity()
+            raise HelperHeldError("IMAGE native clock measurement unavailable") from None
+        finally:
+            if connection is not None:
+                connection.close()
+            if not retained:
+                view.close()
+
+    async def measure_cached(self) -> ContextIdentity:
+        """Local cached-proof validation only. No connect, RPC, fallback or launch."""
+        proof = self._clock_cache
+        if self._held or type(proof) is not _ClockProof:
+            self.close_identity()
+            raise HelperHeldError("IMAGE native clock proof unavailable")
+        try:
+            if (
+                type(proof.view) is not _LocalClockView
+                or proof.view is not self._clock_view
+                or type(proof.snapshot) is not _LocalSnapshot
+            ):
+                raise HelperHeldError("IMAGE native clock proof shape refused")
+            if proof.seal != _proof_seal(
+                proof.raw, proof.nonce, proof.snapshot, proof.before_ns, proof.received_ns
+            ):
+                raise HelperHeldError("IMAGE native clock proof changed")
+            actual = proof.view.snapshot()
+            stamp = now(self.clock)
+            if actual != proof.snapshot or not (
+                0 <= stamp - proof.received_ns <= self.frame_timeout_ms * _MILLISECONDS
+            ):
+                raise HelperHeldError("IMAGE native clock proof expired or changed")
+            row = _clock_reply(proof.raw, proof.nonce, actual, proof.before_ns, proof.received_ns)
+            root_mono = cast("int", row["measured_mono_ns"])
+            if not 0 <= stamp - root_mono <= self.frame_timeout_ms * _MILLISECONDS:
+                raise HelperHeldError("IMAGE native clock proof is stale")
+            return ContextIdentity(actual.boot_id, cast("str", row["time_namespace"]), stamp)
+        except (OSError, ValueError, TypeError, AttributeError, OverflowError):
+            self.close_identity()
+            raise HelperHeldError("IMAGE native clock cached proof refused") from None
 
     async def _connect(self, deadline: int) -> socket.socket:
         if sys.platform != "linux" or self._held:
@@ -666,10 +1075,12 @@ class HelperClient:
             return await self._start(data, HandoffKind.CALL, duration)
         if accounts is None:
             raise HelperHeldError("authenticated account owner unavailable")
+        if await accounts.for_call(call) != binding:
+            raise HelperHeldError("account call context changed before connect")
 
         async def revalidate() -> None:
             if (
-                await accounts.for_call(call) != binding
+                await accounts.revalidate(binding, call.profile, call=call) != binding
                 or _request(call, rendered, binding) != data
             ):
                 raise HelperHeldError("account call context changed before send")
@@ -694,9 +1105,11 @@ class HelperClient:
         if accounts is None or binding is None:
             raise HelperHeldError("authenticated account owner unavailable")
         data = _encode({"helper_mode": "LOGIN", "provider": profile.provider, **context})
+        if await accounts.bind(profile, binding.account_id) != binding:
+            raise HelperHeldError("account login context changed before connect")
 
         async def revalidate() -> None:
-            current = await accounts.bind(profile, binding.account_id)
+            current = await accounts.revalidate(binding, profile)
             profile.require_ready()
             row.__post_init__()
             if current != binding or validate_account_binding(binding, profile) != context:

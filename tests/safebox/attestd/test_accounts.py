@@ -9,11 +9,13 @@ and require zero request bytes when the independently re-read context changes.
 from __future__ import annotations
 
 import asyncio
+import errno
 import hashlib
 import json
 import os
 import socket
 import stat
+import struct
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -345,6 +347,14 @@ class SyntheticAccounts:
         return self.binding
 
     async def for_call(self, _call: BoundCall) -> AccountBinding:
+        # The fresh pre-connect check sees the original context; only the
+        # cached post-connect read observes this fixture's mutation/retirement.
+        return decode(row())
+
+    async def revalidate(
+        self, _binding: AccountBinding, _profile: LaunchProfile, *, call: BoundCall | None = None
+    ) -> AccountBinding:
+        del call
         if self.retired:
             raise owner.AccountContextError("synthetic retired context")
         return self.binding
@@ -474,6 +484,9 @@ class DataIdentity:
     async def measure(self) -> owner.ContextIdentity:
         return self.value
 
+    async def measure_cached(self) -> owner.ContextIdentity:
+        return self.value
+
 
 @pytest.mark.parametrize(
     ("measured", "after"),
@@ -509,3 +522,358 @@ def test_constructed_or_mutated_binding_has_no_context_override_authority(field:
     object.__setattr__(binding, field, invalid[field])
     with pytest.raises(helper.HelperHeldError):
         helper.validate_account_binding(binding, bound().profile, call=bound())
+
+
+def clock_snapshot(*, global_data: bool = False) -> helper._LocalSnapshot:
+    directory = stat.S_IFDIR | 0o511
+    return helper._LocalSnapshot(
+        os.getpid(),
+        12,
+        BOOT,
+        (5, 6, directory, 0, 0),
+        (5, 7, directory, 1120, 1120),
+        (5, 8, directory, 1120, 1120),
+        (None, None, None) if global_data else (DOMAIN, "time:[67890]", "a" * 64),
+    )
+
+
+def clock_row(nonce: str, snapshot: helper._LocalSnapshot) -> dict[str, object]:
+    return {
+        "helper_reply": "CLOCK",
+        "helper_version": 2,
+        "nonce": nonce,
+        "peer_pid": snapshot.pid,
+        "peer_uid": 1120,
+        "peer_start_ticks": snapshot.start_ticks,
+        "boot_id": snapshot.boot_id,
+        "time_namespace": "kernel-global" if snapshot.features[0] is None else snapshot.features[0],
+        "measured_mono_ns": NOW,
+        "peer_proc_dev": snapshot.process[0],
+        "peer_proc_ino": snapshot.process[1],
+        "peer_ns_dev": snapshot.namespaces[0],
+        "peer_ns_ino": snapshot.namespaces[1],
+    }
+
+
+@pytest.mark.parametrize("global_data", [False, True])
+def test_clock_reply_data_exact13_binds_nonce_process_domain_and_native_anchors(
+    global_data: bool,
+) -> None:
+    snapshot = clock_snapshot(global_data=global_data)
+    value = clock_row("b" * 64, snapshot)
+    assert len(value) == 13
+    assert helper._clock_reply(helper._encode(value), "b" * 64, snapshot, NOW, NOW) == value
+    # These are codec DATA assertions, never native global-namespace evidence.
+    value["time_namespace"] = DOMAIN if global_data else "kernel-global"
+    with pytest.raises(helper.HelperHeldError):
+        helper._clock_reply(helper._encode(value), "b" * 64, snapshot, NOW, NOW)
+
+
+@pytest.mark.parametrize(
+    ("field", "invalid"),
+    [
+        ("helper_reply", "helper.exit"),
+        ("helper_version", True),
+        ("helper_version", 1),
+        ("nonce", "c" * 64),
+        ("peer_uid", 0),
+        ("peer_pid", 0),
+        ("peer_start_ticks", 13),
+        ("peer_start_ticks", True),
+        ("boot_id", "87654321-1234-1234-1234-123456789abc"),
+        ("measured_mono_ns", NOW - 1),
+        ("measured_mono_ns", NOW + 1),
+        ("peer_proc_dev", 2**64),
+        ("peer_proc_ino", -1),
+        ("peer_ns_dev", True),
+        ("peer_ns_ino", 9),
+    ],
+)
+def test_clock_reply_data_mismatch_never_becomes_a_native_identity(
+    field: str,
+    invalid: object,
+) -> None:
+    snapshot = clock_snapshot()
+    value = clock_row("b" * 64, snapshot)
+    value[field] = invalid
+    with pytest.raises(helper.HelperHeldError):
+        helper._clock_reply(helper._encode(value), "b" * 64, snapshot, NOW, NOW)
+
+
+def test_clock_reply_data_refuses_duplicate_extra_noncanonical_and_exit_schemas() -> None:
+    snapshot = clock_snapshot()
+    raw = helper._encode(clock_row("b" * 64, snapshot))
+    mutations = [
+        raw + b"\n",
+        raw.replace(b'"nonce":', b'"nonce": '),
+        raw[:-1] + b',"nonce":"' + b"b" * 64 + b'"}',
+        helper._encode({**clock_row("b" * 64, snapshot), "cleanup": "COMPLETE"}),
+        helper._encode({"type": "helper.exit", "version": 1, "cleanup": "COMPLETE"}),
+    ]
+    for data in mutations:
+        with pytest.raises(helper.HelperHeldError):
+            helper._clock_reply(data, "b" * 64, snapshot, NOW, NOW)
+
+
+@pytest.mark.parametrize("partial", [b"", b"\x00\x00", b"\x00\x00\x00\x0a{}"])
+def test_actual_clock_frame_eof_or_partial_prefix_body_is_never_success(partial: bytes) -> None:
+    async def run() -> None:
+        local, remote = socket.socketpair()
+        local.settimeout(0.0)
+        remote.sendall(partial)
+        remote.close()
+        clock = SystemClock()
+        try:
+            with pytest.raises(helper.HelperError):
+                await helper._clock_frame(local, helper.now(clock) + 1_000_000_000, clock)
+        finally:
+            local.close()
+
+    asyncio.run(run())
+
+
+def test_actual_clock_frame_closes_every_received_right_and_refuses_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    closed: list[int] = []
+    original = helper._close
+
+    def close_owned(descriptors: tuple[int, ...] | list[int]) -> None:
+        closed.extend(descriptors)
+        original(descriptors)
+
+    monkeypatch.setattr(helper, "_close", close_owned)
+
+    async def run() -> None:
+        local, remote = socket.socketpair()
+        read_fd, write_fd = os.pipe()
+        local.settimeout(0.0)
+        try:
+            raw = b"{}"
+            remote.sendmsg(
+                [struct.pack("!I", len(raw)) + raw],
+                [(socket.SOL_SOCKET, socket.SCM_RIGHTS, struct.pack("i", read_fd))],
+            )
+            remote.close()
+            clock = SystemClock()
+            with pytest.raises(helper.HelperError):
+                await helper._clock_frame(local, helper.now(clock) + 1_000_000_000, clock)
+            assert len(closed) == 1
+            with pytest.raises(OSError, match="Bad file descriptor") as caught:
+                os.fstat(closed[0])
+            assert caught.value.errno == errno.EBADF
+            assert os.fstat(read_fd).st_ino > 0  # Sender still owns its original pipe.
+        finally:
+            local.close()
+            remote.close()
+            os.close(read_fd)
+            os.close(write_fd)
+
+    asyncio.run(run())
+
+
+class StaticClock:
+    """Synthetic DATA clock; never a production native measurement owner."""
+
+    def __init__(self) -> None:
+        self.value = NOW
+
+    def now_utc_ns(self) -> int:
+        return NOW
+
+    def monotonic_ns(self) -> int:
+        return self.value
+
+
+class SyntheticClockView:
+    """Explicit native-view bypass ONLY for codec/socket tests below."""
+
+    def __init__(self) -> None:
+        self.value = clock_snapshot()
+        self.closed = False
+
+    def snapshot(self) -> helper._LocalSnapshot:
+        assert not self.closed
+        return self.value
+
+    def close(self) -> None:
+        self.closed = True
+
+
+async def read_peer(connection: socket.socket, size: int) -> bytes:
+    parts = bytearray()
+    while len(parts) < size:
+        part = await asyncio.get_running_loop().sock_recv(connection, size - len(parts))
+        assert part
+        parts.extend(part)
+    return bytes(parts)
+
+
+async def synthetic_clock_measure(
+    client: helper.HelperClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> owner.ContextIdentity:
+    # No Root/native identity acceptance: the Root peer and local view are
+    # explicitly bypassed. Framing, random nonce, parser and real sockets run.
+    monkeypatch.setattr(helper, "_LocalClockView", SyntheticClockView)
+    monkeypatch.setattr(helper, "authenticate_root", lambda _connection: None)
+    local, remote = socket.socketpair()
+    local.settimeout(0.0)
+    remote.settimeout(0.0)
+
+    async def connect(_deadline: int) -> socket.socket:
+        return local
+
+    monkeypatch.setattr(client, "_connect", connect)
+
+    async def peer() -> None:
+        async with asyncio.timeout(1):
+            length = struct.unpack("!I", await read_peer(remote, 4))[0]
+            request_data = await read_peer(remote, length)
+            packet = json.loads(request_data)
+            assert set(packet) == {"helper_mode", "helper_version", "nonce"}
+            assert packet["helper_mode"] == "CLOCK"
+            assert packet["helper_version"] == 2
+            assert len(packet["nonce"]) == 64
+            reply = helper._encode(clock_row(packet["nonce"], clock_snapshot()))
+            await asyncio.get_running_loop().sock_sendall(
+                remote, struct.pack("!I", len(reply)) + reply
+            )
+            remote.close()
+
+    task = asyncio.create_task(peer())
+    try:
+        value = await client.measure()
+        await task
+        return value
+    finally:
+        local.close()
+        remote.close()
+        if not task.done():
+            task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.parametrize("mutation", ["expiry", "anchor", "seal"])
+def test_synthetic_clock_cache_rechecks_anchors_age_and_integrity_without_rpc(
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    async def run() -> None:
+        clock = StaticClock()
+        client = helper.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        try:
+            measured = await synthetic_clock_measure(client, monkeypatch)
+            assert measured == owner.ContextIdentity(BOOT, DOMAIN, NOW)
+
+            async def no_rpc(_deadline: int) -> socket.socket:
+                raise AssertionError("cached measurement attempted a nested CLOCK RPC")
+
+            monkeypatch.setattr(client, "_connect", no_rpc)
+            assert await client.measure_cached() == measured
+            proof = client._clock_cache
+            assert proof is not None
+            if mutation == "expiry":
+                clock.value += client.frame_timeout_ms * 1_000_000 + 1
+            elif mutation == "anchor":
+                object.__setattr__(proof.view, "value", replace(proof.snapshot, start_ticks=13))
+            else:
+                object.__setattr__(proof, "received_ns", proof.received_ns + 1)
+            with pytest.raises(helper.HelperHeldError):
+                await client.measure_cached()
+            assert client._clock_cache is None
+        finally:
+            client.close_identity()
+
+    asyncio.run(run())
+
+
+def test_synthetic_local_view_does_not_bypass_actual_foreign_root_peer_before_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert os.getuid() != 0
+    monkeypatch.setattr(helper, "_LocalClockView", SyntheticClockView)
+
+    async def run() -> None:
+        client = helper.HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        local, remote = socket.socketpair()
+        local.settimeout(0.0)
+        remote.settimeout(0.0)
+
+        async def connect(_deadline: int) -> socket.socket:
+            return local
+
+        monkeypatch.setattr(client, "_connect", connect)
+        try:
+            # authenticate_root itself is real SO_PEERCRED and is not patched.
+            with pytest.raises(helper.HelperHeldError):
+                await client.measure()
+            async with asyncio.timeout(1):
+                assert await asyncio.get_running_loop().sock_recv(remote, 1) == b""
+            assert client._clock_cache is None
+        finally:
+            local.close()
+            remote.close()
+            client.close_identity()
+
+    asyncio.run(run())
+
+
+def test_synthetic_postconnect_cached_expiry_sends_zero_credential_bytes_and_no_clock_rpc(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        clock = StaticClock()
+        client = helper.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        traces: list[str] = []
+        local, remote = socket.socketpair()
+        local.settimeout(0.0)
+        remote.settimeout(0.0)
+        binding = decode(row())
+        try:
+            await synthetic_clock_measure(client, monkeypatch)
+            clock.value += client.frame_timeout_ms * 1_000_000 - 10
+
+            class Accounts(SyntheticAccounts):
+                async def for_call(self, _call: BoundCall) -> AccountBinding:
+                    traces.append("fresh-before-connect")
+                    return binding
+
+                async def revalidate(
+                    self,
+                    _binding: AccountBinding,
+                    _profile: LaunchProfile,
+                    *,
+                    call: BoundCall | None = None,
+                ) -> AccountBinding:
+                    del call
+                    traces.append("cached-only-after-connect")
+                    await client.measure_cached()
+                    return binding
+
+            async def connect(_deadline: int) -> socket.socket:
+                traces.append("credential-connect")
+                clock.value += 11
+                return local
+
+            monkeypatch.setattr(client, "_connect", connect)
+            with pytest.raises(helper.HelperHeldError):
+                await client.start_call(
+                    bound(),
+                    render_prompt(bound(), "SYNTHETIC charter DATA"),
+                    binding,
+                    accounts=Accounts(binding),
+                )
+            assert traces == [
+                "fresh-before-connect",
+                "credential-connect",
+                "cached-only-after-connect",
+            ]
+            async with asyncio.timeout(1):
+                assert await asyncio.get_running_loop().sock_recv(remote, 1) == b""
+        finally:
+            local.close()
+            remote.close()
+            client.close_identity()
+
+    asyncio.run(run())

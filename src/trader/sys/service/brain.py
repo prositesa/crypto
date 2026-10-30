@@ -26,8 +26,14 @@ from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_cycle import production_cycle
-from trader.sys.service.brain_installation import InstallationUnavailableError, installed_specs
+from trader.sys.service.brain_installation import (
+    InstallationUnavailableError,
+    _boot_id as installation_boot_id,
+    _time_namespace as installation_clock_domain,
+    installed_specs,
+)
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
@@ -265,6 +271,13 @@ def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, Provide
     return catalog
 
 
+class _CoreContextIdentityReader:
+    """Fixed Core native measurements; no caller namespace or verification flag."""
+
+    def measure(self) -> ContextIdentity:
+        return ContextIdentity(installation_boot_id(), installation_clock_domain())
+
+
 def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
@@ -285,9 +298,11 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             prompt_guard=looks_like_secret,
             charter_hash=None,
         )
-        runtime.bind_invocations(CoreInvocationProducer(journal, clock))
+        contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
+        runtime.bind_login_contexts(contexts)
+        runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
         settings_file = SettingsFile(brain_directory, journal, settings)
-        admin = BrainAdmin(settings, runtime, settings_file)
+        admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         return BrainService(
             runtime, server, journal, log, packs=packs, admin=admin, settings_file=settings_file

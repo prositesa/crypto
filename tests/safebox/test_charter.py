@@ -30,7 +30,7 @@ from trader_safebox.gate import web
 from trader_safebox.gate.admission import AcceptedConnection, Admission, AdmissionError
 from trader_safebox.gate.conn import FrameError
 from trader_safebox.gate.web import DEVICE_LIFETIME_NS, DeviceError, Devices, cookie_sha, serve_web
-from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTransaction
 
 COOKIE = "synthetic-device-cookie-no-credential"
 BASELINE = b"Synthetic approved-baseline DATA, never production authority.\n"
@@ -680,3 +680,61 @@ def test_durable_transaction_cannot_silently_use_normal_or_disabled_sync(state: 
         state.ledger._db.execute("PRAGMA synchronous=FULL")
     with state.ledger.transaction() as transaction:
         assert transaction.rows("SELECT 1") == ((1,),)
+
+
+def advance_after_actual_approval_append(
+    state: State, target_ns: int, monkeypatch: pytest.MonkeyPatch
+) -> list[int]:
+    """Run the real SQLite appender first; only then advance the owned test clock."""
+    native_append = state.ledger.append_in
+    appended: list[int] = []
+
+    def crosses_deadline(
+        transaction: LedgerTransaction, kind: str, fields: Mapping[str, str | int | bool]
+    ) -> int:
+        seq = native_append(transaction, kind, fields)
+        if kind == LedgerKind.CHARTER_APPROVED:
+            assert transaction.rows("SELECT kind FROM ledger WHERE seq = ?", (seq,)) == (
+                (LedgerKind.CHARTER_APPROVED.value,),
+            )
+            appended.append(seq)
+            state.clock.value = target_ns
+        return seq
+
+    monkeypatch.setattr(state.ledger, "append_in", crosses_deadline)
+    return appended
+
+
+def test_proposal_expiring_after_actual_audit_append_rolls_back_everything(
+    state: State, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = proposal(state)
+    assert found.expires_ns < state.clock.value + DEVICE_LIFETIME_NS
+    before = snapshot(state)
+    appended = advance_after_actual_approval_append(state, found.expires_ns, monkeypatch)
+    with synthetic_web() as lease:
+        answer = state.store.approve(lease, COOKIE, decision_args(found))
+    assert appended  # The actual new audit row existed inside the transaction.
+    assert answer == {"type": "charter.refused", "format": 1, "code": "EXPIRED"}
+    assert snapshot(state) == before
+    assert state.store.read_core() == BASELINE
+    assert state.store.pending_receipts() == ()
+
+
+def test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid(
+    state: State, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    found = proposal(state)
+    assert found.expires_ns < state.clock.value + DEVICE_LIFETIME_NS
+    appended = advance_after_actual_approval_append(state, found.expires_ns - 1, monkeypatch)
+    with synthetic_web() as lease:
+        answer = state.store.approve(lease, COOKIE, decision_args(found))
+        assert appended
+        assert answer["type"] == "charter.receipt"
+        assert answer["action"] == "APPROVED"
+        assert answer["delivery"] == "PENDING"
+        state.clock.value = found.expires_ns
+        assert state.store.approve(lease, COOKIE, decision_args(found)) == answer
+    assert state.store.read_core() == CHANGED
+    assert state.store.pending_receipts() == (answer,)
+    assert len(state.ledger.rows(LedgerKind.CHARTER_APPROVED)) == 1

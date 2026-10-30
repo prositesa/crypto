@@ -649,6 +649,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.4 tls.portal_leaf; PC2-08; SI5-c",
         "Checks the CSR's proof of possession and builds the portal leaf; root only, 1 per 24 h.",
     ),
+    Grant(
+        "src/trader_safebox/ledger.py",
+        "SCOPE-STREAM",
+        "literal 'DELETE'",
+        SB_PLAN + " SI7; 4.8 same sbox.db transaction",
+        "Closed local SQL mutation verb in LedgerTransaction.change; no venue route or IO.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -708,6 +715,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 

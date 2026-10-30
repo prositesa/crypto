@@ -1,0 +1,73 @@
+{
+ "label": "P8-REVIEW-BEFORE-d4d",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory",
+  "failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[invalid short tail]",
+  "failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!]"
+ ],
+ "started_utc": "2026-10-30T02:15:22.042091+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62332,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.1,
+   "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+   "files": 1636,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory",
+      "kind": "failed",
+      "fingerprint": "5ea5615e152a52e36243a7d33ee3bbb98a08e59e5867ca45334b702cb4c5a859",
+      "lines": [
+       "E       AssertionError: assert '6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896' == '0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea'",
+       "E",
+       "E         - 0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea",
+       "E         + 6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[invalid short tail]",
+      "kind": "failed",
+      "fingerprint": "84e053a125323de8db7588a6d27424bb36f69a848482001eca323fd072acf28e",
+      "lines": [
+       "E       Failed: DID NOT RAISE QualificationError"
+      ]
+     },
+     {
+      "id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!]",
+      "kind": "failed",
+      "fingerprint": "84e053a125323de8db7588a6d27424bb36f69a848482001eca323fd072acf28e",
+      "lines": [
+       "E       Failed: DID NOT RAISE QualificationError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

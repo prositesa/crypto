@@ -1,0 +1,953 @@
+unformatted: File would be reformatted
+   --> scripts\qualify_agy_artifact.py:1:91
+    |
+    - """Qualify a downloaded official agy Linux-arm64 archive without installing or running it.
+    -
+    - Phase 8 / brain B10 input preparation only. The caller obtains the manifest through Google's
+    - official installer. Matching its checksum is not a release signature, an observed CLI version,
+    - a production tree pin, or proof of account custody. No network or provider call is made here.
+    - """
+    -
+    - import argparse
+    - import gzip
+    - import hashlib
+    - import json
+    - import re
+    - import stat
+    - import struct
+    - import tarfile
+    - from collections.abc import Sequence
+    - from pathlib import Path
+    - from typing import BinaryIO, Final, cast
+    - from urllib.parse import urlsplit
+    -
+    - MAX_ARCHIVE_BYTES: Final = 256 * 1024 * 1024
+    - MAX_BINARY_BYTES: Final = 256 * 1024 * 1024
+    - MAX_TAR_BYTES: Final = 512 * 1024 * 1024
+    - MAX_MANIFEST_BYTES: Final = 64 * 1024
+    - CHUNK_BYTES: Final = 64 * 1024
+    - EXECUTABLE_MODE: Final = 0o755
+    - ELF_HEADER_BYTES: Final = 64
+    - ELF_AARCH64: Final = 183
+    -
+    -
+    - class QualificationError(ValueError):
+    -     """A closed diagnostic, without printing archive or manifest contents."""
+    -
+    -
+    - def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+    -     result: dict[str, object] = {}
+    -     for key, value in items:
+    -         if key in result:
+    -             raise QualificationError("MANIFEST_DUPLICATE_KEY")
+    -         result[key] = value
+    -     return result
+    -
+    -
+    - def _constant(_value: str) -> object:
+    -     raise QualificationError("MANIFEST_NONFINITE")
+    -
+    -
+    - def _manifest(path: Path) -> tuple[dict[str, str], str]:
+    -     with path.open("rb") as stream:
+    -         raw = stream.read(MAX_MANIFEST_BYTES + 1)
+    -     if len(raw) > MAX_MANIFEST_BYTES:
+    -         raise QualificationError("MANIFEST_SIZE")
+    -     try:
+    -         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+    -     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+    -         raise QualificationError("MANIFEST_JSON") from exc
+    -     if not isinstance(value, dict):
+    -         raise QualificationError("MANIFEST_OBJECT")
+    -     fields: dict[str, str] = {}
+    -     for name in ("version", "url", "sha512"):
+    -         field = value.get(name)
+    -         if type(field) is not str:
+    -             raise QualificationError("MANIFEST_FIELD")
+    -         fields[name] = field
+    -     if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", fields["version"]) is None:
+    -         raise QualificationError("MANIFEST_VERSION")
+    -     if re.fullmatch(r"[0-9a-f]{128}", fields["sha512"]) is None:
+    -         raise QualificationError("MANIFEST_HASH")
+    -     try:
+    -         url = urlsplit(fields["url"])
+    -     except ValueError as exc:
+    -         raise QualificationError("MANIFEST_URL") from exc
+    -     if (
+    -         url.scheme != "https"
+    -         or url.netloc != "storage.googleapis.com"
+    -         or not url.path.startswith("/antigravity-public/antigravity-cli/")
+    -         or not url.path.endswith("/cli_linux_arm64.tar.gz")
+    -         or url.query
+    -         or url.fragment
+    -     ):
+    -         raise QualificationError("MANIFEST_URL")
+    -     return fields, hashlib.sha256(raw).hexdigest()
+    -
+    -
+    - def _hashes(path: Path) -> tuple[int, str, str]:
+    -     info = path.lstat()
+    -     if not stat.S_ISREG(info.st_mode):
+    -         raise QualificationError("ARCHIVE_NOT_REGULAR")
+    -     if not 0 < info.st_size <= MAX_ARCHIVE_BYTES:
+    -         raise QualificationError("ARCHIVE_SIZE")
+    -     sha256, sha512 = hashlib.sha256(), hashlib.sha512()
+    -     total = 0
+    -     with path.open("rb") as stream:
+    -         while chunk := stream.read(CHUNK_BYTES):
+    -             total += len(chunk)
+    -             if total > MAX_ARCHIVE_BYTES:
+    -                 raise QualificationError("ARCHIVE_SIZE")
+    -             sha256.update(chunk)
+    -             sha512.update(chunk)
+    -     if total != info.st_size:
+    -         raise QualificationError("ARCHIVE_CHANGED")
+    -     return total, sha256.hexdigest(), sha512.hexdigest()
+    -
+    -
+    - class _BoundedReader:
+    -     """Bound decompressed tar headers, padding and content, including gzip bombs."""
+    -
+    -     def __init__(self, stream: BinaryIO) -> None:
+    -         self.stream = stream
+    -         self.total = 0
+    -
+    -     def read(self, size: int) -> bytes:
+    -         value = self.stream.read(min(size, MAX_TAR_BYTES - self.total + 1))
+    -         self.total += len(value)
+    -         if self.total > MAX_TAR_BYTES:
+    -             raise QualificationError("TAR_SIZE")
+    -         return value
+    -
+    -
+    - def _binary(member: tarfile.TarInfo, archive: tarfile.TarFile) -> dict[str, object]:
+    -     if (
+    -         member.name != "antigravity"
+    -         or member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
+    -         or member.linkname
+    -         or member.sparse is not None
+    -     ):
+    -         raise QualificationError("ARCHIVE_ENTRY")
+    -     if member.mode != EXECUTABLE_MODE:
+    -         raise QualificationError("BINARY_MODE")
+    -     if not ELF_HEADER_BYTES <= member.size <= MAX_BINARY_BYTES:
+    -         raise QualificationError("BINARY_SIZE")
+    -     stream = archive.extractfile(member)
+    -     if stream is None:
+    -         raise QualificationError("BINARY_MISSING")
+    -     with stream:
+    -         header = stream.read(ELF_HEADER_BYTES)
+    -         if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
+    -             raise QualificationError("BINARY_ELF")
+    -         kind, machine, version = struct.unpack_from("<HHI", header, 16)
+    -         if machine != ELF_AARCH64 or kind not in (2, 3) or version != 1:
+    -             raise QualificationError("BINARY_ARCH")
+    -         digest = hashlib.sha256(header)
+    -         size = len(header)
+    -         while chunk := stream.read(CHUNK_BYTES):
+    -             size += len(chunk)
+    -             if size > MAX_BINARY_BYTES:
+    -                 raise QualificationError("BINARY_SIZE")
+    -             digest.update(chunk)
+    -     if size != member.size:
+    -         raise QualificationError("BINARY_TRUNCATED")
+    -     return {"path": "bin/agy", "bytes": size, "sha256": digest.hexdigest(), "mode": "0755"}
+    -
+    -
+    - def _inventory(path: Path) -> list[dict[str, object]]:
+    -     inventory: list[dict[str, object]] = []
+    -     try:
+    -         with gzip.open(path, "rb") as compressed:
+    -             bounded = _BoundedReader(cast("BinaryIO", compressed))
+    -             with tarfile.open(
+    -                 fileobj=cast("BinaryIO", bounded), mode="r|", ignore_zeros=True
+    -             ) as tar:
+    -                 for member in tar:
+    -                     if inventory:
+    -                         raise QualificationError("ARCHIVE_MULTIPLE_ENTRIES")
+    -                     inventory.append(_binary(member, tar))
+    -     except (OSError, EOFError, tarfile.TarError) as exc:
+    -         raise QualificationError("ARCHIVE_FORMAT") from exc
+    -     if not inventory:
+    -         raise QualificationError("ARCHIVE_EMPTY")
+    -     return inventory
+    -
+    -
+    - def qualify(manifest: Path, artifact: Path) -> dict[str, object]:
+    -     """Hash before and after bounded inspection; never extract a filesystem entry."""
+    -     fields, manifest_sha256 = _manifest(manifest)
+    -     before = _hashes(artifact)
+    -     if before[2] != fields["sha512"]:
+    -         raise QualificationError("VENDOR_HASH_MISMATCH")
+    -     inventory = _inventory(artifact)
+    -     if _hashes(artifact) != before:
+    -         raise QualificationError("ARCHIVE_CHANGED")
+    -     return {
+    -         "status": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+    -         "declared_version": fields["version"],
+    -         "source_url": fields["url"],
+    -         "manifest_sha256": manifest_sha256,
+    -         "archive_bytes": before[0],
+    -         "archive_sha256": before[1],
+    -         "vendor_sha512": before[2],
+    -         "platform": "linux_arm64",
+    -         "elf_header": "ELF64 little-endian AArch64",
+    -         "candidate_inventory": inventory,
+    -         "runtime_version_observed": None,
+    -         "production_tree_sha256": None,
+    -         "executed": False,
+    -         "installed": False,
+    -     }
+    -
+    -
+    - def main(argv: Sequence[str] | None = None) -> int:
+    -     parser = argparse.ArgumentParser(description=__doc__)
+    -     parser.add_argument("--manifest", type=Path, required=True)
+    -     parser.add_argument("--artifact", type=Path, required=True)
+    -     args = parser.parse_args(argv)
+    -     try:
+    -         report = qualify(args.manifest, args.artifact)
+    -     except (QualificationError, OSError) as exc:
+    -         reason = str(exc) if isinstance(exc, QualificationError) else "INPUT_IO"
+    -         print(json.dumps({"status": "REFUSED", "reason": reason}))
+    -         return 1
+    -     print(json.dumps(report, sort_keys=True, indent=2))
+    -     return 0
+    -
+    -
+    - if __name__ == "__main__":
+    -     raise SystemExit(main())
+1   + """Qualify a downloaded official agy Linux-arm64 archive without installing or running it.
+2   +
+3   + Phase 8 / brain B10 input preparation only. The caller obtains the manifest through Google's
+4   + official installer. Matching its checksum is not a release signature, an observed CLI version,
+5   + a production tree pin, or proof of account custody. No network or provider call is made here.
+6   + """
+7   +
+8   + import argparse
+9   + import gzip
+10  + import hashlib
+11  + import json
+12  + import re
+13  + import stat
+14  + import struct
+15  + import tarfile
+16  + from collections.abc import Sequence
+17  + from pathlib import Path
+18  + from typing import BinaryIO, Final, cast
+19  + from urllib.parse import urlsplit
+20  +
+21  + MAX_ARCHIVE_BYTES: Final = 256 * 1024 * 1024
+22  + MAX_BINARY_BYTES: Final = 256 * 1024 * 1024
+23  + MAX_TAR_BYTES: Final = 512 * 1024 * 1024
+24  + MAX_MANIFEST_BYTES: Final = 64 * 1024
+25  + CHUNK_BYTES: Final = 64 * 1024
+26  + EXECUTABLE_MODE: Final = 0o755
+27  + ELF_HEADER_BYTES: Final = 64
+28  + ELF_AARCH64: Final = 183
+29  +
+30  +
+31  + class QualificationError(ValueError):
+32  +     """A closed diagnostic, without printing archive or manifest contents."""
+33  +
+34  +
+35  + def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+36  +     result: dict[str, object] = {}
+37  +     for key, value in items:
+38  +         if key in result:
+39  +             raise QualificationError("MANIFEST_DUPLICATE_KEY")
+40  +         result[key] = value
+41  +     return result
+42  +
+43  +
+44  + def _constant(_value: str) -> object:
+45  +     raise QualificationError("MANIFEST_NONFINITE")
+46  +
+47  +
+48  + def _manifest(path: Path) -> tuple[dict[str, str], str]:
+49  +     with path.open("rb") as stream:
+50  +         raw = stream.read(MAX_MANIFEST_BYTES + 1)
+51  +     if len(raw) > MAX_MANIFEST_BYTES:
+52  +         raise QualificationError("MANIFEST_SIZE")
+53  +     try:
+54  +         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+55  +     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+56  +         raise QualificationError("MANIFEST_JSON") from exc
+57  +     if not isinstance(value, dict):
+58  +         raise QualificationError("MANIFEST_OBJECT")
+59  +     fields: dict[str, str] = {}
+60  +     for name in ("version", "url", "sha512"):
+61  +         field = value.get(name)
+62  +         if type(field) is not str:
+63  +             raise QualificationError("MANIFEST_FIELD")
+64  +         fields[name] = field
+65  +     if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", fields["version"]) is None:
+66  +         raise QualificationError("MANIFEST_VERSION")
+67  +     if re.fullmatch(r"[0-9a-f]{128}", fields["sha512"]) is None:
+68  +         raise QualificationError("MANIFEST_HASH")
+69  +     try:
+70  +         url = urlsplit(fields["url"])
+71  +     except ValueError as exc:
+72  +         raise QualificationError("MANIFEST_URL") from exc
+73  +     if (
+74  +         url.scheme != "https"
+75  +         or url.netloc != "storage.googleapis.com"
+76  +         or not url.path.startswith("/antigravity-public/antigravity-cli/")
+77  +         or not url.path.endswith("/cli_linux_arm64.tar.gz")
+78  +         or url.query
+79  +         or url.fragment
+80  +     ):
+81  +         raise QualificationError("MANIFEST_URL")
+82  +     return fields, hashlib.sha256(raw).hexdigest()
+83  +
+84  +
+85  + def _hashes(path: Path) -> tuple[int, str, str]:
+86  +     info = path.lstat()
+87  +     if not stat.S_ISREG(info.st_mode):
+88  +         raise QualificationError("ARCHIVE_NOT_REGULAR")
+89  +     if not 0 < info.st_size <= MAX_ARCHIVE_BYTES:
+90  +         raise QualificationError("ARCHIVE_SIZE")
+91  +     sha256, sha512 = hashlib.sha256(), hashlib.sha512()
+92  +     total = 0
+93  +     with path.open("rb") as stream:
+94  +         while chunk := stream.read(CHUNK_BYTES):
+95  +             total += len(chunk)
+96  +             if total > MAX_ARCHIVE_BYTES:
+97  +                 raise QualificationError("ARCHIVE_SIZE")
+98  +             sha256.update(chunk)
+99  +             sha512.update(chunk)
+100 +     if total != info.st_size:
+101 +         raise QualificationError("ARCHIVE_CHANGED")
+102 +     return total, sha256.hexdigest(), sha512.hexdigest()
+103 +
+104 +
+105 + class _BoundedReader:
+106 +     """Bound decompressed tar headers, padding and content, including gzip bombs."""
+107 +
+108 +     def __init__(self, stream: BinaryIO) -> None:
+109 +         self.stream = stream
+110 +         self.total = 0
+111 +
+112 +     def read(self, size: int) -> bytes:
+113 +         value = self.stream.read(min(size, MAX_TAR_BYTES - self.total + 1))
+114 +         self.total += len(value)
+115 +         if self.total > MAX_TAR_BYTES:
+116 +             raise QualificationError("TAR_SIZE")
+117 +         return value
+118 +
+119 +
+120 + def _binary(member: tarfile.TarInfo, archive: tarfile.TarFile) -> dict[str, object]:
+121 +     if (
+122 +         member.name != "antigravity"
+123 +         or member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
+124 +         or member.linkname
+125 +         or member.sparse is not None
+126 +     ):
+127 +         raise QualificationError("ARCHIVE_ENTRY")
+128 +     if member.mode != EXECUTABLE_MODE:
+129 +         raise QualificationError("BINARY_MODE")
+130 +     if not ELF_HEADER_BYTES <= member.size <= MAX_BINARY_BYTES:
+131 +         raise QualificationError("BINARY_SIZE")
+132 +     stream = archive.extractfile(member)
+133 +     if stream is None:
+134 +         raise QualificationError("BINARY_MISSING")
+135 +     with stream:
+136 +         header = stream.read(ELF_HEADER_BYTES)
+137 +         if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
+138 +             raise QualificationError("BINARY_ELF")
+139 +         kind, machine, version = struct.unpack_from("<HHI", header, 16)
+140 +         if machine != ELF_AARCH64 or kind not in (2, 3) or version != 1:
+141 +             raise QualificationError("BINARY_ARCH")
+142 +         digest = hashlib.sha256(header)
+143 +         size = len(header)
+144 +         while chunk := stream.read(CHUNK_BYTES):
+145 +             size += len(chunk)
+146 +             if size > MAX_BINARY_BYTES:
+147 +                 raise QualificationError("BINARY_SIZE")
+148 +             digest.update(chunk)
+149 +     if size != member.size:
+150 +         raise QualificationError("BINARY_TRUNCATED")
+151 +     return {"path": "bin/agy", "bytes": size, "sha256": digest.hexdigest(), "mode": "0755"}
+152 +
+153 +
+154 + def _inventory(path: Path) -> list[dict[str, object]]:
+155 +     inventory: list[dict[str, object]] = []
+156 +     try:
+157 +         with gzip.open(path, "rb") as compressed:
+158 +             bounded = _BoundedReader(cast("BinaryIO", compressed))
+159 +             with tarfile.open(
+160 +                 fileobj=cast("BinaryIO", bounded), mode="r|", ignore_zeros=True
+161 +             ) as tar:
+162 +                 for member in tar:
+163 +                     if inventory:
+164 +                         raise QualificationError("ARCHIVE_MULTIPLE_ENTRIES")
+165 +                     inventory.append(_binary(member, tar))
+166 +     except (OSError, EOFError, tarfile.TarError) as exc:
+167 +         raise QualificationError("ARCHIVE_FORMAT") from exc
+168 +     if not inventory:
+169 +         raise QualificationError("ARCHIVE_EMPTY")
+170 +     return inventory
+171 +
+172 +
+173 + def qualify(manifest: Path, artifact: Path) -> dict[str, object]:
+174 +     """Hash before and after bounded inspection; never extract a filesystem entry."""
+175 +     fields, manifest_sha256 = _manifest(manifest)
+176 +     before = _hashes(artifact)
+177 +     if before[2] != fields["sha512"]:
+178 +         raise QualificationError("VENDOR_HASH_MISMATCH")
+179 +     inventory = _inventory(artifact)
+180 +     if _hashes(artifact) != before:
+181 +         raise QualificationError("ARCHIVE_CHANGED")
+182 +     return {
+183 +         "status": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+184 +         "declared_version": fields["version"],
+185 +         "source_url": fields["url"],
+186 +         "manifest_sha256": manifest_sha256,
+187 +         "archive_bytes": before[0],
+188 +         "archive_sha256": before[1],
+189 +         "vendor_sha512": before[2],
+190 +         "platform": "linux_arm64",
+191 +         "elf_header": "ELF64 little-endian AArch64",
+192 +         "candidate_inventory": inventory,
+193 +         "runtime_version_observed": None,
+194 +         "production_tree_sha256": None,
+195 +         "executed": False,
+196 +         "installed": False,
+197 +     }
+198 +
+199 +
+200 + def main(argv: Sequence[str] | None = None) -> int:
+201 +     parser = argparse.ArgumentParser(description=__doc__)
+202 +     parser.add_argument("--manifest", type=Path, required=True)
+203 +     parser.add_argument("--artifact", type=Path, required=True)
+204 +     args = parser.parse_args(argv)
+205 +     try:
+206 +         report = qualify(args.manifest, args.artifact)
+207 +     except (QualificationError, OSError) as exc:
+208 +         reason = str(exc) if isinstance(exc, QualificationError) else "INPUT_IO"
+209 +         print(json.dumps({"status": "REFUSED", "reason": reason}))
+210 +         return 1
+211 +     print(json.dumps(report, sort_keys=True, indent=2))
+212 +     return 0
+213 +
+214 +
+215 + if __name__ == "__main__":
+216 +     raise SystemExit(main())
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\scaffold\test_qualify_agy_artifact.py:1:88
+    |
+    - """Phase 8 vendor input qualification: invented ELF bytes, no download or execution."""
+    -
+    - import gzip
+    - import hashlib
+    - import io
+    - import json
+    - import struct
+    - import tarfile
+    - from pathlib import Path
+    -
+    - import pytest
+    - from scripts import qualify_agy_artifact as agy
+    -
+    - URL = (
+    -     "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
+    -     "1.4.10-example/linux-arm/cli_linux_arm64.tar.gz"
+    - )
+    -
+    -
+    - def _elf() -> bytes:
+    -     value = bytearray(64)
+    -     value[:7] = b"\x7fELF\x02\x01\x01"
+    -     struct.pack_into("<HHI", value, 16, 3, 183, 1)
+    -     return bytes(value) + b"invented non-executable payload"
+    -
+    -
+    - def _tar(
+    -     payload: bytes,
+    -     *,
+    -     name: str = "antigravity",
+    -     kind: bytes = tarfile.REGTYPE,
+    -     mode: int = 0o755,
+    -     extra: bool = False,
+    - ) -> bytes:
+    -     stream = io.BytesIO()
+    -     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+    -         member = tarfile.TarInfo(name)
+    -         member.type = kind
+    -         member.mode = mode
+    -         member.size = len(payload) if member.isreg() else 0
+    -         if kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
+    -             member.linkname = "elsewhere"
+    -         archive.addfile(member, io.BytesIO(payload) if member.isreg() else None)
+    -         if extra:
+    -             archive.addfile(tarfile.TarInfo("unlisted"))
+    -     return gzip.compress(stream.getvalue(), mtime=0)
+    -
+    -
+    - def _inputs(tmp_path: Path, artifact: bytes) -> tuple[Path, Path]:
+    -     manifest = tmp_path / "manifest.json"
+    -     archive = tmp_path / "vendor.tar.gz"
+    -     archive.write_bytes(artifact)
+    -     manifest.write_text(
+    -         json.dumps(
+    -             {"version": "1.4.10", "url": URL, "sha512": hashlib.sha512(artifact).hexdigest()}
+    -         ),
+    -         encoding="utf-8",
+    -     )
+    -     return manifest, archive
+    -
+    -
+    - def test_complete_inventory_deterministic_without_extraction_or_runtime_claim(
+    -     tmp_path: Path,
+    - ) -> None:
+    -     payload = _elf()
+    -     manifest, artifact = _inputs(tmp_path, _tar(payload))
+    -     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    -     result = agy.qualify(manifest, artifact)
+    -     assert result == agy.qualify(manifest, artifact)
+    -     assert result["status"] == "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
+    -     assert result["declared_version"] == "1.4.10"
+    -     assert result["candidate_inventory"] == [
+    -         {
+    -             "path": "bin/agy",
+    -             "bytes": len(payload),
+    -             "sha256": hashlib.sha256(payload).hexdigest(),
+    -             "mode": "0755",
+    -         }
+    -     ]
+    -     assert result["archive_bytes"] == len(artifact.read_bytes())
+    -     assert result["archive_sha256"] == hashlib.sha256(artifact.read_bytes()).hexdigest()
+    -     assert result["manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+    -     assert result["runtime_version_observed"] is None
+    -     assert result["production_tree_sha256"] is None
+    -     assert result["executed"] is result["installed"] is False
+    -     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+    -
+    -
+    - def test_vendor_hash_mismatch_refuses_before_archive_inspection(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     data = json.loads(manifest.read_text(encoding="utf-8"))
+    -     data["sha512"] = "0" * 128
+    -     manifest.write_text(json.dumps(data), encoding="utf-8")
+    -
+    -     def forbidden(_path: Path) -> list[dict[str, object]]:
+    -         pytest.fail("untrusted vendor bytes reached archive parsing")
+    -
+    -     monkeypatch.setattr(agy, "_inventory", forbidden)
+    -     with pytest.raises(agy.QualificationError, match=r"^VENDOR_HASH_MISMATCH$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("name", "kind", "mode", "extra", "reason"),
+    -     [
+    -         ("../antigravity", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("/antigravity", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("agy", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("antigravity", tarfile.SYMTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("antigravity", tarfile.LNKTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("antigravity", tarfile.DIRTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+    -         ("antigravity", tarfile.REGTYPE, 0o644, False, "BINARY_MODE"),
+    -         ("antigravity", tarfile.REGTYPE, 0o4755, False, "BINARY_MODE"),
+    -         ("antigravity", tarfile.REGTYPE, 0o777, False, "BINARY_MODE"),
+    -         ("antigravity", tarfile.REGTYPE, 0o755, True, "ARCHIVE_MULTIPLE_ENTRIES"),
+    -     ],
+    - )
+    - def test_archive_paths_types_permissions_and_extra_payload_refused(
+    -     tmp_path: Path, name: str, kind: bytes, mode: int, extra: bool, reason: str
+    - ) -> None:
+    -     manifest, artifact = _inputs(
+    -         tmp_path, _tar(_elf(), name=name, kind=kind, mode=mode, extra=extra)
+    -     )
+    -     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("offset", "replacement", "reason"),
+    -     [
+    -         (0, b"MZ", "BINARY_ELF"),
+    -         (4, b"\x01", "BINARY_ELF"),
+    -         (5, b"\x02", "BINARY_ELF"),
+    -         (6, b"\x02", "BINARY_ELF"),
+    -         (16, struct.pack("<H", 1), "BINARY_ARCH"),
+    -         (18, struct.pack("<H", 62), "BINARY_ARCH"),
+    -         (20, struct.pack("<I", 2), "BINARY_ARCH"),
+    -     ],
+    - )
+    - def test_wrong_executable_header_refused(
+    -     tmp_path: Path, offset: int, replacement: bytes, reason: str
+    - ) -> None:
+    -     payload = bytearray(_elf())
+    -     payload[offset : offset + len(replacement)] = replacement
+    -     manifest, artifact = _inputs(tmp_path, _tar(bytes(payload)))
+    -     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize("payload", [b"", b"\x7fELF" + b"x" * 59])
+    - def test_short_binary_refused(tmp_path: Path, payload: bytes) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(payload))
+    -     with pytest.raises(agy.QualificationError, match=r"^BINARY_SIZE$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "url",
+    -     [
+    -         URL.replace("https:", "http:"),
+    -         URL.replace("storage.googleapis.com", "storage.googleapis.com.evil.example"),
+    -         URL.replace("storage.googleapis.com", "storage.googleapis.com@evil.example"),
+    -         URL.replace("storage.googleapis.com", "storage.googleapis.com:8443"),
+    -         URL.replace("linux_arm64.tar.gz", "linux_amd64.tar.gz"),
+    -         URL + "?redirect=other",
+    -         URL + "#other",
+    -         "https://[invalid",
+    -     ],
+    - )
+    - def test_manifest_source_and_target_platform_are_explicit(tmp_path: Path, url: str) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     data = json.loads(manifest.read_text(encoding="utf-8"))
+    -     data["url"] = url
+    -     manifest.write_text(json.dumps(data), encoding="utf-8")
+    -     with pytest.raises(agy.QualificationError, match=r"^MANIFEST_URL$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("raw", "reason"),
+    -     [
+    -         (b"[]", "MANIFEST_OBJECT"),
+    -         (b"{", "MANIFEST_JSON"),
+    -         (b"\xff", "MANIFEST_JSON"),
+    -         (b'{"version":"1.4.10","version":"1.4.9"}', "MANIFEST_DUPLICATE_KEY"),
+    -         (b'{"bad":NaN}', "MANIFEST_NONFINITE"),
+    -         (b'{"version":true}', "MANIFEST_FIELD"),
+    -     ],
+    - )
+    - def test_manifest_ambiguous_or_malformed_json_refused(
+    -     tmp_path: Path, raw: bytes, reason: str
+    - ) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     manifest.write_bytes(raw)
+    -     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     ("bound", "size", "reason"),
+    -     [
+    -         ("MAX_ARCHIVE_BYTES", 8, "ARCHIVE_SIZE"),
+    -         ("MAX_BINARY_BYTES", 65, "BINARY_SIZE"),
+    -         ("MAX_MANIFEST_BYTES", 8, "MANIFEST_SIZE"),
+    -         ("MAX_TAR_BYTES", 2048, "TAR_SIZE"),
+    -     ],
+    - )
+    - def test_sizes_bound_compressed_binary_manifest_and_zero_padding(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bound: str, size: int, reason: str
+    - ) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     monkeypatch.setattr(agy, bound, size)
+    -     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "artifact_bytes", [b"invalid", gzip.compress(b"bad tar"), _tar(_elf())[:-8]]
+    - )
+    - def test_truncated_or_malformed_archive_refused(tmp_path: Path, artifact_bytes: bytes) -> None:
+    -     manifest, artifact = _inputs(tmp_path, artifact_bytes)
+    -     with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - def test_replacement_after_vendor_hash_is_not_qualified(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     original = agy._inventory
+    -
+    -     def inspect_then_replace(path: Path) -> list[dict[str, object]]:
+    -         result = original(path)
+    -         path.write_bytes(_tar(_elf() + b"changed"))
+    -         return result
+    -
+    -     monkeypatch.setattr(agy, "_inventory", inspect_then_replace)
+    -     with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_CHANGED$"):
+    -         agy.qualify(manifest, artifact)
+    -
+    -
+    - def test_cli_failure_has_nonzero_exit_and_no_content_echo(
+    -     tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    - ) -> None:
+    -     manifest, artifact = _inputs(tmp_path, b"invalid")
+    -     assert agy.main(["--manifest", str(manifest), "--artifact", str(artifact)]) == 1
+    -     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "ARCHIVE_FORMAT"}
+    -
+    -
+    - def test_cli_success_is_static_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    -     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+    -     assert agy.main(["--manifest", str(manifest), "--artifact", str(artifact)]) == 0
+    -     assert json.loads(capsys.readouterr().out) == agy.qualify(manifest, artifact)
+1   + """Phase 8 vendor input qualification: invented ELF bytes, no download or execution."""
+2   +
+3   + import gzip
+4   + import hashlib
+5   + import io
+6   + import json
+7   + import struct
+8   + import tarfile
+9   + from pathlib import Path
+10  +
+11  + import pytest
+12  + from scripts import qualify_agy_artifact as agy
+13  +
+14  + URL = (
+15  +     "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
+16  +     "1.4.10-example/linux-arm/cli_linux_arm64.tar.gz"
+17  + )
+18  +
+19  +
+20  + def _elf() -> bytes:
+21  +     value = bytearray(64)
+22  +     value[:7] = b"\x7fELF\x02\x01\x01"
+23  +     struct.pack_into("<HHI", value, 16, 3, 183, 1)
+24  +     return bytes(value) + b"invented non-executable payload"
+25  +
+26  +
+27  + def _tar(
+28  +     payload: bytes,
+29  +     *,
+30  +     name: str = "antigravity",
+31  +     kind: bytes = tarfile.REGTYPE,
+32  +     mode: int = 0o755,
+33  +     extra: bool = False,
+34  + ) -> bytes:
+35  +     stream = io.BytesIO()
+36  +     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+37  +         member = tarfile.TarInfo(name)
+38  +         member.type = kind
+39  +         member.mode = mode
+40  +         member.size = len(payload) if member.isreg() else 0
+41  +         if kind in (tarfile.SYMTYPE, tarfile.LNKTYPE):
+42  +             member.linkname = "elsewhere"
+43  +         archive.addfile(member, io.BytesIO(payload) if member.isreg() else None)
+44  +         if extra:
+45  +             archive.addfile(tarfile.TarInfo("unlisted"))
+46  +     return gzip.compress(stream.getvalue(), mtime=0)
+47  +
+48  +
+49  + def _inputs(tmp_path: Path, artifact: bytes) -> tuple[Path, Path]:
+50  +     manifest = tmp_path / "manifest.json"
+51  +     archive = tmp_path / "vendor.tar.gz"
+52  +     archive.write_bytes(artifact)
+53  +     manifest.write_text(
+54  +         json.dumps(
+55  +             {"version": "1.4.10", "url": URL, "sha512": hashlib.sha512(artifact).hexdigest()}
+56  +         ),
+57  +         encoding="utf-8",
+58  +     )
+59  +     return manifest, archive
+60  +
+61  +
+62  + def test_complete_inventory_deterministic_without_extraction_or_runtime_claim(
+63  +     tmp_path: Path,
+64  + ) -> None:
+65  +     payload = _elf()
+66  +     manifest, artifact = _inputs(tmp_path, _tar(payload))
+67  +     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+68  +     result = agy.qualify(manifest, artifact)
+69  +     assert result == agy.qualify(manifest, artifact)
+70  +     assert result["status"] == "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN"
+71  +     assert result["declared_version"] == "1.4.10"
+72  +     assert result["candidate_inventory"] == [
+73  +         {
+74  +             "path": "bin/agy",
+75  +             "bytes": len(payload),
+76  +             "sha256": hashlib.sha256(payload).hexdigest(),
+77  +             "mode": "0755",
+78  +         }
+79  +     ]
+80  +     assert result["archive_bytes"] == len(artifact.read_bytes())
+81  +     assert result["archive_sha256"] == hashlib.sha256(artifact.read_bytes()).hexdigest()
+82  +     assert result["manifest_sha256"] == hashlib.sha256(manifest.read_bytes()).hexdigest()
+83  +     assert result["runtime_version_observed"] is None
+84  +     assert result["production_tree_sha256"] is None
+85  +     assert result["executed"] is result["installed"] is False
+86  +     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+87  +
+88  +
+89  + def test_vendor_hash_mismatch_refuses_before_archive_inspection(
+90  +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+91  + ) -> None:
+92  +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+93  +     data = json.loads(manifest.read_text(encoding="utf-8"))
+94  +     data["sha512"] = "0" * 128
+95  +     manifest.write_text(json.dumps(data), encoding="utf-8")
+96  +
+97  +     def forbidden(_path: Path) -> list[dict[str, object]]:
+98  +         pytest.fail("untrusted vendor bytes reached archive parsing")
+99  +
+100 +     monkeypatch.setattr(agy, "_inventory", forbidden)
+101 +     with pytest.raises(agy.QualificationError, match=r"^VENDOR_HASH_MISMATCH$"):
+102 +         agy.qualify(manifest, artifact)
+103 +
+104 +
+105 + @pytest.mark.parametrize(
+106 +     ("name", "kind", "mode", "extra", "reason"),
+107 +     [
+108 +         ("../antigravity", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+109 +         ("/antigravity", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+110 +         ("agy", tarfile.REGTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+111 +         ("antigravity", tarfile.SYMTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+112 +         ("antigravity", tarfile.LNKTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+113 +         ("antigravity", tarfile.DIRTYPE, 0o755, False, "ARCHIVE_ENTRY"),
+114 +         ("antigravity", tarfile.REGTYPE, 0o644, False, "BINARY_MODE"),
+115 +         ("antigravity", tarfile.REGTYPE, 0o4755, False, "BINARY_MODE"),
+116 +         ("antigravity", tarfile.REGTYPE, 0o777, False, "BINARY_MODE"),
+117 +         ("antigravity", tarfile.REGTYPE, 0o755, True, "ARCHIVE_MULTIPLE_ENTRIES"),
+118 +     ],
+119 + )
+120 + def test_archive_paths_types_permissions_and_extra_payload_refused(
+121 +     tmp_path: Path, name: str, kind: bytes, mode: int, extra: bool, reason: str
+122 + ) -> None:
+123 +     manifest, artifact = _inputs(
+124 +         tmp_path, _tar(_elf(), name=name, kind=kind, mode=mode, extra=extra)
+125 +     )
+126 +     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+127 +         agy.qualify(manifest, artifact)
+128 +
+129 +
+130 + @pytest.mark.parametrize(
+131 +     ("offset", "replacement", "reason"),
+132 +     [
+133 +         (0, b"MZ", "BINARY_ELF"),
+134 +         (4, b"\x01", "BINARY_ELF"),
+135 +         (5, b"\x02", "BINARY_ELF"),
+136 +         (6, b"\x02", "BINARY_ELF"),
+137 +         (16, struct.pack("<H", 1), "BINARY_ARCH"),
+138 +         (18, struct.pack("<H", 62), "BINARY_ARCH"),
+139 +         (20, struct.pack("<I", 2), "BINARY_ARCH"),
+140 +     ],
+141 + )
+142 + def test_wrong_executable_header_refused(
+143 +     tmp_path: Path, offset: int, replacement: bytes, reason: str
+144 + ) -> None:
+145 +     payload = bytearray(_elf())
+146 +     payload[offset : offset + len(replacement)] = replacement
+147 +     manifest, artifact = _inputs(tmp_path, _tar(bytes(payload)))
+148 +     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+149 +         agy.qualify(manifest, artifact)
+150 +
+151 +
+152 + @pytest.mark.parametrize("payload", [b"", b"\x7fELF" + b"x" * 59])
+153 + def test_short_binary_refused(tmp_path: Path, payload: bytes) -> None:
+154 +     manifest, artifact = _inputs(tmp_path, _tar(payload))
+155 +     with pytest.raises(agy.QualificationError, match=r"^BINARY_SIZE$"):
+156 +         agy.qualify(manifest, artifact)
+157 +
+158 +
+159 + @pytest.mark.parametrize(
+160 +     "url",
+161 +     [
+162 +         URL.replace("https:", "http:"),
+163 +         URL.replace("storage.googleapis.com", "storage.googleapis.com.evil.example"),
+164 +         URL.replace("storage.googleapis.com", "storage.googleapis.com@evil.example"),
+165 +         URL.replace("storage.googleapis.com", "storage.googleapis.com:8443"),
+166 +         URL.replace("linux_arm64.tar.gz", "linux_amd64.tar.gz"),
+167 +         URL + "?redirect=other",
+168 +         URL + "#other",
+169 +         "https://[invalid",
+170 +     ],
+171 + )
+172 + def test_manifest_source_and_target_platform_are_explicit(tmp_path: Path, url: str) -> None:
+173 +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+174 +     data = json.loads(manifest.read_text(encoding="utf-8"))
+175 +     data["url"] = url
+176 +     manifest.write_text(json.dumps(data), encoding="utf-8")
+177 +     with pytest.raises(agy.QualificationError, match=r"^MANIFEST_URL$"):
+178 +         agy.qualify(manifest, artifact)
+179 +
+180 +
+181 + @pytest.mark.parametrize(
+182 +     ("raw", "reason"),
+183 +     [
+184 +         (b"[]", "MANIFEST_OBJECT"),
+185 +         (b"{", "MANIFEST_JSON"),
+186 +         (b"\xff", "MANIFEST_JSON"),
+187 +         (b'{"version":"1.4.10","version":"1.4.9"}', "MANIFEST_DUPLICATE_KEY"),
+188 +         (b'{"bad":NaN}', "MANIFEST_NONFINITE"),
+189 +         (b'{"version":true}', "MANIFEST_FIELD"),
+190 +     ],
+191 + )
+192 + def test_manifest_ambiguous_or_malformed_json_refused(
+193 +     tmp_path: Path, raw: bytes, reason: str
+194 + ) -> None:
+195 +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+196 +     manifest.write_bytes(raw)
+197 +     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+198 +         agy.qualify(manifest, artifact)
+199 +
+200 +
+201 + @pytest.mark.parametrize(
+202 +     ("bound", "size", "reason"),
+203 +     [
+204 +         ("MAX_ARCHIVE_BYTES", 8, "ARCHIVE_SIZE"),
+205 +         ("MAX_BINARY_BYTES", 65, "BINARY_SIZE"),
+206 +         ("MAX_MANIFEST_BYTES", 8, "MANIFEST_SIZE"),
+207 +         ("MAX_TAR_BYTES", 2048, "TAR_SIZE"),
+208 +     ],
+209 + )
+210 + def test_sizes_bound_compressed_binary_manifest_and_zero_padding(
+211 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, bound: str, size: int, reason: str
+212 + ) -> None:
+213 +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+214 +     monkeypatch.setattr(agy, bound, size)
+215 +     with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+216 +         agy.qualify(manifest, artifact)
+217 +
+218 +
+219 + @pytest.mark.parametrize(
+220 +     "artifact_bytes", [b"invalid", gzip.compress(b"bad tar"), _tar(_elf())[:-8]]
+221 + )
+222 + def test_truncated_or_malformed_archive_refused(tmp_path: Path, artifact_bytes: bytes) -> None:
+223 +     manifest, artifact = _inputs(tmp_path, artifact_bytes)
+224 +     with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+225 +         agy.qualify(manifest, artifact)
+226 +
+227 +
+228 + def test_replacement_after_vendor_hash_is_not_qualified(
+229 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+230 + ) -> None:
+231 +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+232 +     original = agy._inventory
+233 +
+234 +     def inspect_then_replace(path: Path) -> list[dict[str, object]]:
+235 +         result = original(path)
+236 +         path.write_bytes(_tar(_elf() + b"changed"))
+237 +         return result
+238 +
+239 +     monkeypatch.setattr(agy, "_inventory", inspect_then_replace)
+240 +     with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_CHANGED$"):
+241 +         agy.qualify(manifest, artifact)
+242 +
+243 +
+244 + def test_cli_failure_has_nonzero_exit_and_no_content_echo(
+245 +     tmp_path: Path, capsys: pytest.CaptureFixture[str]
+246 + ) -> None:
+247 +     manifest, artifact = _inputs(tmp_path, b"invalid")
+248 +     assert agy.main(["--manifest", str(manifest), "--artifact", str(artifact)]) == 1
+249 +     assert json.loads(capsys.readouterr().out) == {"status": "REFUSED", "reason": "ARCHIVE_FORMAT"}
+250 +
+251 +
+252 + def test_cli_success_is_static_report(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+253 +     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+254 +     assert agy.main(["--manifest", str(manifest), "--artifact", str(artifact)]) == 0
+255 +     assert json.loads(capsys.readouterr().out) == agy.qualify(manifest, artifact)
+    |
+
+2 files would be reformatted

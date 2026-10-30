@@ -1,0 +1,71 @@
+{
+  "head": "d9945917fae16eab61b42a681c67e7de38daac26",
+  "archive_sha256": "9926c7216ed85633d0f2110e30d7349ce4fe4391d3d65a68f9b99e09203aeaa7",
+  "file_count": 1636,
+  "label": "P8-ARTIFACT-FIRST-d994",
+  "selectors": [
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-d9945917f\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-ARTIFACT-FIRST-d994",
+    "--",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 45,
+  "exit": 0,
+  "seconds": 21.189008199959062,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-ARTIFACT-FIRST-d994",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T02:11:04.128652+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62600,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 13.8,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 45
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "bfd44c13a14a4b628e1c8f3d4399b5f2d947aaa7a5e9de5fcaf09b12bf4ad8f5"
+}

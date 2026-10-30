@@ -1,0 +1,23 @@
+{
+  "source": "d9945917fae16eab61b42a681c67e7de38daac26",
+  "reviewer": "/root/p8_provider_audit",
+  "status": "OPEN",
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "major",
+      "issue": "ABA source swap can bind vendor hash A to executable inventory B"
+    },
+    {
+      "id": "R2",
+      "severity": "major",
+      "issue": "tar ignore_zeros silently skips malformed nonzero headers/tails"
+    },
+    {
+      "id": "R3",
+      "severity": "minor",
+      "issue": "zlib.error can escape closed CLI refusal"
+    }
+  ],
+  "next": "RED-first five new regression cases; then immutable compressed snapshot and strict flat-tar streaming repair"
+}

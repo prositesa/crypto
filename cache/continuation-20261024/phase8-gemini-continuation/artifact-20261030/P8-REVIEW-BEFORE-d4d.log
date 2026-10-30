@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped tests/unit/scaffold/test_qualify_agy_artifact.py::test_second_member_after_zero_terminators_is_refused tests/unit/scaffold/test_qualify_agy_artifact.py::test_corrupt_deflate_is_a_closed_archive_refusal
+FFF..                                                                    [100%]
+=================================== FAILURES ===================================
+_____ test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_temporary_aba_swap_cannot0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73c0b48142b0>
+
+    def test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        original_payload = _elf()
+        manifest, artifact = _inputs(tmp_path, _tar(original_payload))
+        trusted_archive = artifact.read_bytes()
+        original = cast("Callable[[object], list[dict[str, object]]]", agy._inventory)
+    
+        def swap_during_inspection(contents: object) -> list[dict[str, object]]:
+            artifact.write_bytes(_tar(original_payload + b"different executable"))
+            try:
+                return original(contents)
+            finally:
+                artifact.write_bytes(trusted_archive)
+    
+        monkeypatch.setattr(agy, "_inventory", swap_during_inspection)
+        result = agy.qualify(manifest, artifact)
+        inventory = result["candidate_inventory"]
+        assert isinstance(inventory, list)
+>       assert inventory[0]["sha256"] == hashlib.sha256(original_payload).hexdigest()
+E       AssertionError: assert '6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896' == '0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea'
+E         
+E         - 0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea
+E         + 6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896
+
+tests/unit/scaffold/test_qualify_agy_artifact.py:280: AssertionError
+___________ test_invalid_tar_tail_is_not_skipped[invalid short tail] ___________
+
+tmp_path = PosixPath('/scratch/basetemp/test_invalid_tar_tail_is_not_s0')
+tail = b'invalid short tail'
+
+    @pytest.mark.parametrize("tail", [b"invalid short tail", b"not a tar header".ljust(512, b"!")])
+    def test_invalid_tar_tail_is_not_skipped(tmp_path: Path, tail: bytes) -> None:
+        artifact_bytes = gzip.compress(gzip.decompress(_tar(_elf())) + tail, mtime=0)
+        manifest, artifact = _inputs(tmp_path, artifact_bytes)
+>       with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE QualificationError
+
+tests/unit/scaffold/test_qualify_agy_artifact.py:287: Failed
+_ test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_invalid_tar_tail_is_not_s1')
+tail = b'not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!...!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!'
+
+    @pytest.mark.parametrize("tail", [b"invalid short tail", b"not a tar header".ljust(512, b"!")])
+    def test_invalid_tar_tail_is_not_skipped(tmp_path: Path, tail: bytes) -> None:
+        artifact_bytes = gzip.compress(gzip.decompress(_tar(_elf())) + tail, mtime=0)
+        manifest, artifact = _inputs(tmp_path, artifact_bytes)
+>       with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE QualificationError
+
+tests/unit/scaffold/test_qualify_agy_artifact.py:287: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory
+FAILED tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[invalid short tail]
+FAILED tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!]
+3 failed, 2 passed in 0.12s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T02:15:22.042091+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62332, "steps": {"snapshot": {"exit": 0, "seconds": 19.1, "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}", "files": 1636, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory", "kind": "failed", "fingerprint": "5ea5615e152a52e36243a7d33ee3bbb98a08e59e5867ca45334b702cb4c5a859", "lines": ["E       AssertionError: assert '6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896' == '0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea'", "E", "E         - 0cb817f96dc8587eeeaf2598d272106bcfbb0a48b2551d9f7cca999678381bea", "E         + 6e0b847908f439dc0a2dc20271db5fcc4c8e1c4367feb10c47261e87fb418896"]}, {"id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[invalid short tail]", "kind": "failed", "fingerprint": "84e053a125323de8db7588a6d27424bb36f69a848482001eca323fd072acf28e", "lines": ["E       Failed: DID NOT RAISE QualificationError"]}, {"id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!]", "kind": "failed", "fingerprint": "84e053a125323de8db7588a6d27424bb36f69a848482001eca323fd072acf28e", "lines": ["E       Failed: DID NOT RAISE QualificationError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory
+  - failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[invalid short tail]
+  - failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_invalid_tar_tail_is_not_skipped[not a tar header!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!]
+RED P8-REVIEW-BEFORE-d4d: pytest-B: 4 finding(s)

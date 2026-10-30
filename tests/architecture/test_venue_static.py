@@ -153,6 +153,8 @@ BINANCE_SCOPED_MAPPINGS: Final = frozenset(
         (_OUTCOMES, "_WRITE_CLOCK"),
         (_OUTCOMES, "_WRITE_CONFLICT"),
         (_OUTCOMES, "_WRITE_REJECTION_RULES"),
+        ("src/trader_safebox/gate/listenkey.py", "LISTEN_ROWS"),  # SI5: sbox's own user stream
+        ("src/trader/adapters/binance/recon_reads.py", "SEGMENT_PROFILES"),  # P5 E8 gate.read
     }
 )
 # VEN-4 (the Kraken words, settlement.py and xv.py: Kraken task KR0).

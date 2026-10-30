@@ -1987,6 +1987,53 @@ def serve_connection(
         connection.close()
 
 
+_STARTUP_FD: Final = 4
+_STARTUP_MARKER: Final = b"brain-helper-ready-v1\n"
+
+
+class _StartupNotice:
+    """One inherited IMAGE-owned anonymous writer, consumed before any worker fork."""
+
+    def __init__(self, descriptor: int) -> None:
+        self.descriptor: int | None = descriptor
+        try:
+            self.identity = self._check()
+            _inherit(descriptor, enabled=False)
+        except (OSError, ValueError, HelperError):
+            self.close()
+            raise HeldError("IMAGE startup pipe refused") from None
+
+    def _check(self) -> tuple[int, int]:
+        if self.descriptor != _STARTUP_FD:
+            raise HeldError("IMAGE startup descriptor refused")
+        info = os.fstat(self.descriptor)
+        flags = fcntl.fcntl(self.descriptor, fcntl.F_GETFL)
+        if (
+            not stat.S_ISFIFO(info.st_mode)
+            or (info.st_uid, info.st_gid) != (0, 0)
+            or flags & os.O_ACCMODE != os.O_WRONLY
+            or not flags & os.O_NONBLOCK
+            or str(Path(f"/proc/self/fd/{self.descriptor}").readlink()) != f"pipe:[{info.st_ino}]"
+        ):
+            raise HeldError("IMAGE startup pipe refused")
+        return info.st_dev, info.st_ino
+
+    def emit(self) -> None:
+        _root_main()
+        try:
+            if self._check() != self.identity or self.descriptor is None:
+                raise HeldError("IMAGE startup pipe changed")
+            if os.write(self.descriptor, _STARTUP_MARKER) != len(_STARTUP_MARKER):
+                raise HeldError("IMAGE startup acknowledgment incomplete")
+        finally:
+            self.close()
+
+    def close(self) -> None:
+        if self.descriptor is not None:
+            descriptor, self.descriptor = self.descriptor, None
+            _close([descriptor])
+
+
 def _main() -> None:
     if (
         len(sys.argv) == _CHILD_ARG_COUNT
@@ -1994,20 +2041,32 @@ def _main() -> None:
         and all(value.isdecimal() and len(value) <= _CHILD_ARG_COUNT for value in sys.argv[2:])
     ):
         _bridge_main(int(sys.argv[2]), int(sys.argv[3]))
-    if len(sys.argv) != _CHILD_ARG_COUNT or sys.argv[1:3] != ["--serve", "--trusted-release"]:
+    announced = len(sys.argv) == _CHILD_ARG_COUNT + 2 and sys.argv[-2:] == ["--ready-fd", "4"]
+    if (len(sys.argv) != _CHILD_ARG_COUNT and not announced) or sys.argv[1:3] != [
+        "--serve",
+        "--trusted-release",
+    ]:
         raise HeldError("installed approved IMAGE release required")
-    _root_main()
-    module_path = Path(__file__).absolute().with_name("brain_root_policy.py")
-    _root_file(module_path)
-    specification = importlib.util.spec_from_file_location("brain_root_policy", module_path)
-    if specification is None or specification.loader is None:
-        raise HeldError("IMAGE policy loader unavailable")
-    sys.modules.setdefault("brain_spawn_helper", sys.modules[__name__])
-    module = importlib.util.module_from_spec(specification)
-    sys.modules[specification.name] = module
-    specification.loader.exec_module(module)
-    policy = module.RootPolicy.production_from_paths(Path(sys.argv[3]))
-    serve_forever(policy=policy, clock=MonotonicClock())
+    notice = _StartupNotice(_STARTUP_FD) if announced else None
+    try:
+        _root_main()
+        module_path = Path(__file__).absolute().with_name("brain_root_policy.py")
+        _root_file(module_path)
+        specification = importlib.util.spec_from_file_location("brain_root_policy", module_path)
+        if specification is None or specification.loader is None:
+            raise HeldError("IMAGE policy loader unavailable")
+        sys.modules.setdefault("brain_spawn_helper", sys.modules[__name__])
+        module = importlib.util.module_from_spec(specification)
+        sys.modules[specification.name] = module
+        specification.loader.exec_module(module)
+        policy = module.RootPolicy.production_from_paths(Path(sys.argv[3]))
+        if notice is None:
+            serve_forever(policy=policy, clock=MonotonicClock())
+        else:
+            serve_forever(policy=policy, clock=MonotonicClock(), startup_notice=notice)
+    finally:
+        if notice is not None:
+            notice.close()
 
 
 class _LeasedPolicy:
@@ -2338,7 +2397,9 @@ def _daemon_cleanup(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
         )
 
 
-def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
+def serve_forever(
+    *, policy: RootPolicy, clock: ClockPort, startup_notice: _StartupNotice | None = None
+) -> None:
     """Fixed root listener; uid1120 is the only accepted client and owns every call body."""
     _root_main()
     root = Path("/run/brain")
@@ -2351,14 +2412,25 @@ def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
     lock = _daemon_lock(root)
     previous = signal.signal(signal.SIGTERM, _daemon_shutdown)
     try:
-        _accept_loop(endpoint, runs, lock, policy, clock)
+        if startup_notice is None:
+            _accept_loop(endpoint, runs, lock, policy, clock)
+        else:
+            _accept_loop(endpoint, runs, lock, policy, clock, startup_notice=startup_notice)
     finally:
+        if startup_notice is not None:
+            startup_notice.close()
         signal.signal(signal.SIGTERM, previous)
         os.close(lock)
 
 
 def _accept_loop(
-    endpoint: Path, runs: Path, lock: int, policy: RootPolicy, clock: ClockPort
+    endpoint: Path,
+    runs: Path,
+    lock: int,
+    policy: RootPolicy,
+    clock: ClockPort,
+    *,
+    startup_notice: _StartupNotice | None = None,
 ) -> None:
     # Exclusive root daemon lock proves no conforming live helper owns this protected socket.
     _daemon_startup(clock)
@@ -2371,6 +2443,20 @@ def _accept_loop(
         listener.listen(_MAX_WORKERS)
         workers: dict[int, _WorkerLease] = {}
         try:
+            if startup_notice is not None:
+                _directory(endpoint.parent, 0, _RUN_MODE)
+                current = endpoint.lstat()
+                if (
+                    not stat.S_ISSOCK(current.st_mode)
+                    or (current.st_dev, current.st_ino) != (identity.st_dev, identity.st_ino)
+                    or (current.st_uid, current.st_gid) != (0, ATTESTD_UID)
+                    or stat.S_IMODE(current.st_mode) != _SOCKET_MODE
+                    or current.st_nlink != 1
+                    or listener.getsockname() != str(endpoint)
+                    or listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) != 1
+                ):
+                    raise HeldError("protected helper listener not ready")
+                startup_notice.emit()
             while True:
                 _reap_workers(workers, clock)
                 pending = {

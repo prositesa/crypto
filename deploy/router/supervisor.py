@@ -66,6 +66,13 @@ CORE_UID: Final = 1001
 PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
 KEY_FD: Final = 3
+HELPER_READY_FD: Final = 4
+HELPER_READY_MARKER: Final = b"brain-helper-ready-v1\n"
+_HELPER_ENDPOINT: Final = Path("/run/brain/helper.sock")
+_HELPER_CLEANUP_MAX_MS: Final = 300_000
+_HELPER_RUN_MODE: Final = 0o711
+_HELPER_SOCKET_MODE: Final = 0o660
+_CHILD_READY_COUNT: Final = 4
 _CHILD_FAILURE: Final = 127
 _PR_SET_DUMPABLE: Final = 4
 _PR_SET_CHILD_SUBREAPER: Final = 36
@@ -87,6 +94,23 @@ PROVIDER_UIDS: Final = {
 # The removed account's 1108/1138 remain unused (brain_catalog.UID_OF).
 PROVIDERS: Final = tuple(PROVIDER_UIDS)
 _RUNNER_UIDS: Final = {f"runner@{provider}": uid + 30 for provider, uid in PROVIDER_UIDS.items()}
+_BRAIN_SSH_ARGV: Final = ("/usr/sbin/sshd", "-D", "-e", "-o", "AllowUsers=deploy")
+_BRAIN_HELPER_ARGV: Final = (
+    "/usr/local/bin/python3",
+    "-I",
+    "-B",
+    "/usr/local/lib/trader-vps/brain_spawn_helper.py",
+    "--serve",
+    "--trusted-release",
+)
+_BRAIN_RUNNER_FLAGS: Final = (
+    "--core-frame-timeout-ms",
+    "--attest-exchange-timeout-ms",
+    "--cancel-timeout-ms",
+    "--control-queue-size",
+    "--observation-max-age-ms",
+)
+_BRAIN_SLOT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _UIDS: Final = {
     "sshd": 0,
     "core": CORE_UID,
@@ -640,12 +664,15 @@ class LogSink:
 class Child:
     pid: int
     log_fd: int
+    ready_fd: int | None = None
+    pid_fd: int | None = None
 
 
 def _child_exec(
     argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
 ) -> None:
-    incoming, outgoing, null = fds
+    incoming, outgoing, null = fds[:3]
+    readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
     try:
         os.setsid()
         os.umask(0o077)
@@ -659,9 +686,14 @@ def _child_exec(
         else:
             with suppress(OSError):
                 os.close(KEY_FD)
+        if readiness >= 0:
+            os.dup2(readiness, HELPER_READY_FD, inheritable=True)
+        else:
+            with suppress(OSError):
+                os.close(HELPER_READY_FD)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
-            if descriptor > KEY_FD:
+            if descriptor > KEY_FD and not (readiness >= 0 and descriptor == HELPER_READY_FD):
                 with suppress(OSError):
                     os.close(descriptor)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
@@ -669,18 +701,39 @@ def _child_exec(
         os._exit(_CHILD_FAILURE)
 
 
+def _owned_pidfd(pid: int) -> int:
+    descriptor = os.pidfd_open(pid, 0)
+    if os.get_inheritable(descriptor):
+        os.close(descriptor)
+        raise SupervisorError("helper pidfd inheritance refused")
+    return descriptor
+
+
 def _fork_exec(
-    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], incoming: int | None
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    incoming: int | None,
+    *,
+    ready_fd: int | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
+    if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
+        raise SupervisorError("helper readiness descriptor refused")
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
+    ready_reader: int | None = None
     pid: int | None = None
     try:
         null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
         opened.append(null)
+        inputs = [-1 if incoming is None else incoming, writer, null]
+        if ready_fd is not None:
+            ready_reader, ready_writer = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)
+            opened.extend((ready_reader, ready_writer))
+            inputs.append(ready_writer)
         safe: list[int] = []
-        for descriptor in (-1 if incoming is None else incoming, writer, null):
+        for descriptor in inputs:
             duplicate = (
                 fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD) if descriptor >= 0 else -1
             )
@@ -692,8 +745,15 @@ def _fork_exec(
             _child_exec(argv, cwd, env, tuple(safe))
             os._exit(_CHILD_FAILURE)
         os.set_blocking(reader, False)
+        pid_fd = None if ready_reader is None else _owned_pidfd(pid)
+        if pid_fd is not None:
+            opened.append(pid_fd)
         opened.remove(reader)
-        return Child(pid, reader)
+        if ready_reader is not None:
+            opened.remove(ready_reader)
+        if pid_fd is not None:
+            opened.remove(pid_fd)
+        return Child(pid, reader, ready_reader, pid_fd)
     except BaseException:
         if pid is not None and pid > 0:
             with suppress(ProcessLookupError):
@@ -763,6 +823,228 @@ def peer_allowed(connection: socket.socket) -> bool:
     return uid in {0, DEPLOY_UID}
 
 
+def _helper_file_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _helper_endpoint() -> tuple[int, tuple[int, ...]]:
+    """Hold the fixed protected pathname inode; a socket alone is never readiness."""
+    for path in (Path("/"), Path("/run"), _HELPER_ENDPOINT.parent):
+        info = path.lstat()
+        if (
+            path.resolve(strict=True) != path
+            or not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid) != (0, 0)
+            or info.st_mode & 0o022
+            or (path == _HELPER_ENDPOINT.parent and stat.S_IMODE(info.st_mode) != _HELPER_RUN_MODE)
+        ):
+            raise SupervisorError("helper endpoint parent refused")
+    before = _HELPER_ENDPOINT.lstat()
+    if (
+        not stat.S_ISSOCK(before.st_mode)
+        or (before.st_uid, before.st_gid) != (0, ATTESTD_UID)
+        or stat.S_IMODE(before.st_mode) != _HELPER_SOCKET_MODE
+        or before.st_nlink != 1
+    ):
+        raise SupervisorError("helper endpoint custody refused")
+    descriptor = os.open(_HELPER_ENDPOINT, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        stamp = _helper_file_identity(before)
+        _helper_match(descriptor, stamp)
+    except BaseException:
+        os.close(descriptor)
+        raise
+    else:
+        return descriptor, stamp
+
+
+def _helper_match(descriptor: int, stamp: tuple[int, ...]) -> None:
+    if stamp != _helper_file_identity(os.fstat(descriptor)) or stamp != _helper_file_identity(
+        _HELPER_ENDPOINT.lstat()
+    ):
+        raise SupervisorError("helper endpoint changed")
+
+
+def _helper_live(child: Child) -> None:
+    if (
+        child.pid_fd is None
+        or os.waitid(os.P_PIDFD, child.pid_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+    ):
+        raise SupervisorError("helper generation is not live")
+
+
+@dataclass(slots=True)
+class _HelperBarrier:
+    child: Child
+    deadline: int
+    pending: bytearray = field(default_factory=bytearray)
+    endpoint_fd: int | None = None
+    endpoint_identity: tuple[int, ...] | None = None
+
+    def poll(self, now: int) -> bool:
+        _helper_live(self.child)
+        if self.endpoint_fd is not None:
+            descriptor, stamp = _helper_endpoint()
+            try:
+                if stamp != self.endpoint_identity or stamp != _helper_file_identity(
+                    os.fstat(self.endpoint_fd)
+                ):
+                    raise SupervisorError("helper endpoint generation changed")
+            finally:
+                os.close(descriptor)
+            return True
+        if now >= self.deadline or self.child.ready_fd is None:
+            raise SupervisorError("helper readiness not confirmed")
+        # At most marker+one byte can be read, without blocking or an unbounded drain.
+        try:
+            part = os.read(self.child.ready_fd, len(HELPER_READY_MARKER) + 1 - len(self.pending))
+        except BlockingIOError:
+            return False
+        if part:
+            self.pending.extend(part)
+            if not HELPER_READY_MARKER.startswith(self.pending):
+                raise SupervisorError("helper readiness marker refused")
+            return False
+        if self.pending != HELPER_READY_MARKER:
+            raise SupervisorError("helper readiness EOF refused")
+        self.endpoint_fd, self.endpoint_identity = _helper_endpoint()
+        _helper_live(self.child)
+        os.close(self.child.ready_fd)
+        self.child.ready_fd = None
+        return True
+
+    def close(self) -> None:
+        _close_child_channels(self.child)
+        if self.endpoint_fd is not None:
+            os.close(self.endpoint_fd)
+            self.endpoint_fd = None
+        self.pending.clear()
+
+
+def _close_child_channels(child: Child) -> None:
+    for name in ("ready_fd", "pid_fd"):
+        descriptor = getattr(child, name)
+        if descriptor is not None:
+            os.close(descriptor)
+            setattr(child, name, None)
+
+
+def _brain_ssh_shape(spec: ServiceSpec) -> bool:
+    return (
+        type(spec) is ServiceSpec
+        and spec.name == "sshd"
+        and spec.argv == _BRAIN_SSH_ARGV
+        and spec.cwd == Path("/")
+        and not spec.supplementary_groups
+        and spec.listener_fd is None
+        and spec.nproc == 512
+    )
+
+
+def _brain_helper_shape(spec: ServiceSpec) -> Path | None:
+    words = spec.argv
+    if (
+        type(spec) is not ServiceSpec
+        or spec.name != "brain-helper"
+        or spec.cwd != Path("/")
+        or spec.supplementary_groups
+        or spec.listener_fd is not None
+        or spec.nproc != 128
+        or len(words) not in (7, 9)
+        or words[:6] != _BRAIN_HELPER_ARGV
+        or (len(words) == 9 and words[-2:] != ("--ready-fd", "4"))
+    ):
+        return None
+    release = Path(words[6])
+    if release.parent != Path("/opt/brain-sb") or _BRAIN_SLOT.fullmatch(release.name) is None:
+        return None
+    return release
+
+
+def _brain_attestd_shape(spec: ServiceSpec, release: Path) -> bool:
+    if (
+        type(spec) is not ServiceSpec
+        or spec.name != "attestd"
+        or spec.cwd != release
+        or spec.supplementary_groups != (BRAINRUN_GID,)
+        or spec.nproc != 128
+        or spec.argv
+        != (
+            str(release / "venv/bin/python"),
+            "-I",
+            "-B",
+            "-m",
+            "trader_safebox.attestd",
+            "--trusted-release",
+            str(release),
+            "--listen-fd",
+            "3",
+        )
+    ):
+        return False
+    # None is an unbound declaration only. Actual launch separately requires
+    # the owned listening socket, live helper generation and protected budget.
+    return spec.listener_fd is None or stat.S_ISSOCK(os.fstat(spec.listener_fd).st_mode)
+
+
+def _brain_runner_shape(spec: ServiceSpec) -> bool:
+    if (
+        type(spec) is not ServiceSpec
+        or spec.name not in _RUNNER_UIDS
+        or spec.cwd.parent != Path("/data/releases")
+        or spec.cwd.name in {".", ".."}
+        or spec.supplementary_groups != (BRAINRUN_GID,)
+        or spec.listener_fd is not None
+        or spec.nproc != 512
+    ):
+        return False
+    provider = spec.name.partition("@")[2]
+    prefix = (
+        str(spec.cwd / "venv/bin/python"),
+        "-I",
+        "-B",
+        "-m",
+        "trader_harness.supervisor",
+        "--provider",
+        provider,
+    )
+    tail = spec.argv[len(prefix) :]
+    return (
+        spec.argv[: len(prefix)] == prefix
+        and len(tail) == 2 * len(_BRAIN_RUNNER_FLAGS)
+        and tail[::2] == _BRAIN_RUNNER_FLAGS
+        and all(
+            value.isascii() and value.isdecimal() and 1 <= int(value) <= 2**63 - 1
+            for value in tail[1::2]
+        )
+    )
+
+
+def _brain_role_shape(specs: tuple[ServiceSpec, ...]) -> bool:
+    if not specs or not _brain_ssh_shape(specs[0]):
+        return False
+    if len(specs) == 1:
+        return True
+    if len(specs) < 3:
+        return False
+    release = _brain_helper_shape(specs[1])
+    if release is None or not _brain_attestd_shape(specs[2], release):
+        return False
+    return len({spec.name for spec in specs}) == len(specs) and all(
+        _brain_runner_shape(spec) for spec in specs[3:]
+    )
+
+
 @dataclass(slots=True)
 class Runtime:
     spec: ServiceSpec
@@ -793,6 +1075,7 @@ class Supervisor:
         build_utc_ns: int,
         watchdog_poll_s: int | None,
         jitter: Callable[[], float] | None = None,
+        helper_cleanup_timeout_ms: int | None = None,
     ) -> None:
         if (
             not services
@@ -806,6 +1089,15 @@ class Supervisor:
             raise SupervisorError("explicit watchdog delivery required")
         if type(build_utc_ns) is not int or build_utc_ns < 0:
             raise SupervisorError("release build time refused")
+        if helper_cleanup_timeout_ms is not None and (
+            type(helper_cleanup_timeout_ms) is not int
+            or not 1 <= helper_cleanup_timeout_ms <= _HELPER_CLEANUP_MAX_MS
+            or sum(spec.name == "brain-helper" for spec in services) != 1
+            or any(spec.name in {"core", "portal"} for spec in services)
+            or next(spec for spec in services if spec.name == "brain-helper").argv[-2:]
+            != ("--ready-fd", str(HELPER_READY_FD))
+        ):
+            raise SupervisorError("helper readiness composition refused")
         self.services = {spec.name: Runtime(spec) for spec in services}
         self.clock, self.keys, self.run_dir = clock, keys, run
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
@@ -825,26 +1117,146 @@ class Supervisor:
         self.control: socket.socket | None = None
         self.control_identity: tuple[int, int] | None = None
         self._requested_restarts: set[str] = set()
+        self.helper_timeout_ns = (
+            None if helper_cleanup_timeout_ms is None else helper_cleanup_timeout_ms * 1_000_000
+        )
+        self._helper_barrier: _HelperBarrier | None = None
+        self._helper_cleanup_until: int | None = None
+        self._helper_cleanup_held = False
 
     def start(self, runtime: Runtime, now: int) -> None:
         if os.geteuid() != 0:
             raise SupervisorError("service launch root required")
+        if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
+            raise SupervisorError("initialized supervisor required")
+        barrier_enabled = self.helper_timeout_ns is not None
+        self._require_helper_generation(runtime.spec.name, now)
         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
         if runtime.spec.name == "attestd":
             incoming = runtime.spec.listener_fd
             if incoming is None or not stat.S_ISSOCK(os.fstat(incoming).st_mode):
                 raise SupervisorError("attestd inherited listener required")
         try:
-            child = _fork_exec(
-                runtime.spec.command(), runtime.spec.cwd, runtime.spec.environment(), incoming
+            arguments = (
+                runtime.spec.command(),
+                runtime.spec.cwd,
+                runtime.spec.environment(),
+                incoming,
             )
+            if runtime.spec.name != "brain-helper":
+                self._require_helper_generation(runtime.spec.name, now)
+            if barrier_enabled and runtime.spec.name == "brain-helper":
+                child = _fork_exec(*arguments, ready_fd=HELPER_READY_FD)
+            else:
+                child = _fork_exec(*arguments)
         finally:
             if incoming is not None and runtime.spec.name == "core":
                 os.close(incoming)
         runtime.child, runtime.started, runtime.state = child, now, State.RUNNING
         runtime.kill_at = None
+        if barrier_enabled and runtime.spec.name == "brain-helper":
+            self._helper_barrier = _HelperBarrier(child, self._helper_deadline(now))
         self.selector.register(child.log_fd, selectors.EVENT_READ, runtime)
         self.logs.emit(runtime.spec.name, "state RUNNING", now, transition=True)
+
+    def _helper_consumers(self) -> list[Runtime]:
+        return [
+            row for name, row in self.services.items() if name == "attestd" or name in _RUNNER_UIDS
+        ]
+
+    def _helper_deadline(self, now: int) -> int:
+        if self.helper_timeout_ns is None:
+            raise SupervisorError("helper cleanup budget unavailable")
+        return now + self.helper_timeout_ns
+
+    def _invalidate_helper(self, now: int) -> None:
+        if self._helper_barrier is not None:
+            self._helper_barrier.close()
+            self._helper_barrier = None
+        if self._helper_cleanup_until is None:
+            self._helper_cleanup_until = self._helper_deadline(now)
+            self.logs.emit("brain-helper", "helper generation HELD", now, transition=True)
+        # Invalidate before any signals. No generation can be admitted while
+        # old consumers are stopping, even if a fresh helper could bind early.
+        for row in self._helper_consumers():
+            if row.child is not None:
+                self._requested_restarts.add(row.spec.name)
+                self._terminate(row, now)
+        helper = self.services["brain-helper"]
+        if helper.child is not None:
+            self._terminate(helper, now)
+
+    def _helper_tick(self, now: int) -> None:
+        if self.helper_timeout_ns is None:
+            return
+        if self._helper_cleanup_until is not None:
+            owned = [self.services["brain-helper"], *self._helper_consumers()]
+            if all(row.child is None for row in owned):
+                self._helper_cleanup_until = None
+            elif now >= self._helper_cleanup_until and not self._helper_cleanup_held:
+                self._helper_cleanup_held = True
+                self.logs.emit(
+                    "brain-helper", "helper cleanup unconfirmed HELD", now, transition=True
+                )
+        barrier = self._helper_barrier
+        if barrier is not None:
+            helper = self.services["brain-helper"]
+            if helper.child is not barrier.child or helper.state is not State.RUNNING:
+                self._invalidate_helper(now)
+                return
+            try:
+                barrier.poll(now)
+            except (OSError, SupervisorError):
+                self._invalidate_helper(now)
+
+    def _helper_allows(self, name: str, now: int) -> bool:
+        if name not in {"brain-helper", "attestd", *_RUNNER_UIDS}:
+            return True
+        if self.helper_timeout_ns is not None:
+            self._helper_tick(now)
+        if (
+            self.helper_timeout_ns is None
+            or self._helper_cleanup_held
+            or self._helper_cleanup_until is not None
+        ):
+            return False
+        if name == "brain-helper":
+            return self._helper_barrier is None and all(
+                row.child is None for row in self._helper_consumers()
+            )
+        barrier = self._helper_barrier
+        helper = self.services["brain-helper"]
+        if (
+            barrier is None
+            or helper.child is not barrier.child
+            or helper.state is not State.RUNNING
+        ):
+            if barrier is not None:
+                self._invalidate_helper(now)
+            return False
+        try:
+            return barrier.poll(now)
+        except (OSError, SupervisorError):
+            self._invalidate_helper(now)
+            return False
+
+    def _require_helper_generation(self, name: str, now: int) -> None:
+        if not self._helper_allows(name, now):
+            raise SupervisorError("helper generation not ready")
+
+    def _start_tick(self, row: Runtime, now: int) -> None:
+        try:
+            self.start(row, now)
+        except (OSError, SupervisorError):
+            if row.spec.name not in {"brain-helper", "attestd", *_RUNNER_UIDS}:
+                raise
+            if row.spec.name == "brain-helper":
+                self._invalidate_helper(now)
+            if row.child is None:
+                row.state, row.retry_at = State.CONFIGURATION, now + CONFIG_RETRY * NS
+            else:
+                self._terminate(row, now)
+            self.logs.emit(row.spec.name, "native service setup HELD", now, transition=True)
 
     def listen(self, group: int) -> None:
         """Runtime directory traversal and supctl group creation belong to IMAGE."""
@@ -901,6 +1313,8 @@ class Supervisor:
         if name not in self.services or self.stopping_at is not None:
             raise SupervisorError("restart target refused")
         row = self.services[name]
+        if name == "brain-helper" and self.helper_timeout_ns is not None:
+            self._invalidate_helper(now)
         if row.child is not None:
             self._requested_restarts.add(name)
             self._terminate(row, now)
@@ -911,6 +1325,8 @@ class Supervisor:
         if self.stopping_at is not None:
             return
         self.stopping_at = now
+        if self.helper_timeout_ns is not None:
+            self._invalidate_helper(now)
         for name in ("portal", "core"):
             row = self.services.get(name)
             if row is not None and row.child is not None:
@@ -956,7 +1372,11 @@ class Supervisor:
     def _exited(self, row: Runtime, now: int, code: int) -> None:
         self._drain(row, now)
         self._close_log(row)
+        if row.child is not None:
+            _close_child_channels(row.child)
         row.child, row.kill_at = None, None
+        if row.spec.name == "brain-helper" and self.helper_timeout_ns is not None:
+            self._invalidate_helper(now)
         row.pending.clear()
         row.secret_tail.clear()
         row.dropping_line = False
@@ -971,7 +1391,10 @@ class Supervisor:
 
     def _close_log(self, row: Runtime) -> None:
         if row.child is not None:
-            self.selector.unregister(row.child.log_fd)
+            # A failed selector registration still leaves this exact child's
+            # log descriptor owned and in need of closing after its reap.
+            with suppress(KeyError):
+                self.selector.unregister(row.child.log_fd)
             os.close(row.child.log_fd)
 
     def _feed_log(self, row: Runtime, part: bytes, now: int) -> None:
@@ -1052,10 +1475,16 @@ class Supervisor:
         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
         ready = self.gate.ready(wall, now)
         self._reap(now)
+        self._helper_tick(now)
         if self.stopping_at is None:
             for row in self.services.values():
-                if row.child is None and now >= row.retry_at and (row.spec.name == "sshd" or ready):
-                    self.start(row, now)
+                if (
+                    row.child is None
+                    and now >= row.retry_at
+                    and (row.spec.name == "sshd" or ready)
+                    and self._helper_allows(row.spec.name, now)
+                ):
+                    self._start_tick(row, now)
                 if row.child is not None and row.kill_at is not None and now >= row.kill_at:
                     _signal_group(row.child.pid, signal.SIGKILL)
             self._watchdog(now)
@@ -1071,6 +1500,9 @@ class Supervisor:
             self.next_mark = now + MINUTE * NS
 
     def _abort(self) -> None:
+        if self._helper_barrier is not None:
+            self._helper_barrier.close()
+            self._helper_barrier = None
         while _descendants(os.getpid()):
             _signal_descendants(signal.SIGKILL)
             try:
@@ -1079,16 +1511,36 @@ class Supervisor:
                 break
         for row in self.services.values():
             self._close_log(row)
+            if row.child is not None:
+                _close_child_channels(row.child)
             row.child = None
             row.state = State.STOPPED
+
+    def _state_owner(self) -> int:
+        if (
+            self.heartbeat is None
+            and self.poll_ns is None
+            and _brain_role_shape(tuple(row.spec for row in self.services.values()))
+        ):
+            return 0
+        if any(name in {"brain-helper", "attestd", *_RUNNER_UIDS} for name in self.services) or (
+            self.services["sshd"].spec.argv == _BRAIN_SSH_ARGV
+        ):
+            raise SupervisorError("IMAGE brain role graph refused")
+        return CORE_UID
 
     def serve(self) -> None:
         """Run after hardened intake; only return once managed children are reaped."""
         harden_root()
+        for directory in (self.run_dir, self.logs.directory, self.state_dir, self.heartbeat):
+            if directory is not None:
+                if type(directory) is not SafeDirectory:
+                    raise SupervisorError("native directory custody required")
+                directory.check()
         if (
             self.run_dir.uid != 0
             or self.logs.directory.uid != 0
-            or self.state_dir.uid != CORE_UID
+            or self.state_dir.uid != self._state_owner()
             or (self.heartbeat is not None and self.heartbeat.uid != CORE_UID)
             or self.control is None
         ):
@@ -1125,6 +1577,9 @@ class Supervisor:
         """Close descriptors only after orderly stop or abort has reaped children."""
         if any(row.child is not None for row in self.services.values()):
             raise SupervisorError("live children still owned")
+        if self._helper_barrier is not None:
+            self._helper_barrier.close()
+            self._helper_barrier = None
         if self.control is not None:
             self.selector.unregister(self.control)
             self.control.close()

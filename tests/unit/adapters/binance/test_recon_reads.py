@@ -10,8 +10,9 @@ is even possible from this class).
 
 import asyncio
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from decimal import Decimal
+from typing import Any
 from urllib.parse import parse_qsl
 
 import pytest
@@ -155,8 +156,8 @@ def reads(
     )
 
 
-def run[T](awaitable: "asyncio.Future[T] | object") -> T:
-    return asyncio.run(awaitable)  # type: ignore[arg-type]
+def run[T](awaitable: Coroutine[Any, Any, T]) -> T:
+    return asyncio.run(awaitable)
 
 
 # --- the allow-list rows -----------------------------------------------------------------------
@@ -212,7 +213,7 @@ def test_order_algo_working_and_positions_through_the_gate_from_fakebinance() ->
     algo = run(reader.algo_by_client_id(BTC_UM, "fixture-algo-one", deadline_ns=DEADLINE))
     assert algo.snapshot is not None
     assert algo.snapshot.status is AlgoStatus.NEW
-    assert algo.snapshot.trigger_price == Decimal("59000")
+    assert algo.snapshot.trigger_price == Decimal(59000)
     assert algo.snapshot.child_order_id is None
 
     working = run(reader.working_orders(BTC_UM, deadline_ns=DEADLINE))
@@ -383,7 +384,8 @@ def test_config_brackets_commission_income_balances_and_forced_orders() -> None:
              "info": "", "time": 1_790_000_000_001, "tranId": 992, "tradeId": ""},
         ],
         "BN-UM-R-BALANCE": [
-            {"accountAlias": "x", "asset": "USDT", "balance": "1000.5", "crossWalletBalance": "1000",
+            {"accountAlias": "x", "asset": "USDT", "balance": "1000.5",
+             "crossWalletBalance": "1000",
              "crossUnPnl": "-2.5", "availableBalance": "990", "maxWithdrawAmount": "990",
              "marginAvailable": True, "updateTime": 1_790_000_000_000},
         ],
@@ -487,7 +489,7 @@ def test_the_account_api_restrictions_and_amendment_reads() -> None:
     assert amendments.value is not None
     (row,) = amendments.value
     assert (row.price_before, row.price_after, row.count) == (
-        Decimal("30004"), Decimal("30003.2"), 3,
+        Decimal(30004), Decimal("30003.2"), 3,
     )  # fmt: skip
 
 
@@ -506,7 +508,7 @@ def test_an_unreadable_accepted_body_is_unknown(body: object, rule: str) -> None
     assert answer.snapshot is None
 
 
-# --- gate outcomes ---------------------------------------------------------------------------------
+# --- gate outcomes ------------------------------------------------------------------------
 
 
 def _outcome(**parts: object) -> GateOutcome:
@@ -556,7 +558,7 @@ def _outcome(**parts: object) -> GateOutcome:
         (LinkFailureError(LinkPhase.CONNECT, "IO"), OutcomeClass.RETRYABLE_FAILURE, None),
         (LinkFailureError(LinkPhase.READ, "DEADLINE"), OutcomeClass.INDETERMINATE, None),
         (VerbRefusedError("x"), OutcomeClass.NOT_SENT, "read:refused_locally"),
-    ],  # fmt: skip
+    ],
 )
 def test_gate_outcomes_classify_without_data(
     answer: object, kind: OutcomeClass, rule: str | None
@@ -668,9 +670,11 @@ def test_lg6_every_reconciliation_read_is_a_gate_read_frame_and_never_a_write() 
         payload = outer["payload"]
         assert isinstance(payload, dict)
         assert set(payload) == {"params", "read_id", "request_id", "segment", "venue"}
-        assert "method" not in payload and "path" not in payload
+        assert "method" not in payload
+        assert "path" not in payload
         assert b"gate.write" not in frame
-        assert b"signature" not in frame and b"timestamp" not in frame
+        assert b"signature" not in frame
+        assert b"timestamp" not in frame
     # The class holds no write path at all: no writer, licence or live lock seam.
     assert not any(name in vars(reader) for name in ("_writer", "_gate", "_license", "_live_lock"))
 
@@ -681,7 +685,7 @@ def test_the_read_codec_refuses_bad_requests_and_foreign_answers() -> None:
     outer = loads_strict(body)
     assert isinstance(outer, dict)
     assert outer["verb"] == "gate.read"
-    for bad in (
+    makers: tuple[Callable[[], GateReadRequest], ...] = (
         lambda: GateReadRequest("bad id", VenueId.BINANCE, "USD_M", "BN-UM-R-ORDER", {}),
         lambda: GateReadRequest("r", VenueId.BINANCE, "USD_M", "/fapi/v1/order", {}),
         lambda: GateReadRequest("r", VenueId.BINANCE, "USD_M", "BN-UM-R-ORDER", {"a b": "1"}),
@@ -689,7 +693,8 @@ def test_the_read_codec_refuses_bad_requests_and_foreign_answers() -> None:
         lambda: GateReadRequest(
             "r", VenueId.BINANCE, "USD_M", "BN-UM-R-ORDER", {f"p{n}": "1" for n in range(33)}
         ),
-    ):
+    )
+    for bad in makers:
         with pytest.raises(VerbRefusedError):
             bad()
     answer = sent("rr.USD_M.1", [])

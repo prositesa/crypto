@@ -566,6 +566,11 @@ class _Ended(Exception):  # noqa: N818 - a control-flow signal, not a failure re
         self.cause = cause
 
 
+_WAKE: Final = object()
+"""Queued by ``release`` so a waiting serve loop drains the buffer at once."""
+type _Queued = StreamItem | _Ended | object
+
+
 @dataclass(frozen=True, slots=True)
 class StreamCounters:
     frames: int
@@ -612,6 +617,8 @@ class BinanceUserStream:
         self._seen: deque[bytes] = deque()
         self._seen_set: set[bytes] = set()
         self._closed = False
+        self._queue: asyncio.Queue[_Queued] | None = None
+        self._last_in = 0.0
         self._counts = dict.fromkeys(
             ("frames", "duplicates", "other_segment", "ignored", "refused", "gaps"), 0
         )
@@ -636,6 +643,8 @@ class BinanceUserStream:
         if type(epoch) is not int or epoch != self._epoch:
             return False
         self._held = False
+        if self._queue is not None:
+            self._queue.put_nowait(_WAKE)
         return True
 
     def close(self) -> None:
@@ -690,13 +699,14 @@ class BinanceUserStream:
         Protocol for the consumer (L-F, L-G): ``connected=False`` makes the venue STALE;
         ``connected=True`` (OPENED) means buffering has started, so the FULL run may begin; after
         it completes, ``release(stream.epoch)`` read at that OPENED lets the buffered events flow,
-        in arrival order, before live ones. Never ends until ``close``; a lost connection is
-        reopened after the next reconnect pause."""
+        in arrival order, before live ones. Receiving, pinging and the silence clock run in their
+        own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
+        ``close``; a lost connection is reopened after the next reconnect pause."""
         attempt = 0
         while not self._closed:
             link: FrameLink | None = None
-            queue: asyncio.Queue[StreamItem | BaseException] = asyncio.Queue()
-            reader: asyncio.Task[None] | None = None
+            queue: asyncio.Queue[_Queued] = asyncio.Queue()
+            tasks: list[asyncio.Task[None]] = []
             cause = StreamStateCause.DISCONNECTED
             try:
                 async with asyncio.timeout(OPEN_TIMEOUT_S):
@@ -706,17 +716,23 @@ class BinanceUserStream:
                     await _attach(link)
                 attempt = 0
                 self._new_epoch()
+                self._queue = queue
+                self._last_in = asyncio.get_running_loop().time()
+                tasks = [
+                    asyncio.create_task(self._read(link, queue)),
+                    asyncio.create_task(self._keep(link, queue)),
+                ]
                 yield self._state(connected=True, cause=StreamStateCause.OPENED)
-                reader = asyncio.create_task(self._read(link, queue))
-                async for event in self._serve(link, queue):
+                async for event in self._serve(queue):
                     yield event
             except _Ended as ended:
                 cause = ended.cause
             except (LinkFailureError, VerbRefusedError, OSError, EOFError, TimeoutError):
                 cause = StreamStateCause.DISCONNECTED
             finally:
-                if reader is not None:
-                    reader.cancel()
+                self._queue = None
+                for task in tasks:
+                    task.cancel()
                 if link is not None:
                     await link.close()
             if self.closed:
@@ -727,16 +743,43 @@ class BinanceUserStream:
             await self._sleep(self._pauses[min(attempt, len(self._pauses) - 1)])
             attempt += 1
 
-    @staticmethod
-    async def _read(link: FrameLink, queue: asyncio.Queue[StreamItem | BaseException]) -> None:
-        """One task owns the receive side, so a timeout never cuts a frame in half."""
+    async def _read(self, link: FrameLink, queue: asyncio.Queue[_Queued]) -> None:
+        """One task owns the receive side, so no timeout ever cuts a frame in half. Every item
+        is liveness; a backlog over ``BUFFER_CAP`` becomes one gap (as the relay's own queue)."""
+        loop = asyncio.get_running_loop()
         try:
             while True:
-                queue.put_nowait(decode_stream_item(await link.receive(), VenueId.BINANCE))
+                got = decode_stream_item(await link.receive(), VenueId.BINANCE)
+                self._last_in = loop.time()
+                if queue.qsize() >= BUFFER_CAP:
+                    while not queue.empty():
+                        queue.get_nowait()
+                    got = StreamItem(StreamItemKind.GAP)
+                queue.put_nowait(got)
         except asyncio.CancelledError:
             raise
-        except BaseException as error:  # noqa: BLE001 - handed to the serving loop
-            queue.put_nowait(error)
+        except BaseException:  # noqa: BLE001 - the serving loop ends the connection
+            queue.put_nowait(_Ended(StreamStateCause.DISCONNECTED))
+
+    async def _keep(self, link: FrameLink, queue: asyncio.Queue[_Queued]) -> None:
+        """Ping core's own subscription every ``ping_s``; nothing at all for ``silence_s``
+        (no frame, ping, pong or gap) ends the connection."""
+        loop = asyncio.get_running_loop()
+        next_ping = loop.time() + self._ping_s
+        try:
+            while True:
+                now = loop.time()
+                if now - self._last_in >= self._silence_s:
+                    queue.put_nowait(_Ended(StreamStateCause.SILENCE))
+                    return
+                if now >= next_ping:
+                    await link.send(attach_body(VenueId.BINANCE))
+                    next_ping = now + self._ping_s
+                await asyncio.sleep(max(0.0, min(next_ping, self._last_in + self._silence_s) - now))
+        except asyncio.CancelledError:
+            raise
+        except BaseException:  # noqa: BLE001 - the serving loop ends the connection
+            queue.put_nowait(_Ended(StreamStateCause.DISCONNECTED))
 
     def _inline_gap(self) -> tuple[StreamState, StreamState]:
         """A relay GAP (sbox's session ended, the key expired or rotated) or a frame that cannot
@@ -746,31 +789,16 @@ class BinanceUserStream:
         self._new_epoch()
         return lost, self._state(connected=True, cause=StreamStateCause.OPENED)
 
-    async def _serve(
-        self, link: FrameLink, queue: asyncio.Queue[StreamItem | BaseException]
-    ) -> AsyncIterator[UserEvent]:
-        loop = asyncio.get_running_loop()
-        last_in = loop.time()
-        next_ping = last_in + self._ping_s
+    async def _serve(self, queue: asyncio.Queue[_Queued]) -> AsyncIterator[UserEvent]:
         while not self._closed:
             for event in self._drain():
                 yield event
-            now = loop.time()
-            if now - last_in >= self._silence_s:
-                raise _Ended(StreamStateCause.SILENCE)
-            if now >= next_ping:
-                await link.send(attach_body(VenueId.BINANCE))
-                next_ping = now + self._ping_s
-            wait = max(0.0, min(next_ping, last_in + self._silence_s) - now)
-            try:
-                async with asyncio.timeout(wait):
-                    item = await queue.get()
-            except TimeoutError:
-                continue
-            if isinstance(item, BaseException):
-                raise _Ended(StreamStateCause.DISCONNECTED)
-            last_in = loop.time()
-            for event in self._on_item(item):
+            got = await queue.get()
+            if isinstance(got, _Ended):
+                raise got
+            if not isinstance(got, StreamItem):
+                continue  # _WAKE: drain the released buffer at the top
+            for event in self._on_item(got):
                 yield event
 
     def _on_item(self, item: StreamItem) -> tuple[UserEvent, ...]:

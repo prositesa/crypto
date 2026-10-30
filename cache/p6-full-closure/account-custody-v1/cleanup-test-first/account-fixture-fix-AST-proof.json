@@ -1,0 +1,41 @@
+{
+  "old_test_sha256": "4e61bcc7b5184792433f03e2694b8d1f32f19d920c4cd06051d024074fa75f88",
+  "new_test_sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+  "change_only": "twoimports and_ACCOUNT_A=account_id_of(_A,GENESIS_HASH)",
+  "all_function_class_AST_exact": [
+    "SelectiveRetirer",
+    "make_runtime",
+    "assert_admission_held",
+    "assert_foreign_cleanup_refused",
+    "cleanup_b",
+    "scenario",
+    "test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+  ],
+  "whole_module_AST_exact_after_only_normalizing_imports_and_ACCOUNT_A": true,
+  "assertions_scenario_latch_exact": true,
+  "runtime_sha256": "ae99c29801a90cb406f018d605b818f127cdae08f447760791f3c4a140f96469",
+  "validation_without_import_or_test": {
+    "builders": "AST of actualaccount_id_of/signin_session_id_of->content_id/canonical_bytes/Crockford algorithm inspected. Independent primitive stdlib calculation below usesexactscalarinputscheme, not projectimport.",
+    "account_a": "acc_W8HCJVHJ0D2AKNG2BVY8WW49ZD",
+    "account_b": "acc_01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "signin_a": "sgn_ACMTMREBZH4ZAJ7VQXG1XWEHG5",
+    "signin_b": "sgn_CJFKHXSSRXE0QQSEBHME3M91FG",
+    "patterns": [
+      "^acc_[0-9A-HJKMNP-TV-Z]{26}$",
+      "^sgn_[0-9A-HJKMNP-TV-Z]{26}$"
+    ],
+    "code_length": 26,
+    "code_printable_bounds": [
+      8,
+      2048
+    ],
+    "existing_Claude_paste_kind_and_host": "PASTE_CODE/claude.ai verifiedfromsourceAST; rawsyntheticCODE matchesexistingregex",
+    "foreign_session_literal": "f*64 is intentionallyunknown/malformed directRuntime lookupnegative, never usedinSignInStart/othernativecodec; genuineBsid/provider-mismatch negative providesvalidshape bindingcontrol. Noforeignaccount ispassedtonativecodec."
+  },
+  "original_failure": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-root-native-first\\P6-ACCOUNT-CLEANUP-BASELINE-5e1-result.json",
+    "receipt_sha256": "5e2284dfce642f276bc8688c3398d58619dd756e9afa63e008af444cefe4dda0",
+    "raw_sha256": "bb6e69c3201c7c5b81beb3dc3e2235ee99bbdb9b74ef011b475824478e468c87",
+    "disposition": "UNQUALIFIED_PRECONDITION_FIXTURE_VALIDATION_FAILURE; targetbugnotreached; noRuntimeIR14causality/noqualifiedcausalRED"
+  }
+}

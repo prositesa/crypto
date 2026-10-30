@@ -1,0 +1,51 @@
+{
+  "source_sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+  "runtime_sha256": "ae99c29801a90cb406f018d605b818f127cdae08f447760791f3c4a140f96469",
+  "results": [
+    {
+      "check": "ruff",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\fixture-fix-ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "check": "format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\fixture-fix-format.log",
+      "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "check": "mypy",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\mypy",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\fixture-fix-mypy.log",
+      "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "AST_valid": true,
+  "literal_selectors": [
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+  ],
+  "reserved_request_parametrize_absent": true,
+  "project_imports_executed": false,
+  "native": "UNRUN"
+}

@@ -1,0 +1,55 @@
+{
+ "label": "P6-ACCOUNT-CLEANUP-BASELINE-5e1",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+ ],
+ "started_utc": "2026-10-30T15:10:40.310708+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 146268,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.1,
+   "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}",
+   "files": 1959,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+      "kind": "failed",
+      "fingerprint": "868037f905298f4835fb83ba19f78d0f22f442e4634821b54eb5ba19d3f92900",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for SignInStart",
+       "E       account_id",
+       "E         String should match pattern '^acc_[0-9A-HJKMNP-TV-Z]{26}$' [type=string_pattern_mismatch]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/string_pattern_mismatch"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

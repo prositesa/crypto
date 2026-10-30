@@ -1,0 +1,85 @@
+{
+  "ABI": {
+    "AccountBindings.revalidate": "async revalidate(binding,profile,*,call=None)->AccountBinding; uses _load(cached=True), both native checks measure_cached only. Ref/digest/RO bytes/profile/lineage/freshness must still match.",
+    "ContextIdentity timestamp": "Actual own SafeBox Clock reading after fully validated reply/cached proof. The Root mono field is separately bracket-checked and never substituted for this own stamp.",
+    "HelperClient.measure": "Actual uid1120 gate +actual Root0 SO_PEERCRED before bytes; exact CLOCK/version2/fresh64lowerhex nonce only. !I+sorted compact ASCII noLF, cap1024 reply, exact13 fields, noFDs/no marker/no Exit/cleanup interpretation, complete frame+EOF required.",
+    "cleanup": "Root factory calls helper.close_identity() after actual connections close. helper.hold() also clears owned anchor descriptors. close/hold advances live-owner generation; pending CLOCK cannot republish after await. Normal concurrent refresh replaces old proof without advancing shutdown generation; cached validator has no await.",
+    "credential ordering": "start_call/start_login do fresh for_call/bind BEFORE opening credential stream; post-Root-auth/prebytes callback uses revalidate only. VERSION unchanged. No global stream gate or C9 concurrency reduction.",
+    "identity.py": "Pure DATA ContextIdentity(boot_id,time_namespace,measured_mono_ns), IdentityPort async measure()/measure_cached(); constructor confers no native authority.",
+    "measure_cached": "Local only, no await/connect/RPC/fallback. Recheck held owner fd/path/start/boot/feature view, private integrity seal and age <= existing frame_timeout_ms. The seal is local DATA integrity, not signature/approval/native authority.",
+    "native binding": "Own PID/startticks/boot and held O_PATH /proc/process/ns fd+path anchors; Root proc/ns dev+ino unsigned64 exact. Root independently proves native proc and current domain equality; client binds reply/current links or exactall3absence, nonce and own Clock bracket."
+  },
+  "Root_remaining": [
+    "Adopt exact source/MANIFEST/grants and wire actual HelperClient identity into AccountBindings/RuntimeInputs after actual release identity; close_identity lifecycle finally",
+    "Integrate same-loaded native ClockProbe->HomePeerStamp/ClockObservation adapter and exact helper CLOCK dispatcher outside Frozen",
+    "Run new literal CLOCK nodes and actually affected old/new source controls on frozen inputs, preserving original results; do not replay old139 based solely on AST",
+    "Actual UID1120/Root0 kernel peers, proc/mount-anchor parity, three-view context mounts, RootHome claims, targetARM/P0/config and integrated source review/full gates/release remain OPEN",
+    "Charter/SI9 genuine approval/confirmedpublisher/account officialSTATUS/canary/logout and full6 acceptance are not implied"
+  ],
+  "changed_old_functions": {
+    "src/trader_safebox/attestd/accounts.py": [
+      "AccountBindings._measure",
+      "AccountBindings._load"
+    ],
+    "src/trader_safebox/attestd/execution.py": [],
+    "src/trader_safebox/attestd/helper_client.py": [
+      "HelperClient.__init__",
+      "HelperClient.hold",
+      "HelperClient.start_call",
+      "HelperClient.start_call.revalidate",
+      "HelperClient.start_login",
+      "HelperClient.start_login.revalidate"
+    ],
+    "tests/safebox/attestd/test_accounts.py": [
+      "SyntheticAccounts.for_call"
+    ]
+  },
+  "claim": "ec1365ec8",
+  "clock_contract_sha256": "401bea460d2eeb9871f4031d9fa64b5b33a6c1bbe8df7e283afdae4775a69027",
+  "native": "UNRUN by worker. No Git/native/Docker/router/provider/credential/key action.",
+  "no_boundary_waiver": "Frozen TW2 byteexact and imports AST within original allowlist. No ctypes/cffi/subprocess/product/IMAGE import/dynamic import escape. No new public raw6/R7/AttestFrame/MATRIX/argv/model/grant/budget/time ceiling.",
+  "retained_boundaries": "Original _grant/_start/_abandon_start, receive_handoff, SCM_RIGHTS directional/PTY checks, raw waitpid/v1 receipts, cleanup, endpoint/actualRootauth, drain/watch and execute/SignInStart bodies held by method AST. Dependency behavior still requires actual affected qualification.",
+  "source": {
+    "src/trader_safebox/attestd/accounts.py": {
+      "ast_sha256": "461968f4e6fb28aec8c51525527cf42ac53c4eee02657acb8f38e752a6c526eb",
+      "bytes": 20529,
+      "sha256": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "ast_sha256": "337d42189cbe77f35e7571cf751b932f523a662703c90ed8c5adec9b4e7f48c4",
+      "bytes": 13551,
+      "sha256": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "ast_sha256": "0ce0394becf0aa3fe7b3f577395a22c450d63d3386bfd78d068b1ba08997ac38",
+      "bytes": 45348,
+      "sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/identity.py": {
+      "ast_sha256": "e8051b8b5b4c4ee61d4b48fbe34261e58180b177ad11ccd2aab9c7a566b2c77c",
+      "bytes": 1555,
+      "sha256": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
+      "utf8_lf": true
+    },
+    "tests/safebox/attestd/test_accounts.py": {
+      "ast_sha256": "40b6192654c820c4bae990b793d5bfd0be964da888768384c3f1ac99e00e3859",
+      "bytes": 37372,
+      "sha256": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47",
+      "utf8_lf": true
+    }
+  },
+  "static": "Ruff check --no-cache, Ruff format --check and strict scoped mypy PASS for five exact source files. Initial/intermediate diagnostics retained; all UTF8LF and literal selectors AST-checked without importing tests.",
+  "status": "READY FROZEN five-file source/static only; native integration and target remain OPEN",
+  "test_qualification": {
+    "new_controls": "Closed13/nonce/PID/start/boot/domain/uint64/shape; partialprefix/body/EOF; actualSCM_RIGHTSreceivedFDclosure; syntheticRootwirecacheage/anchors/seal; actual foreignRootpeer refused beforebytes; cached expiry emitszero credentialbytes/no nestedRPC; pendinghold/shutdown closes3actualO_PATHfds+socket/no cache resurrection; concurrentrefresh leaves localcachedvalidator usable.",
+    "original_18_top_test_functions": "All assertion/payload/parametrization ASTs held. Fixture retarget only SyntheticAccounts.for_call plus newly added revalidate, and DataIdentity.measure_cached.",
+    "other_old_tests": "All other files read-only to this worker; actual parallel owner drift is retained in AST-source-proof.json.",
+    "reserved_request_absent": true,
+    "scope": "Codec/native-view/Root-positive fixtures are explicitly synthetic and never prove actual Root/UID1120/proc/mount/installedrelease/P0 acceptance. Real nonroot peer negative/SCM_RIGHTS/byte/descriptor controls remain scoped to actual OS observations.",
+    "selectors_all": "selectors-all.json",
+    "selectors_new_clock": "selectors-new-clock.json"
+  }
+}

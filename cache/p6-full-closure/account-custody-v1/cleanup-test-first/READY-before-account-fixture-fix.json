@@ -1,0 +1,26 @@
+{
+  "status": "TEST_ONLY_STATIC_READY_ACTUAL_CAUSAL_BASELINE_UNRUN",
+  "claim": "cd47b719a",
+  "ownership": "../cleanup-test-ownership.json",
+  "source": {
+    "path": "tests/unit/brain/test_account_context_cleanup.py",
+    "sha256": "4e61bcc7b5184792433f03e2694b8d1f32f19d920c4cd06051d024074fa75f88",
+    "bytes": 7945,
+    "utf8_lf": true
+  },
+  "runtime_readonly_sha256": "ae99c29801a90cb406f018d605b818f127cdae08f447760791f3c4a140f96469",
+  "selector": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+  "static_cases_only": 1,
+  "preconditions": "Two actualRuntime.attach Sessions and existingSPECS with syntheticinstalledpins/HELLO UIDmetadata; oldChannel/ManualClock/journal fixtures. A=AGY retirement port genuinelyraisesOSError onlyforA. B=Claude alreadyWAITING_USER andoldCODE positivelypassescheck_signin_code beforeA fails. No productionflag/UID/proc mock orclearingbroken.",
+  "positive_oracle": "AfteractualA failure latchesunavailable/debt, existingownedB lookup stillreturnsaccount andcancel stillretiresB anddeliversoneexactSIGNIN_CANCEL throughactualRuntime._flush/channel. Bothattempts occurbeforecombinedpositiveassertion sooldsource canrecordtwo refusals+missingframe. Laterlatch/start/code admission remainHELD; noAPPLIED/READY claim.",
+  "negative_controls": "BeforeB cancellation, foreignprovider/session lookup+cancel refused withnoextraretirement/cancelframe; afterB cancellation duplicatecancel refused. Allrealbindings remainrequired.",
+  "cleanup": "Onebounded2sasyncscope; realRuntime.close awaited infinally; retirementdebt stillmustraiseUNCONFIRMED iftheAeffect occurred. No leakingactivepump/providerprocess exists inthiscomponentfixture.",
+  "expected_minimal_source_contract": "Separateadmission gatingfornewstart/code/work frombinding-only lookup/cancel ofexistingnonfinalcurrentrunner signin. Keepglobaldebt latched, preserveforeign/final/detached refusal. Admin cleanup effectmustprecedecheck_context_retirement; no precheckthatblocksB andno fakeAPPLIED afterdebt.",
+  "limits": "No pytest/native/import/collection/Git/sharedreport/productsource actions. Noactualkernelpeer/accountHOME/provider/canary/wholephaseacceptance. This isunqualifiedconcern untilROOTpreservesrealbaseline; noIR14 disposition yet. RootBrainAdminglueWIP notread orreviewed.",
+  "evidence": {
+    "initial-static.json": "604dfa705a50b00d9b9bbb9855b544c617f3fb2507b12fa3314a463f18653de5",
+    "refactor-static.json": "a3e64c4c4fe028a526d010893e9b6e09d5e6946832d7b4f331a44ba4f50cb16a",
+    "scoped-static.json": "8574b92e11363b326e514f9423326333835bd4089767851f37ac49c7e7041a9f",
+    "AST-selectors.json": "a5375aca16762452fa8fd67d2ab88fc208923a1238ba0a9a38cc825128f5d437"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "qualification": "Hold/shutdown-control initial static diagnostics preserved; no native execution",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_check",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "80934c",
+          "wall_time_seconds": 0.3952059,
+          "exit_code": 1,
+          "original_token_count": 108,
+          "output": "too-many-statements: Too many statements (55 > 50)\n   --> tests\\safebox\\attestd\\test_accounts.py:910:5\n    |\n909 | @pytest.mark.parametrize(\"action\", [\"hold\", \"shutdown\"])\n910 | def test_pending_synthetic_clock_reply_cannot_republish_after_hold_or_shutdown(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n911 |     monkeypatch: pytest.MonkeyPatch,\n912 |     action: str,\n    |\n\nFound 1 error.\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "a9142b",
+          "wall_time_seconds": 0.5780789,
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "5 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy_strict",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "11f56e",
+          "wall_time_seconds": 1.0490322,
+          "exit_code": 1,
+          "original_token_count": 111,
+          "output": "src\\trader_safebox\\attestd\\helper_client.py:925: error: Left operand of \"or\" is always false  [redundant-expr]\r\ntests\\safebox\\attestd\\test_accounts.py:968: error: Statement is unreachable  [unreachable]\r\ntests\\safebox\\attestd\\test_accounts.py:1042: error: Statement is unreachable  [unreachable]\r\ntests\\safebox\\attestd\\test_accounts.py:1055: error: Statement is unreachable  [unreachable]\r\nFound 4 errors in 2 files (checked 5 source files)\r\n"
+        }
+      }
+    }
+  ]
+}

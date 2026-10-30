@@ -488,6 +488,24 @@
 "exec.risk.max_verdict_age_ms" = 5000
 # exec.intent.ttl_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT
 "exec.intent.ttl_s" = 60
+# exec.entry.resting_allowed: class H, AI reach NEVER; EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book
+"exec.entry.resting_allowed" = true
+# exec.entry.gtd_s: class H, AI reach NEVER; EXECUTION EX-34; P5 E2: goodTillDate must exceed now plus 600 seconds
+"exec.entry.gtd_s" = 900
+# exec.entry.gtx_ttl_s: class H, AI reach NEVER; P5 E2, C-12/C-13: GTX stays GTX; guard cancels by id after this positive TTL
+"exec.entry.gtx_ttl_s" = 900
+# exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
+"exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
+# exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
+"exec.journal.db_timeout_ms" = 500
+# exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing
+"exec.journal.db_retry_s" = 30
+# exec.ejournal.prealloc_mb: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: actual preallocated bytes
+"exec.ejournal.prealloc_mb" = 16
+# exec.ejournal.spare_files: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: spare files
+"exec.ejournal.spare_files" = 1
+# exec.ejournal.retain_days: class H, AI reach NEVER; EXECUTION EX-18; P5 E5: archive retention
+"exec.ejournal.retain_days" = 90
 
 # map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
 "map.max_price_dev" = "0.02"

@@ -28,7 +28,7 @@ from trader.config.brain_keys import MODEL_KEYS
 from trader.config.settings import build_settings
 from trader.sys.service import brain
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
-from trader.sys.service.brain_installation import InstallationUnavailableError
+from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import UID_OF, ProviderId
@@ -111,7 +111,16 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         assert not (settings.bootstrap.data_path() / "brain").exists()
         return {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)}
 
+    def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
+        # Stable unit DATA for the live owner, not a protected-file custody receipt.
+        assert (owner_clock, max_age_ms) == (clock, 300_000)
+        return InstallationSnapshot(
+            b"factory-live-snapshot-DATA-v1",
+            {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)},
+        )
+
     monkeypatch.setattr(brain, "installed_specs", observed)
+    monkeypatch.setattr(brain, "installed_snapshot", observed_snapshot)
     service = brain.production_brain(settings, clock, log)
     directory = settings.bootstrap.data_path() / "brain"
     try:
@@ -132,7 +141,7 @@ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owne
         session = service.runtime.attach(UID_OF[_P] + 30, _hello(), NoSendChannel())
         assert session.hello.tree_sha256 == _OBSERVED_TREE
         missing = ProviderId.CODEX_CLI
-        with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+        with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
             service.runtime.attach(UID_OF[missing] + 30, _hello(missing), NoSendChannel())
         assert service.runtime.forecast_routes() == ()
         with pytest.raises(BlockingIOError):
@@ -180,6 +189,7 @@ def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administra
         raise InstallationUnavailableError(code)
 
     monkeypatch.setattr(brain, "installed_specs", refused)
+    monkeypatch.setattr(brain, "installed_snapshot", refused)
     service = brain.production_brain(settings, clock, log)
     try:
         status = _status(service)
@@ -192,10 +202,18 @@ def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administra
         assert service.runtime.book.snapshot() == ()
         assert service.runtime.journal.replay() == ()
         assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
-        with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+        with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
             service.runtime.attach(UID_OF[_P] + 30, _hello(), NoSendChannel())
         assert log.events == [
-            ("brain", {"state": "INSTALLATION_UNAVAILABLE", "provider_readiness": "UNVERIFIED"})
+            ("brain", {"state": "INSTALLATION_UNAVAILABLE", "provider_readiness": "UNVERIFIED"}),
+            (
+                "brain",
+                {
+                    "state": "INSTALLATION_UNAVAILABLE",
+                    "provider_readiness": "UNVERIFIED",
+                    "error_type": "InstallationUnavailableError",
+                },
+            ),
         ]
         assert code not in repr(log.events)
     finally:
@@ -219,6 +237,7 @@ def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_insta
         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
 
     monkeypatch.setattr(brain, "installed_specs", absent)
+    monkeypatch.setattr(brain, "installed_snapshot", absent)
     service = brain.production_brain(settings, ManualClock(_UTC), Log())
     try:
         assert _status(service).dispatch_capability == "UNVERIFIED"
@@ -226,7 +245,7 @@ def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_insta
         for provider, spec in service.runtime._specs.items():
             assert spec.tree_sha256 is None
             assert SPECS[provider].tree_sha256 is None
-            with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+            with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
                 service.runtime.attach(
                     UID_OF[provider] + 30, _hello(provider, _DESIRED_TREE), NoSendChannel()
                 )
@@ -247,6 +266,7 @@ def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_rea
         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
 
     monkeypatch.setattr(brain, "installed_specs", absent)
+    monkeypatch.setattr(brain, "installed_snapshot", absent)
 
     async def run() -> None:
         service = brain.production_brain(settings, ManualClock(_UTC), Log())
@@ -284,7 +304,7 @@ def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_rea
             assert type(records[0].record) is DayAnchorRecord
             assert type(records[1].record) is BrainAdminRecord
             assert records[1].record.verb is AdminVerb.ROLES_SET
-            with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+            with pytest.raises(RuntimeRefusedError, match="INSTALLATION_UNAVAILABLE"):
                 service.runtime.attach(UID_OF[_P] + 30, _hello(), NoSendChannel())
         finally:
             await service.close()

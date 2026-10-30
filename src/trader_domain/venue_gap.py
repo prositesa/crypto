@@ -525,7 +525,7 @@ class GapReplayCore(VenueCore):
                 )
                 if row.resting:
                     crosses = (
-                        price < request.price if request.side is Side.BUY else price > request.price
+                        price <= request.price if request.side is Side.BUY else price >= request.price
                     )
                 if not crosses:
                     return []

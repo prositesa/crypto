@@ -1,0 +1,968 @@
+"""P5 E14 execution tools over the real E11 path and the E10 SimExchange (no network, no key).
+
+The venue is SimExchange (VenueCore matching: a crossing GTX is rejected -5022, an unfillable
+FOK -5021, an IOC remainder EXPIRES); its call log is the oracle for "exactly one order" and
+"no second send". The journal is e11_support's MemoryJournal (the DbJournal CAS model that
+survives a restart like the FULL Store); the entries run through the real ExecEngine, the TWAP
+slices through tools.EngineSlices (the same dispatcher, E2 machine and OMS ports).
+
+Crash point (ADOPTED, E14): CP-T, the TWAP crash, a process death after slice k's bytes left
+(its row SENT, the venue executed it) and before the runner recorded it. Restart is a NEW
+EngineSlices and TwapRunner over the same sink and venue.
+
+Mutation catalogue (ADOPTED definitions, E14; the original M5-91..M5-94 rows of the test
+strategy are lost, as the E1/E2 errata record for theirs). Each row names its source site and
+its killing tests:
+- M5-91 cap not applied: (a) exec_plan._dispatch_price drops the cap term from the BUY price
+  (``min(cap, upper, worst)`` becomes ``min(upper, worst)``); (b) tools.check_entry_cap skips
+  its cap comparison. Killed by test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it
+  (a, b) and test_check_entry_cap_refuses_a_request_priced_beyond_its_cap (b).
+- M5-92 TWAP crash re-sends a slice: TwapRunner.run ignores restore_twap after a restart (it
+  starts the schedule again). Killed by test_twap_crash_at_cp_t_never_resends_or_reslices.
+- M5-93 failover resends on the backup connection: failover_action treats a SENT row (a write
+  in flight on the failed connection) as NEVER_SENT, so its reservation is released and the
+  backup connection would carry a second order. Killed by
+  test_failover_resolves_by_query_with_exactly_one_order.
+- M5-94 GTX coerced: exec_plan._entry_tif plans a GTX entry as a taker IOC. Killed by
+  test_gtx_would_take_is_a_terminal_no_fill_and_never_a_taker.
+- M5-E14-CLOSE the cap applied to an emergency close: tools.cap_applies is true for a
+  reduce-only order. Killed by
+  test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes.
+The evidence of each mutant's run is in .cache/claude-85437152/r6/e14/.
+"""
+
+import asyncio
+from dataclasses import dataclass, field, replace
+from decimal import Decimal
+from itertools import pairwise
+from typing import Any, cast
+
+import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
+from pydantic import ValidationError
+
+from tests.unit.execution import oms_normal_inputs as oms_inputs
+from tests.unit.execution import test_plan as plan_cases
+from tests.unit.execution.e11_support import (
+    TIMING,
+    AnsweringGate,
+    Crash,
+    CrashJournal,
+    CrashWrites,
+    Events,
+    MemoryJournal,
+    Publisher,
+    RowOrders,
+    SimAdmission,
+    SimulatedCrash,
+    Uncertainty,
+    Vacant,
+    fault,
+    sim_clock,
+    sim_entry,
+    sim_venue,
+)
+from tests.unit.risk.input_support import make_spec
+from tests.unit.risk.support import make_approval
+from tests.unit.sim import frame
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.sim.exchange import SimExchange
+from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
+from trader.config.keys import PHASE_5_TOOL_KEYS, default_registry
+from trader.execution import tools
+from trader.execution.engine import (
+    ExecEngine,
+    ExecJournal,
+    ExecStatus,
+    ExecutionReport,
+)
+from trader.execution.intake import IntentIntake
+from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_machine import (
+    LocalEvidence,
+    OrderEffect,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+    apply_evidence,
+)
+from trader_domain.exec_plan import (
+    DispatchPlan,
+    PlanFacts,
+    Refusal,
+    TwapSlice,
+    cap_price,
+    plan_dispatch,
+    slice_request,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce, TradeIntent
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import UNSEALED
+from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.venue_models import OrderRequest, StpMode, Tif, VenueOrder, VenueResult
+from trader_domain.venue_ports import DispatchToken, VenueWrites
+
+D = Decimal
+ENTRY = D("82760.00")
+HANDOFF = 1_000 * NS_PER_MS
+CONFIG = tools.ToolConfig(
+    twap_books=frozenset({RiskBook.SIMULATION, RiskBook.PAPER}),
+    depth_fraction_trigger=D("0.10"),
+    max_slices=10,
+    interval_s=10,
+)
+
+
+# --- rig ----------------------------------------------------------------------------------
+class Recorder(Publisher):
+    """e11_support's recording OMS ports, keeping each committed OrderRecord and its effects."""
+
+    def __init__(self, journal: MemoryJournal, crash: Crash) -> None:
+        super().__init__(journal, crash)
+        self.records: dict[DispatchKey, OrderRecord] = {}
+        self.effects: dict[DispatchKey, tuple[OrderEffect, ...]] = {}
+
+    def acknowledge(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+    ) -> OrderTransition:
+        transition = super().acknowledge(key, order, evidence)
+        self.records[key] = transition.order
+        return transition
+
+    def outcome(
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
+    ) -> OrderOutcomeTransition:
+        transition = super().outcome(key, order, evidence)
+        self.records[key] = transition.order
+        self.effects[key] = apply_evidence(order, evidence)[1]
+        return transition
+
+
+class Capture:
+    """The venue's VenueWrites, keeping every request it was handed."""
+
+    def __init__(self, inner: SimExchange) -> None:
+        self.inner = inner
+        self.requests: list[OrderRequest] = []
+
+    @property
+    def scope(self) -> object:
+        return self.inner.scope
+
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        self.requests.append(request)
+        return await self.inner.submit_order(token, request, deadline_ns=deadline_ns)
+
+
+class CrashAt:
+    """CP-T: the venue executes the Nth submit, then the process dies before reading it."""
+
+    def __init__(self, inner: Capture, at: int) -> None:
+        self.inner, self.at, self.count = inner, at, 0
+
+    @property
+    def scope(self) -> object:
+        return self.inner.scope
+
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        result = await self.inner.submit_order(token, request, deadline_ns=deadline_ns)
+        self.count += 1
+        if self.count == self.at:
+            raise SimulatedCrash("CP-T")
+        return result
+
+
+class Plans:
+    """PlanInputs: the plan fixture's facts for the asked key, with the test's overrides."""
+
+    def __init__(self) -> None:
+        self.overrides: dict[str, Any] = {}
+        self.spec: InstrumentRiskSpec = make_spec()
+
+    async def inputs(
+        self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        assert deadline_ns >= 0
+        return self.spec, replace(plan_cases.facts(approved), dispatch_key=key, **self.overrides)
+
+
+class Reserve:
+    """SliceAdmission: TX1 of the slice row is the journal reserve."""
+
+    def __init__(self, journal: CrashJournal) -> None:
+        self.journal = journal
+
+    def commit(self, record: Any) -> RiskCode | None:
+        self.journal.reserve(record)
+        return None
+
+
+@dataclass
+class ToolRig:
+    clock: ManualClock
+    venue: SimExchange
+    sink: MemoryJournal = field(default_factory=MemoryJournal)
+    crash: Crash = field(default_factory=Crash)
+    events: Events = field(default_factory=Events)
+    plans: Plans = field(default_factory=Plans)
+    instances: int = 0
+
+    def __post_init__(self) -> None:
+        self.publisher = Recorder(self.sink, self.crash)
+        self.capture = Capture(self.venue)
+
+    def journal(self) -> CrashJournal:
+        self.instances += 1
+        return CrashJournal(self.sink, self.crash, self.events, self.clock, f"i{self.instances}")
+
+    def slices(self, writes: object | None = None) -> tools.EngineSlices:
+        journal = self.journal()
+        inner = self.capture if writes is None else writes
+        return tools.EngineSlices(
+            clock=self.clock,
+            journal=cast("ExecJournal", journal),
+            writes=cast(
+                "VenueWrites",
+                CrashWrites(
+                    cast("VenueWrites", inner), self.crash, self.events, self.clock, "slices"
+                ),
+            ),
+            rows=WRITE_TABLE,
+            plans=self.plans,
+            uncertainty=Uncertainty(),
+            orders=RowOrders(self.sink),
+            oms=self.publisher,
+            outcomes=self.publisher,
+            admission=Reserve(journal),
+            timing=TIMING,
+            boot_id="boot-sim-1",
+        )
+
+    def engine(self, intent: TradeIntent, answer: GateAnswer) -> ExecEngine:
+        journal = self.journal()
+        admission = SimAdmission(journal)
+        assert answer.approval is not None
+        admission.override[intent.intent_id] = answer.approval
+        intake = IntentIntake(AnsweringGate({intent.intent_id: answer}))
+        engine = ExecEngine(
+            clock=self.clock,
+            journal=cast("ExecJournal", journal),
+            writes=cast("VenueWrites", self.capture),
+            rows=WRITE_TABLE,
+            admission=admission,
+            plans=self.plans,
+            uncertainty=Uncertainty(),
+            orders=RowOrders(self.sink),
+            oms=self.publisher,
+            outcomes=self.publisher,
+            occupancy=Vacant(),
+            intake=intake,
+            timing=TIMING,
+            boot_id="boot-sim-1",
+        )
+        asyncio.run(intake.evaluate(intent, Vacant().owners))
+        return engine
+
+    def submits(self) -> list[str | None]:
+        return [call.client_id for call in self.venue.log if call.operation == "submit_order"]
+
+
+def rig(*, asks: tuple[tuple[str, str], ...] = ((str(ENTRY), "10"),)) -> ToolRig:
+    clock = sim_clock()
+    venue = sim_venue(clock)
+    book(venue, asks=asks, sequence=2)
+    return ToolRig(clock, venue)
+
+
+def book(
+    venue: SimExchange,
+    *,
+    asks: tuple[tuple[str, str], ...],
+    bids: tuple[tuple[str, str], ...] = ((str(ENTRY - 10), "10"),),
+    sequence: int,
+) -> None:
+    venue.observe(
+        make_spec().key,
+        frame(
+            sequence=sequence, now=venue.clock.now_utc_ns(), mark=str(ENTRY), bids=bids, asks=asks
+        ),
+    )
+
+
+def sealed(serial: int, **updates: Any) -> ApprovedOrderIntent:
+    """The approval of a SIMULATION entry (e11_support.sim_entry), re-sealed after ``updates``."""
+    _, approved, _ = sim_entry(serial)
+    return ApprovedOrderIntent.model_validate(
+        approved.model_copy(update={**updates, "approval_hash": UNSEALED}).model_dump()
+    ).sealed()
+
+
+def answered(serial: int, **updates: Any) -> tuple[TradeIntent, GateAnswer]:
+    intent, _, answer = sim_entry(serial)
+    return intent, GateAnswer(verdict=answer.verdict, approval=sealed(serial, **updates))
+
+
+def submit(tool_rig: ToolRig, serial: int, **updates: Any) -> tuple[ExecutionReport, DispatchKey]:
+    intent, answer = answered(serial, **updates)
+    engine = tool_rig.engine(intent, answer)
+    report = asyncio.run(engine.submit(intent, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF))
+    return report, DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+
+
+# --- configuration --------------------------------------------------------------------------
+def test_tool_keys_defaults_build_the_config_and_never_admit_the_live_book() -> None:
+    registry = default_registry()
+    names = [key.name for key in PHASE_5_TOOL_KEYS]
+    assert names == [
+        "exec.twap.books",
+        "exec.twap.depth_fraction_trigger",
+        "exec.twap.max_slices",
+        "exec.twap.interval_s",
+    ]
+    values = {name: registry.resolve(name).default.value for name in names}
+    built = tools.ToolConfig(
+        twap_books=frozenset(cast("tuple[RiskBook, ...]", values["exec.twap.books"])),
+        depth_fraction_trigger=cast("Decimal", values["exec.twap.depth_fraction_trigger"]),
+        max_slices=cast("int", values["exec.twap.max_slices"]),
+        interval_s=cast("int", values["exec.twap.interval_s"]),
+    )
+    assert built == CONFIG
+    for name in names:
+        assert registry.rule_for(name) is not None
+        assert [row.name for row in registry.keys].count(name) == 1
+    with pytest.raises(tools.ToolError, match="E14_TWAP_BOOK_REFUSED"):
+        replace(CONFIG, twap_books=frozenset({RiskBook.LIVE}))
+    with pytest.raises(tools.ToolError, match="E14_TWAP_BOOK_REFUSED"):
+        replace(CONFIG, twap_books=frozenset({RiskBook.PAPER, RiskBook.BACKTEST}))
+    for bad in (D(0), D("1.01"), D("NaN")):
+        with pytest.raises(tools.ToolError):
+            replace(CONFIG, depth_fraction_trigger=bad)
+    with pytest.raises(tools.ToolError):
+        replace(CONFIG, max_slices=0)
+    assert tools.MARKET_AS_CAPPED_IOC is True
+
+
+def test_market_entry_never_leaves_core_uncapped() -> None:
+    """MARKET_AS_CAPPED_IOC: an approval with guard provenance is a priced LIMIT, and a bare
+    MARKET approval has no envelope, so the plan refuses it before any request exists."""
+    native = plan_cases.approval()
+    with pytest.raises(ValidationError):
+        ApprovedOrderIntent.model_validate(
+            native.model_copy(
+                update={"order_kind": OrderKind.MARKET, "approval_hash": UNSEALED}
+            ).model_dump()
+        )
+    bare = make_approval(order_kind=OrderKind.MARKET, entry_price=None, time_in_force=None)
+    facts = replace(
+        plan_cases.facts(native),
+        dispatch_key=DispatchKey(bare.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+    )
+    assert plan_dispatch(bare, make_spec(), facts) == Refusal(RiskCode.CALC_FAILURE)
+    planned = plan_dispatch(native, make_spec(), plan_cases.facts(native))
+    assert isinstance(planned, DispatchPlan)
+    assert (planned.request.order_type, planned.request.tif) == (OrderKind.LIMIT, Tif.IOC)
+    assert planned.request.price is not None
+    assert planned.request.price <= cap_price(Side.BUY, ENTRY, D(15), make_spec())
+
+
+# --- the maximum-slippage cap ---------------------------------------------------------------
+def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:
+    tool_rig = rig()
+    reference = D(82_000)
+    cap = cap_price(Side.BUY, reference, D(15), make_spec())
+    assert cap == D("82123.0")
+    approved = sealed(1401, book=RiskBook.SIMULATION)
+    key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    tool_rig.plans.overrides = {"reference_price": reference, "best_opposite": D(82_100)}
+    inputs = asyncio.run(tool_rig.plans.inputs(approved, key, deadline_ns=0))
+    assert inputs is not None
+    _, facts = inputs
+    planned = plan_dispatch(approved, make_spec(), facts)
+    assert isinstance(planned, DispatchPlan)
+    assert planned.request.price == cap < ENTRY
+    assert tools.check_entry_cap(planned.request, make_spec(), facts) is None
+    # The hub's best opposite price already beyond the cap: nothing is stored or sent.
+    tool_rig.plans.overrides = {"reference_price": reference, "best_opposite": D(82_200)}
+    report = asyncio.run(
+        tool_rig.slices().dispatch_slice(
+            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
+        )
+    )
+    assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
+    assert tool_rig.sink.dispatch_state(key) is None
+    assert tool_rig.submits() == []
+
+
+def test_check_entry_cap_refuses_a_request_priced_beyond_its_cap() -> None:
+    native = plan_cases.approval()
+    facts = plan_cases.facts(native)
+    planned = plan_dispatch(native, make_spec(), facts)
+    assert isinstance(planned, DispatchPlan)
+    cap = cap_price(Side.BUY, facts.reference_price, facts.max_slippage_bps, make_spec())
+    above = planned.request.model_copy(update={"price": cap + D("0.1")})
+    assert tools.check_entry_cap(above, make_spec(), facts) == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    at_cap = planned.request.model_copy(update={"price": cap})
+    assert tools.check_entry_cap(at_cap, make_spec(), replace(facts, best_opposite=cap)) is None
+    assert tools.check_entry_cap(
+        at_cap, make_spec(), replace(facts, best_opposite=cap + D("0.1"))
+    ) == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    market = planned.request.model_copy(
+        update={"order_type": OrderKind.MARKET, "price": None, "tif": None}
+    )
+    assert tools.check_entry_cap(market, make_spec(), facts) == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    resting = planned.request.model_copy(update={"tif": Tif.GTX, "price": cap + D(100)})
+    assert tools.check_entry_cap(resting, make_spec(), facts) is None
+
+
+def close_of(entry: OrderRequest, quantity: Decimal) -> OrderRequest:
+    """The emergency close of an entry's filled quantity: a reduce-only MARKET order."""
+    key = DispatchKey(entry.dispatch_key.intent_id, DispatchPurpose.EMERGENCY, 0, 0)
+    return OrderRequest.model_validate(
+        entry.model_copy(
+            update={
+                "dispatch_key": key,
+                "client_id": client_id(
+                    key, ClientIdRole.EMG, BookLetter.SIMULATION, entry.scope.segment, 0
+                ),
+                "envelope": None,
+                "side": Side.SELL,
+                "stp": StpMode.EXPIRE_TAKER,
+                "order_type": OrderKind.MARKET,
+                "price": None,
+                "tif": None,
+                "quantity": quantity,
+                "reduce_only": True,
+            }
+        ),
+        strict=True,
+    )
+
+
+def test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes() -> None:
+    beyond = ENTRY * D("1.01")
+    tool_rig = rig(asks=((str(ENTRY), "0.010"), (str(beyond), "10")))
+    report, key = submit(tool_rig, 1402)
+    assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.EXPIRED)
+    (entry,) = tool_rig.capture.requests
+    order = tool_rig.publisher.records[key]
+    result = tools.entry_result(entry, order, cancel_due_mono_ns=None)
+    assert result == tools.EntryResult(tools.EntryResultKind.PARTIAL_KEPT, D("0.010"), D("0.020"))
+    cap = cap_price(Side.BUY, ENTRY, D(15), make_spec())
+    snapshot = asyncio.run(
+        tool_rig.venue.order_by_client_id(entry.key, entry.client_id, deadline_ns=10**30)
+    ).snapshot
+    assert snapshot is not None
+    assert snapshot.average_price is not None
+    assert snapshot.average_price <= cap
+    assert snapshot.executed_quantity == D("0.010")
+    # The close walks a thin bid side far beyond any entry cap and still completes.
+    book(
+        tool_rig.venue,
+        asks=((str(ENTRY), "10"),),
+        bids=((str(ENTRY - 10), "0.004"), ("80000", "10")),
+        sequence=3,
+    )
+    close = close_of(entry, D("0.010"))
+    assert tools.cap_applies(close) is False
+    assert (
+        tools.check_entry_cap(close, make_spec(), plan_cases.facts(plan_cases.approval())) is None
+    )
+    closed = asyncio.run(
+        tool_rig.venue.submit_order(DispatchToken(close.dispatch_key), close, deadline_ns=10**30)
+    ).snapshot
+    assert closed is not None
+    assert (closed.status, closed.executed_quantity) == (OrderStatus.FILLED, D("0.010"))
+    assert closed.average_price is not None
+    assert closed.average_price < cap_price(Side.SELL, ENTRY, D(15), make_spec())
+
+
+# --- GTX, IOC and FOK ------------------------------------------------------------------------
+def test_gtx_would_take_is_a_terminal_no_fill_and_never_a_taker() -> None:
+    tool_rig = rig()
+    # The hub saw the ask above the price (not crossing); the venue's book has moved onto it.
+    tool_rig.plans.overrides = {"best_opposite": ENTRY + D("0.1")}
+    report, key = submit(tool_rig, 1403, time_in_force=TimeInForce.GTX)
+    assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.REJECTED)
+    (sent,) = tool_rig.capture.requests
+    assert sent.tif is Tif.GTX
+    assert tool_rig.submits() == [sent.client_id]
+    result = tools.entry_result(sent, tool_rig.publisher.records[key], cancel_due_mono_ns=None)
+    assert result == tools.EntryResult(tools.EntryResultKind.NO_FILL, D(0), sent.quantity)
+    # Nothing re-sends it: the same intent again is a duplicate with no venue call.
+    intent, answer = answered(1403, time_in_force=TimeInForce.GTX)
+    again = asyncio.run(
+        tool_rig.engine(intent, answer).submit(
+            intent, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
+        )
+    )
+    assert again.status is ExecStatus.DUPLICATE
+    assert len(tool_rig.submits()) == 1
+
+
+def test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent() -> None:
+    native = plan_cases.approval()
+    gtx = ApprovedOrderIntent.model_validate(
+        native.model_copy(
+            update={"time_in_force": TimeInForce.GTX, "approval_hash": UNSEALED}
+        ).model_dump()
+    ).sealed()
+    facts = replace(plan_cases.facts(gtx), best_opposite=ENTRY + D("0.1"))
+    planned = plan_dispatch(gtx, make_spec(), facts)
+    assert isinstance(planned, DispatchPlan)
+    assert planned.request.tif is Tif.GTX
+    due = facts.now_mono_ns + facts.gtx_ttl_s * tools.NS_PER_SECOND
+    assert planned.entry_cancel_due_mono_ns == due
+    assert tools.ttl_due(planned, due - 1) is False
+    assert tools.ttl_due(planned, due) is True
+    crossing = plan_dispatch(gtx, make_spec(), replace(facts, best_opposite=ENTRY))
+    assert crossing == Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
+    order = replace(_order(planned.request), state=OrderState.ACKED)
+    resting = tools.entry_result(planned.request, order, cancel_due_mono_ns=due)
+    assert resting == tools.EntryResult(tools.EntryResultKind.RESTING, D(0), D(0), due)
+
+
+def _order(request: OrderRequest) -> OrderRecord:
+    return oms_inputs.order(
+        OrderState.SENT,
+        quantity=request.quantity,
+        client_id=request.client_id,
+        scope=request.scope,
+        key=request.key,
+        family=make_spec().family,
+        pre_dispatch_position=oms_inputs.position(
+            request.scope, key=request.key, family=make_spec().family
+        ),
+    )
+
+
+def test_fok_no_fill_is_terminal() -> None:
+    tool_rig = rig(asks=((str(ENTRY), "0.010"), (str(ENTRY * D("1.01")), "10")))
+    report, key = submit(tool_rig, 1404, time_in_force=TimeInForce.FOK)
+    assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.REJECTED)
+    (sent,) = tool_rig.capture.requests
+    assert sent.tif is Tif.FOK
+    result = tools.entry_result(sent, tool_rig.publisher.records[key], cancel_due_mono_ns=None)
+    assert result == tools.EntryResult(tools.EntryResultKind.NO_FILL, D(0), sent.quantity)
+    assert len(tool_rig.submits()) == 1
+
+
+def test_partial_ioc_keeps_the_fill_and_releases_the_remainder_in_the_ledger() -> None:
+    tool_rig = rig(asks=((str(ENTRY), "0.012"), (str(ENTRY * D("1.01")), "10")))
+    report, key = submit(tool_rig, 1405)
+    assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.EXPIRED)
+    (sent,) = tool_rig.capture.requests
+    order = tool_rig.publisher.records[key]
+    assert order.cumulative_quantity == D("0.012")
+    kinds = {effect.kind.value: effect.quantity for effect in tool_rig.publisher.effects[key]}
+    assert kinds["PROTECT_FILL"] == D("0.012")
+    assert kinds["RELEASE_UNFILLED"] == D("0.018")
+    result = tools.entry_result(sent, order, cancel_due_mono_ns=None)
+    assert result == tools.EntryResult(tools.EntryResultKind.PARTIAL_KEPT, D("0.012"), D("0.018"))
+    assert tool_rig.sink.dispatch_state(key) == "OUTCOME"
+
+
+@pytest.mark.parametrize(
+    ("tif", "state", "filled", "kind"),
+    [
+        (Tif.IOC, OrderState.FILLED, D("0.030"), tools.EntryResultKind.FILLED),
+        (Tif.IOC, OrderState.EXPIRED, D(0), tools.EntryResultKind.NO_FILL),
+        (Tif.IOC, OrderState.ACKED, D(0), tools.EntryResultKind.UNRESOLVED),
+        (Tif.FOK, OrderState.EXPIRED, D("0.010"), tools.EntryResultKind.UNRESOLVED),
+        (Tif.FOK, OrderState.FILLED, D("0.030"), tools.EntryResultKind.FILLED),
+        (Tif.IOC, OrderState.UNKNOWN, D(0), tools.EntryResultKind.UNRESOLVED),
+        (Tif.GTX, OrderState.SENT, D(0), tools.EntryResultKind.UNRESOLVED),
+    ],
+)
+def test_entry_result_never_reads_an_impossible_state_as_settled(
+    tif: Tif, state: OrderState, filled: Decimal, kind: tools.EntryResultKind
+) -> None:
+    planned = plan_dispatch(
+        plan_cases.approval(), make_spec(), plan_cases.facts(plan_cases.approval())
+    )
+    assert isinstance(planned, DispatchPlan)
+    request = planned.request.model_copy(update={"tif": tif})
+    order = replace(_order(request), state=state, cumulative_quantity=filled)
+    result = tools.entry_result(request, order, cancel_due_mono_ns=None)
+    assert result.kind is kind
+    assert result.filled + result.released <= request.quantity
+
+
+# --- TWAP -----------------------------------------------------------------------------------
+DEPTH = ((ENTRY, D("0.05")), (ENTRY * D("1.01"), D(1000)))
+
+
+def twap_case(
+    serial: int, tool_rig: ToolRig, **updates: Any
+) -> tuple[ApprovedOrderIntent, tuple[TwapSlice, ...]]:
+    approved = sealed(serial, **updates)
+    key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    facts = replace(
+        plan_cases.facts(approved), dispatch_key=key, now_mono_ns=tool_rig.clock.monotonic_ns()
+    )
+    slices = tools.plan_twap(approved, make_spec(), facts, DEPTH, CONFIG)
+    assert isinstance(slices, tuple)
+    return approved, slices
+
+
+def test_plan_twap_slices_only_inside_the_cap_and_only_in_its_books() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1410, tool_rig)
+    assert [item.quantity for item in slices] == [D("0.005")] * 6
+    assert [item.key.slice for item in slices] == list(range(6))
+    assert sum((item.quantity for item in slices), D(0)) == approved.quantity
+    start = slices[0].due_mono_ns
+    assert [item.due_mono_ns - start for item in slices] == [
+        index * CONFIG.interval_ns for index in range(6)
+    ]
+    facts = plan_cases.facts(approved)
+    # The approved quantity within the trigger share of the visible depth: one dispatch.
+    deep = ((ENTRY, D(1)),)
+    assert tools.plan_twap(approved, make_spec(), facts, deep, CONFIG) is None
+    # Depth beyond the cap is never counted.
+    beyond = ((ENTRY + D(1), D(1000)),)
+    assert tools.plan_twap(approved, make_spec(), facts, beyond, CONFIG) == Refusal(
+        RiskCode.EXCESSIVE_SLIPPAGE
+    )
+    # The LIVE book is never sliced, and neither is a FOK or a resting entry.
+    live = sealed(1411, book=RiskBook.LIVE)
+    assert tools.plan_twap(live, make_spec(), plan_cases.facts(live), DEPTH, CONFIG) is None
+    fok = sealed(1412, time_in_force=TimeInForce.FOK)
+    assert tools.plan_twap(fok, make_spec(), plan_cases.facts(fok), DEPTH, CONFIG) is None
+    capped = replace(CONFIG, max_slices=4)
+    four = tools.plan_twap(approved, make_spec(), facts, DEPTH, capped)
+    assert isinstance(four, tuple)
+    assert sum((item.quantity for item in four), D(0)) == D("0.020") < approved.quantity
+
+
+@dataclass
+class Control:
+    reason: tools.TwapEnd | None = None
+
+    def stop_reason(self) -> tools.TwapEnd | None:
+        return self.reason
+
+
+@dataclass
+class Gate:
+    answers: dict[int, ApprovedOrderIntent | RiskCode] = field(default_factory=dict)
+    calls: int = 0
+
+    async def recheck(self, approved: ApprovedOrderIntent) -> ApprovedOrderIntent | RiskCode:
+        self.calls += 1
+        return self.answers.get(self.calls, approved)
+
+
+@dataclass
+class Cover:
+    covered: list[Decimal] = field(default_factory=list)
+    stop_after: int | None = None
+    control: Control | None = None
+    ok: bool = True
+
+    async def cover(self, approved: ApprovedOrderIntent, filled: Decimal) -> bool:
+        assert type(approved) is ApprovedOrderIntent
+        self.covered.append(filled)
+        if self.control is not None and len(self.covered) == self.stop_after:
+            self.control.reason = tools.TwapEnd.STOP_LIVE
+        return self.ok
+
+
+class Clocked:
+    def __init__(self, clock: ManualClock) -> None:
+        self.clock = clock
+
+    async def until(self, mono_ns: int) -> None:
+        now = self.clock.monotonic_ns()
+        if mono_ns > now:
+            self.clock.advance_ns(mono_ns - now)
+
+
+def runner(
+    tool_rig: ToolRig,
+    *,
+    gate: Gate | None = None,
+    control: Control | None = None,
+    cover: Cover | None = None,
+    writes: object | None = None,
+) -> tools.TwapRunner:
+    return tools.TwapRunner(
+        clock=tool_rig.clock,
+        journal=cast("ExecJournal", tool_rig.journal()),
+        sender=tool_rig.slices(writes),
+        gate=Gate() if gate is None else gate,
+        control=Control() if control is None else control,
+        waiter=Clocked(tool_rig.clock),
+        fills=tools.QueryFills(tool_rig.venue, tool_rig.clock),
+        protection=Cover() if cover is None else cover,
+        config=CONFIG,
+    )
+
+
+def executed(tool_rig: ToolRig) -> Decimal:
+    total = D(0)
+    for request in tool_rig.capture.requests:
+        snapshot = asyncio.run(
+            tool_rig.venue.order_by_client_id(request.key, request.client_id, deadline_ns=10**30)
+        ).snapshot
+        assert snapshot is not None
+        total += snapshot.executed_quantity
+    return total
+
+
+def test_twap_sends_each_slice_once_and_protection_covers_after_each() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1413, tool_rig)
+    cover = Cover()
+    run = asyncio.run(runner(tool_rig, cover=cover).run(approved, slices, handoff_ns=HANDOFF))
+    assert run.end is tools.TwapEnd.COMPLETED
+    assert run.sent_quantity == run.filled == approved.quantity
+    assert cover.covered == [D("0.005") * (index + 1) for index in range(6)]
+    keys = [request.dispatch_key for request in tool_rig.capture.requests]
+    assert keys == [item.key for item in slices]
+    cids = tool_rig.submits()
+    assert len(cids) == len(set(cids)) == 6
+    writes = [mono for kind, _, _, mono in tool_rig.events.rows if kind == "WRITE"]
+    assert [b - a for a, b in pairwise(writes)] == [CONFIG.interval_ns] * 5
+    assert executed(tool_rig) == approved.quantity
+
+
+def test_twap_stop_live_mid_schedule_cancels_the_rest() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1414, tool_rig)
+    control = Control()
+    cover = Cover(stop_after=2, control=control)
+    run = asyncio.run(
+        runner(tool_rig, control=control, cover=cover).run(approved, slices, handoff_ns=HANDOFF)
+    )
+    assert run.end is tools.TwapEnd.STOP_LIVE
+    assert run.sent_quantity == D("0.010") <= approved.quantity
+    assert len(tool_rig.submits()) == 2
+    assert executed(tool_rig) == D("0.010")
+
+
+@pytest.mark.parametrize(
+    "reason", [tools.TwapEnd.GATE_CLOSED, tools.TwapEnd.KILL_TRIP, tools.TwapEnd.STOP_LIVE]
+)
+def test_twap_never_starts_while_a_stop_is_in_force(reason: tools.TwapEnd) -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1415, tool_rig)
+    run = asyncio.run(
+        runner(tool_rig, control=Control(reason)).run(approved, slices, handoff_ns=HANDOFF)
+    )
+    assert (run.end, run.sent) == (reason, ())
+    assert tool_rig.submits() == []
+
+
+def test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1416, tool_rig)
+    smaller = sealed(1416, quantity=D("0.012"))
+    larger = sealed(1416, quantity=D(1))
+    gate = Gate({2: larger, 3: smaller})
+    run = asyncio.run(runner(tool_rig, gate=gate).run(approved, slices, handoff_ns=HANDOFF))
+    assert run.end is tools.TwapEnd.COMPLETED
+    assert [quantity for _, quantity in run.sent] == [D("0.005"), D("0.005"), D("0.002")]
+    assert [request.quantity for request in tool_rig.capture.requests] == [
+        D("0.005"),
+        D("0.005"),
+        D("0.002"),
+    ]
+    refused_rig = rig()
+    approved, slices = twap_case(1417, refused_rig)
+    refused = asyncio.run(
+        runner(refused_rig, gate=Gate({2: RiskCode.KILL_SWITCH_ACTIVE})).run(
+            approved, slices, handoff_ns=HANDOFF
+        )
+    )
+    assert (refused.end, refused.code) == (tools.TwapEnd.REFUSED, RiskCode.KILL_SWITCH_ACTIVE)
+    assert len(refused_rig.submits()) == 1
+
+
+def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1418, tool_rig)
+    crashing = CrashAt(tool_rig.capture, 3)
+    with pytest.raises(SimulatedCrash, match="CP-T"):
+        asyncio.run(runner(tool_rig, writes=crashing).run(approved, slices, handoff_ns=HANDOFF))
+    assert len(tool_rig.submits()) == 3
+    assert tool_rig.sink.dispatch_state(slices[2].key) == "SENT"
+    # Restart: a new runner over the same durable rows and venue.
+    restarted = asyncio.run(runner(tool_rig).run(approved, slices, handoff_ns=HANDOFF))
+    assert restarted.end is tools.TwapEnd.RESTART
+    assert [key for key, _ in restarted.sent] == [item.key for item in slices[:3]]
+    assert restarted.sent_quantity == D("0.015") <= approved.quantity
+    assert len(tool_rig.submits()) == 3
+    assert executed(tool_rig) <= approved.quantity
+    # A re-planned schedule cannot carry the stored keys again either.
+    again = asyncio.run(
+        tool_rig.slices().dispatch_slice(
+            approved,
+            slices[2].key,
+            D("0.005"),
+            deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF,
+        )
+    )
+    assert again.status is ExecStatus.DUPLICATE
+    assert len(tool_rig.submits()) == 3
+
+
+def test_twap_ends_when_a_slice_is_unresolved_or_protection_fails() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1419, tool_rig)
+    # Slice 0's answer is lost and its query finds nothing yet: the schedule ends there.
+    tool_rig.venue.faults = FaultScript(
+        (
+            Fault(FaultKind.DROP_RESPONSE, "submit_order", 0, None),
+            Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),
+        )
+    )
+    unresolved = asyncio.run(runner(tool_rig).run(approved, slices, handoff_ns=HANDOFF))
+    assert unresolved.end is tools.TwapEnd.UNRESOLVED
+    assert [key for key, _ in unresolved.sent] == [slices[0].key]
+    assert len(tool_rig.submits()) == 1
+    unprotected_rig = rig()
+    approved, slices = twap_case(1420, unprotected_rig)
+    unprotected = asyncio.run(
+        runner(unprotected_rig, cover=Cover(ok=False)).run(approved, slices, handoff_ns=HANDOFF)
+    )
+    assert unprotected.end is tools.TwapEnd.UNPROTECTED
+    assert len(unprotected_rig.submits()) == 1
+
+
+def test_twap_runner_refuses_the_live_book_and_foreign_keys() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1421, tool_rig)
+    live = sealed(1422, book=RiskBook.LIVE)
+    with pytest.raises(tools.ToolError, match="E14_TWAP_BOOK_REFUSED"):
+        asyncio.run(runner(tool_rig).run(live, slices, handoff_ns=HANDOFF))
+    shifted = tuple(replace(item, key=replace(item.key, attempt=1)) for item in slices)
+    with pytest.raises(tools.ToolError, match="E14_TWAP_SLICE_KEYS_REFUSED"):
+        asyncio.run(runner(tool_rig).run(approved, shifted, handoff_ns=HANDOFF))
+    with pytest.raises(tools.ToolError, match="E14_SLICE_BINDING_REFUSED"):
+        asyncio.run(
+            tool_rig.slices().dispatch_slice(
+                live,
+                DispatchKey(live.intent_id, DispatchPurpose.PRIMARY, 0, 0),
+                D("0.005"),
+                deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF,
+            )
+        )
+    assert tool_rig.submits() == []
+
+
+def test_slice_request_never_raises_quantity_and_keeps_the_planned_identity() -> None:
+    native = plan_cases.approval()
+    facts = replace(
+        plan_cases.facts(native),
+        dispatch_key=DispatchKey(native.intent_id, DispatchPurpose.PRIMARY, 0, 3),
+    )
+    planned = plan_dispatch(native, make_spec(), facts)
+    assert isinstance(planned, DispatchPlan)
+    piece = slice_request(planned.request, D("0.005"), make_spec(), market=False)
+    assert isinstance(piece, OrderRequest)
+    assert (piece.client_id, piece.price, piece.tif, piece.dispatch_key.slice) == (
+        planned.request.client_id,
+        planned.request.price,
+        planned.request.tif,
+        3,
+    )
+    assert slice_request(planned.request, D("0.031"), make_spec(), market=False) == Refusal(
+        RiskCode.CALC_FAILURE
+    )
+    assert slice_request(planned.request, D("0.0005"), make_spec(), market=False) == Refusal(
+        RiskCode.SIZE_BELOW_MINIMUM
+    )
+    reduce_only = planned.request.model_copy(update={"reduce_only": True})
+    assert slice_request(reduce_only, D("0.005"), make_spec(), market=False) == Refusal(
+        RiskCode.CALC_FAILURE
+    )
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    approved=st.integers(min_value=1, max_value=200),
+    planned=st.lists(st.integers(min_value=1, max_value=80), min_size=1, max_size=12),
+    rechecks=st.lists(st.integers(min_value=0, max_value=400), min_size=12, max_size=12),
+)
+def test_slice_quantities_never_sum_above_the_approval(
+    approved: int, planned: list[int], rechecks: list[int]
+) -> None:
+    step = D("0.001")
+    native = plan_cases.approval()
+    slices = tuple(
+        TwapSlice(DispatchKey(native.intent_id, DispatchPurpose.PRIMARY, 0, index), q * step, 0)
+        for index, q in enumerate(planned)
+    )
+    run = tools.TwapRun(native.intent_id, approved * step, slices)
+    for item, recheck in zip(slices, rechecks, strict=False):
+        quantity = tools.slice_quantity(run, item, recheck * step)
+        assert D(0) <= quantity <= item.quantity
+        if quantity > 0:
+            run = replace(run, sent=(*run.sent, (item.key, quantity)))
+        assert run.sent_quantity <= approved * step
+    with pytest.raises(tools.ToolError, match="E14_TWAP_ABOVE_APPROVAL"):
+        replace(run, sent=(*run.sent, (slices[0].key, approved * step + step)))
+
+
+# --- connection failover --------------------------------------------------------------------
+def test_failover_resolves_by_query_with_exactly_one_order() -> None:
+    tool_rig = rig()
+    approved = sealed(1430, book=RiskBook.SIMULATION)
+    key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    tool_rig.venue.faults = fault(FaultKind.DROP_RESPONSE)
+    slices = tool_rig.slices()
+    report = asyncio.run(
+        slices.dispatch_slice(
+            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
+        )
+    )
+    assert report.status is ExecStatus.UNKNOWN_OUTCOME
+    state = tool_rig.sink.dispatch_state(key)
+    assert state == "SENT"
+    assert tools.failover_action(state) is tools.FailoverAction.QUERY
+    resolver = tools.FailoverResolver(
+        journal=cast("ExecJournal", tool_rig.journal()), reads=tool_rig.venue, clock=tool_rig.clock
+    )
+    assert resolver.may_carry(key) is False
+    evidence = asyncio.run(resolver.resolve(key, deadline_ns=10**30))
+    assert evidence is not None
+    assert evidence.result is not None
+    assert evidence.result.snapshot is not None
+    assert evidence.result.snapshot.status is OrderStatus.FILLED
+    order = RowOrders(tool_rig.sink).order(key)
+    assert order is not None
+    assert apply_evidence(order, evidence)[0].state is OrderState.FILLED
+    # The spare connection never carries the same client id again.
+    again = asyncio.run(
+        slices.dispatch_slice(
+            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
+        )
+    )
+    assert again.status is ExecStatus.DUPLICATE
+    assert tool_rig.submits() == [report.client_id]
+    assert resolver.may_carry(replace(key, attempt=1)) is True
+
+
+@pytest.mark.parametrize(
+    ("state", "action"),
+    [
+        ("CREATED", tools.FailoverAction.NEVER_SENT),
+        ("SENT", tools.FailoverAction.QUERY),
+        ("NOT_SENT", tools.FailoverAction.SETTLED),
+        ("OUTCOME", tools.FailoverAction.SETTLED),
+    ],
+)
+def test_failover_action_per_row_state(state: str, action: tools.FailoverAction) -> None:
+    assert tools.failover_action(state) is action
+    with pytest.raises(tools.ToolError):
+        tools.failover_action(None)

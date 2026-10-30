@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING
 
 from trader.execution.intake import OccupiedInstruments
 from trader.risk.durable_repository import DurableRiskRepository, native_method_matches
-from trader.risk.durable_state import encode_root
 from trader.store.journal_db import key_text
 from trader.store.repos.execution import IntentRepository, OwnershipSnapshot, intent_row
 from trader.store.repos.native import intent_copy
@@ -461,7 +460,7 @@ class StoreOccupiedInstruments:
                 and captured.source is intent.instrument_key.venue,
                 reason="OWNERSHIP_CLOCK_SOURCE_CHANGED_OR_FOREIGN",
             )
-            expected = encode_root(root)
+            expected = self._repository._digest  # noqa: SLF001 - bounded identity of this same root
             rows = self._query(intent.book, expected)
             _require(
                 value=type(rows) is OwnershipSnapshot,
@@ -471,7 +470,7 @@ class StoreOccupiedInstruments:
             _require(
                 value=self._repository._root is root  # noqa: SLF001 - same native predecessor
                 and rows.book is intent.book
-                and rows.publication.snapshot == expected,
+                and rows.publication.sha256 == expected,
                 reason="OWNERSHIP_OBSERVATION_PREDECESSOR_CHANGED",
             )
             monotonic = self._owned_clock.monotonic_ns()

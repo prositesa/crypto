@@ -3,19 +3,36 @@
 The complete financial graph is retained. Clock/market producer identities and
 virtual-book capabilities are never encoded; restart needs fresh native sources.
 No record, approval, H1 or cash arithmetic is implemented a second time here.
+
+Bounded publication (P5 lane RiskDelta, P4 R8 rules): the Store keeps the complete graph as
+ONE genesis snapshot followed by one canonical step per publication. A step carries only what
+that publication appended or replaced (records, receipts, changed H1 items, changed state
+slots) and names its parent by digest, so a row's bytes, its encode/decode and its validation
+do not grow with the history. A receipt's states/ledger/records are written as references to
+the step that committed it; contexts and cash holds are derived from the receipts exactly as
+the complete validation derives them. Applying every step to the genesis snapshot restores the
+same canonical graph, which is then validated in full once (``decode_state``).
 """
 
+import hashlib
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from functools import cache
+from itertools import compress, islice
+from operator import is_not
 from types import MappingProxyType
-from typing import ClassVar, Literal
+from typing import ClassVar, Final, Literal
 
 from pydantic import ConfigDict, TypeAdapter
 
 from trader.risk.memory_store import (
+    AdmissionStamp,
     AnchoredDecision,
     AuditItem,
+    CashPublication,
+    ContextBinding,
     DecisionReceipt,
+    DecisionRequest,
     InvalidCommit,
     RequestKey,
     _Book,
@@ -30,6 +47,7 @@ from trader.risk.memory_store import (
 from trader.risk.reservations import reservation_spec_from_context
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import (
     GENESIS_HASH,
     RiskCheckRecord,
@@ -39,7 +57,7 @@ from trader_domain.risk_records import (
     verify_chain,
 )
 from trader_domain.risk_replay import DecisionContextV2
-from trader_domain.risk_reservations import ReservationLedger
+from trader_domain.risk_reservations import ReservationItem, ReservationLedger
 from trader_domain.risk_state import RiskState
 
 
@@ -71,25 +89,26 @@ class NativeFinancialState:
     records: tuple[bytes, ...]
 
 
+def _audit_record(data: bytes) -> AuditItem:
+    value = loads_strict(data)
+    if type(value) is not dict:
+        raise InvalidCommit("financial audit record is not an object")
+    kind = value.get("record_kind")
+    if kind == "RISK_CHECK":
+        record: AuditItem = RiskCheckRecord.from_json(data)
+    elif kind == "RISK_STATE":
+        record = RiskStateRecord.from_json(data)
+    elif kind == "RISK_EVENT":
+        record = RiskEventRecord.from_json(data)
+    else:
+        raise InvalidCommit("financial audit record kind refused")
+    if record.to_json().encode("ascii") != data:
+        raise InvalidCommit("financial audit bytes changed")
+    return record
+
+
 def audit_records(state: NativeFinancialState) -> tuple[AuditItem, ...]:
-    records: list[AuditItem] = []
-    for data in state.records:
-        value = loads_strict(data)
-        if type(value) is not dict:
-            raise InvalidCommit("financial audit record is not an object")
-        kind = value.get("record_kind")
-        if kind == "RISK_CHECK":
-            record: AuditItem = RiskCheckRecord.from_json(data)
-        elif kind == "RISK_STATE":
-            record = RiskStateRecord.from_json(data)
-        elif kind == "RISK_EVENT":
-            record = RiskEventRecord.from_json(data)
-        else:
-            raise InvalidCommit("financial audit record kind refused")
-        if record.to_json().encode("ascii") != data:
-            raise InvalidCommit("financial audit bytes changed")
-        records.append(record)
-    result = tuple(records)
+    result = tuple(_audit_record(data) for data in state.records)
     verify_chain(result)
     if state.head != (result[-1].record_hash if result else GENESIS_HASH):
         raise InvalidCommit("financial audit head changed")
@@ -260,15 +279,19 @@ def _validate(state: NativeFinancialState) -> None:
     _check_reservations(book, receipts)
 
 
+@cache
+def _state_adapter() -> TypeAdapter[NativeFinancialState]:
+    return TypeAdapter(NativeFinancialState)
+
+
 def _encode(state: NativeFinancialState) -> bytes:
-    adapter = TypeAdapter(NativeFinancialState)
-    return canonical_bytes(loads_strict(adapter.dump_json(state)))
+    return canonical_bytes(loads_strict(_state_adapter().dump_json(state)))
 
 
 def decode_state(data: bytes) -> NativeFinancialState:
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise InvalidCommit("financial snapshot bytes are not canonical")
-    state = TypeAdapter(NativeFinancialState).validate_json(data, strict=True)
+    state = _state_adapter().validate_json(data, strict=True)
     _validate(state)
     if _encode(state) != data:
         raise InvalidCommit("financial snapshot normalized or ignored input")
@@ -313,3 +336,445 @@ def restore_root(initial: _Root, data: bytes) -> _Root:
         initial.clock,
         None,
     )
+
+
+# ---------------------------------------------------------------------------------------------
+# Bounded publication steps (P5 lane RiskDelta)
+# ---------------------------------------------------------------------------------------------
+
+_HEX: Final = frozenset("0123456789abcdef")
+_DIGEST_LENGTH: Final = 64
+
+
+@dataclass(frozen=True, slots=True)
+class StoredReceipt:
+    """One committed receipt inside the step that committed it.
+
+    ``records`` names that step's records by hash; ``states_after``/``ledger_after`` None means
+    the step's own resulting state slots / H1 ledger (the same objects the commit installed).
+    """
+
+    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
+    request: DecisionRequest
+    request_content: bytes
+    before: AdmissionStamp
+    after: AdmissionStamp
+    answer: GateAnswer
+    records: tuple[str, ...]
+    context: ContextBinding | None
+    states_after: tuple[RiskState, ...] | None
+    ledger_after: ReservationLedger | None
+    cash: CashPublication | None
+
+
+@dataclass(frozen=True, slots=True)
+class FinancialStep:
+    """What one publication appended to or replaced in its parent's complete graph.
+
+    ``parent`` is the parent publication's digest (the SHA-256 of its stored body), so the
+    steps form one hash chain from the genesis snapshot. ``states`` None: unchanged slots.
+    ``ledger_items``: (index, item) of every replaced H1 item and every appended one.
+    """
+
+    __pydantic_config__: ClassVar[ConfigDict] = ConfigDict(extra="forbid", strict=True)
+    step: Literal[1]
+    parent: str
+    revision: int
+    head: str
+    states: tuple[RiskState, ...] | None
+    ledger_revision: int
+    ledger_items: tuple[tuple[int, ReservationItem], ...]
+    receipts: tuple[tuple[RequestKey, StoredReceipt], ...]
+    records: tuple[bytes, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class StepBase:
+    """The parent coordinates a step is checked against (a native root or a Store head)."""
+
+    head: str
+    revision: int
+    states: tuple[RiskState, ...]
+    ledger: ReservationLedger
+    receipts: Mapping[RequestKey, DecisionReceipt]
+    contexts: Mapping[str, AnchoredDecision]
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedStep:
+    """A checked step: the successor's coordinates and exactly what it appends."""
+
+    revision: int
+    head: str
+    states: tuple[RiskState, ...]
+    ledger: ReservationLedger
+    records: tuple[bytes, ...]
+    audit: tuple[AuditItem, ...]
+    receipts: tuple[tuple[RequestKey, DecisionReceipt], ...]
+    contexts: tuple[tuple[str, AnchoredDecision], ...]
+    cash_holds: tuple[_CashHold, ...]
+    states_changed: bool
+
+    @property
+    def ledger_only(self) -> bool:
+        """True for a pure H1 lifecycle step (dispatch, fill, terminal, unknown, expiry)."""
+        return not (self.records or self.receipts or self.states_changed)
+
+
+@cache
+def _step_adapter() -> TypeAdapter[FinancialStep]:
+    return TypeAdapter(FinancialStep)
+
+
+def _encode_step(step: FinancialStep) -> bytes:
+    return canonical_bytes(loads_strict(_step_adapter().dump_json(step)))
+
+
+def body_digest(body: bytes) -> str:
+    """A publication's identity: the SHA-256 of its stored body (snapshot or step)."""
+    if type(body) is not bytes:
+        raise InvalidCommit("financial publication bytes required")
+    return hashlib.sha256(body).hexdigest()
+
+
+def _digest_text(value: object) -> bool:
+    return type(value) is str and len(value) == _DIGEST_LENGTH and set(value) <= _HEX
+
+
+def decode_step(data: bytes) -> FinancialStep:
+    if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
+        raise InvalidCommit("financial step bytes are not canonical")
+    step = _step_adapter().validate_json(data, strict=True)
+    if _encode_step(step) != data:
+        raise InvalidCommit("financial step normalized or ignored input")
+    if (
+        not _digest_text(step.parent)
+        or type(step.revision) is not int
+        or step.revision < 1
+        or type(step.ledger_revision) is not int
+        or step.ledger_revision < 0
+    ):
+        raise InvalidCommit("financial step coordinates refused")
+    return step
+
+
+def is_step_body(data: bytes) -> bool:
+    """A step body is an object with the key ``step``; a snapshot never has that key."""
+    if type(data) is not bytes:
+        raise InvalidCommit("financial publication bytes required")
+    value = loads_strict(data)
+    return type(value) is dict and "step" in value
+
+
+def _step_states(
+    base: tuple[RiskState, ...], proposed: tuple[RiskState, ...]
+) -> tuple[RiskState, ...]:
+    slots = []
+    for item in proposed:
+        checked = durable_state(item)
+        if checked.book is not RiskBook.LIVE:
+            raise InvalidCommit("financial state slots changed")
+        slots.append((checked.book, checked.scope))
+    if len(set(slots)) != len(slots) or set(slots) != {(row.book, row.scope) for row in base}:
+        raise InvalidCommit("financial state slots changed")
+    return proposed
+
+
+def _step_ledger(base: ReservationLedger, step: FinancialStep) -> ReservationLedger:
+    if not step.ledger_items and step.ledger_revision == base.revision:
+        return base
+    if step.ledger_revision < base.revision:
+        raise InvalidCommit("financial H1 revision regressed")
+    items = list(base.items)
+    previous = -1
+    for index, item in step.ledger_items:
+        if type(index) is not int or index <= previous:
+            raise InvalidCommit("financial H1 step order refused")
+        previous = index
+        if index < len(base.items):
+            if item.spec != base.items[index].spec:
+                raise InvalidCommit("financial H1 original changed")
+            items[index] = item
+        elif index == len(items):
+            items.append(item)
+        else:
+            raise InvalidCommit("financial H1 step left a gap")
+    # Every original event/witness of each changed item is revalidated (bounded by the step);
+    # the whole-book constructor then checks identities across the complete ledger.
+    changed = tuple(item for _, item in step.ledger_items)
+    _ledger(ReservationLedger(base.book, step.ledger_revision, changed))
+    return ReservationLedger(base.book, step.ledger_revision, tuple(items))
+
+
+def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: C901, PLR0912 - one closed check
+    """Check one step against its parent exactly as the complete validation would.
+
+    Only the step's own records, receipts, contexts, cash holds and H1 items are examined;
+    everything older was checked when its own step (or the genesis snapshot) was.
+    """
+    if type(step) is not FinancialStep or step.revision != base.revision + 1:
+        raise InvalidCommit("financial step revision is not its parent's successor")
+    if base.ledger.book is not RiskBook.LIVE:
+        raise InvalidCommit("durable financial owner requires exactly its LIVE book")
+    records = tuple(_audit_record(data) for data in step.records)
+    verify_chain(records, start=base.head)
+    head = records[-1].record_hash if records else base.head
+    if step.head != head:
+        raise InvalidCommit("financial step audit head changed")
+    states = base.states if step.states is None else _step_states(base.states, step.states)
+    ledger = _step_ledger(base.ledger, step)
+    book = FinancialBook(RiskBook.LIVE, step.revision, states, ledger, ())
+    by_hash = {record.record_hash: record for record in records}
+    if len(by_hash) != len(records):
+        raise InvalidCommit("financial audit record repeated")
+    receipts: list[tuple[RequestKey, DecisionReceipt]] = []
+    contexts: list[tuple[str, AnchoredDecision]] = []
+    holds: list[_CashHold] = []
+    approved: dict[str | None, object] = {}
+    for key, stored in step.receipts:
+        if key in base.receipts or any(key == seen for seen, _ in receipts):
+            raise InvalidCommit("financial request repeated")
+        try:
+            owned = tuple(by_hash[record_hash] for record_hash in stored.records)
+        except KeyError:
+            raise InvalidCommit("financial receipt is outside its audit chain") from None
+        raw = DecisionReceipt(
+            stored.request,
+            stored.request_content,
+            stored.before,
+            stored.after,
+            stored.answer,
+            owned,
+            stored.context,
+            states if stored.states_after is None else stored.states_after,
+            ledger if stored.ledger_after is None else stored.ledger_after,
+            stored.cash,
+        )
+        receipt = _checked_receipt(key, raw, book, by_hash)
+        final = receipt.records[-1].record_hash
+        anchor = _receipt_anchor(receipt)
+        if anchor is not None:
+            if final in base.contexts or any(final == seen for seen, _ in contexts):
+                raise InvalidCommit("financial context index changed")
+            contexts.append((final, anchor))
+        if receipt.cash is not None:
+            hold = _CashHold(final, receipt.cash.requirement, receipt.after, key)
+            replace(hold.requirement)  # Original constructor replays all financial facts.
+            _stamp(hold.after)
+            holds.append(hold)
+        approval = receipt.answer.approval
+        if approval is not None:
+            matching = [
+                item.spec
+                for item in receipt.ledger_after.items
+                if item.spec.original.reservation_id == approval.reservation_id
+            ]
+            if len(matching) != 1 or approval.reservation_id in approved:
+                raise InvalidCommit("financial reservation receipt identity changed")
+            approved[approval.reservation_id] = matching[0]
+        receipts.append((key, raw))
+    appended = {
+        item.spec.original.reservation_id: item.spec
+        for item in ledger.items[len(base.ledger.items) :]
+    }
+    if appended != approved:
+        raise InvalidCommit("financial H1 originals lost their actual decision receipts")
+    return PreparedStep(
+        step.revision,
+        head,
+        states,
+        ledger,
+        step.records,
+        records,
+        tuple(receipts),
+        tuple(contexts),
+        tuple(holds),
+        step.states is not None,
+    )
+
+
+class FinancialHead:
+    """The complete graph of one verified publication head, held by ONE Store cache entry.
+
+    Appends are O(step). It changes only through ``commit``; a holder that can still fail
+    after ``commit`` drops its reference first, so a half-published head is never reused.
+    """
+
+    __slots__ = (
+        "cash_holds",
+        "contexts",
+        "digest",
+        "head",
+        "ledger",
+        "receipts",
+        "records",
+        "revision",
+        "states",
+    )
+
+    def __init__(self, state: NativeFinancialState, digest: str) -> None:
+        if type(state) is not NativeFinancialState or not _digest_text(digest):
+            raise InvalidCommit("financial head requires a decoded state and its digest")
+        book = state.books[0]
+        self.digest = digest
+        self.head = state.head
+        self.revision = book.revision
+        self.states = book.states
+        self.ledger = book.ledger
+        self.cash_holds = list(book.cash_holds)
+        self.receipts = dict(state.receipts)
+        self.contexts = dict(state.contexts)
+        self.records = list(state.records)
+
+    def base(self) -> StepBase:
+        return StepBase(
+            self.head, self.revision, self.states, self.ledger, self.receipts, self.contexts
+        )
+
+    def prepare(self, step: FinancialStep) -> PreparedStep:
+        if step.parent != self.digest:
+            raise InvalidCommit("financial step parent is not this head")
+        return prepare_step(self.base(), step)
+
+    def commit(self, prepared: PreparedStep, digest: str) -> None:
+        if type(prepared) is not PreparedStep or not _digest_text(digest):
+            raise InvalidCommit("financial head requires a prepared step and its digest")
+        self.digest = digest
+        self.head = prepared.head
+        self.revision = prepared.revision
+        self.states = prepared.states
+        self.ledger = prepared.ledger
+        self.cash_holds.extend(prepared.cash_holds)
+        self.receipts.update(prepared.receipts)
+        self.contexts.update(prepared.contexts)
+        self.records.extend(prepared.records)
+
+    def state(self) -> NativeFinancialState:
+        """The complete graph (O(history)); restart and inspection only."""
+        return NativeFinancialState(
+            1,
+            self.head,
+            (
+                FinancialBook(
+                    RiskBook.LIVE, self.revision, self.states, self.ledger, tuple(self.cash_holds)
+                ),
+            ),
+            tuple(self.receipts.items()),
+            tuple(self.contexts.items()),
+            tuple(self.records),
+        )
+
+    def snapshot(self) -> bytes:
+        """The canonical complete bytes, validated in full (``decode_state``)."""
+        data = _encode(self.state())
+        decode_state(data)
+        return data
+
+
+def _live_book(root: _Root) -> _Book:
+    if set(root.books) != {RiskBook.LIVE} or root.books[RiskBook.LIVE].virtual is not None:
+        raise InvalidCommit(
+            "durable financial publication is LIVE only; virtual owners stay ephemeral"
+        )
+    return root.books[RiskBook.LIVE]
+
+
+def root_base(root: _Root) -> StepBase:
+    book = _live_book(root)
+    return StepBase(
+        root.head, book.revision, book.states, book.ledger, root.receipts, root.contexts
+    )
+
+
+def _appended[T](before: tuple[T, ...], after: tuple[T, ...]) -> tuple[T, ...]:
+    size = len(before)
+    # C-level prefix comparison (identity first); the root shares every older element.
+    if len(after) < size or after[:size] != before:
+        raise InvalidCommit("financial step cannot express a changed history")
+    return after[size:]
+
+
+def _appended_items[K, V](before: Mapping[K, V], after: Mapping[K, V]) -> tuple[tuple[K, V], ...]:
+    size = len(before)
+    if len(after) < size or not before.keys() <= after.keys():
+        raise InvalidCommit("financial step cannot express a changed history")
+    added = tuple(islice(after.items(), size, None))
+    if any(key in before for key, _ in added):
+        raise InvalidCommit("financial step cannot express a changed history")
+    return added
+
+
+def _ledger_changes(
+    before: ReservationLedger, after: ReservationLedger
+) -> tuple[tuple[int, ReservationItem], ...]:
+    old, new = before.items, after.items
+    if after.book is not before.book or len(new) < len(old) or after.revision < before.revision:
+        raise InvalidCommit("financial H1 step cannot be expressed")
+    # Identity scan at C level; only items the root actually replaced are compared/encoded.
+    flagged = compress(range(len(old)), map(is_not, old, new))
+    changed = [(index, new[index]) for index in flagged if new[index] != old[index]]
+    changed.extend((index, new[index]) for index in range(len(old), len(new)))
+    return tuple(changed)
+
+
+def _stored_receipt(
+    receipt: DecisionReceipt, book: _Book, step_hashes: frozenset[str]
+) -> StoredReceipt:
+    hashes = tuple(record.record_hash for record in receipt.records)
+    if not set(hashes) <= step_hashes:
+        raise InvalidCommit("financial receipt is outside its step")
+    states = receipt.states_after
+    ledger = receipt.ledger_after
+    return StoredReceipt(
+        receipt.request,
+        receipt.request_content,
+        receipt.before,
+        receipt.after,
+        receipt.answer,
+        hashes,
+        receipt.context,
+        None if states is book.states or states == book.states else states,
+        None if ledger is book.ledger or ledger == book.ledger else ledger,
+        receipt.cash,
+    )
+
+
+def encode_step(before: _Root, after: _Root, parent: str) -> bytes:
+    """The canonical step from ``before`` (published as ``parent``) to ``after``.
+
+    The step is checked against ``before`` and must reproduce ``after`` exactly, so the
+    Store's chain restores the same graph; its size and work do not depend on the history.
+    """
+    if not _digest_text(parent):
+        raise InvalidCommit("financial step parent digest required")
+    old, new = _live_book(before), _live_book(after)
+    records = _appended(before.records, after.records)
+    receipts = _appended_items(before.receipts, after.receipts)
+    contexts = _appended_items(before.contexts, after.contexts)
+    holds = _appended(old.cash_holds, new.cash_holds)
+    step_hashes = frozenset(_audit_record(data).record_hash for data in records)
+    step = FinancialStep(
+        1,
+        parent,
+        new.revision,
+        after.head,
+        None if new.states is old.states or new.states == old.states else new.states,
+        new.ledger.revision,
+        _ledger_changes(old.ledger, new.ledger),
+        tuple((key, _stored_receipt(value, new, step_hashes)) for key, value in receipts),
+        records,
+    )
+    body = _encode_step(step)
+    prepared = prepare_step(root_base(before), decode_step(body))
+    if (
+        prepared.revision != new.revision
+        or prepared.head != after.head
+        or prepared.states != new.states
+        or prepared.ledger != new.ledger
+        or prepared.records != records
+        or prepared.receipts != receipts
+        or prepared.contexts != contexts
+        or prepared.cash_holds != holds
+    ):
+        raise InvalidCommit("financial step does not reproduce its successor")
+    return body

@@ -366,11 +366,25 @@ def test_failed_sql_publication_rolls_back_records_ledger_audit_and_memory_swap(
 
 def test_stale_financial_root_cannot_overwrite_a_committed_decision(tmp_path: Path) -> None:
     with handoff_rig(tmp_path) as current:
-        old = current.durable.repository.financial_snapshot()
+        old = current.durable.repository.financial_digest()
         data = approve(current)
         store = RiskPublicationRepository(current.runtime.journal.owner)
+        # A well-formed step on the superseded head: refused by the CAS before any content.
+        stale = canonical_bytes(
+            {
+                "head": "0" * 64,
+                "ledger_items": [],
+                "ledger_revision": 0,
+                "parent": old,
+                "receipts": [],
+                "records": [],
+                "revision": 1,
+                "states": None,
+                "step": 1,
+            }
+        )
         with pytest.raises(AuditWriteError, match="DB_FINANCIAL_CAS_LOST"):
-            store.publish(old, old)
+            store.publish(old, stale)
         stored = store.load()
         assert stored is not None
         assert stored.snapshot == data

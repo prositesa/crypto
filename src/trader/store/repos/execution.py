@@ -60,7 +60,7 @@ from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
-    from trader.store.repos.risk_publication import FinancialPublication
+    from trader.store.repos.risk_publication import PublicationRow
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
 
@@ -165,7 +165,7 @@ class OwnershipSnapshot:
     """One actual FULL Store observation, never admission or exchange authority."""
 
     book: RiskBook
-    publication: FinancialPublication
+    publication: PublicationRow
     observed_monotonic_ns: int
     observed_utc_ns: int
     intents: tuple[TradeIntentRow, ...]
@@ -911,18 +911,22 @@ class IntentRepository:
             key_text(record.key), intent.intent_id, transition.ledger, duplicate=False
         )
 
-    def ownership_snapshot(self, book: RiskBook, expected_financial: bytes) -> OwnershipSnapshot:
+    def ownership_snapshot(
+        self, book: RiskBook, expected_financial: str | bytes
+    ) -> OwnershipSnapshot:
         """Read audited ownership rows and their exact financial predecessor in one transaction.
 
         The caller binds its current native financial owner; these returned facts
         cannot publish RESTORED, permission, a dispatch token, or a financial state.
+        ``expected_financial`` is the bounded head digest (the hot path), or the complete
+        canonical graph (inspection; that comparison rebuilds the graph, O(history)).
         """
         # The native publication repository already imports IntentRepository for tx1.
         # Resolve its concrete owner only when both Store modules are initialized.
         from trader.store.repos.risk_publication import RiskPublicationRepository  # noqa: PLC0415
 
-        if type(book) is not RiskBook or type(expected_financial) is not bytes:
-            raise ValueError("ownership requires a native book and financial bytes")
+        if type(book) is not RiskBook or type(expected_financial) not in {str, bytes}:
+            raise ValueError("ownership requires a native book and financial identity")
         owner = self.owner
         financial = RiskPublicationRepository(owner)
         financial._verify_native_owner()  # noqa: SLF001 - fixed native Store sibling
@@ -930,9 +934,14 @@ class IntentRepository:
         def read(writer: WriterConnection) -> OwnershipSnapshot:
             require_full(writer)
             with writer.transaction():
-                actual = financial._read(writer)  # noqa: SLF001 - same FULL observation
-                if actual is None or actual.snapshot != expected_financial:
+                verified = financial._verified(writer)  # noqa: SLF001 - same FULL observation
+                if verified is None or (
+                    verified.row.sha256 != expected_financial
+                    if type(expected_financial) is str
+                    else verified.head.snapshot() != expected_financial
+                ):
                     raise RepositoryConflictError("OWNERSHIP_FINANCIAL_PREDECESSOR_CHANGED")
+                actual = verified.row
                 if self.owner is not owner:
                     raise RepositoryConflictError("OWNERSHIP_ORIGINAL_WRITER_CHANGED")
                 clock = owner.clock

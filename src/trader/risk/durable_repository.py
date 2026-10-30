@@ -14,7 +14,13 @@ from types import MappingProxyType, MethodType
 from typing import TYPE_CHECKING, Final
 
 from trader.risk.clock_source import OwnedClockConfig, _copy_clock_config, _new_clock_snapshot
-from trader.risk.durable_state import durable_state, encode_root, restore_root
+from trader.risk.durable_state import (
+    body_digest,
+    durable_state,
+    encode_root,
+    encode_step,
+    restore_root,
+)
 from trader.risk.market_source import OwnedMarketController
 from trader.risk.memory_store import (
     _EXPIRY_ATTEMPTS,
@@ -84,7 +90,15 @@ if TYPE_CHECKING:
     from trader_domain.risk_state import RiskState
 
 type _EntryPublisher = Callable[
-    [object, bytes, bytes, bytes, TradeIntent, DispatchRecord | None, ReservationEvent | None],
+    [
+        object,
+        str,
+        bytes | None,
+        bytes | None,
+        TradeIntent,
+        DispatchRecord | None,
+        ReservationEvent | None,
+    ],
     object,
 ]
 
@@ -93,23 +107,30 @@ _STORE_BINDING_SEAL: Final = object()
 
 @dataclass(frozen=True, slots=True, init=False)
 class NativeFinancialStore:
-    """Closed native binding, issued only by the actual Store repository."""
+    """Closed native binding, issued only by the actual Store repository.
+
+    ``publish``/``publish_entry`` take the parent publication digest and canonical bounded
+    steps (``durable_state.encode_step``); ``head`` is that bounded digest of the Store head.
+    ``load_snapshot`` returns the complete graph and is read at restart only.
+    """
 
     _load: Callable[[], bytes | None]
-    _publish: Callable[[bytes | None, bytes], object]
+    _publish: Callable[[str | None, bytes], object]
     _verify: Callable[[], None]
     _publish_entry: _EntryPublisher
+    _head: Callable[[], str | None]
     _seal: object
     _source: object
     _writer: object
-    _operations: tuple[object, object, object, object]
+    _operations: tuple[object, object, object, object, object]
 
     def __init__(
         self,
         load: Callable[[], bytes | None],
-        publish: Callable[[bytes | None, bytes], object],
+        publish: Callable[[str | None, bytes], object],
         verify: Callable[[], None],
         publish_entry: _EntryPublisher | None = None,
+        head: Callable[[], str | None] | None = None,
         *,
         seal: object,
     ) -> None:
@@ -120,19 +141,27 @@ class NativeFinancialStore:
             or not isinstance(publish, MethodType)
             or not isinstance(verify, MethodType)
             or not isinstance(publish_entry, MethodType)
+            or not isinstance(head, MethodType)
         ):
             raise InvalidCommit("native financial Store original methods required")
         object.__setattr__(self, "_load", load)
         object.__setattr__(self, "_publish", publish)
         object.__setattr__(self, "_verify", verify)
         object.__setattr__(self, "_publish_entry", publish_entry)
+        object.__setattr__(self, "_head", head)
         object.__setattr__(self, "_seal", seal)
         object.__setattr__(self, "_source", load.__self__)
         object.__setattr__(self, "_writer", getattr(load.__self__, "owner", None))
         object.__setattr__(
             self,
             "_operations",
-            (load.__func__, publish.__func__, verify.__func__, publish_entry.__func__),
+            (
+                load.__func__,
+                publish.__func__,
+                verify.__func__,
+                publish_entry.__func__,
+                head.__func__,
+            ),
         )
 
     def _check(self) -> None:
@@ -141,7 +170,7 @@ class NativeFinancialStore:
         if self._writer is None or getattr(self._source, "owner", None) is not self._writer:
             raise InvalidCommit("native financial Store original writer changed")
         for operation, original in zip(
-            (self._load, self._publish, self._verify, self._publish_entry),
+            (self._load, self._publish, self._verify, self._publish_entry, self._head),
             self._operations,
             strict=True,
         ):
@@ -156,23 +185,30 @@ class NativeFinancialStore:
             raise InvalidCommit("native financial Store returned foreign data")
         return value
 
-    def publish(self, before: bytes | None, after: bytes) -> None:
+    def head(self) -> str | None:
         self._check()
-        self._publish(before, after)
+        value = self._head()
+        if value is not None and type(value) is not str:
+            raise InvalidCommit("native financial Store returned foreign data")
+        return value
+
+    def publish(self, parent: str | None, body: bytes) -> None:
+        self._check()
+        self._publish(parent, body)
         self._check()
 
     def publish_entry(
         self,
-        before: bytes,
-        decision: bytes,
-        after: bytes,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
         intent: TradeIntent,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
     ) -> None:
         self._check()
         try:
-            self._publish_entry(self._writer, before, decision, after, intent, record, event)
+            self._publish_entry(self._writer, parent, decision, dispatch, intent, record, event)
         except AuditWriteError:
             raise
         except Exception as exc:
@@ -188,9 +224,10 @@ def native_method_matches(value: object, owner: object, original: object) -> boo
 
 def _issue_native_financial_store(
     load: Callable[[], bytes | None],
-    publish: Callable[[bytes | None, bytes], object],
+    publish: Callable[[str | None, bytes], object],
     verify: Callable[[], None],
     publish_entry: _EntryPublisher,
+    head: Callable[[], str | None],
 ) -> NativeFinancialStore:
     # Static confinement permits this call only in RiskPublicationRepository.native_binding.
     if (
@@ -198,14 +235,18 @@ def _issue_native_financial_store(
         or not isinstance(publish, MethodType)
         or not isinstance(verify, MethodType)
         or not isinstance(publish_entry, MethodType)
+        or not isinstance(head, MethodType)
     ):
         raise InvalidCommit("native financial Store methods required")
     if any(
-        operation.__self__ is not load.__self__ for operation in (publish, verify, publish_entry)
+        operation.__self__ is not load.__self__
+        for operation in (publish, verify, publish_entry, head)
     ):
         raise InvalidCommit("native financial Store methods name different owners")
     verify()
-    return NativeFinancialStore(load, publish, verify, publish_entry, seal=_STORE_BINDING_SEAL)
+    return NativeFinancialStore(
+        load, publish, verify, publish_entry, head, seal=_STORE_BINDING_SEAL
+    )
 
 
 @_hold_fee_operations
@@ -219,7 +260,7 @@ def _entry_fee_operations(
     return associate, fees_current
 
 
-type _OutcomePublisher = Callable[[object, bytes, tuple[bytes, ...], PreparedFill], object]
+type _OutcomePublisher = Callable[[object, str, tuple[bytes, ...], PreparedFill], object]
 _OUTCOME_BINDING_SEAL: Final = object()
 
 
@@ -274,7 +315,7 @@ class NativeOutcomeStore:
                 raise InvalidCommit("native OMS outcome original operations changed")
         self._verify()
 
-    def publish(self, before: bytes, candidates: tuple[bytes, ...], prepared: PreparedFill) -> None:
+    def publish(self, before: str, candidates: tuple[bytes, ...], prepared: PreparedFill) -> None:
         self.check(self._writer)
         prepared.check(self._writer)
         try:
@@ -293,7 +334,7 @@ def _issue_native_outcome_store(
 
 
 type _OrderOutcomePublisher = Callable[
-    [object, bytes, tuple[bytes, ...], PreparedOrderOutcome], object
+    [object, str, tuple[bytes, ...], PreparedOrderOutcome], object
 ]
 _ORDER_OUTCOME_BINDING_SEAL: Final = object()
 
@@ -350,7 +391,7 @@ class NativeOrderOutcomeStore:
         self._verify()
 
     def publish(
-        self, before: bytes, candidates: tuple[bytes, ...], prepared: PreparedOrderOutcome
+        self, before: str, candidates: tuple[bytes, ...], prepared: PreparedOrderOutcome
     ) -> None:
         self.check(self._writer)
         prepared.check(self._writer)
@@ -429,30 +470,51 @@ class DurableRiskRepository:
         actual = self.financial_snapshot()
         if current is None:
             store.publish(None, actual)
+            digest: str | None = body_digest(actual)
         elif actual != current:
             raise AuditWriteError("native financial restoration changed")
+        else:
+            digest = store.head()
+        if digest is None or store.head() != digest:
+            raise AuditWriteError("native financial restoration changed")
+        # The bounded identity of the published root: the digest of the Store head row. It
+        # changes only together with ``_root``, under ``_publication``.
+        self._digest: str = digest
 
     def _capture_root(self) -> _Root:
         with self._publication:
             return self._root
 
+    def _capture_published(self) -> tuple[_Root, str]:
+        with self._publication:
+            return self._root, self._digest
+
     def financial_snapshot(self) -> bytes:
+        """The complete canonical graph (O(history)): restart checks and inspection only."""
         return encode_root(self._capture_root())
+
+    def financial_digest(self) -> str:
+        """The bounded identity of the current published root (its Store head digest)."""
+        with self._publication:
+            return self._digest
 
     def is_durable(self) -> bool:
         with self._publication:
-            actual = self._store.load_snapshot()
-            if actual is None or actual != encode_root(self._root):
+            actual = self._store.head()
+            if actual is None or actual != self._digest:
                 raise AuditWriteError("actual FULL financial Store is not current")
         return True
 
     def _persist(self, before: _Root, after: _Root) -> None:
+        """Publish ONE bounded step; the caller holds ``_publication`` with ``before`` current."""
         try:
-            self._store.publish(encode_root(before), encode_root(after))
+            body = encode_step(before, after, self._digest)
+            self._store.publish(self._digest, body)
         except AuditWriteError:
             raise
         except Exception as exc:
             raise AuditWriteError("native financial Store did not commit") from exc
+        self._digest = body_digest(body)
 
     def clock_source(self) -> OwnedClockController:
         return self._clock_controller
@@ -639,16 +701,19 @@ class DurableRiskRepository:
         with self._publication:
             if self._root is not base:
                 return Stale(self._current(self._root, key[0]))
-            data = encode_root(base)
+            parent = self._digest
+            dispatch = None if final is base else encode_step(base, final, parent)
             self._store.publish_entry(
-                data,
-                data,
-                encode_root(final),
+                parent,
+                None,
+                dispatch,
                 prepared._intent,  # noqa: SLF001 - original native owner/lease pins
                 copied_record,
                 event,
             )
             self._root = final
+            if dispatch is not None:
+                self._digest = body_digest(dispatch)
         return returned
 
     @staticmethod
@@ -716,15 +781,20 @@ class DurableRiskRepository:
                     association[5],
                 ):
                     return Stale(repository._current(repository._root, key[0]))
+                parent = repository._digest
+                decision = encode_step(base, candidate, parent)
+                decided = body_digest(decision)
+                dispatch = None if final is candidate else encode_step(candidate, final, decided)
                 repository._store.publish_entry(
-                    encode_root(base),
-                    encode_root(candidate),
-                    encode_root(final),
+                    parent,
+                    decision,
+                    dispatch,
                     prepared._intent,  # noqa: SLF001 - original native owner/lease pins
                     copied_record,
                     event,
                 )
                 repository._root = final
+                repository._digest = decided if dispatch is None else body_digest(dispatch)
             return returned
 
         associate, fees_current = _entry_fee_operations(self, unit)
@@ -738,7 +808,7 @@ class DurableRiskRepository:
         outcome.check(writer)
         prepared.check(writer)
         data = prepared.data
-        base = self._capture_root()
+        base, before = self._capture_published()
         book = data.ledger_before.book
         if book not in base.books:
             raise InvalidCommit("native OMS fill belongs to an unconfigured financial book")
@@ -746,6 +816,7 @@ class DurableRiskRepository:
             return Stale(self._current(base, book))
         final = base
         candidates: list[bytes] = []
+        digest = before
         for event in data.events:
             if event.kind is ReservationEventKind.FILL:
                 lifecycle = _lifecycle(Fill(data.reservation_id, event))
@@ -756,20 +827,22 @@ class DurableRiskRepository:
             step = _transition(final.books[book].ledger, lifecycle)
             if step.duplicate or step.faults or not step.changed:
                 raise InvalidCommit("native OMS lifecycle was not one fresh unfaulted step")
+            previous = final
             final, _ = _lifecycle_unit(final, self._current(final, book), step)
-            candidates.append(encode_root(final))
+            candidates.append(encode_step(previous, final, digest))
+            digest = body_digest(candidates[-1])
         if final.books[book].ledger != _ledger(data.ledger_after):
             raise InvalidCommit("native OMS prepared ledger differs from original lifecycle math")
-        before = encode_root(base)
         with self._publication:
             if self._root is not base:
                 return Stale(self._current(self._root, book))
             if self._store._writer is not writer:  # noqa: SLF001 - same native writer/publication boundary
                 raise InvalidCommit("native OMS financial writer changed during preparation")
-            if self._store.load_snapshot() != before:
+            if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS actual financial Store is not current")
             outcome.publish(before, tuple(candidates), prepared)
             self._root = final
+            self._digest = digest
         return None
 
     def commit_order_outcome(
@@ -785,7 +858,7 @@ class DurableRiskRepository:
         outcome.check(writer)
         prepared.check(writer)
         data = prepared.data
-        base = self._capture_root()
+        base, before = self._capture_published()
         book = data.ledger_before.book
         if book not in base.books:
             raise InvalidCommit("native OMS outcome belongs to an unconfigured financial book")
@@ -793,6 +866,7 @@ class DurableRiskRepository:
             return Stale(self._current(base, book))
         final = base
         candidates: tuple[bytes, ...] = ()
+        digest = before
         event = data.lifecycle
         if event is not None:
             if event.kind is ReservationEventKind.UNKNOWN:
@@ -804,20 +878,21 @@ class DurableRiskRepository:
             step = _transition(final.books[book].ledger, lifecycle)
             if step.duplicate or step.faults or not step.changed:
                 raise InvalidCommit("native OMS order outcome needs one fresh unfaulted step")
-            final, _ = _lifecycle_unit(final, self._current(final, book), step)
-            candidates = (encode_root(final),)
+            final, _ = _lifecycle_unit(base, self._current(base, book), step)
+            candidates = (encode_step(base, final, before),)
+            digest = body_digest(candidates[0])
         if final.books[book].ledger != _ledger(data.ledger_after):
             raise InvalidCommit("native OMS order outcome differs from original lifecycle math")
-        before = encode_root(base)
         with self._publication:
             if self._root is not base:
                 return Stale(self._current(self._root, book))
             if self._store._writer is not writer:  # noqa: SLF001 - same native writer/publication boundary
                 raise InvalidCommit("native OMS order outcome writer changed during preparation")
-            if self._store.load_snapshot() != before:
+            if self._digest != before or self._store.head() != before:
                 raise AuditWriteError("native OMS order outcome financial Store is not current")
             outcome.publish(before, candidates, prepared)
             self._root = final
+            self._digest = digest
         return None
 
     def apply_lifecycle(

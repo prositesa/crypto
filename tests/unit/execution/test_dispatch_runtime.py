@@ -14,7 +14,7 @@ from typing import cast
 
 import pytest
 
-from tests.unit.execution.test_dispatch import ContextRig, context_rig
+from tests.unit.execution.test_dispatch import BOUNDS, ContextRig, context_rig
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_tx1 import dispatch_data, publication
 from tests.unit.execution.test_reservations_handoff import handoff_rig
@@ -56,13 +56,6 @@ from trader_domain.venue_models import (
 )
 from trader_domain.venue_ports import DispatchToken, VenueWrites
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
-
-BOUNDS = AcceptanceBounds(
-    clock_uncertainty_ns=500_000_000,
-    acceptance_margin_ns=1_000_000_000,
-    gate_timeout_ns=2_000_000_000,
-)
-"""Synthetic service bounds: the record's 9 s horizon and 3 s recvWindow leave a 2.5 s cutoff."""
 
 
 class ObservedWrites:
@@ -461,7 +454,12 @@ def test_claim_that_ends_at_the_cutoff_offers_no_byte(tmp_path: Path) -> None:
                 bounds=BOUNDS,
             )
         )
-        assert result.stage is DispatchStage.NOT_SENT
+        # TX2 committed SENT, so this is not the never-sent CREATED case (O2): its own
+        # stage leaves the SENT row for reconciliation and offers no byte.
+        assert result.stage is DispatchStage.CLAIMED_NOT_SENT
+        assert result.result is not None
+        assert result.result.outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert stored(current).state == "SENT"
         assert ports.calls == []
 
 
@@ -491,7 +489,8 @@ def test_actual_slow_tx2_expires_before_any_native_write(tmp_path: Path) -> None
                 bounds=BOUNDS,
             )
         )
-        assert result.stage is DispatchStage.NOT_SENT
+        # TX2 committed SENT before the window closed: never the CREATED O2 case.
+        assert result.stage is DispatchStage.CLAIMED_NOT_SENT
         assert ports.calls == []
         assert stored(current).state == "SENT"
 
@@ -643,7 +642,9 @@ def test_actual_risk_prepared_native_tx1_then_exclusive_tx2_and_one_handoff(tmp_
             original.runtime.journal,
             clock,
             record,
-            StoreDispatchContexts(original.runtime.journal, boot_id=record.tx2_boot_id),
+            StoreDispatchContexts(
+                original.runtime.journal, boot_id=record.tx2_boot_id, bounds=BOUNDS
+            ),
         )
         wire = decode(WriteRequest, record.canonical_request)
         proposed = order(

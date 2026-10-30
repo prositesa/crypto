@@ -17,8 +17,9 @@ def test_paper_has_exact_five_declarations_two_expiry_data_and_no_later_class() 
         ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
     }
-    # the 49 other Phase 5 rows plus exactly the seven Paper rows above (test_tripwires.py: 56)
-    assert len(PHASE_5_GRANTS) == 49 + 7
+    # the 49 other Phase 5 rows, the two E11 engine rows (PR #52) and exactly the seven Paper rows
+    # above (test_tripwires.py: 58)
+    assert len(PHASE_5_GRANTS) == 49 + 2 + 7
 
 
 @pytest.mark.parametrize(

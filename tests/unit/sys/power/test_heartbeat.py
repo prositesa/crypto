@@ -35,7 +35,7 @@ def test_read_alive_refuses_a_symlink_without_reading_its_target(tmp_path: Path)
     victim = tmp_path / "victim"
     _write(victim, _health().model_dump_json().encode("utf-8"))
     (tmp_path / ALIVE_NAME).symlink_to(victim)
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match="symbolic links"):
         read_alive(tmp_path, owner_uid=os.geteuid())
     assert victim.read_bytes() == _health().model_dump_json().encode("utf-8")
 
@@ -59,7 +59,7 @@ def test_read_alive_bounds_and_validates_the_payload(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="size bound"):
         read_alive(tmp_path, owner_uid=os.geteuid())
     _write(tmp_path / ALIVE_NAME, b"{}")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Field required"):
         read_alive(tmp_path, owner_uid=os.geteuid())
 
 

@@ -25,18 +25,17 @@ def _owner(value: object) -> int:
     return value
 
 
+def _check_directory(info: os.stat_result, owner_uid: int) -> None:
+    if info.st_uid != owner_uid or not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o022:
+        raise HeartbeatError("heartbeat directory must be owned and not foreign-writable")
+
+
 def _directory(directory: Path, owner_uid: int) -> int:
     if directory.resolve(strict=True) != directory:
         raise HeartbeatError("heartbeat directory must be canonical")
     descriptor = os.open(directory, _DIRECTORY_FLAGS)
     try:
-        info = os.fstat(descriptor)
-        if (
-            info.st_uid != owner_uid
-            or not stat.S_ISDIR(info.st_mode)
-            or info.st_mode & 0o022
-        ):
-            raise HeartbeatError("heartbeat directory must be owned and not foreign-writable")
+        _check_directory(os.fstat(descriptor), owner_uid)
     except BaseException:
         os.close(descriptor)
         raise

@@ -25,9 +25,7 @@ def read_boot_id(path: Path = BOOT_ID_PATH) -> str:
         text = payload.decode("ascii")
     except UnicodeDecodeError as error:
         raise ValueError("boot id must be ASCII") from error
-    if text.endswith("\n"):
-        text = text[:-1]
-    return valid_boot_id(text)
+    return valid_boot_id(text.removesuffix("\n"))
 
 
 def same_boot(previous_boot_id: str, current_boot_id: str) -> bool:

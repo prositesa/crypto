@@ -146,6 +146,22 @@ def _whole_cover(row: Mapping[str, object]) -> bool | None:
     return True if fraction == "1" else None
 
 
+def algo_shape(row: Mapping[str, object]) -> tuple[AlgoType, Decimal | None, str | None]:
+    """(type, trigger price, trigger price type) of one algo row (the REST read and the MV19
+    orders-algo stream share it). Only a one-sided conditional is a stop or a take-profit."""
+    ord_type = text(row, "ordType")
+    stop = decimal(row, "slTriggerPx")
+    profit = decimal(row, "tpTriggerPx")
+    if ord_type == "move_order_stop":
+        return AlgoType.TRAILING_STOP_MARKET, None, None
+    if ord_type == "conditional" and (stop is None) != (profit is None):
+        if stop is not None:
+            return AlgoType.STOP_MARKET, stop, text(row, "slTriggerPxType")
+        return AlgoType.TAKE_PROFIT_MARKET, profit, text(row, "tpTriggerPxType")
+    # oco, trigger and any other shape: kept, never read as our protective stop.
+    return AlgoType.UNKNOWN, stop, None
+
+
 def _settle_ccy(value: str) -> str:
     if value != SETTLE_CCY:
         raise ReadShapeError("ccy")
@@ -234,18 +250,7 @@ class OkxReconReads:
         )
 
     def _algo(self, row: Mapping[str, object], key: InstrumentKey | None) -> VenueAlgo:
-        ord_type = text(row, "ordType")
-        stop = decimal(row, "slTriggerPx")
-        profit = decimal(row, "tpTriggerPx")
-        if ord_type == "move_order_stop":
-            algo_type, trigger, basis = AlgoType.TRAILING_STOP_MARKET, None, None
-        elif ord_type == "conditional" and (stop is None) != (profit is None):
-            algo_type = AlgoType.STOP_MARKET if stop is not None else AlgoType.TAKE_PROFIT_MARKET
-            trigger = stop if stop is not None else profit
-            basis = text(row, "slTriggerPxType" if stop is not None else "tpTriggerPxType")
-        else:
-            # oco, trigger and any other shape: kept, never read as our protective stop.
-            algo_type, trigger, basis = AlgoType.UNKNOWN, stop, None
+        algo_type, trigger, basis = algo_shape(row)
         client = optional_text(row, "algoClOrdId")
         close_position = _whole_cover(row)
         return VenueAlgo(

@@ -1507,3 +1507,9 @@ The actual shared runner/helper/attestd/image, core-cycle and portal producers r
 dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
 integrated review, verified merges, deployment and formal acceptance remain required. This adds
 no LIVE, paid call, credential access, sign-in or RouterOS authority.
+
+
+### 2026-10-30 — Codex takes Phase6 from Kimi; full closure order6,7,8
+
+The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
+Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.

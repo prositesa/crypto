@@ -5,19 +5,19 @@ created here. The allowed service must supply actual journal/context, registry,
 rate and gate ports. Missing suppliers refuse before RPC. The records below are
 DATA, never authentication/commit/permission proofs by themselves.
 
+The gate frame is rebuilt by trader_domain.binance_write.build_write_request, the ONE
+builder that also produced the dispatch row's stored request at TX1 (PR20 review M1),
+so the rebuilt frame hashes equal to the stored gate_request_sha256 or nothing is sent.
 This bounded implementation does not implement gate.read/recon, amendment without
-current order/modify facts, COIN-M unverified algo parameters or production wiring.
+current order/modify facts or COIN-M unverified algo parameters.
 Every request it sends must be one the SafeBox allow-list and guard accept (AMENDMENT 5
 section 3, exit key categorical_gate_refusals = 0); a shape the gate always refuses is
-refused here before RPC instead.
+refused by the builder before RPC instead.
 """
 
 import asyncio
-import hashlib
 import re
 from dataclasses import dataclass
-from decimal import Decimal
-from fractions import Fraction
 from typing import Protocol
 
 from pydantic import BaseModel
@@ -29,17 +29,18 @@ from trader.adapters.base.sbox_client import (
     ProtocolRefusedError,
 )
 from trader.adapters.binance.parse_trade import classify_gate_reply
-from trader_domain.clock import Clock
-from trader_domain.contract_family import ContractVenue, decimal_text
-from trader_domain.exec_ids import DispatchKey
-from trader_domain.guard_wire import (
-    GateEffect,
-    GateEnvelope,
-    GateOutcome,
-    WriteRequest,
-    decode,
-    encode,
+from trader_domain.binance_write import (
+    REQUEST_ID,
+    NativeRequest,
+    WriteBuildError,
+    build_write_request,
+    frame_sha256,
+    request_kind,
 )
+from trader_domain.clock import Clock
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exec_ids import DispatchKey
+from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOutcome, WriteRequest
 from trader_domain.outcomes import ClassifiedWriteOutcome, TransportPhase, classify_write_outcome
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_amend import DurableAmendContext
@@ -48,31 +49,18 @@ from trader_domain.venue_models import (
     AmendRequest,
     CancelRequest,
     OrderRequest,
-    OrderStore,
-    OrderType,
-    RespType,
     SettingRequest,
-    StpMode,
-    Tif,
     VenueAlgo,
     VenueConfig,
     VenueOrder,
     VenueResult,
     VenueScope,
-    WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 _HASH = re.compile(r"[0-9a-f]{64}")
-_REQUEST_ID = re.compile(r"[A-Za-z0-9_.:-]{1,128}")
-_ORDER_EFFECTS = frozenset({GateEffect.RISK_INCREASING, GateEffect.RISK_REDUCING})
-# SafeBox rows BN-UM/CM-LEVERAGE accept leverage 1..50 only (AMENDMENT 5 section 3).
-_GATE_LEVERAGE = range(1, 51)
-# SafeBox COIN-M rows take a contract count of at most ten digits: ^[1-9][0-9]{0,9}$.
-_COIN_M_CONTRACTS_CEILING = 10**10
-type NativeRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
 
 
 class TradeFaceRefusedError(ValueError):
@@ -87,7 +75,13 @@ class RegistryBinding:
 
 @dataclass(frozen=True, slots=True)
 class DispatchContext:
-    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts."""
+    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts.
+
+    ``send_by_ns`` is the stored row's send cutoff (dispatch.send_window: the last signing
+    time the stored horizon covers minus the gate write timeout). The gate may sign up to its
+    timeout after it receives the frame (AMENDMENT 5), so the frame must reach it BEFORE this
+    local monotonic time; the face bounds its whole preflight and the frame write by it.
+    """
 
     key: DispatchKey
     scope: VenueScope
@@ -96,6 +90,7 @@ class DispatchContext:
     client_id: str
     envelope: GateEnvelope | None
     gate_request_sha256: str
+    send_by_ns: int
     amendment: DurableAmendContext | None = None
 
 
@@ -139,7 +134,11 @@ class RateSource(Protocol):
 
 
 class GateWriter(Protocol):
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome: ...
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
+        ...
 
 
 def _native[T: BaseModel](value: object, kind: type[T]) -> T:
@@ -169,218 +168,6 @@ def _key(value: DispatchKey) -> DispatchKey:
     ):
         raise TradeFaceRefusedError("TRADE_DISPATCH_KEY_REFUSED")
     return DispatchKey(value.intent_id, value.purpose, value.attempt, value.slice)
-
-
-def _number(value: Decimal, segment: ContractVenue, *, quantity: bool = False) -> str:
-    require_binance_segment(segment)
-    if type(value) is not Decimal or not value.is_finite() or value <= 0:
-        raise TradeFaceRefusedError("TRADE_NUMBER_REFUSED")
-    if (
-        quantity
-        and segment is ContractVenue.COIN_M
-        and (Fraction(value).denominator != 1 or value >= _COIN_M_CONTRACTS_CEILING)
-    ):
-        raise TradeFaceRefusedError("TRADE_CONTRACT_QUANTITY_REFUSED")
-    return decimal_text(value)
-
-
-def _stp(request: OrderRequest | AlgoRequest, envelope: GateEnvelope) -> None:
-    if envelope.effect not in _ORDER_EFFECTS:
-        raise TradeFaceRefusedError("TRADE_ENVELOPE_EFFECT_REFUSED")
-    increasing = envelope.effect is GateEffect.RISK_INCREASING
-    expected = StpMode.EXPIRE_TAKER if increasing else StpMode.EXPIRE_MAKER
-    if request.stp is not expected or (increasing and request.reduce_only):
-        raise TradeFaceRefusedError("TRADE_STP_REFUSED")
-
-
-def _gate_shape(
-    request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
-) -> None:
-    """Refuse before RPC every new-order shape the gate refuses categorically.
-
-    The guard classifies an order by its exchange-enforced reduceOnly flag and an algo by
-    reduceOnly or closePosition; a declaration that disagrees is GUARD.ENVELOPE_MISMATCH
-    (trader_safebox guard rules _order_effect/_conditional_effect). The allow-list takes algo
-    orders only reduce-only or closePosition, no goodTillDate on an algo or on COIN-M, and no
-    COIN-M risk-increasing order (P5 C-11, si-design Q22).
-    """
-    require_binance_segment(segment)
-    increasing = envelope.effect is GateEffect.RISK_INCREASING
-    reducing = request.reduce_only or (isinstance(request, AlgoRequest) and request.close_position)
-    if reducing == increasing:
-        raise TradeFaceRefusedError("TRADE_EFFECT_BINDING_REFUSED")
-    if increasing and isinstance(request, AlgoRequest):
-        raise TradeFaceRefusedError("TRADE_ALGO_REDUCE_ONLY_REQUIRED")
-    if increasing and segment is ContractVenue.COIN_M:
-        raise TradeFaceRefusedError("TRADE_COINM_ENTRY_REFUSED")
-    if request.good_till_date_ms is not None and (
-        isinstance(request, AlgoRequest) or segment is ContractVenue.COIN_M
-    ):
-        raise TradeFaceRefusedError("TRADE_GTD_REFUSED")
-
-
-def _order_params(
-    request: OrderRequest, segment: ContractVenue, envelope: GateEnvelope
-) -> dict[str, str]:
-    params = {
-        "type": request.order_type.value,
-        "quantity": _number(request.quantity, segment, quantity=True),
-        "newClientOrderId": request.client_id,
-        "reduceOnly": "true" if request.reduce_only else "false",
-        "newOrderRespType": request.resp_type.value,
-    }
-    if request.order_type is OrderType.MARKET and (
-        not request.reduce_only or envelope.effect is not GateEffect.RISK_REDUCING
-    ):
-        raise TradeFaceRefusedError("TRADE_MARKET_ENTRY_REFUSED")
-    if (
-        request.order_type is OrderType.MARKET or request.tif in {Tif.IOC, Tif.FOK}
-    ) and request.resp_type is not RespType.RESULT:
-        raise TradeFaceRefusedError("TRADE_RESULT_REQUIRED")
-    if request.resp_type is RespType.FULL:
-        raise TradeFaceRefusedError("TRADE_RESPONSE_TYPE_REFUSED")
-    if request.price is not None:
-        params["price"] = _number(request.price, segment)
-    return params
-
-
-def _algo_params(request: AlgoRequest, segment: ContractVenue) -> dict[str, str]:
-    if request.working_type is not WorkingType.MARK_PRICE or request.price_protect is not False:
-        raise TradeFaceRefusedError("TRADE_PROTECTION_PIN_REFUSED")
-    # The SafeBox algo rows take priceProtect only as the exact text TRUE or FALSE.
-    params = {
-        "algoType": "CONDITIONAL",
-        "type": request.algo_type.value,
-        "clientAlgoId": request.client_id,
-        "workingType": request.working_type.value,
-        "priceProtect": "FALSE",
-    }
-    if request.close_position:
-        params["closePosition"] = "true"
-    else:
-        if request.quantity is None:
-            raise TradeFaceRefusedError("TRADE_QUANTITY_MISSING")
-        params["quantity"] = _number(request.quantity, segment, quantity=True)
-        params["reduceOnly"] = "true" if request.reduce_only else "false"
-    for name, value in (
-        ("triggerPrice", request.trigger_price),
-        ("price", request.limit_price),
-        ("callbackRate", request.callback_rate),
-        ("activatePrice", request.activation_price),
-    ):
-        if value is not None:
-            params[name] = _number(value, segment)
-    return params
-
-
-def _new_params(
-    request: OrderRequest | AlgoRequest, segment: ContractVenue, envelope: GateEnvelope
-) -> dict[str, str]:
-    _stp(request, envelope)
-    _gate_shape(request, segment, envelope)
-    params = {
-        "symbol": request.key.symbol,
-        "side": request.side.value,
-        "positionSide": "BOTH",
-        "selfTradePreventionMode": request.stp.value,
-    }
-    params.update(
-        _order_params(request, segment, envelope)
-        if isinstance(request, OrderRequest)
-        else _algo_params(request, segment)
-    )
-    if request.tif is not None:
-        params["timeInForce"] = request.tif.value
-    if request.good_till_date_ms is not None:
-        params["goodTillDate"] = str(request.good_till_date_ms)
-    return params
-
-
-def _amend_params(
-    request: AmendRequest,
-    envelope: GateEnvelope | None,
-    amendment: DurableAmendContext | None,
-    request_id: str | None,
-) -> dict[str, str]:
-    if type(amendment) is not DurableAmendContext or request_id is None:
-        raise TradeFaceRefusedError("TRADE_AMEND_CONTEXT_UNAVAILABLE")
-    facts = _native(amendment, DurableAmendContext).checked_for(request, request_id)
-    segment = request.scope.segment
-    require_binance_segment(segment)
-    if envelope is None or envelope.effect is not GateEffect.RISK_INCREASING:
-        raise TradeFaceRefusedError("TRADE_AMEND_ENTRY_ENVELOPE_REQUIRED")
-    if segment is ContractVenue.COIN_M:
-        raise TradeFaceRefusedError("TRADE_COINM_ENTRY_UNVERIFIED")
-    # Futures Modify has no STP input and resets it to NONE (PLAN5.3/C21).
-    # The typed binding rejects protective/reduce-only/unknown local orders.
-    return {
-        "symbol": request.key.symbol,
-        "side": facts.side.value,
-        "orderId": facts.order_id,
-        "quantity": _number(
-            facts.quantity if request.quantity is None else request.quantity,
-            segment,
-            quantity=True,
-        ),
-        "price": _number(facts.price if request.price is None else request.price, segment),
-        "modifyId": str(facts.modify_id),
-    }
-
-
-def _params(
-    operation: WriteOperation,
-    request: NativeRequest,
-    envelope: GateEnvelope | None,
-    *,
-    amendment: DurableAmendContext | None = None,
-    request_id: str | None = None,
-) -> dict[str, str]:
-    segment = request.scope.segment
-    if isinstance(request, (OrderRequest, AlgoRequest)):
-        if envelope is None:
-            raise TradeFaceRefusedError("TRADE_ENVELOPE_MISSING")
-        return _new_params(request, segment, envelope)
-    if isinstance(request, AmendRequest):
-        return _amend_params(request, envelope, amendment, request_id)
-    params = {"symbol": request.key.symbol}
-    if isinstance(request, CancelRequest):
-        expected = OrderStore.ALGO if operation is WriteOperation.ALGO_CANCEL else OrderStore.ORDER
-        if request.store is not expected or request.client_id is None:
-            raise TradeFaceRefusedError("TRADE_CANCEL_TARGET_REFUSED")
-        field = "clientAlgoId" if expected is OrderStore.ALGO else "origClientOrderId"
-        params[field] = request.client_id
-        return params
-    if envelope is None or envelope.effect is not GateEffect.SETTING:
-        raise TradeFaceRefusedError("TRADE_SETTING_ENVELOPE_MISSING")
-    if operation is WriteOperation.LEVERAGE and request.leverage is not None:
-        if envelope.target_leverage != request.leverage:
-            raise TradeFaceRefusedError("TRADE_SETTING_BINDING_REFUSED")
-        if request.leverage not in _GATE_LEVERAGE:
-            raise TradeFaceRefusedError("TRADE_LEVERAGE_RANGE_REFUSED")
-        params["leverage"] = str(request.leverage)
-    elif operation is WriteOperation.MARGIN_TYPE and request.margin_type is not None:
-        if (
-            request.margin_type.value != "ISOLATED"
-            or envelope.margin_type is None
-            or envelope.margin_type.value != request.margin_type.value
-        ):
-            raise TradeFaceRefusedError("TRADE_MARGIN_BINDING_REFUSED")
-        params["marginType"] = request.margin_type.value
-    else:
-        raise TradeFaceRefusedError("TRADE_SETTING_VERB_REFUSED")
-    return params
-
-
-def _request_kind(operation: WriteOperation) -> type[NativeRequest]:
-    if operation is WriteOperation.ORDER_NEW:
-        return OrderRequest
-    if operation is WriteOperation.ALGO_NEW:
-        return AlgoRequest
-    if operation is WriteOperation.ORDER_AMEND:
-        return AmendRequest
-    if operation in {WriteOperation.ORDER_CANCEL, WriteOperation.ALGO_CANCEL}:
-        return CancelRequest
-    return SettingRequest
 
 
 def _registry(binding: RegistryBinding | None, row: WriteRow, pin: str) -> None:
@@ -414,11 +201,13 @@ def _context(
         raise TradeFaceRefusedError("TRADE_DURABLE_CONTEXT_MISSING")
     if (
         type(context.request_id) is not str
-        or _REQUEST_ID.fullmatch(context.request_id) is None
+        or REQUEST_ID.fullmatch(context.request_id) is None
         or type(context.gate_request_sha256) is not str
         or _HASH.fullmatch(context.gate_request_sha256) is None
     ):
         raise TradeFaceRefusedError("TRADE_DURABLE_ID_REFUSED")
+    if type(context.send_by_ns) is not int or context.send_by_ns <= 0:
+        raise TradeFaceRefusedError("TRADE_DURABLE_SEND_WINDOW_REFUSED")
     if (
         isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))
         and request.envelope != context.envelope
@@ -432,40 +221,22 @@ def _wire(
     request: NativeRequest,
     row: WriteRow,
     context: DispatchContext,
-    key: DispatchKey,
-    scope: VenueScope,
 ) -> WriteRequest:
-    params = _params(
-        operation,
-        request,
-        context.envelope,
-        amendment=context.amendment,
-        request_id=context.request_id,
-    )
-    client_id = (
-        request.client_id
-        if isinstance(request, (OrderRequest, AlgoRequest, CancelRequest, AmendRequest))
-        else None
-    )
-    if type(context.client_id) is not str or not context.client_id:
-        raise TradeFaceRefusedError("TRADE_CLIENT_ID_MISSING")
-    if client_id is None:
-        client_id = context.client_id
-    elif client_id != context.client_id:
-        raise TradeFaceRefusedError("TRADE_CLIENT_ID_BINDING_REFUSED")
-    wire = WriteRequest(
-        request_id=context.request_id,
-        venue=VenueId.BINANCE,
-        segment=scope.segment.value,
-        endpoint_id=row.endpoint_id,
-        params=params,
-        client_id=client_id,
-        intent_id=key.intent_id,
-        envelope=context.envelope,
-    )
-    if hashlib.sha256(encode(wire)).hexdigest() != context.gate_request_sha256:
+    try:
+        wire = build_write_request(
+            operation,
+            request,
+            endpoint_id=row.endpoint_id,
+            request_id=context.request_id,
+            client_id=context.client_id,
+            envelope=context.envelope,
+            amendment=context.amendment,
+        )
+    except WriteBuildError as error:
+        raise TradeFaceRefusedError(str(error)) from None
+    if frame_sha256(wire) != context.gate_request_sha256:
         raise TradeFaceRefusedError("TRADE_DURABLE_HASH_REFUSED")
-    return decode(WriteRequest, encode(wire))
+    return wire
 
 
 class BinanceTradeFace:
@@ -532,7 +303,7 @@ class BinanceTradeFace:
         token: DispatchToken,
         proposed: NativeRequest,
         deadline_ns: int,
-    ) -> tuple[WriteRequest, object]:
+    ) -> tuple[WriteRequest, object, int]:
         if (
             self._registry is None
             or self._contexts is None
@@ -545,7 +316,7 @@ class BinanceTradeFace:
         if type(token) is not DispatchToken:
             raise TradeFaceRefusedError("TRADE_TOKEN_REFUSED")
         key = _key(token.key)
-        request = _native(proposed, _request_kind(operation))
+        request = _native(proposed, request_kind(operation))
         if request.scope != self._scope or _key(request.dispatch_key) != key:
             raise TradeFaceRefusedError("TRADE_REQUEST_BINDING_REFUSED")
         row = self._row(operation)
@@ -556,22 +327,26 @@ class BinanceTradeFace:
         context = _context(
             await self._contexts.context(key, deadline_ns=deadline_ns), key, self._scope, request
         )
-        wire = _wire(operation, request, row, context, key, self._scope)
+        # The frame must reach the gate before the stored send cutoff (P5 6, T3): every later
+        # preflight step and the frame write itself end there, never at the reply deadline.
+        send_by = min(deadline_ns, context.send_by_ns)
+        self._remaining(send_by)
+        wire = _wire(operation, request, row, context)
         if operation is WriteOperation.ORDER_AMEND:
             # PLAN 4.4/5.3 (BX-DC-08) amend by orderId with modifyId, but the frozen SafeBox
             # rows BN-UM/CM-ORDER-AMEND take origClientOrderId only, so the gate would refuse
             # every amend categorically. Until the user decides that SafeBox change, refuse here.
             raise TradeFaceRefusedError("TRADE_AMEND_GATE_ROW_UNDECIDED")
         effect = None if wire.envelope is None else wire.envelope.effect
-        permit = await self._rates.acquire(row, effect=effect, deadline_ns=deadline_ns)
+        permit = await self._rates.acquire(row, effect=effect, deadline_ns=send_by)
         if permit is None:
             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
         try:
-            self._remaining(deadline_ns)
+            self._remaining(send_by)
         except Exception:
             self._release(permit)
             raise
-        return wire, permit
+        return wire, permit, send_by
 
     def _release(self, permit: object) -> None:
         try:
@@ -596,9 +371,10 @@ class BinanceTradeFace:
     ) -> ClassifiedWriteOutcome:
         wire: WriteRequest | None = None
         permit: object | None = None
+        send_by = 0
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                wire, permit = await self._prepare(operation, token, request, deadline_ns)
+                wire, permit, send_by = await self._prepare(operation, token, request, deadline_ns)
         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
             wire = None
         if wire is None or self._gate is None or permit is None:
@@ -606,10 +382,13 @@ class BinanceTradeFace:
                 self._release(permit)
             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
         # No outer preflight timeout covers RPC: after-send errors must remain unknown.
+        # The client writes the frame only before send_by (the stored cutoff); it waits for
+        # the reply until deadline_ns, which the dispatcher keeps at or before the last signing
+        # time the stored horizon covers (send_by + the gate timeout).
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
         try:
-            reply = await self._gate.write(wire, deadline_ns=deadline_ns)
+            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline_ns)
         except (ClientRefusedError, ProtocolRefusedError):
             # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
             before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)

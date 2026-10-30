@@ -1,0 +1,22 @@
+E11-b claude/p5-e11-engine PR #52 (draft, stacked on PR #20). Fix of the two PR52 review majors.
+Before: 5c7910dcb934178ef3b4cebc2210a637593314b1. After (pushed): f561e79469413aded1886a86244c067f106bb824.
+
+Major 1 (T3 frame-write cutoff): StoreDispatchContexts ends at send_window()[0] (cutoff) and carries it as
+DispatchContext.send_by_ns; BinanceTradeFace bounds the rest of its preflight by min(deadline, send_by) and calls
+GateWriter.write(wire, send_by_ns=..., deadline_ns=...); SignedVenueClient ends lock/profile/connect/post-peer
+re-check/frame write at send_by_ns and only the reply wait at deadline_ns (the last signing time).
+Major 2 (outcome handling): engine tests for REST ACK + NEW snapshot via OMS.acknowledge, ACKED-with-effects ->
+UNKNOWN without any OMS call, real face answer -> outcome publisher, and ExecEngine over the real RiskEngine TX1 +
+real OMS + NativeOmsPublication on one Store (ack / rejected / never_sent).
+
+Linux (x86_64, Py 3.14.8):
+- leg A E11-b-A-final: 1815 passed / 0 failed (legA-final.log)
+- leg B E11-b-B-final: 1815 passed / 0 failed (legB-final.log)
+Scope: tests/unit/execution/{test_engine,test_dispatch,test_dispatch_runtime,test_ejournal}.py tests/unit/adapters/binance
+tests/unit/transport/test_sbox_client.py tests/architecture
+Earlier RED kept: legA-1.log (1 test bug in a new test: an 11 ns caller deadline; fixed).
+Mutation (review only, driver review/mut_driver.py.txt): mutants-legA.log 12/13 killed (M05, M06, M09, N1-N6, N8);
+N7 survived there, test strengthened, mutants-legA-N7.log: N7 killed.
+Windows: ruff check, ruff format --check, mypy --strict clean on the 9 changed files.
+Not run: full gate, arm64, router.
+Left: PR20 gained 12e85f49a and d41d1cf77 (linux_gate leg budget only) after this push base; not merged into E11.

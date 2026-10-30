@@ -1,0 +1,46 @@
+{
+  "state": "QUALIFIED_METADATA_INPUT_PROJECTION_NOT_PHASE_ACCEPTANCE",
+  "frozen_head": "1afc31585666d576a4ca342a287f08d7b030d2cb",
+  "current_head": "8d3ab2e789b63f5cede954786ad3621eadfffc80",
+  "main_integrated": "17f5846c5412f1989bf8d592e1c6e1b769c4eb90",
+  "only_changed_paths": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md"
+  ],
+  "all_other1632_paths_blobs": "exact frozen source",
+  "readme_change": "none: byte-exact frozen1af; initial older-base comparison failure preserved UNQUALIFIED before merge",
+  "readme_real_test_consumer": "unchanged source and exact input",
+  "HANDOFF_report_consumers": "no content reads by tests; existing file paths held, not new layout inputs",
+  "raw_leg_receipts": {
+    "A": {
+      "raw_sha256": "b63ffca53e5830036cd2fd050c0da81fd4ab7b00a7922748cbc3d6d880e1ce6f",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 40919
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    },
+    "B": {
+      "raw_sha256": "0410670e5eeb3cc8e76ff677a9f941f506f146827e434e61466318b701748dc7",
+      "report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 40919
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    }
+  },
+  "reviews": [
+    "d09832f4",
+    "10070ade"
+  ],
+  "gate_result": "P7-FOUNDATION-1afc-result.json",
+  "whole_phase7": "OPEN"
+}

@@ -1,0 +1,52 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first -q -p no:cacheprovider
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_protect_writes_obey_the_per_host_cap_and_go_first ____________
+
+    def test_protect_writes_obey_the_per_host_cap_and_go_first() -> None:
+        """M09 decided from si-design 4.4 "at most 3 in flight per write host, 2 reserved for the
+        PROTECT queue": the cap is per write host for every write; PROTECT's reservation is two of
+        the twelve threads and the first place in the queue, never a fourth connection to a host."""
+        pool = SenderPool("m09", threads=12, per_host=3, reserved=2)
+        release = threading.Event()
+        running: list[str] = []
+        lock = threading.Lock()
+        peak = [0]
+    
+        def job(tag: str) -> Callable[[], str]:
+            def work() -> str:
+                with lock:
+                    running.append(tag)
+                    peak[0] = max(peak[0], pool.in_flight("fapi.binance.com"))
+                release.wait(10)
+                return tag
+    
+            return work
+    
+        threads = [
+            threading.Thread(
+                target=pool.run,
+                args=("fapi.binance.com",),
+                kwargs={"protect": True, "work": job(f"p{i}")},
+            )
+            for i in range(4)
+        ]
+        for thread in threads:
+            thread.start()
+        assert wait_until(lambda: len(running) == 3)
+        threading.Event().wait(0.2)  # a window for a fourth PROTECT start that must not happen
+>       assert len(running) == 3
+E       AssertionError: assert 4 == 3
+E        +  where 4 = len(['p0', 'p1', 'p2', 'p3'])
+
+tests/safebox/gate/test_si5c_system.py:632: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:49:22.842047+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88288, "steps": {"snapshot": {"exit": 0, "seconds": 260.0, "tail": "{\"files\": 10138, \"directories\": 8505, \"skipped\": 0}", "files": 10138, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 12.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first", "kind": "failed", "fingerprint": "6233fc4a18957ccfc6691209dce4f7d1bffaae276bea1f1ee2d43e6f3c5f0421", "lines": ["E       AssertionError: assert 4 == 3", "E        +  where 4 = len(['p0', 'p1', 'p2', 'p3'])"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first
+RED SI5c-M09: pytest-A: 3 finding(s)

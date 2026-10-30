@@ -1,0 +1,163 @@
+"""Review-only mutation driver for the E11-b fixes (never committed).
+
+Runs inside the linux_gate container on its private snapshot: each mutant rewrites one source
+file there, runs the named tests in a fresh interpreter, and restores the original bytes.
+"""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+E = "tests/unit/execution/test_engine.py"
+D = "tests/unit/execution/test_dispatch.py"
+DR = "tests/unit/execution/test_dispatch_runtime.py"
+EJ = "tests/unit/execution/test_ejournal.py"
+F = "tests/unit/adapters/binance/test_trade_face.py"
+S = "tests/unit/transport/test_sbox_client.py"
+ENGINE = "src/trader/execution/engine.py"
+PORTS = "src/trader/sys/service/production_ports.py"
+FACE = "src/trader/adapters/binance/trade_face.py"
+CLIENT = "src/trader/adapters/base/sbox_client.py"
+
+MUTANTS: list[tuple[str, str, str, str, tuple[str, ...]]] = [
+    (
+        "M05 ACK with effects acknowledged",
+        ENGINE,
+        "        if updated.state is OrderState.ACKED and not effects:",
+        "        if updated.state is OrderState.ACKED:",
+        (E,),
+    ),
+    (
+        "M06 ACK routed to outcome publisher",
+        ENGINE,
+        "            state = self._oms.acknowledge(record.key, order, evidence).order.state",
+        "            state = self._outcomes.outcome(record.key, order, evidence).order.state",
+        (E,),
+    ),
+    (
+        "M09 engine deadline is the handoff cutoff, not the last signing time",
+        ENGINE,
+        "        _, latest_sign = send_window(record, stored.bounds)",
+        "        latest_sign, _ = send_window(record, stored.bounds)",
+        (E,),
+    ),
+    (
+        "N1 context served until the last signing time again",
+        PORTS,
+        "        cutoff, _ = send_window(record, self._bounds)",
+        "        _, cutoff = send_window(record, self._bounds)",
+        (D, E, DR, EJ),
+    ),
+    (
+        "N2 face ignores the stored cutoff",
+        FACE,
+        "        send_by = min(deadline_ns, context.send_by_ns)",
+        "        send_by = deadline_ns",
+        (F, E),
+    ),
+    (
+        "N3 face post-admission check uses the reply deadline",
+        FACE,
+        "            self._remaining(send_by)\n        except Exception:",
+        "            self._remaining(deadline_ns)\n        except Exception:",
+        (F,),
+    ),
+    (
+        "N3b face drops the check right after the context read",
+        FACE,
+        "        self._remaining(send_by)\n        wire = _wire(",
+        "        wire = _wire(",
+        (F,),
+    ),
+    (
+        "N8 face hands the reply deadline as the frame deadline",
+        FACE,
+        "self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline_ns)",
+        "self._gate.write(wire, send_by_ns=deadline_ns, deadline_ns=deadline_ns)",
+        (F, E),
+    ),
+    (
+        "N4 client frame write bounded by the reply deadline",
+        CLIENT,
+        "                await self._send(writer, data, limits, send_by_ns)",
+        "                await self._send(writer, data, limits, deadline_ns)",
+        (S,),
+    ),
+    (
+        "N5 client connect bounded by the reply deadline",
+        CLIENT,
+        "                min(limits.connect_timeout_ms / 1000, self._remaining(send_by_ns))",
+        "                min(limits.connect_timeout_ms / 1000, self._remaining(deadline_ns))",
+        (S,),
+    ),
+    (
+        "N5b client profile producer bounded by the reply deadline",
+        CLIENT,
+        "                pin, limits = await self._profile(send_by_ns)",
+        "                pin, limits = await self._profile(deadline_ns)",
+        (S,),
+    ),
+    (
+        "N6 client drops the cutoff check after the peer check",
+        CLIENT,
+        "            # Still before any request byte: a cutoff reached while connecting is "
+        "NOT_SENT.\n            self._remaining(send_by_ns)\n",
+        "",
+        (S,),
+    ),
+    (
+        "N7 client reply wait bounded by the cutoff",
+        CLIENT,
+        "            async with asyncio.timeout(self._remaining(deadline_ns)):\n"
+        "                await self._send(",
+        "            async with asyncio.timeout(self._remaining(send_by_ns)):\n"
+        "                await self._send(",
+        (S,),
+    ),
+]
+
+
+def _run(tests: tuple[str, ...], basetemp: Path) -> tuple[int, str]:
+    command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "-x",
+        "-p",
+        "no:cacheprovider",
+        f"--basetemp={basetemp}",
+        *tests,
+    ]
+    done = subprocess.run(  # noqa: S603 - fixed local interpreter and test paths
+        command, cwd=ROOT, capture_output=True, text=True, timeout=900, check=False, env=os.environ
+    )
+    lines = [line for line in done.stdout.splitlines() if line.strip()]
+    tail = [line for line in lines if line.startswith(("FAILED", "ERROR"))][:2] or lines[-1:]
+    return done.returncode, " | ".join(tail)
+
+
+def test_mutants(tmp_path: Path) -> None:
+    results = []
+    for index, (name, relative, old, new, tests) in enumerate(MUTANTS):
+        if not name.startswith("N7 "):
+            continue
+        path = ROOT / relative
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        assert text.count(old) == 1, f"{name}: anchor count {text.count(old)}"
+        try:
+            path.write_bytes(text.replace(old, new, 1).encode("utf-8"))
+            code, tail = _run(tests, tmp_path / f"m{index:02d}")
+        finally:
+            path.write_bytes(original)
+        assert path.read_bytes() == original
+        verdict = "SURVIVED" if code == 0 else "KILLED"
+        results.append({"mutant": name, "rc": code, "verdict": verdict, "evidence": tail})
+        print(f"MUTANT {verdict} rc={code} {name} :: {tail}", flush=True)
+    killed = sum(item["verdict"] == "KILLED" for item in results)
+    print("MUTATION-SUMMARY " + json.dumps({"killed": killed, "total": len(results)}), flush=True)
+    print("MUTATION-RESULTS " + json.dumps(results), flush=True)

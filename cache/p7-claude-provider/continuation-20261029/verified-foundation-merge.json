@@ -1,0 +1,52 @@
+{
+  "state": "VERIFIED_ACTUAL_ORDINARY_MERGE",
+  "pr": 46,
+  "expected_head": "80657da1329094c62c1a829eddc3b375850bc21a",
+  "actual_merge": "9777d0c02d67f7a8fd2b308da32fb46aa7808970",
+  "parents": [
+    "4145f3fff6627206cfbe394a92009acdb8282987",
+    "80657da1329094c62c1a829eddc3b375850bc21a"
+  ],
+  "merge_tree_equals_expected_head": true,
+  "canonical_head": "9777d0c02d67f7a8fd2b308da32fb46aa7808970",
+  "frozen_gate_source": "1afc31585666d576a4ca342a287f08d7b030d2cb",
+  "only_frozen_source_deltas": [
+    "docs/HANDOFF.md",
+    "docs/evidence/phase-7/report.md"
+  ],
+  "gate": "A40919+B40919/tools0",
+  "independent_final_review": "3eaa56478216efdb2bb22a9dfc5a8b27a5834006b06394a279f8bff31c807ee7 CLOSED0",
+  "contained_prs": {
+    "42": {
+      "head": "a551ce7b6a523ab5319b07447065160e46ba2d5c",
+      "ancestor": true,
+      "all_noncoordination_changed_files_byte_exact": [
+        "docs/AI_PROVIDERS.md",
+        "docs/ARCHITECTURE.md",
+        "docs/DEPLOYMENT_DESKTOP.md",
+        "docs/GLOSSARY.md",
+        "docs/README.md",
+        "docs/RISK_PORTFOLIO.md",
+        "docs/SECURITY.md",
+        "src/trader_harness/providers/gemini/prep.py",
+        "tests/unit/brain/test_cli_parsers.py",
+        "tests/unit/brain/test_prep_claude.py",
+        "tests/unit/brain/test_prep_gemini.py",
+        "tests/unit/brain/test_provider_doc_alignment.py"
+      ],
+      "current_coordination_preserved_in_merge_parents": []
+    },
+    "36": {
+      "head": "1ae52788d9f661ccc78caa74c7a81d36bada988f",
+      "ancestor": true,
+      "all_noncoordination_changed_files_byte_exact": [
+        "tests/unit/ctl/test_stage_a_wiring.py"
+      ],
+      "current_coordination_preserved_in_merge_parents": [
+        "docs/HANDOFF.md"
+      ]
+    }
+  },
+  "wholeP7": "OPEN",
+  "router_release": "NOT_ACCEPTED_NOT_DEPLOYED"
+}

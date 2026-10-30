@@ -1,0 +1,101 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_venue_static.py -q
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................F............... [ 38%]
+....................................................F......F............ [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 67%]
+........................................................................ [ 77%]
+........................................................................ [ 87%]
+........................................................................ [ 97%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+______________ test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 _______________
+
+    @LINUX
+    def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999() -> None:
+        """The plan's entry point in its own process (as sbox runs: its own heap and threads,
+        switch interval 0.001), never inside the test runner's process."""
+        done = subprocess.run(
+            [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            cwd=ROOT,
+            timeout=600,
+            check=False,
+        )
+        words = dict(item.split("=", 1) for item in done.stdout.split() if "=" in item)
+        assert int(words["documents"]) >= 3, done.stdout  # 1 Hz markPrice and both reloads
+        assert float(words["p99_ms"]) <= bench.P99_MS, done.stdout
+>       assert float(words["p999_ms"]) <= bench.P999_MS, done.stdout
+E       AssertionError: writes=3000 p50_ms=1.167 p99_ms=2.272 p999_ms=7.127 max_ms=44.026 documents=6 OVER
+E         
+E       assert 7.127 <= 6.0
+E        +  where 7.127 = float('7.127')
+E        +  and   6.0 = bench.P999_MS
+
+tests/safebox/gate/test_si5c_system.py:661: AssertionError
+_____________ test_bybit_authenticates_subscribes_pings_and_relays _____________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs3/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs3/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs3/leaf.key'))
+relay = <trader_safebox.gate.relay.Relay object at 0x7a96ff7ef3b0>
+bybit_ws = <tests.safebox.gate.loopback.WsFake object at 0x7a96ff8478c0>
+
+    def test_bybit_authenticates_subscribes_pings_and_relays(
+        certs: Certs, relay: Relay, bybit_ws: WsFake
+    ) -> None:
+        collected = Collected(relay.attach(Venue.BYBIT))
+        stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, ping_s=0.2))
+        try:
+>           assert bybit_ws.subscribed.wait(10)
+E           assert False
+E            +  where False = wait(10)
+E            +    where wait = <threading.Event at 0x7a96ff6d8950: unset>.wait
+E            +      where <threading.Event at 0x7a96ff6d8950: unset> = <tests.safebox.gate.loopback.WsFake object at 0x7a96ff8478c0>.subscribed
+
+tests/safebox/gate/test_websock.py:299: AssertionError
+___________ test_a_keepalive_due_during_a_g18_hold_waits_for_its_end ___________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs3/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs3/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs3/leaf.key'))
+relay = <trader_safebox.gate.relay.Relay object at 0x7a96fff16ff0>
+binance = BinanceWorld(clock=<tests.safebox.gate.loopback.VenueClock object at 0x7a96ff80f3e0>, venue=FakeBinance(symbols=3,orde...eight.WeightBook object at 0x7a96ff6dbf50>, listen=<trader_safebox.gate.listenkey.ListenKeys object at 0x7a9700848e90>)
+
+    def test_a_keepalive_due_during_a_g18_hold_waits_for_its_end(
+        certs: Certs, relay: Relay, binance: BinanceWorld
+    ) -> None:
+        collected = Collected(relay.attach(Venue.BINANCE))
+        stop, thread = running(binance.session(certs, relay))
+        try:
+>           binance.relaying(collected)
+
+tests/safebox/gate/test_websock.py:502: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BinanceWorld(clock=<tests.safebox.gate.loopback.VenueClock object at 0x7a96ff80f3e0>, venue=FakeBinance(symbols=3,orde...eight.WeightBook object at 0x7a96ff6dbf50>, listen=<trader_safebox.gate.listenkey.ListenKeys object at 0x7a9700848e90>)
+collected = <tests.safebox.gate.test_websock.Collected object at 0x7a97007c4050>
+
+    def relaying(self, collected: Collected) -> None:
+        """Wait until the session relays (its keepalive clock is set from here on)."""
+>       assert self.ws.subscribed.wait(10)
+E       assert False
+E        +  where False = wait(10)
+E        +    where wait = <threading.Event at 0x7a96ff6d97f0: unset>.wait
+E        +      where <threading.Event at 0x7a96ff6d97f0: unset> = <tests.safebox.gate.loopback.WsFake object at 0x7a96ffb53bd0>.subscribed
+E        +        where <tests.safebox.gate.loopback.WsFake object at 0x7a96ffb53bd0> = BinanceWorld(clock=<tests.safebox.gate.loopback.VenueClock object at 0x7a96ff80f3e0>, venue=FakeBinance(symbols=3,orders=0,algos=0), server=<tests.safebox.gate.loopback.HttpsFake object at 0x7a96ff80cb50>, ws=<tests.safebox.gate.loopback.WsFake object at 0x7a96ffb53bd0>, weights=<trader_safebox.gate.weight.WeightBook object at 0x7a96ff6dbf50>, listen=<trader_safebox.gate.listenkey.ListenKeys object at 0x7a9700848e90>).ws
+
+tests/safebox/gate/test_websock.py:402: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+FAILED tests/safebox/gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays
+FAILED tests/safebox/gate/test_websock.py::test_a_keepalive_due_during_a_g18_hold_waits_for_its_end
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:32:08.849242+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158820, "steps": {"snapshot": {"exit": 0, "seconds": 306.7, "tail": "{\"files\": 10137, \"directories\": 8505, \"skipped\": 0}", "files": 10137, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 286.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 739}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "failed", "fingerprint": "e19248842e874edd01e8147d38efbe3d594878edcc810d9978e4f4c7546143f6", "lines": ["E       AssertionError: writes=3000 p50_ms=1.167 p99_ms=2.272 p999_ms=7.127 max_ms=44.026 documents=6 OVER", "E", "E       assert 7.127 <= 6.0", "E        +  where 7.127 = float('7.127')", "E        +  and   6.0 = bench.P999_MS"]}, {"id": "tests/safebox/gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays", "kind": "failed", "fingerprint": "db87565c194d0d75761d47d8aaafb9ca6dac8b4ccbf4d39e7efaf0725808326a", "lines": ["E           assert False", "E            +  where False = wait(10)", "E            +    where wait = <threading.Event at 0x?: unset>.wait", "E            +      where <threading.Event at 0x?: unset> = <tests.safebox.gate.loopback.WsFake object at 0x?>.subscribed"]}, {"id": "tests/safebox/gate/test_websock.py::test_a_keepalive_due_during_a_g18_hold_waits_for_its_end", "kind": "failed", "fingerprint": "5426d8853a413cd205933b12f240692dbb934650ee51626500c7db3c2fdc97d9", "lines": ["E       assert False", "E        +  where False = wait(10)", "E        +    where wait = <threading.Event at 0x?: unset>.wait", "E        +      where <threading.Event at 0x?: unset> = <tests.safebox.gate.loopback.WsFake object at 0x?>.subscribed", "E        +        where <tests.safebox.gate.loopback.WsFake object at 0x?> = BinanceWorld(clock=<tests.safebox.gate.loopback.VenueClock object at 0x?>, venue=FakeBinance(symbols=3,orders=0,algos=0), server=<tests.safebox.gate.loopback.HttpsFake object at 0x?>, ws=<tests.safebox.gate.loopback.WsFake object at 0x?>, weights=<trader_safebox.gate.weight.WeightBook object at 0x?>, listen=<trader_safebo"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+  - failed: tests/safebox/gate/test_websock.py::test_bybit_authenticates_subscribes_pings_and_relays
+  - failed: tests/safebox/gate/test_websock.py::test_a_keepalive_due_during_a_g18_hold_waits_for_its_end
+RED SI5c-B1: pytest-B: 4 finding(s)

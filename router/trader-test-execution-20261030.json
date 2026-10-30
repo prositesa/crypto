@@ -1,0 +1,23 @@
+{
+  "recorded_utc": "2026-10-30T00:48:32.146525+00:00",
+  "owner": "ROOT Codex01a187fc / win-naji",
+  "status": "NOT_EXECUTED_ACCESS_UNAVAILABLE",
+  "user_authorization": "exact supplied trader-test RouterOS commands; no new approval required for that scope",
+  "script": ".cache/sync-router/trader-test-requested-20261030.rsc",
+  "script_sha256": "88c098b6ef81951478d8e70cd2c61ef5d488ec76161d6b902a2e79a7f72522ef",
+  "command_count": 8,
+  "script_source": "exact user-authored commands; ssh-ed25519 value is a public key, not a secret",
+  "actual_router_configuration": "UNKNOWN_NO_AUTHENTICATED_ADMIN_SESSION",
+  "checks": {
+    "existing_container_ssh_trader_172_31_0_2": "PASS uname Linux, read-only",
+    "management_172_31_0_1_ssh22": "connection refused",
+    "management_192_168_5_1_ssh22_http80": "timeout",
+    "management_192_168_0_1_ssh22_http80_https443": "connection refused",
+    "management_192_168_0_1_winbox8291": "reachable",
+    "open_authenticated_WinBox_window": "none found"
+  },
+  "mutations_executed": [],
+  "auth_material_read_or_copied": false,
+  "user_access_reply": "cannot open WinBox now",
+  "next": "When an authenticated RouterOS administrative channel becomes available, read only narrowly scoped veth/bridge/test mounts/test env public key/container/exact firewall rows (never print all envs), prevent duplicate resources, execute each requested command with fail-fast result checks, verify actual settings; do not start trader-test because the request contains no start command. Do not enable management SSH or read credentials as a workaround."
+}

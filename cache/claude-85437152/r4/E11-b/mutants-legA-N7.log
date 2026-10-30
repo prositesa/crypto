@@ -1,0 +1,11 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q mutb/test_mut_e11b.py tests/unit/transport/test_sbox_client.py -s
+MUTANT KILLED rc=1 N7 client reply wait bounded by the cutoff :: ERROR    asyncio:base_events.py:1891 Unhandled exception in client_connected_cb | FAILED tests/unit/transport/test_sbox_client.py::test_reply_after_the_send_cutoff_but_before_the_deadline_is_still_read
+MUTATION-SUMMARY {"killed": 1, "total": 1}
+MUTATION-RESULTS [{"mutant": "N7 client reply wait bounded by the cutoff", "rc": 1, "verdict": "KILLED", "evidence": "ERROR    asyncio:base_events.py:1891 Unhandled exception in client_connected_cb | FAILED tests/unit/transport/test_sbox_client.py::test_reply_after_the_send_cutoff_but_before_the_deadline_is_still_read"}]
+........................................................................
+72 passed in 7.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:30:22.964691+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85664, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1718, \"directories\": 169, \"skipped\": 0}", "files": 1718, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 9.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 72}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN E11-b-mut2: pytest-A

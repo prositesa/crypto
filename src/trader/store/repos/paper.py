@@ -6,7 +6,12 @@ PAPER risk-root issuer, virtual-account importer or a LIVE repository.
 Storage (PR #41 review). A transition is audited either as an exact flat delta
 against the previous revision of its scope or as a complete checkpoint. Both
 bind the SHA-256 of the complete canonical transition and of its base, and every
-reader re-derives those bytes from the audited payload before decoding. A
+reader re-derives those bytes from the audited payload before decoding. The
+writer proves the same before it writes: the bytes a reader would re-derive from
+the row (the checkpoint itself, or the delta applied to the verified previous
+revision) must hash to the audited digest. A delta that does not is written as a
+checkpoint instead, and a checkpoint that does not is refused, so the replay this
+repository keeps of its own commits is always the one a reader rebuilds. A
 checkpoint is written at genesis and whenever the deltas since the last one add
 up to its size, so storage grows linearly and any revision is rebuilt from at
 most one checkpoint plus deltas no larger than it. Rows written before this
@@ -182,6 +187,15 @@ def _client_id(facts: PaperOrderFacts) -> str | None:
 
 def _fill_key(row: PaperFillRow) -> tuple[str, str, str, str]:
     return (row.venue_id.value, row.venue.value, row.symbol, row.trade_id)
+
+
+def _reproduces(base: JsonObject, change: list[JsonValue], digest: str) -> bool:
+    """Whether a reader applying ``change`` to ``base`` re-derives the ``digest`` bytes."""
+    try:
+        rebuilt = paper_delta.apply(base, change)
+    except AuditIntegrityError:
+        return False
+    return sha256(canonical_json(rebuilt).encode("ascii")).hexdigest() == digest
 
 
 @dataclass(frozen=True, slots=True)
@@ -400,6 +414,7 @@ class PaperRepository:
             and (known.saved.sequence, known.saved.audit_sequence, known.saved.revision)
             == (event.sequence, event.audit_sequence, revision)
         ):
+            # This exact payload: _storage proved it re-derives these bytes from the replay.
             stored, saved = known.stored, known.saved
         else:
             stored = self._stored(
@@ -732,16 +747,27 @@ class PaperRepository:
     def _storage(
         chain: _Chain | None, obj: JsonObject, raw: bytes, digest: str
     ) -> tuple[dict[str, JsonValue], _Stored]:
-        """A delta against the previous revision, or a checkpoint when deltas add up."""
+        """A delta against the previous revision, or a checkpoint when deltas add up.
+
+        Either row is proven exactly as ``_stored`` reads it before it is written.
+        """
         base = None if chain is None else chain.revisions[-1].sha256
         change = [] if chain is None else paper_delta.diff(chain.obj, obj)
         size = len(canonical_json(change))
-        if chain is None or not change or chain.delta_bytes + size >= chain.checkpoint_size:
-            body: dict[str, JsonValue] = {"checkpoint": obj, "delta": None}
-            stored = _Stored(obj, raw, digest, checkpoint=True, size=len(raw))
-        else:
+        body: dict[str, JsonValue]
+        if (
+            chain is not None
+            and change
+            and chain.delta_bytes + size < chain.checkpoint_size
+            and _reproduces(chain.obj, change, digest)
+        ):
             body = {"checkpoint": None, "delta": change}
             stored = _Stored(obj, raw, digest, checkpoint=False, size=size)
+        else:
+            if sha256(canonical_json(obj).encode("ascii")).hexdigest() != digest:
+                raise AuditIntegrityError("PAPER_TRANSITION_NOT_REPRODUCIBLE")
+            body = {"checkpoint": obj, "delta": None}
+            stored = _Stored(obj, raw, digest, checkpoint=True, size=len(raw))
         return {
             "storage": _STORAGE,
             "transition_sha256": digest,

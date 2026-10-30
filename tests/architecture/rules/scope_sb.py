@@ -163,6 +163,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.4; SI5 SI1-only peer/frame prerequisite",
         "Check raw AF_UNIX kernel peers before reads; fixed quotas, no listener.",
     ),
+    Grant(
+        "src/trader_safebox/attestd/export.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " SI4.13 step8; SI6A signed SAFE_BOX export",
+        "Verify the existing approval key's Ed25519 signature on exact public export bytes only.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -173,6 +180,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
     ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),

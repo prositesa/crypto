@@ -77,6 +77,7 @@ from trader_safebox.guard.rules import (
     Verdict,
     WeightUse,
     check,
+    venue_at_risk,
 )
 from trader_safebox.guard.staleness import (
     NS_PER_MS,
@@ -85,6 +86,7 @@ from trader_safebox.guard.staleness import (
     SignedSince,
     VenueFreshness,
     VenueSnapshot,
+    freshness_refusal,
 )
 from trader_safebox.guard.steps import LadderState
 from trader_safebox.wire import (
@@ -1190,10 +1192,13 @@ class GuardRuntime:
         instruments = {name: meta.instrument for name, meta in item.meta.items()}
         leverage = {name: self.leverage.in_force(item.venue, name) for name in symbols}
         freshness = self._freshness(item, symbol, now)
+        # GV-0: a venue counts with its live terms only while its own reads are within G3's
+        # limits; otherwise its journaled snapshot (or nothing) stands in, never stale numbers.
         fresh = (
             not item.unrestored
             and item.equity_at_ns is not None
             and item.positions_at_ns is not None
+            and freshness_refusal(item.venue, self._freshness(item, None, now)) is None
         )
         equity = item.equity_basis() if item.equity_at_ns is not None else Decimal(0)
         kraken = None
@@ -1411,6 +1416,28 @@ class GuardRuntime:
         """A private-stream leverage push (Binance ACCOUNT_CONFIG_UPDATE ac.l)."""
         with self._lock:
             return self.leverage.push(venue, symbol, value, at_ns)
+
+    def reads_landed(self, venue: Venue) -> bool:
+        """GV-0 rule 2: after a fresh read sbox journals v's snapshot (E_v, E_v^day, R_v, A_v at
+        the read's mark, the open count, F_used). Returns False (nothing journaled) while the
+        venue is not fresh."""
+        clock = self._clock()
+        with self._lock:
+            item = self.venues[venue]
+            view = self._venue_view(item, None, clock)
+            if not view.fresh:
+                return False
+            f_v = self.ceilings.f_v.get(venue, Decimal(0))
+            at_risk = venue_at_risk(
+                view,
+                f_v=f_v,
+                a=self.ceilings.slippage_allowance,
+                now_ns=clock.now_ns,
+                q24_usd=self.switches.q24_usd,
+            )
+            fast = sum((p.w_usd for p in view.pending if p.arming), Decimal(0))
+            item.journal_snapshot(at_risk, fast, clock.now_ns)
+            return True
 
     def binance_event(self, payload: bytes | str, at_ns: int) -> LeverageEvent | None:
         """One frame of sbox's own Binance user stream (its own listenKey), the event view:

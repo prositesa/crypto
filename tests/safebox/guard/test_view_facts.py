@@ -163,11 +163,10 @@ def test_an_unclean_start_is_unrestored_until_the_first_fresh_reads() -> None:
 def test_a_snapshot_is_journaled_at_a_fresh_read_and_entries_signed_since_accumulate() -> None:
     rig = support.rig()
     item = rig.runtime.venues[Venue.BINANCE]
-    item.journal_snapshot(D(0), D(0), rig.clock.now_ns)
+    assert rig.runtime.reads_landed(Venue.BINANCE)
     assert item.snapshot is not None
     assert item.snapshot.equity_usd == D(200)
-    pending = gs.view().venues[Venue.BINANCE].pending
-    assert pending == ()
+    assert item.snapshot.as_of_ns == rig.clock.now_ns
     from trader_safebox.guard.rules import Pending  # noqa: PLC0415
 
     entry = Pending(symbol=SYM, side=Side.LONG, pool_id="BINANCE.USDT", w_usd=D(1),
@@ -326,6 +325,23 @@ def test_an_envelope_citing_an_unpublished_snapshot_is_envelope_mismatch() -> No
     rig = support.rig()
     env = replace(rig.envelope(), guard_facts_sha256="0" * 64)
     assert rig.runtime.judge(support.entry(), env)[1] is GuardCode.ENVELOPE_MISMATCH
+
+
+def test_gv0_a_stale_venue_never_counts_with_live_terms_and_is_not_journaled() -> None:
+    rig = support.rig(Venue.BINANCE, Venue.OKX)
+    assert rig.runtime.reads_landed(Venue.OKX)
+    rig.clock.advance(200)  # no OKX read for 200 s: past the 120 s flat limit
+    rig.feed_marks()
+    binance = rig.runtime.venues[Venue.BINANCE]
+    fake = rig.fakes[Venue.BINANCE]
+    now = rig.clock.now_ns
+    binance.equity_read(parse_equity(Venue.BINANCE, fake.equity_body()), now)
+    binance.positions_read(parse_positions(Venue.BINANCE, fake.positions_body()), now)
+    view = rig.runtime.view(SYM, Venue.BINANCE)
+    assert view.venues[Venue.BINANCE].fresh
+    assert not view.venues[Venue.OKX].fresh
+    assert view.venues[Venue.OKX].snapshot is not None  # its terms come from the snapshot
+    assert not rig.runtime.reads_landed(Venue.OKX)  # a stale venue journals nothing
 
 
 def test_mutation_stale_facts_are_never_reported_fresh() -> None:

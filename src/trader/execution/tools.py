@@ -24,13 +24,20 @@ Nothing here signs, opens a connection or retries a write.
   whose quantity exceeds exec.twap.depth_fraction_trigger of the visible depth inside the cap;
   the engine stores slice 0 under the admission (which reserves the whole approval) and sends
   every later slice through its own ``dispatch_slice`` under its own dispatch key (the slice
-  index is in the cid hash), each row committed by ``SliceReservation`` under that reservation.
+  index is in the cid hash). ``SliceReservation`` is the schedule's hold on the native risk
+  ledger (``SliceLedger``, trader.risk.slices.LedgerSlices): it opens the schedule under the
+  admission's reservation before slice 0 leaves, binds every later slice's client id and share
+  under that SAME reservation (never above the approval), releases the share of a NOT_SENT or
+  REJECTED slice (and the unfilled part of a settled one), and its END releases the unsent
+  remainder when the run ends (completed, max_slices, a stop, a refusal).
   The runner rechecks the RiskGate before each slice, sends min(planned, recheck-approved
   remainder, unsent approved remainder), waits for protection to cover the filled quantity
   before the next slice, and ends the schedule on a gate close, STOP LIVE, a kill trip (checked
   after the interval wait and again right before each send), an unresolved slice or a restart.
   A restart never re-slices: the stored slice-0 row makes the intent a DUPLICATE in the engine,
-  and a later stored row ends the run (``restore_twap``).
+  and a later stored row ends the run (``restore_twap``); the restart scan releases the shares
+  of the slice rows it settled NOT_SENT and ENDs every schedule no run holds
+  (``TwapRunner.restart``).
 - Connection failover (REST only; the spare connection is the safe box's): a write in flight on
   a failed connection is INDETERMINATE and is resolved by a query of its client id
   (``FailoverResolver``); a new connection never carries the same client id again. There is no
@@ -75,6 +82,7 @@ from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
 from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce
+from trader_domain.risk_reservations import ScheduleView
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -462,25 +470,54 @@ class DepthReading(Protocol):
         ...
 
 
+class SliceLedger(Protocol):
+    """The native SliceAdmission of the risk ledger (trader.risk.slices.LedgerSlices)."""
+
+    def schedule(self, book: RiskBook, intent_id: str) -> ScheduleView | None:
+        """The intent's opened schedule (its shares and what they hold), else None."""
+        ...
+
+    def open(self, first: DispatchRecord) -> RiskCode | None:
+        """Slice 0's share under the reservation its admission dispatched; None once open."""
+        ...
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        """TX1 of one later slice row under the SAME reservation; None once committed."""
+        ...
+
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        """The TERMINAL of one settled slice order (0 frees a NOT_SENT or REJECTED share)."""
+        ...
+
+    def end(self, book: RiskBook, intent_id: str) -> RiskCode | None:
+        """The schedule's END: the unsent remainder is released; None once ended."""
+        ...
+
+    def end_open(self, book: RiskBook) -> tuple[str, ...]:
+        """At a restart: END every opened schedule of ``book``; the intent ids ended."""
+        ...
+
+
 class SliceReservation:
-    """The SliceAdmission of one admitted schedule: later slice rows under ONE reservation.
+    """The SliceAdmission of one admitted schedule: every slice under ONE reservation.
 
     The engine's admission reserved the whole approval and committed slice 0's row under it
-    (``first``). Every later slice row is committed through ``port`` (the native TX1 of a slice
-    row under its intent's reservation) only while the quantity of the intent's rows that may
-    have been sent stays at most the approved quantity; a row the journal settled NOT_SENT left
-    nothing and frees its quantity (its O2 released it). A row of another intent, side,
+    (``first``). ``open`` declares slice 0's share on the native ledger (``port``) before slice
+    0 can leave. Every later slice row is committed through ``port`` (the native TX1 of a slice
+    row: its client id and share bound under the same reservation, then its row) only while the
+    shares the ledger holds plus the new one stay at most the approved quantity; a share the
+    ledger released (a NOT_SENT or REJECTED slice) holds nothing. A row of another intent, side,
     instrument or scope, a reduce-only row, a slice index that does not follow the last, or a
-    quantity beyond the approval never reaches the port (RISK.CALC_FAILURE).
+    quantity beyond the approval never reaches the port (RISK.CALC_FAILURE). ``release`` settles
+    a share of this schedule only, and ``end`` releases the unsent remainder.
     """
 
     def __init__(
         self,
         *,
-        journal: ExecJournal,
         approved: ApprovedOrderIntent,
         first: DispatchRecord,
-        port: SliceAdmission,
+        port: SliceLedger,
     ) -> None:
         if (
             type(approved) is not ApprovedOrderIntent
@@ -493,22 +530,23 @@ class SliceReservation:
             or first.instrument != approved.key
         ):
             raise ToolError("E14_SLICE_RESERVATION_REFUSED")
-        self._journal = journal
         self._approved = approved
         self._first = first
         self._port = port
         self._rows: list[DispatchRecord] = [first]
 
+    def open(self) -> RiskCode | None:
+        """Open the schedule on the ledger before slice 0 leaves; a refusal means slice 0 is
+        never sent."""
+        return self._port.open(self._first)
+
     def outstanding(self) -> Decimal:
-        """The approved quantity the intent's slice rows hold (every row not settled NOT_SENT)."""
-        return sum(
-            (
-                row.quantity
-                for row in self._rows
-                if row.quantity is not None and self._journal.dispatch_state(row.key) != "NOT_SENT"
-            ),
-            Decimal(0),
-        )
+        """What the schedule's shares hold on the ledger; the whole approval while the schedule
+        is not open or cannot be read (nothing more can then be bound)."""
+        view = self._port.schedule(self._approved.book, self._approved.intent_id)
+        if type(view) is not ScheduleView or view.ended:
+            return self._approved.quantity
+        return view.held
 
     def commit(self, record: DispatchRecord) -> RiskCode | None:
         first, last = self._first, self._rows[-1]
@@ -532,6 +570,16 @@ class SliceReservation:
             self._rows.append(record)
         return code
 
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        """The TERMINAL of one of THIS schedule's slice orders (``filled`` executed)."""
+        if type(record) is not DispatchRecord or record not in self._rows:
+            return RiskCode.CALC_FAILURE
+        return self._port.release(record, filled)
+
+    def end(self) -> RiskCode | None:
+        """The schedule's END: its unsent remainder is released."""
+        return self._port.end(self._approved.book, self._approved.intent_id)
+
 
 class TwapRunner:
     """The ExecEngine's TwapPort: one schedule, never a slice twice, never above the approval.
@@ -553,7 +601,7 @@ class TwapRunner:
         fills: SliceFills,
         protection: SliceProtection,
         depth: DepthReading,
-        admission: SliceAdmission,
+        admission: SliceLedger,
         config: ToolConfig,
     ) -> None:
         if type(config) is not ToolConfig:
@@ -618,8 +666,30 @@ class TwapRunner:
         return request if refusal is None else refusal
 
     def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceReservation:
-        return SliceReservation(
-            journal=self._journal, approved=approved, first=first, port=self._admission
+        return SliceReservation(approved=approved, first=first, port=self._admission)
+
+    def restart(self) -> tuple[str, ...]:
+        """The restart scan's TWAP step, after the engine settled every CREATED row NOT_SENT:
+        release the share of each slice row settled NOT_SENT, then END every opened schedule
+        of the TWAP books (no run of this process holds one; a schedule is never re-sliced).
+        A SENT slice keeps its share for reconciliation. The intent ids ended."""
+        for key in self._journal.load_keys():
+            if key.purpose is not DispatchPurpose.PRIMARY:
+                continue
+            record = self._journal.record(key)
+            if (
+                type(record) is not DispatchRecord
+                or record.scope.book not in self._config.twap_books
+                or self._journal.dispatch_state(key) != "NOT_SENT"
+            ):
+                continue
+            view = self._admission.schedule(record.scope.book, key.intent_id)
+            if type(view) is ScheduleView and record.client_id in dict(view.shares):
+                self._admission.release(record, Decimal(0))
+        return tuple(
+            intent_id
+            for book in sorted(self._config.twap_books)
+            for intent_id in self._admission.end_open(book)
         )
 
     async def run(
@@ -630,9 +700,11 @@ class TwapRunner:
         *,
         first: ExecutionReport,
         handoff_ns: int,
+        reservation: SliceAdmission,
     ) -> TwapRun:
         """Settle slice 0 (``first``, sent by the engine) and send the rest through ``sender``;
-        ``handoff_ns`` is each later slice's handoff budget."""
+        ``handoff_ns`` is each later slice's handoff budget and ``reservation`` the schedule's
+        hold on the ledger (each settled share is released through it)."""
         if not self.applies(approved):
             raise ToolError("E14_TWAP_BOOK_REFUSED")
         if (
@@ -657,7 +729,7 @@ class TwapRunner:
             # A later slice row means a run began before: never re-slice (CP-T, M5-92).
             return restored
         run = TwapRun(approved.intent_id, approved.quantity, slices)
-        run = await self._settle(run, approved, slices[0], first, handoff_ns)
+        run = await self._settle(run, approved, slices[0], first, handoff_ns, reservation)
         current = approved
         for planned in slices[1:]:
             if run.end is not None:
@@ -670,7 +742,7 @@ class TwapRunner:
                 current, planned.key, quantity, deadline_ns=self._now() + handoff_ns
             )
             run = await self._settle(
-                run, current, replace(planned, quantity=quantity), report, handoff_ns
+                run, current, replace(planned, quantity=quantity), report, handoff_ns, reservation
             )
         return run if run.end is not None else replace(run, end=TwapEnd.COMPLETED)
 
@@ -704,6 +776,18 @@ class TwapRunner:
             return replace(run, end=stop)
         return rechecked, quantity
 
+    def _released(
+        self, run: TwapRun, reservation: SliceAdmission, key: DispatchKey, filled: Decimal
+    ) -> TwapRun:
+        """The settled share on the ledger; a release the ledger refuses ends the schedule."""
+        record = self._journal.record(key)
+        code = (
+            RiskCode.CALC_FAILURE
+            if type(record) is not DispatchRecord
+            else reservation.release(record, filled)
+        )
+        return run if code is None else replace(run, end=TwapEnd.UNRESOLVED, code=code)
+
     async def _settle(  # noqa: PLR0911 - each slice outcome ends or continues at its own step
         self,
         run: TwapRun,
@@ -711,12 +795,14 @@ class TwapRunner:
         planned: TwapSlice,
         report: ExecutionReport,
         handoff_ns: int,
+        reservation: SliceAdmission,
     ) -> TwapRun:
         key, quantity = planned.key, planned.quantity
         run = replace(run, reports=(*run.reports, report))
         if report.status is ExecStatus.NOT_SENT:
-            # Provably unsent (a PRICE_BAND race included): the next slice reprices.
-            return run
+            # Provably unsent (a PRICE_BAND race included): its share is released and the
+            # next slice reprices.
+            return self._released(run, reservation, key, Decimal(0))
         if report.status is ExecStatus.REFUSED:
             return replace(run, end=TwapEnd.REFUSED, code=report.code)
         if report.status is ExecStatus.DUPLICATE:
@@ -724,8 +810,9 @@ class TwapRunner:
         run = replace(run, sent=(*run.sent, (key, quantity)))
         if report.status is ExecStatus.RECORDED and report.order_state is OrderState.REJECTED:
             # A refused slice (a G12 PRICE_BAND race or a venue reject) filled nothing and is
-            # never retried under its key; the next slice reprices from a fresh reference.
-            return run
+            # never retried under its key; its share is released and the next slice reprices
+            # from a fresh reference.
+            return self._released(run, reservation, key, Decimal(0))
         record = self._journal.record(key)
         if type(record) is not DispatchRecord or record.quantity != quantity:
             return replace(run, end=TwapEnd.UNRESOLVED)
@@ -733,7 +820,9 @@ class TwapRunner:
         if filled is None or filled < 0 or filled > quantity:
             # Not terminal yet, or a reading no slice order can give: never the next slice.
             return replace(run, end=TwapEnd.UNRESOLVED)
-        run = replace(run, filled=run.filled + filled)
+        run = self._released(replace(run, filled=run.filled + filled), reservation, key, filled)
+        if run.end is not None:
+            return run
         if run.filled > 0 and not await self._protection.cover(approved, run.filled):
             return replace(run, end=TwapEnd.UNPROTECTED)
         return run

@@ -14,6 +14,18 @@ this module. The existing book matcher lacks per-order reservation IDs and the
 guard fence skips dispatched reservations. These projections MUST NOT admit new
 risk while coverage is pending. Reductions remain on their separate safety path.
 There is no acknowledgement/coverage-clear API, I/O, clock or dispatch here.
+
+TWAP schedules (P5 E14, books in exec.twap.books only): one approval keeps ONE reservation and
+ONE item. Its first DISPATCH binds slice 0's order as for any entry; a SLICE event with that
+same binding then opens the schedule (before slice 0 can leave, so before any outcome of it)
+and declares slice 0's share, and every later SLICE binds one more slice order's client id with
+its own share under the same reservation. FILL, TERMINAL and UNKNOWN facts name their slice's
+binding and apply to that share only: a share's TERMINAL 0 (a NOT_SENT or REJECTED slice)
+releases it inside the schedule. While the schedule is open the item retains the whole approved
+quantity (the unsent remainder is still reserved for later slices); its END releases that
+remainder, and the item then retains exactly what its shares still hold. A SLICE whose share
+would take the shares held above the approval is a QUANTITY_CONFLICT, never a bound order.
+A plain entry's history has no SLICE or END, so its data and every derived value are unchanged.
 """
 
 from dataclasses import dataclass, replace
@@ -58,6 +70,8 @@ class ReservationEventKind(StrEnum):
     UNKNOWN = "UNKNOWN"
     FILL = "FILL"
     TERMINAL = "TERMINAL"
+    SLICE = "SLICE"
+    END = "END"
 
 
 class ReservationPhase(StrEnum):
@@ -106,7 +120,8 @@ class ReservationEvent:
     """Caller-supplied per-order fact, not authentication of its evidence hash.
 
     FILL units are a positive delta; TERMINAL units are final cumulative executed
-    units, including fills whose individual IDs may arrive later. Other kinds
+    units, including fills whose individual IDs may arrive later. SLICE units are
+    the positive share one slice order of a schedule holds (P5 E14). Other kinds
     have no units. Only a real later producer can assert an actual final outcome.
     """
 
@@ -158,6 +173,8 @@ class ReservationItem:
     def unfilled_units(self) -> Fraction:
         """Known unfilled order units; terminal order has none still working."""
         _validate_item(self)
+        if _is_schedule(self.events):
+            return max(Fraction(0), _retained(self) - _known_units(self))
         _, terminal = _totals(self)
         return (
             Fraction(0)
@@ -169,12 +186,7 @@ class ReservationItem:
     def retained_units(self) -> Fraction:
         """Include filled exposure until an actual later reconciliation contract exists."""
         _validate_item(self)
-        if self.conflicts:
-            return Fraction(self.spec.original.quantity)
-        if self.expired_at_ns is not None:
-            return Fraction(0)
-        _, terminal = _totals(self)
-        return Fraction(self.spec.original.quantity) if terminal is None else terminal
+        return _retained(self)
 
     @property
     def phase(self) -> ReservationPhase:
@@ -184,6 +196,8 @@ class ReservationItem:
             return ReservationPhase.UNKNOWN
         if self.expired_at_ns is not None:
             return ReservationPhase.EXPIRED
+        if _is_schedule(self.events):
+            return _schedule_phase(self)
         _, terminal = _totals(self)
         if terminal is not None:
             return (
@@ -356,16 +370,17 @@ def _validate_event(value: ReservationEvent) -> None:
     _text(value.event_id, _REFERENCE)
     _text(value.evidence_sha256, _HASH)
     _validate_binding(value.binding)
-    needs_units = value.kind in {ReservationEventKind.FILL, ReservationEventKind.TERMINAL}
-    if not needs_units:
+    if value.kind not in _UNIT_KINDS:
         if value.units is not None:
-            raise ReservationInputError("only fill/terminal events have units")
+            raise ReservationInputError("only fill/terminal/slice events have units")
         return
     if value.units is None:
-        raise ReservationInputError("fill/terminal units are required")
+        raise ReservationInputError("fill/terminal/slice units are required")
     _fraction(value.units)
     if value.kind is ReservationEventKind.FILL and value.units == 0:
         raise ReservationInputError("fill delta must be positive")
+    if value.kind is ReservationEventKind.SLICE and value.units == 0:
+        raise ReservationInputError("a slice share must be positive")
 
 
 def _validate_conflict(value: ReservationConflict) -> None:
@@ -415,6 +430,11 @@ def _totals(item: ReservationItem) -> tuple[Fraction, Fraction | None]:
 
 
 def _known_units(item: ReservationItem) -> Fraction:
+    if _is_schedule(item.events):
+        return sum(
+            (max(share.filled, share.terminal or Fraction(0)) for share in _shares(item.events)),
+            Fraction(0),
+        )
     filled, terminal = _totals(item)
     return max(
         filled,
@@ -426,9 +446,14 @@ def _known_units(item: ReservationItem) -> Fraction:
 def _credible_floor(
     item: ReservationItem, event: ReservationEvent, prefix_count: int
 ) -> Fraction | None:
-    """Derive one bounded witness solely from a fixed binding and accepted prefix."""
+    """Derive one bounded witness solely from a fixed binding and accepted prefix.
+
+    A schedule's facts witness no floor: its conflicts retain the whole approval.
+    """
     if (
-        not 0 < prefix_count <= len(item.events)
+        event.kind not in {ReservationEventKind.FILL, ReservationEventKind.TERMINAL}
+        or not 0 < prefix_count <= len(item.events)
+        or _is_schedule(item.events[:prefix_count])
         or event.binding != item.binding
         or event.units is None
     ):
@@ -499,6 +524,9 @@ def _validate_item(value: ReservationItem) -> None:
 
 
 def _validate_item_events(value: ReservationItem) -> None:
+    if _is_schedule(value.events):
+        _validate_schedule_events(value)
+        return
     keys: set[tuple[ReservationEventKind, str]] = set()
     terminal = None
     for index, event in enumerate(value.events):
@@ -507,6 +535,8 @@ def _validate_item_events(value: ReservationItem) -> None:
             index == 0 and event.kind is not ReservationEventKind.DISPATCH
         ):
             raise ReservationInputError("accepted event has no matching prior dispatch")
+        if event.kind is ReservationEventKind.END:
+            raise ReservationInputError("only an opened schedule can end")
         key = (event.kind, event.event_id)
         if key in keys:
             raise ReservationInputError("duplicate accepted event key")
@@ -538,6 +568,215 @@ def _validate_ledger(value: ReservationLedger) -> None:
         if original.book is not value.book or original.reservation_id in ids:
             raise ReservationInputError("foreign book or duplicate reservation identity")
         ids.add(original.reservation_id)
+
+
+_UNIT_KINDS: Final = frozenset(
+    {ReservationEventKind.FILL, ReservationEventKind.TERMINAL, ReservationEventKind.SLICE}
+)
+_SCHEDULE_KINDS: Final = frozenset({ReservationEventKind.SLICE, ReservationEventKind.END})
+
+
+@dataclass(frozen=True, slots=True)
+class _Share:
+    """One slice order's share of a schedule and the facts its own binding received."""
+
+    client_order_id: str
+    quantity: Fraction
+    filled: Fraction = Fraction(0)
+    terminal: Fraction | None = None
+    unknown: bool = False
+
+    @property
+    def retained(self) -> Fraction:
+        return self.quantity if self.terminal is None else self.terminal
+
+
+def _is_schedule(events: tuple[ReservationEvent, ...]) -> bool:
+    return any(event.kind is ReservationEventKind.SLICE for event in events)
+
+
+def _ended(events: tuple[ReservationEvent, ...]) -> bool:
+    return any(event.kind is ReservationEventKind.END for event in events)
+
+
+def _held(shares: tuple[_Share, ...]) -> Fraction:
+    return sum((share.retained for share in shares), Fraction(0))
+
+
+def _shares(events: tuple[ReservationEvent, ...]) -> tuple[_Share, ...]:
+    """Each share with its facts; an accepted history is consistent (``_validate_item``)."""
+    shares: dict[str, _Share] = {}
+    for event in events:
+        cid = event.binding.client_order_id
+        if event.kind is ReservationEventKind.SLICE and event.units is not None:
+            shares[cid] = _Share(cid, event.units)
+        elif event.kind is ReservationEventKind.FILL and event.units is not None:
+            shares[cid] = replace(shares[cid], filled=shares[cid].filled + event.units)
+        elif event.kind is ReservationEventKind.TERMINAL and event.units is not None:
+            shares[cid] = replace(shares[cid], terminal=event.units)
+        elif event.kind is ReservationEventKind.UNKNOWN:
+            shares[cid] = replace(shares[cid], unknown=True)
+    return tuple(shares.values())
+
+
+def _retained(item: ReservationItem) -> Fraction:
+    if item.conflicts:
+        return Fraction(item.spec.original.quantity)
+    if item.expired_at_ns is not None:
+        return Fraction(0)
+    if _is_schedule(item.events):
+        if not _ended(item.events):
+            # The unsent remainder stays reserved for the schedule's later slices.
+            return Fraction(item.spec.original.quantity)
+        return _held(_shares(item.events))
+    _, terminal = _totals(item)
+    return Fraction(item.spec.original.quantity) if terminal is None else terminal
+
+
+def _schedule_phase(item: ReservationItem) -> ReservationPhase:
+    shares = _shares(item.events)
+    if _ended(item.events) and all(share.terminal is not None for share in shares):
+        return (
+            ReservationPhase.RELEASED
+            if _held(shares) == 0
+            else ReservationPhase.TERMINAL_PENDING_RECONCILIATION
+        )
+    if any(share.unknown and share.terminal is None for share in shares):
+        return ReservationPhase.UNKNOWN
+    return ReservationPhase.DISPATCHED
+
+
+def _validate_schedule_events(value: ReservationItem) -> None:
+    """DISPATCH of slice 0, its opening SLICE, then slices, share facts and at most one END."""
+    events, binding = value.events, value.binding
+    if (
+        binding is None
+        or len(events) < _TWO
+        or events[0].kind is not ReservationEventKind.DISPATCH
+        or events[0].binding != binding
+        or events[1].kind is not ReservationEventKind.SLICE
+        or events[1].binding != binding
+    ):
+        raise ReservationInputError("a schedule opens with slice 0's dispatch and its share")
+    maximum = Fraction(value.spec.original.quantity)
+    keys: set[tuple[ReservationEventKind, str]] = set()
+    shares: dict[str, _Share] = {}
+    ended = False
+    for index, event in enumerate(events):
+        _validate_event(event)
+        if not _same_identity(value.spec, event.binding):
+            raise ReservationInputError("schedule event belongs to another identity")
+        key = (event.kind, event.event_id)
+        if key in keys:
+            raise ReservationInputError("duplicate accepted event key")
+        keys.add(key)
+        if event.kind is ReservationEventKind.DISPATCH:
+            if index != 0:
+                raise ReservationInputError("a schedule binds later slices through SLICE")
+        elif event.kind is ReservationEventKind.END:
+            if ended or event.binding != binding:
+                raise ReservationInputError("a schedule ends once, under slice 0's binding")
+            ended = True
+        elif event.kind is ReservationEventKind.SLICE:
+            shares = _bound_share(shares, event, maximum, ended=ended)
+        else:
+            cid = event.binding.client_order_id
+            share = shares.get(cid)
+            if share is None:
+                raise ReservationInputError("a share fact names no bound slice order")
+            shares[cid] = _accepted_share_fact(share, event)
+
+
+def _bound_share(
+    shares: dict[str, _Share], event: ReservationEvent, maximum: Fraction, *, ended: bool
+) -> dict[str, _Share]:
+    cid, units = event.binding.client_order_id, event.units
+    if ended or cid in shares or units is None:
+        raise ReservationInputError("a slice binds a new order of an open schedule")
+    if _held(tuple(shares.values())) + units > maximum:
+        raise ReservationInputError("a slice share above the approval is never bound")
+    return {**shares, cid: _Share(cid, units)}
+
+
+def _accepted_share_fact(share: _Share, event: ReservationEvent) -> _Share:
+    if event.kind is ReservationEventKind.UNKNOWN:
+        if share.terminal is not None:
+            raise ReservationInputError("new dispatch/unknown after terminal must be a conflict")
+        return replace(share, unknown=True)
+    units = event.units
+    if units is None:
+        raise ReservationInputError("fill/terminal/slice units are required")
+    if event.kind is ReservationEventKind.FILL:
+        filled = share.filled + units
+        if filled > share.quantity or (share.terminal is not None and filled > share.terminal):
+            raise ReservationInputError(
+                "impossible quantities must stay separate conflict evidence"
+            )
+        return replace(share, filled=filled)
+    if units > share.quantity or units < share.filled or share.terminal not in {None, units}:
+        raise ReservationInputError("inconsistent accepted final cumulative units")
+    return replace(share, terminal=units)
+
+
+def _schedule_fault(item: ReservationItem, event: ReservationEvent) -> ReservationFaultCode | None:
+    if event.kind is ReservationEventKind.SLICE:
+        return _slice_fault(item, event)
+    if event.kind is ReservationEventKind.END:
+        return _end_fault(item, event)
+    return _share_fault(item, event)
+
+
+def _slice_fault(item: ReservationItem, event: ReservationEvent) -> ReservationFaultCode | None:
+    units = event.units
+    if item.conflicts or item.expired_at_ns is not None or item.binding is None or units is None:
+        return ReservationFaultCode.LIFECYCLE_CONFLICT
+    if not _is_schedule(item.events):
+        return _open_fault(item, event, units)
+    shares = _shares(item.events)
+    if _ended(item.events):
+        return ReservationFaultCode.LIFECYCLE_CONFLICT
+    if any(share.client_order_id == event.binding.client_order_id for share in shares):
+        return ReservationFaultCode.BINDING_CONFLICT
+    over = _held(shares) + units > Fraction(item.spec.original.quantity)
+    return ReservationFaultCode.QUANTITY_CONFLICT if over else None
+
+
+def _open_fault(
+    item: ReservationItem, event: ReservationEvent, units: Fraction
+) -> ReservationFaultCode | None:
+    """The opening SLICE names slice 0's own order before any of its outcomes."""
+    if event.binding != item.binding:
+        return ReservationFaultCode.BINDING_CONFLICT
+    if len(item.events) != 1:
+        return ReservationFaultCode.LIFECYCLE_CONFLICT
+    over = units > Fraction(item.spec.original.quantity)
+    return ReservationFaultCode.QUANTITY_CONFLICT if over else None
+
+
+def _end_fault(item: ReservationItem, event: ReservationEvent) -> ReservationFaultCode | None:
+    if item.binding is None or not _is_schedule(item.events) or _ended(item.events):
+        return ReservationFaultCode.LIFECYCLE_CONFLICT
+    if event.binding != item.binding:
+        return ReservationFaultCode.BINDING_CONFLICT
+    return None
+
+
+def _share_fault(item: ReservationItem, event: ReservationEvent) -> ReservationFaultCode | None:
+    share = next(
+        (
+            share
+            for share in _shares(item.events)
+            if share.client_order_id == event.binding.client_order_id
+        ),
+        None,
+    )
+    if share is None:
+        return ReservationFaultCode.BINDING_CONFLICT
+    if event.kind is ReservationEventKind.DISPATCH or (
+        share.terminal is not None and event.kind is ReservationEventKind.UNKNOWN
+    ):
+        return ReservationFaultCode.LIFECYCLE_CONFLICT
+    return _quantity_fault(share.quantity, event, share.filled, share.terminal)
 
 
 def empty_ledger(book: RiskBook) -> ReservationLedger:
@@ -600,6 +839,8 @@ def _fault_for(item: ReservationItem, event: ReservationEvent) -> ReservationFau
     )
     if any((old.kind, old.event_id) == key for old in old_events):
         return ReservationFaultCode.CONTENT_CONFLICT
+    if event.kind in _SCHEDULE_KINDS or _is_schedule(item.events):
+        return _schedule_fault(item, event)
     if item.binding is not None and event.binding != item.binding:
         return ReservationFaultCode.BINDING_CONFLICT
     if item.expired_at_ns is not None or (
@@ -612,16 +853,15 @@ def _fault_for(item: ReservationItem, event: ReservationEvent) -> ReservationFau
         ReservationEventKind.UNKNOWN,
     }:
         return ReservationFaultCode.LIFECYCLE_CONFLICT
-    return _quantity_fault(item, event, filled, terminal)
+    return _quantity_fault(Fraction(item.spec.original.quantity), event, filled, terminal)
 
 
 def _quantity_fault(
-    item: ReservationItem,
+    maximum: Fraction,
     event: ReservationEvent,
     filled: Fraction,
     terminal: Fraction | None,
 ) -> ReservationFaultCode | None:
-    maximum = Fraction(item.spec.original.quantity)
     if event.units is not None and event.units > maximum:
         return ReservationFaultCode.QUANTITY_CONFLICT
     if event.kind is ReservationEventKind.FILL and event.units is not None:
@@ -665,7 +905,9 @@ def _apply(
         return ReservationTransition(
             _replace(ledger, changed), changed=True, duplicate=False, faults=(fault,)
         )
-    changed = replace(item, binding=event.binding, events=(*item.events, event))
+    # A schedule keeps slice 0's binding: every later slice order binds through its SLICE.
+    binding = event.binding if item.binding is None else item.binding
+    changed = replace(item, binding=binding, events=(*item.events, event))
     return ReservationTransition(_replace(ledger, changed), changed=True, duplicate=False)
 
 
@@ -698,6 +940,32 @@ def confirm_terminal(
 ) -> ReservationTransition:
     """Keep final cumulative filled units pending reconciliation; release only unfilled units."""
     return _apply(ledger, reservation_id, event, ReservationEventKind.TERMINAL)
+
+
+def mark_slice(
+    ledger: ReservationLedger, reservation_id: str, event: ReservationEvent
+) -> ReservationTransition:
+    """Bind one TWAP slice order and its share under the reservation BEFORE its write.
+
+    The first SLICE names slice 0's dispatched binding and opens the schedule; it is
+    accepted only while slice 0 has no other fact (its order cannot have left yet).
+    Every later SLICE binds a new client id of the same identity. A share that would
+    take the shares held above the approved quantity is a QUANTITY_CONFLICT, a slice
+    after END or under a conflict a LIFECYCLE_CONFLICT; the application never binds
+    a faulted slice. This function sends nothing and reads no clock.
+    """
+    return _apply(ledger, reservation_id, event, ReservationEventKind.SLICE)
+
+
+def end_schedule(
+    ledger: ReservationLedger, reservation_id: str, event: ReservationEvent
+) -> ReservationTransition:
+    """End an opened schedule (its run ended, or a restart): release its unsent remainder.
+
+    The END names slice 0's binding. Shares still working keep what they hold until
+    their own TERMINAL; no later SLICE is accepted.
+    """
+    return _apply(ledger, reservation_id, event, ReservationEventKind.END)
 
 
 def expire(ledger: ReservationLedger, now_utc_ns: int) -> ReservationTransition:
@@ -738,6 +1006,28 @@ def revoke(
         raise ReservationInputError("only a never-dispatched RESERVED approval can be revoked")
     changed = replace(item, expired_at_ns=now_utc_ns)
     return ReservationTransition(_replace(ledger, changed), changed=True, duplicate=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ScheduleView:
+    """One schedule's shares (client id, share) in slice order, what they hold, and its end."""
+
+    shares: tuple[tuple[str, Decimal], ...]
+    held: Decimal
+    ended: bool
+
+
+def schedule_view(item: ReservationItem) -> ScheduleView | None:
+    """The schedule an item opened, None for an item that is not a schedule."""
+    _validate_item(item)
+    if not _is_schedule(item.events):
+        return None
+    shares = _shares(item.events)
+    return ScheduleView(
+        tuple((share.client_order_id, _decimal(share.quantity)) for share in shares),
+        _decimal(_held(shares)),
+        _ended(item.events),
+    )
 
 
 def _decimal(units: Fraction) -> Decimal:

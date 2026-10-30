@@ -40,10 +40,13 @@ trader.execution.tools.TwapRunner): inside the admission, step 3 asks the port f
 of the planned entry. With slices, the stored request is slice 0's (the same key, an
 exec_plan.slice_request of the planned request) and the admission's TX1 commits it: the
 admission reserves the whole approval once and slice 0's row is committed under it. The port's
-SliceReservation then commits every later slice row under that reservation, never above the
-approval. Each later slice runs through ``dispatch_slice``: the SAME stored-request helper,
-per-instrument lock, dispatcher, O2 and OMS steps and the SAME in-flight flag that refuses
-``resume``. A stored slice-0 row makes the intent a DUPLICATE, so a restart never re-slices.
+SliceReservation then opens the schedule on the native risk ledger before slice 0 leaves (a
+refused open sends nothing: slice 0 is settled never-sent) and commits every later slice row
+under that SAME reservation, never above the approval; when the run ends (or raises) its END
+releases the unsent remainder. Each later slice runs through ``dispatch_slice``: the SAME
+stored-request helper, per-instrument lock, dispatcher, O2 and OMS steps and the SAME in-flight
+flag that refuses ``resume``. A stored slice-0 row makes the intent a DUPLICATE, so a restart
+never re-slices; ``resume`` hands the TWAP port its restart step (``TwapPort.restart``).
 """
 
 import asyncio
@@ -252,8 +255,22 @@ class OutcomePublisher(Protocol):
 
 
 class SliceAdmission(Protocol):
+    """One admitted schedule's hold on the native risk ledger (tools.SliceReservation)."""
+
+    def open(self) -> RiskCode | None:
+        """Slice 0's share under the admission's reservation, before slice 0 leaves."""
+        ...
+
     def commit(self, record: DispatchRecord) -> RiskCode | None:
         """TX1 of one later slice row under its intent's reservation; None once committed."""
+        ...
+
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        """The TERMINAL of one settled slice order of this schedule."""
+        ...
+
+    def end(self) -> RiskCode | None:
+        """The schedule's END: its unsent remainder is released."""
         ...
 
 
@@ -309,6 +326,11 @@ class TwapPort(Protocol):
         """The later slices' TX1 under the reservation the admission made with ``first``."""
         ...
 
+    def restart(self) -> tuple[str, ...]:
+        """The restart scan's TWAP step: release the NOT_SENT slices' shares, END every
+        schedule no run holds; the intent ids ended."""
+        ...
+
     async def run(
         self,
         sender: SliceSender,
@@ -317,6 +339,7 @@ class TwapPort(Protocol):
         *,
         first: ExecutionReport,
         handoff_ns: int,
+        reservation: SliceAdmission,
     ) -> TwapResult:
         """Settle slice 0 (``first``) and send the rest through ``sender``."""
         ...
@@ -458,19 +481,42 @@ class ExecEngine:
                 )
                 if isinstance(stored, RiskCode):
                     return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
-                code = admitted.commit(stored.record)
-                if code is not None:
-                    return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
-                if stored.slices:
-                    # The admission reserved the whole approval with slice 0's row; every later
-                    # slice row is committed under that reservation, never above it.
-                    self._reservations[key.intent_id] = self._twap_port().reservation(
-                        approved, stored.record
-                    )
+                refused = self._commit(admitted, approved, stored)
+                if refused is not None:
+                    return refused
             first = await self._handoff(stored)
         if not stored.slices:
             return first
         return await self._schedule(approved, stored.slices, first, handoff_ns)
+
+    def _commit(
+        self, admitted: AdmittedEntry, approved: ApprovedOrderIntent, stored: _Stored
+    ) -> ExecutionReport | None:
+        """TX1 under the admission, and a TWAP schedule's opening on the ledger; the report
+        that ends the submit, or None when the stored row may be handed off."""
+        record = stored.record
+        code = admitted.commit(record)
+        if code is not None:
+            return ExecutionReport(record.key.intent_id, ExecStatus.REFUSED, code=code)
+        if not stored.slices:
+            return None
+        # The admission reserved the whole approval with slice 0's row; the schedule opens
+        # under that reservation before slice 0 can leave, and every later slice row is
+        # committed under it, never above it.
+        reservation = self._twap_port().reservation(approved, record)
+        code = reservation.open()
+        if code is None:
+            self._reservations[record.key.intent_id] = reservation
+            return None
+        # No schedule on the ledger: slice 0 is never sent (O2 releases its reservation).
+        unsent = self._never_sent(record)
+        return ExecutionReport(
+            record.key.intent_id,
+            ExecStatus.NOT_SENT,
+            client_id=unsent.client_id,
+            order_state=unsent.order_state,
+            code=code,
+        )
 
     def _twap_port(self) -> TwapPort:
         twap = self._twap
@@ -486,13 +532,26 @@ class ExecEngine:
         handoff_ns: int,
     ) -> ExecutionReport:
         """The admitted schedule's later slices, each through ``dispatch_slice``; slice 0 is
-        ``first``. The reservation ends with the run: no slice is committed after it."""
+        ``first``. The reservation ends with the run: no slice is committed after it, and its
+        END releases the unsent remainder (a refused END keeps the whole approval held until
+        the restart step ends it). A process death ends nothing here: the restart does."""
+        reservation = self._reservations[approved.intent_id]
         try:
             result = await self._twap_port().run(
-                self, approved, slices, first=first, handoff_ns=max(handoff_ns, 1)
+                self,
+                approved,
+                slices,
+                first=first,
+                handoff_ns=max(handoff_ns, 1),
+                reservation=reservation,
             )
+        except (Exception, asyncio.CancelledError):
+            # A run that raised or was cancelled stopped: its unsent remainder is released.
+            reservation.end()
+            raise
         finally:
             self._reservations.pop(approved.intent_id, None)
+        reservation.end()
         report = result.report
         if type(report) is not ExecutionReport or report.intent_id != approved.intent_id:
             raise ExecEngineError("EXEC_TWAP_REPORT_REFUSED")
@@ -737,7 +796,9 @@ class ExecEngine:
         reservation. A SENT row stays for reconciliation (UNKNOWN_OUTCOME with its cid): nothing
         is sent, resent or released here. A settled row, a reduce-only row (the Guard's) and
         every other purpose, kind or sink is never touched. Repeating the scan before the first
-        submit is idempotent (an O2 row is settled, a SENT row is reported again).
+        submit is idempotent (an O2 row is settled, a SENT row is reported again). Then the TWAP
+        port's restart step releases the shares of the slice rows settled NOT_SENT and ENDs every
+        schedule (no run of this instance holds one, and a schedule is never re-sliced).
         """
         if self._submitted:
             raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
@@ -762,6 +823,8 @@ class ExecEngine:
                     reports.append(self._never_sent(record))
                 elif state == "SENT":
                     reports.append(self._unknown(record))
+        if self._twap is not None:
+            self._twap.restart()
         return tuple(reports)
 
     def _unknown(self, record: DispatchRecord) -> ExecutionReport:

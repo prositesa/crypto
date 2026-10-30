@@ -6,7 +6,12 @@ FOK -5021, an IOC remainder EXPIRES); its call log is the oracle for "exactly on
 survives a restart like the FULL Store); every entry and every TWAP slice runs through the real
 ExecEngine (its submit branches to the tools.TwapRunner port inside its admission; each later
 slice is its dispatch_slice: the same stored-request helper, lock, dispatcher, E2 machine and
-OMS ports). The slice rows are committed by tools.SliceReservation over the journal reserve.
+OMS ports). Every TWAP schedule holds the native risk ledger of its book (a MemoryRiskRepository
+of the SIMULATION book with the approval's one reservation): the admission's TX1 binds slice 0's
+order (the DISPATCH of the native TX1), tools.SliceReservation opens the schedule and binds
+every later slice under the SAME reservation through trader.risk.slices.LedgerSlices (then the
+journal reserve), NOT_SENT and REJECTED shares are released, and the END releases the unsent
+remainder. The reservation item itself is the oracle for "under one reservation, never above".
 
 Crash point (ADOPTED, E14): CP-T, the TWAP crash, a process death after slice k's bytes left
 (its row SENT, the venue executed it) and before the runner recorded it. Restart is a NEW
@@ -41,8 +46,11 @@ The evidence of each mutant's run is in .cache/claude-85437152/r6/e14/.
 """
 
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from fractions import Fraction
 from itertools import pairwise
 from typing import Any, cast
 
@@ -65,6 +73,7 @@ from tests.unit.execution.e11_support import (
     Publisher,
     RowOrders,
     SimAdmission,
+    SimAdmitted,
     SimulatedCrash,
     Uncertainty,
     Vacant,
@@ -88,14 +97,22 @@ from trader.execution.engine import (
     ExecJournal,
     ExecStatus,
     ExecutionReport,
+    SliceAdmission,
     SliceSender,
 )
 from trader.execution.intake import IntentIntake
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.risk.clock_source import OwnedClockConfig
+from trader.risk.memory_store import LifecycleApplied, MemoryRiskRepository
+from trader.risk.reservations import Dispatch
+from trader.risk.slices import LedgerSlices
+from trader.store.repos.reservations import ledger_data, ledger_from_data
 from trader.sys.service.exec_wiring import tool_config
-from trader_domain.clock import NS_PER_MS, ManualClock
-from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import NS_PER_MS, ClockOffsetPolicy, ManualClock
+from trader_domain.exchange_models import OrderStatus, PositionDirection, Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     LocalEvidence,
     OrderEffect,
@@ -114,14 +131,29 @@ from trader_domain.exec_plan import (
     slice_request,
 )
 from trader_domain.guard_wire import GuardCode
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
+from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec, ReservationView
 from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_ports import GateAnswer
-from trader_domain.risk_records import UNSEALED
+from trader_domain.risk_records import UNSEALED, canonical_json, content_hash, plain_object
+from trader_domain.risk_reservations import (
+    OrderBinding,
+    ReservationEvent,
+    ReservationEventKind,
+    ReservationItem,
+    ReservationLedger,
+    ReservationPhase,
+    ReservationSpec,
+    empty_ledger,
+    reserve,
+    schedule_view,
+)
+from trader_domain.risk_state import RiskState
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import OrderRequest, StpMode, Tif, VenueOrder, VenueResult
 from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
+from trader_domain.venues import VenueId, venue_of
 
 D = Decimal
 ENTRY = D("82760.00")
@@ -216,18 +248,149 @@ class Plans:
         return self.spec, replace(facts, **self.overrides)
 
 
-class Reserve:
-    """The SliceAdmission port under tools.SliceReservation: TX1 of a slice row is the journal
-    reserve (the engine's own TX1 of slice 0 is the admission's)."""
+class LatePlans(Plans):
+    """PlanInputs that let the handoff deadline of the slices in ``late`` pass while their
+    request is built: such a slice row is stored and bound, then never sent (O2)."""
 
-    def __init__(self, journal: CrashJournal) -> None:
-        self.journal = journal
-        self.commits: list[DispatchKey] = []
+    def __init__(self, clock: ManualClock, late: frozenset[int]) -> None:
+        super().__init__(clock)
+        self.late = late
 
-    def commit(self, record: Any) -> RiskCode | None:
-        self.journal.reserve(record)
-        self.commits.append(record.key)
-        return None
+    async def inputs(
+        self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        if key.slice in self.late:
+            self.clock.advance_ns(2 * HANDOFF)
+        return await super().inputs(approved, key, deadline_ns=deadline_ns)
+
+
+# --- the native risk ledger of the TWAP book --------------------------------------------------
+class NoProbe:
+    """The ledger fixture's clock owner never probes an exchange time source."""
+
+    async def server_time_ms(self) -> int:
+        raise AssertionError("the TWAP ledger fixture never probes a time source")
+
+
+def reservation_ledger(approved: ApprovedOrderIntent) -> ReservationLedger:
+    """The approval's book ledger with its one RESERVED reservation (the admission's)."""
+    assert approved.reservation_id is not None
+    assert approved.entry_price is not None
+    original = ReservationView(
+        reservation_id=approved.reservation_id,
+        intent_id=approved.intent_id,
+        book=approved.book,
+        symbol=approved.symbol,
+        venue=approved.venue,
+        trade_ref=None,
+        direction=PositionDirection.LONG if approved.side is Side.BUY else PositionDirection.SHORT,
+        quantity=approved.quantity,
+        entry_price=approved.entry_price,
+        stop_price=approved.stop.trigger_price,
+        margin_asset=approved.margin_asset,
+        margin=D("1241.4"),
+        valid_until_utc_ns=approved.valid_until_utc_ns,
+        dispatched=False,
+    )
+    spec = ReservationSpec(original, RiskScope.of_venue(venue_of(approved.venue)))
+    return reserve(empty_ledger(approved.book), spec).ledger
+
+
+def native(ledger: ReservationLedger) -> MemoryRiskRepository:
+    """The native risk repository of the ledger's book (the risk engine's own owner)."""
+    state = RiskState.start(
+        book=ledger.book,
+        scope=RiskScope.of_venue(VenueId.BINANCE),
+        equity=D(10_000),
+        durable=False,
+        now_ns=1_700_000_000_000_000_000,
+    )
+    clock = OwnedClockConfig(
+        source=VenueId.BINANCE,
+        policy=ClockOffsetPolicy(),
+        clock=ManualClock(1_700_000_000_000_000_000),
+        time_source=NoProbe(),
+    )
+    return MemoryRiskRepository(states=(state,), ledgers=(ledger,), clock_config=clock)
+
+
+def held_item(
+    repository: MemoryRiskRepository, book: RiskBook = RiskBook.SIMULATION
+) -> ReservationItem:
+    snapshot = repository.read(book)
+    assert snapshot is not None
+    (item,) = snapshot.ledger.items
+    return item
+
+
+def bind_entry(repository: MemoryRiskRepository, record: DispatchRecord) -> None:
+    """The admission's TX1 DISPATCH: the entry's (slice 0's) order bound to its reservation,
+    built as trader.sys.service.entry_publication builds it."""
+    book = record.scope.book
+    snapshot = repository.read(book)
+    assert snapshot is not None
+    assert record.client_id is not None
+    original = held_item(repository, book).spec.original
+    event = ReservationEvent(
+        ReservationEventKind.DISPATCH,
+        content_hash({"dispatch": record.body(), "reservation": original.reservation_id}),
+        OrderBinding(original.book, original.key, original.trade_ref, record.client_id),
+        None,
+        record.request_hash,
+    )
+    applied = repository.apply_lifecycle(
+        book, snapshot.stamp, Dispatch(original.reservation_id, event)
+    )
+    assert type(applied) is LifecycleApplied
+    assert applied.faults == ()
+
+
+class LedgerAdmission(SimAdmission):
+    """e11_support's SimAdmission whose TX1 also binds the order to its reservation on the
+    native ledger, as the native TX1's DISPATCH does."""
+
+    def __init__(self, journal: CrashJournal, repository: MemoryRiskRepository) -> None:
+        super().__init__(journal)
+        self.repository = repository
+
+    @asynccontextmanager
+    async def admit(self, intent: TradeIntent) -> AsyncIterator[SimAdmitted]:
+        async with super().admit(intent) as admitted:
+            yield LedgerAdmitted(self, admitted.approved)
+
+
+class LedgerAdmitted(SimAdmitted):
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        owner = self.owner
+        assert isinstance(owner, LedgerAdmission)
+        bind_entry(owner.repository, record)
+        return super().commit(record)
+
+
+@dataclass
+class Rows:
+    """The journal reserve behind LedgerSlices.commit, recording each reserved key."""
+
+    reserved: list[DispatchKey] = field(default_factory=list)
+
+    def reserve(self, record: DispatchRecord) -> None:
+        self.reserved.append(record.key)
+
+
+class NoReservation:
+    """A schedule hold that a refused or a restored run never touches."""
+
+    def open(self) -> RiskCode | None:
+        raise AssertionError("no schedule is opened here")
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        raise AssertionError(f"no slice is committed here: {record.key}")
+
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        raise AssertionError(f"no share is released here: {record.key} {filled}")
+
+    def end(self) -> RiskCode | None:
+        raise AssertionError("no schedule is ended here")
 
 
 DEPTH = ((ENTRY, D("0.05")), (ENTRY * D("1.01"), D(1000)))
@@ -263,8 +426,11 @@ class Runner(tools.TwapRunner):
         *,
         first: ExecutionReport,
         handoff_ns: int,
+        reservation: SliceAdmission,
     ) -> tools.TwapRun:
-        result = await super().run(sender, approved, slices, first=first, handoff_ns=handoff_ns)
+        result = await super().run(
+            sender, approved, slices, first=first, handoff_ns=handoff_ns, reservation=reservation
+        )
         self.runs.append(result)
         return result
 
@@ -277,6 +443,7 @@ class ToolRig:
     crash: Crash = field(default_factory=Crash)
     events: Events = field(default_factory=Events)
     instances: int = 0
+    repository: MemoryRiskRepository | None = None
 
     def __post_init__(self) -> None:
         self.publisher = Recorder(self.sink, self.crash)
@@ -294,10 +461,17 @@ class ToolRig:
         *,
         twap: "Twap | None" = None,
         writes: object | None = None,
+        bind: bool = True,
     ) -> ExecEngine:
         journal = self.journal()
-        admission = SimAdmission(journal)
         assert answer.approval is not None
+        admission = SimAdmission(journal)
+        if twap is not None:
+            # One native ledger per rig: a restarted engine finds the same reservation.
+            if self.repository is None:
+                self.repository = native(reservation_ledger(answer.approval))
+            if bind:
+                admission = LedgerAdmission(journal, self.repository)
         admission.override[intent.intent_id] = answer.approval
         intake = IntentIntake(AnsweringGate({intent.intent_id: answer}))
         inner = self.capture if writes is None else writes
@@ -328,6 +502,11 @@ class ToolRig:
 
     def submits(self) -> list[str | None]:
         return [call.client_id for call in self.venue.log if call.operation == "submit_order"]
+
+    def reservation(self) -> ReservationItem:
+        """The approval's one reservation item on the rig's native ledger."""
+        assert self.repository is not None
+        return held_item(self.repository)
 
 
 def rig(*, asks: tuple[tuple[str, str], ...] = ((str(ENTRY), "10"),)) -> ToolRig:
@@ -793,10 +972,11 @@ class Twap:
     waiter: Clocked | None = None
     fills: Any = None
     built: Runner | None = None
-    reserve: Reserve | None = None
+    ledger: LedgerSlices | None = None
 
     def runner(self, tool_rig: ToolRig, journal: CrashJournal) -> Runner:
-        self.reserve = Reserve(journal)
+        assert tool_rig.repository is not None
+        self.ledger = LedgerSlices(tool_rig.repository, journal)
         self.built = Runner(
             clock=tool_rig.clock,
             journal=cast("ExecJournal", journal),
@@ -808,7 +988,7 @@ class Twap:
             else self.fills,
             protection=self.cover,
             depth=self.depth,
-            admission=self.reserve,
+            admission=self.ledger,
             config=CONFIG,
         )
         return self.built
@@ -882,10 +1062,19 @@ def test_twap_sends_each_slice_once_and_protection_covers_after_each() -> None:
     writes = [mono for kind, _, _, mono in tool_rig.events.rows if kind == "WRITE"]
     assert [b - a for a, b in pairwise(writes)] == [CONFIG.interval_ns] * 5
     assert executed(tool_rig) == approved.quantity
-    # Slice 0's row is the admission's TX1; every later row went through the SliceReservation.
-    assert twap.reserve is not None
-    assert twap.reserve.commits == [item.key for item in slices[1:]]
     assert twap.gate.calls == 5
+    # Every slice order is bound under the approval's ONE reservation, each share settled by its
+    # fill; the END left exactly the filled quantity retained.
+    held = tool_rig.reservation()
+    assert held.spec.original.reservation_id == approved.reservation_id
+    assert held.binding is not None
+    assert held.binding.client_order_id == cids[0]
+    view = schedule_view(held)
+    assert view is not None
+    assert view.shares == tuple((cid, D("0.005")) for cid in cids)
+    assert (view.held, view.ended) == (approved.quantity, True)
+    assert held.retained_units == held.known_filled_units == Fraction(approved.quantity)
+    assert held.phase is ReservationPhase.TERMINAL_PENDING_RECONCILIATION
 
 
 def test_twap_stop_live_mid_schedule_cancels_the_rest() -> None:
@@ -899,6 +1088,12 @@ def test_twap_stop_live_mid_schedule_cancels_the_rest() -> None:
     assert len(tool_rig.submits()) == 2
     assert executed(tool_rig) == D("0.010")
     assert report.status is ExecStatus.RECORDED
+    # The END released the unsent remainder: only the two sent and filled shares stay held.
+    held = tool_rig.reservation()
+    view = schedule_view(held)
+    assert view is not None
+    assert (len(view.shares), view.held, view.ended) == (2, D("0.010"), True)
+    assert held.retained_units == Fraction(D("0.010"))
 
 
 @pytest.mark.parametrize(
@@ -987,6 +1182,48 @@ def test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices() -> 
     assert len(cids) == len(set(cids)) == 6
     assert twap.cover.covered[0] == D("0.005")
     assert executed(tool_rig) == D("0.025")
+    # The refused slice 0 left nothing: its share is released, the rest hold their fills.
+    held = tool_rig.reservation()
+    view = schedule_view(held)
+    assert view is not None
+    assert view.shares[0] == (cids[0], D("0.005"))
+    assert view.held == D("0.025")
+    assert held.retained_units == Fraction(D("0.025"))
+
+
+def test_twap_not_sent_slice_releases_its_share_and_the_rest_continue() -> None:
+    tool_rig = rig()
+    tool_rig.plans = LatePlans(tool_rig.clock, frozenset({2}))
+    _, twap, approved, slices = twap_submit(tool_rig, 1437)
+    run = twap.run
+    assert run.end is tools.TwapEnd.COMPLETED
+    # Slice 2 was stored and bound under the reservation, then never sent (O2): its share is
+    # released and it is not one of the run's sent slices; no slice is ever sent twice.
+    assert tool_rig.sink.dispatch_state(slices[2].key) == "NOT_SENT"
+    assert [key for key, _ in run.sent] == [item.key for item in slices if item.key.slice != 2]
+    assert len(tool_rig.submits()) == len(set(tool_rig.submits())) == 5
+    held = tool_rig.reservation()
+    view = schedule_view(held)
+    assert view is not None
+    assert len(view.shares) == 6
+    assert view.held == run.filled == D("0.025") < approved.quantity
+    assert held.retained_units == Fraction(D("0.025"))
+
+
+def test_twap_never_sends_slice_zero_without_its_schedule_on_the_ledger() -> None:
+    tool_rig = rig()
+    _, slices = twap_case(1438, tool_rig)
+    intent, answer = answered(1438)
+    twap = Twap()
+    # The admission bound nothing on the ledger: the schedule cannot open under it.
+    engine = tool_rig.engine(intent, answer, twap=twap, bind=False)
+    report = asyncio.run(engine.submit(intent, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF))
+    assert (report.status, report.code) == (ExecStatus.NOT_SENT, RiskCode.CALC_FAILURE)
+    assert report.order_state is OrderState.REJECTED
+    assert tool_rig.sink.dispatch_state(slices[0].key) == "NOT_SENT"
+    assert tool_rig.submits() == []
+    assert twap.runs == []
+    assert schedule_view(tool_rig.reservation()) is None
 
 
 def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
@@ -997,10 +1234,27 @@ def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
         twap_submit(tool_rig, 1418, writes=crashing)
     assert len(tool_rig.submits()) == 3
     assert tool_rig.sink.dispatch_state(slices[2].key) == "SENT"
-    # Restart: a new engine and runner over the same durable rows and venue.
+    # The process died mid-schedule: the schedule is still open and holds the whole approval.
+    before = tool_rig.reservation()
+    opened = schedule_view(before)
+    assert opened is not None
+    assert (len(opened.shares), opened.ended) == (3, False)
+    assert before.retained_units == Fraction(approved.quantity)
+    # Restart: a new engine and runner over the same durable rows, ledger and venue. Its
+    # restart scan ENDs the schedule (no run holds it): the unsent remainder is released and
+    # slice 2 (SENT, unresolved) keeps its whole share.
     intent, answer = answered(1418)
     twap = Twap()
     restarted = tool_rig.engine(intent, answer, twap=twap)
+    asyncio.run(restarted.resume())
+    after = tool_rig.reservation()
+    closed = schedule_view(after)
+    assert closed is not None
+    assert (closed.shares, closed.ended) == (opened.shares, True)
+    assert after.retained_units == Fraction(D("0.015"))
+    # A second restart replays the same ledger: nothing more is ended or released.
+    asyncio.run(tool_rig.engine(intent, answer, twap=Twap()).resume())
+    assert tool_rig.reservation() == after
     deadline = tool_rig.clock.monotonic_ns() + HANDOFF
     again = asyncio.run(restarted.submit(intent, deadline_ns=deadline))
     assert again.status is ExecStatus.DUPLICATE
@@ -1014,7 +1268,14 @@ def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
     assert twap.built is not None
     first = ExecutionReport(approved.intent_id, ExecStatus.UNKNOWN_OUTCOME)
     rerun = asyncio.run(
-        twap.built.run(restarted, approved, slices, first=first, handoff_ns=HANDOFF)
+        twap.built.run(
+            restarted,
+            approved,
+            slices,
+            first=first,
+            handoff_ns=HANDOFF,
+            reservation=NoReservation(),
+        )
     )
     assert (rerun.end, rerun.sent) == (tools.TwapEnd.RESTART, stored.sent)
     # The restarted engine never sends a stored key again, nor a slice it did not admit.
@@ -1124,22 +1385,25 @@ def test_query_order_refuses_a_foreign_client_id() -> None:
     )
 
 
-@dataclass
-class Port:
-    commits: list[DispatchKey] = field(default_factory=list)
-
-    def commit(self, record: Any) -> RiskCode | None:
-        self.commits.append(record.key)
-        return None
-
-
-def test_slice_reservation_commits_later_slices_only_under_the_approval() -> None:
+def slice_rows(serial: int) -> tuple[ApprovedOrderIntent, list[DispatchRecord]]:
+    """A finished schedule's stored rows, and a fresh native ledger for them to bind to."""
     tool_rig = rig()
-    _, _, approved, slices = twap_submit(tool_rig, 1436)
-    rows = [tool_rig.sink.records[item.key] for item in slices]
-    journal = cast("ExecJournal", tool_rig.sink)
-    port = Port()
-    held = tools.SliceReservation(journal=journal, approved=approved, first=rows[0], port=port)
+    _, _, approved, slices = twap_submit(tool_rig, serial)
+    return approved, [tool_rig.sink.records[item.key] for item in slices]
+
+
+def test_slice_reservation_binds_every_slice_under_one_reservation_never_above_it() -> None:
+    approved, rows = slice_rows(1436)
+    repository = native(reservation_ledger(approved))
+    bind_entry(repository, rows[0])
+    stored = Rows()
+    port = LedgerSlices(repository, stored)
+    held = tools.SliceReservation(approved=approved, first=rows[0], port=port)
+    # Before the schedule is open nothing more can be bound.
+    assert held.outstanding() == approved.quantity
+    assert held.commit(rows[1]) is RiskCode.CALC_FAILURE
+    assert held.open() is None
+    assert held.open() is None  # an exact retry changes nothing
     assert held.outstanding() == D("0.005")
     assert held.commit(rows[1]) is None
     assert held.outstanding() == D("0.010")
@@ -1153,18 +1417,81 @@ def test_slice_reservation_commits_later_slices_only_under_the_approval() -> Non
         replace(rows[2], quantity=D(0)),
     ):
         assert held.commit(refused) is RiskCode.CALC_FAILURE
-    assert port.commits == [rows[1].key]
-    # A row the journal settled NOT_SENT left nothing: its O2 freed its quantity.
-    tool_rig.sink.settle(rows[1].key, "NOT_SENT")
+    assert stored.reserved == [rows[1].key]
+    # A NOT_SENT (or REJECTED) slice frees its share on the ledger: its quantity comes back.
+    assert held.release(rows[1], D(0)) is None
     assert held.outstanding() == D("0.005")
-    assert held.commit(replace(rows[2], quantity=D("0.025"))) is None
+    larger = replace(rows[2], quantity=D("0.025"))
+    assert held.commit(larger) is None
     assert held.outstanding() == D("0.030") == approved.quantity
     assert held.commit(rows[3]) is RiskCode.CALC_FAILURE
-    assert port.commits == [rows[1].key, rows[2].key]
+    # The ledger itself never binds a share above the approval, whoever asks: nothing changes.
+    before = repository.read(RiskBook.SIMULATION)
+    assert port.commit(rows[3]) is RiskCode.CALC_FAILURE
+    assert repository.read(RiskBook.SIMULATION) == before
+    assert stored.reserved == [rows[1].key, rows[2].key]
+    # Only this schedule's own orders are released through it.
+    assert held.release(rows[4], D(0)) is RiskCode.CALC_FAILURE
+    # The END releases the unsent remainder; each share keeps what it holds.
+    assert held.release(larger, D("0.010")) is None
+    assert held.end() is None
+    assert held.end() is None  # an exact retry changes nothing
+    item = held_item(repository)
+    assert item.spec.original.reservation_id == approved.reservation_id
+    view = schedule_view(item)
+    assert view is not None
+    assert view.shares == (
+        (rows[0].client_id, D("0.005")),
+        (rows[1].client_id, D("0.005")),
+        (rows[2].client_id, D("0.025")),
+    )
+    assert (view.held, view.ended) == (D("0.015"), True)
+    assert item.retained_units == Fraction(D("0.015"))
+    # After its END nothing more is bound, by the guard or by the ledger; LIVE never is.
+    assert held.outstanding() == approved.quantity
+    assert held.commit(rows[4]) is RiskCode.CALC_FAILURE
+    assert port.commit(rows[4]) is RiskCode.CALC_FAILURE
+    assert port.end(RiskBook.LIVE, approved.intent_id) is RiskCode.CALC_FAILURE
+    assert port.schedule(RiskBook.LIVE, approved.intent_id) is None
+    assert port.end_open(RiskBook.LIVE) == ()
+    assert stored.reserved == [rows[1].key, rows[2].key]
     # Only slice 0 of this approval opens a reservation.
     for first in (rows[1], replace(rows[0], quantity=approved.quantity + D("0.001"))):
         with pytest.raises(tools.ToolError, match="E14_SLICE_RESERVATION_REFUSED"):
-            tools.SliceReservation(journal=journal, approved=approved, first=first, port=port)
+            tools.SliceReservation(approved=approved, first=first, port=port)
+
+
+def test_restart_replays_the_same_slice_ledger_and_ends_every_open_schedule() -> None:
+    approved, rows = slice_rows(1439)
+    repository = native(reservation_ledger(approved))
+    bind_entry(repository, rows[0])
+    port = LedgerSlices(repository, Rows())
+    assert port.open(rows[0]) is None
+    assert port.commit(rows[1]) is None
+    assert port.release(rows[0], D("0.005")) is None
+    ledger = held_item(repository)
+    snapshot = repository.read(RiskBook.SIMULATION)
+    assert snapshot is not None
+    # The restart: a new native owner of the Store's canonical snapshot of the same ledger.
+    data = canonical_json(ledger_data(snapshot.ledger))
+    restored = ledger_from_data(plain_object(loads_strict(data.encode("ascii"))))
+    assert restored == snapshot.ledger
+    again = native(restored)
+    replayed = LedgerSlices(again, Rows())
+    # Every fact handed again after the restart is an exact retry: nothing changes.
+    assert replayed.open(rows[0]) is None
+    assert replayed.release(rows[0], D("0.005")) is None
+    assert held_item(again) == ledger
+    # No run of the new process holds the schedule: the restart step ends it, once.
+    assert replayed.end_open(RiskBook.SIMULATION) == (approved.intent_id,)
+    assert replayed.end_open(RiskBook.SIMULATION) == ()
+    closed = held_item(again)
+    view = schedule_view(closed)
+    assert view is not None
+    assert (view.held, view.ended) == (D("0.010"), True)
+    assert closed.retained_units == Fraction(D("0.010"))
+    # A slice after the END is never bound.
+    assert replayed.commit(rows[2]) is RiskCode.CALC_FAILURE
 
 
 def test_twap_runner_refuses_the_live_book_and_foreign_keys() -> None:
@@ -1180,11 +1507,18 @@ def test_twap_runner_refuses_the_live_book_and_foreign_keys() -> None:
     facts = plan_cases.facts(live)
     assert asyncio.run(runner.schedule(live, make_spec(), facts, deadline_ns=0)) is None
     first = ExecutionReport(approved.intent_id, ExecStatus.NOT_SENT)
+    unused = NoReservation()
     with pytest.raises(tools.ToolError, match="E14_TWAP_BOOK_REFUSED"):
-        asyncio.run(runner.run(engine, live, slices, first=first, handoff_ns=HANDOFF))
+        asyncio.run(
+            runner.run(engine, live, slices, first=first, handoff_ns=HANDOFF, reservation=unused)
+        )
     shifted = tuple(replace(item, key=replace(item.key, attempt=1)) for item in slices)
     with pytest.raises(tools.ToolError, match="E14_TWAP_SLICE_KEYS_REFUSED"):
-        asyncio.run(runner.run(engine, approved, shifted, first=first, handoff_ns=HANDOFF))
+        asyncio.run(
+            runner.run(
+                engine, approved, shifted, first=first, handoff_ns=HANDOFF, reservation=unused
+            )
+        )
     deadline = tool_rig.clock.monotonic_ns() + HANDOFF
     plain = tool_rig.engine(intent, answer)
     for sender, approval, key in (

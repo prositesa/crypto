@@ -107,3 +107,27 @@ A development diagnostic on frozen09a found that a JSON integer with5000digits, 
 ### Current JSON repair checkpoint
 
 Frozen bac286a03 confirmed the new concern on native Linux: **1 failed + 6 passed**, rawa9534ec0, all identities held. Gate09a was stopped only for its two verified own frozen-source containers; its tools and partial logs remain preserved and no GREEN is claimed. The repair retains explicit custom JSON refusals and routes generic ValueError to MANIFEST_JSON; no size or integer-conversion limit is raised. Static checks/AST pass; repaired51 native x86/router, actual vendor requalification, final review delta and a fresh complete gate are pending.
+
+
+### Current retained result, 2026-10-30: complete artifact-tool gate GREEN; Phase 8 deferred
+
+The already-running authoritative `P8-ARTIFACT-GATE-921` completed on frozen
+`921eef3db0e2a0bd03dbb6ed30765680ac6648de`: **A41100 + B41100 passed**, zero
+failures/errors/skips/deselections, all tools successful and 32 import contracts.
+All 1636 source files, ZIP `dc5d5cc5866e34b80671e34b40ddb257380daa730d629a824d1e6f060330b9d3`,
+image `b04f0459`, and native x86 Python 3.14.8 held before and after. Raw log
+SHA256 `c94e04c283b493b795f5512281cdaafc1573709f787ef892adad566f4f86acb1`;
+wrapper exit 0 after 5409.11 seconds. Receipt: existing
+`.cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-ARTIFACT-GATE-921-result.json`.
+
+The repaired JSON diagnostic also has actual native B53 (51 qualifier + two affected
+architecture controls), router B51, actual Google artifact-input qualification and
+same-source integrated review CLOSED0. Earlier pending statements above are historical;
+the 09a interruption and all original RED/INFRA receipts remain preserved.
+
+The user subsequently ordered full Phase 6, then full 7, then full 8. This entry
+records a check already running before that change; PR53 stays draft and deferred.
+No new feature change, merge, runtime pin, install or provider call is authorized by
+this result. Full Phase 8, including real runtime/Core/portal/target/release acceptance,
+remains OPEN. After phases 6 and 7, qualify their actual dependency changes and exact
+PR source before merge; this retained source gate does not qualify future changed inputs.

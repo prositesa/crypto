@@ -1,0 +1,126 @@
+{
+  "scope": "B10_IMAGE_SCOPED_STATIC_ONLY",
+  "source_before": {
+    "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "deploy/router/supervisor_image.py": "77d140e841eb5923f6f1bb375bb6d1fda472dc4d6715bae43d7acef08970329a",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "tests/unit/deploy/test_brain_image.py": "eb5ded091ba449a2f41bbcca83b3583b07a52f9af436d86841e227f9db82f02f",
+    "tests/unit/deploy/test_entrypoint_static.py": "dbf6c5e75400fa880e72ca8d9423c19dab53a9625a6abfb3fabcf760f0747448",
+    "deploy/router/.dockerignore": "cb7c958532f20ae212e7c41c3ffbf2dfba6cea3150355bac8526ea7d90a46fda",
+    "deploy/router/Dockerfile": "0c9700dcb298c92b239036fd9c28a872f59405a0284e2f484937b4ffea857209",
+    "deploy/router/entrypoint.sh": "f93b9eae1f5ef0d2d4efb75310bcde108edea1e01a4b43bb2793115e69776f4a",
+    "deploy/router/health.sh": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369",
+    "deploy/router/wrappers.sh": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+    "deploy/router/README.md": "031706b286cccd02d28803f711639c3427f2736134c6524242dfa09d18bb585b"
+  },
+  "source_after": {
+    "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "deploy/router/supervisor_image.py": "77d140e841eb5923f6f1bb375bb6d1fda472dc4d6715bae43d7acef08970329a",
+    "scripts/container_checks.py": "53ec803fc41919b10d4641a36da8aa159eca8908836cd91e33ecd1a16a539250",
+    "tests/unit/deploy/test_brain_image.py": "eb5ded091ba449a2f41bbcca83b3583b07a52f9af436d86841e227f9db82f02f",
+    "tests/unit/deploy/test_entrypoint_static.py": "dbf6c5e75400fa880e72ca8d9423c19dab53a9625a6abfb3fabcf760f0747448",
+    "deploy/router/.dockerignore": "cb7c958532f20ae212e7c41c3ffbf2dfba6cea3150355bac8526ea7d90a46fda",
+    "deploy/router/Dockerfile": "0c9700dcb298c92b239036fd9c28a872f59405a0284e2f484937b4ffea857209",
+    "deploy/router/entrypoint.sh": "f93b9eae1f5ef0d2d4efb75310bcde108edea1e01a4b43bb2793115e69776f4a",
+    "deploy/router/health.sh": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369",
+    "deploy/router/wrappers.sh": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+    "deploy/router/README.md": "031706b286cccd02d28803f711639c3427f2736134c6524242dfa09d18bb585b"
+  },
+  "identity_held": true,
+  "literal_selectors": {
+    "tests/unit/deploy/test_brain_image.py": [
+      "test_brain_refuses_exported_forbidden_name_even_with_empty_value",
+      "test_pid1_builtin_gate_refuses_before_copy_or_external_command",
+      "test_public_deploy_key_allowed_but_no_environment_inheritance",
+      "test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service",
+      "test_runner_cannot_acquire_core_or_privileged_groups",
+      "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+      "test_unknown_or_duplicate_provider_selection_is_closed",
+      "test_writable_or_ambiguous_mount_is_not_read_only",
+      "test_exact_mount_required_and_duplicate_mounts_refused",
+      "test_receipt_never_substitutes_for_actual_signed_export_installer",
+      "test_extra_descriptor_cannot_be_granted_to_any_other_service",
+      "test_attestd_inherited_descriptor_must_be_explicit_native_fd",
+      "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "test_unmeasured_brain_checks_remain_unqualified_and_cannot_alias_old_c1",
+      "test_kernel_source_identity_pin_tracks_final_image_bytes",
+      "test_local_arm_control_runner_refuses_emulation_before_creating_any_resource",
+      "test_native_architecture_alias_is_measured_without_running_an_image"
+    ],
+    "tests/unit/deploy/test_entrypoint_static.py": [
+      "test_preserved_012_security_functions_are_byte_exact",
+      "test_top_key_copy_unset_and_small_fd3_wire_never_export_or_echo_keys",
+      "test_pid1_first_supervisor_then_retained_35_plus8_fallback",
+      "test_image_identities_groups_directory_modes_and_closed_build_context",
+      "test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive",
+      "test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean",
+      "test_actual_dash_auth_fallback_with_synthetic_owner_mode_facts",
+      "test_strict_modes_fallback_guards_both_written_key_paths_and_all_ancestors"
+    ]
+  },
+  "reserved_request_absent": true,
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "scripts/container_checks.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_entrypoint_static.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "scripts/container_checks.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_entrypoint_static.py"
+      ],
+      "exit": 0,
+      "stdout": "5 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\mypy-image",
+        "deploy/router/supervisor.py",
+        "deploy/router/supervisor_image.py",
+        "scripts/container_checks.py",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_entrypoint_static.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 5 source files\n",
+      "stderr": ""
+    }
+  ],
+  "native_tests_run": false,
+  "phase_accepted": false,
+  "prior_failed_receipts": [
+    "image-static-20261030.json",
+    "image-static-20261030-r1.json"
+  ],
+  "prior_terminal_failure": "mypy fake selector BaseSelector incompatible with inferred DefaultSelector; corrected cast only"
+}

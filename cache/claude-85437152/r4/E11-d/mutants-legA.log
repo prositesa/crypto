@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q mutd/test_mut_e11d.py -q -s -p no:cacheprovider
+CONTROL-BEFORE rc=4 :: no tests ran in 3.83s
+F
+=================================== FAILURES ===================================
+_________________________________ test_mutants _________________________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_mutants0')
+
+    def test_mutants(tmp_path: Path) -> None:
+        scratch = tmp_path
+        oracles = tuple(dict.fromkeys(node for *_, nodes in MUTANTS for node in nodes))
+        code, lines = _run(oracles, scratch / "cb")
+        print(f"CONTROL-BEFORE rc={code} :: {' | '.join(lines)}", flush=True)
+>       assert code == 0
+E       assert 4 == 0
+
+mutd/test_mut_e11d.py:317: AssertionError
+=========================== short test summary info ============================
+FAILED mutd/test_mut_e11d.py::test_mutants - assert 4 == 0
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T03:39:25.397606+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143612, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 1745, \"directories\": 171, \"skipped\": 0}", "files": 1745, "directories": 171, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 6.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "mutd/test_mut_e11d.py::test_mutants", "kind": "failed", "fingerprint": "c368862917739e96aed54fa65e0e6d1c08d5dc3d484e1e9b6aeb1f67fbcd8827", "lines": ["E       assert 4 == 0"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: mutd/test_mut_e11d.py::test_mutants
+RED E11-d-MUT: pytest-A: 3 finding(s)

@@ -22,7 +22,6 @@ from tests.unit.execution.e11_support import (
     sim_clock,
     sim_entry,
     sim_venue,
-    submit,
 )
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.sim.exchange import SimWriteStatus
@@ -84,21 +83,22 @@ def test_m78_crash_after_submit_before_response_does_not_duplicate(tmp_path: Pat
         intent = sim_entry(0)[0]
         rig.crash.point = CrashPoint.CP2B
         with pytest.raises(SimulatedCrash):
-            submit(rig.engine(), intent, rig.deadline())
+            rig.submit(rig.engine(), intent)
         record = stored(rig)
         cid = record.client_id
         assert cid is not None
         assert rig.sink.dispatch_state(record.key) == "SENT"
         assert posts(rig) == [cid]
         assert rig.events.of(record.key) == ["TX1", "TX2", "WRITE"]
-        # Restart: a new boot over the same Store. The SENT row is reconciliation's (found by
-        # its client id at the venue); nothing is sent again.
+        # Restart: a new engine instance over the same Store (the kernel boot is kept, as in a
+        # supervisor restart of core). The SENT row is reconciliation's (found by its client
+        # id at the venue); nothing is sent again.
         restarted = rig.engine()
         resumed = asyncio.run(restarted.resume())
         assert [(item.status, item.client_id, item.order_state) for item in resumed] == [
             (ExecStatus.UNKNOWN_OUTCOME, cid, None)
         ]
-        again = submit(restarted, intent, rig.deadline())
+        again = rig.submit(restarted, intent)
         assert (again.status, again.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
         assert posts(rig) == [cid]  # exactly one order: no second POST in the request log
         assert rig.venue.write_status(cid) is SimWriteStatus.SENT
@@ -142,7 +142,7 @@ def test_rc_ft02_crash_before_the_venue_never_resends(tmp_path: Path, variant: s
         else:
             engine._writes = LostWrites(rig)  # type: ignore[assignment]
         with pytest.raises(SimulatedCrash):
-            submit(engine, intent, rig.deadline())
+            rig.submit(engine, intent)
         record = stored(rig)
         cid = record.client_id
         assert cid is not None
@@ -164,7 +164,7 @@ def test_rc_ft02_crash_before_the_venue_never_resends(tmp_path: Path, variant: s
                 (ExecStatus.UNKNOWN_OUTCOME, cid)
             ]
             assert rig.publisher.o2_states == []
-        again = submit(restarted, intent, rig.deadline())
+        again = rig.submit(restarted, intent)
         assert again.status is ExecStatus.DUPLICATE
         assert posts(rig) == []
         assert rig.venue.write_status(cid) is SimWriteStatus.NEVER_SENT
@@ -190,7 +190,7 @@ def test_rc_ft03_indeterminate_answer_is_unknown_with_the_cid_and_never_resent(
         rig.venue.faults = fault(kind)
         intent = sim_entry(0)[0]
         engine = rig.engine()
-        report = submit(engine, intent, rig.deadline())
+        report = rig.submit(engine, intent)
         record = stored(rig)
         cid = record.client_id
         assert cid is not None
@@ -204,7 +204,7 @@ def test_rc_ft03_indeterminate_answer_is_unknown_with_the_cid_and_never_resent(
         found = venue_order(rig, cid)
         assert found.snapshot is not None
         assert found.snapshot.client_id == cid
-        assert submit(engine, intent, rig.deadline()).status is ExecStatus.DUPLICATE
+        assert rig.submit(engine, intent).status is ExecStatus.DUPLICATE
         assert asyncio.run(rig.engine().resume())[0].status is ExecStatus.UNKNOWN_OUTCOME
         assert posts(rig) == [cid]
 
@@ -219,7 +219,7 @@ def test_rc_ft04_retryable_refusal_fails_the_entry_without_a_retry(
         rig.venue.faults = fault(kind)
         intent = sim_entry(0)[0]
         engine = rig.engine()
-        report = submit(engine, intent, rig.deadline())
+        report = rig.submit(engine, intent)
         record = stored(rig)
         assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.REJECTED)
         assert [(call.executed, call.outcome) for call in rig.venue.log] == [
@@ -227,7 +227,7 @@ def test_rc_ft04_retryable_refusal_fails_the_entry_without_a_retry(
         ]
         core = rig.venue.cores[record.instrument]
         assert core.orders == {}
-        assert submit(engine, intent, rig.deadline()).status is ExecStatus.DUPLICATE
+        assert rig.submit(engine, intent).status is ExecStatus.DUPLICATE
         assert len(rig.venue.log) == 1
 
 
@@ -239,7 +239,7 @@ def test_rc_ft05_query_lag_inside_the_settle_window_gives_no_early_absent_or_res
     with store_rig(tmp_path) as rig:
         intent = sim_entry(0)[0]
         engine = rig.engine()
-        report = submit(engine, intent, rig.deadline())
+        report = rig.submit(engine, intent)
         record = stored(rig)
         cid = record.client_id
         assert cid is not None
@@ -257,7 +257,7 @@ def test_rc_ft05_query_lag_inside_the_settle_window_gives_no_early_absent_or_res
         ]
         assert rig.publisher is not None
         assert rig.publisher.o2_states == []
-        assert submit(restarted, intent, rig.deadline()).status is ExecStatus.DUPLICATE
+        assert rig.submit(restarted, intent).status is ExecStatus.DUPLICATE
         assert posts(rig) == [cid]
         assert rig.sink.dispatch_state(record.key) == "SENT"
 
@@ -269,21 +269,21 @@ def test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop(tmp_pat
         rig.venue.faults = fault(FaultKind.CLOCK_SKEW)
         first = sim_entry(0)[0]
         engine = rig.engine()
-        report = submit(engine, first, rig.deadline())
+        report = rig.submit(engine, first)
         assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.REJECTED)
         assert [(call.executed, call.outcome) for call in rig.venue.log] == [
             (False, OutcomeClass.AUTH_OR_CLOCK)
         ]
-        assert submit(engine, first, rig.deadline()).status is ExecStatus.DUPLICATE
+        assert rig.submit(engine, first).status is ExecStatus.DUPLICATE
         # The clock round marks the exchange clock untrusted: entries are blocked (K3).
         rig.uncertainty.value = None
         second = sim_entry(1)[0]
-        blocked = submit(engine, second, rig.deadline())
+        blocked = rig.submit(engine, second)
         assert (blocked.status, blocked.code) == (ExecStatus.REFUSED, RiskCode.CLOCK_SKEW)
         assert rig.sink.dispatch_state(key_of(1)) is None
         assert len(rig.venue.log) == 1
         rig.uncertainty.value = 100_000_000  # resynced
-        resumed = submit(engine, second, rig.deadline())
+        resumed = rig.submit(engine, second)
         assert resumed.status is not ExecStatus.REFUSED
         assert len(rig.venue.log) == 2
         assert posts(rig).count(stored(rig).client_id) == 1
@@ -295,13 +295,13 @@ def test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission(tmp_path: Pat
     with store_rig(tmp_path) as rig:
         intent = sim_entry(0)[0]
         engine = rig.engine()
-        assert submit(engine, intent, rig.deadline()).status is ExecStatus.UNKNOWN_OUTCOME
+        assert rig.submit(engine, intent).status is ExecStatus.UNKNOWN_OUTCOME
         for restart in (False, True):
             current = rig.engine() if restart else engine
             assert rig.admission is not None
             # A re-admission would answer this refusal: the durable row answers first.
             rig.admission.refusal = RiskCode.LIMIT_LEVERAGE
-            repeat = submit(current, intent, rig.deadline())
+            repeat = rig.submit(current, intent)
             assert (repeat.status, repeat.code) == (
                 ExecStatus.DUPLICATE,
                 RiskCode.DUPLICATE_INTENT,
@@ -316,6 +316,7 @@ def test_rc_ft20_double_dispatch_of_one_intent_is_one_post(tmp_path: Path) -> No
     with store_rig(tmp_path) as rig:
         intent = sim_entry(0)[0]
         engine = rig.engine()
+        rig.answer(intent)  # the intake answers once; the engine rechecks under its lock
 
         async def burst() -> list[ExecStatus]:
             reports = await asyncio.gather(

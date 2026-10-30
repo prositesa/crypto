@@ -2,7 +2,9 @@
 
 No LIVE authority, network or exchange truth: the gate is a synthetic spy, the risk admission
 is a synthetic owner that commits TX1 through the actual DbJournal.reserve, and the OMS ports
-are recording spies over the original E2 machine. The face rebuilds every frame with the same
+are recording spies over the original E2 machine. As in the service, the intake answered the
+intent before its submit (a RiskGate spy answering the fixture's own approval); the engine only
+rechecks that answer. The face rebuilds every frame with the same
 domain builder the engine used for the stored row (PR20 review M1), so a send happens only when
 the rebuilt frame hashes equal to the stored gate_request_sha256.
 """
@@ -21,12 +23,12 @@ import pytest
 from tests.unit.adapters.binance.test_trade_face import PIN, GateData, RegistryData
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
-from tests.unit.execution.e11_support import UnusedGate, Vacant
+from tests.unit.execution.e11_support import AnsweringGate, Vacant
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_tx1 import publication
 from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
 from tests.unit.risk.input_support import make_spec
-from tests.unit.risk.support import make_intent
+from tests.unit.risk.support import make_intent, make_verdict
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.adapters.binance.trade_face import BinanceTradeFace, RegistryBinding, RegistryInput
@@ -41,7 +43,7 @@ from trader.execution.engine import (
     request_id,
     stored_horizon_ns,
 )
-from trader.execution.intake import IntentIntake
+from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition
 from trader.execution.rate import RateGovernor, VenueRatePolicy
 from trader.risk.prepared import EntryCommitted, PreparedEntry
@@ -74,6 +76,7 @@ from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import UNSEALED
 from trader_domain.risk_reservations import ReservationPhase
 from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -96,8 +99,9 @@ DEADLINE = 12_000_000_000
 """The caller's last monotonic handoff time."""
 
 
-def native() -> tuple[TradeIntent, ApprovedOrderIntent]:
-    """A LIVE-book MANUAL entry and its sealed approval (the face serves the LIVE book only)."""
+def native() -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
+    """A LIVE-book MANUAL entry, its sealed approval and the RiskGate answer that carries it
+    (the face serves the LIVE book only)."""
     original = make_intent(book=RiskBook.LIVE.value)
     intent = TradeIntent.model_validate(
         {
@@ -110,13 +114,16 @@ def native() -> tuple[TradeIntent, ApprovedOrderIntent]:
             "authority_scope": None,
         }
     )
-    # The E2 plan fixture's approval (MANUAL provenance), bound to this LIVE intent.
+    # The E2 plan fixture's approval (MANUAL provenance), bound to this LIVE intent and its
+    # verdict.
+    verdict = make_verdict(intent_id=intent.intent_id, book=intent.book, venue=intent.venue)
     template = plan_cases.approval()
     approved = ApprovedOrderIntent.model_validate(
         template.model_copy(
             update={
                 "intent_id": intent.intent_id,
                 "book": RiskBook.LIVE,
+                "verdict_hash": verdict.verdict_hash,
                 "approval_hash": UNSEALED,
             }
         ).model_dump()
@@ -124,7 +131,7 @@ def native() -> tuple[TradeIntent, ApprovedOrderIntent]:
     assert approved.book is RiskBook.LIVE
     assert approved.provenance is not None
     assert approved.provenance.origin is intent.origin
-    return intent, approved
+    return intent, approved, GateAnswer(verdict=verdict, approval=approved)
 
 
 def scope_of(approved: ApprovedOrderIntent) -> VenueScope:
@@ -290,6 +297,7 @@ class Rig:
     publisher: Publisher
     gate: GateData
     face: BinanceTradeFace
+    intake: IntentIntake
 
     def engine(
         self,
@@ -312,7 +320,7 @@ class Rig:
             oms=self.publisher,
             outcomes=self.publisher,
             occupancy=Vacant() if occupancy is None else occupancy,
-            intake=IntentIntake(UnusedGate()) if intake is None else intake,
+            intake=self.intake if intake is None else intake,
             timing=TIMING,
             boot_id=BOOT,
         )
@@ -332,7 +340,10 @@ def engine_rig(tmp_path: Path) -> Iterator[Rig]:
         runtime.open_writer(
             core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
         )
-        intent, approved = native()
+        intent, approved, answer = native()
+        # The service step before the submit: the intake answered this intent.
+        intake = IntentIntake(AnsweringGate({intent.intent_id: answer}))
+        assert asyncio.run(intake.evaluate(intent, OccupiedInstruments({}))).answer == answer
         scope = scope_of(approved)
         gate = GateData()
         row = row_for(scope.segment, WriteOperation.ORDER_NEW)
@@ -357,6 +368,7 @@ def engine_rig(tmp_path: Path) -> Iterator[Rig]:
             Publisher(),
             gate,
             face,
+            intake,
         )
     finally:
         runtime.close()
@@ -786,10 +798,15 @@ class NativePlans:
 
 
 def native_engine(
-    risk: HandoffRig, writes: AnsweringWrites, orders: Orders
+    risk: HandoffRig, writes: AnsweringWrites, orders: Orders, intent: TradeIntent
 ) -> tuple[ExecEngine, NativeAdmission]:
-    """The ExecEngine over the actual risk TX1, OMS and native publication of ONE Store."""
+    """The ExecEngine over the actual risk TX1, OMS and native publication of ONE Store; the
+    real RiskEngine answered ``intent`` through the intake first, as the service does."""
     journal = risk.runtime.journal
+    intake = IntentIntake(risk.engine)
+    answered = asyncio.run(intake.evaluate(intent, OccupiedInstruments({})))
+    assert answered.answer is not None
+    assert answered.answer.approval is not None
     oms = OMS(journal)
     admission = NativeAdmission(risk)
     engine = ExecEngine(
@@ -804,7 +821,7 @@ def native_engine(
         oms=oms,
         outcomes=NativeOmsPublication(oms, risk.durable),
         occupancy=Vacant(),
-        intake=IntentIntake(risk.engine),
+        intake=intake,
         timing=TIMING,
         boot_id=BOOT,
     )
@@ -853,7 +870,7 @@ def test_engine_commits_through_the_real_oms_and_native_publication_on_one_store
             OutcomeClass.ACCEPTED if case == "ack" else OutcomeClass.REJECTED,
             snapshot_of(orders, OrderStatus.NEW) if case == "ack" else None,
         )
-        engine, admission = native_engine(risk, writes, orders)
+        engine, admission = native_engine(risk, writes, orders, intent)
         deadline = START_MONO if case == "never_sent" else DEADLINE
         report = asyncio.run(engine.submit(intent, deadline_ns=deadline))
         record = admission.committed[0]

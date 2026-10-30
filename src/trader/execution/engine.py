@@ -16,7 +16,9 @@ One submit (P5 section 2 steps 3-7):
    RISK.STATE_NOT_RESTORED), and the RiskGate recheck (H5-02): an intent the intake already
    answered is judged again through IntentIntake.recheck, and the RiskGate itself decides
    whether valid_until passed or the limit hash, kill state or position moved (it returns the
-   identical prior when nothing moved). Only that rechecked approval may be dispatched;
+   identical prior when nothing moved). Only that rechecked approval may be dispatched. An
+   intent the intake never answered is refused RISK.STATE_NOT_RESTORED before the admission:
+   the engine never evaluates risk outside the intake (P5 E11 "Must not");
 2. admission (risk prepare); a refusal ends with no row;
 3. the E2 plan; its request is built ONCE by trader_domain.binance_write, the same builder the
    trade face uses, and its canonical bytes and SHA-256 become the row's stored request and
@@ -288,6 +290,10 @@ class ExecEngine:
         self._timing = timing
         self._bounds = acceptance_bounds(timing)
         self._boot_id = boot_id
+        # This process instance has begun a submit: from then on a row may be in flight, so
+        # resume() is refused. The kernel boot id cannot tell this (a supervisor restart of
+        # core keeps it), so it never decides which rows resume may settle.
+        self._submitted = False
         self._locks: dict[InstrumentKey, asyncio.Lock] = {}
 
     @property
@@ -311,6 +317,7 @@ class ExecEngine:
         self, intent: TradeIntent, *, deadline_ns: int
     ) -> ExecutionReport:
         """Run one entry intent once; ``deadline_ns`` is the last monotonic handoff time."""
+        self._submitted = True
         if type(intent) is not TradeIntent or intent.action not in NEW_TRADE_ACTIONS:
             raise ExecEngineError("EXEC_ENTRY_INTENT_REQUIRED")
         if type(deadline_ns) is not int or deadline_ns < 0:
@@ -342,7 +349,7 @@ class ExecEngine:
                 ):
                     # The envelope's declared origin must be the intent's own origin.
                     raise ExecEngineError("EXEC_APPROVAL_BINDING_REFUSED")
-                if rechecked is not None and approved.approval_hash != rechecked.approval_hash:
+                if approved.approval_hash != rechecked.approval_hash:
                     # Only the approval the RiskGate recheck answered may reach TX1.
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
@@ -355,8 +362,9 @@ class ExecEngine:
                     return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
             return await self._handoff(stored)
 
-    async def _preconditions(self, intent: TradeIntent) -> ApprovedOrderIntent | RiskCode | None:
-        """Manual lock, one-way netting and the H5-02 recheck; the rechecked approval or None."""
+    async def _preconditions(self, intent: TradeIntent) -> ApprovedOrderIntent | RiskCode:
+        """Manual lock, one-way netting and the H5-02 recheck: the rechecked approval, or the
+        code that ends the submit before the admission."""
         try:
             occupancy = self._occupancy.occupied(intent)
         except ValueError:
@@ -368,7 +376,9 @@ class ExecEngine:
             return refusal
         prior = self._intake.latest(intent)
         if prior is None:
-            return None
+            # The intake never answered this intent (or its answer did not survive a restart).
+            # The admission would then decide risk itself, an evaluate outside the intake.
+            return RiskCode.STATE_NOT_RESTORED
         if prior.answer is not None:
             prior = await self._intake.recheck(prior, occupancy)
         return _answered(prior)
@@ -471,16 +481,26 @@ class ExecEngine:
         return self._observed(record, observation)
 
     async def resume(self) -> tuple[ExecutionReport, ...]:
-        """Restart scan of this engine's own PRIMARY entry rows (P5 S3; O2 "restart finds no
-        tx2"). Called once at start, before the first submit.
+        """Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2
+        "restart finds no tx2"). It runs at start, before this instance's first submit, and is
+        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit began, because a row of THIS instance
+        may then be in flight.
 
-        A CREATED row stored under an EARLIER boot never committed TX2, so no byte of it can
-        have left (TX2 is write-ahead of every venue write): the never-sent O2 outcome publishes
-        REJECTED and releases its reservation. A SENT row stays for reconciliation
-        (UNKNOWN_OUTCOME with its cid): nothing is sent, resent or released here. A row of THIS
-        boot, a settled row, a reduce-only row (the Guard's) and every other purpose, kind or
-        sink is never touched.
+        Before the first submit no row is in flight: the instance that stored it is gone (the
+        Store has one writer process), whether the kernel boot changed (a host reboot) or not
+        (a supervisor restart of core). tx2_boot_id is the KERNEL boot id (P5 plan, the signing
+        gate's write path, step 2), so it never tells one instance from the next and decides
+        nothing here.
+
+        A CREATED row never committed TX2, so no byte of it can have left (TX2 is write-ahead of
+        every venue write): the never-sent O2 outcome publishes REJECTED and releases its
+        reservation. A SENT row stays for reconciliation (UNKNOWN_OUTCOME with its cid): nothing
+        is sent, resent or released here. A settled row, a reduce-only row (the Guard's) and
+        every other purpose, kind or sink is never touched. Repeating the scan before the first
+        submit is idempotent (an O2 row is settled, a SENT row is reported again).
         """
+        if self._submitted:
+            raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
         reports: list[ExecutionReport] = []
         for key in self._journal.load_keys():
             if key.purpose is not DispatchPurpose.PRIMARY:
@@ -493,7 +513,6 @@ class ExecEngine:
                 or record.reduce_only
                 or record.safety_exit
                 or record.journal_source != "DB"
-                or record.tx2_boot_id == self._boot_id
             ):
                 continue
             lock = self._locks.setdefault(record.instrument, asyncio.Lock())

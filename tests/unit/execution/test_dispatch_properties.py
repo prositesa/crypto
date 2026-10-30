@@ -1,54 +1,68 @@
-"""P-file 2: stateful dispatch properties DP-1..DP-9 over the real ExecEngine (P5 E11).
+"""P-file 2: stateful dispatch properties DP-1..DP-11 over the real ExecEngine (P5 E11).
 
-A RuleBasedStateMachine drives the real ExecEngine and its real dispatcher over the E10
-SimExchange (the same VenueWrites port, the FakeBinance fault statuses) and the in-memory
-sink (MemoryJournal, the DbJournal CAS model that survives a restart like the FULL Store).
-The admission is synthetic (TX1 = the sink reserve of the engine's own record) and the OMS
-ports record over the original E2 machine. Rules: submit a new decision, submit the same
-decision again, a late submit, refuse/drop/indeterminate venue answers, liquidity, clock
-advance, clock trust, crash_at a crash point, restart. Reconciliation ticks, cancel entry, the
-TWAP slice and foreign orders need E13/E12/E14 and join this machine there.
+A RuleBasedStateMachine drives the real ExecEngine, its real dispatcher and the REAL
+BinanceTradeFace over the in-memory FakeBinance (E6) and the in-memory sink (MemoryJournal, the
+DbJournal CAS model that survives a restart like the FULL Store); see face_support. Two USD-M
+instruments, ownership facts from the sink and the venue, so one-way netting refuses a second
+entry while a reservation, a working order or a position exists on the instrument. As in the
+service, the intake answers every decision before its submit (the engine only rechecks it).
 
-The invariants are read from the venue request log and the sink spy. The original DP-1..DP-9
-texts are not in the retained plan; these are the ADOPTED definitions (E11 catalogue):
-- DP-1 one POST per dispatch key: at most one venue write per key and per client id, across
-  crashes and restarts;
-- DP-2 a venue write exists only for a row that left CREATED;
+Rules: submit a new decision, submit the same decision again, a late submit; venue answers
+(refused, dropped, indeterminate, connect failure) and gate answers (refused, NOT_READY); fills
+(a scripted fill of the next decision's IOC entry); stream events (the venue's user stream,
+delivered in order); clock advance and trust; crash_at a crash point; restart, keeping the
+kernel boot (a supervisor restart of core) or not (a host reboot).
+
+Deferred, with the component each needs (ADOPTED clarification, E11): the reconciliation tick
+and query lag (E13 Recon: only reconciliation reads orders back; the face's VenueResult carries
+no snapshot, so an accepted entry stays SENT for it); feeding stream events to the OMS (the
+Binance user-stream decoder to OrderEvent does not exist yet: src/trader/adapters/binance has no
+ORDER_TRADE_UPDATE parser, sbox stream.attach is SI work); cancel entry (E12 Guard), the TWAP
+slice (E14) and the foreign order (E13). The real OMS needs the FULL Store (face_support).
+
+Invariants (ADOPTED definitions, E11 catalogue), read from the venue's request log, the frames
+handed to the gate, the venue's user stream and the sink spy:
+- DP-1 one POST per dispatch key: at most one gate frame per key and one venue POST per client
+  id, across crashes and restarts;
+- DP-2 a gate frame exists only for a row that left CREATED;
 - DP-3 write-ahead order by sink spy: per key the events are a prefix of TX1, TX2, WRITE;
-- DP-4 a CREATED row has no venue write and the venue's write.status says NEVER_SENT;
+- DP-4 a CREATED row has no gate frame and no venue request;
 - DP-5 the never-sent O2 runs only on a CREATED row that no byte left;
 - DP-6 a report carries verified state only: RECORDED with the committed state, UNKNOWN_OUTCOME
   with the row's client id and no state, NOT_SENT only for an unsent row, codes are RiskCodes;
 - DP-7 a duplicate submit reaches neither the admission nor the venue;
-- DP-8 no venue write at or after the row's stored send cutoff;
-- DP-9 a boot never sends a row stored by another boot, and resume publishes O2 only for a
-  CREATED row of an earlier boot.
+- DP-8 no gate frame at or after the row's stored send cutoff;
+- DP-9 an engine instance sends only rows it stored itself, under its own kernel boot id, and
+  its restart scan leaves no CREATED row: O2 for every CREATED row of an earlier instance,
+  whether the kernel boot changed or not;
+- DP-10 one-way netting: at most one row per instrument holds its reservation (CREATED or
+  SENT), and a decision on an owned instrument is refused POSITION_CONFLICT without a row;
+- DP-11 the venue's user stream speaks only of orders whose rows left CREATED and were handed
+  to the gate, never fills above the row's quantity or above its BUY limit, and per order its
+  cumulative quantity never decreases.
 """
 
 import asyncio
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from hypothesis import settings
 from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, rule
 
-from tests.unit.execution.e11_support import (
-    TIMING,
-    CrashPoint,
-    MemoryJournal,
-    SimRig,
-    SimulatedCrash,
-    fault,
-    observe,
-    sim_clock,
-    sim_entry,
-    sim_venue,
+from tests.contract.venue.faults import FaultKind
+from tests.contract.venue.wire_facts import ScriptFill
+from tests.unit.execution.e11_support import CrashPoint, MemoryJournal, SimulatedCrash, sim_clock
+from tests.unit.execution.face_support import (
+    BOUNDS,
+    FaceRig,
+    GateAnswerKind,
+    entry_of,
+    face_entry,
+    fake_binance,
 )
-from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.adapters.sim.exchange import SimWriteStatus
-from trader.adapters.sim.scripts import FaultKind
 from trader.execution.dispatch import send_window
-from trader.execution.engine import ExecEngine, ExecStatus, ExecutionReport, acceptance_bounds
+from trader.execution.engine import ExecEngine, ExecStatus, ExecutionReport
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
@@ -57,23 +71,25 @@ from trader_domain.risk_codes import RiskCode
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-BOUNDS = acceptance_bounds(TIMING)
+    from trader_domain.venues import InstrumentKey
+
 MAX_DECISIONS = 12
 FAULTS = (
-    FaultKind.DROP_RESPONSE,
-    FaultKind.HTTP_503_UNKNOWN,
-    FaultKind.ERROR_1006,
-    FaultKind.WRITE_UNKNOWN,
-    FaultKind.REFUSE_503,
-    FaultKind.REFUSE_1008,
-    FaultKind.CLOCK_SKEW,
-    FaultKind.GATE_DOWN,
-    FaultKind.CONNECT_FAIL,
+    FaultKind.DROP_RESPONSE.value,
+    FaultKind.HTTP_503_UNKNOWN.value,
+    FaultKind.ERROR_1006.value,
+    FaultKind.ERROR_1007.value,
+    FaultKind.REFUSE_503.value,
+    FaultKind.REFUSE_1008.value,
+    FaultKind.CONNECT_FAIL.value,
+    GateAnswerKind.REFUSED,
+    GateAnswerKind.NOT_READY,
 )
+LIVE_STATES = frozenset({"CREATED", "SENT"})
 
 
 def key_of(serial: int) -> DispatchKey:
-    return DispatchKey(sim_entry(serial)[0].intent_id, DispatchPurpose.PRIMARY, 0, 0)
+    return DispatchKey(face_entry(serial).intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
 
 
 class DispatchMachine(RuleBasedStateMachine):
@@ -81,52 +97,77 @@ class DispatchMachine(RuleBasedStateMachine):
         super().__init__()
         self.clock = sim_clock()
         self.sink = MemoryJournal()
-        self.rig = SimRig(self.clock, sim_venue(self.clock), self.sink, WRITE_TABLE)
+        self.rig = FaceRig(self.clock, fake_binance(self.clock), self.sink)
         self.loop = asyncio.new_event_loop()
         self.o2: list[tuple[DispatchKey, str | None]] = []
+        self.netting: list[DispatchKey] = []
+        self.delivered = 0
+        self.cumulative: dict[str, Decimal] = {}
         self.engine = self._boot()
         self.decisions = 0
-        self.frames = 1
 
     def teardown(self) -> None:
         self.loop.close()
 
-    def _boot(self) -> ExecEngine:
+    def _boot(self, *, reboot: bool = False) -> ExecEngine:
         if self.rig.publisher is not None:
             self.o2.extend(self.rig.publisher.o2_states)
-        engine = self.rig.engine()
+        engine = self.rig.engine(reboot=reboot)
         before = {key: self.sink.dispatch_state(key) for key in self.sink.load_keys()}
         reports = self.loop.run_until_complete(engine.resume())
-        boot = self.rig.boot_id()
+        instance = self.rig.instance()
         for report in reports:
             key = DispatchKey(report.intent_id, DispatchPurpose.PRIMARY, 0, 0)
             record = self.sink.record(key)
             assert record is not None
-            assert record.tx2_boot_id != boot  # DP-9
+            stored_by = [row[2] for row in self.rig.events.rows if row[:2] == ("TX1", key)]
+            assert stored_by
+            assert instance not in stored_by  # DP-9: rows of an earlier instance only
             if report.status is ExecStatus.NOT_SENT:
                 assert before[key] == "CREATED"  # DP-9: O2 only for an unsent earlier row
             else:
                 assert report.status is ExecStatus.UNKNOWN_OUTCOME
                 assert (before[key], report.client_id) == ("SENT", record.client_id)
+        # DP-9: whatever the kernel boot, the scan leaves no CREATED row behind.
+        assert all(self.sink.dispatch_state(key) != "CREATED" for key in self.sink.load_keys())
         return engine
 
-    def _writes(self) -> list[tuple[str, DispatchKey, str, int]]:
+    def _frames(self) -> list[tuple[str, DispatchKey, str, int]]:
         return [row for row in self.rig.events.rows if row[0] == "WRITE"]
 
+    def _posts(self) -> list[str | None]:
+        return [item.client_id for item in self.rig.venue.log if item.method == "POST"]
+
+    def _live(self, instrument: "InstrumentKey") -> list[DispatchKey]:
+        rows = []
+        for key in self.sink.load_keys():
+            record = self.sink.record(key)
+            assert record is not None
+            if record.instrument == instrument and self.sink.dispatch_state(key) in LIVE_STATES:
+                rows.append(key)
+        return rows
+
     def _submit(self, serial: int, *, late: bool = False) -> None:
-        intent = sim_entry(serial)[0]
-        key = key_of(serial)
+        entry = face_entry(serial)
+        intent, key = entry.intent, entry.key
         existed = self.sink.dispatch_state(key) is not None
+        owned = self.rig.occupancy.owners().get(intent.instrument_key) is not None
         assert self.rig.admission is not None
         admits = len(self.rig.admission.admits)
-        writes = len(self._writes())
-        deadline = self.clock.monotonic_ns() if late else self.rig.deadline()
+        frames, posts = len(self._frames()), len(self._posts())
+        deadline = (
+            self.clock.monotonic_ns() if late else self.clock.monotonic_ns() + 1_000 * (NS_PER_MS)
+        )
         try:
+            # The service step: the intake answers (an exact repeat replays its answer).
+            self.loop.run_until_complete(
+                self.rig.intake.evaluate(intent, self.rig.occupancy.occupied(intent))
+            )
             report = self.loop.run_until_complete(self.engine.submit(intent, deadline_ns=deadline))
         except SimulatedCrash:
             self.loop.close()
             self.loop = asyncio.new_event_loop()
-            self.engine = self._boot()
+            self.engine = self._boot()  # a supervisor restart keeps the kernel boot
             return
         if existed:  # DP-7
             assert (report.status, report.code) == (
@@ -134,15 +175,23 @@ class DispatchMachine(RuleBasedStateMachine):
                 RiskCode.DUPLICATE_INTENT,
             )
             assert len(self.rig.admission.admits) == admits
-            assert len(self._writes()) == writes
+            assert (len(self._frames()), len(self._posts())) == (frames, posts)
+        elif owned:  # DP-10: one-way netting before the admission
+            assert (report.status, report.code) == (
+                ExecStatus.REFUSED,
+                RiskCode.POSITION_CONFLICT,
+            )
+            assert len(self.rig.admission.admits) == admits
+            assert (len(self._frames()), len(self._posts())) == (frames, posts)
+            self.netting.append(key)
         self._verified(key, report)
 
     def _verified(self, key: DispatchKey, report: ExecutionReport) -> None:
-        """DP-6 for one report against the durable row and the request log."""
+        """DP-6 for one report against the durable row and the gate frames."""
         assert report.code is None or type(report.code) is RiskCode
         record = self.sink.record(key)
         state = self.sink.dispatch_state(key)
-        wrote = any(row[1] == key for row in self._writes())
+        wrote = any(row[1] == key for row in self._frames())
         if report.status is ExecStatus.REFUSED:
             assert record is None
             return
@@ -160,7 +209,8 @@ class DispatchMachine(RuleBasedStateMachine):
             assert report.status is ExecStatus.RECORDED
             assert report.order_state is not None
             assert report.client_id == record.client_id
-            assert wrote
+            # Only a zero-byte refusal of the face itself settles REJECTED without a frame.
+            assert wrote or report.order_state is OrderState.REJECTED
 
     @precondition(lambda self: self.decisions < MAX_DECISIONS)
     @rule()
@@ -180,37 +230,57 @@ class DispatchMachine(RuleBasedStateMachine):
         self._submit(data.draw(st.integers(0, self.decisions - 1)))
 
     @rule(kind=st.sampled_from(FAULTS))
-    def venue_answer_fault(self, kind: FaultKind) -> None:
-        self.rig.venue.faults = fault(kind)
+    def venue_answer_fault(self, kind: str) -> None:
+        self.rig.gate.fault_next(kind)
 
-    @rule(liquid=st.booleans())
-    def market(self, liquid: bool) -> None:
-        self.frames += 1
-        observe(self.rig.venue, liquid=liquid, sequence=self.frames)
+    @precondition(lambda self: self.decisions < MAX_DECISIONS)
+    @rule(full=st.booleans())
+    def fills(self, *, full: bool) -> None:
+        """The venue fills the next decision's IOC entry at its limit (whole or half)."""
+        entry = face_entry(self.decisions)
+        quantity = entry.approved.quantity if full else entry.approved.quantity / 2
+        assert entry.approved.entry_price is not None
+        self.rig.venue.schedule_fills(
+            entry.client_id,
+            (ScriptFill(str(quantity), str(entry.approved.entry_price), "0", "USDT"),),
+        )
+
+    @rule()
+    def stream_events(self) -> None:
+        """Deliver the venue's pending user-stream events in order (DP-11 per order)."""
+        events = self.rig.venue.events["fapi"]
+        for event in events[self.delivered :]:
+            if event["e"] != "ORDER_TRADE_UPDATE":
+                continue
+            order = event["o"]
+            assert isinstance(order, dict)
+            cid, total = str(order["c"]), Decimal(str(order["z"]))
+            assert total >= self.cumulative.get(cid, Decimal(0))  # DP-11
+            self.cumulative[cid] = total
+        self.delivered = len(events)
 
     @rule(ms=st.integers(0, 1500))
     def advance_clock(self, ms: int) -> None:
         self.clock.advance_ns(ms * NS_PER_MS)
 
     @rule(trusted=st.booleans())
-    def clock_trust(self, trusted: bool) -> None:
+    def clock_trust(self, *, trusted: bool) -> None:
         self.rig.uncertainty.value = 100 * NS_PER_MS if trusted else None
 
     @rule(point=st.sampled_from(CrashPoint))
     def crash_at(self, point: CrashPoint) -> None:
         self.rig.crash.point = point
 
-    @rule()
-    def restart(self) -> None:
-        self.engine = self._boot()
+    @rule(reboot=st.booleans())
+    def restart(self, *, reboot: bool) -> None:
+        self.engine = self._boot(reboot=reboot)
 
     @invariant()
     def one_post_per_key_after_tx2_in_write_ahead_order(self) -> None:
-        writes = self._writes()
-        keys = [row[1] for row in writes]
+        keys = [row[1] for row in self._frames()]
         assert len(keys) == len(set(keys))  # DP-1
-        cids = [call.client_id for call in self.rig.venue.log if call.operation == "submit_order"]
-        assert len(cids) == len(set(cids))  # DP-1 on the venue's own log
+        posts = self._posts()
+        assert len(posts) == len(set(posts))  # DP-1 on the venue's own log
         for key in set(keys):
             assert self.sink.dispatch_state(key) != "CREATED"  # DP-2
         for key in self.sink.load_keys():
@@ -219,70 +289,114 @@ class DispatchMachine(RuleBasedStateMachine):
 
     @invariant()
     def created_rows_are_unsent_and_o2_is_only_theirs(self) -> None:
-        written = {row[1] for row in self._writes()}
+        framed = {row[1] for row in self._frames()}
+        posts = set(self._posts())
         for key in self.sink.load_keys():
             if self.sink.dispatch_state(key) == "CREATED":
                 record = self.sink.record(key)
                 assert record is not None
-                assert record.client_id is not None
-                assert key not in written  # DP-4
-                status = self.rig.venue.write_status(record.client_id)
-                assert status is SimWriteStatus.NEVER_SENT  # DP-4
+                assert key not in framed  # DP-4
+                assert record.client_id not in posts  # DP-4
         assert self.rig.publisher is not None
         for key, state in (*self.o2, *self.rig.publisher.o2_states):
             assert state == "CREATED"  # DP-5
-            assert key not in written  # DP-5
+            assert key not in framed  # DP-5
 
     @invariant()
-    def writes_end_before_the_cutoff_and_stay_in_their_boot(self) -> None:
-        for _, key, boot, mono in self._writes():
+    def frames_end_before_the_cutoff_and_stay_in_their_instance(self) -> None:
+        for _, key, instance, mono in self._frames():
             record = self.sink.record(key)
             assert record is not None
             cutoff, _ = send_window(record, BOUNDS)
             assert mono < cutoff  # DP-8
-            assert boot == record.tx2_boot_id  # DP-9
+            stored_by = [row[2] for row in self.rig.events.rows if row[:2] == ("TX1", key)]
+            assert stored_by == [instance]  # DP-9: the instance that stored it sent it
+            assert instance.split("#")[0] == record.tx2_boot_id  # DP-9: under its kernel boot
+
+    @invariant()
+    def one_live_row_per_instrument(self) -> None:
+        instruments = set()
+        for key in self.sink.load_keys():
+            record = self.sink.record(key)
+            assert record is not None
+            instruments.add(record.instrument)
+        for instrument in instruments:
+            assert len(self._live(instrument)) <= 1  # DP-10
+
+    @invariant()
+    def the_stream_speaks_only_of_sent_rows_within_their_limits(self) -> None:
+        by_cid = {}
+        for key in self.sink.load_keys():
+            record = self.sink.record(key)
+            assert record is not None
+            by_cid[record.client_id] = record
+        framed = {row[1] for row in self._frames()}
+        for event in self.rig.venue.events["fapi"]:
+            if event["e"] != "ORDER_TRADE_UPDATE":
+                continue
+            order = event["o"]
+            assert isinstance(order, dict)
+            record = by_cid.get(str(order["c"]))
+            assert record is not None  # DP-11: never an order without a row
+            assert record.key in framed  # DP-11: handed to the gate, so it left CREATED
+            assert self.sink.dispatch_state(record.key) != "CREATED"
+            assert record.quantity is not None
+            assert Decimal(str(order["z"])) <= record.quantity  # DP-11
+            if Decimal(str(order["l"])) > 0:
+                limit = entry_of(record.key).approved.entry_price
+                assert limit is not None
+                assert Decimal(str(order["L"])) <= limit  # DP-11: never above the BUY limit
 
 
 DispatchMachine.TestCase.settings = settings(stateful_step_count=20)
 TestDispatchProperties = DispatchMachine.TestCase
 
 
-def test_the_machine_reaches_writes_crashes_restarts_and_o2() -> None:
-    """A fixed rule walk: the invariants above are not vacuous (writes, a crash with its
-    restart, an O2 and a duplicate all happen and every invariant holds after each step)."""
+def test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2() -> None:
+    """A fixed rule walk: the invariants above are not vacuous (gate frames, a venue refusal,
+    a fill and its stream, netting refusals, crashes with same-boot restarts, a host reboot, O2
+    and a duplicate all happen and every invariant holds after each step)."""
     machine = DispatchMachine()
     checks: tuple[Callable[[], None], ...] = (
         machine.one_post_per_key_after_tx2_in_write_ahead_order,
         machine.created_rows_are_unsent_and_o2_is_only_theirs,
-        machine.writes_end_before_the_cutoff_and_stay_in_their_boot,
+        machine.frames_end_before_the_cutoff_and_stay_in_their_instance,
+        machine.one_live_row_per_instrument,
+        machine.the_stream_speaks_only_of_sent_rows_within_their_limits,
     )
     try:
         steps: tuple[Callable[[], None], ...] = (
-            machine.submit_new,
-            lambda: machine.crash_at(CrashPoint.CP2B),
-            machine.submit_new,
+            lambda: machine.venue_answer_fault(FaultKind.REFUSE_1008.value),
+            machine.submit_new,  # 0 BTC: refused by the venue, REJECTED, BTC free again
+            machine.submit_late,  # 1 ETH: at its cutoff, never sent, O2
             lambda: machine.crash_at(CrashPoint.CP1),
-            machine.submit_new,
-            machine.submit_late,
-            lambda: machine.venue_answer_fault(FaultKind.DROP_RESPONSE),
-            machine.submit_new,
-            lambda: machine.market(liquid=False),
-            machine.submit_new,
-            machine.restart,
+            machine.submit_new,  # 2 BTC: TX1, crash, same-boot restart, O2 by resume
+            lambda: machine.fills(full=True),
+            machine.submit_new,  # 3 ETH: filled IOC, UNKNOWN_OUTCOME, ETH owned
+            lambda: machine.crash_at(CrashPoint.CP2B),
+            machine.submit_new,  # 4 BTC: handed to the venue, crash, same-boot restart
+            machine.submit_new,  # 5 ETH: POSITION_CONFLICT
+            machine.submit_new,  # 6 BTC: POSITION_CONFLICT
+            lambda: machine.restart(reboot=True),
+            machine.stream_events,
         )
         for step in steps:
             step()
             for check in checks:
                 check()
         machine._submit(0)
-        writes = {row[1] for row in machine._writes()}
-        assert len(writes) == 4  # serials 0, 1, 4, 5 wrote; 2 crashed at CP-1, 3 was late
-        assert machine.rig.crash.fired == [CrashPoint.CP2B, CrashPoint.CP1]
-        assert machine.rig.boots == 4
-        states = {machine.sink.dispatch_state(key_of(n)) for n in range(6)}
-        assert states == {"SENT", "NOT_SENT", "OUTCOME"}
+        assert {row[1] for row in machine._frames()} == {key_of(0), key_of(3), key_of(4)}
+        assert len(machine._posts()) == 3
+        assert machine.rig.crash.fired == [CrashPoint.CP1, CrashPoint.CP2B]
+        assert (machine.rig.boots, machine.rig.instances) == (2, 4)
+        states = [machine.sink.dispatch_state(key_of(n)) for n in range(7)]
+        assert states == ["OUTCOME", "NOT_SENT", "NOT_SENT", "SENT", "SENT", None, None]
+        assert machine.netting == [key_of(5), key_of(6)]
         assert machine.rig.publisher is not None
         o2 = [key for key, _ in (*machine.o2, *machine.rig.publisher.o2_states)]
-        assert o2 == [key_of(2), key_of(3)]
+        assert o2 == [key_of(1), key_of(2)]
+        filled = face_entry(3)
+        assert machine.cumulative[filled.client_id] == filled.approved.quantity
+        assert machine.rig.venue.positions["fapi", "ETHUSDT"] > 0
     finally:
         machine.teardown()

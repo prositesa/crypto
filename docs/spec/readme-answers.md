@@ -4,6 +4,8 @@
 
 ## 2026-10-30 — Parallel Kimi supervision and quota resumption
 
+Later same-session user decision SUPERSEDES the follow-up instruction below: STOP all Kimi work. Automation paused and Kimi desktop/webbridge trees stopped; no automatic resume until a new user instruction. Earlier scheduling details below are historical.
+
 User explicitly directs Codex to supervise Kimi, assign bounded partial deliveries, review progress, and request continuation five hours after each quota stop. Codex, Claude and Kimi work in parallel on disjoint owned files; do not repeat completed implementation or unchanged passing checks. Existing task ownership must be checked before each assignment. This supersedes earlier no-message/no-new-follow-up wording only for Kimi supervision. Thread heartbeat `automation` is ACTIVE at five-hour observation intervals per the later same-session user correction (superseding thirty-minute checks); the five-hour delay is measured from a documented stop (or first current observation if unknown), without quota evasion or account switching. Product acceptance, LIVE, paid calls and router rules remain unchanged.
 
 Date: 2026-10-09. Source: the user's answers in chat. Rows not listed here are still open; "accept defaults" has NOT been given. The user asked that questions be asked in English from this point on.

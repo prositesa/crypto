@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.config.support import row
 from tests.unit.service.test_app import settings_at
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError

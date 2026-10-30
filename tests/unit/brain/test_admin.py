@@ -15,6 +15,7 @@ from pathlib import Path
 import pytest
 
 from tests.unit.brain import record_builders as old
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_budget import P, debit
 from tests.unit.brain.test_runtime import TREE, Channel, answer, connect, probe
 from tests.unit.config.support import HUMAN, row, valid_bootstrap

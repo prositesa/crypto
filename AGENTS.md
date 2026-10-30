@@ -240,7 +240,7 @@ and ask for access to the existing source, rather than claiming automatic contin
   the throwaway test container `trader-test` on the router: SSH `trader@172.31.0.3` with the Windows OpenSSH build
   (same agent key as above), aarch64, 16 cores, Python 3.14.8, its own empty `/data`, memory-max 6 GiB,
   `start-on-boot=no`. Run legs only through `scripts/linux_gate.py router-pytest --leg A|B -- <paths>` and
-  `router-gate` (PR #50, branch `claude/router-test-runner`, until it is merged): it copies a snapshot of tracked
+  `router-gate` (on main since PR #50, merged 2026-10-30): it copies a snapshot of tracked
   files, uses a cached venv under `/data/test-venv`, holds one lock (one run at a time), judges strictly and always
   removes its run directory. NEVER run tests in the product container `trader-vps` (172.31.0.2: market recordings
   and archive live there); the runner refuses it. If `trader-test` is stopped (after a router reboot), ask the user

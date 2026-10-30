@@ -299,3 +299,17 @@ def test_a_forward_jump_inside_the_window_restarts_it() -> None:
     rig.advance_s(16)
     started.estimator.measure_round(started.source)
     assert started.gate.state(started.estimator.estimate()) is ClockGateState.READY
+
+
+def test_an_unrestored_venue_in_the_safe_box_blocks_only_its_entries() -> None:
+    """AMENDMENT 5 for E13: UNRESTORED per venue blocks that venue's risk-increasing requests
+    (NTC.GUARD_BLOCKED); reads and protection still run and the start is DEGRADED."""
+    rig = recon_rig(protect=False, restart=True)
+    started = boot(rig)
+    started.box = SafeBoxStatus(SafeBoxState.READY, frozenset({VenueId.BINANCE}))
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    assert report.state is StartState.DEGRADED
+    assert "submit_algo" in [op for op, _ in rig.writes()]
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is RiskCode.GUARD_BLOCKED
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BYBIT) is not RiskCode.GUARD_BLOCKED

@@ -407,6 +407,7 @@ class RecoverySequence:
         self._ports = ports
         self._sequence = 0
         self._done: set[StartStep] = set()
+        self._unrestored: frozenset[VenueId] = frozenset()
         self.report = RecoveryReport()
 
     def _record(self, step: StartStep, outcome: str) -> None:
@@ -427,6 +428,10 @@ class RecoverySequence:
             or self.report.restored.get(book) is not StateStatus.RESTORED
         ):
             return RiskCode.STATE_NOT_RESTORED
+        if venue in self._unrestored:
+            # AMENDMENT 5 for E13: an UNRESTORED venue in the safe box blocks only that venue's
+            # risk-increasing requests; its reads and reductions are never held by it.
+            return RiskCode.GUARD_BLOCKED
         if self.report.clock_skew:
             return RiskCode.CLOCK_SKEW
         if StartStep.S11 not in self._done or self.report.state is not StartState.RUNNING:
@@ -443,6 +448,7 @@ class RecoverySequence:
         estimate = await ports.estimator_round()
         gate = ports.clock_gate.state(estimate)
         box = ports.safebox()
+        self._unrestored = box.unrestored
         if gate is not ClockGateState.READY:
             self._record(StartStep.S0, f"CLOCK_{gate.value}")
             report.reasons.append(f"S0:{gate.value}")

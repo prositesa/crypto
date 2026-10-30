@@ -30,7 +30,7 @@ class FakePosition:
 @dataclass
 class FakeVenue:
     venue: Venue
-    balance: Decimal = D(200)
+    balance: Decimal = Decimal(200)
     positions: dict[str, FakePosition] = field(default_factory=dict)
     leverage: dict[str, int] = field(default_factory=dict)
     resting: set[str] = field(default_factory=set)
@@ -116,7 +116,10 @@ class FakeVenue:
             return json.dumps({"retCode": 0, "result": {"list": [{"coin": coins}]}})
         if self.venue is Venue.OKX:
             return json.dumps(
-                {"code": "0", "data": [{"details": [{"ccy": "USDT", "cashBal": value, "eq": value}]}]}
+                {
+                    "code": "0",
+                    "data": [{"details": [{"ccy": "USDT", "cashBal": value, "eq": value}]}],
+                }
             )
         flex = {
             "collateralValue": value,
@@ -149,12 +152,12 @@ class FakeVenue:
         if self.venue is Venue.BYBIT:
             items = [{"symbol": s, "leverage": str(v)} for s, v in self.leverage.items()]
             return json.dumps({"retCode": 0, "result": {"list": items}})
-        items = [{"symbol": s, "maxLeverage": v} for s, v in self.leverage.items()]
-        return json.dumps({"result": "success", "leveragePreferences": items})
+        prefs = [{"symbol": s, "maxLeverage": v} for s, v in self.leverage.items()]
+        return json.dumps({"result": "success", "leveragePreferences": prefs})
 
     def permission(self) -> tuple[int | None, str]:
         """The key-permission read: (HTTP status or None for no answer, body)."""
-        if self.permission_body is not None or self.permission_status != 200:  # noqa: PLR2004
+        if self.permission_body is not None or self.permission_status != 200:
             return self.permission_status, self.permission_body or "{}"
         on = self.permission_on
         if self.venue is Venue.BINANCE:

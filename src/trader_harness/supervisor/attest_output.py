@@ -98,6 +98,9 @@ ADMISSION_CODES: Final = frozenset(
 )
 
 type CallRunKind = CallKind | RunKind
+_NULL_EPISODE_KINDS: Final = frozenset(
+    {RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION}
+)
 
 
 def _text(value: object, pattern: re.Pattern[str]) -> str:
@@ -136,6 +139,14 @@ def _kind(value: object) -> CallRunKind:
     raise AttestOutputError("unknown output kind")
 
 
+def _episode(value: object, kind: CallRunKind) -> str | None:
+    if value is None:
+        if type(kind) is RunKind and kind in _NULL_EPISODE_KINDS:
+            return None
+        raise AttestOutputError("a discussion or attested call requires its episode")
+    return _text(value, _TOKEN)
+
+
 def _runner_uid(value: object) -> int:
     if type(value) is not int or not 0 < value <= _MAX_INT64:
         raise AttestOutputError("invalid output runner uid")
@@ -164,8 +175,7 @@ class PreSpawnFault:
                 raise AttestOutputError("an admission refusal names no call")
             return
         _text(self.call_id, _TOKEN)
-        _text(self.episode_id, _TOKEN)
-        _kind_member(self.kind)
+        _episode(self.episode_id, _kind_member(self.kind))
         _text(self.role, _ROLE)
         _text(self.model, _TOKEN)
 
@@ -250,7 +260,7 @@ class CallOutput:
     provider_id: str
     runner_uid: int
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: CallRunKind
     role: str
     model: str
@@ -269,11 +279,11 @@ class CallOutput:
     answer_sha256: str | None
 
     def __post_init__(self) -> None:
-        for value in (self.provider_id, self.call_id, self.episode_id, self.model):
+        for value in (self.provider_id, self.call_id, self.model):
             _text(value, _TOKEN)
         _text(self.cli_version, _TOKEN)
         _runner_uid(self.runner_uid)
-        _kind_member(self.kind)
+        _episode(self.episode_id, _kind_member(self.kind))
         _text(self.role, _ROLE)
         exit_code = _optional_count(self.exit_code, 0, MAX_EXIT_CODE)
         signal = _optional_count(self.signal, 1, MAX_SIGNAL)
@@ -383,12 +393,13 @@ def decode_output(data: bytes) -> CallOutput:
         parsed_stop = None if stop is None else OutputStop(_text(stop, _TOKEN))
     except ValueError:
         raise AttestOutputError("unknown output stop") from None
+    kind = _kind(row["kind"])
     output = CallOutput(
         _text(row["provider_id"], _TOKEN),
         _runner_uid(row["runner_uid"]),
         _text(row["call_id"], _TOKEN),
-        _text(row["episode_id"], _TOKEN),
-        _kind(row["kind"]),
+        _episode(row["episode_id"], kind),
+        kind,
         _text(row["role"], _ROLE),
         _text(row["model"], _TOKEN),
         _text(row["cli_version"], _TOKEN),

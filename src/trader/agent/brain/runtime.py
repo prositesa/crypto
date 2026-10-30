@@ -670,15 +670,38 @@ class BrainRuntime:
         if self._login_context_failed:
             raise RuntimeRefusedError("LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED")
 
-    def _retire_signin(self, view: _SignIn) -> None:
-        self._signin_delivery.discard(view.session_id)
+    def _retire_login_context(self, provider: ProviderId, session_id: str) -> None:
         if self._login_contexts is not None:
             try:
-                self._login_contexts.retire_login(view.provider_id, view.session_id)
+                self._login_contexts.retire_login(provider, session_id)
             except (OSError, RuntimeError, ValueError):
                 # Keep cancellation/real detach/close moving; never admit another call.
                 self._login_context_failed = True
                 self._broken = True
+
+    def _retire_signin(self, view: _SignIn) -> None:
+        self._signin_delivery.discard(view.session_id)
+        self._retire_login_context(view.provider_id, view.session_id)
+
+    def retire_unstarted_signin(self, provider: ProviderId, session_id: str) -> None:
+        """Core Admin compensation after its actual bound publisher returned.
+
+        This retires no runner operation. The publisher checks the exact native
+        provider/SID document; foreign metadata remains intact and latches debt.
+        Runtime-owned SID cleanup must use its existing actual lifecycle.
+        """
+        if (
+            session_id in self._signins
+            or session_id in self._signin_delivery
+            or any(
+                getattr(frame.body, "session_id", None) == session_id for _, frame in self._outbox
+            )
+        ):
+            raise RuntimeRefusedError("SIGNIN_REFUSED")
+        if self._login_contexts is None:
+            raise RuntimeRefusedError("CORE_LOGIN_CONTEXT_OWNER_REQUIRED")
+        self._retire_login_context(provider, session_id)
+        self.check_context_retirement()
 
     def bind_invocations(self, producer: CoreInvocationProducer) -> None:
         """One concrete production owner, before any session, queue or runtime starts."""

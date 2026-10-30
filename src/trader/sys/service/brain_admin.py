@@ -32,7 +32,7 @@ from trader.agent.brain.accounts import (
     signin_session_id_of,
 )
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
-from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
@@ -909,10 +909,12 @@ class BrainAdmin:
         )
         if account_add is None:
             raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        # Mutable installation admission is not a publication-I/O failure.
+        runner = runtime.check_signin_start(provider)
         try:
             contexts.publish_login(
                 SignInStart(session_id=session_id, account_id=account),
-                runtime.check_signin_start(provider),
+                runner,
                 account_add,
                 entry,
                 mint_tip=mint_tip,
@@ -967,7 +969,14 @@ class BrainAdmin:
             runtime.signout(provider, account)
         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
             self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
-            runtime.signin_start(session_id, provider, account)
+            try:
+                runtime.signin_start(session_id, provider, account)
+            except InstallationHeldError:
+                # A successful publication owns this SID, but no START/view was
+                # created. Revoke only its permit; this certifies no CLI cleanup.
+                if self._contexts is not None:
+                    runtime.retire_unstarted_signin(provider, session_id)
+                raise
         elif native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
             runtime.signin_cancel(provider, session_id)
         runtime.check_context_retirement()

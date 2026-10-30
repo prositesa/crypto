@@ -370,8 +370,10 @@ def test_the_legacy_byte_only_path_refuses_a_descriptor_reply_without_a_leak() -
 async def connect(
     server: AttestServer, uid: int, monkeypatch: pytest.MonkeyPatch, *, send: bool = True
 ) -> bytes:
-    """Full listener callback over a real socket pair; the kernel uid is the patched seam."""
-    monkeypatch.setattr(server_module, "peer_uid", lambda _writer: uid)
+    """Full listener callback; only kernel identity is a declared synthetic unit seam."""
+    monkeypatch.setattr(
+        server_module, "peer_identity", lambda _writer: server_module.PeerIdentity(uid, os.getpid())
+    )
     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
     right.settimeout(5)
     reader, writer = await asyncio.open_unix_connection(sock=left)

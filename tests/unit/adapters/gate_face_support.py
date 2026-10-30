@@ -60,6 +60,8 @@ from trader_safebox.wire import Venue
 PIN: Final = "a" * 64
 RID: Final = "SYNTHETIC_MV_DISPATCH"
 DEADLINE: Final = 10**15
+SEND_BY: Final = DEADLINE - 10**14
+"""The synthetic stored send cutoff (PR52): the frame write ends here, the reply at DEADLINE."""
 NOT_AFTER_MS: Final = 1_790_000_000_000
 BYBIT: Final = ContractVenue.BYBIT_LINEAR
 OKX: Final = ContractVenue.OKX_SWAP
@@ -324,13 +326,17 @@ class LoopbackVenue:
 
     answer: Answer
     calls: list[WriteRequest] = field(default_factory=list)
+    deadlines: list[tuple[int, int]] = field(default_factory=list)
     refused: list[str] = field(default_factory=list)
     book: dict[str, dict[str, str]] = field(default_factory=dict)
     error: Exception | None = None
 
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome:
-        assert deadline_ns > 0
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        assert 0 < send_by_ns <= deadline_ns
         self.calls.append(request)
+        self.deadlines.append((send_by_ns, deadline_ns))
         if self.error is not None:
             raise self.error
         try:
@@ -387,6 +393,7 @@ def context_for(
         client_id=wire.client_id,
         envelope=wire.envelope,
         gate_request_sha256=frame_sha256(wire),
+        send_by_ns=SEND_BY,
         stored_request=wire,
     )
 

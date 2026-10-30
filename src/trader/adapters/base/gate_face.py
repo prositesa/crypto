@@ -15,12 +15,15 @@ One write runs, in this order, and stops at the first refusal with NOT_SENT and 
 2. the native request, the scope and the dispatch token bind; the venue builder selects the row;
 3. the pinned registry binding of that row and the durable dispatch context (TX2) bind; the
    context is the SHARED record of trader/adapters/base/face_context.py, so the service's one
-   durable producer (StoreDispatchContexts) feeds this core as it feeds the Binance face;
+   durable producer (StoreDispatchContexts) feeds this core as it feeds the Binance face; from
+   here every step and the frame write end at the stored send cutoff ``send_by_ns`` (PR52, P5 6
+   T3: the gate may sign up to its timeout after it receives the frame);
 4. the frame is rebuilt by the ONE venue builder and must hash to the stored gate_request_sha256
    (and so must the stored frame, when the producer passes it: OKX reads its expTime from it);
 5. an order's price must sit inside the venue's price-limit band (entries are capped there);
 6. the write lanes admit it (reduce-only and cancels have their reserved share);
-7. one gate.write; its answer is classified by the venue's own E1 table, never a fill.
+7. one gate.write that writes the frame before the send cutoff; its answer is classified by the
+   venue's own E1 table, never a fill.
 
 No HTTP, signing, credential, default request id, retry or runtime authority lives here. The
 records below are DATA, never authentication, commit or permission proofs by themselves.
@@ -364,6 +367,8 @@ class GateFaceCore:
             )
         ):
             raise GateFaceRefusedError("TRADE_DURABLE_ID_REFUSED")
+        if type(context.send_by_ns) is not int or context.send_by_ns <= 0:
+            raise GateFaceRefusedError("TRADE_DURABLE_SEND_WINDOW_REFUSED")
         if (
             isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))
             and request.envelope != context.envelope
@@ -389,7 +394,7 @@ class GateFaceCore:
         token: DispatchToken,
         proposed: NativeRequest,
         deadline_ns: int,
-    ) -> WriteRequest:
+    ) -> tuple[WriteRequest, int]:
         await self._licence(deadline_ns)
         if (
             self._registry is None
@@ -417,6 +422,10 @@ class GateFaceCore:
         context = self._context(
             await self._contexts.context(key, deadline_ns=deadline_ns), key, request
         )
+        # The frame must reach the gate before the stored send cutoff (P5 6, T3; PR52): every
+        # later preflight step and the frame write itself end there, never at the reply deadline.
+        send_by = min(deadline_ns, context.send_by_ns)
+        self._remaining(send_by)
         wire = self._codec.build(operation, request, context)
         stored = context.stored_request
         if (
@@ -426,12 +435,12 @@ class GateFaceCore:
             or (stored is not None and frame_sha256(stored) != context.gate_request_sha256)
         ):
             raise GateFaceRefusedError("TRADE_DURABLE_HASH_REFUSED")
-        await self._band(request, deadline_ns)
+        await self._band(request, send_by)
         reducing = _reducing(request, context)
-        if await self._lanes.acquire(row, reducing=reducing, deadline_ns=deadline_ns) is not True:
+        if await self._lanes.acquire(row, reducing=reducing, deadline_ns=send_by) is not True:
             raise GateFaceRefusedError("TRADE_RATE_UNAVAILABLE")
-        self._remaining(deadline_ns)
-        return wire
+        self._remaining(send_by)
+        return wire, send_by
 
     def _local(self, rule: str | None = None) -> ClassifiedWriteOutcome:
         outcome = classify_write_outcome(segment=self._codec.segment, local_refused=True)
@@ -470,10 +479,11 @@ class GateFaceCore:
         if latched is not None:
             return self._local(latched)
         wire: WriteRequest | None = None
+        send_by = 0
         locked = False
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                wire = await self._prepare(operation, token, request, deadline_ns)
+                wire, send_by = await self._prepare(operation, token, request, deadline_ns)
         except _VenueLockedError:
             locked = True
         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
@@ -482,11 +492,13 @@ class GateFaceCore:
             return self._local(RULE_VENUE_LOCKED)
         if wire is None or self._gate is None:
             return self._local()
-        # No outer preflight timeout covers RPC: after-send errors must remain unknown.
+        # No outer preflight timeout covers RPC: after-send errors must remain unknown. The
+        # client writes the frame only before send_by (the stored cutoff) and waits for the
+        # reply until deadline_ns.
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
         try:
-            reply = await self._gate.write(wire, deadline_ns=deadline_ns)
+            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline_ns)
         except (ClientRefusedError, ProtocolRefusedError):
             before_gate = self._local()
         except ChannelFailureError as error:

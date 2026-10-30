@@ -4,9 +4,10 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
+from typing import Final
 
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentOrigin, TradeIntent
+from trader_domain.risk_intent import NEW_TRADE_ACTIONS, IntentAction, IntentOrigin, TradeIntent
 from trader_domain.risk_ports import GateAnswer, RiskGate
 from trader_domain.venues import InstrumentKey
 
@@ -86,6 +87,21 @@ class IntentIntake:
             record.result = result
             return result
 
+    def latest(self, intent: TradeIntent) -> IntakeResult | None:
+        """The latest answer this intake gave ``intent``, or None when it never answered it.
+
+        DATA for the ExecEngine's H5-02 recheck before dispatch: an answer for another request
+        under the same intent id is the DUPLICATE_INTENT refusal, never that request's answer.
+        """
+        if type(intent) is not TradeIntent:
+            raise ValueError("a native TradeIntent is required")
+        record = self._records.get(intent.intent_id)
+        if record is None or record.result is None:
+            return None
+        if record.intent != intent:
+            return IntakeResult(intent, refusal=RiskCode.DUPLICATE_INTENT, replayed=True)
+        return record.result
+
     async def recheck(self, prior: IntakeResult, occupancy: OccupiedInstruments) -> IntakeResult:
         """Recheck only the latest prior answer, never a stale or foreign receipt."""
         if type(prior) is not IntakeResult or type(occupancy) is not OccupiedInstruments:
@@ -131,13 +147,36 @@ class IntentIntake:
         return IntakeResult(intent, answer=answer)
 
 
+MANUAL_ON_AI_ACTIONS: Final = frozenset(
+    {IntentAction.CLOSE, IntentAction.REDUCE, IntentAction.CANCEL_ENTRY}
+)
+"""What his MANUAL intent may do on an AI-owned instrument (readme Q17, p17 PLAN 1055: he may
+close a brain-managed position; widening its stop stays impossible). Only the actions that
+``classify_effect`` always calls RISK_REDUCING pass to the RiskGate. Every entry, ADD, entry
+replacement and MOVE_PROTECTION is refused here: intake holds no protection facts, so it cannot
+tell a tightening move from a widening one."""
+
+
+def ownership_refusal(intent: TradeIntent, occupancy: OccupiedInstruments) -> RiskCode | None:
+    """The manual symbol lock and one-way netting of one intent against current ownership.
+
+    An AI-origin intent on an instrument with his MANUAL trade or working order is refused
+    RISK.SYMBOL_LOCKED_MANUAL; a MANUAL intent on an AI-owned instrument may only close, reduce
+    or cancel an entry, else RISK.POSITION_CONFLICT; a second entry of the owner's own origin is
+    RISK.POSITION_CONFLICT (P5 E11). The ExecEngine applies it under its instrument lock.
+    """
+    if type(intent) is not TradeIntent or type(occupancy) is not OccupiedInstruments:
+        raise ValueError("native intent and explicit occupancy are required")
+    return _ownership_refusal(intent, occupancy.owner(intent.instrument_key))
+
+
 def _ownership_refusal(intent: TradeIntent, owner: IntentOrigin | None) -> RiskCode | None:
     if owner is None:
         return None
     if intent.origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:
         return RiskCode.SYMBOL_LOCKED_MANUAL
     if intent.origin is IntentOrigin.MANUAL and owner is IntentOrigin.AI:
-        return RiskCode.POSITION_CONFLICT
+        return None if intent.action in MANUAL_ON_AI_ACTIONS else RiskCode.POSITION_CONFLICT
     if intent.action in NEW_TRADE_ACTIONS:
         return RiskCode.POSITION_CONFLICT
     return None

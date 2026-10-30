@@ -535,8 +535,8 @@ def test_a_gate_refusal_and_a_foreign_reply_keep_the_typed_l0_classes() -> None:
     assert isinstance(gate, LoopbackVenue)
     original = gate.write
 
-    async def foreign(wire: object, *, deadline_ns: int) -> object:
-        reply = await original(wire, deadline_ns=deadline_ns)  # type: ignore[arg-type]
+    async def foreign(wire: object, *, send_by_ns: int, deadline_ns: int) -> object:
+        reply = await original(wire, send_by_ns=send_by_ns, deadline_ns=deadline_ns)  # type: ignore[arg-type]
         return replace(reply, request_id="FOREIGN")
 
     gate.write = foreign  # type: ignore[method-assign,assignment]

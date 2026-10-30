@@ -52,12 +52,13 @@ def test_forward_core3_keeps_original_migration_and_audit_bytes(tmp_path: Path) 
         assert old.version == 1
         audit = writer.query("SELECT * FROM audit_log ORDER BY seq")
         after = migrate(writer, clock)
-        assert after.version == 3
+        assert after.version == 4
         assert writer.query("SELECT * FROM schema_migrations WHERE version=1") == history
         assert writer.query("SELECT * FROM audit_log ORDER BY seq") == audit
         assert writer.query("SELECT version FROM schema_migrations ORDER BY version") == [
             (1,),
             (3,),
+            (4,),
         ]
         assert writer.query("SELECT * FROM risk_publication") == []
         assert AuditLog(writer, clock).verify().sequence == len(audit)
@@ -76,7 +77,8 @@ def test_failed_forward_script_rolls_back_only_new_schema_and_retains_old_data(
         history = legacy_core(writer, clock)
         audit = writer.query("SELECT * FROM audit_log ORDER BY seq")
         registered = migrations(SchemaKind.CORE)
-        original = registered[-1]
+        original = registered[1]
+        assert original.name == "0003_risk_publication.sql"
         bad_text = (
             original.text
             + """
@@ -93,4 +95,7 @@ SELECT native_missing_function();
         assert writer.query("SELECT * FROM schema_migrations ORDER BY version") == history
         assert writer.query("SELECT * FROM audit_log ORDER BY seq") == audit
         assert writer.query("SELECT name FROM sqlite_schema WHERE name='risk_publication'") == []
-        assert migrate(writer, clock).version == 3
+        assert migrate(writer, clock).version == registered[-1].version
+        assert writer.query("SELECT name FROM sqlite_schema WHERE name='risk_publication'") == [
+            ("risk_publication",)
+        ]

@@ -187,12 +187,18 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
     ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
     ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
-    ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
     ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
     ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -206,13 +212,16 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+    ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
     ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
+    ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
     ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+    ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -445,6 +454,11 @@ def test_nothing_that_trades_is_granted() -> None:
         ("src/trader/adapters/binance/trade_face.py", "defines set_leverage"),
         ("src/trader/adapters/binance/trade_face.py", "defines set_margin_type"),
         ("src/trader/adapters/binance/trade_face.py", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "defines submit_order"),
         ("src/trader/adapters/sim/exchange.py", "defines amend_order"),
         ("src/trader/adapters/sim/exchange.py", "defines cancel_order"),
         ("src/trader/adapters/sim/exchange.py", "defines set_leverage"),
@@ -548,7 +562,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 49
+    assert len(PHASE_5_GRANTS) == 58
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -607,12 +621,18 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines amend_order"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines cancel_order"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_leverage"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines set_margin_type"),
         ("src/trader/adapters/binance/trade_face.py", "SCOPE-TRADE", "defines submit_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-TRADE", "defines submit_order"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-LATER", "class SimExchange"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -626,13 +646,16 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
+        ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls amend_order"),
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls cancel_order"),
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_leverage"),
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls set_margin_type"),
         ("src/trader/execution/dispatch.py", "SCOPE-TRADE", "calls submit_order"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
+        ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
         ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+        ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -1027,7 +1050,7 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Retain Kraken identity, guarded Phase5 rows and exact SI4 signing rows."""
+    """Retain Kraken identity; Phase5 type rows and exact SI4 signing rows are additional."""
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
@@ -1074,7 +1097,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
         ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
-        ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+        ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
@@ -1085,6 +1108,8 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader/adapters/paper/venue.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
     )
     _assert_e2_journal_denylist_context(_e2_journal_source())
     _assert_e1_expiry_notification_context(_e1_expiry_source())
@@ -1965,10 +1990,12 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 5
+    assert len(grants) == 7
     for name, owned in (
         ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Bus", "src/trader/bus/outbox.py"),
+        ("Timers", "src/trader/bus/timers.py"),
+        ("ExecEngine", "src/trader/execution/engine.py"),
         ("OMS", "src/trader/execution/oms.py"),
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
@@ -2500,8 +2527,6 @@ def _assert_e8_face_context(source: str) -> None:
     )
     allowed = {
         "dataclasses",
-        "decimal",
-        "fractions",
         "typing",
         "pydantic",
         # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
@@ -2509,6 +2534,7 @@ def _assert_e8_face_context(source: str) -> None:
         "trader.adapters.base.face_context",
         "trader.adapters.base.sbox_client",
         "trader.adapters.binance.parse_trade",
+        "trader_domain.binance_write",
         "trader_domain.clock",
         "trader_domain.contract_family",
         "trader_domain.exec_ids",
@@ -2518,23 +2544,16 @@ def _assert_e8_face_context(source: str) -> None:
         "trader_domain.venue_models",
         "trader_domain.venue_ports",
         "trader_domain.venue_write_binding",
-        "trader_domain.venue_amend",
         "trader_domain.venues",
     }
+    # The amend record (DurableAmendContext) reaches the face only inside the shared
+    # DispatchContext of face_context.py, whose one exact import _assert_shared_face_records
+    # pins; the face itself imports nothing from trader_domain.venue_amend.
     assert all(
         node.level == 0 and node.module in allowed
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
-    amendment_imports = [
-        node
-        for node in tree.body
-        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
-    ]
-    assert len(amendment_imports) == 1
-    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
-        ("DurableAmendContext", None)
-    ]
     cls = next(
         node
         for node in tree.body
@@ -2579,6 +2598,62 @@ def _assert_e8_face_context(source: str) -> None:
         assert ast.dump(function.body[0].value, include_attributes=False) == ast.dump(
             expected.body, include_attributes=False
         )
+    # PR20 review M1: the face holds no copy of the parameter rules; it rebuilds the frame
+    # with the ONE domain builder that also produced the stored TX1 request.
+    assert not any(
+        isinstance(node, ast.Constant) and node.value == "newOrderRespType"
+        for node in ast.walk(tree)
+    )
+    builder_imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.binance_write"
+    ]
+    assert len(builder_imports) == 1
+    assert [(item.name, item.asname) for item in builder_imports[0].names] == [
+        ("REQUEST_ID", None),
+        ("NativeRequest", None),
+        ("WriteBuildError", None),
+        ("build_write_request", None),
+        ("frame_sha256", None),
+        ("request_kind", None),
+    ]
+    wire = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_wire"
+    )
+    assert [
+        node.func.id
+        for node in ast.walk(wire)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    ].count("build_write_request") == 1
+
+
+def _assert_e8_builder_context(source: str) -> None:
+    """The one pure request builder: no I/O import, exact data imports, one response field."""
+    tree = ast.parse(source)
+    assert all(
+        alias.name in {"hashlib", "re"}
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    )
+    allowed = {
+        "decimal",
+        "fractions",
+        "pydantic",
+        "trader_domain.contract_family",
+        "trader_domain.guard_wire",
+        "trader_domain.venue_amend",
+        "trader_domain.venue_models",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    assert not any(isinstance(node, (ast.AsyncFunctionDef, ast.Await)) for node in ast.walk(tree))
     fields = [
         node
         for node in ast.walk(tree)
@@ -2631,6 +2706,17 @@ def _assert_shared_face_records(source: str) -> None:
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
     )
+    # P5 E8 (PR52 review): the amend record is DATA, imported exactly once and by its own name,
+    # never another venue_amend helper (moved here with DispatchContext from the Binance face).
+    amendment_imports = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.module == "trader_domain.venue_amend"
+    ]
+    assert len(amendment_imports) == 1
+    assert [(item.name, item.asname) for item in amendment_imports[0].names] == [
+        ("DurableAmendContext", None)
+    ]
     classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
     assert tuple(node.name for node in classes) == _SHARED_FACE_RECORDS
     assert all(
@@ -2667,6 +2753,9 @@ def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
     )
     _assert_e8_face_context(
         (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    )
+    _assert_e8_builder_context(
+        (PROJECT_ROOT / "src/trader_domain/binance_write.py").read_text(encoding="utf-8")
     )
 
 
@@ -2713,7 +2802,29 @@ def test_e8_builder_literal_grants_cannot_hide_another_route_or_io(fault: str) -
         _assert_e8_table_context(changed)
 
 
-@pytest.mark.parametrize("fault", ["token", "response_parameter", "http_import", "mapping"])
+@pytest.mark.parametrize("fault", ["response_parameter", "builder_io", "builder_copy"])
+def test_e8_one_builder_keeps_its_exact_response_field_and_no_io(fault: str) -> None:
+    builder = (PROJECT_ROOT / "src/trader_domain/binance_write.py").read_text(encoding="utf-8")
+    face = (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    if fault == "response_parameter":
+        changed = builder.replace(
+            '"newOrderRespType": request.resp_type.value', '"newOrderRespType": send()', 1
+        )
+        assert changed != builder
+        with pytest.raises(AssertionError):
+            _assert_e8_builder_context(changed)
+    elif fault == "builder_io":
+        changed = builder + "\nimport socket\n"
+        with pytest.raises(AssertionError):
+            _assert_e8_builder_context(changed)
+    else:
+        # A second copy of the parameter rules in the face would drift from the stored hash.
+        changed = face + '\n_COPY = {"newOrderRespType": "RESULT"}\n'
+        with pytest.raises(AssertionError):
+            _assert_e8_face_context(changed)
+
+
+@pytest.mark.parametrize("fault", ["token", "http_import", "mapping"])
 def test_e8_named_write_grants_remain_token_first_keyless_bridge_only(fault: str) -> None:
     source = (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(
         encoding="utf-8"
@@ -2723,10 +2834,6 @@ def test_e8_named_write_grants_remain_token_first_keyless_bridge_only(fault: str
             "self, token: DispatchToken, request: OrderRequest",
             "self, request: OrderRequest, token: DispatchToken",
             1,
-        )
-    elif fault == "response_parameter":
-        changed = source.replace(
-            '"newOrderRespType": request.resp_type.value', '"newOrderRespType": send()', 1
         )
     elif fault == "http_import":
         changed = source + "\nimport http.client\n"
@@ -2898,14 +3005,30 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
 def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
     replacement: str,
 ) -> None:
-    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    # The amend record moved with DispatchContext into the shared face records (MV17/MV18).
+    source = (SRC_ROOT / "trader/adapters/base/face_context.py").read_text(encoding="utf-8")
     changed = source.replace(
         "from trader_domain.venue_amend import DurableAmendContext",
         "from trader_domain.venue_amend import " + replacement,
     )
     assert changed != source
     with pytest.raises(AssertionError):
-        _assert_e8_face_context(changed)
+        _assert_shared_face_records(changed)
+
+
+def test_e8_face_cannot_import_the_amend_helpers_itself() -> None:
+    """The Binance face reads the amend record only through the shared DispatchContext."""
+    source = (SRC_ROOT / "trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
+    _assert_e8_face_context(source)
+    for added in ("DurableAmendContext", "native_request"):
+        changed = source.replace(
+            "import asyncio\n",
+            f"import asyncio\nfrom trader_domain.venue_amend import {added}\n",
+            1,
+        )
+        assert changed != source
+        with pytest.raises(AssertionError):
+            _assert_e8_face_context(changed)
 
 
 def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:

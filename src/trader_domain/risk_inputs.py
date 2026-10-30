@@ -26,6 +26,10 @@ left out of the model's dump. So the inputs of a book without Kraken hash exactl
 P4 golden byte-identical, plan check MVP-7), and a stored record written before KR1 reads back.
 None means "not known" there too: the engine refuses what needs the value (an entry on a venue
 whose account reports these modes), and every reader of the basis treats None as UNKNOWN.
+P5 E15 adds ``RiskInputs.native_paper`` under the same rule: None (no native PAPER source) is left
+out, so the inputs of every book without a native PAPER account hash and read back exactly as
+before, and a native PAPER account requires its source (``_native_paper_originals``). The new
+``PaperAccountState`` has no legacy bytes, so every field of it is required.
 
 THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
 names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
@@ -74,9 +78,10 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal
 from enum import StrEnum
+from fractions import Fraction
 from itertools import pairwise
 from types import MappingProxyType
-from typing import Annotated, Final, Self, cast
+from typing import Annotated, Final, Literal, Self, cast
 
 from pydantic import (
     AfterValidator,
@@ -89,6 +94,7 @@ from pydantic import (
     StrictInt,
     StrictStr,
     field_serializer,
+    field_validator,
     model_validator,
 )
 
@@ -121,6 +127,7 @@ from trader_domain.market_quality import (
     NoTradeCode,
     SymbolVerdict,
 )
+from trader_domain.paper_cash import PaperCashAmount, asset_dimensions
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import (
     ENTRY_ACTIONS,
@@ -135,7 +142,7 @@ from trader_domain.risk_intent import (
     TradeIntent,
 )
 from trader_domain.risk_limits import LIMIT_LABEL, LeverageCap
-from trader_domain.risk_records import ExactDecimal, Sha256Hex
+from trader_domain.risk_records import ExactDecimal, Sha256Hex, content_hash
 from trader_domain.settlement import BasisState, SettlementAsset, SettlementQuote
 from trader_domain.venues import (
     SEGMENTS_OF,
@@ -2021,6 +2028,316 @@ class VenueAuthorization(_Input):
         )
 
 
+class NativePaperSource(_Input):
+    """Canonical committed PAPER originals; a value is never native issuer authority."""
+
+    version: Literal[1]
+    cut_json: StrictStr
+    policy_json: StrictStr
+
+    @field_validator("version", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native PAPER source requires the literal integer version 1")
+        return value
+
+    @model_validator(mode="after")
+    def _original_bytes(self) -> Self:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - avoid model import cycle
+            PaperFinancialCut,
+            PaperFinancialPolicy,
+            decode_financial,
+            encode_financial,
+            policy_hash,
+        )
+
+        cut = decode_financial(self.cut_json.encode("utf-8"))
+        policy = PaperFinancialPolicy.model_validate_json(self.policy_json, strict=True)
+        if (
+            type(self.version) is not int
+            or type(cut) is not PaperFinancialCut
+            or encode_financial(cut).decode("utf-8") != self.cut_json
+            or encode_financial(policy).decode("utf-8") != self.policy_json
+            or cut.policy_sha256 != policy_hash(policy)
+            or cut.unpublished_scopes
+        ):
+            raise ValueError("native PAPER requires canonical same-policy committed originals")
+        return self
+
+    @property
+    def sha256(self) -> str:
+        return content_hash(self.model_dump())
+
+
+class PaperPoolBalance(_Input):
+    """Native PAPER balances retain their full original cash graph, not scalar proxies."""
+
+    venue: ContractVenue
+    asset: Asset
+    wallet_balance: PaperCashAmount
+    margin_balance: PaperCashAmount
+    available_balance: PaperCashAmount
+
+    @model_validator(mode="after")
+    def _one_source_and_unit(self) -> Self:
+        rows = (self.wallet_balance, self.margin_balance, self.available_balance)
+        if any(
+            type(row) is not PaperCashAmount
+            or row.book.value != RiskBook.PAPER.value
+            or row.unit != self.asset
+            or row.dimensions != asset_dimensions(self.asset)
+            or row.root_sha256 != rows[0].root_sha256
+            or row.utc_ns != rows[0].utc_ns
+            for row in rows
+        ):
+            raise ValueError("native PAPER pool balances need one original source and unit")
+        return self
+
+
+class PaperHeldPosition(HeldPosition):
+    """One open position (one-way mode: one per instrument), with what the exchange says of it.
+
+    ``quantity`` is the size without sign, in the quantity unit of the segment (the base coin on
+    USD-M and Bybit linear, contracts on COIN-M and OKX swap); ``direction`` gives the sign.
+    ``liquidation_price`` is the exchange's estimate, None when it reports none.
+    ``isolated_wallet`` is the margin of an ISOLATED position and None under CROSSED.
+    ``stop_price`` is the protective stop the program knows of, None when there is none (the
+    engine then counts the stress loss as its risk, plan task R7). ``trade_ref`` is the program's
+    trade, None for a position the program did not open.
+    """
+
+    symbol: Symbol
+    venue: ContractVenue
+    direction: Side
+    quantity: Annotated[ExactDecimal, AfterValidator(_positive)]
+    entry_price: Annotated[ExactDecimal, AfterValidator(_positive)]
+    liquidation_price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
+    margin_type: MarginPreference
+    leverage: LeverageCap
+    isolated_wallet: ExactDecimal | None
+    margin_asset: Asset
+    stop_price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
+    trade_ref: TradeId | None
+
+    @model_validator(mode="after")
+    def _wallet_of_isolated(self) -> Self:
+        if (self.margin_type is MarginType.ISOLATED) != (self.isolated_wallet is not None):
+            raise ValueError("an isolated wallet is given exactly for an ISOLATED position")
+        return self
+
+    @property
+    def key(self) -> InstrumentKey:
+        """The instrument of the position."""
+        return InstrumentKey(self.venue, self.symbol)
+
+
+class PaperWorkingEntry(_Input):
+    """A native working order: its absent MARKET price is never a valuation proxy.
+
+    native_price_bound retains the original current cap/band endpoint as source
+    metadata only. It is not a universal worst execution/exposure price.
+    """
+
+    symbol: Symbol
+    venue: ContractVenue
+    direction: Side
+    quantity: Annotated[ExactDecimal, AfterValidator(_positive)]
+    native_order_kind: Literal["LIMIT", "MARKET"]
+    price_basis: Literal["ORDER_LIMIT", "NATIVE_MARKET_BOUND"]
+    native_price_bound: Annotated[ExactDecimal, AfterValidator(_positive)]
+    price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
+    stop_price: Annotated[ExactDecimal, AfterValidator(_positive)] | None
+    client_order_id: Identifier
+    trade_ref: TradeId | None
+    state: WorkingEntryState
+
+    @model_validator(mode="after")
+    def _original_price_shape(self) -> Self:
+        if self.native_order_kind == "LIMIT":
+            if (
+                self.price is None
+                or self.price_basis != "ORDER_LIMIT"
+                or self.price != self.native_price_bound
+            ):
+                raise ValueError("native PAPER LIMIT reference differs from its original order")
+        elif self.price is not None or self.price_basis != "NATIVE_MARKET_BOUND":
+            raise ValueError("native PAPER MARKET keeps its absent original order price")
+        return self
+
+    @property
+    def key(self) -> InstrumentKey:
+        """The instrument of the order."""
+        return InstrumentKey(self.venue, self.symbol)
+
+
+class PaperAccountState(_Input):
+    """The account of a book on ONE venue at one moment (hand-off H5-04; multi-venue task MV1):
+    pools, positions, working entries.
+
+    ``venue_id`` names the venue (one key, one wallet, one reconciliation); every pool, position
+    and working entry is of one of that venue's listing segments (``venues.SEGMENTS_OF``): an
+    account never holds another venue's pool. ``durable`` is True for an account that outlives the
+    process (a real exchange account or the Phase 13 paper ledger): its risk state must be RESTORED
+    before an entry (decision D-01). ``reconciled`` is True when the account matches the exchange.
+    ``modes`` are the account modes (``AccountModes``; None inside it is not known).
+    """
+
+    native_version: Literal[1]
+    source_sha256: Sha256Hex
+    as_of_utc_ns: TimeNs
+    venue_id: VenueId
+    durable: StrictBool
+    reconciled: StrictBool
+    pools: tuple[PaperPoolBalance, ...]
+    positions: tuple[PaperHeldPosition, ...]
+    working_entries: tuple[PaperWorkingEntry, ...]
+    modes: AccountModes
+    settlement_pool: SettlementPool | None
+
+    @field_validator("native_version", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native PAPER account requires the literal integer version 1")
+        return value
+
+    @field_serializer("pools", "positions", "working_entries", mode="wrap")
+    def _canonical_rows(
+        self,
+        rows: tuple[object, ...],
+        handler: SerializerFunctionWrapHandler,
+        info: FieldSerializationInfo,
+    ) -> object:
+        if info.field_name == "pools":
+            pools = cast("tuple[PoolBalance, ...]", rows)
+            return cast(
+                "object",
+                handler(tuple(sorted(pools, key=lambda row: (row.venue.value, row.asset)))),
+            )
+        if info.field_name == "positions":
+            positions = cast("tuple[HeldPosition, ...]", rows)
+            return cast(
+                "object",
+                handler(tuple(sorted(positions, key=lambda row: (row.venue.value, row.symbol)))),
+            )
+        entries = cast("tuple[WorkingEntry, ...]", rows)
+        return cast(
+            "object",
+            handler(
+                tuple(
+                    sorted(
+                        entries, key=lambda row: (row.venue.value, row.symbol, row.client_order_id)
+                    )
+                )
+            ),
+        )
+
+    @model_validator(mode="after")
+    def _one_venue_one_of_each(self) -> Self:
+        own = SEGMENTS_OF[self.venue_id]
+        rows: list[ContractVenue] = [pool.venue for pool in self.pools]
+        rows += [position.venue for position in self.positions]
+        rows += [entry.venue for entry in self.working_entries]
+        if any(segment not in own for segment in rows):
+            raise ValueError("a pool, position or entry belongs to another venue's segment")
+        for pool in self.pools:
+            rule = _SEGMENT_RULES.get(pool.venue)
+            if rule is None or (pool.asset == SettlementAsset.USD.value) != rule.usd_settled:
+                raise ValueError(
+                    "a USD pool belongs to a USD-settled segment, which holds no other pool"
+                )
+        if not wallet_modes_of(self.venue_id) and (
+            self.modes.unified_wallet is not None or self.modes.pnl_usd_symbols is not None
+        ):
+            raise ValueError("only a multi-collateral wallet account reports its wallet modes")
+        _distinct(((pool.venue, pool.asset) for pool in self.pools), "a margin pool")
+        _distinct((position.key for position in self.positions), "a position instrument")
+        _distinct((entry.client_order_id for entry in self.working_entries), "a client order id")
+        if self.settlement_pool is not None:
+            observed = self.settlement_pool
+            if self.venue_id is not VenueId.KRAKEN or len(self.pools) != 1:
+                raise ValueError("component settlement belongs to one Kraken USD pool")
+            pool = self.pools[0]
+            if (
+                pool.asset != SettlementAsset.USD.value
+                or pool.wallet_balance != observed.collateral_value
+                or pool.margin_balance != observed.margin_equity
+                or observed.as_of_utc_ns != self.as_of_utc_ns
+            ):
+                raise ValueError(
+                    "component settlement must match the original account pool and moment"
+                )
+        return self
+
+    def position(self, key: InstrumentKey) -> PaperHeldPosition | None:
+        """The open position on the instrument ``key``, or None when the account is flat there."""
+        return next((item for item in self.positions if item.key == key), None)
+
+    def pool(self, venue: ContractVenue, asset: str) -> PaperPoolBalance | None:
+        """The margin pool of ``asset`` on the segment ``venue``, or None when the account has
+        none."""
+        return next(
+            (item for item in self.pools if item.venue is venue and item.asset == asset), None
+        )
+
+    def modes_supported(self, key: InstrumentKey, *, entry: bool) -> bool:
+        """True when the account's modes allow a risk-increasing intent on ``key``.
+
+        One-way and single-asset, both known (decision D-10, ``RISK.ACCOUNT_MODE_UNSUPPORTED``
+        otherwise). For an ENTRY (``entry``: an entry action; a protection move is not one) on the
+        account of a venue that reports the wallet modes (``wallet_modes_of``), also not a unified
+        wallet (False, never None) and ``key``'s symbol among ``pnl_usd_symbols`` (Kraken task KR1,
+        plan 4.4 and KC6).
+
+        Raises:
+            ValueError: ``key`` is not an instrument of this account's venue.
+        """
+        if key.venue is not self.venue_id:
+            raise ValueError("the instrument belongs to another venue's account")
+        modes = self.modes
+        if modes.one_way is not True or modes.single_asset_ok is not True:
+            return False
+        if not entry or not wallet_modes_of(self.venue_id):
+            return True
+        symbols = modes.pnl_usd_symbols
+        return modes.unified_wallet is False and symbols is not None and key.symbol in symbols
+
+
+type NativeWorkingEntry = WorkingEntry | PaperWorkingEntry
+
+
+type NativeAccountState = AccountState | PaperAccountState
+type NativePoolBalance = PoolBalance | PaperPoolBalance
+
+
+def working_price(entry: NativeWorkingEntry) -> Decimal:
+    """An original LIMIT price only; a native MARKET bound cannot value every risk."""
+    if type(entry) is PaperWorkingEntry:
+        if entry.price is None:
+            raise ValueError(
+                "native PAPER MARKET has no original price for risk-increasing calculation"
+            )
+        return entry.price
+    if not isinstance(entry, WorkingEntry):
+        raise TypeError("an exact original working entry is required")
+    return entry.price
+
+
+def pool_fraction(pool: PoolBalance | PaperPoolBalance, name: str) -> Fraction:
+    """Read one exact native amount without rounding the retained PAPER graph."""
+    if name not in {"wallet_balance", "margin_balance", "available_balance"}:
+        raise ValueError("unknown native pool amount")
+    if type(pool) is PaperPoolBalance:
+        value = getattr(pool, name)
+        if type(value) is not PaperCashAmount:
+            raise ValueError("native PAPER pool amount lost its original graph")
+        return value.fraction()
+    if type(pool) is not PoolBalance:
+        raise TypeError("an exact original native pool is required")
+    return Fraction(getattr(pool, name))
+
+
 class RiskInputs(_Input):
     """Everything one evaluation reads besides the intent, the limits and the bars (plan R3).
 
@@ -2041,8 +2358,9 @@ class RiskInputs(_Input):
     """
 
     book: RiskBook
+    native_paper: NativePaperSource | None = Field(default=None, exclude_if=_absent)
     now_utc_ns: TimeNs
-    accounts: tuple[AccountState, ...]
+    accounts: tuple[AccountState | PaperAccountState, ...]
     operating: OperatingFacts
     venue_operating: tuple[VenueOperatingFacts, ...]
     venue_authorizations: tuple[VenueAuthorization, ...]
@@ -2168,7 +2486,34 @@ class RiskInputs(_Input):
         """The basis state; UNKNOWN when none was given (never OK by default)."""
         return BasisState.UNKNOWN if self.basis is None else self.basis
 
-    def account(self, venue: VenueId) -> AccountState | None:
+    @model_validator(mode="after")
+    def _native_paper_originals(self) -> Self:
+        native = any(type(account) is PaperAccountState for account in self.accounts)
+        if self.native_paper is None:
+            if native:
+                raise ValueError("native PAPER accounts require their complete original source")
+            return self
+        if self.book is not RiskBook.PAPER or not native:
+            raise ValueError("native PAPER source cannot enter another or empty account book")
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late model dependency
+            native_paper_projection,
+        )
+        from trader_domain.risk_reservations import (  # noqa: PLC0415 - avoid input/ledger cycle
+            reservation_views,
+        )
+
+        projection = native_paper_projection(self.native_paper)
+        if (
+            self.accounts != projection.accounts
+            or self.reservations
+            != reservation_views(projection.cut.inputs.reservation_ledger).views
+        ):
+            raise ValueError(
+                "native PAPER accounts/reservations differ from their same-cut originals"
+            )
+        return self
+
+    def account(self, venue: VenueId) -> AccountState | PaperAccountState | None:
         """The account of ``venue``, or None when it could not be read (or is not connected)."""
         return next((item for item in self.accounts if item.venue_id is venue), None)
 

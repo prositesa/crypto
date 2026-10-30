@@ -17,6 +17,7 @@ from tests.unit.risk.support import TRADE_ID, make_limits
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_evaluate import _EntryCase, check_setting_change, evaluate
 from trader_domain.risk_inputs import PriceImpact, VolumeSample
@@ -387,6 +388,7 @@ def test_management_exact_budget_and_held_leverage_upper_bound_are_inclusive() -
     )
     intent, inputs, limits, state, derived, policy = case
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     assert policy.guard_leverage is not None
     facts = policy.guard.venues[VenueId.BINANCE]
     facts = replace(facts, positions=(replace(facts.positions[0], x_pos_usd=D("-1.2574")),))

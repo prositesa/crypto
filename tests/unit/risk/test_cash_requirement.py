@@ -20,6 +20,7 @@ from trader.risk.cash import (
 )
 from trader_domain.contract_family import ContractFamily, QuantityUnit
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import OrderKind, RiskBook, TradeIntent
@@ -60,10 +61,12 @@ def _anchors(
     answer = evaluate(*case)
     if answer.approval is not None:
         assert verify_approval(*case, answer)
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=answer,
         release_sha256=release,
         record_prev_hash=GENESIS_HASH,

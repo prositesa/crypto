@@ -4,8 +4,9 @@ Owner document: .cache/mv-design/PLAN.md tasks MV17 and MV18 (the trade faces "s
     SafeBox" with the P5 durable context; the review finding: ONE durable producer, the service's
     ``StoreDispatchContexts``, feeds every face, so the records are not copied per face); P5
     AMENDMENT 5 and E8/E11 (the durable TX2 context the keyless face rebuilds and hashes).
-Filled in: multi-venue tasks MV17 and MV18 (moved here unchanged from
-    trader/adapters/binance/trade_face.py; the Bybit/OKX copies in gate_face.py are gone).
+Filled in: multi-venue tasks MV17 and MV18 (moved here from
+    trader/adapters/binance/trade_face.py with PR52's ``send_by_ns`` send cutoff; the Bybit/OKX
+    copies in gate_face.py are gone).
 
 These are DATA and seams, never authentication, commit or permission proofs by themselves. The
 face that receives a ``DispatchContext`` still rebuilds the frame with its ONE builder and refuses
@@ -49,6 +50,11 @@ class DispatchContext:
     the dispatch row and checks it against ``gate_request_sha256``). A face reads only frame
     facts that are part of the hashed params from it (the OKX ``expTime``), so a wrong value
     cannot pass the rebuild-and-hash check. ``amendment`` is the Binance amend context.
+
+    ``send_by_ns`` is the stored row's send cutoff (dispatch.send_window: the last signing
+    time the stored horizon covers minus the gate write timeout). The gate may sign up to its
+    timeout after it receives the frame (AMENDMENT 5), so the frame must reach it BEFORE this
+    local monotonic time; the face bounds its whole preflight and the frame write by it.
     """
 
     key: DispatchKey
@@ -58,6 +64,7 @@ class DispatchContext:
     client_id: str
     envelope: GateEnvelope | None
     gate_request_sha256: str
+    send_by_ns: int
     amendment: DurableAmendContext | None = None
     stored_request: WriteRequest | None = None
 
@@ -67,4 +74,8 @@ class DispatchContextSource(Protocol):
 
 
 class GateWriter(Protocol):
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome: ...
+    """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
+
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome: ...

@@ -191,6 +191,156 @@ def test_stop_cannot_be_looser_or_beyond_actual_liquidation() -> None:
     )
 
 
+def sided(side: Side) -> ApprovedOrderIntent:
+    """The sealed approval on either side; a short's stop sits above its 82760 entry."""
+    original = approval()
+    assert original.provenance is not None
+    trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+    return ApprovedOrderIntent.model_validate(
+        original.model_copy(
+            update={
+                "side": side,
+                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+            }
+        )
+    ).sealed()
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+def test_inv02_stop_at_or_beyond_actual_liquidation_is_refused_on_both_sides(side: Side) -> None:
+    native = sided(side)
+    trigger = native.stop.trigger_price
+    # Liquidation lies below a long's stop and above a short's stop when the stop is valid.
+    away = D(500) if side is Side.BUY else D(-500)
+    inputs = facts(native)
+    valid = plan.plan_dispatch(
+        native, make_spec(), replace(inputs, liquidation_price=trigger - away)
+    )
+    assert isinstance(valid, plan.DispatchPlan)
+    assert valid.protection.stop.trigger_price == trigger
+    for liquidation in (trigger, trigger + away):
+        refused = plan.plan_dispatch(
+            native, make_spec(), replace(inputs, liquidation_price=liquidation)
+        )
+        assert refused == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+def test_stop_already_crossed_by_mark_is_refused_on_both_sides(side: Side) -> None:
+    native = sided(side)
+    trigger = native.stop.trigger_price
+    assert native.entry_price is not None
+    tick = make_spec().tick
+    inward = tick if side is Side.BUY else -tick
+    inputs = replace(
+        facts(native),
+        liquidation_price=trigger - 50 * inward,
+        reference_price=native.entry_price,
+    )
+    valid = plan.plan_dispatch(native, make_spec(), replace(inputs, mark_price=trigger + inward))
+    assert isinstance(valid, plan.DispatchPlan)
+    for mark in (trigger, trigger - inward):
+        refused = plan.plan_dispatch(native, make_spec(), replace(inputs, mark_price=mark))
+        assert refused == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+def _coin_m_resting(symbol: str, tif: TimeInForce) -> tuple[ApprovedOrderIntent, plan.PlanFacts]:
+    spec = captured_spec(symbol)
+    original = approval()
+    assert original.provenance is not None
+    price = D(100_000)
+    trigger = price * D("0.9")
+    native = ApprovedOrderIntent.model_validate(
+        original.model_copy(
+            update={
+                "venue": spec.venue,
+                "symbol": symbol,
+                "family": spec.family,
+                "quantity": D(1),
+                "quantity_step": spec.step,
+                "price_tick": spec.tick,
+                "entry_price": price,
+                "margin_asset": spec.margin_asset,
+                "time_in_force": tif,
+                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                "provenance": original.provenance.model_copy(
+                    update={"worst_entry_price": price, "declared_stop": trigger}
+                ),
+            }
+        )
+    ).sealed()
+    inputs = replace(
+        facts(native),
+        liquidation_price=price * D("0.8"),
+        best_opposite=price + spec.tick,
+        reference_price=price,
+        mark_price=price,
+    )
+    return native, inputs
+
+
+@pytest.mark.parametrize("symbol", ["BTCUSD_PERP", "BTCUSD_261225"])
+@pytest.mark.parametrize("tif", [TimeInForce.GTC, TimeInForce.GTX])
+def test_coin_m_resting_gtc_and_gtx_entries_are_refused(symbol: str, tif: TimeInForce) -> None:
+    native, inputs = _coin_m_resting(symbol, tif)
+    assert native.venue is ContractVenue.COIN_M
+    assert native.entry_price is not None
+    refused = plan.plan_dispatch(native, captured_spec(symbol), inputs)
+    assert refused == plan.Refusal(RiskCode.CALC_FAILURE)
+    immediate = native.model_copy(update={"time_in_force": TimeInForce.IOC}).sealed()
+    taken = plan.plan_dispatch(
+        immediate, captured_spec(symbol), replace(inputs, best_opposite=native.entry_price)
+    )
+    assert isinstance(taken, plan.DispatchPlan)
+    assert taken.request.tif is Tif.IOC
+
+
+@pytest.mark.parametrize("tif", [TimeInForce.GTC, TimeInForce.GTX])
+def test_resting_entry_is_refused_when_resting_is_not_allowed(tif: TimeInForce) -> None:
+    native = approval().model_copy(update={"time_in_force": tif}).sealed()
+    inputs = facts(native)
+    if tif is TimeInForce.GTX:
+        inputs = replace(inputs, best_opposite=inputs.best_opposite + make_spec().tick)
+    assert isinstance(plan.plan_dispatch(native, make_spec(), inputs), plan.DispatchPlan)
+    refused = plan.plan_dispatch(native, make_spec(), replace(inputs, resting_allowed=False))
+    assert refused == plan.Refusal(RiskCode.CALC_FAILURE)
+
+
+@pytest.mark.parametrize(
+    ("field", "delta", "allowed"),
+    [
+        ("min_notional", D(1), False),
+        ("min_notional", D(0), True),
+        ("min_qty", D("0.001"), False),
+        ("min_qty", D(0), True),
+        ("max_qty", D("-0.001"), False),
+        ("max_qty", D(0), True),
+    ],
+)
+def test_limit_entry_filters_refuse_below_minimum_and_accept_the_exact_bound(
+    field: str, delta: Decimal, allowed: bool
+) -> None:
+    native = approval()
+    assert native.entry_price is not None
+    base = make_spec()
+    # The IOC entry is planned at its own entry price (82760.00), so the notional is exact.
+    bound = native.quantity * native.entry_price if field == "min_notional" else native.quantity
+    spec = base.model_copy(update={field: bound + delta})
+    result = plan.plan_dispatch(native, spec, facts(native))
+    if allowed:
+        assert isinstance(result, plan.DispatchPlan)
+        assert result.request.price == native.entry_price
+    else:
+        assert result == plan.Refusal(RiskCode.SIZE_BELOW_MINIMUM)
+
+
+def test_limit_entry_uses_limit_filters_not_market_lot_size() -> None:
+    native = approval()
+    spec = make_spec().model_copy(update={"market_max_qty": native.quantity - D("0.001")})
+    assert isinstance(plan.plan_dispatch(native, spec, facts(native)), plan.DispatchPlan)
+
+
 def test_quantity_cover_cannot_keep_unfilled_remainder() -> None:
     native = approval()
     inputs = facts(native)

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Protocol
 
-from trader_domain.clock import Clock
+from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
@@ -51,8 +51,52 @@ class DispatchJournal(Protocol):
     def claim_sent(self, record: DispatchRecord) -> bool: ...
 
 
+@dataclass(frozen=True, slots=True)
+class AcceptanceBounds:
+    """The service's explicit bounds between the TX2 handoff and the stored horizon.
+
+    P5 section 6: horizon_local = sign_local + recvWindow + uncertainty_at_sign + acceptance
+    margin, and ABSENT is never decided before it (T3). AMENDMENT 5: the gate may sign up to its
+    write timeout after the handoff. So the last signing time the stored horizon still covers is
+    ``horizon - recvWindow - uncertainty - margin``, and the last handoff is that minus the gate
+    timeout. The horizon itself is never a send deadline.
+    """
+
+    clock_uncertainty_ns: int
+    acceptance_margin_ns: int
+    gate_timeout_ns: int
+
+    def __post_init__(self) -> None:
+        for value in (self.clock_uncertainty_ns, self.acceptance_margin_ns, self.gate_timeout_ns):
+            if type(value) is not int or value < 0:
+                raise DispatchBindingError("DISPATCH_ACCEPTANCE_BOUNDS_REFUSED")
+
+
+def send_window(record: DispatchRecord, bounds: AcceptanceBounds) -> tuple[int, int]:
+    """(last handoff, last signing) local monotonic times the stored horizon still covers."""
+    if type(bounds) is not AcceptanceBounds:
+        raise DispatchBindingError("DISPATCH_ACCEPTANCE_BOUNDS_REFUSED")
+    latest_sign = (
+        record.horizon_local_ns
+        - record.recv_window_ms * NS_PER_MS
+        - bounds.clock_uncertainty_ns
+        - bounds.acceptance_margin_ns
+    )
+    return latest_sign - bounds.gate_timeout_ns, latest_sign
+
+
 class DispatchStage(StrEnum):
+    """Where one handoff stopped; only the durable dispatch row state decides what follows.
+
+    NOT_SENT: nothing was claimed, the row is still CREATED, so the never-sent O2 outcome
+    applies. CLAIMED_NOT_SENT: TX2 committed SENT (the order row is SENT too), then the send
+    window closed before any byte; O2 must NOT run on a SENT row, reconciliation settles it
+    after the stored horizon. ALREADY_HANDED: another caller owns the row. OBSERVED: exactly
+    one native write ran and returned an adapter observation.
+    """
+
     NOT_SENT = "NOT_SENT"
+    CLAIMED_NOT_SENT = "CLAIMED_NOT_SENT"
     ALREADY_HANDED = "ALREADY_HANDED"
     OBSERVED = "OBSERVED"
 
@@ -151,13 +195,15 @@ def _bind(
     return copied
 
 
-def _not_sent(record: DispatchRecord) -> DispatchObservation:
+def _not_sent(record: DispatchRecord, *, claimed: bool = False) -> DispatchObservation:
     return DispatchObservation(
         record.key,
-        DispatchStage.NOT_SENT,
+        DispatchStage.CLAIMED_NOT_SENT if claimed else DispatchStage.NOT_SENT,
         VenueResult(
             ClassifiedWriteOutcome(
-                OutcomeClass.NOT_SENT, "dispatch:local_deadline", segment=record.scope.segment
+                OutcomeClass.NOT_SENT,
+                "dispatch:claimed_local_deadline" if claimed else "dispatch:local_deadline",
+                segment=record.scope.segment,
             ),
             None,
         ),
@@ -199,10 +245,12 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     *,
     boot_id: str,
     deadline_ns: int,
+    bounds: AcceptanceBounds,
 ) -> DispatchObservation:
     """Claim actual TX2 once, then invoke exactly one native token-first write.
 
-    The actual service supplies current kernel boot data, not a readiness flag.
+    The actual service supplies current kernel boot data, not a readiness flag, and
+    the AcceptanceBounds that turn the stored horizon into the earlier send cutoff.
     Native VenueWrites independently binds the compiled request to its stored
     canonical frame. No retry, fallback, query or exchange-state guess is made.
     Cancellation/process exit propagates, leaving durable SENT for reconciliation.
@@ -214,8 +262,12 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     started = _now(clock)
     if type(deadline_ns) is not int or deadline_ns < 0:
         raise DispatchBindingError("DISPATCH_DEADLINE_REFUSED")
-    deadline = min(deadline_ns, record.horizon_local_ns)
-    if deadline <= started:
+    cutoff, latest_sign = send_window(record, bounds)
+    # The face's reply wait never passes the last signing time the stored horizon covers. Its
+    # frame write ends at the cutoff: the face reads that cutoff (send_window()[0]) from the
+    # durable context and never hands the gate a frame at or after it (P5 6, T3).
+    deadline = min(deadline_ns, latest_sign)
+    if started >= cutoff or deadline <= started:
         return _not_sent(record)
     claimed = journal.claim_sent(record)
     if type(claimed) is not bool:
@@ -225,8 +277,9 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     after = _now(clock)
     if after < started:
         raise DispatchBindingError("DISPATCH_CLOCK_REWOUND")
-    if after >= deadline:
-        return _not_sent(record)
+    if after >= cutoff or after >= deadline:
+        # Durable SENT already exists: this is not the never-sent CREATED case (O2).
+        return _not_sent(record, claimed=True)
     token = DispatchToken(record.key)
     try:
         result = await _write(writes, operation, token, command, deadline)

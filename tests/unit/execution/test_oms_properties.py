@@ -419,12 +419,17 @@ def test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency(
             current, effects = _op1_machine.trade_step(before, evidence)
         except ValueError:
             # The literal illegal-edge oracle does not read a product transition table.
+            # An ordinary close needs verified cover; the emergency close that the timer asks
+            # for in OPEN_UNPROTECTED and UNKNOWN must be recordable there (and when covered).
             assert action in {"ordinary", "emergency"}
-            assert before.state.value not in {"OPEN_PROTECTED", "OPEN_UNPROTECTED"} or (
-                action == "ordinary" and before.state.value == "OPEN_UNPROTECTED"
-            )
+            if action == "ordinary":
+                assert before.state.value != "OPEN_PROTECTED"
+            else:
+                assert before.state.value not in {"OPEN_PROTECTED", "OPEN_UNPROTECTED", "UNKNOWN"}
             continue
         assert current.protection_deadline_mono_ns == deadline
+        if action == "emergency" and before.state.value in {"OPEN_UNPROTECTED", "UNKNOWN"}:
+            assert current.state.value == "CLOSING"
         if before.state.value == "OPEN_UNPROTECTED" and current.state.value != "OPEN_UNPROTECTED":
             assert (
                 (action == "verify" and current.state.value == "OPEN_PROTECTED")

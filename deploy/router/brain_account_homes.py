@@ -36,6 +36,7 @@ LEASE_ROOT: Final = Path("/run/brain/calls")
 CONTEXT_CAP: Final = 8192
 STAGING_CEILING_NS: Final = 300000 * 1_000_000
 _CORE: Final = 1001
+_ATTESTD: Final = 1120
 _MAX_INTEGER: Final = 2**63 - 1
 _MOUNT_CAP: Final = 1024 * 1024
 _DIGEST: Final = re.compile(r"[0-9a-f]{64}")
@@ -157,6 +158,40 @@ class MeasurementOwner(Protocol):
     """Fixed trusted IMAGE adapter; measures its own native kernel, never a request."""
 
     def measure(self) -> KernelStamp: ...
+
+
+class PeerMeasurementOwner(MeasurementOwner, Protocol):
+    """The ROOT adapter additionally supplies genuine native peer observation."""
+
+    def observe_peer(self, pid: int, uid: int, gid: int) -> PeerKernelStamp: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PeerKernelStamp:
+    """Actual native IMAGE peer observation, never an IPC-selected namespace."""
+
+    boot_id: str
+    time_namespace: str
+    monotonic_ns: int
+    peer_pid: int
+    peer_uid: int
+    peer_start_ticks: int
+    peer_proc_dev: int
+    peer_proc_ino: int
+    peer_ns_dev: int
+    peer_ns_ino: int
+
+    def __post_init__(self) -> None:
+        KernelStamp(self.boot_id, self.time_namespace, self.monotonic_ns)
+        positive = (self.peer_pid, self.peer_start_ticks, self.peer_proc_ino, self.peer_ns_ino)
+        devices = (self.peer_proc_dev, self.peer_ns_dev)
+        if (
+            type(self.peer_uid) is not int
+            or self.peer_uid != _ATTESTD
+            or any(type(value) is not int or not 0 < value <= _MAX_INTEGER for value in positive)
+            or any(type(value) is not int or not 0 <= value <= _MAX_INTEGER for value in devices)
+        ):
+            raise AccountHeldError("ACCOUNT_PEER_KERNEL_MEASUREMENT_REFUSED")
 
 
 @dataclass(frozen=True, slots=True)
@@ -692,6 +727,28 @@ class AccountHomes:
         require_root()
         if type(stamp) is not KernelStamp:
             raise AccountHeldError("ACCOUNT_KERNEL_MEASUREMENT_REQUIRED")
+        stamp.__post_init__()
+        return stamp
+
+    def measure_peer(self, pid: int, uid: int, gid: int) -> PeerKernelStamp:
+        """The dispatcher supplies only its actual same-socket native credentials."""
+        require_root()
+        if (
+            type(pid) is not int
+            or pid <= 0
+            or type(uid) is not int
+            or uid != _ATTESTD
+            or type(gid) is not int
+            or gid < 0
+        ):
+            raise AccountHeldError("ACCOUNT_NATIVE_PEER_REQUIRED")
+        observe = getattr(self.measurements, "observe_peer", None)
+        if not callable(observe):
+            raise AccountHeldError("ACCOUNT_PEER_MEASUREMENT_OWNER_REQUIRED")
+        stamp = observe(pid, uid, gid)
+        require_root()
+        if type(stamp) is not PeerKernelStamp or (stamp.peer_pid, stamp.peer_uid) != (pid, uid):
+            raise AccountHeldError("ACCOUNT_PEER_KERNEL_MEASUREMENT_REFUSED")
         stamp.__post_init__()
         return stamp
 

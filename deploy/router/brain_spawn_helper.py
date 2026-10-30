@@ -21,6 +21,7 @@ import fcntl
 import importlib.util
 import json
 import os
+import re
 import select
 import shutil
 import signal
@@ -74,6 +75,11 @@ _WORKER_GRACE_NS: Final = 3 * TERM_GRACE_NS + RSS_INTERVAL_NS
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _UID_NOTICE: Final = struct.Struct("=I")
+_CLOCK_VERSION: Final = 2
+_CLOCK_NONCE: Final = re.compile(r"[0-9a-f]{64}")
+_CLOCK_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_CLOCK_DOMAIN: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+_CLOCK_MAX_INTEGER: Final = 2**63 - 1
 _READY: Final = b"R"
 _PTY_READY: Final = b"P"
 _REFUSAL: Final = b"F"
@@ -240,6 +246,63 @@ class Exit:
 
 
 @dataclass(frozen=True, slots=True)
+class ClockObservation:
+    """Metadata only: no child, wait status, cleanup assertion or descriptor rights."""
+
+    nonce: str
+    peer_pid: int
+    peer_uid: int
+    peer_start_ticks: int
+    boot_id: str
+    time_namespace: str
+    measured_mono_ns: int
+    peer_proc_dev: int
+    peer_proc_ino: int
+    peer_ns_dev: int
+    peer_ns_ino: int
+
+    def __post_init__(self) -> None:
+        positive = (self.peer_pid, self.peer_start_ticks, self.peer_proc_ino, self.peer_ns_ino)
+        nonnegative = (self.measured_mono_ns, self.peer_proc_dev, self.peer_ns_dev)
+        if (
+            type(self.nonce) is not str
+            or _CLOCK_NONCE.fullmatch(self.nonce) is None
+            or type(self.peer_uid) is not int
+            or self.peer_uid != ATTESTD_UID
+            or type(self.boot_id) is not str
+            or _CLOCK_BOOT.fullmatch(self.boot_id) is None
+            or type(self.time_namespace) is not str
+            or _CLOCK_DOMAIN.fullmatch(self.time_namespace) is None
+            or any(
+                type(value) is not int or not 0 < value <= _CLOCK_MAX_INTEGER for value in positive
+            )
+            or any(
+                type(value) is not int or not 0 <= value <= _CLOCK_MAX_INTEGER
+                for value in nonnegative
+            )
+        ):
+            raise HeldError("native IMAGE clock observation refused")
+
+    def payload(self) -> dict[str, object]:
+        self.__post_init__()
+        return {
+            "helper_reply": "CLOCK",
+            "helper_version": _CLOCK_VERSION,
+            "nonce": self.nonce,
+            "peer_pid": self.peer_pid,
+            "peer_uid": self.peer_uid,
+            "peer_start_ticks": self.peer_start_ticks,
+            "boot_id": self.boot_id,
+            "time_namespace": self.time_namespace,
+            "measured_mono_ns": self.measured_mono_ns,
+            "peer_proc_dev": self.peer_proc_dev,
+            "peer_proc_ino": self.peer_proc_ino,
+            "peer_ns_dev": self.peer_ns_dev,
+            "peer_ns_ino": self.peer_ns_ino,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class Handoff:
     kind: str
     descriptors: tuple[int, ...]
@@ -265,6 +328,7 @@ class _Exchange:
     cleanup_failed: bool = False
     receipt_started: bool = False
     child: _Child | None = None
+    metadata: bool = False
 
 
 class _WorkerPhase(StrEnum):
@@ -337,14 +401,15 @@ def _root_main() -> None:
         raise HelperError("IMAGE main single-threaded parent required")
 
 
-def _peer(connection: socket.socket) -> None:
+def _peer(connection: socket.socket) -> tuple[int, int, int]:
     if connection.family != socket.AF_UNIX or connection.type != socket.SOCK_STREAM:
         raise HelperError("local stream required")
-    _, uid, _ = _UCRED.unpack(
+    pid, uid, gid = _UCRED.unpack(
         connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _UCRED.size)
     )
-    if uid != ATTESTD_UID:
+    if uid != ATTESTD_UID or pid <= 0:
         raise HelperError("attestd peer required")
+    return pid, uid, gid
 
 
 @dataclass(frozen=True, slots=True)
@@ -1338,6 +1403,78 @@ def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit
             return Exit(reason, _terminate(child, clock), peak)
 
 
+def _clock_request(request: bytes, exchange: _Exchange) -> str | None:
+    # This first parse routes only. The second rejects duplicates/noncanonical
+    # bytes before a native observer is called; no field here authorizes a PID.
+    try:
+        routed: object = json.loads(request)
+    except (ValueError, UnicodeError, RecursionError):
+        return None
+    if type(routed) is not dict or routed.get("helper_mode") != "CLOCK":
+        return None
+    exchange.metadata = True
+    if len(request) > _EXIT_BYTES:
+        raise HeldError("invalid IMAGE clock metadata request")
+    try:
+        value: object = json.loads(request, object_pairs_hook=_exit_pairs)
+    except (ValueError, UnicodeError, RecursionError, HelperError):
+        raise HeldError("invalid IMAGE clock metadata request") from None
+    if (
+        type(value) is not dict
+        or set(value) != {"helper_mode", "helper_version", "nonce"}
+        or value["helper_mode"] != "CLOCK"
+        or type(value["helper_version"]) is not int
+        or value["helper_version"] != _CLOCK_VERSION
+        or type(value["nonce"]) is not str
+        or _CLOCK_NONCE.fullmatch(value["nonce"]) is None
+        or json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+            "ascii"
+        )
+        != request
+    ):
+        raise HeldError("invalid IMAGE clock metadata request")
+    return value["nonce"]
+
+
+def _clock_peer_quiet(connection: socket.socket) -> None:
+    if select.select([connection], [], [], 0)[0]:
+        _control_reason(connection)
+        raise HeldError("IMAGE clock metadata peer closed or sent extra input")
+
+
+def _clock_operation(
+    connection: socket.socket,
+    request: bytes,
+    peer: tuple[int, int, int],
+    policy: RootPolicy,
+    exchange: _Exchange,
+) -> ClockObservation | None:
+    nonce = _clock_request(request, exchange)
+    if nonce is None:
+        return None
+    _clock_peer_quiet(connection)
+    observe = getattr(policy, "clock_observation", None)
+    if not callable(observe):
+        raise HeldError("native IMAGE clock observation owner unavailable")
+    result = observe(peer, nonce)
+    if type(result) is not ClockObservation:
+        raise HeldError("native IMAGE clock observation unavailable")
+    result.__post_init__()
+    if result.nonce != nonce or (result.peer_pid, result.peer_uid) != peer[:2]:
+        raise HeldError("native IMAGE clock observation differs from peer")
+    if _peer(connection) != peer:
+        raise HeldError("IMAGE clock metadata socket peer changed")
+    _clock_peer_quiet(connection)
+    return result
+
+
+def _authenticate_peer(connection: socket.socket, exchange: _Exchange) -> tuple[int, int, int]:
+    _root_main()
+    peer = _peer(connection)
+    exchange.authenticated = True
+    return peer
+
+
 def _serve_connection(
     connection: socket.socket,
     *,
@@ -1346,7 +1483,7 @@ def _serve_connection(
     run_root: Path | None = None,
     request_timeout_ms: int | None = None,
     exchange: _Exchange | None = None,
-) -> Exit:
+) -> Exit | ClockObservation:
     """Serve one authenticated1120 call and supervise it through teardown.
 
     Root composition owns listening/accept and supplies the real SF1 policy/Clock.
@@ -1354,14 +1491,15 @@ def _serve_connection(
     """
     if exchange is None:
         exchange = _Exchange(_policy_version(policy))
-    _root_main()
-    _peer(connection)
-    exchange.authenticated = True
+    peer = _authenticate_peer(connection, exchange)
     if policy is None or clock is None or run_root is None or request_timeout_ms is None:
         raise HeldError("verified root composition required")
     if type(request_timeout_ms) is not int or not 0 < request_timeout_ms <= CLOUD_CEILING_MS:
         raise HelperError("invalid root request deadline")
     request = _receive_request(connection, clock, _now(clock) + request_timeout_ms * _MILLISECONDS)
+    observation = _clock_operation(connection, request, peer, policy, exchange)
+    if observation is not None:
+        return observation
     launch = policy.resolve(request)
     if launch.account_context is None:
         timeout = _prepare_launch(launch, policy, clock, exchange)
@@ -1558,7 +1696,12 @@ def _refusal_code(error: BaseException, *, cleanup_failed: bool) -> RefusalCode:
 
 
 def _send_error(connection: socket.socket, exchange: _Exchange, error: BaseException) -> None:
-    if exchange.version != 1 or not exchange.authenticated or exchange.receipt_started:
+    if (
+        exchange.metadata
+        or exchange.version != 1
+        or not exchange.authenticated
+        or exchange.receipt_started
+    ):
         return
     exchange.cleanup_failed |= _contains_cleanup_failure(error)
     cleanup = "FAILED" if exchange.cleanup_failed else "COMPLETE"
@@ -1802,7 +1945,7 @@ def serve_connection(
     clock: ClockPort | None = None,
     run_root: Path | None = None,
     request_timeout_ms: int | None = None,
-) -> Exit:
+) -> Exit | ClockObservation:
     """Consume/close one connection, including queued rights on every refusal.
 
     All keyword arguments are root composition only. No socket payload can
@@ -1828,6 +1971,12 @@ def serve_connection(
                     "IMAGE operation and receipt failed", [error, receipt_error]
                 ) from None
             raise
+        if isinstance(result, ClockObservation):
+            if type(result) is not ClockObservation:
+                raise HeldError("native IMAGE clock observation type refused")
+            exchange.receipt_started = True
+            _send_frame(connection, result.payload())
+            return result
         if exchange.version == 1 or exchange.interactive:
             exchange.receipt_started = True
             _send_exit(connection, result, protocol_version=exchange.version)
@@ -1908,6 +2057,17 @@ class _LeasedPolicy:
 
     def render(self, launch: Launch, paths: RunPaths) -> Invocation:
         return self.policy.render(launch, paths)
+
+    def clock_observation(self, peer: tuple[int, int, int], nonce: str) -> ClockObservation:
+        if self.descriptor is not None or self.acknowledged_uid is not None:
+            raise HeldError("clock metadata cannot use a CLI lease")
+        observe = getattr(self.policy, "clock_observation", None)
+        if not callable(observe):
+            raise HeldError("native IMAGE clock observation owner unavailable")
+        result = observe(peer, nonce)
+        if type(result) is not ClockObservation:
+            raise HeldError("native IMAGE clock observation unavailable")
+        return result
 
     def prepare_account(self, launch: Launch) -> Launch:
         if (

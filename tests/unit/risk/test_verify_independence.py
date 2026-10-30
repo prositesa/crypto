@@ -448,10 +448,16 @@ def _management_case() -> tuple[
 def test_verifier_uses_no_risk_calculation_imports() -> None:
     source = PROJECT_ROOT / "src/trader_domain/risk_verify.py"
     tree = ast.parse(source.read_text(encoding="utf-8"))
+    # P4 PLAN R9: risk_verify.py "imports only TYPES from the other risk modules" (P5 E15 adds
+    # the native PAPER types; the verifier computes their amounts and guard hash itself)
     permitted = {
+        "risk_ceilings": {"PaperNativeGuardFacts"},
         "risk_evaluate": {"DerivedInputs", "EvaluationPolicy"},
         "risk_inputs": {
             "AccountState",
+            "NativeAccountState",
+            "PaperPoolBalance",
+            "PaperWorkingEntry",
             "CanaryOtherVenues",
             "CanarySource",
             "CoinMatch",

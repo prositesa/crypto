@@ -661,7 +661,7 @@ def test_funding_owned_time_survives_native_snapshot_and_restore(inverse: bool) 
     current = engine.export_state()
     assert current.last_time_ns == income.utc_ns == previous.last_time_ns + 1
     assert current.frame == previous.frame
-    restored = VenueCore.restore_state(
+    restored = VenueCore.restore_snapshot(
         current,
         clock,
         initial_wallet=D("100000"),

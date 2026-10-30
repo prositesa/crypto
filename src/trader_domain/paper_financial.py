@@ -27,7 +27,7 @@ from pydantic import (
 )
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
     AlgoStatus,
@@ -627,7 +627,7 @@ def _core(record: PaperEngineRecord, genesis: PaperInstrumentGenesis, now: int) 
         record.last_time_ns,
     )
     clock: Clock = _CutClock(now)
-    return VenueCore.restore_state(
+    return VenueCore.restore_snapshot(
         snapshot,
         clock,
         initial_wallet=genesis.initial_wallet,
@@ -1529,7 +1529,8 @@ def _venue_account(
             wallet_balance=r.wallet_terms,
             margin_balance=r.margin_terms,
             usd_price=r.usd_price,
-            coin_collateral=r.segment is ContractVenue.COIN_M,
+            # Inverse contracts are margined in their coin (total table, no segment branch).
+            coin_collateral=quantity_unit_of(r.segment) is QuantityUnit.CONTRACT_INVERSE,
         )
         for r in ledgers
         if r.venue is venue
@@ -2063,6 +2064,7 @@ def native_paper_projection(source: NativePaperSource) -> PaperNativeProjection:
                 ),
                 working_entries=tuple(sorted(working, key=lambda item: item.client_order_id)),
                 modes=AccountModes(one_way=True, single_asset_ok=True, trading_locked=False),
+                settlement_pool=None,  # Kraken component settlement is refused above
             )
         )
         if segments != {row.venue for row in accounts[-1].pools}:

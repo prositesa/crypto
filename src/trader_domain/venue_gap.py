@@ -153,7 +153,7 @@ class GapReplayCore(VenueCore):
         genesis: tuple[Decimal, Decimal, int],
     ) -> GapReplayResult:
         wallet, collateral, leverage = genesis
-        clone = cls.restore_state(
+        clone = cls.restore_snapshot(
             source,
             ManualClock(history.window.start_open_ms * NS_PER_MS),
             initial_wallet=wallet,

@@ -1,7 +1,7 @@
 """Explicit keyless Paper composition data; no business constants guessed here."""
 
 from decimal import Decimal
-from typing import Annotated, Literal, Self
+from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
@@ -10,6 +10,9 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import AckSemantics, ConditionalStore, MarginModeScope, VenueScope
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
+
+_RTT_HOSTS: Final = {ContractVenue.USD_M: "fapi", ContractVenue.COIN_M: "dapi"}
+"""The measured REST round-trip host of each Binance segment (P5 PLAN section 8 latency)."""
 
 
 class PaperCapital(BaseModel):
@@ -63,9 +66,7 @@ class PaperSettings(BaseModel):
             or self.multi_assets_margin
         ):
             raise ValueError("only an explicit isolated one-way PAPER scope is implemented")
-        expected_host = {ContractVenue.USD_M: "fapi", ContractVenue.COIN_M: "dapi"}.get(
-            self.scope.segment
-        )
+        expected_host = _RTT_HOSTS.get(self.scope.segment)
         if expected_host != self.rest_host:
             raise ValueError("RTT host must match the actual supported Phase3 listing segment")
         keys = {row.key for row in self.profiles}

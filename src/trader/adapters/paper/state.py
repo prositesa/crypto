@@ -107,7 +107,7 @@ def restore_engine(
         record.serial,
         record.last_time_ns,
     )
-    return VenueCore.restore_state(
+    return VenueCore.restore_snapshot(
         snapshot,
         clock,
         initial_wallet=initial_wallet,

@@ -26,6 +26,10 @@ left out of the model's dump. So the inputs of a book without Kraken hash exactl
 P4 golden byte-identical, plan check MVP-7), and a stored record written before KR1 reads back.
 None means "not known" there too: the engine refuses what needs the value (an entry on a venue
 whose account reports these modes), and every reader of the basis treats None as UNKNOWN.
+P5 E15 adds ``RiskInputs.native_paper`` under the same rule: None (no native PAPER source) is left
+out, so the inputs of every book without a native PAPER account hash and read back exactly as
+before, and a native PAPER account requires its source (``_native_paper_originals``). The new
+``PaperAccountState`` has no legacy bytes, so every field of it is required.
 
 THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
 names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
@@ -2189,7 +2193,7 @@ class PaperAccountState(_Input):
     positions: tuple[PaperHeldPosition, ...]
     working_entries: tuple[PaperWorkingEntry, ...]
     modes: AccountModes
-    settlement_pool: SettlementPool | None = Field(default=None, exclude_if=_absent)
+    settlement_pool: SettlementPool | None
 
     @field_validator("native_version", mode="before")
     @classmethod

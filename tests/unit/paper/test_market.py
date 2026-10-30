@@ -34,7 +34,7 @@ def test_public_snapshot_is_detached_complete_and_restores_consumed_budget() -> 
     first = core.accept(order(p))
     assert first.executed_quantity == 1
     original = core.export_state()
-    restored = VenueCore.restore_state(
+    restored = VenueCore.restore_snapshot(
         original,
         clock,
         initial_wallet=Decimal(100000),
@@ -203,7 +203,7 @@ def test_funding_bankruptcy_snapshot_restores_exact_native_close_identity() -> N
     expected = f"autoclose-PAPER-funding-bankruptcy-UNCALIBRATED-{p.key.text}-2"
     assert closing.order_id == expected
     assert state.fills[-1].liquidation_reason == "SYNTHETIC_FUNDING_BANKRUPTCY"
-    restored = VenueCore.restore_state(
+    restored = VenueCore.restore_snapshot(
         state,
         clock,
         initial_wallet=Decimal(11),

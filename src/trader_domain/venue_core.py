@@ -1382,7 +1382,7 @@ class VenueCore:
         ).detached()
 
     @classmethod
-    def restore_state(
+    def restore_snapshot(
         cls,
         snapshot: CoreSnapshot,
         clock: Clock,

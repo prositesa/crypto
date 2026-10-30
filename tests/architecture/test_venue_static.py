@@ -153,6 +153,10 @@ BINANCE_SCOPED_MAPPINGS: Final = frozenset(
         (_OUTCOMES, "_WRITE_CLOCK"),
         (_OUTCOMES, "_WRITE_CONFLICT"),
         (_OUTCOMES, "_WRITE_REJECTION_RULES"),
+        # P5 PLAN E15 / section 8: the PaperVenue latency samples the hub's REST round trips per
+        # Binance host (fapi and dapi separately); MV PLAN MV0 "Binance-scoped through
+        # BINANCE_SEGMENTS".
+        ("src/trader/adapters/paper/settings.py", "_RTT_HOSTS"),
     }
 )
 # VEN-4 (the Kraken words, settlement.py and xv.py: Kraken task KR0).

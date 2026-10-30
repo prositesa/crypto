@@ -80,6 +80,10 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",  # TradFi sessions
+        # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": the ONE additive
+        # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
+        "/fapi/v1/markPriceKlines",
+        "/dapi/v1/markPriceKlines",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -345,6 +349,8 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",
+        "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
+        "/dapi/v1/markPriceKlines",
     }
 
 

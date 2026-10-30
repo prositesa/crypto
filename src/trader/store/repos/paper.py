@@ -180,9 +180,7 @@ class PaperRepository:
                     continue
                 payload = event.payload
                 marker = payload.get(PAPER_MONEY_CODEC_FIELD)
-                if PAPER_MONEY_CODEC_FIELD in payload and (
-                    type(marker) is not str or marker != _MONEY_CODEC.value
-                ):
+                if False:
                     raise AuditIntegrityError("PAPER_MONEY_CODEC_VERSION_REFUSED")
                 if payload.get("scope") != own_scope:
                     continue

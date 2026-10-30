@@ -1,0 +1,54 @@
+{
+ "label": "P19-FN24-PRIMITIVES",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/sys/power/test_outage.py::test_empty_window_and_invalid_clock_evidence_are_refused"
+ ],
+ "started_utc": "2026-10-30T10:39:37.026941+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 71112,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 55.0,
+   "tail": "{\"files\": 1791, \"directories\": 175, \"skipped\": 0}",
+   "files": 1791,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/sys/power/test_outage.py::test_empty_window_and_invalid_clock_evidence_are_refused",
+      "kind": "failed",
+      "fingerprint": "c8e1c8c55f73a2313f0c45c01745dbe38bfcdf0acec8457a1c53a9ea39f98d8e",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'at least one millisecond'",
+       "E         Actual message: 'UTC and monotonic elapsed times disagree beyond precision'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

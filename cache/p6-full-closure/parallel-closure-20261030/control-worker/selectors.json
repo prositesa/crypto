@@ -1,0 +1,154 @@
+{
+  "reserved_request_absent": true,
+  "root_standalone": "tests.unit.brain.test_control_worker --root-control-peer (authored, not run)",
+  "selectors": [
+    {
+      "ast_sha256": "f7bd0db90cb35bcfdd2030e077d9ec79de36575c0cb2df5b62a7d5a0ed1106d6",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_exact_r7_request_bytes_keep_core_and_attestd_session_ids_separate",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "49a7fc442d4a4aa154426ff90ee4c16981a432e07b7bd91338a91d75d4216358",
+      "parameters": [
+        "changed"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity",
+      "static_cases": 16
+    },
+    {
+      "ast_sha256": "32fd371b03a3994d51df2300e9505de409142a531d6daff9097fd8f681c5a4b5",
+      "parameters": [
+        "data"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_r7_rejects_duplicate_noncanonical_number_and_oversized_data",
+      "static_cases": 10
+    },
+    {
+      "ast_sha256": "7d092b44e5dee2d2971bbf67a6897ff6782b3c2dca4835065063e0e3753c8ce1",
+      "parameters": [
+        "value"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_transport_requires_explicit_finite_engineering_budgets",
+      "static_cases": 4
+    },
+    {
+      "ast_sha256": "b1e017c2375b9312e8a52fcf39612b77877cc743e9024e0e5aa72a1ff76e733d",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_worker_rejects_an_installation_other_than_its_actual_session_snapshot",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "810644f77baadde1a6ed989b7570e5ff44870ca5ae8b32ab64c1e756c79316d7",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "e0d84e958e3fdaef1617b0264048ece2103c42fe7365860c7295a0cbc142b0d9",
+      "parameters": [
+        "verb"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply",
+      "static_cases": 2
+    },
+    {
+      "ast_sha256": "cbbd47e3d74fe9368f9326d1151b6d70144f4d6b4a646b743b0f3401cd75cf1a",
+      "parameters": [
+        "bad"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_bad_core_correlation_never_selects_another_attestd_session",
+      "static_cases": 4
+    },
+    {
+      "ast_sha256": "1fb74b89031bedd9143041d560d87060f676f86d70b3438240147c0a1228b864",
+      "parameters": [
+        "bad"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_wrong_native_correlation_host_or_success_claim_never_reaches_core",
+      "static_cases": 3
+    },
+    {
+      "ast_sha256": "70b542dcc8763752749e3129432f15bfdda2289614d3f5a96b8dea4afa3b735f",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_completed_core_session_cannot_be_replayed",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "9808a9b272410bb484cd45455b6f810a7c1769e77080d2dcd98fa8e3566d0495",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_retired_cancel_cannot_evict_a_new_account_session",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "7b05650c022f9f165996673114a69a57ffaa5f0ada59224dafb06b84593a3ec0",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_prompt_queued_before_code_ack_cannot_reopen_the_old_challenge",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "82f338c1d1d5bcb994c00cbf3a57a62adaa90ecd4cb4708d037cfb81f9d4446f",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "e2bfbb66c2f0bfa2217ce2710dc5ac1fb0a17f5c846600020497140ad0946cfa",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "4e2fe5eb015a17158394de40d4c0707b0c54e10c9a0833563bafe9bf5325e2dc",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "000609d7c9227f8943899e47668b6c66c5d8dfceac5e93ef86c2af08aabf8739",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "273e04d3dac27ef815b86a9313bbdbc372b7d657dcc50209d7a765ba8f8a10b3",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_actual_unix_idle_before_first_byte_does_not_consume_frame_budget",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "0d4b8a7f5d9f1b870c43026b59c416d47b364a4ff197a9588dbc9b89b86d5d1c",
+      "parameters": [
+        "data"
+      ],
+      "selector": "tests/unit/brain/test_control_worker.py::test_actual_unix_partial_prefix_or_body_is_bounded",
+      "static_cases": 2
+    },
+    {
+      "ast_sha256": "4e28bdaaeb44003108ac097850ef0dd0b90c74046de763e84c078b60b50b2885",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_actual_unix_wrong_uid_is_refused_by_the_same_kernel_guard",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "0c2a2892528a825439aaa557965898d30451d5bac190acb2dd8fffef7eb93147",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_actual_caller_uid_refuses_native_start_without_provider_or_home_access",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "c3f5408c650b769c7de1ec16f47fad31e604062a0812aee755fa8560790931d3",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_module_imports_no_safebox_core_identity_or_credential_owner",
+      "static_cases": 1
+    },
+    {
+      "ast_sha256": "09bfb982307ff49a7270b848049441c9b2058141bf68c83bc057698904abbe99",
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_ordinary_cohort_cannot_start_the_root_uid_transport_fixture",
+      "static_cases": 1
+    }
+  ],
+  "static_cases": 56,
+  "test_functions": 22
+}

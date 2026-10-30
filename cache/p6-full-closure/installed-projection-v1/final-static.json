@@ -1,0 +1,50 @@
+{
+  "source": {
+    "deploy/router/brain_startup_coordinator.py": "e84d3a9f3f09108c67429ee3f72ac6fc30aef921bcaf1718735a621ee0940cb8",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "b38f056112abc0a825c76f67c24426b1178656189cbc99a8af52447490af29f7",
+    "src/trader/sys/service/brain_installation.py": "b954b7dce017e577559e16ac6fe03a55c763b7d967d8ef0f4867aad9051e249b",
+    "tests/unit/service/test_brain_installation.py": "32c627570b88b2bfb1d4b607d8e871ca89537ba87278f3494b9ec036ff8f2269"
+  },
+  "results": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ruff",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\mypy",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    }
+  ]
+}

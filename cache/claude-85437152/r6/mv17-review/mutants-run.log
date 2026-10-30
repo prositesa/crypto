@@ -1,0 +1,20 @@
+M01 licence minted without the venue verifier row KILLED 20 failed, 1230 passed in 23.98s restored
+M03 face never mints the licence KILLED 14 failed, 1236 passed in 25.61s restored
+M04 sell price below the band floor is inside KILLED 1 failed, 1249 passed in 25.80s restored
+M05 every write counted as reducing (entries use the reserve) KILLED 1 failed, 1249 passed in 23.95s restored
+M07 a 403 ban answer never latches KILLED 1 failed, 1249 passed in 24.61s restored
+M08 durable frame hash not compared KILLED 2 failed, 1248 passed in 21.69s restored
+M09 any channel failure classified as connect (not sent) SURVIVED 1250 passed in 24.49s restored
+M10 smpType CancelTaker on reduces too (M17-4) KILLED 1 failed, 1249 passed in 20.65s restored
+M11 trailing request clears the fixed stopLoss (M17-2) KILLED 1 failed, 1249 passed in 20.72s restored
+M12 protective stop trigger direction swapped KILLED 2 failed, 1248 passed in 18.72s restored
+M13 OKX stop carries a TP leg in the same conditional (M18-1) KILLED 2 failed, 1248 passed in 20.94s restored
+M14 OKX entry sent without expTime KILLED 1 failed, 1249 passed in 21.03s restored
+M15 OKX top code 0 accepted whatever the item sCode KILLED 2 failed, 1248 passed in 20.78s restored
+M16 Bybit no-op codes accepted on order writes KILLED 1 failed, 1249 passed in 16.65s restored
+M17 Bybit conditional store not read (M17-1) KILLED 2 failed, 1248 passed in 17.09s restored
+M18 OKX list reads stop after the first page KILLED - failed: tests/unit/adapters/okx/test_signed_reads.py::test_working_orders_follow_pages_and_parse_contracts restored
+M19 Bybit trailing distance rounded up KILLED 1 failed, 1249 passed in 23.00s restored
+M20 OKX contracts below minSz accepted SURVIVED 1250 passed in 22.13s restored
+M22 the declared self-trade rule is not checked KILLED 1 failed, 1249 passed in 21.54s restored
+M23 OKX net SL+TP conditional read as our protective stop SURVIVED 1250 passed in 25.32s restored

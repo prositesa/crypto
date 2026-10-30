@@ -1,0 +1,235 @@
+[
+  {
+    "mutant": "M01 licence minted without the venue verifier row",
+    "file": "src/trader/adapters/base/license.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "20 failed, 1230 passed in 23.98s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]",
+      "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]"
+    ]
+  },
+  {
+    "mutant": "M03 face never mints the licence",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "14 failed, 1236 passed in 25.61s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]",
+      "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]"
+    ]
+  },
+  {
+    "mutant": "M04 sell price below the band floor is inside",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 25.80s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/okx/test_trade_face.py::test_m18_4_a_price_outside_the_band_is_never_sent[SELL-price3-False]"
+    ]
+  },
+  {
+    "mutant": "M05 every write counted as reducing (entries use the reserve)",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 23.95s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged"
+    ]
+  },
+  {
+    "mutant": "M07 a 403 ban answer never latches",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 24.61s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_m17_3_a_403_stops_every_write_for_the_ban"
+    ]
+  },
+  {
+    "mutant": "M08 durable frame hash not compared",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "2 failed, 1248 passed in 21.69s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_the_durable_hash_and_context_bind_the_frame",
+      "tests/unit/adapters/okx/test_trade_face.py::test_the_context_binds_the_exp_time_into_the_hash"
+    ]
+  },
+  {
+    "mutant": "M09 any channel failure classified as connect (not sent)",
+    "file": "src/trader/adapters/base/gate_face.py",
+    "status": "SURVIVED",
+    "exit": 0,
+    "summary": "1250 passed in 24.49s",
+    "restored_byte_exact": true,
+    "failed": []
+  },
+  {
+    "mutant": "M10 smpType CancelTaker on reduces too (M17-4)",
+    "file": "src/trader_domain/bybit_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 20.65s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price"
+    ]
+  },
+  {
+    "mutant": "M11 trailing request clears the fixed stopLoss (M17-2)",
+    "file": "src/trader_domain/bybit_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 20.72s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop"
+    ]
+  },
+  {
+    "mutant": "M12 protective stop trigger direction swapped",
+    "file": "src/trader_domain/bybit_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "2 failed, 1248 passed in 18.72s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[long]",
+      "tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[short]"
+    ]
+  },
+  {
+    "mutant": "M13 OKX stop carries a TP leg in the same conditional (M18-1)",
+    "file": "src/trader_domain/okx_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "2 failed, 1248 passed in 20.94s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/okx/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover",
+      "tests/unit/adapters/okx/test_trade_face.py::test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional"
+    ]
+  },
+  {
+    "mutant": "M14 OKX entry sent without expTime",
+    "file": "src/trader_domain/okx_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 21.03s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/okx/test_trade_face.py::test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce"
+    ]
+  },
+  {
+    "mutant": "M15 OKX top code 0 accepted whatever the item sCode",
+    "file": "src/trader/adapters/okx/outcomes.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "2 failed, 1248 passed in 20.78s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"code\":\"0\",\"msg\":\"\",\"data\":[{\"sCode\":\"51000\"}]}-INDETERMINATE]",
+      "tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"code\":\"0\",\"msg\":\"\",\"data\":[{\"sCode\":\"0\"},{\"sCode\":\"0\"}]}-INDETERMINATE]"
+    ]
+  },
+  {
+    "mutant": "M16 Bybit no-op codes accepted on order writes",
+    "file": "src/trader/adapters/bybit/outcomes.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 16.65s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"retCode\":110043}-INDETERMINATE]"
+    ]
+  },
+  {
+    "mutant": "M17 Bybit conditional store not read (M17-1)",
+    "file": "src/trader/adapters/bybit/recon_reads.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "2 failed, 1248 passed in 17.09s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_signed_reads.py::test_the_working_book_reads_both_stores_and_parses_each",
+      "tests/unit/adapters/bybit/test_signed_reads.py::test_m17_1_a_failed_conditional_store_read_fails_the_whole_book"
+    ]
+  },
+  {
+    "mutant": "M18 OKX list reads stop after the first page",
+    "file": "src/trader/adapters/okx/recon_reads.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "- failed: tests/unit/adapters/okx/test_signed_reads.py::test_working_orders_follow_pages_and_parse_contracts",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/okx/test_signed_reads.py::test_working_orders_follow_pages_and_parse_contracts"
+    ]
+  },
+  {
+    "mutant": "M19 Bybit trailing distance rounded up",
+    "file": "src/trader_domain/bybit_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 23.00s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop"
+    ]
+  },
+  {
+    "mutant": "M20 OKX contracts below minSz accepted",
+    "file": "src/trader_domain/okx_write.py",
+    "status": "SURVIVED",
+    "exit": 0,
+    "summary": "1250 passed in 22.13s",
+    "restored_byte_exact": true,
+    "failed": []
+  },
+  {
+    "mutant": "M22 the declared self-trade rule is not checked",
+    "file": "src/trader_domain/linear_write.py",
+    "status": "KILLED",
+    "exit": 1,
+    "summary": "1 failed, 1249 passed in 21.54s",
+    "restored_byte_exact": true,
+    "failed": [
+      "tests/unit/adapters/bybit/test_trade_face.py::test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc[maker_stp_on_entry-request_5]"
+    ]
+  },
+  {
+    "mutant": "M23 OKX net SL+TP conditional read as our protective stop",
+    "file": "src/trader/adapters/okx/recon_reads.py",
+    "status": "SURVIVED",
+    "exit": 0,
+    "summary": "1250 passed in 25.32s",
+    "restored_byte_exact": true,
+    "failed": []
+  }
+]

@@ -1,0 +1,72 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+...........................................................FF........... [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+___________ test_the_working_book_reads_both_stores_and_parses_each ____________
+
+    def test_the_working_book_reads_both_stores_and_parses_each() -> None:
+        reader = book([order_row()], bybit_list([stop_row()]))
+        reads = recon(reader)
+        orders = asyncio.run(reads.working_orders(key(BYBIT), deadline_ns=DEADLINE))
+        algos = asyncio.run(reads.working_algos(None, deadline_ns=DEADLINE))
+        assert orders.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert orders.snapshot is not None
+        assert len(orders.snapshot) == 1
+        order = orders.snapshot[0]
+        assert (order.client_id, order.side, order.order_type, order.status, order.tif) == (
+            ENT,
+            OrderSide.BUY,
+            AlgoType.LIMIT,
+            OrderStatus.NEW,
+            Tif.IOC,
+        )
+        assert order.ownership is Ownership.OWN
+        assert algos.snapshot is not None
+>       assert len(algos.snapshot) == 1
+E       AssertionError: assert 0 == 1
+E        +  where 0 = len(())
+E        +    where () = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_signed_reads.py:103: AssertionError
+_______ test_m17_1_a_failed_conditional_store_read_fails_the_whole_book ________
+
+    def test_m17_1_a_failed_conditional_store_read_fails_the_whole_book() -> None:
+        """M17-1: open orders AND conditional orders are both read, or the read fails."""
+        failed = {"retCode": 10016, "retMsg": "server", "result": {}}
+        reads = recon(book([order_row()], failed))
+        orders = asyncio.run(reads.working_orders(None, deadline_ns=DEADLINE))
+        algos = asyncio.run(reads.working_algos(None, deadline_ns=DEADLINE))
+        for result in (orders, algos):
+>           assert result.snapshot is None
+E           AssertionError: assert (VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='111', client_id='entL00HZDYNJG5Z98B5HEM5MYA8351S9', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.125'), executed_quantity=Decimal('0'), price=Decimal('100'), average_price=None, tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1790000000000, ownership=<Ownership.OWN: 'OWN'>),) is None
+E            +  where (VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='111', client_id='entL00HZDYNJG5Z98B5HEM5MYA8351S9', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.125'), executed_quantity=Decimal('0'), price=Decimal('100'), average_price=None, tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1790000000000, ownership=<Ownership.OWN: 'OWN'>),) = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='111', client_id='entL00HZDYNJG5Z98B5HEM5MYA8351S9', side=<Side.BUY: 'BUY'>, order_type=<OrderType.LIMIT: 'LIMIT'>, status=<OrderStatus.NEW: 'NEW'>, quantity=Decimal('0.125'), executed_quantity=Decimal('0'), price=Decimal('100'), average_price=None, tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False, update_time_ms=1790000000000, ownership=<Ownership.OWN: 'OWN'>),), native_code=None).snapshot
+
+tests/unit/adapters/bybit/test_signed_reads.py:124: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_signed_reads.py::test_the_working_book_reads_both_stores_and_parses_each
+FAILED tests/unit/adapters/bybit/test_signed_reads.py::test_m17_1_a_failed_conditional_store_read_fails_the_whole_book
+2 failed, 1248 passed in 17.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:30:35.847357+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123756, "steps": {"snapshot": {"exit": 0, "seconds": 19.6, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1248}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_signed_reads.py::test_the_working_book_reads_both_stores_and_parses_each", "kind": "failed", "fingerprint": "b61713cc85d0dd94006a739afed1bfd665408c30183a2a1718da4448cdbbd340", "lines": ["E       AssertionError: assert 0 == 1", "E        +  where 0 = len(())", "E        +    where () = VenueResult(outcome=ClassifiedOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='code:0', http_status=200, exchange_code=0, retry_after_s=None), snapshot=(), native_code=None).snapshot"]}, {"id": "tests/unit/adapters/bybit/test_signed_reads.py::test_m17_1_a_failed_conditional_store_read_fails_the_whole_book", "kind": "failed", "fingerprint": "7b015307756362730819719471cb479325406a53d85daf8a1b58bbcf36384252", "lines": ["E           AssertionError: assert (VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='111', client_id='entL00HZDYNJG5Z98B5HEM5MYA8351S9', s", "E            +  where (VenueOrder(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>), key=InstrumentKey(segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, order_id='111', client_id='entL00HZDYNJG5Z98B5HEM5MYA8351S9', side=<Side.BUY"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_signed_reads.py::test_the_working_book_reads_both_stores_and_parses_each
+  - failed: tests/unit/adapters/bybit/test_signed_reads.py::test_m17_1_a_failed_conditional_store_read_fails_the_whole_book
+RED adhoc: pytest-B: 3 finding(s)

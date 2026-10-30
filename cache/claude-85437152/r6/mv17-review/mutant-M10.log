@@ -1,0 +1,82 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+..........................................................F............. [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+______ test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price ______
+
+    def test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price() -> None:
+        request = reduce(BYBIT)
+        data = make(WriteOperation.ORDER_NEW, request)
+        result = send(data, WriteOperation.ORDER_NEW, request)
+>       assert dict(data.gate.calls[0].params) == {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "side": "Sell",
+            "qty": "0.125",
+            "orderLinkId": cid(ClientIdRole.RED, BYBIT),
+            "positionIdx": "0",
+            "reduceOnly": "true",
+            "smpType": "CancelMaker",
+            "orderType": "Market",
+        }
+E       AssertionError: assert {'category': 'linear', 'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Sell', 'smpType': 'CancelTaker', 'symbol': 'BTCUSDT'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side': 'Sell', 'qty': '0.125', 'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9', 'positionIdx': '0', 'reduceOnly': 'true', 'smpType': 'CancelMaker', 'orderType': 'Market'}
+E         
+E         Common items:
+E         {'category': 'linear',
+E          'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E          'orderType': 'Market',
+E          'positionIdx': '0',
+E          'qty': '0.125',
+E          'reduceOnly': 'true',
+E          'side': 'Sell',
+E          'symbol': 'BTCUSDT'}
+E         Differing items:
+E         {'smpType': 'CancelTaker'} != {'smpType': 'CancelMaker'}
+E         
+E         Full diff:
+E           {
+E               'category': 'linear',
+E         +     'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E         +     'orderType': 'Market',
+E         +     'positionIdx': '0',
+E         +     'qty': '0.125',
+E         +     'reduceOnly': 'true',
+E         +     'side': 'Sell',
+E         +     'smpType': 'CancelTaker',
+E               'symbol': 'BTCUSDT',
+E         -     'side': 'Sell',
+E         -     'qty': '0.125',
+E         -     'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E         -     'positionIdx': '0',
+E         -     'reduceOnly': 'true',
+E         -     'smpType': 'CancelMaker',
+E         -     'orderType': 'Market',
+E           }
+
+tests/unit/adapters/bybit/test_trade_face.py:178: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price
+1 failed, 1249 passed in 20.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:23:58.270557+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123980, "steps": {"snapshot": {"exit": 0, "seconds": 40.1, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price", "kind": "failed", "fingerprint": "c895b8c20a794f01d471edac5852f6ec2d4f2876aedc0c307c956ad6134cdec2", "lines": ["E       AssertionError: assert {'category': 'linear', 'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Sell', 'smpType': 'CancelTaker', 'symbol': 'BTCUSDT'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side': 'Sell', 'qty': '0.125', 'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9', 'positionIdx': '0', '", "E", "E         Common items:", "E         {'category': 'linear',", "E          'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E          'orderType': 'Market',", "E          'positionIdx': '0',", "E          'qty': '0.125',", "E          'reduceOnly': 'true',", "E          'side': 'Sell',", "E          'symbol': 'BTCUSDT'}", "E         Differing items:", "E         {'smpType': 'CancelTaker'} != {'smpType': 'CancelMaker'}", "E", "E         Full diff:", "E           {", "E               'category': 'linear',", "E         +     'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E         +     'orderType': 'Market',", "E         +     'positionIdx': '0',", "E         +     'qty': '0.125',", "E         +     'reduceOnly': 'true',", "E         +     'side': 'Sell',", "E         +     'smpType': 'CancelTaker',", "E               'symbol': 'BTCUSDT',", "E         -     'side': 'Sell',", "E         -     'qty': '0.125',", "E         -     'orderLinkId': 'redL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E         -     'positionIdx': '0',", "E         -     'reduceOnly': 'true',", "E         -     'smpType': 'CancelMaker',", "E         -     'orderType': 'Market',", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price
+RED adhoc: pytest-B: 2 finding(s)

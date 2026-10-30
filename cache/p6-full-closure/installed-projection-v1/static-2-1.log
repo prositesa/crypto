@@ -1,0 +1,13 @@
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\service\test_brain_installation.py:85:5
+   |
+84 | @pytest.mark.parametrize(
+85 |     "path,bad",
+   |     ^^^^^^^^^^
+86 |     [
+87 |         (("approved",), True),
+   |
+help: Use a `tuple` for the first argument
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

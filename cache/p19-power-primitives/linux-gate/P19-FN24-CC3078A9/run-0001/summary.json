@@ -1,0 +1,32 @@
+{
+ "label": "P19-FN24-CC3078A9",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T10:47:48.357630+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55512,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.1,
+   "tail": "{\"files\": 1792, \"directories\": 175, \"skipped\": 0}",
+   "files": 1792,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.0,
+   "tail": "implicit-namespace-package: File `tests/unit/sys/power/__init__.py` declares a package, but is nested under an implicit namespace package. Add an `__init__.py` to `tests/unit/sys`.\n--> tests/unit/sys/power/__init__.py:1:1\n\nFound 1 error."
+  }
+ }
+}

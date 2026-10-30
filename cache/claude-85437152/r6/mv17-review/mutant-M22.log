@@ -1,0 +1,70 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........F............................................................... [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_ test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc[maker_stp_on_entry-request_5] _
+
+label = 'maker_stp_on_entry'
+request_ = OrderRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue....antity=Decimal('0.125'), price=Decimal('100'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False)
+
+    @pytest.mark.parametrize(
+        ("label", "request_"),
+        [
+            ("gtc_entry", entry(BYBIT, tif=Tif.GTC)),
+            ("post_only_entry", entry(BYBIT, tif=Tif.GTX)),
+            ("gtd_entry", entry(BYBIT, tif=Tif.GTD, good_till_date_ms=1_790_000_000_000)),
+            (
+                "market_entry",
+                entry(BYBIT, order_type=OrderType.MARKET, price=None, tif=None),
+            ),
+            ("increasing_reduce_only", entry(BYBIT, reduce_only=True)),
+            ("maker_stp_on_entry", entry(BYBIT, stp=StpMode.EXPIRE_MAKER)),
+            (
+                "close_position_stop",
+                protect(BYBIT, close_position=True, quantity=None, reduce_only=False),
+            ),
+            ("limit_stop", protect(BYBIT, AlgoType.STOP, limit_price=Decimal(89), tif=Tif.GTC)),
+            ("contract_price_trigger", protect(BYBIT, working_type=WorkingType.CONTRACT_PRICE)),
+            (
+                "trailing_without_activation",
+                protect(BYBIT, AlgoType.TRAILING_STOP_MARKET, activation_price=None),
+            ),
+        ],
+    )
+    def test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc(
+        label: str, request_: OrderRequest | AlgoRequest
+    ) -> None:
+        operation = (
+            WriteOperation.ALGO_NEW if isinstance(request_, AlgoRequest) else WriteOperation.ORDER_NEW
+        )
+>       with pytest.raises(WriteBuildError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE WriteBuildError
+
+tests/unit/adapters/bybit/test_trade_face.py:387: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc[maker_stp_on_entry-request_5]
+1 failed, 1249 passed in 21.54s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:33:59.977948+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124340, "steps": {"snapshot": {"exit": 0, "seconds": 25.9, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 24.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc[maker_stp_on_entry-request_5]", "kind": "failed", "fingerprint": "41dec03b387e463cf46b86e9336e090efd86abf6593f07e191af5d1c57ae98a7", "lines": ["E       Failed: DID NOT RAISE WriteBuildError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc[maker_stp_on_entry-request_5]
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,93 @@
+{
+  "SI9_local_health": "unchanged; never depends on Core/charter. prepare_schema requires future postconfirmation composition, not startup-health.",
+  "api": {
+    "CharterStore": "mandatory explicit HUMAN max_core_bytes1024..16384; no default/initialtext/baselineinit. Explicit expand-only prepare_schema; read_core/history; internal DATA-only stage bound to base CAS+content SHA+30day expiry/1per7day/localcap. approve/reject require real lease+sameTX device; history/chain/request-idempotency/receipt COMMIT together before reply.",
+    "Devices": "require_in(tx,cookie,now_ns)->persisted DeviceIdentity. SameSQLite file, sha256 row, removed_nsNULL, added_ns<=ownUTCnow<added_ns+180days. No second device read lock acquired under ledger writer lock.",
+    "Ledger": "transaction(*,database:Path|None=None)->owned LedgerTransaction; rows SELECT returns immutable tuples, change localDML returnsint, record uses existing chain appender. WAL/FULL and actualfile/path/inode/nlink checked; nested/foreignthread/escaped context refused; no publicconnection/cursor return.",
+    "clock": "SafeBox Clock only. UTC cannot precede pairing or persisted MAX(history/proposal/request/ledger stamps); device and activelease rechecked before COMMIT. UTC regression holds, no invented persisted monotonic epoch.",
+    "closed_web_args": [
+      "request_id",
+      "approval_id",
+      "content_sha256",
+      "expected_revision",
+      "expected_sha256"
+    ],
+    "receipt": "charter.receipt format1 with exact ids/digests/revision/ledger_seq, delivery PENDING only. Replay checks same device/request hash and stored receipt against actual chain event; metadata/core tamper is HELD. No SMTP/sent/ACK API.",
+    "web": "optional disjoint lease_handlers mapping preserves legacy args-only handlers. Actual Admission-sealed AcceptedConnection uid1012/role sbweb/pid>0/active require_verb. Raw cookie and canonical args passed; mismatch records SECURITY_EVENT after state TX rollback."
+  },
+  "claim": "070984013",
+  "evidence_sha256": {
+    "ast-preflight-failure.json": "2acd88f648147bce7212958ed669125feb44c5d3eeb464a77fadb7a67e4dde1e",
+    "preflight.json": "9534e37d6c3586fd51a60075673d76296ea46afa64542cf30565a69db71bfd4a",
+    "release-before-code.json": "5d21e40038cbda0dba573f964d2bc54ff466236359539790b5495f760aa6bc72",
+    "selectors.json": "562bd58d5d69a12a92ca869acf49ffe276911e4ede499f080bb47e6a8814b488",
+    "static-final.json": "6c584c20ffff50801909de492ed1357283d19e1fc47fc0a6984189a0da94861b",
+    "static-history.json": "6d28d4e8e3c3264ca41e660eae7014a5f732b392cd8f173be44a068a26cfb235"
+  },
+  "execution": "No pytest/native/Docker/router/Git/HANDOFF/MANIFEST/grants/provider/auth/credential actions by worker; ROOT owns freeze/gates/review/integration. Only5leasedsourcefiles+canonicalcache were changed.",
+  "missing_real_producers": [
+    "genuinely approved+confirmed initial charter artifact/MANIFEST baseline row; no baseline initializer exists",
+    "actual shared globalapproval producer/cross-kind5open/otherkind budget admission; local stage is internal DATA only, no generic approval namespace",
+    "actual HUMAN brain.charter.max_bytes owner factory; raises still require existing B12 measurement",
+    "postconfirmation schema migration hook and sbx.py live factory/handler registration (ROOT reserved)",
+    "SMTPidentity/templates/globalqueue/sender delivery and full authenticated HTTP/CSRF/Host/Origin/source/pairing ingress",
+    "actual native/target/rootcustody integration acceptance"
+  ],
+  "native_or_collected_case_count_claim": false,
+  "new_test_function_nodes_AST_only": 28,
+  "previous_artifacts": "Earlier fc826 programwheel and SAFEBOX offline witnesses exclude these inputs; future payload/MANIFEST/closure refresh and affected qualification required.",
+  "published_si5": "060b76312c753991d06cbca19ee7ff7ce72e8f2e",
+  "root_ordinary_integration": "4de760cb2",
+  "source": {
+    "src/trader_safebox/consent/__init__.py": {
+      "ast_sha256": "622ff7158b4db3cdf689119b7d6584b72f4b79d46b703bb482ec397fa132cf80",
+      "bytes": 56,
+      "sha256": "b2d50dbd31c50f9e05822fdd3c5b48cdc2f3982826d4497bb2470dddf7244e49",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "ast_sha256": "42ef49385d09dda61010c4dd0277045f8dfcf7ae1e4e79703aca51a74d61f3d3",
+      "bytes": 25444,
+      "sha256": "4feeb6f3a624765ef1624f19976cf9f9951acb9ca5413f52e1b3411f9b613114",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/gate/web.py": {
+      "ast_sha256": "40b3dc8efb3c5bbef0213c9595ad345cec71fc6fe86067eadeacc3f89a1a0135",
+      "bytes": 12629,
+      "sha256": "cef491711475dca3aec595ccd0796d38a565b6f9e94b7fea9548f69f4ddf7e9f",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/ledger.py": {
+      "ast_sha256": "ba3e88ac5776302ea67e6a306ed2d29131710edecbbbdb58579b2022bfed5e20",
+      "bytes": 16506,
+      "sha256": "9751640d185d56990b43431b8e45ed22f7e3ec9d5a3585f6bdb1ebcc1c82f302",
+      "utf8_lf": true
+    },
+    "tests/safebox/test_charter.py": {
+      "ast_sha256": "6a41b5caf52cd341743ccb621ca68755697872fbfdc8378664590cef820a3c77",
+      "bytes": 25996,
+      "sha256": "e1f80addce204a655d9430cf559751b6685815cc0ce119fff85493357c443693",
+      "utf8_lf": true
+    }
+  },
+  "source_proof": {
+    "Devices_close_add_known_exact_old_AST": true,
+    "WebActs_full_class_and_cookie_sha_exact_old_AST": true,
+    "behavior_inputs_changed": "Ledger.record now BEGIN IMMEDIATE and shared appender (including multi-instance writers); leased web branch added. Unchanged test AST is not unchanged behavior.",
+    "canonical_fields_sha_functions_exact_old_AST": true,
+    "device_schema_and_peer_matrix_not_widened": true,
+    "old_record_body_equals_single_new_appender_after_ownerlock_flattening": true,
+    "unchanged_Ledger_methods_AST": [
+      "_last",
+      "verify",
+      "rows",
+      "_unclean_exits",
+      "start_run",
+      "stop_run",
+      "unstable",
+      "unstable_until_ns"
+    ]
+  },
+  "status": "STATIC_READY_FOR_ROOT_FREEZE_NATIVE_AND_INTEGRATED_REVIEW",
+  "tests": "Real SQLite commit/reopen/idempotency/CAS and5write-or-COMMIT-denial rollback controls; 180day boundary/revocation/final expiry recheck/UTC rollback after audit append; multi-instance writers/nested/escaped/foreignthread/crossDB refusal; dropped transportACK durable receipt/retry; core/metadata tamper HELD; actual existing native_peer uid1012 control WRITTEN but UNRUN. Baseline SQL seeds and other wirepeer roles explicitly synthetic DATA, not approval/HTTP/pairing/target acceptance."
+}

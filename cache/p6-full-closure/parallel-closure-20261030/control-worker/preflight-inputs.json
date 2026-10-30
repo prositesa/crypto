@@ -1,0 +1,93 @@
+{
+  "claim": "070984013",
+  "effective_plans": {
+    "Brain": {
+      "bytes": 178170,
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    "Linux": {
+      "bytes": 83644,
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    "SI": {
+      "bytes": 572746,
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    }
+  },
+  "handoff_row": "| P6 parallel Core control and account-context relay | ROOT01a187fc / coreagent / win-naji | CLAIMnewcontrol_worker.py/test_control_worker.pyONLY; exactAPIpreflightthenactualauthenticatedsession/attestd relay, no fakeSTATUS/canary/HOMEbinding/CallRunv2. Rootsharedintegrationreserved. |",
+  "new_paths": {
+    "src/trader_harness/supervisor/control_worker.py": {
+      "absent": true
+    },
+    "tests/unit/brain/test_control_worker.py": {
+      "absent": true
+    }
+  },
+  "ownership": {
+    "bytes": 2648,
+    "sha256": "77a85ed3179f0e015b2beb2043148a7c39fa05c67212a46d7623bfcf94ddd003"
+  },
+  "source": {
+    "deploy/router/brain_root_policy.py": {
+      "bytes": 35330,
+      "sha256": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363"
+    },
+    "pyproject.toml": {
+      "bytes": 40388,
+      "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 54572,
+      "sha256": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "bytes": 42884,
+      "sha256": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787"
+    },
+    "src/trader_domain/brain_identity.py": {
+      "bytes": 15488,
+      "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a"
+    },
+    "src/trader_domain/brain_specs.py": {
+      "bytes": 37715,
+      "sha256": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "bytes": 38108,
+      "sha256": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603"
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "bytes": 32849,
+      "sha256": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877"
+    },
+    "src/trader_harness/supervisor/attest_result.py": {
+      "bytes": 6894,
+      "sha256": "a1922f0bcdbad9fa4e44d98884fae39eb527d17a8f9ecbf5421cf2b4d669a39f"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "bytes": 18717,
+      "sha256": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3"
+    },
+    "src/trader_harness/supervisor/link.py": {
+      "bytes": 13192,
+      "sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106"
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "bytes": 12569,
+      "sha256": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "bytes": 12849,
+      "sha256": "92362cc0b37296ad2f24ec0df9f5e2183e3b76ab40ad0d3e899c5b0f629838b1"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "bytes": 22092,
+      "sha256": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94"
+    },
+    "src/trader_safebox/attestd/signin.py": {
+      "bytes": 29870,
+      "sha256": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50"
+    }
+  },
+  "status": "READ_ONLY_PRE_EDIT_AWAIT_ABI_RELEASE"
+}

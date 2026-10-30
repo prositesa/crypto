@@ -1,0 +1,11 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "banned-api: `time.sleep` is banned: No sleeps for synchronisation: wait on an event, a deadline or an injected Clock.\n   --> .claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_transport_policy.py:292:5\n    |\n290 |     # Actual inode ctime can share a kernel clock tick with fixture creation.\n291 |     # Schedule the real write later; retain every metadata/refusal assertion.\n292 |     time.sleep(0.02)\n    |     ^^^^^^^^^^\n293 |     path.write_bytes(_document(cancel_timeout_ms=30001))\n294 |     os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))\n    |\n\nFound 1 error.\n",
+    "stderr": ""
+  }
+]

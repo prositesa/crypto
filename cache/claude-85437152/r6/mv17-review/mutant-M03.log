@@ -1,0 +1,566 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+....................................................................FFFF [ 28%]
+FFF..................................................................... [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+..................FFFFFFF............................................... [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+______ test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW] _______
+
+operation = <WriteOperation.ORDER_NEW: 'ORDER_NEW'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/bybit/test_trade_face.py:350: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL] _____
+
+operation = <WriteOperation.ORDER_CANCEL: 'ORDER_CANCEL'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/bybit/test_trade_face.py:350: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND] ______
+
+operation = <WriteOperation.ORDER_AMEND: 'ORDER_AMEND'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/bybit/test_trade_face.py:351: AssertionError
+_______ test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW] _______
+
+operation = <WriteOperation.ALGO_NEW: 'ALGO_NEW'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/bybit/test_trade_face.py:350: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL] ______
+
+operation = <WriteOperation.ALGO_CANCEL: 'ALGO_CANCEL'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/bybit/test_trade_face.py:350: AssertionError
+_______ test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE] _______
+
+operation = <WriteOperation.LEVERAGE: 'LEVERAGE'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/bybit/test_trade_face.py:351: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE] ______
+
+operation = <WriteOperation.MARGIN_TYPE: 'MARGIN_TYPE'>
+
+    @pytest.mark.parametrize(
+        "operation",
+        list(WriteOperation),
+    )
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(BYBIT),
+            WriteOperation.ALGO_NEW: protect(BYBIT),
+            WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(BYBIT, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: AmendRequest(
+                scope=entry(BYBIT).scope,
+                key=entry(BYBIT).key,
+                dispatch_key=entry(BYBIT).dispatch_key,
+                envelope=None,
+                client_id=cid(ClientIdRole.ENT, BYBIT),
+                venue_order_id=None,
+                quantity=Decimal(1),
+                price=None,
+            ),
+            WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (
+            None,
+            VenueLicensing(None, None),
+            licensing(VenueId.OKX),
+            licensing(VenueId.BYBIT, software=False),
+            licensing(VenueId.BYBIT, software=RuntimeError("closed")),
+        ):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/bybit/test_trade_face.py:351: AssertionError
+______ test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW] _______
+
+operation = <WriteOperation.ORDER_NEW: 'ORDER_NEW'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/okx/test_trade_face.py:275: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL] _____
+
+operation = <WriteOperation.ORDER_CANCEL: 'ORDER_CANCEL'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/okx/test_trade_face.py:275: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND] ______
+
+operation = <WriteOperation.ORDER_AMEND: 'ORDER_AMEND'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/okx/test_trade_face.py:276: AssertionError
+_______ test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW] _______
+
+operation = <WriteOperation.ALGO_NEW: 'ALGO_NEW'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/okx/test_trade_face.py:275: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL] ______
+
+operation = <WriteOperation.ALGO_CANCEL: 'ALGO_CANCEL'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+>           assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/okx/test_trade_face.py:275: AssertionError
+_______ test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE] _______
+
+operation = <WriteOperation.LEVERAGE: 'LEVERAGE'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/okx/test_trade_face.py:276: AssertionError
+_____ test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE] ______
+
+operation = <WriteOperation.MARGIN_TYPE: 'MARGIN_TYPE'>
+
+    @pytest.mark.parametrize("operation", list(WriteOperation))
+    def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
+        """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
+        requests: dict[WriteOperation, Native] = {
+            WriteOperation.ORDER_NEW: entry(OKX),
+            WriteOperation.ALGO_NEW: protect(OKX),
+            WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.ALGO_CANCEL: cancel(OKX, OrderStore.ALGO, ClientIdRole.STP),
+            WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
+            WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
+            WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
+        }
+        request = requests[operation]
+        for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
+            data = make(operation, request, licence=licence)
+            result = send(data, operation, request)
+            assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
+>           assert result.outcome.rule == "write:venue_locked"
+E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'
+E             
+E             - write:venue_locked
+E             + write:local_refused
+
+tests/unit/adapters/okx/test_trade_face.py:276: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]
+14 failed, 1236 passed in 25.61s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:17:33.270782+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123660, "steps": {"snapshot": {"exit": 0, "seconds": 29.2, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 1236}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]", "kind": "failed", "fingerprint": "84f10cc3bf3a1d7d96f624c4c7cddd479e4d7d41b63c0a4b9ad0e04398b17f0f", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_c", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]", "kind": "failed", "fingerprint": "84f10cc3bf3a1d7d96f624c4c7cddd479e4d7d41b63c0a4b9ad0e04398b17f0f", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_c", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]", "kind": "failed", "fingerprint": "84f10cc3bf3a1d7d96f624c4c7cddd479e4d7d41b63c0a4b9ad0e04398b17f0f", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_c", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]", "kind": "failed", "fingerprint": "84f10cc3bf3a1d7d96f624c4c7cddd479e4d7d41b63c0a4b9ad0e04398b17f0f", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_c", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]", "kind": "failed", "fingerprint": "ba9669143fad2de7b110cb2489a422844b92abca7c004ca408c514d4d091165d", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<Ou", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]", "kind": "failed", "fingerprint": "ba9669143fad2de7b110cb2489a422844b92abca7c004ca408c514d4d091165d", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<Ou", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]", "kind": "failed", "fingerprint": "ba9669143fad2de7b110cb2489a422844b92abca7c004ca408c514d4d091165d", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<Ou", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]", "kind": "failed", "fingerprint": "ba9669143fad2de7b110cb2489a422844b92abca7c004ca408c514d4d091165d", "lines": ["E           AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E            +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E            +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<Ou", "E            +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]", "kind": "failed", "fingerprint": "9da5734fe9a5bfc766280bd09da8700824f9d806e247a22d9516592ad40de324", "lines": ["E           AssertionError: assert 'write:local_refused' == 'write:venue_locked'", "E", "E             - write:venue_locked", "E             + write:local_refused"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_NEW]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_CANCEL]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ORDER_AMEND]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_NEW]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[ALGO_CANCEL]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[LEVERAGE]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_every_write_is_not_sent_without_the_venue_licence[MARGIN_TYPE]
+RED adhoc: pytest-B: 15 finding(s)

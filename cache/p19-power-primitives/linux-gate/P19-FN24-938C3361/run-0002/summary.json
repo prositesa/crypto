@@ -1,0 +1,32 @@
+{
+ "label": "P19-FN24-938C3361",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-format failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T10:57:02.877923+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89892,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.3,
+   "tail": "{\"files\": 1793, \"directories\": 175, \"skipped\": 0}",
+   "files": 1793,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.8,
+   "tail": ""
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.2,
+   "tail": "unformatted: File would be reformatted\n  --> src/trader/sys/power/boot.py:9:30\n   |\n8  | MAX_BOOT_ID_BYTES: Final = 128\n   - _BOOT_ID: Final = re.compile(\n   -     r\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"\n   - )\n9  + _BOOT_ID: Final = re.compile(r\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\")\n10 |\n   |\n\nunformatted: File would be reformatted\n  --> tests/unit/sys/power/test_outage.py:22:26\n   |\n21 | def test_outage_bounds_are_closed_utc_milliseconds_with_explicit_precision() -> None:\n   -     assert outage_bounds(\n   -         _alive(), 130 * NS_PER_S, 70 * NS_PER_S, same_boot=True\n   -     ) == (100_000, 130_000)\n22 +     assert outage_bounds(_alive(), 130 * NS_PER_S, 70 * NS_PER_S, same_boot=True) == (\n23 +         100_000,\n24 +         130_000,\n25 +     )\n26 |\n   |\n\n2 files would be reformatted, 1347 files already formatted"
+  }
+ }
+}

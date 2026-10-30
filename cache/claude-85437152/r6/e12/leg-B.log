@@ -1,0 +1,16 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_protection.py tests/unit/execution/test_guard_jobs.py tests/unit/execution/test_settings_writes.py tests/unit/execution/test_crash_points.py tests/unit/execution/test_engine.py tests/unit/execution/test_engine_preconditions.py tests/unit/execution/test_rc_ft.py tests/unit/execution/test_dispatch.py tests/architecture/test_tripwires.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py -q
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 31%]
+........................................................................ [ 41%]
+........................................................................ [ 52%]
+........................................................................ [ 62%]
+........................................................................ [ 73%]
+........................................................................ [ 83%]
+........................................................................ [ 94%]
+.......................................                                  [100%]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:11:47.579372+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 176920, "steps": {"snapshot": {"exit": 0, "seconds": 74.3, "tail": "{\"files\": 1733, \"directories\": 168, \"skipped\": 0}", "files": 1733, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 700.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 687}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN e12-B: pytest-B

@@ -1,0 +1,31 @@
+{
+ "label": "P19-FN24-BBEF994B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T11:06:50.966114+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 343416,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.5,
+   "tail": "{\"files\": 1793, \"directories\": 175, \"skipped\": 0}",
+   "files": 1793,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": ""
+  },
+  "mypy": {
+   "exit": 0,
+   "seconds": 29.4,
+   "tail": "Success: no issues found in 1322 source files",
+   "errors": []
+  }
+ }
+}

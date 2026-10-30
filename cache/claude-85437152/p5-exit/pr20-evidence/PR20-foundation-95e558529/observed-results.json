@@ -1,0 +1,62 @@
+{
+ "label": "PR20-foundation-95e558529",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e",
+   "lines": [
+    "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+    "E",
+    "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e",
+   "lines": [
+    "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+    "E",
+    "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+    "E         + ]"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

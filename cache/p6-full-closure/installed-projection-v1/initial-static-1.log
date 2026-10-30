@@ -1,0 +1,211 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+   --> deploy\router\brain_startup_coordinator.py:311:27
+    |
+309 |     for line in mountinfo.splitlines():
+310 |         fields = line.split()
+311 |         if len(fields) >= 10 and fields[4] == str(PUBLIC_PATH.parent) and "-" in fields[6:]:
+    |                           ^^
+312 |             flags = set(fields[5].split(","))
+313 |             matches.append(
+    |
+
+complex-structure: `_projection_structure` is too complex (13 > 12)
+   --> deploy\router\brain_startup_coordinator.py:375:5
+    |
+375 | def _projection_structure(value: dict[str, object]) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^
+376 |     if (
+377 |         set(value) != _FIELDS
+    |
+
+complex-structure: `_publish` is too complex (13 > 12)
+   --> deploy\router\brain_startup_coordinator.py:449:5
+    |
+449 | def _publish(value: dict[str, object]) -> Path:
+    |     ^^^^^^^^
+450 |     _projection_structure(value)
+451 |     data = _canonical(value) + b"\n"
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> deploy\router\brain_startup_coordinator.py:449:5
+    |
+449 | def _publish(value: dict[str, object]) -> Path:
+    |     ^^^^^^^^
+450 |     _projection_structure(value)
+451 |     data = _canonical(value) + b"\n"
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> deploy\router\brain_startup_coordinator.py:449:5
+    |
+449 | def _publish(value: dict[str, object]) -> Path:
+    |     ^^^^^^^^
+450 |     _projection_structure(value)
+451 |     data = _canonical(value) + b"\n"
+    |
+
+private-member-access: Private member accessed: `_image_module`
+   --> deploy\router\brain_startup_coordinator.py:533:29
+    |
+531 |             raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
+532 |         approved = cast(
+533 |             "PolicyModule", image._image_module(image.BRAIN_POLICY, "_brain_root_policy")
+    |                             ^^^^^^^^^^^^^^^^^^^
+534 |         )  # noqa: SLF001 -- Fixed IMAGE owner seam.
+535 |         policy = approved.RootPolicy.from_paths(trusted_release.path)
+    |
+
+unused-noqa: [*] Unused `noqa` directive (unused: `SLF001`)
+   --> deploy\router\brain_startup_coordinator.py:534:12
+    |
+532 |         approved = cast(
+533 |             "PolicyModule", image._image_module(image.BRAIN_POLICY, "_brain_root_policy")
+534 |         )  # noqa: SLF001 -- Fixed IMAGE owner seam.
+    |            ^^^^^^^^^^^^^^
+535 |         policy = approved.RootPolicy.from_paths(trusted_release.path)
+536 |         installed = policy.installed_providers()
+    |
+help: Remove unused `noqa` directive
+    |
+533 |             "PolicyModule", image._image_module(image.BRAIN_POLICY, "_brain_root_policy")
+    -         )  # noqa: SLF001 -- Fixed IMAGE owner seam.
+534 +         )
+535 |         policy = approved.RootPolicy.from_paths(trusted_release.path)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+   --> src\trader\sys\service\brain_installation.py:327:27
+    |
+325 |     for line in mountinfo.splitlines():
+326 |         fields = line.split()
+327 |         if len(fields) >= 10 and fields[4] == str(PUBLIC_PATH.parent) and "-" in fields[6:]:
+    |                           ^^
+328 |             flags = set(fields[5].split(","))
+329 |             matches.append("ro" in flags and "rw" not in flags)
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\sys\service\brain_installation.py:354:9
+    |
+352 |         if _boot_id() != boot or not readonly_mount(MOUNTINFO.read_text(encoding="utf-8")):
+353 |             raise InstallationUnavailableError("BRAIN_INSTALLATION_SHARED_RO_MOUNT_REQUIRED")
+354 |         return result
+    |         ^^^^^^^^^^^^^
+355 |     except (OSError, ValueError, UnicodeError):
+356 |         raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE") from None
+    |
+
+function-uses-loop-variable: Function definition does not bind loop variable `original_read`
+   --> tests\unit\deploy\test_brain_startup_coordinator.py:329:20
+    |
+327 |         def read_then_change(descriptor: int, count: int, selected: str = case) -> bytes:
+328 |             nonlocal fired
+329 |             data = original_read(descriptor, count)
+    |                    ^^^^^^^^^^^^^
+330 |             if not fired:
+331 |                 fired = True
+    |
+
+print: `print` found
+   --> tests\unit\deploy\test_brain_startup_coordinator.py:401:13
+    |
+399 |             removed = True
+400 |         finally:
+401 |             print(
+    |             ^^^^^
+402 |                 json.dumps(
+403 |                     {  # noqa: T201 -- Explicit synthetic root-native result.
+    |
+help: Remove `print`
+
+unused-noqa: [*] Unused `noqa` directive (unused: `T201`)
+   --> tests\unit\deploy\test_brain_startup_coordinator.py:403:24
+    |
+401 |             print(
+402 |                 json.dumps(
+403 |                     {  # noqa: T201 -- Explicit synthetic root-native result.
+    |                        ^^^^^^^^^^^^
+404 |                         "status": "ROOT_INSTALLATION_PASS"
+405 |                         if passed and removed
+    |
+help: Remove unused `noqa` directive
+    |
+402 |                 json.dumps(
+    -                     {  # noqa: T201 -- Explicit synthetic root-native result.
+403 +                     {
+404 |                         "status": "ROOT_INSTALLATION_PASS"
+    |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+ --> tests\unit\service\test_brain_installation.py:7:21
+  |
+5 | import copy
+6 | from dataclasses import fields
+7 | from pathlib import Path
+  |                     ^^^^
+8 | from typing import cast
+  |
+help: Move into type-checking block
+
+manual-list-comprehension: Use a list comprehension to create a transformed list
+  --> tests\unit\service\test_brain_installation.py:32:9
+   |
+30 |       observations = []
+31 |       for provider in (ProviderId.CLAUDE_CLI, ProviderId.CODEX_CLI):
+32 | /         observations.append(
+33 | |             {
+34 | |                 "format": "brain.startup.v1",
+35 | |                 "provider_id": provider.value,
+36 | |                 "runner_uid": UID_OF[provider] + 30,
+37 | |                 "cli_uid": UID_OF[provider],
+38 | |                 **release,
+39 | |                 "tree_pin_sha256": "d" * 64,
+40 | |                 "tree_sha256": "d" * 64,
+41 | |                 "cli_version": SPECS[provider].version_pin,
+42 | |                 "stdout_sha256": "e" * 64,
+43 | |                 "stderr_sha256": "f" * 64,
+44 | |                 "measured_mono_ns": _NOW - 1,
+45 | |             }
+46 | |         )
+   | |_________^
+47 |       return {
+48 |           "format": "brain.installation.v1",
+   |
+help: Replace for loop with list comprehension
+
+complex-structure: `test_closed_projection_rejects_partial_mismatched_or_fabricated_rows` is too complex (23 > 12)
+   --> tests\unit\service\test_brain_installation.py:108:5
+    |
+106 |     ],
+107 | )
+108 | def test_closed_projection_rejects_partial_mismatched_or_fabricated_rows(kind: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     value = _projection()
+110 |     rows = cast("list[dict[str, object]]", value["observations"])
+    |
+
+too-many-branches: Too many branches (23 > 12)
+   --> tests\unit\service\test_brain_installation.py:108:5
+    |
+106 |     ],
+107 | )
+108 | def test_closed_projection_rejects_partial_mismatched_or_fabricated_rows(kind: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     value = _projection()
+110 |     rows = cast("list[dict[str, object]]", value["observations"])
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\service\test_brain_installation.py:108:5
+    |
+106 |     ],
+107 | )
+108 | def test_closed_projection_rejects_partial_mismatched_or_fabricated_rows(kind: str) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 |     value = _projection()
+110 |     rows = cast("list[dict[str, object]]", value["observations"])
+    |
+
+Found 17 errors.
+[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

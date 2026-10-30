@@ -1,0 +1,57 @@
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+   --> deploy\router\brain_startup_coordinator.py:304:13
+    |
+303 | def _time_namespace() -> str:
+304 |     value = os.readlink(TIME_NAMESPACE)
+    |             ^^^^^^^^^^^
+305 |     if _TIME_NAMESPACE.fullmatch(value) is None:
+306 |         raise InstallationHeldError("INSTALLATION_TIME_NAMESPACE_REFUSED")
+    |
+help: Replace with `Path(...).readlink()`
+
+undefined-name: Undefined name `time_namespace`
+   --> src\trader\sys\service\brain_installation.py:189:18
+    |
+187 |             raise InstallationUnavailableError("BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS")
+188 |         if (
+189 |             type(time_namespace) is not str
+    |                  ^^^^^^^^^^^^^^
+190 |             or _TIME_NAMESPACE.fullmatch(time_namespace) is None
+191 |             or type(value["time_namespace"]) is not str
+    |
+
+undefined-name: Undefined name `time_namespace`
+   --> src\trader\sys\service\brain_installation.py:190:42
+    |
+188 |         if (
+189 |             type(time_namespace) is not str
+190 |             or _TIME_NAMESPACE.fullmatch(time_namespace) is None
+    |                                          ^^^^^^^^^^^^^^
+191 |             or type(value["time_namespace"]) is not str
+192 |             or value["time_namespace"] != time_namespace
+    |
+
+undefined-name: Undefined name `time_namespace`
+   --> src\trader\sys\service\brain_installation.py:192:43
+    |
+190 |             or _TIME_NAMESPACE.fullmatch(time_namespace) is None
+191 |             or type(value["time_namespace"]) is not str
+192 |             or value["time_namespace"] != time_namespace
+    |                                           ^^^^^^^^^^^^^^
+193 |         ):
+194 |             raise InstallationUnavailableError("BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS")
+    |
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+   --> src\trader\sys\service\brain_installation.py:349:13
+    |
+348 | def _time_namespace() -> str:
+349 |     value = os.readlink(TIME_NAMESPACE)
+    |             ^^^^^^^^^^^
+350 |     if _TIME_NAMESPACE.fullmatch(value) is None:
+351 |         raise InstallationUnavailableError("BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS")
+    |
+help: Replace with `Path(...).readlink()`
+
+Found 5 errors.
+No fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

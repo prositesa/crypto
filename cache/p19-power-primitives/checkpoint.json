@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "task": "Phase 19 FN24 heartbeat, boot and outage primitives",
+  "owner": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p19-power-primitives",
+  "pull_request": 61,
+  "claim_commit": "9d3948dab",
+  "qualified_product_source": "bbef994b6",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "scope": "FN24 lines 1396-1405, bounded heartbeat reader, boot identity and outage bounds only"
+  },
+  "owned_paths": [
+    "src/trader/sys/power/__init__.py",
+    "src/trader/sys/power/heartbeat.py",
+    "src/trader/sys/power/boot.py",
+    "src/trader/sys/power/outage.py",
+    "tests/unit/sys/__init__.py",
+    "tests/unit/sys/power/__init__.py",
+    "tests/unit/sys/power/test_heartbeat.py",
+    "tests/unit/sys/power/test_boot.py",
+    "tests/unit/sys/power/test_outage.py",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "preserved_failures": [
+    {
+      "label": "P19-FN24-PRIMITIVES",
+      "source": "7277d62d9",
+      "result": "A18PASS+1FAIL; sub-ms fixture also caused an earlier mono/UTC jump refusal",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-PRIMITIVES/run-0001/summary.json",
+      "sha256": "4d2a9099a827f9a55360309c891657b17f77d8cf41d80e19b79a3ade91aa7b29"
+    },
+    {
+      "label": "P19-FN24-FCFCD7FD7",
+      "result": "ruff-check 7 findings; format/mypy not reached",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-FCFCD7FD7/run-0001/summary.json"
+    },
+    {
+      "label": "P19-FN24-CC3078A9",
+      "result": "ruff-check 1 parent-package finding; format/mypy not reached",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-CC3078A9/run-0001/summary.json"
+    },
+    {
+      "label": "P19-FN24-938C3361 ruff-format",
+      "result": "2 layout-only findings; mypy not reached",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-938C3361/run-0002/summary.json",
+      "sha256": "f4f9799e4acd54c2cd81ab1441b6af1d55657a5be5db09efb456cdc6b964ce75"
+    },
+    {
+      "label": "P19-FN24-ARCH-A",
+      "source": "bbef994b6 product inputs; later docs-only change permitted",
+      "result": "6PASS+2FAIL; trader.sys.power frontier and SCOPE-EMPTY registration absent; B not run after fail-fast",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-ARCH-A/run-0001/summary.json",
+      "sha256": "762b20d8acad98d49c02f3441af5130b77fe11b08020bd6e28de91e5962fdf3d"
+    }
+  ],
+  "qualified_checks": [
+    {
+      "label": "P19-FN24-SUBMS-A",
+      "result": "corrected single A case PASS; original 18 A passes retained, not replayed",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-SUBMS-A/run-0001/summary.json",
+      "sha256": "cc418ad05363f4eaf01c6d9e8ce3d6afc7cc75ed49edbb9533637df2994eac81"
+    },
+    {
+      "label": "P19-FN24-PRIMITIVES-B",
+      "result": "B19PASS, zero other outcomes",
+      "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-PRIMITIVES-B/run-0001/summary.json",
+      "sha256": "4f505c014a0a02df484403eb51ed9c7f111e7daccee750afc4beef9a27f67032"
+    },
+    {
+      "label": "P19-FN24-STATIC-A/B",
+      "result": "affected boot/heartbeat A14+B14 PASS on cc3078a9a",
+      "summary_a": ".cache/p19-power-primitives/linux-gate/P19-FN24-STATIC-A/run-0001/summary.json",
+      "sha256_a": "cc78b9dec911eb2641e4a5fb274bb306dd93d4ac23fd7cbf067d0ab45b5249bb",
+      "summary_b": ".cache/p19-power-primitives/linux-gate/P19-FN24-STATIC-B/run-0001/summary.json",
+      "sha256_b": "6bbe2d7d29d531ff1cb1db753c77d6c258a102a5be9097b30d6a6d66504825de"
+    },
+    {
+      "label": "P19-FN24-BBEF994B",
+      "result": "ruff-check GREEN; ruff-format 1349 files GREEN; mypy 1322 source files GREEN",
+      "summaries": [
+        ".cache/p19-power-primitives/linux-gate/P19-FN24-BBEF994B/run-0001/summary.json",
+        ".cache/p19-power-primitives/linux-gate/P19-FN24-BBEF994B/run-0002/summary.json",
+        ".cache/p19-power-primitives/linux-gate/P19-FN24-BBEF994B/run-0003/summary.json"
+      ],
+      "sha256": [
+        "d7560fd233de27ac74e524c3c293adc409e6cf71d60d6fd803ffbfa639030578",
+        "da60477d5b8013a2512fa206bb70abfe7c580bd4be871c55e55c7a3da3943ea9",
+        "f3c168c21b23e3ca1f9f6f08108bceaeb44f79405ae380716b3a672cf7f5bdc0"
+      ]
+    },
+    {
+      "label": "P19-FN24-FINAL-X86-A/B",
+      "result": "changed boot/outage A14+B14 PASS on bbef994b6 product inputs, zero other outcomes",
+      "summary_a": ".cache/p19-power-primitives/linux-gate/P19-FN24-FINAL-X86-A/run-0001/summary.json",
+      "sha256_a": "417bb6ec1a4e618cf45d5ef3841fae135adf691e645d1eae0acac5f2127d0cd2",
+      "summary_b": ".cache/p19-power-primitives/linux-gate/P19-FN24-FINAL-X86-B/run-0001/summary.json",
+      "sha256_b": "529e645cb6ac4e47c8db8219041f9da85ad2c2540d3bf54a1b658f45b631770a"
+    },
+    {
+      "label": "P19-FN24-ARM-A/B",
+      "result": "native aarch64 trader-test A19+B19 PASS, zero fail/error/skip/deselected; Python 3.14.8",
+      "summary_a": ".cache/p19-power-primitives/linux-gate/P19-FN24-ARM-A/run-0001/summary.json",
+      "sha256_a": "4793cb5108a3a1d305e5c406464f16579e5481734dc8d9e60f5d1c7ff47f67f0",
+      "summary_b": ".cache/p19-power-primitives/linux-gate/P19-FN24-ARM-B/run-0001/summary.json",
+      "sha256_b": "91c4d1af605c529b91e29b1fff1715f9bb1d3f4ae10fa653a38330f1ba39f86b"
+    }
+  ],
+  "integration_dependencies": [
+    "The integration owner must register trader.sys.power in pyproject.toml and tests/architecture/rules/contracts.py source frontiers, and open the Phase19 package through tests/architecture/rules/scope.py plus tests/architecture/test_tripwires.py CODE_PACKAGES with focused evidence. These shared files are not claimed by Kimi.",
+    "Compose with the separate outage_model producer for BootClass/OutageWindow; do not duplicate its L0 contracts.",
+    "NTC.CLOCK_SKEW, NTC.ON_BATTERY/root wrapper, full FN24/P19 gates, mutations, integrated independent review, verified merge and release remain open."
+  ],
+  "next": "Integration owner qualifies the exact architecture registration, then runs the failed two architecture cases in A and the first eight-selector B scope. Kimi does not merge PR61 or claim component/phase acceptance.",
+  "safety": "No LIVE, paid calls, RouterOS, deployment, secret access, duplicate schedule or unchanged GREEN replay."
+}

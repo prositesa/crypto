@@ -1,0 +1,39 @@
+{
+ "label": "P19-FN24-FINAL-X86-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T11:09:21.527193+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 71220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.1,
+   "tail": "{\"files\": 1793, \"directories\": 175, \"skipped\": 0}",
+   "files": 1793,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 14
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

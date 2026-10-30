@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+.................F...................................................... [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+________________ test_m17_3_a_403_stops_every_write_for_the_ban ________________
+
+    def test_m17_3_a_403_stops_every_write_for_the_ban() -> None:
+        """M17-3: after an HTTP 403 every write is NOT_SENT until the 600 s ban has run out."""
+        request = reduce(BYBIT)
+        data = make(WriteOperation.ORDER_NEW, request, answer=bybit_answer(0, status=403))
+        first = send(data, WriteOperation.ORDER_NEW, request)
+        assert first.outcome.outcome_class is OutcomeClass.RATE_LIMITED
+        assert first.outcome.http_status == 403
+        data.gate.answer = bybit_answer()
+        data.clock.advance_ns(599 * 1_000_000_000)
+        blocked = send(data, WriteOperation.ORDER_NEW, request)
+>       assert blocked.outcome.outcome_class is OutcomeClass.NOT_SENT
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None), snapshot=None, native_code=None).outcome
+E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT
+
+tests/unit/adapters/bybit/test_trade_face.py:451: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_m17_3_a_403_stops_every_write_for_the_ban
+1 failed, 1249 passed in 24.61s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:20:48.854897+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123908, "steps": {"snapshot": {"exit": 0, "seconds": 27.0, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 5.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 28.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_m17_3_a_403_stops_every_write_for_the_ban", "kind": "failed", "fingerprint": "eb8e517b0741e6619a9cf1ce5de4684c9e5bf4943a2becc905ea9569f0cffd5e", "lines": ["E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.NOT_SENT: 'NOT_SENT'>", "E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = VenueResult(outcome=ClassifiedWriteOutcome(outcome_class", "E        +  and   <OutcomeClass.NOT_SENT: 'NOT_SENT'> = OutcomeClass.NOT_SENT"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_m17_3_a_403_stops_every_write_for_the_ban
+RED adhoc: pytest-B: 2 finding(s)

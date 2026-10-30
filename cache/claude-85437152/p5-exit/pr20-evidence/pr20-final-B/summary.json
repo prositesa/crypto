@@ -1,0 +1,39 @@
+{
+ "label": "pr20-final-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T05:38:03.185900+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 147744,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.4,
+   "tail": "{\"files\": 1784, \"directories\": 172, \"skipped\": 0}",
+   "files": 1784,
+   "directories": 172,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 245.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1596
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+  "final_source": "ready-static.json; only final source-pinned checks qualify STATIC_GREEN",
+  "initial_source_findings": [
+    "unused import/format/private same-module annotations",
+    "try/else style",
+    "boolean runtime type-check redundant expression",
+    "concurrent terminal property narrowing",
+    "optional stream narrowing"
+  ],
+  "initial_test_findings": [
+    "strict WireModel event narrowing",
+    "concurrent pair state narrowing",
+    "try/else and split assertions"
+  ],
+  "saved_candidate_failure": "ruff-candidate.log contains root fixture statement-count refusal, fixed by one owned child-fork helper",
+  "status": "HISTORICAL_STATIC_FAILURES_FIXED_NO_NATIVE_RUN"
+}

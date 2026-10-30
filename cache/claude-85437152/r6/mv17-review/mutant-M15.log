@@ -1,0 +1,107 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+.......................FF............................................... [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_ test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"51000"}]}-INDETERMINATE] _
+
+status = 200, body = '{"code":"0","msg":"","data":[{"sCode":"51000"}]}'
+expected = <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+
+    @pytest.mark.parametrize(
+        ("status", "body", "expected"),
+        [
+            (200, '{"code":"0","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.ACCEPTED),
+            (200, '{"code":"0","msg":"","data":[{"lever":"5"}]}', OutcomeClass.ACCEPTED),
+            (200, '{"code":"0","msg":"","data":[{"sCode":"51000"}]}', OutcomeClass.INDETERMINATE),
+            (
+                200,
+                '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}',
+                OutcomeClass.INDETERMINATE,
+            ),
+            (200, '{"code":"1","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":"1","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":0,"msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":"99999","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (401, '{"code":"50113","msg":"","data":[]}', OutcomeClass.AUTH_OR_CLOCK),
+            (401, '{"code":"0","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (429, "", OutcomeClass.RATE_LIMITED),
+            (502, '{"code":"0","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, "[]", OutcomeClass.INDETERMINATE),
+        ],
+    )
+    def test_an_unnamed_or_malformed_answer_is_never_a_success(
+        status: int, body: str, expected: OutcomeClass
+    ) -> None:
+>       assert classify_okx_write(WriteOperation.ORDER_NEW, status, body).outcome_class is expected
+E       assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = classify_okx_write(<WriteOperation.ORDER_NEW: 'ORDER_NEW'>, 200, '{"code":"0","msg":"","data":[{"sCode":"51000"}]}')
+E        +      where <WriteOperation.ORDER_NEW: 'ORDER_NEW'> = WriteOperation.ORDER_NEW
+
+tests/unit/adapters/okx/test_trade_face.py:374: AssertionError
+_ test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}-INDETERMINATE] _
+
+status = 200
+body = '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}'
+expected = <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+
+    @pytest.mark.parametrize(
+        ("status", "body", "expected"),
+        [
+            (200, '{"code":"0","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.ACCEPTED),
+            (200, '{"code":"0","msg":"","data":[{"lever":"5"}]}', OutcomeClass.ACCEPTED),
+            (200, '{"code":"0","msg":"","data":[{"sCode":"51000"}]}', OutcomeClass.INDETERMINATE),
+            (
+                200,
+                '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}',
+                OutcomeClass.INDETERMINATE,
+            ),
+            (200, '{"code":"1","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":"1","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":0,"msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, '{"code":"99999","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (401, '{"code":"50113","msg":"","data":[]}', OutcomeClass.AUTH_OR_CLOCK),
+            (401, '{"code":"0","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (429, "", OutcomeClass.RATE_LIMITED),
+            (502, '{"code":"0","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
+            (200, "[]", OutcomeClass.INDETERMINATE),
+        ],
+    )
+    def test_an_unnamed_or_malformed_answer_is_never_a_success(
+        status: int, body: str, expected: OutcomeClass
+    ) -> None:
+>       assert classify_okx_write(WriteOperation.ORDER_NEW, status, body).outcome_class is expected
+E       assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = classify_okx_write(<WriteOperation.ORDER_NEW: 'ORDER_NEW'>, 200, '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}')
+E        +      where <WriteOperation.ORDER_NEW: 'ORDER_NEW'> = WriteOperation.ORDER_NEW
+
+tests/unit/adapters/okx/test_trade_face.py:374: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"51000"}]}-INDETERMINATE]
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}-INDETERMINATE]
+2 failed, 1248 passed in 20.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:28:39.569644+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124416, "steps": {"snapshot": {"exit": 0, "seconds": 37.4, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1248}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"code\":\"0\",\"msg\":\"\",\"data\":[{\"sCode\":\"51000\"}]}-INDETERMINATE]", "kind": "failed", "fingerprint": "785da36f9f6430ac4f9d91637f645b45e39ab616a751e44c31168898f55d4478", "lines": ["E       assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>", "E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = classify_okx_write(<WriteOperation.ORDER_NEW: 'ORDER_NEW'>, 200,", "E        +      where <WriteOperation.ORDER_NEW: 'ORDER_NEW'> = WriteOperation.ORDER_NEW"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"code\":\"0\",\"msg\":\"\",\"data\":[{\"sCode\":\"0\"},{\"sCode\":\"0\"}]}-INDETERMINATE]", "kind": "failed", "fingerprint": "1c4bc9c1be403be9108ddcb152c4d499998ed783e6bd48352b1436423d798b82", "lines": ["E       assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>", "E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class", "E        +    where ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:accepted', http_status=200, exchange_code=0, retry_after_s=None, segment=<ContractVenue.OKX_SWAP: 'OKX_SWAP'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None) = classify_okx_write(<WriteOperation.ORDER_NEW: 'ORDER_NEW'>, 200,", "E        +      where <WriteOperation.ORDER_NEW: 'ORDER_NEW'> = WriteOperation.ORDER_NEW"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"51000"}]}-INDETERMINATE]
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}-INDETERMINATE]
+RED adhoc: pytest-B: 3 finding(s)

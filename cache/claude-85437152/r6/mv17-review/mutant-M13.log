@@ -1,0 +1,112 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+.......FF............................................................... [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+______ test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover _______
+
+    def test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover() -> None:
+        request = protect(OKX, quantity=Decimal(3))
+        data = make(WriteOperation.ALGO_NEW, request)
+        result = send(data, WriteOperation.ALGO_NEW, request)
+        sent = data.gate.calls[0]
+>       assert dict(sent.params) == {
+            "instId": "BTC-USDT-SWAP",
+            "tdMode": "isolated",
+            "side": "sell",
+            "sz": "3",
+            "reduceOnly": "true",
+            "algoClOrdId": cid(ClientIdRole.STP, OKX),
+            "tag": "aitrader",
+            "ordType": "conditional",
+            "slTriggerPx": "90",
+            "slOrdPx": "-1",
+            "slTriggerPxType": "mark",
+        }
+E       AssertionError: assert {'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'instId': 'BTC-USDT-SWAP', 'ordType': 'conditional', 'reduceOnly': 'true', 'side': 'sell', 'slOrdPx': '-1', 'slTriggerPx': '90', 'slTriggerPxType': 'mark', 'sz': '3', 'tag': 'aitrader', 'tdMode': 'isolated', 'tpOrdPx': '-1', 'tpTriggerPx': '90'} == {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'sell', 'sz': '3', 'reduceOnly': 'true', 'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'tag': 'aitrader', 'ordType': 'conditional', 'slTriggerPx': '90', 'slOrdPx': '-1', 'slTriggerPxType': 'mark'}
+E         
+E         Common items:
+E         {'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',
+E          'instId': 'BTC-USDT-SWAP',
+E          'ordType': 'conditional',
+E          'reduceOnly': 'true',
+E          'side': 'sell',
+E          'slOrdPx': '-1',
+E          'slTriggerPx': '90',
+E          'slTriggerPxType': 'mark',
+E          'sz': '3',
+E          'tag': 'aitrader',
+E          'tdMode': 'isolated'}
+E         Left contains 2 more items:
+E         {'tpOrdPx': '-1', 'tpTriggerPx': '90'}
+E         
+E         Full diff:
+E           {
+E         +     'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',
+E               'instId': 'BTC-USDT-SWAP',
+E         +     'ordType': 'conditional',
+E         +     'reduceOnly': 'true',
+E         +     'side': 'sell',
+E         +     'slOrdPx': '-1',
+E         +     'slTriggerPx': '90',
+E         +     'slTriggerPxType': 'mark',
+E         +     'sz': '3',
+E         +     'tag': 'aitrader',
+E               'tdMode': 'isolated',
+E         -     'side': 'sell',
+E         -     'sz': '3',
+E         -     'reduceOnly': 'true',
+E         -     'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',
+E         -     'tag': 'aitrader',
+E         -     'ordType': 'conditional',
+E         -     'slTriggerPx': '90',
+E         -     'slOrdPx': '-1',
+E         ?      ^^
+E         +     'tpOrdPx': '-1',
+E         ?      ^^
+E         -     'slTriggerPxType': 'mark',
+E         +     'tpTriggerPx': '90',
+E           }
+
+tests/unit/adapters/okx/test_trade_face.py:155: AssertionError
+______ test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional ______
+
+    def test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional() -> None:
+        """M18-1: every conditional the builder makes carries exactly one leg."""
+        for request in (
+            protect(OKX, quantity=Decimal(3)),
+            protect(OKX, AlgoType.TAKE_PROFIT_MARKET, quantity=Decimal(3), trigger_price=Decimal(120)),
+        ):
+            params = frame_for(OKX, WriteOperation.ALGO_NEW, request).params
+            assert params["ordType"] == "conditional"
+>           assert ("slTriggerPx" in params) != ("tpTriggerPx" in params)
+E           AssertionError: assert ('slTriggerPx' in mappingproxy({'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'instId': 'BTC-USDT-SWAP', 'ordType': 'conditional', 'reduceOnly': 'true', 'side': 'sell', 'slOrdPx': '-1', 'slTriggerPx': '90', 'slTriggerPxType': 'mark', 'sz': '3', 'tag': 'aitrader', 'tdMode': 'isolated', 'tpOrdPx': '-1', 'tpTriggerPx': '90'})) != ('tpTriggerPx' in mappingproxy({'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'instId': 'BTC-USDT-SWAP', 'ordType': 'conditional', 'reduceOnly': 'true', 'side': 'sell', 'slOrdPx': '-1', 'slTriggerPx': '90', 'slTriggerPxType': 'mark', 'sz': '3', 'tag': 'aitrader', 'tdMode': 'isolated', 'tpOrdPx': '-1', 'tpTriggerPx': '90'}))
+
+tests/unit/adapters/okx/test_trade_face.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional
+2 failed, 1248 passed in 20.94s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:26:53.269036+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124320, "steps": {"snapshot": {"exit": 0, "seconds": 20.7, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1248}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/okx/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover", "kind": "failed", "fingerprint": "e6a64dcf294c20821b85cc8e37a39526ca0fafa1afa4af70521d13c36d317177", "lines": ["E       AssertionError: assert {'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'instId': 'BTC-USDT-SWAP', 'ordType': 'conditional', 'reduceOnly': 'true', 'side': 'sell', 'slOrdPx': '-1', 'slTriggerPx': '90', 'slTriggerPxType': 'mark', 'sz': '3', 'tag': 'aitrader', 'tdMode': 'isolated', 'tpOrdPx': '-1', 'tpTriggerPx': '90'} == {'instId': 'BTC-USDT-SWAP', 'tdMode': 'isolated', 'side': 'sell', 's", "E", "E         Common items:", "E         {'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',", "E          'instId': 'BTC-USDT-SWAP',", "E          'ordType': 'conditional',", "E          'reduceOnly': 'true',", "E          'side': 'sell',", "E          'slOrdPx': '-1',", "E          'slTriggerPx': '90',", "E          'slTriggerPxType': 'mark',", "E          'sz': '3',", "E          'tag': 'aitrader',", "E          'tdMode': 'isolated'}", "E         Left contains 2 more items:", "E         {'tpOrdPx': '-1', 'tpTriggerPx': '90'}", "E", "E         Full diff:", "E           {", "E         +     'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',", "E               'instId': 'BTC-USDT-SWAP',", "E         +     'ordType': 'conditional',", "E         +     'reduceOnly': 'true',", "E         +     'side': 'sell',", "E         +     'slOrdPx': '-1',", "E         +     'slTriggerPx': '90',", "E         +     'slTriggerPxType': 'mark',", "E         +     'sz': '3',", "E         +     'tag': 'aitrader',", "E               'tdMode': 'isolated',", "E         -     'side': 'sell',", "E         -     'sz': '3',", "E         -     'reduceOnly': 'true',", "E         -     'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW',", "E         -     'tag': 'aitrader',", "E         -     'ordType': 'conditional',", "E         -     'slTriggerPx': '90',", "E         -     'slOrdPx': '-1',", "E         ?      ^^", "E         +     'tpOrdPx': '-1',", "E         ?      ^^", "E         -     'slTriggerPxType': 'mark',", "E         +     'tpTriggerPx': '90',", "E           }"]}, {"id": "tests/unit/adapters/okx/test_trade_face.py::test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional", "kind": "failed", "fingerprint": "99644c0ceb776242f72cbe86e99eaa694600ff3edc75f862def7b5cc4de979b6", "lines": ["E           AssertionError: assert ('slTriggerPx' in mappingproxy({'algoClOrdId': 'stpL00QM5GV39YAGW0JF0175KF3DX3HW', 'instId': 'BTC-USDT-SWAP', 'ordType': 'conditional', 'reduceOnly': 'true', 'side': 'sell', 'slOrdPx': '-1', 'slTriggerPx': '90', 'slTriggerPxType': 'mark', 'sz': '3', 'tag': 'aitrader', 'tdMode': 'isolated', 'tpOrdPx': '-1', 'tpTriggerPx': '90'})) != ('tpTriggerPx' in mappingproxy("]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop_with_quantity_cover
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_m18_1_take_profit_and_stop_loss_are_never_one_net_conditional
+RED adhoc: pytest-B: 3 finding(s)

@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+..............................................................F......... [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_ test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop _
+
+    def test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop() -> None:
+        """M17-2: the position-level trailing stop carries no stopLoss/takeProfit field."""
+        request = protect(BYBIT, AlgoType.TRAILING_STOP_MARKET)
+        data = make(WriteOperation.ALGO_NEW, request)
+        result = send(data, WriteOperation.ALGO_NEW, request)
+        sent = data.gate.calls[0]
+        assert sent.endpoint_id == "BY-TRADING-STOP"
+        # 110.25 x 1.5 % = 1.65375, rounded down to the activation price's 2 places.
+>       assert dict(sent.params) == {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "tpslMode": "Full",
+            "positionIdx": "0",
+            "trailingStop": "1.65",
+            "activePrice": "110.25",
+        }
+E       AssertionError: assert {'activePrice': '110.25', 'category': 'linear', 'positionIdx': '0', 'symbol': 'BTCUSDT', 'tpslMode': 'Full', 'trailingStop': '1.66'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'tpslMode': 'Full', 'positionIdx': '0', 'trailingStop': '1.65', 'activePrice': '110.25'}
+E         
+E         Common items:
+E         {'activePrice': '110.25',
+E          'category': 'linear',
+E          'positionIdx': '0',
+E          'symbol': 'BTCUSDT',
+E          'tpslMode': 'Full'}
+E         Differing items:
+E         {'trailingStop': '1.66'} != {'trailingStop': '1.65'}
+E         
+E         Full diff:
+E           {
+E         +     'activePrice': '110.25',
+E               'category': 'linear',
+E         +     'positionIdx': '0',
+E               'symbol': 'BTCUSDT',
+E               'tpslMode': 'Full',
+E         -     'positionIdx': '0',
+E         -     'trailingStop': '1.65',
+E         ?                         ^
+E         +     'trailingStop': '1.66',
+E         ?                         ^
+E         -     'activePrice': '110.25',
+E           }
+
+tests/unit/adapters/bybit/test_trade_face.py:238: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop
+1 failed, 1249 passed in 23.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:32:09.248271+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123876, "steps": {"snapshot": {"exit": 0, "seconds": 21.8, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop", "kind": "failed", "fingerprint": "c9ded9a1ecbd81e853a0b0192a8704b97d0f4e5125b7792d4ad8cf4a06abb5f2", "lines": ["E       AssertionError: assert {'activePrice': '110.25', 'category': 'linear', 'positionIdx': '0', 'symbol': 'BTCUSDT', 'tpslMode': 'Full', 'trailingStop': '1.66'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'tpslMode': 'Full', 'positionIdx': '0', 'trailingStop': '1.65', 'activePrice': '110.25'}", "E", "E         Common items:", "E         {'activePrice': '110.25',", "E          'category': 'linear',", "E          'positionIdx': '0',", "E          'symbol': 'BTCUSDT',", "E          'tpslMode': 'Full'}", "E         Differing items:", "E         {'trailingStop': '1.66'} != {'trailingStop': '1.65'}", "E", "E         Full diff:", "E           {", "E         +     'activePrice': '110.25',", "E               'category': 'linear',", "E         +     'positionIdx': '0',", "E               'symbol': 'BTCUSDT',", "E               'tpslMode': 'Full',", "E         -     'positionIdx': '0',", "E         -     'trailingStop': '1.65',", "E         ?                         ^", "E         +     'trailingStop': '1.66',", "E         ?                         ^", "E         -     'activePrice': '110.25',", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_m17_2_the_trailing_stop_is_additional_and_never_replaces_the_fixed_stop
+RED adhoc: pytest-B: 2 finding(s)

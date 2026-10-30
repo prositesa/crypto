@@ -1,0 +1,27 @@
+﻿{
+    "branch":  "claude/p5-si6",
+    "head":  "84450bd2df8dbf440e3c0450e20f33bb81e4f79c",
+    "pr":  56,
+    "linux_leg_A":  {
+                        "label":  "SI6-FIX-A3",
+                        "failed_test":  "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999",
+                        "numbers":  "p99_ms=3.345 p999_ms=10.344",
+                        "failed":  1,
+                        "passed":  809
+                    },
+    "linux_leg_B":  {
+                        "label":  "SI6-FIX-B3",
+                        "failed_test":  "same latency bench",
+                        "numbers":  "p99_ms=3.055 p999_ms=13.286",
+                        "failed":  1,
+                        "passed":  809
+                    },
+    "base_bench":  {
+                       "label":  "SI6-BASE-BENCH2",
+                       "numbers":  "p99_ms=4.908 p999_ms=11.471 (also OVER)",
+                       "commit":  "823ee093f"
+                   },
+    "docker_load":  "5 trader-linux-slot containers, 3 at ~100% CPU during the runs",
+    "paths":  "tests/safebox/guard tests/safebox/gate tests/safebox/test_guard_rules.py tests/safebox/frozen/test_boundary.py tests/safebox/frozen/test_guard_properties.py tests/safebox/frozen/test_gate_properties.py",
+    "windows":  "ruff check+format clean, mypy clean (src/trader_safebox, tests/safebox/guard)"
+}

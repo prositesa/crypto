@@ -1,0 +1,32 @@
+{
+ "label": "P19-FN24-FCFCD7FD7",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T10:43:54.468157+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80736,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.4,
+   "tail": "{\"files\": 1791, \"directories\": 175, \"skipped\": 0}",
+   "files": 1791,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.6,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.5,
+   "tail": "37 |             or info.st_mode & 0o022\n38 |         ):\n39 |             raise HeartbeatError(\"heartbeat directory must be owned and not foreign-writable\")\n   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n40 |     except BaseException:\n41 |         os.close(descriptor)\n   |\n\nimplicit-namespace-package: File `tests/unit/sys/power/test_boot.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> tests/unit/sys/power/test_boot.py:1:1\n\nimplicit-namespace-package: File `tests/unit/sys/power/test_heartbeat.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> tests/unit/sys/power/test_heartbeat.py:1:1\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests/unit/sys/power/test_heartbeat.py:38:24\n   |\n36 |     _write(victim, _health().model_dump_json().encode(\"utf-8\"))\n37 |     (tmp_path / ALIVE_NAME).symlink_to(victim)\n38 |     with pytest.raises(OSError):\n   |                        ^^^^^^^\n39 |         read_alive(tmp_path, owner_uid=os.geteuid())\n40 |     assert victim.read_bytes() == _health().model_dump_json().encode(\"utf-8\")\n   |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests/unit/sys/power/test_heartbeat.py:62:24\n   |\n60 |         read_alive(tmp_path, owner_uid=os.geteuid())\n61 |     _write(tmp_path / ALIVE_NAME, b\"{}\")\n62 |     with pytest.raises(ValueError):\n   |                        ^^^^^^^^^^\n63 |         read_alive(tmp_path, owner_uid=os.geteuid())\n   |\n\nimplicit-namespace-package: File `tests/unit/sys/power/test_outage.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> tests/unit/sys/power/test_outage.py:1:1\n\nFound 7 errors.\n[*] 1 fixable with the `--fix` option."
+  }
+ }
+}

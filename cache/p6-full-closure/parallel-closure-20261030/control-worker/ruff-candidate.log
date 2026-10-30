@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (63 > 50)
+   --> tests\unit\brain\test_control_worker.py:753:5
+    |
+753 | def _root_peer_fixture() -> None:
+    |     ^^^^^^^^^^^^^^^^^^
+754 |     """Full native client denial only: actual uid1131 -> actual wrong uid1000."""
+755 |     _require_root_peer_fixture()
+    |
+
+Found 1 error.

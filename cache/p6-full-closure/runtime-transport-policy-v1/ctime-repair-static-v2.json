@@ -1,0 +1,11 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "banned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n   --> .claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_transport_policy.py:292:16\n    |\n290 |     # Retry actual writes only until the kernel reports a different ctime tick.\n291 |     # Keep the mutation bounded and preserve every metadata/refusal assertion.\n292 |     deadline = time.monotonic_ns() + 1_000_000_000\n    |                ^^^^^^^^^^^^^^^^^\n293 |     while True:\n294 |         path.write_bytes(_document(cancel_timeout_ms=30001))\n    |\n\nbanned-api: `time.monotonic_ns` is banned: Use Clock.monotonic_ns() from trader_domain.clock.\n   --> .claude\\worktrees\\wf_9d669769-6a3-9\\tests\\safebox\\attestd\\test_transport_policy.py:299:16\n    |\n297 |         if after.st_ctime_ns != before.st_ctime_ns:\n298 |             break\n299 |         assert time.monotonic_ns() < deadline\n    |                ^^^^^^^^^^^^^^^^^\n300 |     assert after.st_size == before.st_size\n301 |     assert after.st_mtime_ns == before.st_mtime_ns\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

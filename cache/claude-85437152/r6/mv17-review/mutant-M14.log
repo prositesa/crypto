@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+.....F.................................................................. [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_____ test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce _____
+
+    def test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce() -> None:
+>       with pytest.raises(WriteBuildError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE WriteBuildError
+
+tests/unit/adapters/okx/test_trade_face.py:131: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/okx/test_trade_face.py::test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce
+1 failed, 1249 passed in 21.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:27:43.470110+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124260, "steps": {"snapshot": {"exit": 0, "seconds": 26.0, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 23.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/okx/test_trade_face.py::test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce", "kind": "failed", "fingerprint": "41dec03b387e463cf46b86e9336e090efd86abf6593f07e191af5d1c57ae98a7", "lines": ["E       Failed: DID NOT RAISE WriteBuildError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/okx/test_trade_face.py::test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+..................................................................F..... [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_ test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"retCode":110043}-INDETERMINATE] _
+
+status = 200, body = '{"retCode":110043}'
+expected = <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+
+    @pytest.mark.parametrize(
+        ("status", "body", "expected"),
+        [
+            (200, '{"retCode":0,"retMsg":"OK","result":{}}', OutcomeClass.ACCEPTED),
+            (500, '{"retCode":0}', OutcomeClass.INDETERMINATE),
+            (503, "", OutcomeClass.INDETERMINATE),
+            (429, "", OutcomeClass.RATE_LIMITED),
+            (403, "", OutcomeClass.RATE_LIMITED),
+            (201, '{"retCode":0}', OutcomeClass.INDETERMINATE),
+            (200, '{"retCode":999999}', OutcomeClass.INDETERMINATE),
+            (200, '{"retCode":"0"}', OutcomeClass.INDETERMINATE),
+            (200, '{"retCode":true}', OutcomeClass.INDETERMINATE),
+            (200, "not json", OutcomeClass.INDETERMINATE),
+            (200, '{"retCode":110043}', OutcomeClass.INDETERMINATE),
+        ],
+    )
+    def test_an_unnamed_or_malformed_answer_is_never_a_success(
+        status: int, body: str, expected: OutcomeClass
+    ) -> None:
+        outcome = classify_bybit_write(WriteOperation.ORDER_NEW, status, body)
+>       assert outcome.outcome_class is expected
+E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:noop', http_status=200, exchange_code=110043, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+
+tests/unit/adapters/bybit/test_trade_face.py:527: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"retCode":110043}-INDETERMINATE]
+1 failed, 1249 passed in 16.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:29:47.811444+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124216, "steps": {"snapshot": {"exit": 0, "seconds": 23.2, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{\"retCode\":110043}-INDETERMINATE]", "kind": "failed", "fingerprint": "6fbbbb868254e289ba899a8a89c8bf5495c65a1be0f3fc23ac301a8f129f5e9d", "lines": ["E       AssertionError: assert <OutcomeClass.ACCEPTED: 'ACCEPTED'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>", "E        +  where <OutcomeClass.ACCEPTED: 'ACCEPTED'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.ACCEPTED: 'ACCEPTED'>, rule='write:noop', http_status=200, exchange_code=110043, retry_after_s=None, segment=<ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_an_unnamed_or_malformed_answer_is_never_a_success[200-{"retCode":110043}-INDETERMINATE]
+RED adhoc: pytest-B: 2 finding(s)

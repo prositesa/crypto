@@ -1,0 +1,185 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+E14-REVIEW-MUTATION-RESULT [
+ {
+  "mutant": "baseline",
+  "exit": 0,
+  "failed": [],
+  "tail": "..................................                                       [100%]\n34 passed in 7.60s"
+ },
+ {
+  "mutant": "R01 cap_applies ignores reduce_only",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.77s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R02 cap_applies ignores the PRIMARY purpose",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.47s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R03 check_entry_cap leaves FOK uncapped",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.05s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R04 check_entry_cap SELL side skips the cap and best-opposite terms",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.05s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R05 check_entry_cap BUY best opposite at the cap refused (>=)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap"
+  ],
+  "tail": "=========================== short test summary info ============================\nFAILED tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap\n1 failed, 33 passed in 4.16s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R06 check_entry_cap BUY drops the PERCENT_PRICE/marketTakeBound upper band",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.64s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R07 entry_result reads a REJECTED order with a fill as NO_FILL",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.85s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R08 entry_result gives every resting TIF the GTX TTL",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.79s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R09 ttl_due strict > (one tick late)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent"
+  ],
+  "tail": "=========================== short test summary info ============================\nFAILED tests/unit/execution/test_execution_tools.py::test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent\n1 failed, 33 passed in 3.57s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R10 plan_twap trigger boundary < instead of <=",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.61s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R11 TwapRunner skips the stop re-check after the interval wait",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.60s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R12 _one loses the NOT_SENT branch (an unsent slice counted as sent)",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.17s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R13 protection covers the slice fill, not the cumulative fill",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each"
+  ],
+  "tail": "=========================== short test summary info ============================\nFAILED tests/unit/execution/test_execution_tools.py::test_twap_sends_each_slice_once_and_protection_covers_after_each\n1 failed, 33 passed in 4.72s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R14 _one accepts a slice fill above the slice quantity",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.87s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R15 restore_twap counts rows of every purpose",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.33s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R16 EngineSlices drops its stored-row duplicate check",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices",
+   "FAILED tests/unit/execution/test_execution_tools.py::test_failover_resolves_by_query_with_exactly_one_order"
+  ],
+  "tail": "FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices\nFAILED tests/unit/execution/test_execution_tools.py::test_failover_resolves_by_query_with_exactly_one_order\n2 failed, 32 passed in 4.54s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R17 EngineSlices._stored skips check_entry_cap",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 3.99s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R18 query_order accepts a snapshot of another client id",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.01s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R19 QueryFills reads a live (non-terminal) order as settled",
+  "exit": 0,
+  "killed": false,
+  "killing_tests": [],
+  "tail": "..................................                                       [100%]\n34 passed in 4.16s",
+  "restored_byte_exact": true
+ },
+ {
+  "mutant": "R20 slice_quantity does not clip the recheck to the original approval",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_slice_quantities_never_sum_above_the_approval"
+  ],
+  "tail": "=========================== short test summary info ============================\nFAILED tests/unit/execution/test_execution_tools.py::test_slice_quantities_never_sum_above_the_approval\n1 failed, 33 passed in 5.61s",
+  "restored_byte_exact": true
+ }
+]
+SHA256 08061d6028f1eda53385a80791092343aefd0538fc8999cd3d4c5b9c3aee2ee6
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:34:21.312723+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 131540, "steps": {"snapshot": {"exit": 0, "seconds": 51.6, "tail": "{\"files\": 1801, \"directories\": 173, \"skipped\": 0}", "files": 1801, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 4.6, "tail": ""}, "run": {"exit": 0, "seconds": 141.5, "tail": ""}}}
+GREEN e14rev-mut: run

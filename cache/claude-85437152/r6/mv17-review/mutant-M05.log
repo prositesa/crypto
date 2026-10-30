@@ -1,0 +1,74 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................F............... [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+____ test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged _____
+
+    def test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged() -> None:
+        request = entry(BYBIT)
+        data = make(WriteOperation.ORDER_NEW, request)
+        result = send(data, WriteOperation.ORDER_NEW, request)
+        assert len(data.gate.calls) == 1
+        sent = data.gate.calls[0]
+        assert (sent.venue.value, sent.segment, sent.endpoint_id) == (
+            "BYBIT",
+            "BYBIT_LINEAR",
+            "BY-ORDER-CREATE",
+        )
+        assert dict(sent.params) == {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "side": "Buy",
+            "qty": "0.125",
+            "orderLinkId": cid(ClientIdRole.ENT, BYBIT),
+            "positionIdx": "0",
+            "reduceOnly": "false",
+            "smpType": "CancelTaker",
+            "orderType": "Limit",
+            "price": "100",
+            "timeInForce": "IOC",
+        }
+        assert data.gate.refused == []
+        assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert result.snapshot is None
+>       assert data.lanes.calls == [("BY-ORDER-CREATE", False)]
+E       AssertionError: assert [('BY-ORDER-CREATE', True)] == [('BY-ORDER-CREATE', False)]
+E         
+E         At index 0 diff: ('BY-ORDER-CREATE', True) != ('BY-ORDER-CREATE', False)
+E         
+E         Full diff:
+E           [
+E               (
+E                   'BY-ORDER-CREATE',
+E         -         False,
+E         +         True,
+E               ),
+E           ]
+
+tests/unit/adapters/bybit/test_trade_face.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged
+1 failed, 1249 passed in 23.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:19:46.703612+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124280, "steps": {"snapshot": {"exit": 0, "seconds": 25.7, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 4.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 27.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1249}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged", "kind": "failed", "fingerprint": "b66368841ac9ebc682d1b0e09196b4e17d2ff766a79b66c13777b882af0bdcb5", "lines": ["E       AssertionError: assert [('BY-ORDER-CREATE', True)] == [('BY-ORDER-CREATE', False)]", "E", "E         At index 0 diff: ('BY-ORDER-CREATE', True) != ('BY-ORDER-CREATE', False)", "E", "E         Full diff:", "E           [", "E               (", "E                   'BY-ORDER-CREATE',", "E         -         False,", "E         +         True,", "E               ),", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged
+RED adhoc: pytest-B: 2 finding(s)

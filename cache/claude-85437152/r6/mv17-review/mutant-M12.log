@@ -1,0 +1,174 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/adapters/bybit tests/unit/adapters/okx tests/unit/adapters/test_venue_licence.py tests/security/test_write_path_confinement.py tests/unit/boundary/test_scope_mv_rule.py tests/unit/boundary/test_scope_kr_rule.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+...........................................................FF........... [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 86%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..........................                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_a_protective_stop_is_the_gate_valid_stop[long] ______________
+
+side = <Side.SELL: 'SELL'>, direction = '2'
+
+    @pytest.mark.parametrize(
+        ("side", "direction"), [(OrderSide.SELL, "2"), (OrderSide.BUY, "1")], ids=["long", "short"]
+    )
+    def test_a_protective_stop_is_the_gate_valid_stop(side: OrderSide, direction: str) -> None:
+        request = protect(BYBIT, side=side)
+        data = make(WriteOperation.ALGO_NEW, request)
+        result = send(data, WriteOperation.ALGO_NEW, request)
+        sent = data.gate.calls[0]
+>       assert dict(sent.params) == {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "side": side.value.capitalize(),
+            "orderType": "Market",
+            "qty": "0.125",
+            "triggerPrice": "90",
+            "triggerDirection": direction,
+            "triggerBy": "MarkPrice",
+            "reduceOnly": "true",
+            "closeOnTrigger": "true",
+            "orderLinkId": cid(ClientIdRole.STP, BYBIT),
+            "positionIdx": "0",
+            "smpType": "CancelMaker",
+        }
+E       AssertionError: assert {'category': 'linear', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Sell', 'smpType': 'CancelMaker', 'symbol': 'BTCUSDT', 'triggerBy': 'MarkPrice', 'triggerDirection': '1', 'triggerPrice': '90'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side': 'Sell', 'orderType': 'Market', 'qty': '0.125', 'triggerPrice': '90', 'triggerDirection': '2', 'triggerBy': 'MarkPrice', 'reduceOnly': 'true', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'positionIdx': '0', 'smpType': 'CancelMaker'}
+E         
+E         Common items:
+E         {'category': 'linear',
+E          'closeOnTrigger': 'true',
+E          'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E          'orderType': 'Market',
+E          'positionIdx': '0',
+E          'qty': '0.125',
+E          'reduceOnly': 'true',
+E          'side': 'Sell',
+E          'smpType': 'CancelMaker',
+E          'symbol': 'BTCUSDT',
+E          'triggerBy': 'MarkPrice',
+E          'triggerPrice': '90'}
+E         Differing items:
+E         {'triggerDirection': '1'} != {'triggerDirection': '2'}
+E         
+E         Full diff:
+E           {
+E               'category': 'linear',
+E         -     'symbol': 'BTCUSDT',
+E         -     'side': 'Sell',
+E         -     'orderType': 'Market',
+E         -     'qty': '0.125',
+E         -     'triggerPrice': '90',
+E         -     'triggerDirection': '2',
+E         -     'triggerBy': 'MarkPrice',
+E         -     'reduceOnly': 'true',
+E               'closeOnTrigger': 'true',
+E               'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E         +     'orderType': 'Market',
+E               'positionIdx': '0',
+E         +     'qty': '0.125',
+E         +     'reduceOnly': 'true',
+E         +     'side': 'Sell',
+E               'smpType': 'CancelMaker',
+E         +     'symbol': 'BTCUSDT',
+E         +     'triggerBy': 'MarkPrice',
+E         +     'triggerDirection': '1',
+E         +     'triggerPrice': '90',
+E           }
+
+tests/unit/adapters/bybit/test_trade_face.py:201: AssertionError
+_____________ test_a_protective_stop_is_the_gate_valid_stop[short] _____________
+
+side = <Side.BUY: 'BUY'>, direction = '1'
+
+    @pytest.mark.parametrize(
+        ("side", "direction"), [(OrderSide.SELL, "2"), (OrderSide.BUY, "1")], ids=["long", "short"]
+    )
+    def test_a_protective_stop_is_the_gate_valid_stop(side: OrderSide, direction: str) -> None:
+        request = protect(BYBIT, side=side)
+        data = make(WriteOperation.ALGO_NEW, request)
+        result = send(data, WriteOperation.ALGO_NEW, request)
+        sent = data.gate.calls[0]
+>       assert dict(sent.params) == {
+            "category": "linear",
+            "symbol": "BTCUSDT",
+            "side": side.value.capitalize(),
+            "orderType": "Market",
+            "qty": "0.125",
+            "triggerPrice": "90",
+            "triggerDirection": direction,
+            "triggerBy": "MarkPrice",
+            "reduceOnly": "true",
+            "closeOnTrigger": "true",
+            "orderLinkId": cid(ClientIdRole.STP, BYBIT),
+            "positionIdx": "0",
+            "smpType": "CancelMaker",
+        }
+E       AssertionError: assert {'category': 'linear', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Buy', 'smpType': 'CancelMaker', 'symbol': 'BTCUSDT', 'triggerBy': 'MarkPrice', 'triggerDirection': '2', 'triggerPrice': '90'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side': 'Buy', 'orderType': 'Market', 'qty': '0.125', 'triggerPrice': '90', 'triggerDirection': '1', 'triggerBy': 'MarkPrice', 'reduceOnly': 'true', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'positionIdx': '0', 'smpType': 'CancelMaker'}
+E         
+E         Common items:
+E         {'category': 'linear',
+E          'closeOnTrigger': 'true',
+E          'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E          'orderType': 'Market',
+E          'positionIdx': '0',
+E          'qty': '0.125',
+E          'reduceOnly': 'true',
+E          'side': 'Buy',
+E          'smpType': 'CancelMaker',
+E          'symbol': 'BTCUSDT',
+E          'triggerBy': 'MarkPrice',
+E          'triggerPrice': '90'}
+E         Differing items:
+E         {'triggerDirection': '2'} != {'triggerDirection': '1'}
+E         
+E         Full diff:
+E           {
+E               'category': 'linear',
+E         -     'symbol': 'BTCUSDT',
+E         -     'side': 'Buy',
+E         -     'orderType': 'Market',
+E         -     'qty': '0.125',
+E         -     'triggerPrice': '90',
+E         -     'triggerDirection': '1',
+E         -     'triggerBy': 'MarkPrice',
+E         -     'reduceOnly': 'true',
+E               'closeOnTrigger': 'true',
+E               'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',
+E         +     'orderType': 'Market',
+E               'positionIdx': '0',
+E         +     'qty': '0.125',
+E         +     'reduceOnly': 'true',
+E         +     'side': 'Buy',
+E               'smpType': 'CancelMaker',
+E         +     'symbol': 'BTCUSDT',
+E         +     'triggerBy': 'MarkPrice',
+E         +     'triggerDirection': '2',
+E         +     'triggerPrice': '90',
+E           }
+
+tests/unit/adapters/bybit/test_trade_face.py:201: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[long]
+FAILED tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[short]
+2 failed, 1248 passed in 18.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:26:00.890845+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124408, "steps": {"snapshot": {"exit": 0, "seconds": 25.1, "tail": "{\"files\": 1773, \"directories\": 168, \"skipped\": 0}", "files": 1773, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 1248}, "deselected": 0, "failures": [{"id": "tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[long]", "kind": "failed", "fingerprint": "65c06b06a2fe2ad514ee32b07cf047d61659d3b65d537046acf465930bb2b601", "lines": ["E       AssertionError: assert {'category': 'linear', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Sell', 'smpType': 'CancelMaker', 'symbol': 'BTCUSDT', 'triggerBy': 'MarkPrice', 'triggerDirection': '1', 'triggerPrice': '90'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side", "E", "E         Common items:", "E         {'category': 'linear',", "E          'closeOnTrigger': 'true',", "E          'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E          'orderType': 'Market',", "E          'positionIdx': '0',", "E          'qty': '0.125',", "E          'reduceOnly': 'true',", "E          'side': 'Sell',", "E          'smpType': 'CancelMaker',", "E          'symbol': 'BTCUSDT',", "E          'triggerBy': 'MarkPrice',", "E          'triggerPrice': '90'}", "E         Differing items:", "E         {'triggerDirection': '1'} != {'triggerDirection': '2'}", "E", "E         Full diff:", "E           {", "E               'category': 'linear',", "E         -     'symbol': 'BTCUSDT',", "E         -     'side': 'Sell',", "E         -     'orderType': 'Market',", "E         -     'qty': '0.125',", "E         -     'triggerPrice': '90',", "E         -     'triggerDirection': '2',", "E         -     'triggerBy': 'MarkPrice',", "E         -     'reduceOnly': 'true',", "E               'closeOnTrigger': 'true',", "E               'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E         +     'orderType': 'Market',", "E               'positionIdx': '0',", "E         +     'qty': '0.125',", "E         +     'reduceOnly': 'true',", "E         +     'side': 'Sell',", "E               'smpType': 'CancelMaker',", "E         +     'symbol': 'BTCUSDT',", "E         +     'triggerBy': 'MarkPrice',", "E         +     'triggerDirection': '1',", "E         +     'triggerPrice': '90',", "E           }"]}, {"id": "tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[short]", "kind": "failed", "fingerprint": "aad2bfc81b7b8b6d704008583fa4c7c9981325d8ea99cf4b5598d098f4910854", "lines": ["E       AssertionError: assert {'category': 'linear', 'closeOnTrigger': 'true', 'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9', 'orderType': 'Market', 'positionIdx': '0', 'qty': '0.125', 'reduceOnly': 'true', 'side': 'Buy', 'smpType': 'CancelMaker', 'symbol': 'BTCUSDT', 'triggerBy': 'MarkPrice', 'triggerDirection': '2', 'triggerPrice': '90'} == {'category': 'linear', 'symbol': 'BTCUSDT', 'side'", "E", "E         Common items:", "E         {'category': 'linear',", "E          'closeOnTrigger': 'true',", "E          'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E          'orderType': 'Market',", "E          'positionIdx': '0',", "E          'qty': '0.125',", "E          'reduceOnly': 'true',", "E          'side': 'Buy',", "E          'smpType': 'CancelMaker',", "E          'symbol': 'BTCUSDT',", "E          'triggerBy': 'MarkPrice',", "E          'triggerPrice': '90'}", "E         Differing items:", "E         {'triggerDirection': '2'} != {'triggerDirection': '1'}", "E", "E         Full diff:", "E           {", "E               'category': 'linear',", "E         -     'symbol': 'BTCUSDT',", "E         -     'side': 'Buy',", "E         -     'orderType': 'Market',", "E         -     'qty': '0.125',", "E         -     'triggerPrice': '90',", "E         -     'triggerDirection': '1',", "E         -     'triggerBy': 'MarkPrice',", "E         -     'reduceOnly': 'true',", "E               'closeOnTrigger': 'true',", "E               'orderLinkId': 'stpL00HZDYNJG5Z98B5HEM5MYA8351S9',", "E         +     'orderType': 'Market',", "E               'positionIdx': '0',", "E         +     'qty': '0.125',", "E         +     'reduceOnly': 'true',", "E         +     'side': 'Buy',", "E               'smpType': 'CancelMaker',", "E         +     'symbol': 'BTCUSDT',", "E         +     'triggerBy': 'MarkPrice',", "E         +     'triggerDirection': '2',", "E         +     'triggerPrice': '90',", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[long]
+  - failed: tests/unit/adapters/bybit/test_trade_face.py::test_a_protective_stop_is_the_gate_valid_stop[short]
+RED adhoc: pytest-B: 3 finding(s)

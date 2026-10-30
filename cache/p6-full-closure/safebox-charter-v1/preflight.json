@@ -1,0 +1,105 @@
+{
+  "SI9_local_health": "does not depend on charter/Core/exchange reachability; no new SI9 readiness dependency added",
+  "actual_api": {
+    "Devices": "Devices(path), add(cookie,label,now_ns), known(cookie)->bool; own separate sqlite connection/Lock and device{sha,label,added_ns,removed_ns}; no transaction-bound device identity API",
+    "Ledger": "Ledger(path,clock=Clock), record(kind,flat_fields)->int, rows(kind), verify(); own private sqlite connection/Lock, autocommit each record, WAL FULL; no public atomic shared transaction or receipt outbox",
+    "approval_key": "actual ApprovalKeyProducer.public_key()/sign(); signer authenticates key pair only, not approval or confirmed-state authorization",
+    "attest_reader": "existing current SI6A CharterSource.read_core()->bytes and SboxClient.charter_core() consumer seam; absent source yields CHARTER_UNAVAILABLE",
+    "lease": "AcceptedConnection is native Admission-sealed; uid/role/pid/closed and require_verb()/active-owner checks are real APIs; no caller human/approved flag",
+    "serve_web": "WebHandler=Callable[[Mapping[str,object]],Mapping[str,object]|None]; canonical request/active AcceptedConnection verified, known(cookie) checked then only args passed, dropping cookie+lease identity before handler",
+    "web_verbs": "charter.approve/charter.reject already pinned on web.sock sbweb1012/pid!=0; no new verb/matrix permission required"
+  },
+  "baseline_disposition": "ABSENT/HELD until real approved-confirmed artifact producer exists; no BRAIN_CHARTER_V1 assignment or MANIFEST baseline row found in reused Core owner audit",
+  "claim": "070984013",
+  "concrete_missing_apis": [
+    {
+      "missing": "single owner-lock + one SQLite connection BEGIN IMMEDIATE/COMMIT/ROLLBACK scope covering charter/proposal/history + exact existing hash-chain append + durable receipt outbox; closed LedgerKind has no charter kinds",
+      "path": "src/trader_safebox/ledger.py",
+      "why": "current Ledger.record auto-commits separately; duplicate/private chain reimplementation or independent second writer cannot honestly prove same transaction"
+    },
+    {
+      "missing": "lease-aware handler seam preserving actual AcceptedConnection, raw cookie and canonical args, plus device membership recheck on same shared transaction",
+      "path": "src/trader_safebox/gate/web.py",
+      "why": "known(cookie) bool on separate connection before args-only callback allows removal race; caller booleans are not authority"
+    },
+    {
+      "missing": "genuinely approved+confirmed MANIFEST artifact carrying exact baseline charter bytes/hash; real existing baseline history/lost-state marker",
+      "path": "confirmed/approved release publisher (SI9 owner, not current source lease)",
+      "why": "no published/current genuine initial charter artifact found; BP2 UNMEASURED_NOT_ACTIVATED candidate text is not baseline and sign() alone does not approve"
+    },
+    {
+      "missing": "actual closed pending charter proposal/approval-id/fingerprint/expiry producer and later SMTP queue sender; no charter.propose network verb exists in matrix",
+      "path": "SI7 approval/proposal producer and durable receipt delivery composition",
+      "why": "must not invent peer permission/approval bool or claim delivery from stored outbox"
+    },
+    {
+      "missing": "actual brain.charter.max_bytes owner binding if configurable at runtime",
+      "path": "trusted HUMAN configuration composition",
+      "why": "Brain plan default3072/range1024..16384 with measured raise; transport32768 cap is not permission to enlarge human limit"
+    }
+  ],
+  "effective_plan_sha256": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "initial_owned_new_source_paths": [
+    "src/trader_safebox/consent/__init__.py",
+    "src/trader_safebox/consent/charter.py",
+    "tests/safebox/test_charter.py"
+  ],
+  "owner": "/root/p6_signed_release",
+  "proposed_internal_extensions_pending_root_release": {
+    "Ledger": "public transaction context sharing existing owner lock+connection and existing canonical chain appender; no nested commits; rollback leaves device/audit/charter/outbox unchanged",
+    "charter": "persistent immutable history+current head and durable metadata-only receipt outbox in same sbox.db WAL FULL transaction; read_core()->bytes for actual SI6A; exact revision/digest/content-bound replay/conflict checks; no missing/lost-state reinitialization or firstSave requirement invented",
+    "web": "optional separate LeaseWebHandler mapping (AcceptedConnection,cookie,args)->answer, keeping legacy args-only handlers; real lease and same-transaction device check, never human=True"
+  },
+  "published_si5_commit": "060b76312c753991d06cbca19ee7ff7ce72e8f2e",
+  "published_si5_sources": {
+    "src/trader_safebox/approve/keys.py": {
+      "bytes": 3084,
+      "sha256": "c825ac907a9d1d259169dddbbee285e06f3d7b85130e995ec50341fd6777a0e4",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "bytes": 5263,
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "bytes": 11766,
+      "sha256": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/gate/conn.py": {
+      "bytes": 11316,
+      "sha256": "6863a614b9bcc6e6d8d52df80da4a292e0c7ebdfe60ea199088bd1e364d4d7d6",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "bytes": 4868,
+      "sha256": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/gate/web.py": {
+      "bytes": 8522,
+      "sha256": "311364f15940febb4c83a327a51c22fc4e80e00c407a7de0f60d396b79d8ad3a",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/ledger.py": {
+      "bytes": 9624,
+      "sha256": "11e50b6ee841af0a43afc9a298a137068a322cfa651e318fde0b1e8349ca3ddb",
+      "source": "published committed Git object only"
+    },
+    "src/trader_safebox/sbx.py": {
+      "bytes": 14173,
+      "sha256": "fb113821e776b857288bad28a9041ef9a2c99311dd7726d9b35f4fade1358f83",
+      "source": "published committed Git object only"
+    }
+  },
+  "reserved_existing_paths": [
+    "src/trader_safebox/ledger.py",
+    "src/trader_safebox/gate/web.py"
+  ],
+  "scope": "No source/test/docs/grants/MANIFEST/Git mutation/native/Docker/router/network/provider/credential actions. Only this cache preflight is written. ROOT integrates published SI5 and releases source first.",
+  "stage": "READ_ONLY_PUBLISHED_API_PREFLIGHT; awaiting ROOT integration and release before source edits"
+}

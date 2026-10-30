@@ -1,0 +1,77 @@
+{
+  "head": "4de760cb2f9a95fea3d9b07a7533b811be615707",
+  "archive_sha256": "abdb123ddaae8690b7709009f93d6ef5e2263f83c8fa6c0c39f1afdc20738844",
+  "file_count": 1936,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? deploy/router/brain_startup_coordinator.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-PUBLISHED-SI5-AFFECTED-4de",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/gate/test_attest.py",
+    "tests/safebox/attestd/test_sbox_client.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\published-si5-integration-20261030\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-PUBLISHED-SI5-AFFECTED-4de",
+    "--",
+    "tests/safebox/gate/test_attest.py",
+    "tests/safebox/attestd/test_sbox_client.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 56.4894881999935,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-PUBLISHED-SI5-AFFECTED-4de",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T11:21:42.452867+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 77780,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 31.7,
+        "tail": "{\"files\": 1936, \"directories\": 173, \"skipped\": 0}",
+        "files": 1936,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 12.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 54
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "4e36c2a33706eee757c9f30937c7a530a14294b97fc4c6ae8691276a0a63468e"
+}

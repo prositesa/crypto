@@ -1,0 +1,73 @@
+{
+ "label": "P19-FN24-ARCH-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+  "failed: tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty"
+ ],
+ "started_utc": "2026-10-30T11:10:03.228167+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95208,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.9,
+   "tail": "{\"files\": 1793, \"directories\": 175, \"skipped\": 0}",
+   "files": 1793,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 13.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 6
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service",
+      "kind": "failed",
+      "fingerprint": "a23afeebeeef7b228b6cd05cd8622adf9a14794394416cec74ff0935dc875173",
+      "lines": [
+       "E           AssertionError: trader.sys.power",
+       "E           assert False",
+       "E            +  where False = any(<generator object test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "kind": "failed",
+      "fingerprint": "ec81ba00d716af33277b27b7172db882c6d0b94ea14536e576e50683cdcae481",
+      "lines": [
+       "E       AssertionError: assert ['trader/sys/power/boot.py:N [SCOPE-EMPTY] module in an empty package', 'trader/sys/power/heartbeat.py:N [SCOPE-EMPTY] module in an empty package', 'trader/sys/power/outage.py:N [SCOPE-EMPTY] module in an empty package'] == []",
+       "E",
+       "E         Left contains 3 more items, first extra item: 'trader/sys/power/boot.py:N [SCOPE-EMPTY] module in an empty package'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'trader/sys/power/boot.py:N [SCOPE-EMPTY] module in an empty package',",
+       "E         +     'trader/sys/power/heartbeat.py:N [SCOPE-EMPTY] module in an empty package',",
+       "E         +     'trader/sys/power/outage.py:N [SCOPE-EMPTY] module in an empty package',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

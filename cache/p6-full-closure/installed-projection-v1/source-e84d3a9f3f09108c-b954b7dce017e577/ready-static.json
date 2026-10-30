@@ -1,0 +1,175 @@
+{
+  "api": {
+    "Core": "installed_specs(clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId,ProviderSpec]",
+    "IMAGE": "coordinate(trusted_release: BrainRelease, selections: Mapping[str,str]) -> Path",
+    "pure_data_only": "decode_specs(bytes, *, now_mono_ns, boot_id, time_namespace, max_age_ms)"
+  },
+  "claim": "070984013",
+  "custody": "fixed /run/trader-brain-installed/providers.json; root0:0 parent0755/file0444/nlink1; root protected nofollow ancestors; original parent identities and path/fd full9fields before/after; only atime excluded",
+  "effective_plans": {
+    "Brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "input_changes_since_preflight": {},
+  "input_pins": {
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "deploy/router/brain_runtime_policy.py": "c28af2b0e0f974795c5618a970e28fdc495af64e0c8561b790926614e8cf6774",
+    "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+    "deploy/router/supervisor_image.py": "11d6625f01bfea1435bea6b82055d4c8bf74ca38f7271d5b2d4609e9e715b54c",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/agent/brain/runtime.py": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4",
+    "src/trader/sys/service/brain.py": "14be30c886a572182481e10ae975c93d6cfbad1afbedc0126f8b8a29efc12bff",
+    "src/trader/sys/service/brain_admin.py": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4"
+  },
+  "native_run_by_worker": false,
+  "ordinary_literal_case_counts": {
+    "tests/unit/deploy/test_brain_startup_coordinator.py": 10,
+    "tests/unit/service/test_brain_installation.py": 33
+  },
+  "ordinary_selectors": {
+    "tests/unit/deploy/test_brain_startup_coordinator.py": [
+      "tests/unit/deploy/test_brain_startup_coordinator.py::test_all_requested_actual_observation_calls_precede_one_projection_publication",
+      "tests/unit/deploy/test_brain_startup_coordinator.py::test_partial_old_mismatched_or_changed_release_never_publishes_success",
+      "tests/unit/deploy/test_brain_startup_coordinator.py::test_human_model_selection_is_required_without_default_or_unknown_provider",
+      "tests/unit/deploy/test_brain_startup_coordinator.py::test_exact_shared_mount_parser_distinguishes_brain_writer_from_core_reader"
+    ],
+    "tests/unit/service/test_brain_installation.py": [
+      "tests/unit/service/test_brain_installation.py::test_only_actual_projection_tree_changes_existing_spec_fields_and_absent_stays_absent",
+      "tests/unit/service/test_brain_installation.py::test_closed_projection_rejects_partial_mismatched_or_fabricated_rows",
+      "tests/unit/service/test_brain_installation.py::test_duplicate_or_unsorted_provider_list_refuses_without_partial_result",
+      "tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published",
+      "tests/unit/service/test_brain_installation.py::test_noncanonical_data_and_caller_ceiling_cannot_extend_trusted_freshness",
+      "tests/unit/service/test_brain_installation.py::test_actual_mount_parser_demands_exact_single_readonly_mount",
+      "tests/unit/service/test_brain_installation.py::test_missing_readonly_mount_refuses_before_any_projection_read"
+    ]
+  },
+  "ordinary_total": 43,
+  "preserved_debt": [
+    "SI7 charter and genuine authenticated human acts",
+    "SI9 confirmed signed-export/sequence producer",
+    "actual model selections and official account/HOME context",
+    "full phase gates/integrated review/target release/deploy"
+  ],
+  "required_ROOT_composition": [
+    "Package fixed new IMAGE coordinator module and new Core module; add scoped filesystem/IO/import/manifest grants through ROOT-owned integration",
+    "Provision separate nvme1/link/brain-installed mount at /run/trader-brain-installed: brain RW, Core RO, root0:0 dir0755; socket-only /run/trader-brain unchanged",
+    "Qualify actual RO/P0 UID mapping plus same kernel boot_id/time namespace on RouterOS; no current target proof is asserted",
+    "Resolve genuine explicit HUMAN model selections from authoritative settings; mandatory selections have no default and remain unproduced here",
+    "Start real helper before coordinating VERSION probes, then declare requested runners only after coordinate succeeds; caller readiness/start barriers remain ROOT-owned",
+    "Wire production_brain Specs input to installed_specs(clock,max_age_ms=trusted ceiling) with missing/unsafe/stale projection HELD; preserve charter/account/control prerequisites",
+    "Refresh source-derived wheel/context after new modules and qualify exact changed scope; no old wheel/ARM evidence upgraded"
+  ],
+  "root_cases": [
+    "publish-refresh",
+    "custody",
+    "mutation",
+    "partial-write"
+  ],
+  "root_command": "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation <case>",
+  "root_expected_control_counts": {
+    "custody": 1,
+    "mutation": 4,
+    "partial-write": 1,
+    "publish-refresh": 2
+  },
+  "root_fixture_prefix": "/run/brain-installation-fixture-",
+  "root_fixture_removed_required": true,
+  "root_proof_limits": {
+    "P0_proven": false,
+    "production_release_accepted": false,
+    "provider_executed": false,
+    "readonly_shared_mount_proven": false
+  },
+  "root_status": "ROOT_INSTALLATION_PASS",
+  "schema": {
+    "byte_cap": 65536,
+    "canonical": "ASCII compact sorted JSON+LF; each nested observation is exact brain.startup.v1 DATA",
+    "fields": [
+      "boot_id",
+      "format",
+      "observation_max_age_ms",
+      "observations",
+      "published_mono_ns",
+      "release",
+      "time_namespace"
+    ],
+    "format": "brain.installation.v1",
+    "observation_fields": [
+      "bundle_sha256",
+      "cli_uid",
+      "cli_version",
+      "format",
+      "measured_mono_ns",
+      "provider_id",
+      "receipt_sha256",
+      "runner_uid",
+      "seq",
+      "stderr_sha256",
+      "stdout_sha256",
+      "sv",
+      "table_sha256",
+      "tree_pin_sha256",
+      "tree_sha256"
+    ],
+    "release_fields": [
+      "bundle_sha256",
+      "receipt_sha256",
+      "seq",
+      "sv",
+      "table_sha256"
+    ]
+  },
+  "source": {
+    "deploy/router/brain_startup_coordinator.py": "e84d3a9f3f09108c67429ee3f72ac6fc30aef921bcaf1718735a621ee0940cb8",
+    "src/trader/sys/service/brain_installation.py": "b954b7dce017e577559e16ac6fe03a55c763b7d967d8ef0f4867aad9051e249b",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "b38f056112abc0a825c76f67c24426b1178656189cbc99a8af52447490af29f7",
+    "tests/unit/service/test_brain_installation.py": "32c627570b88b2bfb1d4b607d8e871ca89537ba87278f3494b9ec036ff8f2269"
+  },
+  "static": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ruff",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\mypy",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "src/trader/sys/service/brain_installation.py",
+        "tests/unit/service/test_brain_installation.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "status": "STATIC_FROZEN_READY_NOT_NATIVE_ACCEPTANCE"
+}

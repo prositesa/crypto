@@ -192,6 +192,11 @@ def test_manifest_source_and_target_platform_are_explicit(tmp_path: Path, url: s
         (b'{"version":"1.4.10","version":"1.4.9"}', "MANIFEST_DUPLICATE_KEY"),
         (b'{"bad":NaN}', "MANIFEST_NONFINITE"),
         (b'{"version":true}', "MANIFEST_FIELD"),
+        pytest.param(
+            b'{"extra":' + b"1" * 5000 + b"}",
+            "MANIFEST_JSON",
+            id="oversized-json-int",
+        ),
     ],
 )
 def test_manifest_ambiguous_or_malformed_json_refused(

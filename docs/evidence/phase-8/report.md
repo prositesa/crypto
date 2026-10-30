@@ -99,3 +99,7 @@ actual Google artifact result. Final integrated review on09a is **CLOSED0**.
 **Authoritative gate P8-ARTIFACT-GATE-09a: RUNNING**, not a passing result or merge readiness.
 PR53 remains DRAFT until the complete gate and final source checks finish. Whole Phase8
 runtime, pin migration, release/deployment and formal acceptance remain OPEN.
+
+### New concrete parser concern during gate
+
+A development diagnostic on frozen09a found that a JSON integer with5000digits, within the64KiB manifest cap, raises Python's integer-conversion ValueError outside the closed diagnostic. This is not a request to raise that limit. A regression is added before repair; native Linux confirmation is pending. Gate09a remains on its original source and cannot qualify this new concern or any later repair.

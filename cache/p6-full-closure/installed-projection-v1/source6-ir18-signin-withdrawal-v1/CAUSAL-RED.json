@@ -1,0 +1,14 @@
+{
+  "state": "ACTUAL_CAUSAL_RED2_SOURCE_REPAIR_RELEASED",
+  "raw_result_sha256": "888ef3e70f66060b5bcc2a8fbb70a7f6f1f3fcfe51b66b6239c04c34772260c4",
+  "source_head": "d52030f83d72d3880659c55ac6063c507d95b555",
+  "archive_sha256": "c779255d285f4bf875408e793f2b7719861167648cf95defe59f308b2d134e36",
+  "before_after_source_zip_image_held": true,
+  "causes": [
+    "after real journalfsync transient hold latches actual Runtime unavailable/broken",
+    "after real native permit publication then typed installation hold, actual permit still exists without Runtime SID owner"
+  ],
+  "qualified_whole_gate": false,
+  "test_functions_assertions_frozen": "58a1b9ca3c6d82f0ebb7c6abefaa06641146772ae88b9c98000d5138ff464b33",
+  "repair_release": "Existing e13a37316c34671f192cf4cb9c60d44c805b9bc2792d17374ccfd2ad11b186b0 source lease now effective afteractualRED. Coreworker BrainAdmin/runtime/newrefresh; real ContextPublisherREADONLY. Preserve realI/O/retirementdebt, ownSID-onlycleanup, noSTART/no fakecompletion/no resettingbroken. Keep final freshness check before START; compensate genuinely minted permit on transient hold rather than reuse stale authority."
+}

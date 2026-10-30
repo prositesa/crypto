@@ -1,0 +1,21 @@
+{
+  "id": "P6-IR-18",
+  "severity": "MAJOR",
+  "state": "OPEN_SOURCE_CAUSAL_NATIVE_RED_REQUIRED_BEFORE_REPAIR",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "reviewer": "p7_integrated_review",
+  "before": {
+    "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+    "src/trader/agent/brain/runtime.py": "b9c7c05e65951aa0d944e2fed4ba803d13c5e82a52e7810080420468adb0532f",
+    "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+    "tests/unit/service/test_brain_installation_refresh.py": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "scope": "Same Phase6 source, exact Brain854c/SIfef0/Linux3991; current Runtime.check_signin_start source-freshness guard repeats around BrainAdmin real durable journal/context publication. New explicit Core lease includes src/trader/sys/service/brain_admin.py plus existing runtime.py and NEWtest_brain_installation_refresh.py. brain_account_context.py remains READONLY unless separate exact causal repair need is claimed. No other owner files/source changes.",
+  "causes": [
+    "Second check_signin_start as publish_login argument is inside broad RuntimeError: transient InstallationHeldError before actual context publication calls refuse_configuration, permanently latching healthy Runtime broken.",
+    "After successful real publish_login mints native permit, runtime.signin_start repeats mutable installation admission; source loss can raise before runtime SID/outbox ownership exists. Admin returns refusal with genuine orphan permit no Runtime cancel/cleanup owner."
+  ],
+  "first_step": "Author NEW causal tests only with real journal append/real context publisher and controlled actual installed-public-source loss at exact durable/publication windows. No fake START/broken reset/mockedavailable. Prove initial valid source+sameowner, final transient hold/no permanent debt or exact ownedSID retirement, preserve journal/realIOfailure behavior. Freeze/run actualRED before production changes.",
+  "repair_constraints": "No START on held source, no paid/LIVE/credential/enable/canary/default changes. Transient fresh-installation hold must not become genuine I/O debt before publication; after actual successful permit mint but held dispatch, retire only that genuinely-owned SID before returningHELD. Uncertain publish/retire remains original permanentdebt; no syntheticcleanup/DONE_OK/recoveryorclearbroken. Preserve realdurable record/identity/contextno-widening, actualslot/journal/budget semantics and unrelated/foreign permits.",
+  "ownership_coordination": "IR17 helperworker continues coordinator+coldtest, ROOT ImageEMPTY/literalpins/owner-test. Coreworker preserved Clockcache diagnostic WIP (notPREPARED/nativeUNRUN) and shifts to IR18. Current test-input repairs remain committed/qualified and not replayed. Whole6/fullreview/gates/merge/release/deploy OPEN."
+}

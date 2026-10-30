@@ -1,0 +1,45 @@
+{
+  "sources": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "before_sha256": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+      "after_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "changed_existing_functions": [
+        "_publish",
+        "coordinate_installed"
+      ],
+      "added_functions": [
+        "_projection_absent",
+        "_projection_bytes",
+        "_publication_directory",
+        "_publication_parent",
+        "_withdraw_expected",
+        "_withdraw_installed_projection",
+        "_withdraw_removed",
+        "verify_installed_projection_absence"
+      ],
+      "utf8_lf": true
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "before_sha256": "5efe68396c3e1026c037fdbb4d07700bfbd2c0cf1df56434a0b70ba3b5724862",
+      "after_sha256": "c5d0d0a8d2feef54c3817cfd06520fb3da4b1f1f68e67cc45430ad1d2c124dcb",
+      "changed_existing_functions": [
+        "_publication_data_profile",
+        "coordinated"
+      ],
+      "added_functions": [
+        "publication",
+        "test_all_publication_operations_use_same_nonblocking_directory_lock",
+        "test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry",
+        "test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+        "test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability",
+        "test_withdrawal_preserves_newer_target_replaced_after_expected_read"
+      ],
+      "utf8_lf": true
+    }
+  },
+  "all_old_25_test_function_ast_exact": true,
+  "all_four_causal_function_decorators_args_payload_assertions_ast_exact": true,
+  "production_only_existing_changes": "_publish parent call replaced by shared protected lock context; coordinate_installed adds exactly rows.pop after valid receipt and withdrawal before NoQualified; all other original module AST exact",
+  "test_only_existing_changes": "coordinated actual DATA profile call and profile actual tester-directory guard only; all other original AST exact",
+  "no_clock_logic_or_schema_constant_change": true
+}

@@ -1,0 +1,173 @@
+--- deploy/router/brain_startup_coordinator.py.before
++++ deploy/router/brain_startup_coordinator.py
+@@ -942,12 +942,153 @@
+     os.unlink(name, dir_fd=directory)
+ 
+ 
++def _publication_directory(directory: int, identity: tuple[int, ...]) -> None:
++    held = os.fstat(directory)
++    _directory(held)
++    current = PUBLIC_PATH.parent.lstat()
++    if (
++        stat.S_IMODE(held.st_mode) != _DIR_MODE
++        or _dir_identity(held) != identity
++        or _dir_identity(current) != identity
++    ):
++        raise InstallationHeldError("INSTALLATION_PARENT_CHANGED")
++
++
++@contextmanager
++def _publication_parent() -> Iterator[int]:
++    """Serialize all sanctioned writers on the same protected parent inode.
++
++    Root-only directory custody and the Kernel's one operation complement this
++    shared nonblocking flock. This is not protection from an uncooperative Root
++    writer ignoring the lock, nor a kernel conditional compare/delete syscall.
++    """
++    _root()
++    with _parent(PUBLIC_PATH) as directory:
++        identity = _dir_identity(os.fstat(directory))
++        _publication_directory(directory, identity)
++        try:
++            fcntl.flock(directory, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            raise InstallationHeldError("INSTALLATION_PUBLICATION_BUSY") from None
++        try:
++            _publication_directory(directory, identity)
++            yield directory
++        finally:
++            try:
++                _publication_directory(directory, identity)
++            finally:
++                fcntl.flock(directory, fcntl.LOCK_UN)
++
++
++def _projection_absent(directory: int) -> None:
++    try:
++        os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
++    except FileNotFoundError:
++        return
++    raise InstallationHeldError("INSTALLATION_TARGET_PRESENT")
++
++
++def verify_installed_projection_absence() -> None:
++    """Independently verify the fixed protected public leaf is actually absent."""
++    with _publication_parent() as directory:
++        _projection_absent(directory)
++
++
++def _projection_bytes(descriptor: int) -> bytes:
++    os.lseek(descriptor, 0, os.SEEK_SET)
++    data = bytearray()
++    while len(data) <= MAX_BYTES:
++        part = os.read(descriptor, MAX_BYTES + 1 - len(data))
++        if not part:
++            break
++        data.extend(part)
++    return bytes(data)
++
++
++def _withdraw_expected(
++    directory: int, descriptor: int, prior: os.stat_result, retained: bytes
++) -> os.stat_result:
++    before = os.fstat(descriptor)
++    _file(before, MAX_BYTES, _FILE_MODE)
++    if _file_identity(prior) != _file_identity(before):
++        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++    data = _projection_bytes(descriptor)
++    current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
++    if (
++        data != retained
++        or _file_identity(before) != _file_identity(os.fstat(descriptor))
++        or _file_identity(before) != _file_identity(current)
++    ):
++        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++    return before
++
++
++def _withdraw_removed(descriptor: int, before: os.stat_result, retained: bytes) -> None:
++    # Own unlink changes nlink/ctime. Establish a NEW actual snapshot, preserving
++    # all other stable fields; full ctime identity remains checked during reread.
++    after = os.fstat(descriptor)
++    before_stable = _file_identity(before)[:-1]
++    after_stable = _file_identity(after)[:-1]
++    if after.st_nlink != 0 or after_stable != (*before_stable[:5], 0, *before_stable[6:]):
++        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++    if _projection_bytes(descriptor) != retained or _file_identity(after) != _file_identity(
++        os.fstat(descriptor)
++    ):
++        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++
++
++def _withdraw_installed_projection(retained: bytes | None) -> None:
++    """Compare/delete only genuine retained bytes under Root writer serialization.
++
++    The private native owner supplied these same-generation bytes, not a path or
++    caller verification flag. Missing is idempotent; any unexpected leaf is held.
++    """
++    with _publication_parent() as directory:
++        if retained is not None:
++            if type(retained) is not bytes or not 0 < len(retained) <= MAX_BYTES:
++                raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
++            value = _object(retained)
++            _projection_structure(value)
++            if _canonical(value) + b"\n" != retained:
++                raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
++        try:
++            prior = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
++        except FileNotFoundError:
++            os.fsync(directory)
++            _projection_absent(directory)
++            return
++        _file(prior, MAX_BYTES, _FILE_MODE)
++        if retained is None:
++            raise InstallationHeldError("INSTALLATION_RETAINED_REQUIRED")
++        descriptor = os.open(
++            PUBLIC_PATH.name,
++            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
++            dir_fd=directory,
++        )
++        try:
++            before = _withdraw_expected(directory, descriptor, prior, retained)
++            # Final full pre-unlink fence; a newer target after the expected-byte
++            # read is preserved. Root writer serialization covers this operation.
++            identity = _file_identity(before)
++            current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
++            if identity != _file_identity(os.fstat(descriptor)) or identity != _file_identity(
++                current
++            ):
++                raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++            os.unlink(PUBLIC_PATH.name, dir_fd=directory)
++            _withdraw_removed(descriptor, before, retained)
++            os.fsync(directory)
++            _projection_absent(directory)
++        finally:
++            os.close(descriptor)
++
++
+ def _publish(value: dict[str, object]) -> Path:
+     _projection_structure(value)
+     data = _canonical(value) + b"\n"
+     if len(data) > MAX_BYTES:
+         raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+-    with _parent(PUBLIC_PATH) as directory:
++    with _publication_parent() as directory:
+         if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+             raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+         try:
+@@ -1294,6 +1435,7 @@
+             path = inputs.image.observe_brain_version(trusted_release, provider)
+         except inputs.image.VersionOperationalError as error:
+             _operational_row_failure(error)
++            rows.pop(provider, None)
+             continue
+         if path != OBSERVATIONS / (provider + ".json"):
+             raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+@@ -1315,6 +1457,7 @@
+         if 0 <= published - cast("int", row["measured_mono_ns"]) <= inputs.age_ms * _MS_NS
+     }
+     if not rows:
++        _withdraw_installed_projection(retained)
+         raise NoQualifiedProviderError("INSTALLATION_NO_QUALIFIED_PROVIDER")
+     return _publish(
+         {

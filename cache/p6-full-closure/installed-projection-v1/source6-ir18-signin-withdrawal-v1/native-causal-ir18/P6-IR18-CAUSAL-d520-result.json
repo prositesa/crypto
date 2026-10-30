@@ -1,0 +1,102 @@
+{
+  "head": "d52030f83d72d3880659c55ac6063c507d95b555",
+  "archive_sha256": "c779255d285f4bf875408e793f2b7719861167648cf95defe59f308b2d134e36",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M deploy/router/brain_startup_coordinator.py\n M deploy/router/supervisor_image.py\n M tests/unit/deploy/test_brain_installation_owner.py\n M tests/unit/deploy/test_brain_version_cold_start.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR18-CAUSAL-d520",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir18-signin-withdrawal-v1\\native-causal-ir18\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR18-CAUSAL-d520",
+    "--",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 35.34458709997125,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR18-CAUSAL-d520",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]"
+    ],
+    "started_utc": "2026-10-30T23:08:50.863402+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 161016,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.0,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 5.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+              "kind": "failed",
+              "fingerprint": "bd2f4f5f38d56de2d33327046eb375e588bcce4ee35f9425be321216bd21b8db",
+              "lines": [
+                "E       assert False is True",
+                "E        +  where False = <trader.agent.brain.runtime.BrainRuntime object at 0x?>.available",
+                "E        +    where <trader.agent.brain.runtime.BrainRuntime object at 0x?> = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.runtime"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+              "kind": "failed",
+              "fingerprint": "a0bc9939118b71d1cbbd98a0187159a7f6ffbc38e861ef3b9b61ed457e6d2072",
+              "lines": [
+                "E       AssertionError: assert not True",
+                "E        +  where True = exists()",
+                "E        +    where exists = PosixPath('<tmp>').exists",
+                "E        +      where PosixPath('<tmp>') = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.permit"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "302989fae0080d323ce29a37458750231266637ef2a6c820d293e76b75ae2ac8"
+}

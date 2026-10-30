@@ -1,0 +1,40 @@
+{
+  "status": "BOUNDED_FIXTURE_INPUT_REPAIRS_REVIEWED_PRODUCTION_HELD",
+  "qualified_source_input_only": true,
+  "native_executed_by_reviewer": false,
+  "actual_frozen_head": "32c6987131bb59bddb179ce2fd984796d44f52bb",
+  "manifest_sha256": "b0d570e2bcb751b53fbf977b94f85a31c59d0721b8a58d989541816eb9b31cf3",
+  "all10_Source6production_SHA_exact_to_b10": true,
+  "all21_original_cold_test_function_AST_exact": true,
+  "all18_new_Core_test_function_AST_exact_except_only_shared_refresh_helper": true,
+  "Core_failed10_actualPASS": {
+    "result_sha256": "4426aae826c554178c6a687e5439b0b86b84173ef9fdc7079d75d0c30b3c6fd8",
+    "raw_sha256": "5203fbd318f40b1c4a02c7bc82b3828f0678e75cd9092e8a33ff4b51508bb77a",
+    "qualified": true,
+    "outcomes": [
+      {
+        "passed": 10
+      }
+    ]
+  },
+  "fixture5_actualPASS_with_separate_IR17_expectedRED": {
+    "result_sha256": "b4c78a441138bca77896fe8b8b45aea021de40a43ee2e2bba1d8f4f9b8fa8615",
+    "raw_sha256": "910e46ac222fcc29425bad2d655e7754b0cc95f5bc876d0f6ddac02d660a504f",
+    "outcomes": [
+      {
+        "failed": 3,
+        "passed": 5
+      }
+    ],
+    "whole_result_qualified": false
+  },
+  "semantic_review": [
+    "Common-only fakeOwner.check now matches actual productionImage.check; mutable publication custody remains verified ataccept, not compared tooldretaineddata.",
+    "Exact one-line fixture control reader handlescoalesced/partialDESC+ARMED without changing producer or cleanup assertions.",
+    "Core oldfactory live snapshot callback reflectsnew source-input seam; missing source typedINSTALLATION_UNAVAILABLE precedespincheck; explicit valid current source pluswrongHELLOstillPINNED_RELEASE_REQUIRED.",
+    "Test-only bounded refresh helper retries actual Busy instead of treating it asproducerfailure; assertions/payloads unchanged."
+  ],
+  "Source6_clock_predicate_module_AST_exact_except_declared_literalpins": true,
+  "Source6_coor_probe_RootPolicy_and_Kernel_Image_literalclosure_exact": true,
+  "limits": "Unit DATA/caller mechanics only, no nativeRoot/Core1001/target/P0/fullphase acceptance. Same Source6b10 source review has IR17OPEN and IR18candidateOPEN; no source fix inferred."
+}

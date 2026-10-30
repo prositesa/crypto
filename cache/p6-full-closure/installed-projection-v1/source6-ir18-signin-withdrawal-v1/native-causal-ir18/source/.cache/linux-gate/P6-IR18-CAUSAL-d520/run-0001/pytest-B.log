@@ -1,0 +1,180 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync] _
+
+files = PosixPath('/tmp/br-zm1kxlg8/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-zm1kxlg8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231ff8be9e0>
+withdrawal = 'after-admin-fsync'
+
+    @pytest.mark.parametrize("withdrawal", ["after-admin-fsync", "after-context-publication"])
+    def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        withdrawal: str,
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            monkeypatch.setattr(brain, "installation_boot_id", lambda: projection_data._BOOT)
+            monkeypatch.setattr(brain, "installation_clock_domain", lambda: projection_data._TIME)
+            service = brain.production_brain(
+                factory_data._settings(tmp_path, monkeypatch), clock, factory_data.Log()
+            )
+            assert service.admin is not None
+            admin, runtime = service.admin, service.runtime
+            account = add(admin)  # Actual Admin/journal; HUMAN metadata is synthetic DATA.
+            channel = rt_data.Channel(runtime.journal)
+            session = runtime.attach(1131, _hello(), channel)
+            witness = _Ir18Withdrawal(service, source, account, files, withdrawal)
+            monkeypatch.setattr(journal_module, "_sync", witness.sync)
+            monkeypatch.setattr(witness.publisher, "publish_login", witness.publish)
+            try:
+                reply = admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+                witness.check_refusal(reply, session, channel)
+                await _ir18_recover_fresh_signin(service, source, channel, account, witness.sid, files)
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:1220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:1215: in run
+    witness.check_refusal(reply, session, channel)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x7231ff801a90>
+reply = AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='PENDING_OR_BROKEN')
+session = <trader.agent.brain.runtime.Session object at 0x7231ff889b20>
+channel = <tests.unit.brain.test_runtime.Channel object at 0x7231ff801550>
+
+    def check_refusal(
+        self, reply: aw.AdminReply, session: Session, channel: rt_data.Channel
+    ) -> None:
+        assert type(reply) is aw.AdminRefusedV2
+        assert self.phases == [
+            "source-withdrawn-after-actual-admin-fsync"
+            if self.withdrawal == "after-admin-fsync"
+            else "source-withdrawn-after-real-context-publication"
+        ]
+        record = self.runtime.journal.replay()[-1].record
+        assert type(record) is BrainAdminRecord
+        assert record.verb is AdminVerb.SIGNIN_START
+        assert record.account_id == self.account
+>       assert self.runtime.available is True  # Baseline pre-mint wrongly latches broken.
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert False is True
+E        +  where False = <trader.agent.brain.runtime.BrainRuntime object at 0x7231ffe23230>.available
+E        +    where <trader.agent.brain.runtime.BrainRuntime object at 0x7231ffe23230> = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x7231ff801a90>.runtime
+
+tests/unit/service/test_brain_installation_refresh.py:1177: AssertionError
+_ test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication] _
+
+files = PosixPath('/tmp/br-d44qcynu/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-d44qcynu')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7231ff8bfe10>
+withdrawal = 'after-context-publication'
+
+    @pytest.mark.parametrize("withdrawal", ["after-admin-fsync", "after-context-publication"])
+    def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        withdrawal: str,
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            source.publish()
+            monkeypatch.setattr(brain, "installation_boot_id", lambda: projection_data._BOOT)
+            monkeypatch.setattr(brain, "installation_clock_domain", lambda: projection_data._TIME)
+            service = brain.production_brain(
+                factory_data._settings(tmp_path, monkeypatch), clock, factory_data.Log()
+            )
+            assert service.admin is not None
+            admin, runtime = service.admin, service.runtime
+            account = add(admin)  # Actual Admin/journal; HUMAN metadata is synthetic DATA.
+            channel = rt_data.Channel(runtime.journal)
+            session = runtime.attach(1131, _hello(), channel)
+            witness = _Ir18Withdrawal(service, source, account, files, withdrawal)
+            monkeypatch.setattr(journal_module, "_sync", witness.sync)
+            monkeypatch.setattr(witness.publisher, "publish_login", witness.publish)
+            try:
+                reply = admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+                witness.check_refusal(reply, session, channel)
+                await _ir18_recover_fresh_signin(service, source, channel, account, witness.sid, files)
+            finally:
+                await service.close()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:1220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_installation_refresh.py:1215: in run
+    witness.check_refusal(reply, session, channel)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x7231ff7e6e90>
+reply = AdminRefusedV2(v=2, request_id='synthetic-action', verb='brain.refused', code='ACCOUNT_REFUSED')
+session = <trader.agent.brain.runtime.Session object at 0x7231ff8dc400>
+channel = <tests.unit.brain.test_runtime.Channel object at 0x7231ff7e6c10>
+
+    def check_refusal(
+        self, reply: aw.AdminReply, session: Session, channel: rt_data.Channel
+    ) -> None:
+        assert type(reply) is aw.AdminRefusedV2
+        assert self.phases == [
+            "source-withdrawn-after-actual-admin-fsync"
+            if self.withdrawal == "after-admin-fsync"
+            else "source-withdrawn-after-real-context-publication"
+        ]
+        record = self.runtime.journal.replay()[-1].record
+        assert type(record) is BrainAdminRecord
+        assert record.verb is AdminVerb.SIGNIN_START
+        assert record.account_id == self.account
+        assert self.runtime.available is True  # Baseline pre-mint wrongly latches broken.
+        assert self.runtime._broken is False
+        assert self.runtime.runner_session(_P) is session
+        self.runtime.check_context_retirement()
+        assert self.publisher._failed is False
+        assert self.runtime.signin_view(self.sid) is None
+        assert not self.runtime._outbox
+        assert channel.sent.empty()
+>       assert not self.permit.exists()  # Baseline post-mint leaves actual unowned permit.
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/br-d44qcynu/synthetic-context-mount/login/claude_cli.json').exists
+E        +      where PosixPath('/tmp/br-d44qcynu/synthetic-context-mount/login/claude_cli.json') = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x7231ff7e6e90>.permit
+
+tests/unit/service/test_brain_installation_refresh.py:1185: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]
+2 failed in 3.90s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T23:08:50.863402+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161016, "steps": {"snapshot": {"exit": 0, "seconds": 24.0, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]", "kind": "failed", "fingerprint": "bd2f4f5f38d56de2d33327046eb375e588bcce4ee35f9425be321216bd21b8db", "lines": ["E       assert False is True", "E        +  where False = <trader.agent.brain.runtime.BrainRuntime object at 0x?>.available", "E        +    where <trader.agent.brain.runtime.BrainRuntime object at 0x?> = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.runtime"]}, {"id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]", "kind": "failed", "fingerprint": "a0bc9939118b71d1cbbd98a0187159a7f6ffbc38e861ef3b9b61ed457e6d2072", "lines": ["E       AssertionError: assert not True", "E        +  where True = exists()", "E        +    where exists = PosixPath('<tmp>').exists", "E        +      where PosixPath('<tmp>') = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.permit"]}], "skips": {}}}}}

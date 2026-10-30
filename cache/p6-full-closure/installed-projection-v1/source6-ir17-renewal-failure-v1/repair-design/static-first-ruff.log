@@ -1,0 +1,82 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_version_cold_start.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from __future__ import annotations
+11 | |
+12 | | import ctypes
+13 | | import fcntl
+14 | | import hashlib
+15 | | import json
+16 | | import os
+17 | | import select
+18 | | import selectors
+19 | | import signal
+20 | | import socket
+21 | | import stat
+22 | | import sys
+23 | | from contextlib import contextmanager, suppress
+24 | | from inspect import unwrap
+25 | | from pathlib import Path
+26 | | from tempfile import TemporaryDirectory
+27 | | from types import SimpleNamespace
+28 | | from typing import TYPE_CHECKING, cast
+29 | |
+30 | | import pytest
+31 | | from deploy.router import brain_runtime_policy as timing
+32 | | from deploy.router import brain_startup_coordinator as coor
+33 | | from deploy.router import supervisor as sup
+34 | | from tests.unit.deploy.test_brain_helper_barrier import (
+35 | |     _acknowledge,
+36 | |     _fixture_child,
+37 | |     _fixture_line,
+38 | |     barrier_owner,
+39 | | )
+40 | | from tests.unit.deploy.test_brain_startup_coordinator import _receipt, _release, _row
+41 | | from tests.unit.deploy.test_brain_startup_coordinator import _projection as _public_projection
+42 | |
+43 | | from trader.sys.service import brain_installation as installation
+44 | | from trader_domain.brain_catalog import ProviderId
+45 | | from trader_domain.clock import ManualClock
+   | |___________________________________________^
+46 |
+47 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+39 | )
+40 + from tests.unit.deploy.test_brain_startup_coordinator import _projection as _public_projection
+41 | from tests.unit.deploy.test_brain_startup_coordinator import _receipt, _release, _row
+   - from tests.unit.deploy.test_brain_startup_coordinator import _projection as _public_projection
+42 |
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\deploy\test_brain_version_cold_start.py:425:101
+    |
+425 | @pytest.mark.parametrize("kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"])
+    |                                                                                                     ^^^
+426 | def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+427 |     publication: Path, kind: str
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\deploy\test_brain_version_cold_start.py:477:9
+    |
+475 |       try:
+476 |           fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+477 | /         with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_PUBLICATION_BUSY"):
+478 | |             if operation == "publish":
+479 | |                 coor._publish(value)
+480 | |             elif operation == "withdraw":
+481 | |                 coor._withdraw_installed_projection(retained)
+482 | |             else:
+483 | |                 coor.verify_installed_projection_absence()
+    | |__________________________________________________________^
+484 |       finally:
+485 |           os.close(descriptor)
+    |
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

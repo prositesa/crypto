@@ -1,0 +1,17 @@
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> tests\unit\deploy\test_brain_installation_owner.py:546:13
+    |
+544 |       finally:
+545 |           if not reaped:
+546 | /             try:
+547 | |                 os.kill(pid, signal.SIGKILL)
+548 | |             except ProcessLookupError:
+549 | |                 pass
+    | |____________________^
+550 |               os.waitpid(pid, 0)
+551 |           os.close(read_fd)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

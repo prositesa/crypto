@@ -1,0 +1,25 @@
+{
+  "ordinary": {
+    "direct_real_publish_fixture_new": "new13 controls in selectors.json use actual production _publish/_withdraw/absence with declared actual-files tester metadata profile",
+    "old_cold_initial_provider_failure": "test_one_cli_operational_failure_leaves_other_observed_provider_usable now takes validated rows.pop(None) on first observation; add to scoped affected run",
+    "old_cold_all_clean_failures": "test_all_clean_row_failures_leave_no_qualified_projection now takes real missing fixed-publication verification/lock/fsync before NoQualified; add to scoped affected run",
+    "old_coordinator_model_selected_pytest_functions": "Their publication is an explicit mocked port. Original coordinate AST and those fixtures remain unchanged, so they do not exercise changed _publish lock and are not selected for routine replay."
+  },
+  "direct_root_native_existing_cases": {
+    "file": "tests/unit/deploy/test_brain_startup_coordinator.py",
+    "native_entrypoint": "--root-native-installation",
+    "cases": ["publish-refresh", "custody", "mutation", "partial-write"],
+    "affected_input": "Actual _publish now acquires same protected Root parent nonblocking directory flock before unchanged custody/atomic publication operations; direct native fixture tests therefore have changed production input even though their AST is unchanged.",
+    "root_decides_qualification": "ROOT authors NEW exactRoot lock/custody/publication/withdraw/recovery controls; select only concrete remaining concerns, not a blanket old module replay."
+  },
+  "direct_root_native_crash_existing_cases": {
+    "file": "tests/unit/deploy/test_brain_startup_coordinator.py",
+    "native_entrypoint": "--root-native-installation-crash",
+    "cases": ["recover", "unknown-alias", "corrupt"],
+    "affected_input": "Killed publisher now owns parent directory flock; kernel killed-holder lock release/restarted writer admission is a new concrete lifecycle dependency. Root's new native control should cover it or qualify only needed affected cases.",
+    "unchanged_excluded": "brain_runtime_policy.py and its three prior IR12 controls have no source/input change from this repair; do not replay them."
+  },
+  "commands_executed": false,
+  "new_root_qualification_owner": "ROOT01a187fc",
+  "no_whole_phase_acceptance": true
+}

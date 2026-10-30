@@ -1,0 +1,623 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read tests/unit/deploy/test_brain_version_cold_start.py::test_all_clean_row_failures_leave_no_qualified_projection tests/unit/deploy/test_brain_version_cold_start.py::test_one_cli_operational_failure_leaves_other_observed_provider_usable tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation
+....FFFFFFFFFFFFF.....                                                   [100%]
+=================================== FAILURES ===================================
+_ test_all_publication_operations_use_same_nonblocking_directory_lock[publish] _
+
+publication = PosixPath('/scratch/basetemp/test_all_publication_operation0/providers.json')
+operation = 'publish'
+
+    @pytest.mark.parametrize("operation", ["publish", "withdraw", "absence"])
+    def test_all_publication_operations_use_same_nonblocking_directory_lock(
+        publication: Path, operation: str
+    ) -> None:
+        value = _public_projection()
+>       coor._publish(value)
+
+tests/unit/deploy/test_brain_version_cold_start.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496505284016, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw] _
+
+publication = PosixPath('/scratch/basetemp/test_all_publication_operation1/providers.json')
+operation = 'withdraw'
+
+    @pytest.mark.parametrize("operation", ["publish", "withdraw", "absence"])
+    def test_all_publication_operations_use_same_nonblocking_directory_lock(
+        publication: Path, operation: str
+    ) -> None:
+        value = _public_projection()
+>       coor._publish(value)
+
+tests/unit/deploy/test_brain_version_cold_start.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496570104792, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_all_publication_operations_use_same_nonblocking_directory_lock[absence] _
+
+publication = PosixPath('/scratch/basetemp/test_all_publication_operation2/providers.json')
+operation = 'absence'
+
+    @pytest.mark.parametrize("operation", ["publish", "withdraw", "absence"])
+    def test_all_publication_operations_use_same_nonblocking_directory_lock(
+        publication: Path, operation: str
+    ) -> None:
+        value = _public_projection()
+>       coor._publish(value)
+
+tests/unit/deploy/test_brain_version_cold_start.py:477: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496613313015, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode] __
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve0/providers.json')
+kind = 'mode'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496663291932, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve1/providers.json')
+kind = 'symlink'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496707949070, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve2/providers.json')
+kind = 'hardlink'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496759395036, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve3/providers.json')
+kind = 'different'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496807117561, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve4/providers.json')
+kind = 'unretained'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496854473105, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_and_absence_ve5/providers.json')
+kind = 'corrupt'
+
+    @pytest.mark.parametrize(
+        "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+    )
+    def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+        publication: Path, kind: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496902330890, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_fsyncs_absence0/providers.json')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78198d311490>
+
+    def test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers(
+        publication: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        value = _public_projection()
+>       coor._publish(value)
+
+tests/unit/deploy/test_brain_version_cold_start.py:504: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496946802472, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_post_unlink_re0/providers.json')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78198d47e570>
+mutation = 'mode'
+
+    @pytest.mark.parametrize("mutation", ["mode", "post-read-ctime"])
+    def test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability(
+        publication: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2496989832099, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_ test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_post_unlink_re1/providers.json')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78198d47e150>
+mutation = 'post-read-ctime'
+
+    @pytest.mark.parametrize("mutation", ["mode", "post-read-ctime"])
+    def test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability(
+        publication: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:534: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2497045546949, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+_____ test_withdrawal_preserves_newer_target_replaced_after_expected_read ______
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_preserves_newe0/providers.json')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x78198d358eb0>
+
+    def test_withdrawal_preserves_newer_target_replaced_after_expected_read(
+        publication: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+>       coor._publish(_public_projection())
+
+tests/unit/deploy/test_brain_version_cold_start.py:398: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'format': 'brain.installation.v1', 'boot_id': '01234567-89ab-cdef-0123-456789abcdef', 'time_namespace': 'time:[12345]', 'published_mono_ns': 2497094397378, ...}
+
+    def _publish(value: dict[str, object]) -> Path:
+        _projection_structure(value)
+        data = _canonical(value) + b"\n"
+        if len(data) > MAX_BYTES:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        with _publication_parent() as directory:
+            if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+                raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+            try:
+                prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+            except FileNotFoundError:
+                prior = None
+            else:
+                previous = _object(prior_data)
+                _projection_structure(previous)
+                if _canonical(previous) + b"\n" != prior_data:
+                    raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+            name = ".providers-" + os.urandom(16).hex()
+            descriptor = os.open(
+                name,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                0o600,
+                dir_fd=directory,
+            )
+            try:
+>               os.fchown(descriptor, 0, 0)
+E               PermissionError: [Errno 1] Operation not permitted
+
+deploy/router/brain_startup_coordinator.py:1111: PermissionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[publish]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[absence]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read
+13 failed, 9 passed in 1.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T23:14:05.644390+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86204, "steps": {"snapshot": {"exit": 0, "seconds": 22.2, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 13, "passed": 9}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[publish]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[absence]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}, {"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read", "kind": "failed", "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216", "lines": ["E               PermissionError: [Errno 1] Operation not permitted"]}], "skips": {}}}}}

@@ -1,0 +1,214 @@
+{
+  "head": "114dc7082558629604d410261e73b3d06291af5d",
+  "archive_sha256": "6564a247ca63237ff480508b76075d2a31a886fd39bc784e276162967b77ac3d",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR17-REPAIR-114",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_clean_row_failures_leave_no_qualified_projection",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_one_cli_operational_failure_leaves_other_observed_provider_usable",
+    "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\repair-design\\native-ir17-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR17-REPAIR-114",
+    "--",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_clean_row_failures_leave_no_qualified_projection",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_one_cli_operational_failure_leaves_other_observed_provider_usable",
+    "tests/unit/deploy/test_brain_installation_owner.py::test_empty_operation_requires_independent_absence_and_same_generation"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 30.587891799979843,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR17-REPAIR-114",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[publish]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[absence]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read"
+    ],
+    "started_utc": "2026-10-30T23:14:05.644390+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 86204,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.2,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 13,
+            "passed": 9
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[publish]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[absence]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read",
+              "kind": "failed",
+              "fingerprint": "cdae95f3aa37826df98e916e780094a737d2c20dd7b55daf90207d1d1c346216",
+              "lines": [
+                "E               PermissionError: [Errno 1] Operation not permitted"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "39304ec5ae3ee93fa5a63b33d7d7cab064c5300252d59f02ca16583f8484ca58"
+}

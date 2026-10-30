@@ -1,0 +1,33 @@
+{
+  "state": "SOURCE2_STATIC_READY_NATIVE_REPAIR_UNRUN",
+  "claim_commit": "6bf749cc5",
+  "claim_sha256": "215c38dcb482e914fc8cbf44350242ab189c896c7a9b2d7b035d47a99714741e",
+  "source_pins": {
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "c5d0d0a8d2feef54c3817cfd06520fb3da4b1f1f68e67cc45430ad1d2c124dcb"
+  },
+  "source_before": "source-before.json",
+  "source_ast_proof": "source-proof.json",
+  "source_snapshots": "frozen-source/",
+  "source_patch_files": ["brain_startup_coordinator.py.patch", "test_brain_version_cold_start.py.patch"],
+  "static": {"ruff": 0, "format": 0, "strict_mypy": 0, "proof": "static.json"},
+  "original_red_preserved": {
+    "subset_three": "b4c78a441138bca77896fe8b8b45aea021de40a43ee2e2bba1d8f4f9b8fa8615",
+    "zero_one": "38b17c54572ad5e8472cdd10bbfac8d8e37c999d859ae9e9bd9cde5f8bee61b3"
+  },
+  "behavior": "Validated completed operational failure removes ONLY its prior provider row. Other qualifying rows retain original observation bytes/time. No rows invokes protected compare/delete of exact genuine native-parent retained bytes before NoQualified/EMPTY; no empty projection/tombstone/schema expansion. Unknown/common failure cannot reach this authorization branch.",
+  "frozen_apis": {
+    "_withdraw_installed_projection(retained: bytes | None) -> None": "Private fixed-path Root owner operation. None permits verified absence only; present leaf needs exact canonical nonempty retained bytes and root0444 regular nlink1 custody plus full path/FD identity. Missing is idempotent. Mismatch/newer/unsafe leaf unchanged and HELD.",
+    "verify_installed_projection_absence() -> None": "No caller inputs. Actual Root, protected fixed parent, same nonblocking directory flock and strict fixed-leaf absence. ANY present leaf HELD unchanged; ROOT IMAGE independently calls this on EMPTY.",
+    "_publication_parent()": "Shared actual Root0:0/0755 held parent-inode flock(LOCK_EX|LOCK_NB), used by BOTH _publish and withdraw and independent absence verification; no lockfile/new budget. Guard remains held through FD/path checks, mutation, fsync and postabsence."
+  },
+  "honest_serialization_boundary": "Compare/delete under shared sanctioned Root-writer serialization +protected Root-only directory +Kernel one owned operation. This is NOT kernel-atomic conditional unlink or protection from an uncooperative Root writer ignoring flock after the final path fence. Newer-target injection after expected read BEFORE final fence must preserve newer inode/bytes; tested as actual file replacement.",
+  "ctime_guard": "Pre-unlink entire original _file_identity is exact (only atime excluded globally as before). Own unlink legitimately changes nlink/ctime: require postunlink same dev/ino/uid/gid/fullmode/size/mtime and nlink0, establish NEW actual fstat snapshot, exact byte reread and FULL postidentity including ctime stable around reread. fsync directory and prove actual leaf absent before returning.",
+  "scope_proof": "Only original production _publish context replaced and coordinate_installed adds exactly rows.pop after valid operational receipt plus withdrawal before NoQualified. All other original module AST, clock logic, schemas/constants, legacy coordinate and private operation framing remain exact. All prior25 test functions including four causal functions/decorators/payloads/assertions exact. Existing DATA fixture/profile gain only real tester-owned IO setup/directory judge; no fake stat/UID or Root guard claim.",
+  "ordinary_native_scope": {"selectors": "selectors.json", "prior_failed": 4, "new": 13, "old_concretely_affected": 2, "total": 19, "prior122_replayed": 0},
+  "new_controls": ["newer target after expected read preserved", "mode/symlink/hardlink/different/unretained/corrupt target unchanged plus independent absence verifier refusal", "native same-directory nonblocking lock contention for publish/withdraw/absence", "directory fsync after absence, repeated missing idempotence, actual normal NOREPLACE publication recovery", "postunlink mode and post-read ctime mutation refuse"],
+  "native_root_scope": "ROOT owns actualRoot new publication/withdrawal/foreign/mode/link/newer/lock/recovery controls and independent IMAGE EMPTY tests; ordinary new controls use explicit real-files tester-UID/mount/boot DATA profiles and do not qualify Root0/Core1001/RO/P0. See affected-inputs.json for old direct publication branches affected by new lock; unchanged runtime-policy crash controls are excluded.",
+  "preflight_history": "Initial new code Ruff import/line wrapping/raises wrapper findings and formatting findings retained as static-first/second/third logs. Final source2 three tools0. No native execution. Source before, all original causalRED and passes retained.",
+  "remaining_root_owned": "Literal coor->clockprobe->RootPolicy source hash closure; actual IMAGE EMPTY protocol and owner tests; frozen native failed/new/affected-only qualification; same integrated reviewer, Root/Core/1120/crosscontainerRO/P0/current artifacts/fullgates/mutations/verifiedmerge/release/deploy/whole6 acceptance remain pending.",
+  "git_handoff_docs_manifest_grants_provider_secret_native_operations": false
+}

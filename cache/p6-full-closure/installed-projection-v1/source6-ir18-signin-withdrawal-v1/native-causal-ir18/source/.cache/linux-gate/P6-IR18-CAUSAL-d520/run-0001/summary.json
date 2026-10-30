@@ -1,0 +1,66 @@
+{
+ "label": "P6-IR18-CAUSAL-d520",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]"
+ ],
+ "started_utc": "2026-10-30T23:08:50.863402+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 161016,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.0,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-admin-fsync]",
+      "kind": "failed",
+      "fingerprint": "bd2f4f5f38d56de2d33327046eb375e588bcce4ee35f9425be321216bd21b8db",
+      "lines": [
+       "E       assert False is True",
+       "E        +  where False = <trader.agent.brain.runtime.BrainRuntime object at 0x?>.available",
+       "E        +    where <trader.agent.brain.runtime.BrainRuntime object at 0x?> = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.runtime"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit[after-context-publication]",
+      "kind": "failed",
+      "fingerprint": "a0bc9939118b71d1cbbd98a0187159a7f6ffbc38e861ef3b9b61ed457e6d2072",
+      "lines": [
+       "E       AssertionError: assert not True",
+       "E        +  where True = exists()",
+       "E        +    where exists = PosixPath('<tmp>').exists",
+       "E        +      where PosixPath('<tmp>') = <tests.unit.service.test_brain_installation_refresh._Ir18Withdrawal object at 0x?>.permit"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

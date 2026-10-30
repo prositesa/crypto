@@ -1,0 +1,232 @@
+--- tests/unit/deploy/test_brain_version_cold_start.py.before
++++ tests/unit/deploy/test_brain_version_cold_start.py
+@@ -37,6 +37,7 @@
+     _fixture_line,
+     barrier_owner,
+ )
++from tests.unit.deploy.test_brain_startup_coordinator import _projection as _public_projection
+ from tests.unit.deploy.test_brain_startup_coordinator import _receipt, _release, _row
+ 
+ from trader.sys.service import brain_installation as installation
+@@ -136,6 +137,7 @@
+     monkeypatch.setattr(coor, "_mono", lambda: state.now)
+     monkeypatch.setattr(coor, "_boot_id", lambda: _BOOT)
+     monkeypatch.setattr(coor, "_time_namespace", lambda: _NS)
++    _publication_data_profile(public, monkeypatch)
+     return events, public, state
+ 
+ 
+@@ -311,10 +313,16 @@
+         assert info.st_nlink == 1
+         assert 0 < info.st_size <= limit
+ 
++    def directory(info: os.stat_result) -> None:
++        assert stat.S_ISDIR(info.st_mode)
++        assert (info.st_uid, info.st_gid) == (custody.st_uid, custody.st_gid)
++        assert not info.st_mode & 0o022
++
+     for module in (coor, installation):
+         patch.setattr(module, "PUBLIC_PATH", public)
+         patch.setattr(module, "_parent", parent)
+         patch.setattr(module, "_file", file)
++    patch.setattr(coor, "_directory", directory)
+     for module, mode in ((coor, "rw"), (installation, "ro")):
+         mount = public.parent / (mode + "-mountinfo-DATA")
+         mount.write_text(f"1 2 0:3 / {public.parent} {mode} - tmpfs none rw\n", encoding="utf-8")
+@@ -360,6 +368,196 @@
+     ):
+         installation.installed_snapshot(clock, max_age_ms=300000)
+     assert not public.exists()
++
++
++@pytest.fixture
++def publication(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    """Actual publisher/withdrawal IO with tester custody, NOT Root guard proof."""
++    public = tmp_path / "providers.json"
++    _publication_data_profile(public, monkeypatch)
++    monkeypatch.setattr(coor, "_root", lambda: None)
++    custody = public.parent.lstat()
++
++    def file(info: os.stat_result, limit: int = coor.MAX_BYTES, mode: int = 0o444) -> None:
++        if (
++            not stat.S_ISREG(info.st_mode)
++            or (info.st_uid, info.st_gid) != (custody.st_uid, custody.st_gid)
++            or stat.S_IMODE(info.st_mode) != mode
++            or info.st_nlink != 1
++            or not 0 < info.st_size <= limit
++        ):
++            raise coor.InstallationHeldError("UNIT_DATA_CUSTODY_REFUSED")
++
++    monkeypatch.setattr(coor, "_file", file)
++    return public
++
++
++def test_withdrawal_preserves_newer_target_replaced_after_expected_read(
++    publication: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    coor._publish(_public_projection())
++    retained = publication.read_bytes()
++    native_expected = coor._withdraw_expected
++    successor = json.loads(retained)
++    successor["published_mono_ns"] += 1
++    newer = coor._canonical(successor) + b"\n"
++    observed: list[tuple[int, ...]] = []
++
++    def replace_after_read(
++        directory: int, descriptor: int, prior: os.stat_result, expected: bytes
++    ) -> os.stat_result:
++        before = native_expected(directory, descriptor, prior, expected)
++        replacement = publication.with_suffix(".newer")
++        replacement.write_bytes(newer)
++        replacement.chmod(0o444)
++        replacement.replace(publication)
++        observed.append(coor._file_identity(publication.lstat()))
++        return before
++
++    monkeypatch.setattr(coor, "_withdraw_expected", replace_after_read)
++    with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_TARGET_CHANGED"):
++        coor._withdraw_installed_projection(retained)
++    assert len(observed) == 1
++    assert coor._file_identity(publication.lstat()) == observed[0]
++    assert publication.read_bytes() == newer
++
++
++@pytest.mark.parametrize(
++    "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
++)
++def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
++    publication: Path, kind: str
++) -> None:
++    coor._publish(_public_projection())
++    retained = publication.read_bytes()
++    sentinel = publication.with_suffix(".sentinel")
++    sentinel.write_bytes(b"unrelated unit DATA bytes\n")
++    if kind == "mode":
++        publication.chmod(0o600)
++    elif kind == "symlink":
++        publication.unlink()
++        publication.symlink_to(sentinel)
++    elif kind == "hardlink":
++        os.link(publication, publication.with_suffix(".alias"))
++    elif kind in {"different", "corrupt"}:
++        replacement = publication.with_suffix(".replacement")
++        value = json.loads(retained)
++        value["published_mono_ns"] += 1
++        replacement.write_bytes(
++            coor._canonical(value) + b"\n" if kind == "different" else b"corrupt unit DATA\n"
++        )
++        replacement.chmod(0o444)
++        replacement.replace(publication)
++    before, data = coor._file_identity(publication.lstat()), publication.read_bytes()
++    with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_TARGET_PRESENT"):
++        coor.verify_installed_projection_absence()
++    code = (
++        "UNIT_DATA_CUSTODY_REFUSED"
++        if kind in {"mode", "symlink", "hardlink"}
++        else "INSTALLATION_RETAINED_REQUIRED"
++        if kind == "unretained"
++        else "INSTALLATION_TARGET_CHANGED"
++    )
++    with pytest.raises(coor.InstallationHeldError, match=code):
++        coor._withdraw_installed_projection(None if kind == "unretained" else retained)
++    assert coor._file_identity(publication.lstat()) == before
++    assert publication.read_bytes() == data
++    assert sentinel.read_bytes() == b"unrelated unit DATA bytes\n"
++    if kind == "hardlink":
++        alias = publication.with_suffix(".alias")
++        assert coor._file_identity(alias.lstat()) == before
++        assert alias.read_bytes() == retained
++
++
++@pytest.mark.parametrize("operation", ["publish", "withdraw", "absence"])
++def test_all_publication_operations_use_same_nonblocking_directory_lock(
++    publication: Path, operation: str
++) -> None:
++    value = _public_projection()
++    coor._publish(value)
++    retained = publication.read_bytes()
++    before = coor._file_identity(publication.lstat())
++
++    def invoke() -> None:
++        if operation == "publish":
++            coor._publish(value)
++        elif operation == "withdraw":
++            coor._withdraw_installed_projection(retained)
++        else:
++            coor.verify_installed_projection_absence()
++
++    descriptor = os.open(publication.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    try:
++        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_PUBLICATION_BUSY"):
++            invoke()
++    finally:
++        os.close(descriptor)
++    assert coor._file_identity(publication.lstat()) == before
++    assert publication.read_bytes() == retained
++
++
++def test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers(
++    publication: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    value = _public_projection()
++    coor._publish(value)
++    retained = publication.read_bytes()
++    native_fsync = os.fsync
++    synchronized: list[int] = []
++
++    def synchronize(descriptor: int) -> None:
++        if stat.S_ISDIR(os.fstat(descriptor).st_mode):
++            assert not publication.exists()
++            synchronized.append(descriptor)
++        native_fsync(descriptor)
++
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "fsync", synchronize)
++        coor._withdraw_installed_projection(retained)
++        coor._withdraw_installed_projection(retained)
++        coor._withdraw_installed_projection(None)
++    assert len(synchronized) == 3
++    coor.verify_installed_projection_absence()
++    assert not publication.exists()
++    assert coor._publish(value) == publication
++    assert publication.read_bytes() == retained
++    assert not list(publication.parent.glob(".providers-*"))
++    with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_TARGET_PRESENT"):
++        coor.verify_installed_projection_absence()
++
++
++@pytest.mark.parametrize("mutation", ["mode", "post-read-ctime"])
++def test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability(
++    publication: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
++) -> None:
++    coor._publish(_public_projection())
++    retained = publication.read_bytes()
++    native_removed, native_read = coor._withdraw_removed, coor._projection_bytes
++    mutated: list[int] = []
++
++    def removed(descriptor: int, before: os.stat_result, expected: bytes) -> None:
++        assert os.fstat(descriptor).st_nlink == 0
++        if mutation == "mode":
++            os.fchmod(descriptor, 0o600)
++            mutated.append(descriptor)
++        native_removed(descriptor, before, expected)
++
++    def read(descriptor: int) -> bytes:
++        data = native_read(descriptor)
++        before = os.fstat(descriptor)
++        if mutation == "post-read-ctime" and before.st_nlink == 0:
++            os.utime(descriptor, ns=(0, before.st_mtime_ns))
++            assert os.fstat(descriptor).st_ctime_ns != before.st_ctime_ns
++            mutated.append(descriptor)
++        return data
++
++    monkeypatch.setattr(coor, "_withdraw_removed", removed)
++    monkeypatch.setattr(coor, "_projection_bytes", read)
++    with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_TARGET_CHANGED"):
++        coor._withdraw_installed_projection(retained)
++    assert len(mutated) == 1
++    assert not publication.exists()
+ 
+ 
+ def test_zero_child_exit_without_fresh_protected_projection_never_admits(

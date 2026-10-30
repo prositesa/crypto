@@ -1,0 +1,55 @@
+{
+  "status": "PURE_DATA_INSPECTOR_NORMALIZATION_PASS",
+  "cases": [
+    {
+      "case": "known-optional-null-empty",
+      "accepted": true
+    },
+    {
+      "case": "empty-maps",
+      "accepted": true
+    },
+    {
+      "case": "real-tmpfs-and-volume-destinations",
+      "accepted": true
+    },
+    {
+      "case": "invalid-tmpfs-list",
+      "accepted": false
+    },
+    {
+      "case": "invalid-tmpfs-bool",
+      "accepted": false
+    },
+    {
+      "case": "invalid-configured_volumes-list",
+      "accepted": false
+    },
+    {
+      "case": "invalid-configured_volumes-dict",
+      "accepted": false
+    },
+    {
+      "case": "invalid-mounts-NoneType",
+      "accepted": false
+    },
+    {
+      "case": "invalid-readonly_rootfs-NoneType",
+      "accepted": false
+    },
+    {
+      "case": "missing-known-required-mount-key",
+      "accepted": false
+    },
+    {
+      "case": "host-source-not-in-selected-mount-schema",
+      "accepted": false
+    },
+    {
+      "case": "wrong-RW-type",
+      "accepted": false
+    }
+  ],
+  "count": 12,
+  "native_Docker_project_import": false
+}

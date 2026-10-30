@@ -1,0 +1,180 @@
+error-suffix-on-exception-name: Exception name `DataHeld` should be named with an Error suffix
+   --> tests\unit\deploy\test_brain_installation_owner.py:300:11
+    |
+298 |     # Closed authority port DATA only. Actual Root directory/absence/lock
+299 |     # mechanics are qualified separately by explicit native Root controls.
+300 |     class DataHeld(RuntimeError):
+    |           ^^^^^^^^
+301 |         pass
+    |
+
+too-many-statements: Too many statements (117 > 50)
+   --> tests\unit\deploy\test_brain_installation_owner.py:371:5
+    |
+371 | def _native_withdraw_controls() -> dict[str, object]:
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+372 |     """Explicit new native Root IO controls; never routine nonroot pytest."""
+373 |     assert sys.platform == "linux"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:374:5
+    |
+372 |     """Explicit new native Root IO controls; never routine nonroot pytest."""
+373 |     assert sys.platform == "linux"
+374 |     assert os.getresuid() == (0, 0, 0) and os.getresgid() == (0, 0, 0)
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+375 |     passed: list[str] = []
+376 |     with tempfile.TemporaryDirectory(prefix="p6-withdraw-native-", dir="/run") as raw:
+    |
+help: Break down assertion into multiple parts
+    |
+373 |     assert sys.platform == "linux"
+    -     assert os.getresuid() == (0, 0, 0) and os.getresgid() == (0, 0, 0)
+374 +     assert os.getresuid() == (0, 0, 0)
+375 +     assert os.getresgid() == (0, 0, 0)
+376 |     passed: list[str] = []
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:380:9
+    |
+378 |         base.chmod(0o755)
+379 |         base_identity = base.stat().st_dev, base.stat().st_ino
+380 |         assert base.parent == Path("/run") and base.resolve() == base
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+381 |         with pytest.MonkeyPatch.context() as patch:
+382 |             directory = base / "normal"
+    |
+help: Break down assertion into multiple parts
+    |
+379 |         base_identity = base.stat().st_dev, base.stat().st_ino
+    -         assert base.parent == Path("/run") and base.resolve() == base
+380 +         assert base.parent == Path("/run")
+381 +         assert base.resolve() == base
+382 |         with pytest.MonkeyPatch.context() as patch:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:399:13
+    |
+397 |             with pytest.raises(coordinator.InstallationHeldError):
+398 |                 coordinator.verify_installed_projection_absence()
+399 |             assert _native_stamp(public) == original and public.read_bytes() == retained
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+400 |             passed.append("empty-proof-refuses-present-root-file")
+401 |             with pytest.raises(coordinator.InstallationHeldError):
+    |
+help: Break down assertion into multiple parts
+    |
+398 |                 coordinator.verify_installed_projection_absence()
+    -             assert _native_stamp(public) == original and public.read_bytes() == retained
+399 +             assert _native_stamp(public) == original
+400 +             assert public.read_bytes() == retained
+401 |             passed.append("empty-proof-refuses-present-root-file")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:403:13
+    |
+401 |             with pytest.raises(coordinator.InstallationHeldError):
+402 |                 coordinator._withdraw_installed_projection(None)
+403 |             assert _native_stamp(public) == original and public.read_bytes() == retained
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+404 |             passed.append("no-retained-token-cannot-delete")
+405 |             with pytest.raises(coordinator.InstallationHeldError):
+    |
+help: Break down assertion into multiple parts
+    |
+402 |                 coordinator._withdraw_installed_projection(None)
+    -             assert _native_stamp(public) == original and public.read_bytes() == retained
+403 +             assert _native_stamp(public) == original
+404 +             assert public.read_bytes() == retained
+405 |             passed.append("no-retained-token-cannot-delete")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:407:13
+    |
+405 |             with pytest.raises(coordinator.InstallationHeldError):
+406 |                 coordinator._withdraw_installed_projection(b"not-a-canonical-projection")
+407 |             assert _native_stamp(public) == original and public.read_bytes() == retained
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+408 |             passed.append("malformed-token-cannot-delete")
+409 |             coordinator._withdraw_installed_projection(retained)
+    |
+help: Break down assertion into multiple parts
+    |
+406 |                 coordinator._withdraw_installed_projection(b"not-a-canonical-projection")
+    -             assert _native_stamp(public) == original and public.read_bytes() == retained
+407 +             assert _native_stamp(public) == original
+408 +             assert public.read_bytes() == retained
+409 |             passed.append("malformed-token-cannot-delete")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:427:17
+    |
+425 |                 with pytest.raises(coordinator.InstallationHeldError):
+426 |                     coordinator._withdraw_installed_projection(retained)
+427 |                 assert public.read_bytes() == retained and _native_stamp(public) == before
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+428 |             finally:
+429 |                 os.close(lock_fd)
+    |
+help: Break down assertion into multiple parts
+    |
+426 |                     coordinator._withdraw_installed_projection(retained)
+    -                 assert public.read_bytes() == retained and _native_stamp(public) == before
+427 +                 assert public.read_bytes() == retained
+428 +                 assert _native_stamp(public) == before
+429 |             finally:
+    |
+
+os-replace: [*] `os.replace()` should be replaced by `Path.replace()`
+   --> tests\unit\deploy\test_brain_installation_owner.py:449:21
+    |
+447 |                 actual = os.fstat(descriptor)
+448 |                 if data and not replaced and (actual.st_dev, actual.st_ino) == expected_old:
+449 |                     os.replace(newer, public)
+    |                     ^^^^^^^^^^
+450 |                     replaced = True
+    |
+help: Replace with `Path(...).replace(...)`
+    |
+448 |                 if data and not replaced and (actual.st_dev, actual.st_ino) == expected_old:
+    -                     os.replace(newer, public)
+449 +                     Path(newer).replace(public)
+450 |                     replaced = True
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_installation_owner.py:498:17
+    |
+496 |                 with pytest.raises(coordinator.InstallationHeldError):
+497 |                     coordinator.verify_installed_projection_absence()
+498 |                 assert _native_stamp(target) == before and target.read_bytes() == actual_bytes
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+499 |                 passed.append(variant + "-target-refused-untouched")
+500 |             assert (base.stat().st_dev, base.stat().st_ino) == base_identity
+    |
+help: Break down assertion into multiple parts
+    |
+497 |                     coordinator.verify_installed_projection_absence()
+    -                 assert _native_stamp(target) == before and target.read_bytes() == actual_bytes
+498 +                 assert _native_stamp(target) == before
+499 +                 assert target.read_bytes() == actual_bytes
+500 |                 passed.append(variant + "-target-refused-untouched")
+    |
+
+print: `print` found
+   --> tests\unit\deploy\test_brain_installation_owner.py:518:5
+    |
+516 |     if sys.argv[1:] != ["--root-native-withdrawal"]:
+517 |         raise RuntimeError("explicit --root-native-withdrawal required")
+518 |     print("BRAIN_ROOT_WITHDRAWAL_PROOF " + json.dumps(_native_withdraw_controls(), sort_keys=True))
+    |     ^^^^^
+help: Remove `print`
+
+Found 11 errors.
+[*] 8 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

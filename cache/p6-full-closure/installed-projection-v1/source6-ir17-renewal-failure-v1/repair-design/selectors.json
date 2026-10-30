@@ -1,0 +1,40 @@
+{
+  "source_pins": {
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "c5d0d0a8d2feef54c3817cfd06520fb3da4b1f1f68e67cc45430ad1d2c124dcb"
+  },
+  "previous_actual_red": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_MISMATCH]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_VERSION_UNOBSERVED]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_completed_failed_due_renewal_removes_only_its_retained_provider[CLI_EXIT_NONZERO]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission"
+  ],
+  "new_controls": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[publish]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[withdraw]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock[absence]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[mode]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[symlink]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[hardlink]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[different]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[unretained]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry[corrupt]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[mode]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read"
+  ],
+  "genuinely_affected_old": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_all_clean_row_failures_leave_no_qualified_projection",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_one_cli_operational_failure_leaves_other_observed_provider_usable"
+  ],
+  "counts": {
+    "failed": 4,
+    "new": 13,
+    "old_affected": 2,
+    "total": 19
+  },
+  "literal_ast_checked": true,
+  "reserved_request_clear": true,
+  "no_pytest_import": true
+}

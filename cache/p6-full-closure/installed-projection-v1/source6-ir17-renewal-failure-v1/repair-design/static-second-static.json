@@ -1,0 +1,53 @@
+{
+  "source_pins": {
+    "deploy/router/brain_startup_coordinator.py": "1d8964bdfed6f32e4edfe593af3ff43556f7dc88db55cf0835f0b755c6068cfc",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "b40873ce46c091f898674af529cf6645f63df13924a356879b9ebeb24f28c7ca"
+  },
+  "results": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\repair-design\\ruff",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit_code": 0,
+      "output": "All checks passed!\n",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit_code": 1,
+      "output": "unformatted: File would be reformatted\n    --> deploy\\router\\brain_startup_coordinator.py:1074:16\n     |\n1073 |             current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)\n     -             if (\n     -                 identity != _file_identity(os.fstat(descriptor))\n     -                 or identity != _file_identity(current)\n1074 +             if identity != _file_identity(os.fstat(descriptor)) or identity != _file_identity(\n1075 +                 current\n1076 |             ):\n     |\n\n1 file would be reformatted, 1 file already formatted\n",
+      "log_sha256": "30ffc73629da85a917eedc255c3b40c09588941af1f6dd67b75580490d07e0c2"
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\repair-design\\mypy",
+        "deploy/router/brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_version_cold_start.py"
+      ],
+      "exit_code": 0,
+      "output": "Success: no issues found in 2 source files\r\n",
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ]
+}

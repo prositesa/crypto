@@ -1,0 +1,29 @@
+unformatted: File would be reformatted
+    --> deploy\router\brain_startup_coordinator.py:1072:16
+     |
+1071 |             # read is preserved. Root writer serialization covers this operation.
+     -             if (
+     -                 _file_identity(before) != _file_identity(os.fstat(descriptor))
+     -                 or _file_identity(before)
+     -                 != _file_identity(
+     -                     os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
+     -                 )
+     -             ):
+1072 +             if _file_identity(before) != _file_identity(os.fstat(descriptor)) or _file_identity(
+1073 +                 before
+1074 +             ) != _file_identity(os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)):
+1075 |                 raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
+     |
+
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_brain_version_cold_start.py:425:26
+    |
+424 |
+    - @pytest.mark.parametrize("kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"])
+425 + @pytest.mark.parametrize(
+426 +     "kind", ["mode", "symlink", "hardlink", "different", "unretained", "corrupt"]
+427 + )
+428 | def test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry(
+    |
+
+2 files would be reformatted

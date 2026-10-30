@@ -1,0 +1,13 @@
+unformatted: File would be reformatted
+    --> deploy\router\brain_startup_coordinator.py:1074:16
+     |
+1073 |             current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
+     -             if (
+     -                 identity != _file_identity(os.fstat(descriptor))
+     -                 or identity != _file_identity(current)
+1074 +             if identity != _file_identity(os.fstat(descriptor)) or identity != _file_identity(
+1075 +                 current
+1076 |             ):
+     |
+
+1 file would be reformatted, 1 file already formatted

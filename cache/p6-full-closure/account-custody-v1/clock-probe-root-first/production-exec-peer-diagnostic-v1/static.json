@@ -1,0 +1,30 @@
+{
+  "after": {
+    "container_driver.py": "4074918d9cae9595628a1650b9cd1c3171a122b82aea2551874170c8b2171be2",
+    "peer_program.py": "411f12523a254695e8221840e76c70e870ec80f5d1cff2778028de920126e174",
+    "runner.py": "4c55849e7a869288e1cfd4ef78af639766ff6294c7b30f7aab0cd0b1020efd32"
+  },
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-m",
+    "ruff",
+    "check",
+    "--isolated",
+    "--no-cache",
+    "--select",
+    "F821,F822,F823,E9",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\runner.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\container_driver.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\peer_program.py"
+  ],
+  "before": {
+    "container_driver.py": "4074918d9cae9595628a1650b9cd1c3171a122b82aea2551874170c8b2171be2",
+    "peer_program.py": "411f12523a254695e8221840e76c70e870ec80f5d1cff2778028de920126e174",
+    "runner.py": "4c55849e7a869288e1cfd4ef78af639766ff6294c7b30f7aab0cd0b1020efd32"
+  },
+  "native": false,
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "All checks passed!\n"
+}

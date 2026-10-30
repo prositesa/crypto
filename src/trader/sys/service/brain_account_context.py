@@ -10,6 +10,7 @@ deadline, CLI execution duration, successful sign-in or official account identit
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
 import os
@@ -52,6 +53,7 @@ _ROOT_UID: Final = 0
 _DIR_MODE: Final = 0o755
 _FILE_MODE: Final = 0o444
 _TEMP_MODE: Final = 0o600
+_RENAME_NOREPLACE: Final = 1
 _CAP: Final = 8192
 _MOUNT_CAP: Final = 1024 * 1024
 _MOUNT_COLUMNS: Final = 10
@@ -355,15 +357,7 @@ class AccountContextPublisher:
             directories.check()
             _require(condition=self._measured() == identity)
             _require(condition=self.clock.monotonic_ns() < cast("int", value["expires_mono_ns"]))
-            # link is no-replace. Until the private temp is removed nlink2 is refused.
-            os.link(
-                temporary,
-                name,
-                src_dir_fd=directories.fd,
-                dst_dir_fd=directories.fd,
-                follow_symlinks=False,
-            )
-            os.unlink(temporary, dir_fd=directories.fd)
+            _rename_new(directories.fd, temporary, name)
             temporary = None
             os.fsync(directories.fd)
             _require(condition=directories.read(name) == (body, _file_identity(os.fstat(opened))))
@@ -585,6 +579,27 @@ class AccountContextPublisher:
             raise _held() from None
         finally:
             directories.close()
+
+
+def _rename_new(directory: int, temporary: str, target: str) -> None:
+    """Linux atomic no-replace; never expose a second alias or overwrite a permit."""
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError:
+        raise _held() from None
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if (
+        rename(
+            directory,
+            temporary.encode("ascii"),
+            directory,
+            target.encode("ascii"),
+            _RENAME_NOREPLACE,
+        )
+        != 0
+    ):
+        raise _held()
 
 
 def _login_document(data: bytes) -> dict[str, object]:

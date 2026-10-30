@@ -92,38 +92,25 @@ def _publish_original(journal: BrainJournal, clock: ManualClock, value: LoginInp
 
 
 def _child_publish(value: LoginInput, notice: int, gate: int) -> NoReturn:
-    """Baseline hook only: real link+fsync, then barrier before production unlink."""
+    """Hook only: real atomic rename+fsync, then the same kill/restart barrier."""
     try:
         clock = ManualClock(old.AT_NS, 123)
         with BrainJournal.open(
             value.journal_path, clock, state_digest=provider_state_digest
         ) as journal:
-            real_link = os.link
+            real_rename = context._rename_new
 
-            def linked(
-                source: str,
-                target: str,
-                *,
-                src_dir_fd: int | None = None,
-                dst_dir_fd: int | None = None,
-                follow_symlinks: bool = True,
-            ) -> None:
-                real_link(
-                    source,
-                    target,
-                    src_dir_fd=src_dir_fd,
-                    dst_dir_fd=dst_dir_fd,
-                    follow_symlinks=follow_symlinks,
-                )
+            def renamed(directory: int, source: str, target: str) -> None:
+                real_rename(directory, source, target)
                 assert target == value.target.name
-                assert type(dst_dir_fd) is int
-                os.fsync(dst_dir_fd)
-                os.write(notice, b"L")
+                assert type(directory) is int
+                os.fsync(directory)
+                os.write(notice, b"S")
                 os.read(gate, 1)
                 os._exit(_ERROR_EXIT)
 
             patch = pytest.MonkeyPatch()
-            patch.setattr(os, "link", linked)
+            patch.setattr(context, "_rename_new", renamed)
             _publish_original(journal, clock, value)
     except BaseException:  # noqa: BLE001 -- Child never unwinds the parent pytest fixtures.
         os._exit(_ERROR_EXIT)

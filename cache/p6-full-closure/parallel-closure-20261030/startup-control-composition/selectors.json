@@ -1,0 +1,143 @@
+{
+  "affected_old": [
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify"
+    },
+    {
+      "cases_static": 2,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply"
+    },
+    {
+      "cases_static": 4,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_bad_core_correlation_never_selects_another_attestd_session"
+    },
+    {
+      "cases_static": 3,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_wrong_native_correlation_host_or_success_claim_never_reaches_core"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_completed_core_session_cannot_be_replayed"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_retired_cancel_cannot_evict_a_new_account_session"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_prompt_queued_before_code_ack_cannot_reopen_the_old_challenge"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task"
+    },
+    {
+      "cases_static": 1,
+      "reason": "ControlWorker.run cooperative lifecycle changed; old codec/native transport-only tests untouched",
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean"
+    }
+  ],
+  "affected_old_cases_static": 17,
+  "affected_old_functions": 11,
+  "new": [
+    {
+      "ast_sha256": "ca557c66fd7e54d41e3fd0396b852bd650786da05a81b7f0087a4b8b0e800bc4",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_single_pump_delivers_control_and_cancellation_cleans_r7_before_core_close"
+    },
+    {
+      "ast_sha256": "e60f0ef73212366f5565bf4265793bb7a1b780b218022706bc0ab1c0255763a7",
+      "cases_static": 4,
+      "parameters": [
+        "mode"
+      ],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_unexpected_pump_completion_is_fixed_held_and_joins_control_consumer"
+    },
+    {
+      "ast_sha256": "f5f7b550572ece969ed3d735b077bace9d9158a7094cf00f1c3fb3614633557f",
+      "cases_static": 3,
+      "parameters": [
+        "mode"
+      ],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_unexpected_control_completion_cannot_leave_a_live_pump"
+    },
+    {
+      "ast_sha256": "8ee488ef1be788a34dd5ec15b9f3e32503b5babef76ca212421fe4547ea7bcec",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_repeated_caller_cancellation_does_not_cancel_the_r7_cleanup_owner"
+    },
+    {
+      "ast_sha256": "33877f147660f7a350804771370191d856c839403984b67e0cfe7ce4bfd89ef0",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_shared_shutdown_callers_reuse_one_cleanup_and_keep_pending_start_owned"
+    },
+    {
+      "ast_sha256": "c6214d8829001a189e3b88ab3576cf6393cc98fc315a0f084c7cc19bc8d9e908",
+      "cases_static": 2,
+      "parameters": [
+        "failure"
+      ],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_failed_cleanup_is_held_and_local_io_is_retired_without_clean_helper_claim"
+    },
+    {
+      "ast_sha256": "9373b2f9f65288199d3bb72c6e86d4ca9823f43a8903240b5567cd1ad6ee41e2",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_actual_unix_failure_close_delivers_eof_and_never_claims_helper_cleanup"
+    },
+    {
+      "ast_sha256": "9d567de5ed090616845515642c4a0366fe954191a344c340ccb6f317bcd4ae2d",
+      "cases_static": 2,
+      "parameters": [
+        "failure"
+      ],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_bootstrap_never_starts_service_tasks_before_the_actual_connect_boundary_returns"
+    },
+    {
+      "ast_sha256": "69f9252c7068c1728eefbb92abc5158bf7583af66e23cd04cc07720142337543",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_bootstrap_uses_one_clock_hello_session_and_existing_finite_budgets"
+    },
+    {
+      "ast_sha256": "dd2a76acd2846125605e13ffcaa2ddc995aa8fb4e473e8afba9e525b7d7f5d9a",
+      "cases_static": 2,
+      "parameters": [
+        "failure"
+      ],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_main_keeps_held_diagnostics_fixed_without_exception_group_tracebacks"
+    },
+    {
+      "ast_sha256": "8285ebbcde3ac165024488d938913db89773127f2198fa6fcad03d765042e504",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_constructor_failure_closes_the_connected_session_before_service_tasks"
+    }
+  ],
+  "new_cases_static": 19,
+  "new_functions": 11,
+  "no_blanket_replay_of_old109_56_or_nativeIR10": true,
+  "reserved_request_absent": true
+}

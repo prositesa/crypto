@@ -1,0 +1,44 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_execution_tools.py -q
+....................................F.........                           [100%]
+=================================== FAILURES ===================================
+_____ test_slice_reservation_commits_later_slices_only_under_the_approval ______
+
+    def test_slice_reservation_commits_later_slices_only_under_the_approval() -> None:
+        tool_rig = rig()
+        _, _, approved, slices = twap_submit(tool_rig, 1436)
+        rows = [tool_rig.sink.records[item.key] for item in slices]
+        journal = cast("ExecJournal", tool_rig.sink)
+        port = Port()
+        held = tools.SliceReservation(journal=journal, approved=approved, first=rows[0], port=port)
+        assert held.outstanding() == D("0.005")
+        assert held.commit(rows[1]) is None
+        assert held.outstanding() == D("0.010")
+        # Never above the approval (0.010 held + 0.025 > 0.030), never a slice index that does not
+        # follow the last, never a reduce-only, other-side or empty row.
+        for refused in (
+            replace(rows[2], quantity=D("0.025")),
+            rows[1],
+            replace(rows[2], reduce_only=True),
+            replace(rows[2], side=Side.SELL),
+            replace(rows[2], quantity=D(0)),
+        ):
+            assert held.commit(refused) is RiskCode.CALC_FAILURE
+        assert port.commits == [rows[1].key]
+        # A row the journal settled NOT_SENT left nothing: its O2 freed its quantity.
+        tool_rig.sink.settle(rows[1].key, "NOT_SENT")
+>       assert held.outstanding() == D("0.005")
+E       AssertionError: assert Decimal('0.010') == Decimal('0.005')
+E        +  where Decimal('0.010') = outstanding()
+E        +    where outstanding = <trader.execution.tools.SliceReservation object at 0x79bbbf9fce10>.outstanding
+E        +  and   Decimal('0.005') = D('0.005')
+
+tests/unit/execution/test_execution_tools.py:1159: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:51:33.411790+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125064, "steps": {"snapshot": {"exit": 0, "seconds": 23.3, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval", "kind": "failed", "fingerprint": "248064aeb51e7a12657c6a976f5f5dae5e20aa6a6cf650b98fcbde7aea4a5fd4", "lines": ["E       AssertionError: assert Decimal('0.010') == Decimal('0.005')", "E        +  where Decimal('0.010') = outstanding()", "E        +    where outstanding = <trader.execution.tools.SliceReservation object at 0x?>.outstanding", "E        +  and   Decimal('0.005') = D('0.005')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval
+RED adhoc: pytest-B: 2 finding(s)

@@ -1,0 +1,434 @@
+{
+  "HOME_audit_retained": {
+    "file": "../home-account-producer-preflight-v1.json",
+    "sha256": "e95cd9f9ad3836da5aad6352fcf875cda7e02de5b5c071385641c5b8e1b5ac5d"
+  },
+  "actual_callers": "__main__.py -> unchanged startup.main -> bootstrap -> actual session.connect ACK -> ControlWorker(default AttestSignInClient) + session.run via _serve_connected; coordinator invokes shared controls.shutdown",
+  "affected_old_cases_static": 17,
+  "affected_old_functions": 11,
+  "checks": {
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\startup-control-composition\\mypy",
+        "src/trader_harness/supervisor/startup.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/brain/test_runner_startup_controls.py"
+      ],
+      "output_sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "returncode": 0
+    },
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/startup.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/brain/test_runner_startup_controls.py"
+      ],
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "returncode": 0
+    }
+  },
+  "claim": "2f7d9a16e",
+  "failure_shutdown": "Unconfirmed R7 cleanup remains SHUTDOWN_UNCONFIRMED even after local IO close/EOF/task retirement; retained pair is diagnostic debt, not helper clean. Child exception/normal-return/self-cancel all stop composition; task exceptions consumed without ExceptionGroup or foreign main output",
+  "finite_policy": "Existing core_frame_timeout_ms projects the R7 frame budget; existing cancel_timeout_ms projects cancellation phases. No flag/default/HUMAN/model/C9 change. Failure retirement waits use only the existing finite frame/close phase budgets.",
+  "format": {
+    "src/trader_harness/supervisor/control_worker.py": {
+      "idempotent": true,
+      "stdin_ast_held": true,
+      "utf8_lf": true
+    },
+    "src/trader_harness/supervisor/startup.py": {
+      "idempotent": true,
+      "stdin_ast_held": true,
+      "utf8_lf": true
+    },
+    "tests/unit/brain/test_runner_startup_controls.py": {
+      "idempotent": true,
+      "stdin_ast_held": true,
+      "utf8_lf": true
+    }
+  },
+  "full_phase6": "OPEN",
+  "git_pytest_native_docker_router_provider_credential_shared_docs_manifest_edits": false,
+  "new_cases_static": 19,
+  "new_test_functions": 11,
+  "normal_shutdown": "request_stop wakes run without cancelling pending R7 start/reader; single cleanup owner observes genuine terminal event/ACK before ordinary session close; repeated caller cancellation cannot cancel shutdown",
+  "preimage": "preimage-2f7d9a16e/inputs.json",
+  "proof": {
+    "IR10_start_and_URL_and_all_R7_codecs_unchanged": true,
+    "all_other_module_ast_nodes_exact": true,
+    "control_only_changes": [
+      "ControlWorker.__init__ finite lifecycle state",
+      "ControlWorker.run cooperative stop wake/finally",
+      "five new lifecycle methods"
+    ],
+    "no_TaskGroup": true,
+    "old_tests_invocation_main_readonly_byte_exact_files": 82,
+    "standalone_aclose_cleanup_close_pair_ast_exact": true,
+    "startup_guards_observation_nonce_single_clock_session_prefix_ast_exact": true,
+    "startup_main_ast_exact": true,
+    "startup_only_changes": [
+      "one ControlWorker import",
+      "two fixed HELD codes",
+      "bootstrap connects once then constructs real default worker and coordinator",
+      "three private lifecycle helpers"
+    ]
+  },
+  "readonly": {
+    "pyproject.toml": {
+      "bytes": 40388,
+      "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+    },
+    "src/trader_harness/supervisor/__main__.py": {
+      "bytes": 193,
+      "sha256": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "bytes": 18717,
+      "sha256": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3"
+    },
+    "tests/unit/brain/__init__.py": {
+      "bytes": 87,
+      "sha256": "05f9ac62e716d0b44dcb90812c3279c6b66065c832682ddebf1752de5151da22"
+    },
+    "tests/unit/brain/cli_fixtures.py": {
+      "bytes": 13940,
+      "sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1"
+    },
+    "tests/unit/brain/discussion_builders.py": {
+      "bytes": 7526,
+      "sha256": "132775c0ec696b648c3dd010470e93f94a633724feccbe7a53cbf0c58af6369a"
+    },
+    "tests/unit/brain/ensemble_sets.py": {
+      "bytes": 5384,
+      "sha256": "52b2dac70736bfc21dd97056fa87ef3fb9f7097bf38c717f456601a391eca932"
+    },
+    "tests/unit/brain/owned_fault_fixture.py": {
+      "bytes": 5477,
+      "sha256": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330"
+    },
+    "tests/unit/brain/pack_builders.py": {
+      "bytes": 14078,
+      "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16"
+    },
+    "tests/unit/brain/provider_dispatch_fixture.py": {
+      "bytes": 8662,
+      "sha256": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+    },
+    "tests/unit/brain/record_builders.py": {
+      "bytes": 11295,
+      "sha256": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9"
+    },
+    "tests/unit/brain/score_builders.py": {
+      "bytes": 6183,
+      "sha256": "d2d2893cfe58a591d9547ab7d12731549af287fcc7e003249b8dde2a055e385a"
+    },
+    "tests/unit/brain/test_account_identity.py": {
+      "bytes": 22469,
+      "sha256": "39f06232d96f8313119252991a34bc6631fe2ce56650fe755ec15a34c2fb4e58"
+    },
+    "tests/unit/brain/test_account_matrix.py": {
+      "bytes": 15792,
+      "sha256": "2cd93cb6e977ef0eec39c0c3f966d0db4c30f49b97ee302b4c883e0e0c2008af"
+    },
+    "tests/unit/brain/test_admin.py": {
+      "bytes": 41367,
+      "sha256": "1af1e271a001ae24c6e6fabc19aa68e77a9f75b0eb8aa72880b5c7e8112bd452"
+    },
+    "tests/unit/brain/test_admin_account_rules.py": {
+      "bytes": 19189,
+      "sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c"
+    },
+    "tests/unit/brain/test_admin_accounts.py": {
+      "bytes": 49293,
+      "sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579"
+    },
+    "tests/unit/brain/test_adminwire.py": {
+      "bytes": 11500,
+      "sha256": "faa3dd11a3465e4f9ba3fd9a8890aa0a5629503a3cd6b2797b8bb70de30def86"
+    },
+    "tests/unit/brain/test_attest_client.py": {
+      "bytes": 12772,
+      "sha256": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e"
+    },
+    "tests/unit/brain/test_attest_output.py": {
+      "bytes": 5196,
+      "sha256": "578bb9ca747ebeb54782af3112fa7c04706bce3fe3c759a0bca7173f1b08fc8b"
+    },
+    "tests/unit/brain/test_attest_result.py": {
+      "bytes": 4846,
+      "sha256": "6026a39fff1b92bbeb6a801f9fee4e4c598ce574e2e86579467ba18fb033516b"
+    },
+    "tests/unit/brain/test_attest_transport.py": {
+      "bytes": 9676,
+      "sha256": "edf71830b94cf81bc652aecee61a4d64efaac4a6731c3b306683c4aeee94dfa6"
+    },
+    "tests/unit/brain/test_brain_context.py": {
+      "bytes": 23279,
+      "sha256": "a79a3f7ba15976ea5caa6f47d3c51afbda784b2338889442f7c7c69a4055fb94"
+    },
+    "tests/unit/brain/test_brain_grounding.py": {
+      "bytes": 20434,
+      "sha256": "b149b7a0a39f25fdacf2814ab3cef57ab41c8cb1bddb10afaac2211d38530227"
+    },
+    "tests/unit/brain/test_brain_status.py": {
+      "bytes": 13376,
+      "sha256": "342ffa988308c3c2c2f2fe9ba58204bbc8013ae04fbfd31771bad81273b02be8"
+    },
+    "tests/unit/brain/test_budget.py": {
+      "bytes": 13113,
+      "sha256": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056"
+    },
+    "tests/unit/brain/test_calibration.py": {
+      "bytes": 10492,
+      "sha256": "c88ead26f52dc542054ff4823eff359f6da37c409041a940c198069a7c8128a0"
+    },
+    "tests/unit/brain/test_calibration_cohort.py": {
+      "bytes": 38133,
+      "sha256": "0b0211646e0494d5c1dca03375bbcb453281044efaa147b5ec80ffe6c588a6a8"
+    },
+    "tests/unit/brain/test_calibration_eval.py": {
+      "bytes": 42648,
+      "sha256": "e00ca4c0f0b96ad1905d91e148ecf3c99b28096950b1f5bc3d4c7db1c6d71299"
+    },
+    "tests/unit/brain/test_catalog.py": {
+      "bytes": 30097,
+      "sha256": "b32245c11d95c6669dc7af4951caa9048a2c41ed245f5fa827e751b094a1b3d4"
+    },
+    "tests/unit/brain/test_cli_parsers.py": {
+      "bytes": 51373,
+      "sha256": "fe3605c1c70ea43039275adcdb06071e17ea896b6e4493f9d0ece07961aa1075"
+    },
+    "tests/unit/brain/test_cli_parsers_codex.py": {
+      "bytes": 13374,
+      "sha256": "803034d84ecb00d1c74977600445ac7a7e72f08e5ecd71beba58334441315982"
+    },
+    "tests/unit/brain/test_cli_parsers_grok.py": {
+      "bytes": 13932,
+      "sha256": "8a3aaef6ebc7c244e363334bc27601565e0549eaa8bf6986d13568d0032267c3"
+    },
+    "tests/unit/brain/test_control_worker.py": {
+      "bytes": 36001,
+      "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d"
+    },
+    "tests/unit/brain/test_cycle.py": {
+      "bytes": 15855,
+      "sha256": "f2b9ffd1d618dfe2827f9659f501cadb0f5ca6c9173717beafd09012e8b3123c"
+    },
+    "tests/unit/brain/test_cycle_repair.py": {
+      "bytes": 16405,
+      "sha256": "a5bc45f7708d582d1296241484819f581d08cbb16156a5610478c13df19dced3"
+    },
+    "tests/unit/brain/test_cycle_runtime.py": {
+      "bytes": 6191,
+      "sha256": "20471b7036d347a27643a3f68f79137bb3383f55956519a7a08a8755f0cc1a90"
+    },
+    "tests/unit/brain/test_ensemble.py": {
+      "bytes": 44963,
+      "sha256": "35ee23f58b9ed965f03768e609d5b7221fc4653cade683c04be6f17597f91aab"
+    },
+    "tests/unit/brain/test_ensemble_determinism.py": {
+      "bytes": 3527,
+      "sha256": "2a7aae079fcbd1410b3eea3317023bc882f9b3c0aa16a5cd1be83e78fa4d4662"
+    },
+    "tests/unit/brain/test_ensemble_properties.py": {
+      "bytes": 13972,
+      "sha256": "a286753b923087266df46a8677fcfcd0bf331b52b2726eb7115a49bc46116e28"
+    },
+    "tests/unit/brain/test_env.py": {
+      "bytes": 3545,
+      "sha256": "40c3fee0802178cfafd37fd8e2c049ed3577cc8fe1872d427378a3991e3427a9"
+    },
+    "tests/unit/brain/test_fakecli.py": {
+      "bytes": 24724,
+      "sha256": "e9557ad92dc2597677d6cbc2713157814b10af12ef41654fc9567db0a04c8f65"
+    },
+    "tests/unit/brain/test_fixture_conformance.py": {
+      "bytes": 16785,
+      "sha256": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120"
+    },
+    "tests/unit/brain/test_ids.py": {
+      "bytes": 22361,
+      "sha256": "5f58b9a10133d7b39e2575d5e744f125f26d6f27d20e103a5a926f93b2dcc7bd"
+    },
+    "tests/unit/brain/test_invocation_runtime.py": {
+      "bytes": 11519,
+      "sha256": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34"
+    },
+    "tests/unit/brain/test_invocation_session.py": {
+      "bytes": 8839,
+      "sha256": "c4bd86da4db17072df82daef80fe95472937180fa298ca3e6d6887d5cb2fc5d9"
+    },
+    "tests/unit/brain/test_invocation_wire.py": {
+      "bytes": 8200,
+      "sha256": "fd4fe0bb66b3c59ae5fc85214fe9a23d15a880d26d762da7b3292101567917ae"
+    },
+    "tests/unit/brain/test_journal.py": {
+      "bytes": 23072,
+      "sha256": "a5ff6b5642469190e20fbd08e6d5eb50e106bc38611bb5ce5771abeec4687098"
+    },
+    "tests/unit/brain/test_link_client.py": {
+      "bytes": 15707,
+      "sha256": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395"
+    },
+    "tests/unit/brain/test_link_server.py": {
+      "bytes": 12609,
+      "sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    "tests/unit/brain/test_login_corpus.py": {
+      "bytes": 10910,
+      "sha256": "377770613877dec3f1369b50d0ea7325b03a9f24b8d281b02fe2c4360d55a32b"
+    },
+    "tests/unit/brain/test_output_check.py": {
+      "bytes": 11957,
+      "sha256": "5bf0271a20d225c0977cf01d6aa76f48ec767684eabd6b1ce76a8f19dfdd4799"
+    },
+    "tests/unit/brain/test_output_properties.py": {
+      "bytes": 9767,
+      "sha256": "db5048427adef1b85d40bff617f64df84c4de0faf81d034622878ad7cbb82f93"
+    },
+    "tests/unit/brain/test_outputs.py": {
+      "bytes": 53532,
+      "sha256": "541af944e8713e2b01e9ad090b3bd385455e421d9669e13095b9d4dd6c05580a"
+    },
+    "tests/unit/brain/test_outputs_canary.py": {
+      "bytes": 6699,
+      "sha256": "516285902862e83e936c9ed7976691bc69a8b2bfeccefeb3d4110e2b2417bf1c"
+    },
+    "tests/unit/brain/test_pack.py": {
+      "bytes": 26363,
+      "sha256": "88861e084528cbae1d1311251a59aa89ac0c722ea2f5505dafde89ea52df38fb"
+    },
+    "tests/unit/brain/test_pack_builder.py": {
+      "bytes": 10443,
+      "sha256": "0fcb04dc25c5ff8f4724791fc4836f365f5f1dbd0c2d5d9d418b442f4dcf8093"
+    },
+    "tests/unit/brain/test_pack_store.py": {
+      "bytes": 10316,
+      "sha256": "2add2ce8b8e6df5b0f8f192cf526bc32b30b8cccc714631a11fc0c991b274d95"
+    },
+    "tests/unit/brain/test_paired_eval.py": {
+      "bytes": 98374,
+      "sha256": "2c05edd5aab847e898744aab1af7ee243f6c3078ec47aae2b3307a1867bcf7a7"
+    },
+    "tests/unit/brain/test_pool_runtime.py": {
+      "bytes": 19038,
+      "sha256": "0de444c0d34542967bccbc35469606ffb6fcd36b35be4e6e118fa229904f48d1"
+    },
+    "tests/unit/brain/test_prep_chatgpt.py": {
+      "bytes": 4382,
+      "sha256": "bd982a96dab9a5a4cadf93f14332662264b1a470e7228051028d8a831ca004a0"
+    },
+    "tests/unit/brain/test_prep_claude.py": {
+      "bytes": 14248,
+      "sha256": "88694c3cf62548f37835bbad7e4e232a4634df270db3641c90e00e55b9399261"
+    },
+    "tests/unit/brain/test_prep_gemini.py": {
+      "bytes": 10751,
+      "sha256": "d4b5eecde4e7e558ab1f08f3d995113591a586f7f95b134b8b5efe834a2dff45"
+    },
+    "tests/unit/brain/test_prep_grok.py": {
+      "bytes": 9019,
+      "sha256": "9f3dbac1d00653ffeb7399dd770318b607ad05dc4e28dce857819034d1920f9c"
+    },
+    "tests/unit/brain/test_prompts.py": {
+      "bytes": 9265,
+      "sha256": "8ab5878484faa549485d5fbec3cb19ea1c61650427196bb6afba24dcbef82349"
+    },
+    "tests/unit/brain/test_provider_book.py": {
+      "bytes": 16114,
+      "sha256": "4bf70d9afa440533c6cd42e82cb2dea1232166e60cedb5a444ed5980d1308924"
+    },
+    "tests/unit/brain/test_provider_doc_alignment.py": {
+      "bytes": 38060,
+      "sha256": "88506b13ab1a7a29a96686cbe2f3f556ff4ee774342d35de27a83edc61565105"
+    },
+    "tests/unit/brain/test_provider_status.py": {
+      "bytes": 12089,
+      "sha256": "2f46b17ab5c603f42d6caa7216fd9765c2c9adab8d3456b7de0f7c36f8334ef9"
+    },
+    "tests/unit/brain/test_record_v2.py": {
+      "bytes": 9566,
+      "sha256": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4"
+    },
+    "tests/unit/brain/test_records.py": {
+      "bytes": 22318,
+      "sha256": "e0d461c5d94c650e1a7e2fa1fc925509539b32da2d126293dcf1ae521e52a436"
+    },
+    "tests/unit/brain/test_runner.py": {
+      "bytes": 13384,
+      "sha256": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+    },
+    "tests/unit/brain/test_runner_startup.py": {
+      "bytes": 11080,
+      "sha256": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada"
+    },
+    "tests/unit/brain/test_runtime.py": {
+      "bytes": 17176,
+      "sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    "tests/unit/brain/test_scoring.py": {
+      "bytes": 20528,
+      "sha256": "64ae0c7636de39c6ca1923e94117a1c61f96bdf8fb582a127d85a15d884bfe3a"
+    },
+    "tests/unit/brain/test_scoring_properties.py": {
+      "bytes": 18700,
+      "sha256": "b03a27c0679d79b281163c0d1df18b9d43ef0a7e0fea9e8a45be4284bd9fcdce"
+    },
+    "tests/unit/brain/test_specs.py": {
+      "bytes": 22105,
+      "sha256": "7a49e5afae790cc53af5e5be48ce02101d0a66bcc6e6fdfaf4703d31ca5040e9"
+    },
+    "tests/unit/brain/test_specs_codex.py": {
+      "bytes": 11908,
+      "sha256": "8f7fae340156cba06d2e9b997bbfdc884337d72ce013e1032fa1d9db28fb2ff7"
+    },
+    "tests/unit/brain/test_specs_grok.py": {
+      "bytes": 9623,
+      "sha256": "b04af5a1bd2b8c8851b6ae3c6e525df62c28e3aa1728e86759b79c4becc4b960"
+    },
+    "tests/unit/brain/test_targets.py": {
+      "bytes": 27351,
+      "sha256": "48bd7e81009e13d15072fc3753a1408c36373b7559cf1ea81a736112dbbcb6c6"
+    },
+    "tests/unit/brain/test_weights.py": {
+      "bytes": 17823,
+      "sha256": "fa8de0e964f6013f8626ce79fa5f5f1948728afad3ec5fffb7865cd4e89fd9a5"
+    },
+    "tests/unit/brain/test_wire.py": {
+      "bytes": 37153,
+      "sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88"
+    },
+    "tests/unit/brain/test_work.py": {
+      "bytes": 15733,
+      "sha256": "fdac16f8ab4eaf156861352ce19cfae197b9c738e1afab0eaca102f506c83ecd"
+    }
+  },
+  "remaining_actual_producers": [
+    "SafeBox AccountBindingPort/HOME catalogue and private helper same-HOME lease",
+    "official same-context STATUS and correlated generation producer",
+    "Core-owned actual canary scheduler/context",
+    "full RuntimeInputs factory/SI7/SI9/installed-release/P0 native acceptance/release/deploy"
+  ],
+  "source": {
+    "src/trader_harness/supervisor/control_worker.py": {
+      "bytes": 32645,
+      "sha256": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e"
+    },
+    "src/trader_harness/supervisor/startup.py": {
+      "bytes": 17933,
+      "sha256": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3"
+    },
+    "tests/unit/brain/test_runner_startup_controls.py": {
+      "bytes": 25236,
+      "sha256": "6daf0f5fbd8ddced9c06ac0ed404a72efe19fff0b1ecabb78b5b8b7982a41b16"
+    }
+  },
+  "status": "STATIC_GREEN_NATIVE_NOT_RUN",
+  "unit_qualification": "New lifecycle ports/admission/installed observations explicitly synthetic. Actual Unix EOF negative proves only local IO retirement. No native-positive Core/attestd/HOME/provider success or helper-clean receipt claim."
+}

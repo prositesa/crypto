@@ -1,0 +1,20 @@
+{
+  "IR10_start_and_URL_and_all_R7_codecs_unchanged": true,
+  "all_other_module_ast_nodes_exact": true,
+  "control_only_changes": [
+    "ControlWorker.__init__ finite lifecycle state",
+    "ControlWorker.run cooperative stop wake/finally",
+    "five new lifecycle methods"
+  ],
+  "no_TaskGroup": true,
+  "old_tests_invocation_main_readonly_byte_exact_files": 82,
+  "standalone_aclose_cleanup_close_pair_ast_exact": true,
+  "startup_guards_observation_nonce_single_clock_session_prefix_ast_exact": true,
+  "startup_main_ast_exact": true,
+  "startup_only_changes": [
+    "one ControlWorker import",
+    "two fixed HELD codes",
+    "bootstrap connects once then constructs real default worker and coordinator",
+    "three private lifecycle helpers"
+  ]
+}

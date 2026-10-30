@@ -1,0 +1,101 @@
+_never_resends_or_reslices() -> None:
+        tool_rig = rig()
+        approved, slices = twap_case(1418, tool_rig)
+        crashing = CrashAt(tool_rig.capture, 3)
+        with pytest.raises(SimulatedCrash, match="CP-T"):
+            twap_submit(tool_rig, 1418, writes=crashing)
+        assert len(tool_rig.submits()) == 3
+        assert tool_rig.sink.dispatch_state(slices[2].key) == "SENT"
+        # Restart: a new engine and runner over the same durable rows and venue.
+        intent, answer = answered(1418)
+        twap = Twap()
+        restarted = tool_rig.engine(intent, answer, twap=twap)
+        deadline = tool_rig.clock.monotonic_ns() + HANDOFF
+        again = asyncio.run(restarted.submit(intent, deadline_ns=deadline))
+        assert again.status is ExecStatus.DUPLICATE
+        assert twap.runs == []
+        stored = tools.restore_twap(cast("ExecJournal", tool_rig.sink), approved)
+        assert stored is not None
+        assert stored.end is tools.TwapEnd.RESTART
+        assert [key for key, _ in stored.sent] == [item.key for item in slices[:3]]
+        assert stored.sent_quantity == D("0.015") <= approved.quantity
+        # A run handed this schedule again ends RESTART at once (M5-92): no slice is sent.
+        assert twap.built is not None
+        first = ExecutionReport(approved.intent_id, ExecStatus.UNKNOWN_OUTCOME)
+        rerun = asyncio.run(
+            twap.built.run(restarted, approved, slices, first=first, handoff_ns=HANDOFF)
+        )
+        assert (rerun.end, rerun.sent) == (tools.TwapEnd.RESTART, stored.sent)
+        # The restarted engine never sends a stored key again, nor a slice it did not admit.
+>       duplicate = asyncio.run(
+            restarted.dispatch_slice(approved, slices[2].key, D("0.005"), deadline_ns=deadline)
+        )
+
+tests/unit/execution/test_execution_tools.py:1021: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.engine.ExecEngine object at 0x7a678ddd8aa0>
+approved = ApprovedOrderIntent(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', verdict_hash='0a86eb200b701007bd6ad100258c9482638e3c1fa...cccccccccccccccccccccccccccccccccc'), approval_hash='e7a89111f41b577d6f0886f6bddd1898d49809a41bf29e2bd3cca0deb4ac3b1d')
+key = DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2)
+quantity = Decimal('0.005'), deadline_ns = 32000000000
+
+    async def dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport:
+        """One later slice of a schedule this instance admitted (the TwapPort's SliceSender).
+    
+        The same steps as ``submit`` after its admission: the per-instrument lock, the duplicate
+        check, the stored request (the slice of a fresh plan), TX1 under the admitted
+        reservation, one dispatch and the OMS outcome. It sets the in-flight flag, so
+        ``resume`` is refused while a slice may be in flight. Nothing is retried.
+        """
+        self._submitted = True
+        twap = self._twap
+        if (
+            twap is None
+            or type(approved) is not ApprovedOrderIntent
+            or type(key) is not DispatchKey
+            or key.intent_id != approved.intent_id
+            or key.purpose is not DispatchPurpose.PRIMARY
+            or key.attempt != 0
+            or key.slice < 1
+            or approved.provenance is None
+            or not twap.applies(approved)
+        ):
+            raise ExecEngineError("EXEC_SLICE_BINDING_REFUSED")
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        origin = GateOrigin(approved.provenance.origin.value)
+        lock = self._locks.setdefault(
+            InstrumentKey(approved.venue, approved.symbol), asyncio.Lock()
+        )
+        async with lock:
+            reservation = self._reservations.get(key.intent_id)
+            if reservation is None:
+                # Only a run this instance admitted sends a slice: a restart never re-slices.
+>               raise ExecEngineError("EXEC_SLICE_NOT_ADMITTED")
+E               trader.execution.engine.ExecEngineError: EXEC_SLICE_NOT_ADMITTED
+
+src/trader/execution/engine.py:540: ExecEngineError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:47:15.521177+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 128604, "steps": {"snapshot": {"exit": 0, "seconds": 23.3, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices", "kind": "failed", "fingerprint": "136bbb975017644e4e3efe17f7eb7c3938121a35306ab23fa3cab1af83916677", "lines": ["E               trader.execution.engine.ExecEngineError: EXEC_SLICE_NOT_ADMITTED"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+RED adhoc: pytest-B: 2 finding(s)

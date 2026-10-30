@@ -1,0 +1,13 @@
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\service\test_brain_installation_factory.py:14:21
+   |
+12 | import os
+13 | from dataclasses import replace
+14 | from pathlib import Path
+   |                     ^^^^
+15 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

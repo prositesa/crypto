@@ -1,0 +1,58 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_execution_tools.py -q
+.............................F................                           [100%]
+=================================== FAILURES ===================================
+______________ test_twap_crash_at_cp_t_never_resends_or_reslices _______________
+
+    def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
+        tool_rig = rig()
+        approved, slices = twap_case(1418, tool_rig)
+        crashing = CrashAt(tool_rig.capture, 3)
+        with pytest.raises(SimulatedCrash, match="CP-T"):
+            twap_submit(tool_rig, 1418, writes=crashing)
+        assert len(tool_rig.submits()) == 3
+        assert tool_rig.sink.dispatch_state(slices[2].key) == "SENT"
+        # Restart: a new engine and runner over the same durable rows and venue.
+        intent, answer = answered(1418)
+        twap = Twap()
+        restarted = tool_rig.engine(intent, answer, twap=twap)
+        deadline = tool_rig.clock.monotonic_ns() + HANDOFF
+        again = asyncio.run(restarted.submit(intent, deadline_ns=deadline))
+        assert again.status is ExecStatus.DUPLICATE
+        assert twap.runs == []
+        stored = tools.restore_twap(cast("ExecJournal", tool_rig.sink), approved)
+        assert stored is not None
+        assert stored.end is tools.TwapEnd.RESTART
+        assert [key for key, _ in stored.sent] == [item.key for item in slices[:3]]
+        assert stored.sent_quantity == D("0.015") <= approved.quantity
+        # A run handed this schedule again ends RESTART at once (M5-92): no slice is sent.
+        assert twap.built is not None
+        first = ExecutionReport(approved.intent_id, ExecStatus.UNKNOWN_OUTCOME)
+        rerun = asyncio.run(
+            twap.built.run(restarted, approved, slices, first=first, handoff_ns=HANDOFF)
+        )
+        assert (rerun.end, rerun.sent) == (tools.TwapEnd.RESTART, stored.sent)
+        # The restarted engine never sends a stored key again, nor a slice it did not admit.
+        duplicate = asyncio.run(
+            restarted.dispatch_slice(approved, slices[2].key, D("0.005"), deadline_ns=deadline)
+        )
+        assert duplicate.status is ExecStatus.DUPLICATE
+        fresh = tool_rig.engine(intent, answer, twap=Twap())
+        with pytest.raises(ExecEngineError, match="EXEC_SLICE_NOT_ADMITTED"):
+            asyncio.run(fresh.dispatch_slice(approved, slices[3].key, D("0.005"), deadline_ns=deadline))
+        assert len(tool_rig.submits()) == 3
+        assert executed(tool_rig) <= approved.quantity
+        # A slice dispatch sets the engine's in-flight flag: its restart scan is then refused.
+>       with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ExecEngineError
+
+tests/unit/execution/test_execution_tools.py:1031: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:46:39.484635+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124616, "steps": {"snapshot": {"exit": 0, "seconds": 21.0, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices", "kind": "failed", "fingerprint": "31abd0d97c0a50b065f2df18d2ae3962a86a4b4ef22982422867ed8f2102930d", "lines": ["E       Failed: DID NOT RAISE ExecEngineError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+RED adhoc: pytest-B: 2 finding(s)

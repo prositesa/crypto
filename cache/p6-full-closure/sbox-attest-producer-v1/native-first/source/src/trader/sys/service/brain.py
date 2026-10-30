@@ -1,0 +1,295 @@
+"""B7 privileged factory bound by L8 production_ports, not a second Core factory.
+
+Actual CoreUID1001/group/paths are required. Missing IMAGE brainrun provisioning,
+compiled CLI tree pins, human account/model activation or SAFE BOX charter owner
+remain explicit unavailable capabilities. No secret/vault/DB or provider call.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import grp
+import os
+import stat
+from contextlib import suppress
+from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
+
+from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
+from trader.agent.brain.providers_state import provider_state_digest
+from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
+from trader.config.brain_keys import PACK_BAR_KEYS
+from trader.config.secret_scan import looks_like_secret
+from trader.marketdata.events import MarketEventKind
+from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+from trader.marketdata.session import MarketHub
+from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_cycle import production_cycle
+from trader.sys.service.brain_market import HubFacts
+from trader.sys.service.brain_packs import PackStore
+from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
+from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_specs import SPECS
+from trader_domain.clock import NS_PER_MS
+
+if TYPE_CHECKING:
+    from trader.agent.brain.cycle import BrainCycleEngine
+    from trader.config.settings import Settings
+    from trader.marketdata.events import EventSubscription
+    from trader_domain.clock import Clock
+    from trader_domain.clock_service import OwnedExchangeTime
+
+__all__ = (
+    "BrainFactory",
+    "BrainLog",
+    "BrainService",
+    "BrainServicePort",
+    "bind_market",
+    "production_brain",
+    "snapshot",
+)
+
+_CORE_UID = 1001
+_BRAIN_SOCKET = Path("/run/trader-brain/brain.sock")
+_DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+_PRIVATE_MODE = 0o700
+
+
+class BrainLog(Protocol):
+    def emit(self, event: str, **fields: str | int | None) -> None: ...
+
+
+class BrainServicePort(Protocol):
+    async def start(self) -> None: ...
+    async def close(self) -> None: ...
+
+
+class BrainFactory(Protocol):
+    def __call__(self, settings: Settings, clock: Clock, log: BrainLog) -> BrainServicePort: ...
+
+
+def _private_child(parent: Path, name: str) -> Path:
+    if parent.resolve(strict=True) != parent:
+        raise RuntimeRefusedError("BRAIN_STATE_PATH_REFUSED")
+    descriptor = os.open(parent, _DIRECTORY)
+    try:
+        held = os.fstat(descriptor)
+        if not stat.S_ISDIR(held.st_mode) or held.st_uid != _CORE_UID or held.st_mode & 0o022:
+            raise RuntimeRefusedError("BRAIN_STATE_OWNER_REFUSED")
+        with suppress(FileExistsError):
+            os.mkdir(name, _PRIVATE_MODE, dir_fd=descriptor)
+        child = os.open(name, _DIRECTORY, dir_fd=descriptor)
+        try:
+            actual = os.fstat(child)
+            if (
+                not stat.S_ISDIR(actual.st_mode)
+                or actual.st_uid != _CORE_UID
+                or stat.S_IMODE(actual.st_mode) != _PRIVATE_MODE
+            ):
+                raise RuntimeRefusedError("BRAIN_STATE_OWNER_REFUSED")
+            current = (parent / name).lstat()
+            if (current.st_dev, current.st_ino) != (actual.st_dev, actual.st_ino):
+                raise RuntimeRefusedError("BRAIN_STATE_PATH_REFUSED")
+            os.fsync(descriptor)
+        finally:
+            os.close(child)
+    finally:
+        os.close(descriptor)
+    return parent / name
+
+
+def _native_group() -> int:
+    if os.geteuid() != _CORE_UID:
+        raise RuntimeRefusedError("NATIVE_CORE_UID_REQUIRED")
+    try:
+        group = grp.getgrnam("brainrun").gr_gid
+    except KeyError:
+        raise RuntimeRefusedError("NATIVE_BRAINRUN_GROUP_REQUIRED") from None
+    if group not in {*os.getgroups(), os.getegid()}:
+        raise RuntimeRefusedError("NATIVE_BRAINRUN_MEMBERSHIP_REQUIRED")
+    parent = _BRAIN_SOCKET.parent
+    try:
+        resolved, info = parent.resolve(strict=True), parent.lstat()
+    except OSError:
+        # A missing IMAGE socket directory is a refusal, never created here.
+        raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED") from None
+    if resolved != parent:
+        raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED")
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != _CORE_UID
+        or info.st_gid != group
+        or stat.S_IMODE(info.st_mode) != BRAIN_PARENT_MODE
+    ):
+        raise RuntimeRefusedError("NATIVE_BRAIN_SOCKET_PARENT_REQUIRED")
+    return group
+
+
+class BrainService:
+    def __init__(
+        self,
+        runtime: BrainRuntime,
+        server: BrainServer,
+        journal: BrainJournal,
+        log: BrainLog,
+        *,
+        packs: PackStore | None = None,
+        admin: BrainAdmin | None = None,
+        settings_file: SettingsFile | None = None,
+    ) -> None:
+        self.runtime, self.server = runtime, server
+        self._journal, self._log = journal, log
+        self._packs = packs
+        self.admin = admin
+        self._settings_file = settings_file
+        self._cycle: BrainCycleEngine | None = None
+        self._events: EventSubscription | None = None
+        self._event_task: asyncio.Task[None] | None = None
+        self._closed = False
+        self.pack_builder: PackBuilder | None = None
+        self._exchange_time: OwnedExchangeTime | None = None
+
+    def bind_market(
+        self, hub: object, policy: PackPolicy, exchange_time: OwnedExchangeTime
+    ) -> None:
+        if self.pack_builder is not None or self._closed:
+            raise RuntimeRefusedError("MARKET_ALREADY_BOUND_OR_CLOSED")
+        # Native type check belongs to privileged composition, not a caller True.
+        if type(hub) is not MarketHub:
+            raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
+        self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        self._exchange_time = exchange_time
+        if self._settings_file is not None and self._packs is not None:
+            self._cycle = production_cycle(
+                self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs
+            )
+            if self.admin is not None:
+                self.admin.bind_cycle_wake(self._cycle.wake)
+            # Notifications only wake a fresh owned-clock/Hub read. No event DTO
+            # is interpreted as readiness or evidence; queue loss stays counted.
+            self._events = hub.subscribe_events(
+                (MarketEventKind.HEALTH, MarketEventKind.GLOBAL, MarketEventKind.INVALIDATED),
+                None,
+                8,
+                FeedPolicy.CONFLATE_BY_KEY,
+            )
+
+    def build_current_pack(self, symbols: tuple[str, ...]) -> PackBuild:
+        if self._closed or self._exchange_time is None:
+            raise RuntimeRefusedError("EXCHANGE_CLOCK_OWNER_UNAVAILABLE")
+        reading = self._exchange_time.corrected_utc_ns()
+        if type(reading) is not int or not 0 <= reading <= MAX_INT64:
+            raise RuntimeRefusedError("EXCHANGE_CLOCK_READING_REFUSED")
+        return self.build_pack(reading // NS_PER_MS, symbols)
+
+    def build_pack(self, as_of_exch_ms: int, symbols: tuple[str, ...]) -> PackBuild:
+        if self._closed or self.pack_builder is None or self._packs is None:
+            raise RuntimeRefusedError("PACK_OWNER_UNAVAILABLE")
+        result = self.pack_builder.build(as_of_exch_ms, symbols)
+        if result.pack is not None:
+            self._packs.put(result.pack)
+        return result
+
+    async def _market_events(self) -> None:
+        events, cycle = self._events, self._cycle
+        if events is None or cycle is None:
+            raise RuntimeRefusedError("CYCLE_EVENT_OWNER_UNAVAILABLE")
+        try:
+            while not self._closed:
+                await events.get()
+                cycle.wake()
+        except FeedClosedError:
+            self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
+            await cycle.close()
+
+    async def start(self) -> None:
+        try:
+            await self.runtime.start()
+            await self.server.start()
+            if self._cycle is not None:
+                await self._cycle.start()
+                self._event_task = asyncio.create_task(self._market_events())
+            self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
+        except BaseException:
+            await self.close()
+            raise
+
+    async def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        self.pack_builder = None
+        self._exchange_time = None
+        if self._events is not None:
+            self._events.close()
+        task, self._event_task = self._event_task, None
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        try:
+            if self._cycle is not None:
+                await self._cycle.close()
+            await self.runtime.close()
+        finally:
+            try:
+                await self.server.close()
+            finally:
+                try:
+                    if self._packs is not None:
+                        self._packs.close()
+                finally:
+                    try:
+                        if self.admin is not None:
+                            self.admin.close()
+                    finally:
+                        self._journal.close()
+
+
+def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
+    group = _native_group()
+    policy, models = snapshot(settings)
+    brain_directory = _private_child(settings.bootstrap.data_path(), "brain")
+    directory = _private_child(brain_directory, "journal")
+    journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
+    packs = None
+    settings_file = None
+    try:
+        packs = PackStore(_private_child(brain_directory, "packs"))
+        runtime = BrainRuntime(
+            journal,
+            clock,
+            policy,
+            SPECS,
+            models,
+            prompt_guard=looks_like_secret,
+            charter_hash=None,
+        )
+        runtime.bind_invocations(CoreInvocationProducer(journal, clock))
+        settings_file = SettingsFile(brain_directory, journal, settings)
+        admin = BrainAdmin(settings, runtime, settings_file)
+        server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
+        return BrainService(
+            runtime, server, journal, log, packs=packs, admin=admin, settings_file=settings_file
+        )
+    except BaseException:
+        try:
+            if packs is not None:
+                packs.close()
+        finally:
+            try:
+                if settings_file is not None:
+                    settings_file.close()
+            finally:
+                journal.close()
+        raise
+
+
+def bind_market(
+    service: BrainService, settings: Settings, hub: object, exchange_time: OwnedExchangeTime
+) -> None:
+    service.bind_market(
+        hub,
+        PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values())),
+        exchange_time,
+    )

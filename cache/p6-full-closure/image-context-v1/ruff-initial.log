@@ -1,0 +1,582 @@
+line-too-long: Line too long (111 > 100)
+  --> scripts\deploy\build_image_context.py:62:101
+   |
+61 | def _canonical(value: object) -> bytes:
+62 |     return (json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+   |                                                                                                     ^^^^^^^^^^^
+
+line-too-long: Line too long (124 > 100)
+   --> scripts\deploy\build_image_context.py:110:101
+    |
+108 |         info = rm.inspect_wheel(name, data, target)
+109 |         pin = rows.get(info.distribution)
+110 |         if pin is None or info.distribution in selected or info.version != pin.version or rm.digest(data) not in pin.hashes:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+111 |             raise ContextError("wheel identity or locked hash refused")
+112 |         selected.add(info.distribution)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> scripts\deploy\build_image_context.py:135:101
+    |
+133 |         output["safe-box-wheels/" + name] = data
+134 |     output[MANIFEST] = _canonical({
+135 |         "format": "trader.image-context.v1", "target": {"python": target.python, "platform": target.platform},
+    |                                                                                                     ^^^^^^^^^^
+136 |         "source": {"head": source_head, "inventory_sha256": rm.digest(_canonical(pins)), "files": len(pins)},
+137 |         "lock_sha256": rm.digest(lock),
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> scripts\deploy\build_image_context.py:136:101
+    |
+134 |     output[MANIFEST] = _canonical({
+135 |         "format": "trader.image-context.v1", "target": {"python": target.python, "platform": target.platform},
+136 |         "source": {"head": source_head, "inventory_sha256": rm.digest(_canonical(pins)), "files": len(pins)},
+    |                                                                                                     ^^^^^^^^^
+137 |         "lock_sha256": rm.digest(lock),
+138 |         "files": {name: {"sha256": rm.digest(data), "size": len(data)} for name, data in sorted(output.items())},
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> scripts\deploy\build_image_context.py:138:101
+    |
+136 |         "source": {"head": source_head, "inventory_sha256": rm.digest(_canonical(pins)), "files": len(pins)},
+137 |         "lock_sha256": rm.digest(lock),
+138 |         "files": {name: {"sha256": rm.digest(data), "size": len(data)} for name, data in sorted(output.items())},
+    |                                                                                                     ^^^^^^^^^^^^^
+139 |     })
+140 |     return dict(sorted(output.items()))
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> scripts\deploy\build_image_context.py:144:101
+    |
+143 | def _reparse(info: os.stat_result) -> bool:
+144 |     return bool(getattr(info, "st_file_attributes", 0) & _REPARSE_POINT) or bool(getattr(info, "st_reparse_tag", 0))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (114 > 100)
+   --> scripts\deploy\build_image_context.py:159:101
+    |
+158 | def _identity(info: os.stat_result) -> tuple[int, ...]:
+159 |     return info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    |                                                                                                     ^^^^^^^^^^^^^^
+
+line-too-long: Line too long (142 > 100)
+   --> scripts\deploy\build_image_context.py:169:101
+    |
+167 | …True)
+168 | …
+169 | …2, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+170 | …
+171 | …0x00200000, None)
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> scripts\deploy\build_image_context.py:185:101
+    |
+183 | def _read(path: Path, maximum: int) -> bytes:
+184 |     before = path.lstat()
+185 |     if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or _reparse(before) or not 0 <= before.st_size <= maximum:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+186 |         raise ContextError("regular frozen input required")
+187 |     descriptor = _open_read(path)
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> scripts\deploy\build_image_context.py:199:101
+    |
+197 |             chunks.append(chunk)
+198 |             remaining -= len(chunk)
+199 |         if _identity(before) != _identity(os.fstat(descriptor)) or _identity(before) != _identity(path.lstat()):
+    |                                                                                                     ^^^^^^^^^^^^
+200 |             raise ContextError("frozen input changed while reading")
+201 |         return b"".join(chunks)
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> scripts\deploy\build_image_context.py:231:101
+    |
+229 | def _source(directory: Path, inventory: bytes) -> tuple[str, dict[str, bytes]]:
+230 |     value = rm.json_object(inventory, rm.MAX_LOCK)
+231 |     if set(value) not in ({"head", "files"}, {"head", "files", "archive_sha256"}) or type(value["files"]) is not dict:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+232 |         raise ContextError("frozen tracked inventory required")
+233 |     head, pins = value["head"], cast("dict[str, object]", value["files"])
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> scripts\deploy\build_image_context.py:234:101
+    |
+232 |         raise ContextError("frozen tracked inventory required")
+233 |     head, pins = value["head"], cast("dict[str, object]", value["files"])
+234 |     if type(head) is not str or _COMMIT.fullmatch(head) is None or not pins or len(pins) > MAX_SOURCE_FILES:
+    |                                                                                                     ^^^^^^^^
+235 |         raise ContextError("frozen tracked inventory identity refused")
+236 |     if "archive_sha256" in value and (type(value["archive_sha256"]) is not str or _SHA256.fullmatch(value["archive_sha256"]) is None):
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> scripts\deploy\build_image_context.py:236:101
+    |
+234 |     if type(head) is not str or _COMMIT.fullmatch(head) is None or not pins or len(pins) > MAX_SOURCE_FILES:
+235 |         raise ContextError("frozen tracked inventory identity refused")
+236 |     if "archive_sha256" in value and (type(value["archive_sha256"]) is not str or _SHA256.fullmatch(value["archive_sha256"]) is None):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+237 |         raise ContextError("frozen archive digest refused")
+238 |     expected_dirs = set()
+    |
+
+path-constructor-current-directory: [*] Do not pass the current directory explicitly to `Path`
+   --> scripts\deploy\build_image_context.py:243:99
+    |
+241 |         if type(expected) is not str or _SHA256.fullmatch(expected) is None:
+242 |             raise ContextError("frozen source pin refused")
+243 |         expected_dirs.update(parent.as_posix() for parent in Path(name).parents if parent != Path("."))
+    |                                                                                                   ^^^
+244 |     actual, directories = _scan(directory)
+245 |     if actual != set(pins) or directories != expected_dirs:
+    |
+help: Remove the current directory argument
+    |
+242 |             raise ContextError("frozen source pin refused")
+    -         expected_dirs.update(parent.as_posix() for parent in Path(name).parents if parent != Path("."))
+243 +         expected_dirs.update(parent.as_posix() for parent in Path(name).parents if parent != Path())
+244 |     actual, directories = _scan(directory)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> scripts\deploy\build_image_context.py:243:101
+    |
+241 |         if type(expected) is not str or _SHA256.fullmatch(expected) is None:
+242 |             raise ContextError("frozen source pin refused")
+243 |         expected_dirs.update(parent.as_posix() for parent in Path(name).parents if parent != Path("."))
+    |                                                                                                     ^^^
+244 |     actual, directories = _scan(directory)
+245 |     if actual != set(pins) or directories != expected_dirs:
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> scripts\deploy\build_image_context.py:261:101
+    |
+259 | def _wheels(directory: Path) -> dict[str, bytes]:
+260 |     files, directories = _scan(directory)
+261 |     if directories or len(files) != len(SAFEBOX_REQUIREMENTS) or any(not name.endswith(".whl") or "/" in name for name in files):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+262 |         raise ContextError("flat exact wheelhouse required")
+263 |     return {name: _read(directory / name, rm.MAX_MEMBER) for name in sorted(files)}
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> scripts\deploy\build_image_context.py:285:101
+    |
+283 |     rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+284 |     rename.restype = ctypes.c_int
+285 |     if rename(_AT_FDCWD, os.fsencode(stage), _AT_FDCWD, os.fsencode(destination), _RENAME_NOREPLACE):
+    |                                                                                                     ^
+286 |         if ctypes.get_errno() == errno.EEXIST:
+287 |             raise ContextError("new output directory required")
+    |
+
+line-too-long: Line too long (148 > 100)
+   --> scripts\deploy\build_image_context.py:294:101
+    |
+292 | …
+293 | …
+294 | …ot stat.S_ISDIR(info.st_mode) or _reparse(info) or (info.st_dev, info.st_ino) != identity:
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+295 | …)
+296 | …d target before recursive removal.
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> scripts\deploy\build_image_context.py:300:101
+    |
+300 | def build_context(source: Path, inventory: Path, wheelhouse: Path, destination: Path, target: rm.Target) -> Path:
+    |                                                                                                     ^^^^^^^^^^^^^
+301 |     """Materialize only a new context; compare all frozen inputs before AND after copying."""
+302 |     source, wheelhouse = _directory(source), _directory(wheelhouse)
+    |
+
+line-too-long: Line too long (163 > 100)
+   --> scripts\deploy\build_image_context.py:323:101
+    |
+321 | …
+322 | …
+323 | …ource(source, before_inventory) != (head, before_source) or _wheels(wheelhouse) != before_wheels:
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+324 | …xt copy")
+325 | …
+    |
+
+path-constructor-current-directory: [*] Do not pass the current directory explicitly to `Path`
+   --> scripts\deploy\build_image_context.py:329:98
+    |
+327 | …         raise ContextError("output parent changed")
+328 | …     staged_files, staged_dirs = _scan(stage)
+329 | …     expected_dirs = {p.as_posix() for name in files for p in Path(name).parents if p != Path(".")}
+    |                                                                                                ^^^
+330 | …     if staged_files != set(files) or staged_dirs != expected_dirs or any(_read(stage / name, rm.MAX_MEMBER) != data for name, data …
+331 | …         raise ContextError("written context differs from verified bytes")
+    |
+help: Remove the current directory argument
+    |
+328 |         staged_files, staged_dirs = _scan(stage)
+    -         expected_dirs = {p.as_posix() for name in files for p in Path(name).parents if p != Path(".")}
+329 +         expected_dirs = {p.as_posix() for name in files for p in Path(name).parents if p != Path()}
+330 |         if staged_files != set(files) or staged_dirs != expected_dirs or any(_read(stage / name, rm.MAX_MEMBER) != data for name, data in files.items()):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> scripts\deploy\build_image_context.py:329:101
+    |
+327 | …         raise ContextError("output parent changed")
+328 | …     staged_files, staged_dirs = _scan(stage)
+329 | …     expected_dirs = {p.as_posix() for name in files for p in Path(name).parents if p != Path(".")}
+    |                                                                                                   ^^
+330 | …     if staged_files != set(files) or staged_dirs != expected_dirs or any(_read(stage / name, rm.MAX_MEMBER) != data for name, data …
+331 | …         raise ContextError("written context differs from verified bytes")
+    |
+
+line-too-long: Line too long (153 > 100)
+   --> scripts\deploy\build_image_context.py:330:101
+    |
+328 | …
+329 | … in Path(name).parents if p != Path(".")}
+330 | …ted_dirs or any(_read(stage / name, rm.MAX_MEMBER) != data for name, data in files.items()):
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+331 | …verified bytes")
+332 | …
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> scripts\deploy\build_image_context.py:349:101
+    |
+347 |     args = parser.parse_args(argv)
+348 |     try:
+349 |         result = build_context(args.source, args.inventory, args.wheelhouse, args.output, rm.Target("cp314", args.platform))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+350 |     except (ContextError, rm.BundleError, OSError, AttributeError):
+351 |         sys.stderr.write("image context refused\n")
+    |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\deploy\test_image_context.py:18:21
+   |
+16 | import zipfile
+17 | from dataclasses import dataclass
+18 | from pathlib import Path
+   |                     ^^^^
+19 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\deploy\test_image_context.py:69:101
+   |
+67 | @pytest.fixture
+68 | def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
+69 |     wheels = {name: wheel(name, payload={"synthetic.data": b"not an approved package\n"}) for name in WHEEL_NAMES}
+   |                                                                                                     ^^^^^^^^^^^^^^
+70 |     lock = synthetic_lock(wheels)
+71 |     source = {"deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii") for name in build.ROUTER_FILES}
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\deploy\test_image_context.py:71:101
+   |
+69 |     wheels = {name: wheel(name, payload={"synthetic.data": b"not an approved package\n"}) for name in WHEEL_NAMES}
+70 |     lock = synthetic_lock(wheels)
+71 |     source = {"deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii") for name in build.ROUTER_FILES}
+   |                                                                                                     ^^^^^^^^^^^^^^^
+72 |     source[build.SAFEBOX_LOCK] = lock
+73 |     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
+   |
+
+line-too-long: Line too long (162 > 100)
+  --> tests\unit\deploy\test_image_context.py:89:101
+   |
+87 | …
+88 | …
+89 | …e: rm.digest(data) for name, data in synthetic.source.items()}}, sort_keys=True).encode("ascii"))
+   |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 | …
+   |
+
+line-too-long: Line too long (121 > 100)
+  --> tests\unit\deploy\test_image_context.py:94:101
+   |
+93 | def file_bytes(directory: Path) -> dict[str, bytes]:
+94 |     return {path.relative_to(directory).as_posix(): path.read_bytes() for path in directory.rglob("*") if path.is_file()}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\deploy\test_image_context.py:97:101
+   |
+97 | def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(synthetic: SyntheticData) -> None:
+   |                                                                                                     ^^^^^^^^^
+98 |     output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+99 |     expected = set(build.ROUTER_FILES) | {build.MANIFEST, "safe-box-wheels/safebox.lock"} | {"safe-box-wheels/" + name for name in WHE…
+   |
+
+line-too-long: Line too long (143 > 100)
+   --> tests\unit\deploy\test_image_context.py:99:101
+    |
+ 97 | …_locked_arm_wheels(synthetic: SyntheticData) -> None:
+ 98 | …etic.wheels, TARGET, source_head=HEAD)
+ 99 | …, "safe-box-wheels/safebox.lock"} | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+100 | …
+101 | …thetic.source[build.SAFEBOX_LOCK]
+    |
+
+line-too-long: Line too long (145 > 100)
+   --> tests\unit\deploy\test_image_context.py:108:101
+    |
+106 | …ource)
+107 | ….source[build.SAFEBOX_LOCK])
+108 | …st(data), "size": len(data)} for name, data in output.items() if name != build.MANIFEST}
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+109 | …me", "keys", "transcripts"} for name in output for part in name.split("/"))
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> tests\unit\deploy\test_image_context.py:109:101
+    |
+107 | …nthetic.source[build.SAFEBOX_LOCK])
+108 | …rm.digest(data), "size": len(data)} for name, data in output.items() if name != build.MANIFEST}
+109 | …s", "home", "keys", "transcripts"} for name in output for part in name.split("/"))
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\deploy\test_image_context.py:112:101
+    |
+112 | def test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes(tmp_path: Path, synthetic: SyntheticData) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+113 |     original = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+114 |     reordered = build.context_files(dict(reversed(tuple(synthetic.source.items()))), dict(reversed(tuple(synthetic.wheels.items()))),…
+    |
+
+line-too-long: Line too long (159 > 100)
+   --> tests\unit\deploy\test_image_context.py:114:101
+    |
+112 | …entical_bytes(tmp_path: Path, synthetic: SyntheticData) -> None:
+113 | …heels, TARGET, source_head=HEAD)
+114 | …c.source.items()))), dict(reversed(tuple(synthetic.wheels.items()))), TARGET, source_head=HEAD)
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+115 | …
+116 | …
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\deploy\test_image_context.py:129:101
+    |
+129 | @pytest.mark.parametrize("name", ["../escape", "/absolute", "bad\\path", ".git/config", ".cache/data", "x/.env", "a/../b"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+130 | def test_pure_source_rejects_unsafe_or_private_inventory_names(synthetic: SyntheticData, name: str) -> None:
+131 |     source = dict(synthetic.source)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\deploy\test_image_context.py:130:101
+    |
+129 | @pytest.mark.parametrize("name", ["../escape", "/absolute", "bad\\path", ".git/config", ".cache/data", "x/.env", "a/../b"])
+130 | def test_pure_source_rejects_unsafe_or_private_inventory_names(synthetic: SyntheticData, name: str) -> None:
+    |                                                                                                     ^^^^^^^^
+131 |     source = dict(synthetic.source)
+132 |     source[name] = b"synthetic"
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\deploy\test_image_context.py:160:101
+    |
+158 |         wheels["extra-1.0-py3-none-any.whl"] = wheel("extra-1.0-py3-none-any.whl")
+159 |     elif change == "hash":
+160 |         wheels[WHEEL_NAMES[0]] = wheel(WHEEL_NAMES[0], payload={"synthetic.data": b"modified valid ZIP"})
+    |                                                                                                     ^^^^^
+161 |     else:
+162 |         del wheels[WHEEL_NAMES[0]]
+    |
+
+line-too-long: Line too long (208 > 100)
+   --> tests\unit\deploy\test_image_context.py:168:101
+    |
+168 | …cffi-2.1.1-cp313-cp313-manylinux_2_17_aarch64.whl", "unapproved-2.1.1-py3-none-any.whl", "cffi-2.1.2-py3-none-any.whl"])
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+169 | …thetic_hash(tmp_path: Path, synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch, wrong: str) -> None:
+170 | …
+    |
+
+line-too-long: Line too long (195 > 100)
+   --> tests\unit\deploy\test_image_context.py:169:101
+    |
+168 | …hl", "cffi-2.1.1-cp313-cp313-manylinux_2_17_aarch64.whl", "unapproved-2.1.1-py3-none-any.whl", "cffi-2.1.2-py3-none-any.whl"])
+169 | …ng_synthetic_hash(tmp_path: Path, synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch, wrong: str) -> None:
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+170 | …est.
+171 | …
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\deploy\test_image_context.py:181:101
+    |
+181 | def test_product_target_does_not_expand_l10_or_allow_another_arm_baseline(synthetic: SyntheticData) -> None:
+    |                                                                                                     ^^^^^^^^
+182 |     with pytest.raises(build.ContextError, match="CCR2116 ARM"):
+183 |         build.context_files(synthetic.source, synthetic.wheels, rm.Target("cp314", "manylinux_2_34_aarch64"), source_head=HEAD)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\deploy\test_image_context.py:183:101
+    |
+181 | def test_product_target_does_not_expand_l10_or_allow_another_arm_baseline(synthetic: SyntheticData) -> None:
+182 |     with pytest.raises(build.ContextError, match="CCR2116 ARM"):
+183 |         build.context_files(synthetic.source, synthetic.wheels, rm.Target("cp314", "manylinux_2_34_aarch64"), source_head=HEAD)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+184 |     with pytest.raises(rm.BundleError):
+185 |         rm.Target("cp314", "manylinux_2_41_x86_64")
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> tests\unit\deploy\test_image_context.py:188:101
+    |
+188 | …o_a_matching_lock(synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+189 | …
+190 | …HEEL_NAMES[0]])) as original, zipfile.ZipFile(stream, "w") as modified:
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\deploy\test_image_context.py:190:101
+    |
+188 | def test_record_verification_is_required_in_addition_to_a_matching_lock(synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch) ->…
+189 |     stream = io.BytesIO()
+190 |     with zipfile.ZipFile(io.BytesIO(synthetic.wheels[WHEEL_NAMES[0]])) as original, zipfile.ZipFile(stream, "w") as modified:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+191 |         for info in original.infolist():
+192 |             content = b"changed without RECORD update" if info.filename == "synthetic.data" else original.read(info)
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\deploy\test_image_context.py:192:101
+    |
+190 |     with zipfile.ZipFile(io.BytesIO(synthetic.wheels[WHEEL_NAMES[0]])) as original, zipfile.ZipFile(stream, "w") as modified:
+191 |         for info in original.infolist():
+192 |             content = b"changed without RECORD update" if info.filename == "synthetic.data" else original.read(info)
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+193 |             modified.writestr(info, content)
+194 |     wheels = dict(synthetic.wheels)
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\deploy\test_image_context.py:204:101
+    |
+203 | @pytest.mark.parametrize("change", ["extra", "empty-directory", "missing", "digest"])
+204 | def test_frozen_directory_must_match_every_inventory_entry(tmp_path: Path, synthetic: SyntheticData, change: str) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+205 |     paths = materialize(tmp_path, synthetic)
+206 |     tracked = paths.source / "deploy/router/brain_startup.py"
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\deploy\test_image_context.py:222:101
+    |
+221 | @pytest.mark.parametrize("change", ["extra", "missing", "directory", "not-wheel"])
+222 | def test_disk_wheelhouse_is_flat_exact_and_complete(tmp_path: Path, synthetic: SyntheticData, change: str) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^
+223 |     paths = materialize(tmp_path, synthetic)
+224 |     if change == "extra":
+    |
+
+line-too-long: Line too long (175 > 100)
+   --> tests\unit\deploy\test_image_context.py:237:101
+    |
+236 | …itten-output"])
+237 | …aging(tmp_path: Path, synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch, changed: str) -> None:
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+238 | …
+239 | …
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\unit\deploy\test_image_context.py:264:101
+    |
+263 | …"race"])
+264 | …h: Path, synthetic: SyntheticData, monkeypatch: pytest.MonkeyPatch, kind: str) -> None:
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265 | …
+266 | …
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_image_context.py:284:9
+    |
+282 |         assert output.read_bytes() == b"existing"
+283 |     else:
+284 |         assert output.is_dir() and not list(output.iterdir())
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+285 |     assert not list(tmp_path.glob(".output.stage-*"))
+    |
+help: Break down assertion into multiple parts
+    |
+283 |     else:
+    -         assert output.is_dir() and not list(output.iterdir())
+284 +         assert output.is_dir()
+285 +         assert not list(output.iterdir())
+286 |     assert not list(tmp_path.glob(".output.stage-*"))
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\deploy\test_image_context.py:288:101
+    |
+288 | def test_output_must_not_modify_frozen_input_directories(tmp_path: Path, synthetic: SyntheticData) -> None:
+    |                                                                                                     ^^^^^^^
+289 |     paths = materialize(tmp_path, synthetic)
+290 |     for destination in (paths.source / "output", paths.wheelhouse / "output"):
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\deploy\test_image_context.py:296:101
+    |
+295 | @pytest.mark.parametrize("kind", ["source-symlink", "parent-symlink", "hardlink", "output-symlink"])
+296 | def test_links_cannot_redirect_inputs_or_output(tmp_path: Path, synthetic: SyntheticData, kind: str) -> None:
+    |                                                                                                     ^^^^^^^^^
+297 |     paths = materialize(tmp_path, synthetic)
+298 |     tracked = paths.source / "deploy/router/brain_startup.py"
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\deploy\test_image_context.py:322:101
+    |
+322 | def test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock(tmp_path: Path, synthetic: SyntheticData) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+323 |     paths = materialize(tmp_path, synthetic)
+324 |     script = PROJECT_ROOT / "scripts/deploy/build_image_context.py"
+    |
+
+line-too-long: Line too long (145 > 100)
+   --> tests\unit\deploy\test_image_context.py:325:101
+    |
+323 | …
+324 | …ontext.py"
+325 | …-B", str(script), "--help"], cwd=tmp_path, capture_output=True, check=False, timeout=20)
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+326 | …
+327 | …t
+    |
+
+line-too-long: Line too long (233 > 100)
+   --> tests\unit\deploy\test_image_context.py:328:101
+    |
+326 | …
+327 | …
+328 | …entory", str(paths.inventory), "--wheelhouse", str(paths.wheelhouse), "--output", str(tmp_path / "output"), "--platform", TARGET.platform]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+329 | …20)
+330 | …
+    |
+
+Found 55 errors.
+[*] 3 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

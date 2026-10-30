@@ -1,0 +1,65 @@
+{
+  "source": {
+    "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+    "src/trader_safebox/gate/attest.py": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+    "tests/safebox/attestd/test_sbox_client.py": "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94",
+    "tests/safebox/gate/test_attest.py": "b0f310e14fe71250210cb4dad09e40c758531221ca7eec83f6047ffe136efc85"
+  },
+  "source_LF_bytes_exact": true,
+  "manifest_added_FILE_only": [
+    "src/trader_safebox/attestd/sbox_client.py",
+    "src/trader_safebox/gate/attest.py",
+    "tests/safebox/attestd/test_sbox_client.py",
+    "tests/safebox/gate/test_attest.py"
+  ],
+  "scope_NET_grants": [
+    "imports socket",
+    "calls sock_connect",
+    "calls sock_sendall",
+    "calls sock_recv"
+  ],
+  "previous_metadata_preimage_sha256": {
+    "MANIFEST": "d13614e42050db5afba74129aefffb69ea8e5b068f8559e5f4f0129c54ff2289",
+    "scope_sb": "8f0ccf235ac9da61dd20c7a963623295cec57cf93b3097aa32379d37cb49605c"
+  },
+  "metadata_checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\architecture\\rules\\scope_sb.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\architecture\\rules\\scope_sb.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "native_status": "UNRUN",
+  "remaining": [
+    "ROOT integrate actual SI5 table dispatch/AcceptedConnection and factory registration on existing Seams.attest_handlers; no Claude5 source edited",
+    "Genuine SI7 stored charter producer absent: None remains CHARTER_UNAVAILABLE, no fabricated charter/human act",
+    "Actual IMAGE PA mode/P0 target acceptance and fixed RO link/attest owner/mode provisioning remain required; PA2 actual key owner absent -> explicit HELD before metadata/socket I/O, no fallback",
+    "ROOT full runtime factory still requires authoritative account binding producer and trusted local attestation/helper-cleanup time budgets; default __main__ still HELD78",
+    "SI5 bound-state/genesis initialization remains its existing startup responsibility; attest_v1 evidence table does not register authority, consume call_ids, or implement registration policy",
+    "Actual approval-mismatch SECURITY_EVENT/SI freeze integration belongs to SI5 composition; mismatch already refuses before any row/ACK",
+    "ROOT grants/MANIFEST/import checks, Linux native new controls, integrated review/gates/target/release/deploy/wholephase acceptance remain open"
+  ]
+}

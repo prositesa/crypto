@@ -1,0 +1,16 @@
+{
+  "source": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "reviewer": "/root/p8_provider_audit",
+  "status": "CLOSED0",
+  "remaining_findings": [],
+  "disposition": [
+    "R1 fixed immutable compressed bytes hashed and parsed",
+    "R2 fixed strict complete tar blocks with bounded zero tail",
+    "R3 explicit zlib error handling, old native control already passed"
+  ],
+  "files_sha256": {
+    "scripts/qualify_agy_artifact.py": "5ba51eeb39bbb6c2f4252ac78599c8e315e2dc6e2435936ae48015638079f623",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py": "a5bb9bad60e57a59bb450ced9cb7ac92a059888b1d1c69c6602d94ae8d416d16"
+  },
+  "limits": "read-only source review; not a gate/runtime/phase8 pass"
+}

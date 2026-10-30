@@ -1,0 +1,112 @@
+{
+  "head": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "archive_sha256": "eb0882d3e1aaf7b45589ad6ed296c5144737b138f14ae8f7c179920866b917bf",
+  "file_count": 1636,
+  "label": "P8-ARTIFACT-ARCH-1c672",
+  "selectors": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "RED_OR_UNQUALIFIED",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-1c672a0d8\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-ARTIFACT-ARCH-1c672",
+    "--",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": -1,
+  "exit": 1,
+  "seconds": 310.7446634999942,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-ARTIFACT-ARCH-1c672",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+    ],
+    "started_utc": "2026-10-30T02:22:32.522273+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 139108,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 14.8,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 289.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1234
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+              "kind": "failed",
+              "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e",
+              "lines": [
+                "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+                "E",
+                "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+                "E",
+                "E         Full diff:",
+                "E         - []",
+                "E         + [",
+                "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+                "E         + ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "e878813bae87fa1ccb6e1e6ae0b9b71dcdc5687fd667cc8d18e540b58cd68b99"
+}

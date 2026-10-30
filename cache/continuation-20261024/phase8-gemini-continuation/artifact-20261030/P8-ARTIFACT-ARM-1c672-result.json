@@ -1,0 +1,56 @@
+{
+  "source": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "file_count": 1636,
+  "archive_sha256": "eb0882d3e1aaf7b45589ad6ed296c5144737b138f14ae8f7c179920866b917bf",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "target": "trader-test172.31.0.3",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-1c672a0d8\\scripts\\linux_gate.py",
+    "router-pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-ARTIFACT-ARM-1c672",
+    "--",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "exit": 3,
+  "seconds": 1.7163458000286482,
+  "after": [],
+  "summary": {
+    "label": "P8-ARTIFACT-ARM-1c672",
+    "head": "unknown",
+    "job": {
+      "mode": "pytest",
+      "leg": "B",
+      "args": [
+        "tests/unit/scaffold/test_qualify_agy_artifact.py"
+      ],
+      "floor": 1
+    },
+    "router": {
+      "host": "trader@172.31.0.3",
+      "run": "/data/test-runs/P8-ARTIFACT-ARM-1c672-20261030T022229Z",
+      "removed": true
+    },
+    "pack": {
+      "files": 0,
+      "directories": 1,
+      "skipped": 0,
+      "refused": {}
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": []
+    },
+    "verdict": "INFRA",
+    "findings": [
+      "no result came back from the router"
+    ]
+  },
+  "qualified": false,
+  "log_sha256": "f5ee8a361ceea0a8d3ceacc5029871dc7847ba29d182902904cec8e2d3c0ac72"
+}

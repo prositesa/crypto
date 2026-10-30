@@ -1,0 +1,79 @@
+# Phase 8: Gemini provider — acceptance report
+
+Status: **OPEN**. Owner: ROOT Codex01a187fc / win-naji (user, 2026-10-30).
+Independent work continues while Claude owns Phase5 and Kimi Code owns Phase6.
+This report distinguishes the retained provider foundation from complete runtime acceptance.
+
+## Retained foundation
+
+The old `codex/p8-gemini-provider` head `7e065044e` is an ancestor of main. Its bounded
+preparation and vendor-fact evidence remains in the existing
+`.cache/continuation-20261024/phase8-gemini-continuation/` directory.
+
+PR46 additionally delivered the shared Claude/Gemini parser, fixture, account-oracle,
+canary and status foundation. Its actual ordinary merge is `9777d0c02`; the qualified
+frozen source `1afc31585` passed **A40919 + B40919**, with no failures, errors, skips or
+deselections, all tools and integrated review closed. See the Phase7 report for exact
+source/archive identities and retained failures. This evidence is reused, not rerun or
+presented as whole-Phase8 acceptance.
+
+## Official Linux-arm64 artifact prerequisite
+
+The official repository links Google's installer:
+[Antigravity CLI](https://github.com/google-antigravity/antigravity-cli).
+The downloaded [installer](https://antigravity.google/cli/install.sh), inspected as data,
+points to a platform release manifest. Its observed Linux-arm64 manifest declares **1.4.10**.
+The existing 2026-10-29 approval permits preparing the current replacement for unavailable1.3.5.
+
+The [Google artifact](https://storage.googleapis.com/antigravity-public/antigravity-cli/1.4.10-5501573669978112/linux-arm/cli_linux_arm64.tar.gz)
+was downloaded to canonical project cache and matches the manifest's SHA512 exactly:
+
+- Archive: 63,116,831 bytes, SHA256
+  `107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba`.
+- Archive inventory: exactly one regular `antigravity` file, mode0755, 221,204,856 bytes.
+- Executable bytes: SHA256
+  `e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc`.
+- Static header: ELF64, little-endian, AArch64183, ET_DYN; interpreter
+  `/lib/ld-linux-aarch64.so.1`.
+
+This is vendor-download and static-format qualification. The installer and executable were
+not run; the runtime version, production tree pin, account custody and CLI compatibility
+remain unqualified. No SPECS/deciders pin was changed. That change must be coupled to the
+actual B10 image/release integration with Kimi. Existing1.3.5 captures are not relabelled as1.4.10.
+
+Evidence: existing `phase8-gemini-continuation/artifact-20261030/`, including original installer,
+vendor manifest, fetch/download receipts, archive inventory and `artifact-qualified.json`.
+The large vendor archive/binary stay local under canonical cache: the existing sync suffix
+and25MiB limits exclude them. Small provenance/receipts are eligible for sync; no filters are
+overridden and no binary is split to evade them.
+
+## Repeatable local qualifier
+
+The exclusively claimed `scripts/qualify_agy_artifact.py` checks a supplied manifest and
+download without networking, installation, extraction to the filesystem or process execution.
+It checks vendor SHA512 before inspecting gzip/tar; bounds compressed/decompressed/content
+sizes; refuses duplicate manifest keys, links, paths, extra entries, wrong modes and wrong
+ELF architecture; and hashes the source again after inspection. Output is a static candidate
+inventory, never a production release-tree algorithm or runtime-ready claim.
+
+Source AST, literal selector/reserved-name preflight, Ruff check/format and strict mypy pass.
+First frozen source d9945917f passed native B45 with zero other outcomes; all1636 files, ZIP9926c721 and image identity held. Integrated review is **OPEN3** (ABA source mixing, skipped malformed tar tails, uncaught deflate errors); five new regression cases precede the repair. PR53 remains DRAFT. Original host/cache/format failures are retained
+in `static-initial.json`, `static-results.json` and their logs; corrected results are separate.
+No whole-gate pass or merge readiness is claimed for this new tool. Original45 is retained on its original source; next only the five new regression cases run to expose the review findings.
+
+## Required before complete Phase 8 acceptance
+
+- Kimi's actual runner/attestd/helper/image, including R5/R10/R12 account and settings controls.
+- Native S01–S26 and security/mutation acceptance through those actual process boundaries.
+- Coupled official bundle/version/tree pins and new-version captures; actual isolated account
+  sign-in, canary and honest provider status.
+- PR31 core-cycle integration and the B11/L12 portal; one-repair and fallback behaviour.
+- Shared B12 Claude-then-Gemini prediction cycle and target container/router acceptance.
+- Required complete gates, integrated review, verified merges, qualified release/deployment,
+  current shared handoff/memory and the existing formal phase-acceptance requirements.
+
+### Review repair checkpoint
+
+Frozen d4d5226c4 ran the five new cases: **3 failed + 2 passed**, rawd9136644, with all source/ZIP/image identities held. The ABA case and both malformed-tail cases reproduce the original defects. Extra-member and corrupt-deflate cases passed already; the latter is not described as a reproduced old failure. Original failures remain unchanged in the saved receipt.
+
+The repair hashes and inspects one bounded immutable compressed snapshot. It parses the vendor's single flat tar header, consumes exactly the member bytes and zero padding, then requires complete zero end blocks and refuses invalid data after them. The new direct gzip reader catches deflate errors explicitly. Repair Ruff/format/strictmypy and AST preflight pass; repaired native50, actual vendor-input run and final integrated review/gates remain **PENDING**.

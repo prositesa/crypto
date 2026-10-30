@@ -1,0 +1,24 @@
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> scripts\qualify_agy_artifact.py:177:22
+    |
+175 |             raise QualificationError("ARCHIVE_MULTIPLE_ENTRIES")
+176 |         zero_blocks += 1
+177 |     if zero_blocks < 2:
+    |                      ^
+178 |         raise QualificationError("ARCHIVE_FORMAT")
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> tests\unit\scaffold\test_qualify_agy_artifact.py:10:29
+   |
+ 8 | import tarfile
+ 9 | import zlib
+10 | from collections.abc import Callable
+   |                             ^^^^^^^^
+11 | from pathlib import Path
+12 | from typing import cast
+   |
+help: Move into type-checking block
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

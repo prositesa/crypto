@@ -1,0 +1,31 @@
+{
+ "label": "P8-ARTIFACT-ARM-1c672",
+ "head": "unknown",
+ "job": {
+  "mode": "pytest",
+  "leg": "B",
+  "args": [
+   "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "floor": 1
+ },
+ "router": {
+  "host": "trader@172.31.0.3",
+  "run": "/data/test-runs/P8-ARTIFACT-ARM-1c672-20261030T022229Z",
+  "removed": true
+ },
+ "pack": {
+  "files": 0,
+  "directories": 1,
+  "skipped": 0,
+  "refused": {}
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "verdict": "INFRA",
+ "findings": [
+  "no result came back from the router"
+ ]
+}

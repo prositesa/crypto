@@ -1,0 +1,60 @@
+{
+ "label": "P8-ARTIFACT-ARCH-1c672",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+ ],
+ "started_utc": "2026-10-30T02:22:32.522273+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 139108,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.8,
+   "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+   "files": 1636,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 289.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1234
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e",
+      "lines": [
+       "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+       "E",
+       "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

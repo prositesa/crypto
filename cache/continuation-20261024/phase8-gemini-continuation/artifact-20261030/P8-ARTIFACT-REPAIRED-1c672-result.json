@@ -1,0 +1,71 @@
+{
+  "head": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "archive_sha256": "eb0882d3e1aaf7b45589ad6ed296c5144737b138f14ae8f7c179920866b917bf",
+  "file_count": 1636,
+  "label": "P8-ARTIFACT-REPAIRED-1c672",
+  "selectors": [
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-1c672a0d8\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-ARTIFACT-REPAIRED-1c672",
+    "--",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 50,
+  "exit": 0,
+  "seconds": 26.18324179999763,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-ARTIFACT-REPAIRED-1c672",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T02:19:33.528874+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62268,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.2,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 50
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c1f03ff2d589d70b1efe1186cbd0ac1e879999ab7b8aa264fac08695f6da2c76"
+}

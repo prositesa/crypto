@@ -1,0 +1,42 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+..........................................F............................. [ 69%]
+........................................................................ [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       assert ["scripts/linux_gate.py:1905 [ENC-3] .read_text(): encoding 'ascii'"] == []
+E         
+E         Left contains one more item: "scripts/linux_gate.py:1905 [ENC-3] .read_text(): encoding 'ascii'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "scripts/linux_gate.py:1905 [ENC-3] .read_text(): encoding 'ascii'",
+E         + ]
+
+tests/architecture/test_tripwires.py:219: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+1 failed, 1234 passed in 287.39s (0:04:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T02:22:32.522273+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139108, "steps": {"snapshot": {"exit": 0, "seconds": 14.8, "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}", "files": 1636, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 289.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1234}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e", "lines": ["E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []", "E", "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",", "E         + ]"]}], "skips": {}}}}}

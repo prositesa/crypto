@@ -1,0 +1,18 @@
+{
+  "source": "d4d5226c4499b442bf0fc5fb8e71bdeaa19f1e64",
+  "raw": "d91366441ea9472905ae87552b02df29d0a1a23ce5d7ecb14558cf103b11fb0e",
+  "outcomes": {
+    "failed": 3,
+    "passed": 2
+  },
+  "all_identities_held": true,
+  "causal_findings": [
+    "ABA mixed inventory",
+    "short and512byte malformed tar tails"
+  ],
+  "controls": [
+    "extra member after zeros refused",
+    "corrupt-deflate fixture already refused on original source"
+  ],
+  "R3": "not reproduced by this native fixture; retained as source-hardening obligation of the new direct gzip parser, not claimed as reproduced old failure"
+}

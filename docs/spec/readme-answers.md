@@ -1480,3 +1480,36 @@ remain in force. No new LIVE, payment, secret access or user-only sign-in/Router
 
 The user confirmed «ابدا» after Codex explained the Phase 7 ownership and named runtime/integration dependencies.
 Continue the assigned Phase 7 work now within those recorded boundaries and the existing closure contract.
+
+
+### 2026-10-30 — Exact RouterOS trader-test setup delegated
+
+The user explicitly asked Codex to execute the supplied eight RouterOS commands and return
+the actual result: the dedicated veth-test172.31.0.3/24 and br-vps port, test mounts, the supplied
+public SSH authorized key, trader-test from the existing0.1.2 arm64 tar with the stated resources
+and no automatic start/restart, and the existing forwardSSH destination range172.31.0.2-172.31.0.3.
+This specific request supersedes the earlier user-only RouterOS action restriction for these
+commands only. It adds no general admin/credential access, LIVE, paid request, service enabling
+or container-start authority. Existing router file deployment rules remain.
+No configuration command could be executed: no authenticated host administration channel was
+available. The user cannot open WinBox now. Preserve the exact script and read-only access
+evidence in.cache/sync-router, and resume the already authorized request when access is available.
+
+
+### 2026-10-30 — Codex continues Phase 8 while Claude and Kimi finish Phases 5 and 6
+
+The user to Codex01a187fc: «طيب كمل الثامنة الى ان ينتهون كيمي وكلاودي».
+Codex continues the saved Phase8 Gemini work now, alongside its Phase7 responsibility, while
+Claude85437152 owns Phase5 and Kimi Code owns Phase6. This supersedes the earlier P7-only boundary
+and sequential-work hold for independent Phase8 work only; it transfers no Phase9+ files or P5/P6
+ownership. Reuse the existing code, reviews, qualified gates and artifact/capture evidence.
+The actual shared runner/helper/attestd/image, core-cycle and portal producers remain named
+dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
+integrated review, verified merges, deployment and formal acceptance remain required. This adds
+no LIVE, paid call, credential access, sign-in or RouterOS authority.
+
+
+### 2026-10-30 — Codex takes Phase6 from Kimi; full closure order6,7,8
+
+The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
+Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.

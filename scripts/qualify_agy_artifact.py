@@ -8,11 +8,13 @@ a production tree pin, or proof of account custody. No network or provider call 
 import argparse
 import gzip
 import hashlib
+import io
 import json
 import re
 import stat
 import struct
 import tarfile
+import zlib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import BinaryIO, Final, cast
@@ -26,6 +28,8 @@ CHUNK_BYTES: Final = 64 * 1024
 EXECUTABLE_MODE: Final = 0o755
 ELF_HEADER_BYTES: Final = 64
 ELF_AARCH64: Final = 183
+TAR_BLOCK_BYTES: Final = 512
+TAR_END_BLOCKS: Final = 2
 
 
 class QualificationError(ValueError):
@@ -102,6 +106,21 @@ def _hashes(path: Path) -> tuple[int, str, str]:
     return total, sha256.hexdigest(), sha512.hexdigest()
 
 
+def _snapshot(path: Path) -> bytes:
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode):
+        raise QualificationError("ARCHIVE_NOT_REGULAR")
+    if not 0 < info.st_size <= MAX_ARCHIVE_BYTES:
+        raise QualificationError("ARCHIVE_SIZE")
+    with path.open("rb") as stream:
+        content = stream.read(MAX_ARCHIVE_BYTES + 1)
+    if len(content) > MAX_ARCHIVE_BYTES:
+        raise QualificationError("ARCHIVE_SIZE")
+    if len(content) != info.st_size:
+        raise QualificationError("ARCHIVE_CHANGED")
+    return content
+
+
 class _BoundedReader:
     """Bound decompressed tar headers, padding and content, including gzip bombs."""
 
@@ -117,7 +136,7 @@ class _BoundedReader:
         return value
 
 
-def _binary(member: tarfile.TarInfo, archive: tarfile.TarFile) -> dict[str, object]:
+def _binary(member: tarfile.TarInfo, stream: BinaryIO) -> dict[str, object]:
     if (
         member.name != "antigravity"
         or member.type not in (tarfile.REGTYPE, tarfile.AREGTYPE)
@@ -129,54 +148,68 @@ def _binary(member: tarfile.TarInfo, archive: tarfile.TarFile) -> dict[str, obje
         raise QualificationError("BINARY_MODE")
     if not ELF_HEADER_BYTES <= member.size <= MAX_BINARY_BYTES:
         raise QualificationError("BINARY_SIZE")
-    stream = archive.extractfile(member)
-    if stream is None:
-        raise QualificationError("BINARY_MISSING")
-    with stream:
-        header = stream.read(ELF_HEADER_BYTES)
-        if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
-            raise QualificationError("BINARY_ELF")
-        kind, machine, version = struct.unpack_from("<HHI", header, 16)
-        if machine != ELF_AARCH64 or kind not in (2, 3) or version != 1:
-            raise QualificationError("BINARY_ARCH")
-        digest = hashlib.sha256(header)
-        size = len(header)
-        while chunk := stream.read(CHUNK_BYTES):
-            size += len(chunk)
-            if size > MAX_BINARY_BYTES:
-                raise QualificationError("BINARY_SIZE")
-            digest.update(chunk)
-    if size != member.size:
-        raise QualificationError("BINARY_TRUNCATED")
+    header = stream.read(ELF_HEADER_BYTES)
+    if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
+        raise QualificationError("BINARY_ELF")
+    kind, machine, version = struct.unpack_from("<HHI", header, 16)
+    if machine != ELF_AARCH64 or kind not in (2, 3) or version != 1:
+        raise QualificationError("BINARY_ARCH")
+    digest = hashlib.sha256(header)
+    size = len(header)
+    while size < member.size:
+        chunk = stream.read(min(CHUNK_BYTES, member.size - size))
+        if not chunk:
+            raise QualificationError("BINARY_TRUNCATED")
+        size += len(chunk)
+        digest.update(chunk)
     return {"path": "bin/agy", "bytes": size, "sha256": digest.hexdigest(), "mode": "0755"}
 
 
-def _inventory(path: Path) -> list[dict[str, object]]:
-    inventory: list[dict[str, object]] = []
+def _tail(stream: _BoundedReader) -> None:
+    zero_blocks = 0
+    while block := stream.read(TAR_BLOCK_BYTES):
+        if len(block) != TAR_BLOCK_BYTES:
+            raise QualificationError("ARCHIVE_FORMAT")
+        if block.strip(b"\0"):
+            # Do not let tarfile's ignore_zeros option hide an invalid header.
+            tarfile.TarInfo.frombuf(block, "utf-8", "strict")
+            raise QualificationError("ARCHIVE_MULTIPLE_ENTRIES")
+        zero_blocks += 1
+    if zero_blocks < TAR_END_BLOCKS:
+        raise QualificationError("ARCHIVE_FORMAT")
+
+
+def _inventory(content: bytes) -> list[dict[str, object]]:
+    """Inspect the same immutable compressed bytes whose vendor hash was checked."""
     try:
-        with gzip.open(path, "rb") as compressed:
+        with gzip.GzipFile(fileobj=io.BytesIO(content), mode="rb") as compressed:
             bounded = _BoundedReader(cast("BinaryIO", compressed))
-            with tarfile.open(
-                fileobj=cast("BinaryIO", bounded), mode="r|", ignore_zeros=True
-            ) as tar:
-                for member in tar:
-                    if inventory:
-                        raise QualificationError("ARCHIVE_MULTIPLE_ENTRIES")
-                    inventory.append(_binary(member, tar))
-    except (OSError, EOFError, tarfile.TarError) as exc:
+            header = bounded.read(TAR_BLOCK_BYTES)
+            if len(header) != TAR_BLOCK_BYTES:
+                raise QualificationError("ARCHIVE_FORMAT")
+            if not header.strip(b"\0"):
+                _tail(bounded)
+                raise QualificationError("ARCHIVE_EMPTY")
+            member = tarfile.TarInfo.frombuf(header, "utf-8", "strict")
+            result = _binary(member, cast("BinaryIO", bounded))
+            padding_size = -member.size % TAR_BLOCK_BYTES
+            padding = bounded.read(padding_size)
+            if len(padding) != padding_size or padding.strip(b"\0"):
+                raise QualificationError("ARCHIVE_FORMAT")
+            _tail(bounded)
+    except (OSError, EOFError, tarfile.TarError, UnicodeError, zlib.error) as exc:
         raise QualificationError("ARCHIVE_FORMAT") from exc
-    if not inventory:
-        raise QualificationError("ARCHIVE_EMPTY")
-    return inventory
+    return [result]
 
 
 def qualify(manifest: Path, artifact: Path) -> dict[str, object]:
     """Hash before and after bounded inspection; never extract a filesystem entry."""
     fields, manifest_sha256 = _manifest(manifest)
-    before = _hashes(artifact)
+    content = _snapshot(artifact)
+    before = len(content), hashlib.sha256(content).hexdigest(), hashlib.sha512(content).hexdigest()
     if before[2] != fields["sha512"]:
         raise QualificationError("VENDOR_HASH_MISMATCH")
-    inventory = _inventory(artifact)
+    inventory = _inventory(content)
     if _hashes(artifact) != before:
         raise QualificationError("ARCHIVE_CHANGED")
     return {

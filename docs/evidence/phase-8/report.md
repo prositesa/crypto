@@ -71,3 +71,9 @@ No whole-gate pass or merge readiness is claimed for this new tool. Original45 i
 - Shared B12 Claude-then-Gemini prediction cycle and target container/router acceptance.
 - Required complete gates, integrated review, verified merges, qualified release/deployment,
   current shared handoff/memory and the existing formal phase-acceptance requirements.
+
+### Review repair checkpoint
+
+Frozen d4d5226c4 ran the five new cases: **3 failed + 2 passed**, rawd9136644, with all source/ZIP/image identities held. The ABA case and both malformed-tail cases reproduce the original defects. Extra-member and corrupt-deflate cases passed already; the latter is not described as a reproduced old failure. Original failures remain unchanged in the saved receipt.
+
+The repair hashes and inspects one bounded immutable compressed snapshot. It parses the vendor's single flat tar header, consumes exactly the member bytes and zero padding, then requires complete zero end blocks and refuses invalid data after them. The new direct gzip reader catches deflate errors explicitly. Repair Ruff/format/strictmypy and AST preflight pass; repaired native50, actual vendor-input run and final integrated review/gates remain **PENDING**.

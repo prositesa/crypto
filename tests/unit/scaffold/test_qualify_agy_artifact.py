@@ -7,12 +7,14 @@ import json
 import struct
 import tarfile
 import zlib
-from collections.abc import Callable
 from pathlib import Path
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from scripts import qualify_agy_artifact as agy
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 URL = (
     "https://storage.googleapis.com/antigravity-public/antigravity-cli/"
@@ -97,7 +99,7 @@ def test_vendor_hash_mismatch_refuses_before_archive_inspection(
     data["sha512"] = "0" * 128
     manifest.write_text(json.dumps(data), encoding="utf-8")
 
-    def forbidden(_path: Path) -> list[dict[str, object]]:
+    def forbidden(_content: bytes) -> list[dict[str, object]]:
         pytest.fail("untrusted vendor bytes reached archive parsing")
 
     monkeypatch.setattr(agy, "_inventory", forbidden)
@@ -234,9 +236,9 @@ def test_replacement_after_vendor_hash_is_not_qualified(
     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
     original = agy._inventory
 
-    def inspect_then_replace(path: Path) -> list[dict[str, object]]:
-        result = original(path)
-        path.write_bytes(_tar(_elf() + b"changed"))
+    def inspect_then_replace(contents: bytes) -> list[dict[str, object]]:
+        result = original(contents)
+        artifact.write_bytes(_tar(_elf() + b"changed"))
         return result
 
     monkeypatch.setattr(agy, "_inventory", inspect_then_replace)

@@ -1,0 +1,240 @@
+{
+ "P01": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "backstop ignores ALGO_UPDATE progress",
+  "verdict": "KILLED",
+  "wall_s": 38,
+  "outcomes": {
+   "failed": 1,
+   "passed": 9
+  },
+  "failures": [
+   "tests/unit/execution/test_protection.py::test_backstop_waits_while_the_stop_reports_progress"
+  ],
+  "seconds": 9.1
+ },
+ "P02": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "emergency in-flight guard disabled (a repeat sends a new close)",
+  "verdict": "SURVIVED",
+  "wall_s": 45,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 9.9
+ },
+ "P03": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "close side-mismatch refusal removed",
+  "verdict": "SURVIVED",
+  "wall_s": 41,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 10.9
+ },
+ "P04": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "LIQ_REDUCE quantity not floored to the step",
+  "verdict": "SURVIVED",
+  "wall_s": 43,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 9.7
+ },
+ "P05": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "reduce-only close sent with STP EXPIRE_TAKER (C-21 says EXPIRE_MAKER)",
+  "verdict": "KILLED",
+  "wall_s": 58,
+  "outcomes": {
+   "failed": 1,
+   "passed": 3
+  },
+  "failures": [
+   "tests/unit/execution/test_protection.py::test_rc_ft07_stop_never_placed_closes_reduce_only_at_the_deadline"
+  ],
+  "seconds": 9.8
+ },
+ "P06": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "no deadline check before (re)placing a stop",
+  "verdict": "SURVIVED",
+  "wall_s": 58,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 10.8
+ },
+ "P07": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "UNKNOWN join treated as MISSING (RC-FT10)",
+  "verdict": "KILLED",
+  "wall_s": 54,
+  "outcomes": {
+   "failed": 1,
+   "passed": 2
+  },
+  "failures": [
+   "tests/unit/execution/test_protection.py::test_rc_ft10_algo_store_failure_is_unknown_and_places_no_duplicate_stop"
+  ],
+  "seconds": 9.0
+ },
+ "P08": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "non-Binance native rows count as cover without FORM_VALID",
+  "verdict": "SURVIVED",
+  "wall_s": 39,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 9.8
+ },
+ "P09": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "loosen_policy REFUSE ignored when an approval is handed in",
+  "verdict": "SURVIVED",
+  "wall_s": 43,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 11.2
+ },
+ "P10": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "a DUPLICATE stop report is treated as never sent (re-place)",
+  "verdict": "KILLED",
+  "wall_s": 41,
+  "outcomes": {
+   "failed": 1,
+   "passed": 45
+  },
+  "failures": [
+   "tests/unit/execution/test_crash_points.py::test_cp4_stop_executed_reply_lost_restart_verifies_without_a_second_stop"
+  ],
+  "seconds": 9.6
+ },
+ "P11": {
+  "file": "src/trader/execution/protection.py",
+  "mutant": "reducing fills of the trade are merged into the entry fills",
+  "verdict": "SURVIVED",
+  "wall_s": 41,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 9.9
+ },
+ "G01": {
+  "file": "src/trader/execution/guard.py",
+  "mutant": "KillCommand cancels resting entries of every book",
+  "verdict": "SURVIVED",
+  "wall_s": 39,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 10.0
+ },
+ "G02": {
+  "file": "src/trader/execution/guard.py",
+  "mutant": "OUTAGE_POLICY closes instead of holding (AI_NONE)",
+  "verdict": "KILLED",
+  "wall_s": 45,
+  "outcomes": {
+   "failed": 1,
+   "passed": 30
+  },
+  "failures": [
+   "tests/unit/execution/test_guard_jobs.py::test_outage_policy_holds_a_protected_trade_and_closes_nothing"
+  ],
+  "seconds": 10.1
+ },
+ "G03": {
+  "file": "src/trader/execution/guard.py",
+  "mutant": "run_due ignores the protective priority (FIFO by due time)",
+  "verdict": "SURVIVED",
+  "wall_s": 41,
+  "outcomes": {
+   "passed": 48
+  },
+  "failures": [],
+  "seconds": 9.9
+ },
+ "S01": {
+  "file": "src/trader/execution/settings_writes.py",
+  "mutant": "a working algo order of ours does not block a settings write",
+  "verdict": "SURVIVED",
+  "wall_s": 51,
+  "outcomes": {
+   "passed": 13
+  },
+  "failures": [],
+  "seconds": 6.0
+ },
+ "S02": {
+  "file": "src/trader/execution/settings_writes.py",
+  "mutant": "planned leverage ignores the bracket cap",
+  "verdict": "SURVIVED",
+  "wall_s": 52,
+  "outcomes": {
+   "passed": 13
+  },
+  "failures": [],
+  "seconds": 6.2
+ },
+ "S03": {
+  "file": "src/trader/execution/settings_writes.py",
+  "mutant": "multi-assets (asset) mode is not checked",
+  "verdict": "SURVIVED",
+  "wall_s": 39,
+  "outcomes": {
+   "passed": 13
+  },
+  "failures": [],
+  "seconds": 7.0
+ },
+ "S04": {
+  "file": "src/trader/execution/settings_writes.py",
+  "mutant": "read-back leverage mismatch ignored",
+  "verdict": "KILLED",
+  "wall_s": 41,
+  "outcomes": {
+   "failed": 1,
+   "passed": 5
+  },
+  "failures": [
+   "tests/unit/execution/test_settings_writes.py::test_read_back_mismatch_makes_the_entry_not_sent"
+  ],
+  "seconds": 7.4
+ },
+ "E01": {
+  "file": "src/trader/execution/engine.py",
+  "mutant": "system path accepts a non-reducing placement",
+  "verdict": "SURVIVED",
+  "wall_s": 59,
+  "outcomes": {
+   "passed": 61
+  },
+  "failures": [],
+  "seconds": 10.6
+ },
+ "E02": {
+  "file": "src/trader/execution/engine.py",
+  "mutant": "system path skips the clock-uncertainty refusal (K3)",
+  "verdict": "SURVIVED",
+  "wall_s": 75,
+  "outcomes": {
+   "passed": 61
+  },
+  "failures": [],
+  "seconds": 10.5
+ }
+}

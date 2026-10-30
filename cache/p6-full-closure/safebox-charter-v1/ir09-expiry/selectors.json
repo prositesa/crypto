@@ -1,0 +1,29 @@
+{
+  "after_production_release": [
+    "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+    "tests/safebox/test_charter.py::test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid"
+  ],
+  "baseline_only": [
+    "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything"
+  ],
+  "claim": "de936684f",
+  "nodes": {
+    "advance_after_actual_approval_append": {
+      "ast_sha256": "765d5f496e982b6a4c066df17ab83b44eee7c45ece9b9812f327ece968c191f6",
+      "end_line": 705,
+      "line": 685
+    },
+    "test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid": {
+      "ast_sha256": "29c6f07be5cdfa53e853b0148ac09b88c7776a9339bcd78bb25e6afcbc971421",
+      "end_line": 740,
+      "line": 724
+    },
+    "test_proposal_expiring_after_actual_audit_append_rolls_back_everything": {
+      "ast_sha256": "96353a7635c094918684073934c0efd841f51321ec888a40b7ad1f3309ae94e4",
+      "end_line": 721,
+      "line": 708
+    }
+  },
+  "reserved_request_parameter_absent": true,
+  "validation": "exact literal function AST; no test imports/collection/native execution"
+}

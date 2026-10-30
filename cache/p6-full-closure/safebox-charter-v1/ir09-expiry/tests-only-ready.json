@@ -1,0 +1,33 @@
+{
+  "added_function_nodes": [
+    "advance_after_actual_approval_append",
+    "test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid",
+    "test_proposal_expiring_after_actual_audit_append_rolls_back_everything"
+  ],
+  "all_old_assertions_payloads_paramcases_preserved": true,
+  "all_old_function_class_AST_exact": true,
+  "causal_oracle": {
+    "authority_scope": "synthetic baseline and admitted-role fixture remain DATA, not genuine approved initial artifact/human/HTTP/pairing/target proof",
+    "clock_cross": "advance only after actual audit INSERT to persisted proposal.expires_ns",
+    "device": "paired device remains strictly before its 180-day expiry",
+    "expected_old_result": "should FAIL positive rejection oracle because old source returns committed approval receipt; not executed by author",
+    "positive_guard": "same real append at expires_ns-1 must commit; same already committed request at expires_ns must replay original PENDING receipt exactly once",
+    "real_operation": "calls actual native Ledger.append_in and verifies inserted CHARTER_APPROVED row inside actual SQLite TX, returns real seq unchanged",
+    "required_result": "EXPIRED refusal plus byte/data-exact prior table snapshot, baseline core/history and no receipt/outbox changes"
+  },
+  "changed_path": "tests/safebox/test_charter.py",
+  "claim": "de936684f",
+  "execution": "No production change, pytest/native/Git/MANIFEST/grants/docs/provider/auth/credential actions; ROOT owns actual baseline RED and any explicit production release.",
+  "new_import_only": "LedgerTransaction from existing actual Ledger module for typed genuine append wrapper",
+  "old_test_functions_preserved_AST": 28,
+  "production_byte_unchanged": true,
+  "production_path": "src/trader_safebox/consent/charter.py",
+  "production_sha256": "4feeb6f3a624765ef1624f19976cf9f9951acb9ca5413f52e1b3411f9b613114",
+  "selectors_sha256": "c1b54861986e37b49336ed6e24ac232d77c422c38dbae73fe46129312acdada7",
+  "static": "Ruff check/format +strict scoped mypy PASS",
+  "static_receipt_sha256": "87b709e4510c1f9873ec574bf661ebbdc356f3c2f8424ca237f0d010d07202c4",
+  "status": "TESTS_ONLY_STATIC_READY_FOR_OLD_PRODUCTION_CAUSAL_BASELINE",
+  "test_preimage_sha256": "e1f80addce204a655d9430cf559751b6685815cc0ce119fff85493357c443693",
+  "test_sha256": "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0",
+  "utf8_lf": true
+}

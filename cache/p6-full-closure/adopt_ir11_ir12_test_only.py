@@ -1,0 +1,11 @@
+from pathlib import Path
+import hashlib, json, subprocess
+root=Path('C:/Users/NSDAA/CRYPTO'); repo=root/'.claude/worktrees/wf_9d669769-6a3-9'; e=root/'.cache/p6-full-closure/installed-projection-v1/ir11-ir12-test-first/source-7c1684330d1c66d8-bd01e3acf6b58dfc'; ready=json.loads((e/'ready-static.json').read_text(encoding='utf-8'))
+for name,pin in ready['source'].items(): assert hashlib.sha256((repo/name).read_bytes()).hexdigest()==pin,name
+for name,pin in ready['production_and_inputs_readonly'].items(): assert hashlib.sha256((repo/name).read_bytes()).hexdigest()==pin,name
+h=repo/'docs/HANDOFF.md'; lines=h.read_text(encoding='utf-8').splitlines(); note=' IR11/12 helper3 TEST-ONLY files adopted7c168433/bd01e3ac/a802cc40, all oldfunctions/helpers/constants byte+ASTheld and production13bf/6483/c28/loadera30 unchanged. New9Core producer-shaped slot grammar cases plus IMAGE9testbd9220fc UNRUN; no signature/approvalclaim. New Root6crash controls UNRUN: bothpublishers recover/unknown-alias/corrupt, actualfork/SIGKILL/rawwait9, capturedsameinodenlink2afterlink, distinctrestartPID+actualpublish/load; unknown/corrupt muststayHELD/preserveallnamesbytes. Source readonly until actualcausalbaseline. ActualSQLcompanion47fe B7PASS0other/raw1a1946c2/1945/ZIP93aa4367; firstimage+context44162stillrunning then firstfunctionalIR09/IR10baseline; alloriginalREDheld. ExistingRoot12/21 did not cover killedpublication, notretroactivelyaccepted.'
+for prefix in ('- **P6 integrated startup CURRENT CLAIM','| P6 parallel IMAGE installed-provider projection |'):
+ i=next(i for i,l in enumerate(lines) if l.startswith(prefix)); lines[i]=lines[i].rstrip(' |')+' '+note+(' |' if prefix.startswith('|') else '')
+i=next(i for i,l in enumerate(lines) if l.startswith('- 2026-10-30:')); lines[i]='- 2026-10-30: إصلاح الحواجز نجح7حالات فعلية. حُفظت شواهد أسماء الإصدار والانهيار الحقيقي لكلا الناشرين، مع بقاء الإنتاج ثابتًا حتى إثبات الإخفاق. فحص الصورة والربط الأول مستمر، ولا قبول كامل بعد.'
+h.write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+for a in (['git','add',*ready['source'],'docs/HANDOFF.md'],['git','commit','-m','test(p6): preserve producer slot and killed publication restart witnesses'],['git','push','origin','claude/p6-attestd-runkinds']): subprocess.run(a,cwd=repo,check=True)

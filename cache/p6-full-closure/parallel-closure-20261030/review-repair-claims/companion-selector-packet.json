@@ -1,0 +1,46 @@
+{
+  "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+  "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+  "scopes": [
+    [
+      "P6-SQL-COMPANION-REPAIR-47f",
+      [
+        "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+        "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+        "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator",
+        "tests/architecture/test_tripwires.py::test_si7_local_sql_row_cannot_hide_another_delete_context"
+      ]
+    ],
+    [
+      "P6-INSTALLED-PROJECTION-FIRST-47f",
+      [
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+        "tests/unit/deploy/test_image_context.py"
+      ]
+    ],
+    [
+      "P6-CONTROL-CHARTER-BASELINE-47f",
+      [
+        "tests/unit/brain/test_control_worker.py",
+        "tests/safebox/test_charter.py",
+        "tests/safebox/gate/test_ledger_sbx.py::test_the_ledger_is_a_verified_hash_chain",
+        "tests/safebox/gate/test_ledger_sbx.py::test_two_unclean_exits_within_ten_minutes_latch_sbox_unstable",
+        "tests/safebox/gate/test_ledger_sbx.py::test_unclean_exits_further_apart_do_not_latch",
+        "tests/safebox/gate/test_ledger_sbx.py::test_serve_composes_listens_after_protect_and_stops_clean",
+        "tests/safebox/gate/test_ledger_sbx.py::test_exception_exits_are_unclean_and_two_within_ten_minutes_latch",
+        "tests/safebox/gate/test_ledger_sbx.py::test_a_clean_stop_between_unclean_exits_resets_the_run",
+        "tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device",
+        "tests/safebox/gate/test_web_pins_leaf.py::test_his_acts_from_web_sock_with_a_device",
+        "tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace",
+        "tests/safebox/gate/test_web_pins_leaf.py::test_portal_core_and_deploy_are_refused_and_root_once_a_day"
+      ]
+    ]
+  ],
+  "known_causal_negatives": [
+    "test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+    "test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup"
+  ],
+  "claim": "Native first run; original failed scopes preserved. Last cohort is intentionally baseline with expected negative failures, never readiness/wholephase GREEN."
+}

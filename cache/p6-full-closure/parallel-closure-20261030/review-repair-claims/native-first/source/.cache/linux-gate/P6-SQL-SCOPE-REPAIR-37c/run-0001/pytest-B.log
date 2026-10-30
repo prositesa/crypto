@@ -1,0 +1,90 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256
+....F...                                                                 [100%]
+=================================== FAILURES ===================================
+________ test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant _________
+
+    def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+        """Retain Kraken identity, guarded Phase5 rows and exact SI4 signing rows."""
+        exempt = pinned_kraken_stream_grants()
+        phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+        assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/dapi/v1/order'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/algoOrder'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/leverage'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/marginType'",
+            ),
+            (
+                "src/trader/adapters/binance/trade_endpoints.py",
+                "SCOPE-STREAM",
+                "literal '/fapi/v1/order'",
+            ),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'DELETE'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader/adapters/binance/trade_endpoints.py", "SCOPE-STREAM", "literal 'PUT'"),
+            ("src/trader/adapters/binance/trade_face.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
+            ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+            ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+            ("src/trader/adapters/sim/exchange.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
+            ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        )
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        _assert_e1_expiry_notification_context(_e1_expiry_source())
+        _assert_e3_expiry_consumer_context(
+            (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+        )
+        _assert_e10_sim_expiry_data_context(
+            (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
+            (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
+        )
+        safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+        all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+        rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
+>       assert len(rows) == len(exempt)
+E       assert 3 == 2
+E        +  where 3 = len([Grant(path='src/trader_safebox/ledger.py', rule='SCOPE-STREAM', detail="literal 'DELETE'", document='.cache/si-design/PLAN.md SI7; 4.8 same sbox.db transaction', reason='Closed local SQL mutation verb in LedgerTransaction.change; no venue route or IO.'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it')])
+E        +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'original_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail="literal 'signed_challenge'", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault text; nothing subscribes, signs or sends it')))
+
+tests/architecture/test_tripwires.py:1096: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant
+1 failed, 7 passed in 103.08s (0:01:43)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:59:08.976682+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89112, "steps": {"snapshot": {"exit": 0, "seconds": 27.8, "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}", "files": 1945, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 106.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant", "kind": "failed", "fingerprint": "bf2f107c89be7d4b013c99b677d02e81af5e896bdddbe4113cb6570e5cb7265d", "lines": ["E       assert 3 == 2", "E        +  where 3 = len([Grant(path='src/trader_safebox/ledger.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI7; 4.8 same sbox.db transaction', reason='Closed local SQL mutation verb in LedgerTransaction.change; no venue route or IO.'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", ", "E        +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault tex"]}], "skips": {}}}}}

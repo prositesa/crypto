@@ -1,0 +1,81 @@
+{
+  "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+  "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+  "file_count": 1945,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M tests/unit/deploy/test_brain_runtime_policy.py\n M tests/unit/deploy/test_brain_startup_coordinator.py\n M tests/unit/service/test_brain_installation.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-SQL-COMPANION-REPAIR-47f",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_cannot_hide_another_delete_context"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-companion-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SQL-COMPANION-REPAIR-47f",
+    "--",
+    "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+    "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator",
+    "tests/architecture/test_tripwires.py::test_si7_local_sql_row_cannot_hide_another_delete_context"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 175.2208951000357,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SQL-COMPANION-REPAIR-47f",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T12:09:27.577229+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 88616,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 28.9,
+        "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+        "files": 1945,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 54.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 7
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "1a1946c2ff99aa2c3aaedb9574d9e9fcaca7082e43a4b1e847211c59b6f21638"
+}

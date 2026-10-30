@@ -1,0 +1,19 @@
+{
+  "before_actual_project_scan": [
+    {
+      "path": "deploy/router/brain_startup_coordinator.py",
+      "detail": "Violation(path='deploy/router/brain_startup_coordinator.py', line=311, rule='ENC-3', detail=\".read_text(): encoding 'ascii'\")"
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation.py",
+      "detail": "Violation(path='src/trader/sys/service/brain_installation.py', line=357, rule='ENC-3', detail=\".read_text(): encoding 'ascii'\")"
+    }
+  ],
+  "after": [],
+  "only_boot_read_encoding_literal_changed": true,
+  "canonical_ASCII_bytes_and_UUID_regex_unchanged": true,
+  "corrected_sha256": {
+    "deploy/router/brain_startup_coordinator.py": "13bf900cbd39de40140715fd8af72f95cdc0bb650b81fa147e9c622048b8fb9f",
+    "src/trader/sys/service/brain_installation.py": "6483b493e47c64b3768a14cfa055434117bb448c69b1b3a5735fe3b86e5bcf88"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "all_old_constants_assertions_helpers_root_cases_held": true,
+  "claim": "37c19c6ed",
+  "ir11": {
+    "IMAGE_dependency": "supervisor_image._RELEASE_VERSION also guards program version; ROOT owns separate _SAFEBOX_SLOT repair only BrainRelease.sv after actual baseline",
+    "actual_producer_grammar": "[A-Za-z0-9][A-Za-z0-9_.-]{0,63}",
+    "current_consumer_grammar": "[0-9][A-Za-z0-9.!+_]{0,99}",
+    "invalid_slots": [
+      "../sv-1",
+      "sv/1",
+      "sv\\1",
+      "/sv-1",
+      "1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+    ],
+    "not_a_native_result": true,
+    "positive_slots": [
+      "offline-fixture-1",
+      "sv-1",
+      "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
+      "1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+    ],
+    "static_expected_current_RED": 4
+  },
+  "ir12": {
+    "P0_proven": false,
+    "cases": [
+      "recover",
+      "unknown-alias",
+      "corrupt"
+    ],
+    "commands": [
+      "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation-crash <case>",
+      "python -m tests.unit.deploy.test_brain_runtime_policy --root-native-runtime-policy-crash <case>"
+    ],
+    "expected_control_count_per_case": 1,
+    "expected_first_current_fault_event": "L; actual os.link syscall, fsync, blocked child, actual parent SIGKILL, raw waitpid signal9",
+    "expected_pass_status": [
+      "ROOT_INSTALLATION_CRASH_PASS",
+      "ROOT_RUNTIME_POLICY_CRASH_PASS"
+    ],
+    "fixture_prefixes": [
+      "/run/brain-installation-crash-fixture-",
+      "/run/brain-runtime-policy-crash-fixture-"
+    ],
+    "fixture_removed_required": true,
+    "future_atomic_safe_event": "S only after publish completed; target nlink1/no temporary before actual SIGKILL; current pinned hardlink baseline must be L",
+    "native_baseline_unrun": true,
+    "oracles": "recover must succeed with nlink1/no owned temporary; unknown third alias/corrupt shared inode must stay HELD and all bytes/custody/names unchanged",
+    "production_release_accepted": false,
+    "provider_executed": false,
+    "readonly_shared_mount_proven": false,
+    "required_before_facts": "target and generated temporary same actual dev/ino, root0:0/0444, both nlink2; actual synthetic bytes/sha captured",
+    "restart": "distinct forked PID after killed publisher reaped; parent os.link never patched; real publish plus actual protected load",
+    "static_expected_recover_RED": 2
+  },
+  "native_or_Git_or_production_mutation_by_worker": false,
+  "new_ordinary_literal_cases": 9,
+  "new_ordinary_selectors": [
+    "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar",
+    "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer"
+  ],
+  "next": "ROOT actual first new9codec +6newcrash controls on frozen source. Preserve original failures, then explicit production repair release and affected scope only.",
+  "old_function_counts_preserved_byte_and_AST_exact": {
+    "tests/unit/deploy/test_brain_runtime_policy.py": 23,
+    "tests/unit/deploy/test_brain_startup_coordinator.py": 14,
+    "tests/unit/service/test_brain_installation.py": 9
+  },
+  "old_standalone_main_preserved_as_exact_fallback_AST": true,
+  "preimages": "preimage-37c19c6ed (Root-current UTF8 BOOT_ID sources, not old worker preimages)",
+  "production_and_inputs_readonly": {
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/brain_runtime_policy.py": "c28af2b0e0f974795c5618a970e28fdc495af64e0c8561b790926614e8cf6774",
+    "deploy/router/brain_startup_coordinator.py": "13bf900cbd39de40140715fd8af72f95cdc0bb650b81fa147e9c622048b8fb9f",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/sys/service/brain_installation.py": "6483b493e47c64b3768a14cfa055434117bb448c69b1b3a5735fe3b86e5bcf88"
+  },
+  "reserved_request_names": [],
+  "source": {
+    "tests/unit/deploy/test_brain_runtime_policy.py": "a802cc40093db9646730877e709290b07d3861a6941e9daab42fbf89301ec405",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d",
+    "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90"
+  },
+  "static": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-ir12-test-first\\ruff",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-ir12-test-first\\mypy",
+        "tests/unit/service/test_brain_installation.py",
+        "tests/unit/deploy/test_brain_startup_coordinator.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "status": "TEST_ONLY_STATIC_FROZEN_READY_NATIVE_BASELINE_UNRUN"
+}

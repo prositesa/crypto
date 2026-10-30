@@ -1,0 +1,20 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "args": [
+      "format",
+      "--check"
+    ],
+    "exit": 1,
+    "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\deploy\\test_brain_image.py:332:1\n    |\n331 |\n    -\n332 | @pytest.mark.parametrize(\"sv\", [\"offline-fixture-1\", \"sv-1\", \"a\" * 64, \"1\" * 64])\n    |\n\n1 file would be reformatted\n",
+    "stderr": ""
+  }
+]

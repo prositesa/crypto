@@ -1,0 +1,60 @@
+{
+ "label": "P6-CONTROL-CHARTER-ARCH-de9",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-10-30T11:50:21.190550+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 88560,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.6,
+   "tail": "{\"files\": 1941, \"directories\": 174, \"skipped\": 0}",
+   "files": 1941,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 88.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "93f9f6835360b3071bf67585208be2574dd4959944363d5b76baaacaf680c2cc",
+      "lines": [
+       "E       assert [\"src/trader_safebox/ledger.py:N [SCOPE-STREAM] literal 'DELETE'\"] == []",
+       "E",
+       "E         Left contains one more item: \"src/trader_safebox/ledger.py:N [SCOPE-STREAM] literal 'DELETE'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     \"src/trader_safebox/ledger.py:N [SCOPE-STREAM] literal 'DELETE'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

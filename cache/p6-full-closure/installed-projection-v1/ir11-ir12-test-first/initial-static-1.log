@@ -1,0 +1,109 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_runtime_policy.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from __future__ import annotations
+11 | |
+12 | | import hashlib
+13 | | import json
+14 | | import os
+15 | | import select
+16 | | import signal
+17 | | import shutil
+18 | | import stat
+19 | | import sys
+20 | | import tempfile
+21 | | from dataclasses import FrozenInstanceError, replace
+22 | | from contextlib import suppress
+23 | | from pathlib import Path
+24 | | from types import SimpleNamespace
+25 | | from typing import TYPE_CHECKING, cast
+26 | |
+27 | | import pytest
+28 | | from deploy.router import brain_runtime_policy as policy
+29 | | from deploy.router import supervisor as kernel
+30 | | from deploy.router import supervisor_image as image
+31 | |
+32 | | from trader_domain.clock import SystemClock
+   | |___________________________________________^
+33 |
+34 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+15 | import select
+16 + import shutil
+17 | import signal
+   - import shutil
+18 | import stat
+19 | import sys
+20 | import tempfile
+21 + from contextlib import suppress
+22 | from dataclasses import FrozenInstanceError, replace
+   - from contextlib import suppress
+23 | from pathlib import Path
+   |
+
+too-many-statements: Too many statements (64 > 50)
+   --> tests\unit\deploy\test_brain_runtime_policy.py:644:5
+    |
+644 | def _crash_kill_publisher(target: Path, payload: object, evidence: dict[str, object]) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^
+645 |     notice_read, notice_write = os.pipe()
+646 |     gate_read, gate_write = os.pipe()
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_startup_coordinator.py:5:1
+   |
+ 3 |   """Coordinator causality and actual-root file controls, never provider/approval acceptance."""
+ 4 |
+ 5 | / from __future__ import annotations
+ 6 | |
+ 7 | | import copy
+ 8 | | import hashlib
+ 9 | | import json
+10 | | import os
+11 | | import select
+12 | | import signal
+13 | | import shutil
+14 | | import stat
+15 | | import sys
+16 | | import tempfile
+17 | | from contextlib import suppress
+18 | | from pathlib import Path
+19 | | from types import SimpleNamespace
+20 | | from typing import TYPE_CHECKING, cast
+21 | |
+22 | | import pytest
+23 | | from deploy.router import brain_startup_coordinator as coordinator
+24 | |
+25 | | from trader.sys.service import brain_installation as consumer
+26 | | from trader_domain.brain_catalog import UID_OF, ProviderId
+27 | | from trader_domain.brain_specs import SPECS
+28 | | from trader_domain.clock import SystemClock
+   | |___________________________________________^
+29 |
+30 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+11 | import select
+12 + import shutil
+13 | import signal
+   - import shutil
+14 | import stat
+   |
+
+too-many-statements: Too many statements (64 > 50)
+   --> tests\unit\deploy\test_brain_startup_coordinator.py:520:5
+    |
+520 | def _crash_kill_publisher(target: Path, payload: object, evidence: dict[str, object]) -> None:
+    |     ^^^^^^^^^^^^^^^^^^^^^
+521 |     notice_read, notice_write = os.pipe()
+522 |     gate_read, gate_write = os.pipe()
+    |
+
+Found 4 errors.
+[*] 2 fixable with the `--fix` option.

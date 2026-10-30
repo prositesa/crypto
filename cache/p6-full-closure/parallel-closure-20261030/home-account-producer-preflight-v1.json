@@ -1,0 +1,226 @@
+{
+  "actual_chain": [
+    {
+      "citation": "src/trader/sys/service/brain_admin.py:829-904; src/trader/agent/brain/runtime.py:701-725",
+      "fact": "AccountAdd mints opaque account_id from real journal tip; HUMAN admin record fsync precedes state/signin effect. Core SignInStart carries session_id/account_id. Runtime checks only live runner and one sign-in per provider, no prior signed-in prerequisite."
+    },
+    {
+      "citation": "src/trader_harness/supervisor/control_worker.py; src/trader_safebox/attestd/protocol.py:470-519; server.py:627-676",
+      "fact": "Runner consumes the actual authenticated Core control queue. R7 start forwards only account_id; attestd mints its independent session_id. New worker pairs them, no identity/HOME claim. R7 VERIFYING is terminal after login cleanup and still is not DONE_OK."
+    },
+    {
+      "citation": "src/trader_safebox/attestd/execution.py:59-76,276-299",
+      "fact": "AccountBindingPort.bind(profile, account_id) is called BEFORE helper login. It must resolve actual selected HOME; only tests/MissingProducers implement it. Current check insists fixed /home/ai/<provider>, so returning a per-account HOME would fail. Copying the label to a fixed-home object is not a producer."
+    },
+    {
+      "citation": "src/trader_safebox/attestd/helper_client.py:361-390,576-586; deploy/router/brain_root_policy.py:635-707",
+      "fact": "helper.start_login sends exactly helper_mode LOGIN + provider, no account/context/handle. RootPolicy resolves LOGIN/CALL/STATUS/VERSION to fixed provider HOME. The account tuple is relative stat-only credential custody metadata, NOT AccountBook. LOGIN deliberately uses account=(), so existing credentials are NOT required before login; STATUS/VERSION similarly omit credential rows."
+    },
+    {
+      "citation": "deploy/router/brain_spawn_helper.py:399-465,489-525; deploy/router/brain_root_policy.py:710-719",
+      "fact": "Root launch requires pre-existing HOME cliuid0700 and all ancestors root0711/0755, verifies exact fixed HOME again. No production AccountDirs creator/selector found. Original nested account HOME under ai-owned provider0700 is rejected by this generic ancestor guard; a dedicated exact account-chain custody owner is needed, without loosening IMAGE/release ancestry checks."
+    },
+    {
+      "citation": "src/trader/agent/brain/accounts.py:64-73,157-180,238-267; src/trader/sys/service/brain_admin.py:916-977",
+      "fact": "Activation.generation is the 1-based ordinal of ACCOUNT_ACTIVATE records, with C13 quota deferral and only-human switch path. It is not a credential/HOME generation. No HOME selection effect exists in _activate; account_switched only invalidates canaries."
+    },
+    {
+      "citation": "src/trader/agent/brain/runtime.py:645-672,880-964,193-395; src/trader_domain/brain_records.py:601-620,655-679; src/trader_domain/brain_wire.py:629-704",
+      "fact": "AiDispatch persists account, activation ordinal/hash-derived context, HELLO nonce/tree/model. AI_INVOCATION is record version2 with InvocationMetadataV1, not wire v2. The composite sends native account_id and digest-bound call/debit IDs to runner. It has no explicit activation/home generation or HOME receipt. Root helper receives neither call_id nor account/context, so these hashes alone cannot select HOME."
+    },
+    {
+      "citation": "src/trader_harness/supervisor/invocation.py:407-418; src/trader_safebox/attestd/protocol.py:304-320; helper_client.py:361-390",
+      "fact": "Runner per-call scope copies authenticated Core requested label into its fixed provider installation scope; doc explicitly says that is not official HOME binding. STATUS runs frozen argv, schemaless/nonattested, but still needs admitted model metadata and same actual HOME. Current helper drops call_id and has no home capability input."
+    },
+    {
+      "citation": "src/trader/agent/brain/runtime.py:229-234,621-643,1182-1204; src/trader_domain/brain_wire.py:531-546; brain_identity.py:109-120",
+      "fact": "Current CoreInvocationProducer refuses STATUS/VERSION as startup-owner work; runtime _admit requires actual signed-in report even for canary. StatusReport carries no request/context generation, and runtime.status has no pending-context correlation. IdentityBinding is pure DATA with a future owner; no real collector/context producer exists."
+    }
+  ],
+  "amendment_vs_engineering": [
+    {
+      "classification": "Already planned engineering, needs disjoint source claims/review/gates",
+      "items": [
+        "Provision account directories before first login and inspect metadata only.",
+        "Move selected HOME custody to IMAGE/attestd per AMD6; add dedicated exact nested-account ancestry validation.",
+        "Implement concrete binding, immutable HOME lease and private helper selector without exposing arbitrary paths/argv/uid.",
+        "Produce actual STATUS from the same selected HOME; preserve UNKNOWN and separate generations.",
+        "Version/add records without reinterpreting old AI_INVOCATION/dispatch/StatusReport bytes."
+      ]
+    },
+    {
+      "classification": "Explicit current contract/departure review, not an invented new human numeric/identity decision",
+      "items": [
+        "Any new account context file/mount or local R7/helper ABI needs its exact named producer, custody, versioning and test contract before code.",
+        "Brain174's socket-only shared folder cannot silently gain mutable account files.",
+        "No claim that a current helper/profile guard already permits nested HOME; it does not."
+      ]
+    },
+    {
+      "classification": "Actual LOCKED plan change requires new decision/root-shell path",
+      "items": [
+        "Adding a verb/peer/socket row to SafeBox data/peers.toml: SI517/922 and peers.toml2-3; cannot invent account.context on sbox.sock/attest.sock as routine glue.",
+        "Current account.approve is venue + masked exchange-account fingerprint (SI523/663), not AI HOME approval and must not be reinterpreted.",
+        "Reducing multi-account product to one HOME, relaxing C13/budgets/vendor quorum, or adding official identity pre-login would change requirements rather than implement them."
+      ]
+    }
+  ],
+  "effective_plans": {
+    "Brain": {
+      "bytes": 178170,
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    "Linux": {
+      "bytes": 83644,
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    "SI": {
+      "bytes": 572746,
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    }
+  },
+  "integration_choices": [
+    {
+      "choice": "Protected per-operation metadata projection (feasible engineering proposal, NOT existing producer)",
+      "details": "A fixed protected Core-owned publication can bind account_id, actual Core sign-in/call ID, exact raw-six-field CallRun SHA, activation record/ordinal, actual HOME context generation and current HELLO nonce/deadline to an operation; actual UID/file custody supplies provenance. Attestd reads it and binds root HOME lease before exec, keeping CallRun/AttestFrame byte schemas unchanged. IMAGE publishes actual catalog/lease receipt separately so Core never invents a home generation. Need explicit path/mount/custody/atomicity/consume/replay ABI claim and P0 qualification; no source authorized yet. Do NOT place it silently in /run/trader-brain (Brain174 says brain.sock only) or in the root-owned installed-provider projection. Concurrent helper currently proposes distinct /run/trader-brain-installed/providers.json as RO provider data, not account state."
+    },
+    {
+      "choice": "Additive local R7 account-context/capability pairing (alternative needing exact ABI review)",
+      "details": "Pair a real upstream context with call_id before the existing six-field request on the same fixed attestd endpoint, then select a root-vetted opaque HOME capability; the account is routing data, never a human/official-identity flag. Plain forwarded nonce/metadata does not itself authenticate Core at attestd: if the design claims Core-origin proof, it needs an actual accepted producer/lookup or key owner. Existing R7 has start/code/cancel only; no such pairing exists. This does not require CallRun/AttestFrame v2, but cannot be silently inferred from account_id or a CLI --account flag."
+    },
+    {
+      "choice": "Single fixed provider HOME (bounded current custody only, not full product closure)",
+      "details": "A real once-bound catalogue could refuse every different account, but would not satisfy planned multi-account HOME/activation behavior. Relabeling the same credentials when a second label signs in is unsafe; using activation ordinal as credential generation is false. No adoption of existing credentials without a genuine owner."
+    }
+  ],
+  "minimum_producer_split": [
+    {
+      "owner": "IMAGE root HOME custody owner",
+      "paths": [
+        "NEW deploy/router/brain_account_homes.py + matching tests (claim needed)",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py"
+      ],
+      "proposed_api": "provision_or_open(provider, account_id) -> measured opaque HomeHandle; lease(HomeHandle, generation) -> exclusive immutable HomeLease",
+      "requirements": "Root-owned persistent metadata maps opaque labels to actual freshly created or previously catalogued per-account directories/inodes. Directory-only nofollow custody; no credential content access/copy/import. First signin can provision an empty private HOME. Existing unmanaged fixed HOME is not silently adopted as an account. CLI uid and argv remain from frozen profile. Dedicated account-chain validator must not relax protected IMAGE/release generic ancestry."
+    },
+    {
+      "owner": "Signed SafeBox attestd",
+      "paths": [
+        "NEW src/trader_safebox/attestd/accounts.py + tests (claim needed)",
+        "src/trader_safebox/attestd/execution.py",
+        "src/trader_safebox/attestd/helper_client.py"
+      ],
+      "proposed_api": "concrete AccountBindingPort backed by real IMAGE catalog/lease; helper.start_login/start_call consume the SAME opaque HomeLease",
+      "requirements": "Existing bind signature can resolve first-login custody but its fixed-home guard and helper invocation ABI must be repaired together. Root helper currently has no context selector; it needs a reviewed versioned private helper capability/handle seam, never a caller-supplied HOME/argv/uid/env override. A binder alone cannot finish the producer."
+    },
+    {
+      "owner": "Core account context/probe owner",
+      "paths": [
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/brain_admin.py",
+        "NEW fixed context publisher/reader modules + tests (exact paths/lease not yet chosen)"
+      ],
+      "proposed_api": "actual pending SignIn/STATUS/dispatch scope producer from native admin/journal + actual Root HomeHandle/generation receipt",
+      "requirements": "Core continues sole activation/account/budget authority. First-signin intent comes from the real durable HUMAN admin operation. STATUS captures the same HomeLease generation used by LOGIN, then canary uses real Core budget and echo. Activation selects the existing measured target HOME only at each new operation; it never swaps a global credential directory under an in-flight call."
+    }
+  ],
+  "observed_source_inputs": {
+    "deploy/router/brain_root_policy.py": {
+      "bytes": 35330,
+      "sha256": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363"
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "bytes": 76772,
+      "sha256": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17"
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "bytes": 22773,
+      "sha256": "13bf900cbd39de40140715fd8af72f95cdc0bb650b81fa147e9c622048b8fb9f"
+    },
+    "src/trader/agent/brain/accounts.py": {
+      "bytes": 12420,
+      "sha256": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 54572,
+      "sha256": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "bytes": 42884,
+      "sha256": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787"
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "bytes": 14333,
+      "sha256": "6483b493e47c64b3768a14cfa055434117bb448c69b1b3a5735fe3b86e5bcf88"
+    },
+    "src/trader_domain/brain_identity.py": {
+      "bytes": 15488,
+      "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a"
+    },
+    "src/trader_domain/brain_records.py": {
+      "bytes": 64533,
+      "sha256": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "bytes": 38108,
+      "sha256": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603"
+    },
+    "src/trader_harness/supervisor/control_worker.py": {
+      "bytes": 27513,
+      "sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "bytes": 18717,
+      "sha256": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "bytes": 12849,
+      "sha256": "92362cc0b37296ad2f24ec0df9f5e2183e3b76ab40ad0d3e899c5b0f629838b1"
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "bytes": 22486,
+      "sha256": "a4dea2e55b7a0f076c39a69dad0b7dbfe2d3eea9920d689479e3df64935c7864"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "bytes": 22092,
+      "sha256": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "bytes": 5263,
+      "sha256": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "bytes": 4868,
+      "sha256": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc"
+    }
+  },
+  "remaining": "No actual HOME catalogue/provisioner, per-operation helper HOME selector, STATUS/context owner, logout bridge or actual Core canary producer has been implemented by this read-only audit. All Phase6 full startup/release/target acceptance remains OPEN.",
+  "requirements": [
+    {
+      "citation": ".cache/brain-design/PLAN.md:170-172,406,890-901",
+      "fact": "Each account has its own /home/ai/<id>/accounts/<acc_id>/home, CLI uid0700; login, status and call must use that account HOME. Program never opens credential contents. AccountDirs provision/custody is planned B6 work; first login needs a new directory, not an already authenticated account."
+    },
+    {
+      "citation": ".cache/brain-design/PLAN.md:1565-1569; .cache/si-design/PLAN.md:786-797",
+      "fact": "AMENDMENT6 transfers spawn/PTY/output custody to signed attestd1120 and IMAGE helper, runner1131-1139. It does not explicitly repeal per-account HOME171. Only CLI uid1101-1109 writes its provider area; no bot code runs there."
+    },
+    {
+      "citation": ".cache/brain-design/PLAN.md:965-973,1150",
+      "fact": "Core owns HUMAN admin journal, C13 activation at next call, per-provider budgets. Official email display is separate, unsupported UNKNOWN; its context generation must invalidate on context changes. These do not require identity proof before initial SignInStart."
+    },
+    {
+      "citation": ".cache/si-design/PLAN.md:795,802,812; src/trader_safebox/attestd/protocol.py:176-199",
+      "fact": "Attestation guarantees pinned CLI/provider-family authority, not an official user/email identity. CallRun is six fields and AttestFrame has no account_id. Missing account routing does not itself authorize a v2 account field."
+    }
+  ],
+  "scope": "Actual AccountBindingPort, first sign-in, same-HOME STATUS, activation/CALL lineage. No credential contents read; no source/Git/native/provider action.",
+  "status": "READ_ONLY_PREFLIGHT_NO_SOURCE_LEASE_OR_NATIVE_ACCEPTANCE",
+  "status_generation_requirements": [
+    "Keep activation ordinal and HOME/credential generation distinct. HOME generation advances on login refresh/signout/remove/rebinding according to its actual owner; official identity UNKNOWN is permitted.",
+    "Before STATUS, pin the exact HOME lease used by login. Launch frozen official STATUS through existing helper as cli uid; collect only owned pipe bytes. No auth file/JWT/email guesses.",
+    "Core accepts a STATUS only for its real pending account/context. Existing ProviderStatusReport lacks correlation: either a reviewed additive wrapper/receipt supplies it, or enforce a strict single pending barrier with no generation change while an old attempt is unresolved; uncertain timeout must retire/close that session, not label delayed output as new.",
+    "Canary remains a real Core-produced, budgeted invocation. A preactivation account uses current generation0/add-record semantics and becomes OK without activation; only real activation context can admit DECISION.",
+    "A per-call immutable HomeLease prevents switch-at-next-call from changing an already running call. New dispatch and result/canary admission must compare actual current context generation so a stale success cannot re-enable a refreshed/signed-out context."
+  ]
+}

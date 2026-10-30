@@ -1,0 +1,52 @@
+{
+  "all_old_function_helpers_ast": {
+    "_drop": "4b567d39963d5924b642bd3f3fca67dfabab1577162c4d33ed42a5a3e03c610f",
+    "_fork_fixture": "7790bf0cad6d164c3f273e91f3bfd14aeb17f9fa8a400a33274631dab06c8a5b",
+    "_require_root_peer_fixture": "84305062839361eea05e6a0a5d0e0b288410f7a6bf48296d5b6633bcc98c76f4",
+    "_root_peer_fixture": "23c2fa804c9cd40e7cce8046c16333ca2620f67715401a85af72aca9b9724cbb",
+    "_wrong_peer_client": "ed458e3c192e55ebdccef13330ae3e2767c3ac253d4a0c0ad8f742be746bd177",
+    "_wrong_peer_server": "b6231c1b2d2b3fed17b4704781854bcedfb26559f0e30484a2df2633a8d0850c",
+    "cancel": "27fa4a8e1cb2059802dc75a37a1b641929b973ca5dd733c7cdc00eac5d0825ee",
+    "code": "8ddd6c47324bc03659158c96e508b65672058b8b01ebf3419a2bf41b6cce36b9",
+    "event_bytes": "9c4ea5fb95412d79c664efc465082721e6b71c9cd6a7d0156d0e95d3c082640e",
+    "has_pair": "3999c2c3f298aa03bb64fc62e47be60034e97cec4a0885a53ab78a6bb2d9a4ff",
+    "relay": "ee5f75c54f6ef6e4af563f16ee2f8287a68e9b57f5b1f2589c2f779f634660be",
+    "rig": "09b146fb0b84f7cff17f8395d58c875a3485708f707134a5031f68ff88745a2c",
+    "run_unit": "dcb0c41e767e01d00de637382b3c74a7a90d2cf7ca17da61bdecfafe276127ea",
+    "start": "868ff214cbf7f20048fcc17beed76b54361b35dd0070ad624dfc5758178ed427",
+    "stop": "9e584532f6e1176eafa97964c6c0cdce1df3d06bd747bfc81874bcc168bef8c0",
+    "test_actual_caller_uid_refuses_native_start_without_provider_or_home_access": "0c2a2892528a825439aaa557965898d30451d5bac190acb2dd8fffef7eb93147",
+    "test_actual_unix_idle_before_first_byte_does_not_consume_frame_budget": "273e04d3dac27ef815b86a9313bbdbc372b7d657dcc50209d7a765ba8f8a10b3",
+    "test_actual_unix_partial_prefix_or_body_is_bounded": "0d4b8a7f5d9f1b870c43026b59c416d47b364a4ff197a9588dbc9b89b86d5d1c",
+    "test_actual_unix_wrong_uid_is_refused_by_the_same_kernel_guard": "4e28bdaaeb44003108ac097850ef0dd0b90c74046de763e84c078b60b50b2885",
+    "test_bad_core_correlation_never_selects_another_attestd_session": "cbbd47e3d74fe9368f9326d1151b6d70144f4d6b4a646b743b0f3401cd75cf1a",
+    "test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader": "82f338c1d1d5bcb994c00cbf3a57a62adaa90ecd4cb4708d037cfb81f9d4446f",
+    "test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean": "000609d7c9227f8943899e47668b6c66c5d8dfceac5e93ef86c2af08aabf8739",
+    "test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task": "4e2fe5eb015a17158394de40d4c0707b0c54e10c9a0833563bafe9bf5325e2dc",
+    "test_completed_core_session_cannot_be_replayed": "70b542dcc8763752749e3129432f15bfdda2289614d3f5a96b8dea4afa3b735f",
+    "test_early_cancel_does_not_discard_the_pending_attestd_session_id": "e2bfbb66c2f0bfa2217ce2710dc5ac1fb0a17f5c846600020497140ad0946cfa",
+    "test_exact_r7_request_bytes_keep_core_and_attestd_session_ids_separate": "f7bd0db90cb35bcfdd2030e077d9ec79de36575c0cb2df5b62a7d5a0ed1106d6",
+    "test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply": "e0d84e958e3fdaef1617b0264048ece2103c42fe7365860c7295a0cbc142b0d9",
+    "test_module_imports_no_safebox_core_identity_or_credential_owner": "c3f5408c650b769c7de1ec16f47fad31e604062a0812aee755fa8560790931d3",
+    "test_ordinary_cohort_cannot_start_the_root_uid_transport_fixture": "09bfb982307ff49a7270b848049441c9b2058141bf68c83bc057698904abbe99",
+    "test_prompt_queued_before_code_ack_cannot_reopen_the_old_challenge": "7b05650c022f9f165996673114a69a57ffaa5f0ada59224dafb06b84593a3ec0",
+    "test_r7_is_closed_strict_and_can_never_assert_done_or_identity": "49a7fc442d4a4aa154426ff90ee4c16981a432e07b7bd91338a91d75d4216358",
+    "test_r7_rejects_duplicate_noncanonical_number_and_oversized_data": "32fd371b03a3994d51df2300e9505de409142a531d6daff9097fd8f681c5a4b5",
+    "test_retired_cancel_cannot_evict_a_new_account_session": "9808a9b272410bb484cd45455b6f810a7c1769e77080d2dcd98fa8e3566d0495",
+    "test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify": "810644f77baadde1a6ed989b7570e5ff44870ca5ae8b32ab64c1e756c79316d7",
+    "test_transport_requires_explicit_finite_engineering_budgets": "7d092b44e5dee2d2971bbf67a6897ff6782b3c2dca4835065063e0e3753c8ce1",
+    "test_worker_rejects_an_installation_other_than_its_actual_session_snapshot": "b1e017c2375b9312e8a52fcf39612b77877cc743e9024e0e5aa72a1ff76e733d",
+    "test_wrong_native_correlation_host_or_success_claim_never_reaches_core": "1fb74b89031bedd9143041d560d87060f676f86d70b3438240147c0a1228b864",
+    "unix_peer": "07bf1c9d951546ba2b07fceb12259e49cde6f8e6e7af1ae95b3b0f263a97e65f"
+  },
+  "claim": "37c19c6ed",
+  "old_test_functions": 22,
+  "production_readonly": {
+    "bytes": 27513,
+    "sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f"
+  },
+  "test_preimage": {
+    "bytes": 32591,
+    "sha256": "6d8e36314486e9a26c23647172344ba5795a09ec3819fd6dd2b62dcd3e45626e"
+  }
+}

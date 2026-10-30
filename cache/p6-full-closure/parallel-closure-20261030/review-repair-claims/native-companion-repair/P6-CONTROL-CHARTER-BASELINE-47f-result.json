@@ -1,0 +1,167 @@
+{
+  "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+  "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+  "file_count": 1945,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M tests/unit/deploy/test_brain_runtime_policy.py\n M tests/unit/deploy/test_brain_startup_coordinator.py\n M tests/unit/service/test_brain_installation.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CONTROL-CHARTER-BASELINE-47f",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_control_worker.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/gate/test_ledger_sbx.py::test_the_ledger_is_a_verified_hash_chain",
+    "tests/safebox/gate/test_ledger_sbx.py::test_two_unclean_exits_within_ten_minutes_latch_sbox_unstable",
+    "tests/safebox/gate/test_ledger_sbx.py::test_unclean_exits_further_apart_do_not_latch",
+    "tests/safebox/gate/test_ledger_sbx.py::test_serve_composes_listens_after_protect_and_stops_clean",
+    "tests/safebox/gate/test_ledger_sbx.py::test_exception_exits_are_unclean_and_two_within_ten_minutes_latch",
+    "tests/safebox/gate/test_ledger_sbx.py::test_a_clean_stop_between_unclean_exits_resets_the_run",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_his_acts_from_web_sock_with_a_device",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_portal_core_and_deploy_are_refused_and_root_once_a_day"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-companion-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CONTROL-CHARTER-BASELINE-47f",
+    "--",
+    "tests/unit/brain/test_control_worker.py",
+    "tests/safebox/test_charter.py",
+    "tests/safebox/gate/test_ledger_sbx.py::test_the_ledger_is_a_verified_hash_chain",
+    "tests/safebox/gate/test_ledger_sbx.py::test_two_unclean_exits_within_ten_minutes_latch_sbox_unstable",
+    "tests/safebox/gate/test_ledger_sbx.py::test_unclean_exits_further_apart_do_not_latch",
+    "tests/safebox/gate/test_ledger_sbx.py::test_serve_composes_listens_after_protect_and_stops_clean",
+    "tests/safebox/gate/test_ledger_sbx.py::test_exception_exits_are_unclean_and_two_within_ten_minutes_latch",
+    "tests/safebox/gate/test_ledger_sbx.py::test_a_clean_stop_between_unclean_exits_resets_the_run",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_his_acts_from_web_sock_with_a_device",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace",
+    "tests/safebox/gate/test_web_pins_leaf.py::test_portal_core_and_deploy_are_refused_and_root_once_a_day"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 63.65804690000368,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CONTROL-CHARTER-BASELINE-47f",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+      "failed: tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+      "failed: tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything"
+    ],
+    "started_utc": "2026-10-30T12:15:14.398823+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 108520,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 33.1,
+        "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+        "files": 1945,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 14.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 109
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+              "kind": "failed",
+              "fingerprint": "d192c56047bac1d6dcc38a03a00aa68abb791bbb022133097c3313228c6e46da",
+              "lines": [
+                "E       Failed: DID NOT RAISE ControlWorkerError"
+              ]
+            },
+            {
+              "id": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+              "kind": "failed",
+              "fingerprint": "a5d00b206918680401334f16f9a9fa70696fdbfe4acb918a5ac289bbcebfdaa8",
+              "lines": [
+                "E           AssertionError: cancelled start leaked its owned real Unix writer",
+                "E           assert False",
+                "E            +  where False = is_closing()",
+                "E            +    where is_closing = <StreamWriter transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>> reader=<StreamReader transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>>>>.is_closing"
+              ]
+            },
+            {
+              "id": "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+              "kind": "failed",
+              "fingerprint": "267729d7c9182d2d5523bca5768ac285b1da085f92a2acf202e405d0a37fa90e",
+              "lines": [
+                "E       AssertionError: assert {'type': 'charter.receipt', 'format': 1, 'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b', 'request_id': 'fixture_request', 'approval_id': 'fixture_change', 'action': 'APPROVED', 'revision': 2, 'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1', 'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da",
+                "E",
+                "E         Common items:",
+                "E         {'format': 1}",
+                "E         Differing items:",
+                "E         {'type': 'charter.receipt'} != {'type': 'charter.refused'}",
+                "E         Left contains 9 more items:",
+                "E         {'action': 'APPROVED',",
+                "E          'approval_id': 'fixture_change',",
+                "E          'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',",
+                "E          'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',",
+                "E          'delivery': 'PENDING',",
+                "E          'ledger_seq': 3,",
+                "E          'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',",
+                "E          'request_id': 'fixture_request',",
+                "E          'revision': 2}",
+                "E         Right contains 1 more item:",
+                "E         {'code': 'EXPIRED'}",
+                "E",
+                "E         Full diff:",
+                "E           {",
+                "E         -     'type': 'charter.refused',",
+                "E         ?                        ^^^ ^",
+                "E         +     'type': 'charter.receipt',",
+                "E         ?                        ^ ^^^",
+                "E               'format': 1,",
+                "E         -     'code': 'EXPIRED',",
+                "E         +     'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',",
+                "E         +     'request_id': 'fixture_request',",
+                "E         +     'approval_id': 'fixture_change',",
+                "E         +     'action': 'APPROVED',",
+                "E         +     'revision': 2,",
+                "E         +     'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',",
+                "E         +     'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',",
+                "E         +     'ledger_seq': 3,",
+                "E         +     'delivery': 'PENDING',",
+                "E           }"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d"
+}

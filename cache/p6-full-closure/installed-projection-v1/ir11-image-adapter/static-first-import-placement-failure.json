@@ -1,0 +1,11 @@
+[
+  {
+    "args": [
+      "check",
+      "--no-cache"
+    ],
+    "exit": 1,
+    "stdout": "import-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\deploy\\test_brain_image.py:335:5\n    |\n333 | def test_brain_release_data_preserves_actual_loader_slot_grammar(sv: str) -> None:\n334 |     \"\"\"Producer grammar DATA only; a constructed record never verifies an export.\"\"\"\n335 |     from deploy.router import brain_release as release_owner\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n336 |\n337 |     assert release_owner._VERSION.fullmatch(sv) is not None\n    |\n\nimport-outside-top-level: `import` should be at the top-level of a file\n   --> tests\\unit\\deploy\\test_brain_image.py:344:5\n    |\n342 | @pytest.mark.parametrize(\"sv\", [\"../escape\", \"nested/slot\", \"space slot\", \"1\" * 65, \"\"])\n343 | def test_brain_release_data_refuses_slots_the_actual_loader_refuses(sv: str) -> None:\n344 |     from deploy.router import brain_release as release_owner\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n345 |\n346 |     assert release_owner._VERSION.fullmatch(sv) is None\n    |\n\nFound 2 errors.\n",
+    "stderr": ""
+  }
+]

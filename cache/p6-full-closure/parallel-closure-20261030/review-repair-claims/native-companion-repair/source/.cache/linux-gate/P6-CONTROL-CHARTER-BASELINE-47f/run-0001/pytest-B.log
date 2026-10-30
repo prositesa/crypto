@@ -1,0 +1,246 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_control_worker.py tests/safebox/test_charter.py tests/safebox/gate/test_ledger_sbx.py::test_the_ledger_is_a_verified_hash_chain tests/safebox/gate/test_ledger_sbx.py::test_two_unclean_exits_within_ten_minutes_latch_sbox_unstable tests/safebox/gate/test_ledger_sbx.py::test_unclean_exits_further_apart_do_not_latch tests/safebox/gate/test_ledger_sbx.py::test_serve_composes_listens_after_protect_and_stops_clean tests/safebox/gate/test_ledger_sbx.py::test_exception_exits_are_unclean_and_two_within_ten_minutes_latch tests/safebox/gate/test_ledger_sbx.py::test_a_clean_stop_between_unclean_exits_resets_the_run tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device tests/safebox/gate/test_web_pins_leaf.py::test_his_acts_from_web_sock_with_a_device tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace tests/safebox/gate/test_web_pins_leaf.py::test_portal_core_and_deploy_are_refused_and_root_once_a_day
+...............F........................................F............... [ 64%]
+............................F...........                                 [100%]
+=================================== FAILURES ===================================
+__ test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14] ___
+
+changed = {'state': 'WAITING_USER', 'url': 'https://user@claude.ai/x', 'needs_paste': True}
+
+    @pytest.mark.parametrize(
+        "changed",
+        [
+            {"extra": "x"},
+            {"version": "2"},
+            {"version": 1},
+            {"state": "DONE_OK"},
+            {"state": "UNKNOWN"},
+            {"session_id": ""},
+            {"needs_paste": 1},
+            {"state": "FAILED"},
+            {"reason": "arbitrary text"},
+            {"reason": True},
+            {"url": URL},
+            {"user_code": "AAAA"},
+            {"state": "WAITING_USER", "url": URL},
+            {"state": "WAITING_USER", "url": "http://claude.ai/x", "needs_paste": True},
+            {"state": "WAITING_USER", "url": "https://user@claude.ai/x", "needs_paste": True},
+            {"state": "WAITING_USER", "url": URL, "user_code": "ABCD!"},
+        ],
+    )
+    def test_r7_is_closed_strict_and_can_never_assert_done_or_identity(
+        changed: dict[str, object],
+    ) -> None:
+>       with pytest.raises(owner.ControlWorkerError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlWorkerError
+
+tests/unit/brain/test_control_worker.py:258: Failed
+____ test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_real_unix_cancelled_start0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79268111d4f0>
+
+    def test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """IR10 actual stream ownership only, with declared synthetic admission.
+    
+        The UID1000 unit fixture bypasses ONLY _open's admission using real streams
+        and their ACTUAL kernel metadata. No uid/stat/HELLO/STARTING/cleanup receipt
+        is forged. The server receives the real request, sends no R7 response, then
+        must observe EOF caused by start() cancellation BEFORE the fixture closes it.
+        """
+    
+        async def exercise() -> None:
+            assert os.geteuid() == 1000
+            path = tmp_path / "r7-cancel-start.sock"
+            received, peer_eof, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    
+            async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+                try:
+                    length = int.from_bytes(await reader.readexactly(4), "big")
+                    assert await reader.readexactly(length) == owner.encode_start(ACCOUNT)
+                    received.set()
+                    assert await reader.read(1) == b""
+                    peer_eof.set()
+                finally:
+                    try:
+                        writer.close()
+                        await writer.wait_closed()
+                    finally:
+                        finished.set()
+    
+            server = await asyncio.start_unix_server(serve, str(path))
+            owned: list[asyncio.StreamWriter] = []
+    
+            async def actual_stream_admission() -> tuple[
+                asyncio.StreamReader, asyncio.StreamWriter, tuple[int, ...]
+            ]:
+                reader, writer = await asyncio.open_unix_connection(str(path))
+                owned.append(writer)
+                peer = writer.get_extra_info("socket")
+                pid, uid, gid = struct.unpack(
+                    "3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+                )
+                metadata = os.fstat(peer.fileno())
+                assert uid == 1000
+                return reader, writer, (pid, uid, gid, metadata.st_dev, metadata.st_ino)
+    
+            client = owner.AttestSignInClient(
+                ProviderId.CLAUDE_CLI, frame_timeout_ms=1000, cancel_timeout_ms=1000
+            )
+            monkeypatch.setattr(client, "_open", actual_stream_admission)
+            pending = asyncio.create_task(client.start(ACCOUNT))
+            try:
+                async with asyncio.timeout(1):
+                    await received.wait()
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                assert pending.cancelled()
+                assert len(owned) == 1
+                assert owned[0].is_closing(), "cancelled start leaked its owned real Unix writer"
+                async with asyncio.timeout(1):
+                    await peer_eof.wait()
+            finally:
+                await _ir10_close_owned_fixture(pending, owned, server, finished)
+    
+>       run_unit(exercise())
+
+tests/unit/brain/test_control_worker.py:957: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/brain/test_control_worker.py:98: in run_unit
+    asyncio.run(bounded())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_control_worker.py:96: in bounded
+    await operation
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise() -> None:
+        assert os.geteuid() == 1000
+        path = tmp_path / "r7-cancel-start.sock"
+        received, peer_eof, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    
+        async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            try:
+                length = int.from_bytes(await reader.readexactly(4), "big")
+                assert await reader.readexactly(length) == owner.encode_start(ACCOUNT)
+                received.set()
+                assert await reader.read(1) == b""
+                peer_eof.set()
+            finally:
+                try:
+                    writer.close()
+                    await writer.wait_closed()
+                finally:
+                    finished.set()
+    
+        server = await asyncio.start_unix_server(serve, str(path))
+        owned: list[asyncio.StreamWriter] = []
+    
+        async def actual_stream_admission() -> tuple[
+            asyncio.StreamReader, asyncio.StreamWriter, tuple[int, ...]
+        ]:
+            reader, writer = await asyncio.open_unix_connection(str(path))
+            owned.append(writer)
+            peer = writer.get_extra_info("socket")
+            pid, uid, gid = struct.unpack(
+                "3i", peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            )
+            metadata = os.fstat(peer.fileno())
+            assert uid == 1000
+            return reader, writer, (pid, uid, gid, metadata.st_dev, metadata.st_ino)
+    
+        client = owner.AttestSignInClient(
+            ProviderId.CLAUDE_CLI, frame_timeout_ms=1000, cancel_timeout_ms=1000
+        )
+        monkeypatch.setattr(client, "_open", actual_stream_admission)
+        pending = asyncio.create_task(client.start(ACCOUNT))
+        try:
+            async with asyncio.timeout(1):
+                await received.wait()
+            pending.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await pending
+            assert pending.cancelled()
+            assert len(owned) == 1
+>           assert owned[0].is_closing(), "cancelled start leaked its owned real Unix writer"
+E           AssertionError: cancelled start leaked its owned real Unix writer
+E           assert False
+E            +  where False = is_closing()
+E            +    where is_closing = <StreamWriter transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>> reader=<StreamReader transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>>>>.is_closing
+
+tests/unit/brain/test_control_worker.py:951: AssertionError
+____ test_proposal_expiring_after_actual_audit_append_rolls_back_everything ____
+
+state = State(path=PosixPath('/scratch/basetemp/test_proposal_expiring_after_a0/sbox.db'), clock=<tests.safebox.test_charter.F...te.web.Devices object at 0x79268107b410>, store=<trader_safebox.consent.charter.CharterStore object at 0x792681097b60>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x792681097cb0>
+
+    def test_proposal_expiring_after_actual_audit_append_rolls_back_everything(
+        state: State, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        found = proposal(state)
+        assert found.expires_ns < state.clock.value + DEVICE_LIFETIME_NS
+        before = snapshot(state)
+        appended = advance_after_actual_approval_append(state, found.expires_ns, monkeypatch)
+        with synthetic_web() as lease:
+            answer = state.store.approve(lease, COOKIE, decision_args(found))
+        assert appended  # The actual new audit row existed inside the transaction.
+>       assert answer == {"type": "charter.refused", "format": 1, "code": "EXPIRED"}
+E       AssertionError: assert {'type': 'charter.receipt', 'format': 1, 'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b', 'request_id': 'fixture_request', 'approval_id': 'fixture_change', 'action': 'APPROVED', 'revision': 2, 'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1', 'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246', 'ledger_seq': 3, 'delivery': 'PENDING'} == {'type': 'charter.refused', 'format': 1, 'code': 'EXPIRED'}
+E         
+E         Common items:
+E         {'format': 1}
+E         Differing items:
+E         {'type': 'charter.receipt'} != {'type': 'charter.refused'}
+E         Left contains 9 more items:
+E         {'action': 'APPROVED',
+E          'approval_id': 'fixture_change',
+E          'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',
+E          'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',
+E          'delivery': 'PENDING',
+E          'ledger_seq': 3,
+E          'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',
+E          'request_id': 'fixture_request',
+E          'revision': 2}
+E         Right contains 1 more item:
+E         {'code': 'EXPIRED'}
+E         
+E         Full diff:
+E           {
+E         -     'type': 'charter.refused',
+E         ?                        ^^^ ^
+E         +     'type': 'charter.receipt',
+E         ?                        ^ ^^^
+E               'format': 1,
+E         -     'code': 'EXPIRED',
+E         +     'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',
+E         +     'request_id': 'fixture_request',
+E         +     'approval_id': 'fixture_change',
+E         +     'action': 'APPROVED',
+E         +     'revision': 2,
+E         +     'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',
+E         +     'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',
+E         +     'ledger_seq': 3,
+E         +     'delivery': 'PENDING',
+E           }
+
+tests/safebox/test_charter.py:718: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]
+FAILED tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup
+FAILED tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything
+3 failed, 109 passed in 11.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:15:14.398823+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108520, "steps": {"snapshot": {"exit": 0, "seconds": 33.1, "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}", "files": 1945, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 4.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 109}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]", "kind": "failed", "fingerprint": "d192c56047bac1d6dcc38a03a00aa68abb791bbb022133097c3313228c6e46da", "lines": ["E       Failed: DID NOT RAISE ControlWorkerError"]}, {"id": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup", "kind": "failed", "fingerprint": "a5d00b206918680401334f16f9a9fa70696fdbfe4acb918a5ac289bbcebfdaa8", "lines": ["E           AssertionError: cancelled start leaked its owned real Unix writer", "E           assert False", "E            +  where False = is_closing()", "E            +    where is_closing = <StreamWriter transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>> reader=<StreamReader transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>>>>.is_closing"]}, {"id": "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything", "kind": "failed", "fingerprint": "267729d7c9182d2d5523bca5768ac285b1da085f92a2acf202e405d0a37fa90e", "lines": ["E       AssertionError: assert {'type': 'charter.receipt', 'format': 1, 'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b', 'request_id': 'fixture_request', 'approval_id': 'fixture_change', 'action': 'APPROVED', 'revision': 2, 'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1', 'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da", "E", "E         Common items:", "E         {'format': 1}", "E         Differing items:", "E         {'type': 'charter.receipt'} != {'type': 'charter.refused'}", "E         Left contains 9 more items:", "E         {'action': 'APPROVED',", "E          'approval_id': 'fixture_change',", "E          'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',", "E          'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',", "E          'delivery': 'PENDING',", "E          'ledger_seq': 3,", "E          'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',", "E          'request_id': 'fixture_request',", "E          'revision': 2}", "E         Right contains 1 more item:", "E         {'code': 'EXPIRED'}", "E", "E         Full diff:", "E           {", "E         -     'type': 'charter.refused',", "E         ?                        ^^^ ^", "E         +     'type': 'charter.receipt',", "E         ?                        ^ ^^^", "E               'format': 1,", "E         -     'code': 'EXPIRED',", "E         +     'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',", "E         +     'request_id': 'fixture_request',", "E         +     'approval_id': 'fixture_change',", "E         +     'action': 'APPROVED',", "E         +     'revision': 2,", "E         +     'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',", "E         +     'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',", "E         +     'ledger_seq': 3,", "E         +     'delivery': 'PENDING',", "E           }"]}], "skips": {}}}}}

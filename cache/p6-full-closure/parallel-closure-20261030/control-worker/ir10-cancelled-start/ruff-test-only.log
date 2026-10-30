@@ -1,0 +1,21 @@
+too-many-statements: Too many statements (55 > 50)
+   --> tests\unit\brain\test_control_worker.py:873:5
+    |
+873 | def test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+874 |     tmp_path: Path,
+875 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+too-many-statements: Too many statements (52 > 50)
+   --> tests\unit\brain\test_control_worker.py:885:15
+    |
+883 |     """
+884 |
+885 |     async def exercise() -> None:
+    |               ^^^^^^^^
+886 |         assert os.geteuid() == 1000
+887 |         path = tmp_path / "r7-cancel-start.sock"
+    |
+
+Found 2 errors.

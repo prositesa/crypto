@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "review": "P6 SI5 admission/server independent bounded review",
+  "reviewer": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p6-si5-admission-review",
+  "claim_commit": "8299b2d75",
+  "frozen_source": "f10db8181940943f34ab38fb3cf4c07a766fd589",
+  "current_pr48_head_checked": "de936684f2b2aa044d9da864866e5f5e1966237e",
+  "scope": [
+    "src/trader_safebox/gate/server.py",
+    "src/trader_safebox/gate/admission.py",
+    "tests/safebox/gate/test_server.py",
+    "tests/safebox/gate/test_admission.py"
+  ],
+  "source_sha256": {
+    "src/trader_safebox/gate/server.py": "41168242f85a6445b260cc8044ba50470300e688dc130017511fa76192dc7e48",
+    "src/trader_safebox/gate/admission.py": "88b90b86b6455af02f1f7da29f0f177425e23159f5eb2448b5c6163ae7361f73",
+    "tests/safebox/gate/test_server.py": "a9d08d9e8e4d76e9377fcb0c007cdee1c0defc0684f99c84d070f520322b5985",
+    "tests/safebox/gate/test_admission.py": "391764dad3c7b93b8064c219d2c099fe86a1280812cb9fee5e8ab4ec2212cbf0"
+  },
+  "current_head_server_sha256": "41168242f85a6445b260cc8044ba50470300e688dc130017511fa76192dc7e48",
+  "reused_not_replayed": [
+    "existing native UID/admission proofs",
+    "published SI5 architecture B9",
+    "affected SI6A 54 checks"
+  ],
+  "prior_finding": "KIMI-SI5-WS-01 remains open and was not re-reviewed or duplicated",
+  "findings": [
+    {
+      "id": "KIMI-SI5-STOP-01",
+      "severity": "major",
+      "title": "Listener.stop returns with live admitted connections when a handler does not return",
+      "evidence": [
+        "server.py:889-900 closes a lease and removes it from _live only in the handler thread's finally block.",
+        "server.py:902-917 calls lease.shutdown() and thread.join(THREAD_JOIN_S), but never calls lease.close() and never removes a still-live lease after the join deadline.",
+        "admission.py:127-132 only shuts down the socket; it does not mark the lease closed or release it from Admission._active.",
+        "admission.py:134-139 requires close() to release the lease; admission.py:194-197 reports active admitted leases as connection_count.",
+        "test_server.py:418-430 proves only cooperative handlers blocked in socket receive: shutdown wakes them, their finally runs, and count reaches zero. No test has a handler that does not return after the join deadline."
+      ],
+      "consequence": "If a handler is stuck outside a cooperative socket receive (for example in a handler or library call), stop() returns after the join timeout while the admitted lease remains active and its handler thread can continue after the listener was stopped. This violates shutdown ownership and can leak quota/resources or allow post-stop work.",
+      "required_disposition": "After each join, close every lease whose thread has not exited and ensure _live/Admission._active are released before stop returns; preserve cooperative shutdown and do not manufacture handler success. Add a real test with a handler that never returns (with a shortened test join budget) asserting that stop closes the lease, connection_count reaches zero and no post-stop handler action is accepted.",
+      "status": "OPEN; reported for owner disposition, no source or test edited by the reviewer"
+    }
+  ],
+  "bounded_result": "1 major finding; no additional admission finding asserted in this bounded pass",
+  "not_claimed": "No whole-PR48, whole-SI5, integrated-review, gate, merge, release, deployment or Phase6 closure claim",
+  "safety": "Read-only review; no credentials, network calls, LIVE, paid requests, RouterOS or repeated green checks"
+}

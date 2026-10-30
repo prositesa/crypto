@@ -1,0 +1,37 @@
+{
+  "causal_oracle": "Actual AF_UNIX server reads exact real R7 start, sends no STARTING/ACK/session. Cancel real start task after receipt; require preserved CancelledError, writer.is_closing true and peer EOF BEFORE fixture cleanup. Baseline01af should fail writer ownership assertion because CancelledError bypasses except tuple.",
+  "checks": {
+    "mypy": {
+      "output": "Success: no issues found in 1 source file\r\n",
+      "returncode": 0
+    },
+    "ruff": {
+      "output": "All checks passed!\n",
+      "returncode": 0
+    }
+  },
+  "claim": "37c19c6ed",
+  "declared_admission_seam": "Unit UID1000 bypasses only client._open admission. It opens REAL Unix streams and returns ACTUAL SO_PEERCRED pid/uid/gid and actual os.fstat dev/ino; no uid/stat/HELLO/peer/cleanup success fabricated. Proves cancellation ownership, not native-positive auth or real helper cleanup.",
+  "format_ast_held_utf8_lf_idempotent": true,
+  "native_pytest_git_source_changes": false,
+  "new_nodes": [
+    "_ir10_close_owned_fixture",
+    "test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup"
+  ],
+  "next": "ROOT records actual baseline RED on unchanged01af; only explicit later release permits production fix. Run only this new test, not old56.",
+  "old22_test_functions_56cases_and_all_helpers_imports_assertions_held": true,
+  "old_module_ast_held_exact_after_removing_only_two_new_nodes": true,
+  "production_readonly": {
+    "bytes": 27513,
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f"
+  },
+  "reserved_request_absent": true,
+  "selector": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+  "status": "TEST_ONLY_STATIC_GREEN_EXPECT_BASELINE_RED_NATIVE_UNRUN",
+  "test_only": {
+    "bytes": 36001,
+    "path": "tests/unit/brain/test_control_worker.py",
+    "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d"
+  }
+}

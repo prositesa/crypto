@@ -1,0 +1,39 @@
+{
+ "label": "P6-INSTALLED-PROJECTION-FIRST-47f",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T12:14:23.098705+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78256,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.3,
+   "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+   "files": 1945,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 8.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 112
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

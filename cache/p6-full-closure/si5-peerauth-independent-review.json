@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "review": "P6 SI5 peer authentication independent bounded review",
+  "reviewer": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p6-si5-admission-review",
+  "claim_commit": "70a45c8e8",
+  "source": "37c19c6edcac74d5d15c39eee6827182fccd5234",
+  "current_pr48_head_checked": "47e14fdd69d9f7f7428213438b6aa59a46c5209d",
+  "scope": [
+    "src/trader_safebox/gate/peerauth.py",
+    "tests/safebox/gate/test_web_pins_leaf.py"
+  ],
+  "source_sha256": {
+    "src/trader_safebox/gate/peerauth.py": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11"
+  },
+  "current_head_peerauth_sha256": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+  "reused_not_replayed": [
+    "existing PA2/native UID checks",
+    "published SI5 architecture B9",
+    "affected SI6A 54 checks"
+  ],
+  "prior_findings": "KIMI-SI5-WS-01 and KIMI-SI5-STOP-01 remain open and are not duplicated",
+  "findings": [
+    {
+      "id": "KIMI-SI5-PIN-01",
+      "severity": "major",
+      "title": "Changed-key refusals are forgotten on reload",
+      "evidence": [
+        "peerauth.py:347-358 adds a changed peer only to the in-memory refused set; added remains false when no new peer is introduced.",
+        "peerauth.py:359-372 writes pins.json only when added is true, so a key-change-only round never persists any refusal state.",
+        "peerauth.py:266-276 serializes pins and seq but omits refused entirely; peerauth.py:238-263 has no refused field to rehydrate it on load.",
+        "PinTable.key at peerauth.py:231-235 refuses a peer only when its id is present in the in-memory refused set.",
+        "SI PLAN :486 and :899 require a changed key to be refused and SI frozen, with re-pinning only through the lead's explicit trust-repin.",
+        "test_web_pins_leaf.py:232-258 checks the changed key only in the same in-memory table and never reloads trust or replays the changed offer after a restart."
+      ],
+      "consequence": "After a restart, the original pin loads with an empty refusal set. A previously changed peer key can be accepted on a later pin_offers round instead of remaining refused until explicit trust-repin, bypassing the intended key-change safety boundary.",
+      "required_disposition": "Persist a durable changed-key refusal (or equivalent deny marker) even when no new peer is added, rehydrate it before any handshake, and clear it only through the explicit repin path while preserving the original pin and SI9 binding. Add a regression that changes a key, reloads trust, replays the changed offer and proves the peer stays refused with no silent replacement.",
+      "status": "OPEN; reported for owner disposition, no source or test edited by the reviewer"
+    }
+  ],
+  "bounded_result": "1 major finding; no additional peerauth finding asserted in this bounded pass",
+  "not_claimed": "No whole-PR48, whole-SI5, integrated-review, gate, merge, release, deployment or Phase6 closure claim",
+  "safety": "Read-only review; no credentials, network calls, LIVE, paid requests, RouterOS or repeated green checks"
+}

@@ -1,0 +1,54 @@
+{
+ "label": "P6-SQL-SCOPE-REPAIR-37c",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+ ],
+ "started_utc": "2026-10-30T11:59:08.976682+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89112,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.8,
+   "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+   "files": 1945,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 106.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "bf2f107c89be7d4b013c99b677d02e81af5e896bdddbe4113cb6570e5cb7265d",
+      "lines": [
+       "E       assert 3 == 2",
+       "E        +  where 3 = len([Grant(path='src/trader_safebox/ledger.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI7; 4.8 same sbox.db transaction', reason='Closed local SQL mutation verb in LedgerTransaction.change; no venue route or IO.'), Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", ",
+       "E        +  and   2 = len((Grant(path='src/trader/adapters/base/transport/scrub.py', rule='SCOPE-STREAM', detail=\"literal 'original_challenge'\", document='.cache/kr-design/PLAN.md task KR4 (scrub of the Kraken private WebSocket fields); KR AMENDMENT 2026-10-23', reason='redaction only: the transport scrubber removes the value of this Kraken private WebSocket field from every log line and fault tex"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

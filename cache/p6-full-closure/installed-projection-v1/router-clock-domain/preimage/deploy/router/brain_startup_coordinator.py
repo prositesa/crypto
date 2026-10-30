@@ -1,0 +1,642 @@
+# Standalone IMAGE source, not an installed application package.
+# ruff: noqa: INP001
+"""B10 installed-provider projection from actual protected VERSION observations.
+
+The separate brain-RW/Core-RO mount must exist before this operation. It is not
+the Core-owned brain.sock folder. Native mount/UID-map (P0) qualification and the
+trusted HUMAN model-selection producer are required integration work. This
+module supplies neither a model default nor approval or runtime readiness.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import errno
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import stat
+import sys
+import time
+from contextlib import contextmanager
+from pathlib import Path
+from typing import TYPE_CHECKING, Final, Protocol, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Mapping
+    from types import ModuleType
+
+PUBLIC_PATH: Final = Path("/run/trader-brain-installed/providers.json")
+OBSERVATIONS: Final = Path("/run/brain/startup")
+BOOT_ID: Final = Path("/proc/sys/kernel/random/boot_id")
+TIME_NAMESPACE: Final = Path("/proc/self/ns/time")
+MOUNTINFO: Final = Path("/proc/self/mountinfo")
+LIB: Final = Path("/usr/local/lib/trader-vps")
+FORMAT: Final = "brain.installation.v1"
+MAX_BYTES: Final = 64 * 1024
+_OBSERVATION_CAP: Final = 4096
+_MODULE_CAP: Final = 1024 * 1024
+_MAX_INT: Final = 2**63 - 1
+_MS_NS: Final = 1_000_000
+_MOUNT_FIELDS: Final = 10
+_RENAME_NOREPLACE: Final = 1
+_DIR_MODE: Final = 0o755
+_FILE_MODE: Final = 0o444
+_SUPPORTED: Final = frozenset({"claude_cli", "agy_cli", "codex_cli", "grok_cli"})
+_DIGEST: Final = re.compile(r"[0-9a-f]{64}")
+_TIME_NAMESPACE: Final = re.compile(r"time:\[[1-9][0-9]{0,19}\]")
+_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_OBS_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider_id",
+        "runner_uid",
+        "cli_uid",
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+        "tree_pin_sha256",
+        "tree_sha256",
+        "cli_version",
+        "stdout_sha256",
+        "stderr_sha256",
+        "measured_mono_ns",
+    }
+)
+_FIELDS: Final = frozenset(
+    {
+        "format",
+        "boot_id",
+        "time_namespace",
+        "published_mono_ns",
+        "observation_max_age_ms",
+        "release",
+        "observations",
+    }
+)
+_RELEASE_FIELDS: Final = frozenset(
+    {
+        "sv",
+        "seq",
+        "bundle_sha256",
+        "table_sha256",
+        "receipt_sha256",
+    }
+)
+_UIDS: Final = {"claude_cli": 1101, "agy_cli": 1102, "codex_cli": 1103, "grok_cli": 1104}
+
+
+class InstallationHeldError(RuntimeError):
+    """Closed IMAGE diagnostic without foreign bytes, paths or process output."""
+
+
+class BrainRelease(Protocol):
+    path: Path
+    sv: str
+    sequence: int
+    bundle_sha256: str
+    table_sha256: str
+
+
+class Profile(Protocol):
+    provider: str
+    uid: int
+    pin: str | None
+    version: str
+    model_pattern: str
+
+
+class InstalledPolicy(Protocol):
+    profiles: tuple[Profile, ...]
+
+    def installed_providers(self) -> tuple[str, ...]: ...
+
+
+class PolicyClass(Protocol):
+    def from_paths(self, release: Path) -> InstalledPolicy: ...
+
+
+class PolicyModule(Protocol):
+    RootPolicy: PolicyClass
+
+
+class TransportSettings(Protocol):
+    observation_max_age_ms: int
+
+
+class TransportModule(Protocol):
+    load: Callable[[], TransportSettings]
+
+
+class ImageModule(Protocol):
+    BRAIN_POLICY: Path
+    _RUNTIME_POLICY: TransportModule
+    _image_module: Callable[[Path, str], ModuleType]
+    verified_brain_release: Callable[[], BrainRelease]
+    observe_brain_startup: Callable[[BrainRelease, str, str], Path]
+
+
+def _root() -> None:
+    if sys.platform != "linux" or os.getuid() != 0 or os.geteuid() != 0:
+        raise InstallationHeldError("INSTALLATION_IMAGE_ROOT_REQUIRED")
+
+
+def _mono() -> int:
+    return time.monotonic_ns()  # noqa: TID251 -- Native IMAGE clock boundary only.
+
+
+def _canonical(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+
+
+def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in items:
+        if name in result:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+        result[name] = value
+    return result
+
+
+def _object(data: bytes) -> dict[str, object]:
+    try:
+        value: object = json.loads(data.decode("ascii"), object_pairs_hook=_pairs)
+    except (ValueError, UnicodeError, RecursionError):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED") from None
+    if type(value) is not dict:
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    return cast("dict[str, object]", value)
+
+
+def _file_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _dir_identity(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode
+
+
+def _directory(info: os.stat_result) -> None:
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or info.st_mode & 0o022
+    ):
+        raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+
+
+def _check_parents(
+    fds: list[int], names: tuple[str, ...], identities: list[tuple[int, ...]]
+) -> None:
+    for index, descriptor in enumerate(fds):
+        held = os.fstat(descriptor)
+        current = (
+            Path("/").lstat()
+            if index == 0
+            else os.stat(names[index - 1], dir_fd=fds[index - 1], follow_symlinks=False)
+        )
+        _directory(held)
+        if _dir_identity(held) != identities[index] or _dir_identity(current) != identities[index]:
+            raise InstallationHeldError("INSTALLATION_PARENT_CHANGED")
+
+
+@contextmanager
+def _parent(path: Path) -> Iterator[int]:
+    if not path.is_absolute() or ".." in path.parts:
+        raise InstallationHeldError("INSTALLATION_PATH_REFUSED")
+    names = path.parent.parts[1:]
+    fds: list[int] = []
+    identities: list[tuple[int, ...]] = []
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        fds.append(os.open("/", flags))
+        identities.append(_dir_identity(os.fstat(fds[-1])))
+        for name in names:
+            _directory(os.fstat(fds[-1]))
+            fds.append(os.open(name, flags, dir_fd=fds[-1]))
+            identities.append(_dir_identity(os.fstat(fds[-1])))
+        _check_parents(fds, names, identities)
+        yield fds[-1]
+        _check_parents(fds, names, identities)
+    finally:
+        for descriptor in reversed(fds):
+            os.close(descriptor)
+
+
+def _file(info: os.stat_result, limit: int, mode: int) -> None:
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or stat.S_IMODE(info.st_mode) != mode
+        or info.st_nlink != 1
+        or not 0 < info.st_size <= limit
+    ):
+        raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+
+
+def _read_entry(directory: int, name: str, limit: int, mode: int) -> tuple[bytes, os.stat_result]:
+    prior = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    _file(prior, limit, mode)
+    descriptor = os.open(
+        name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+    )
+    try:
+        before = os.fstat(descriptor)
+        _file(before, limit, mode)
+        if _file_identity(prior) != _file_identity(before):
+            raise InstallationHeldError("INSTALLATION_FILE_CHANGED")
+        data = bytearray()
+        while len(data) <= limit:
+            part = os.read(descriptor, limit + 1 - len(data))
+            if not part:
+                break
+            data.extend(part)
+        current = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if (
+            _file_identity(before) != _file_identity(os.fstat(descriptor))
+            or _file_identity(before) != _file_identity(current)
+            or len(data) != before.st_size
+        ):
+            raise InstallationHeldError("INSTALLATION_FILE_CHANGED")
+        return bytes(data), current
+    finally:
+        os.close(descriptor)
+
+
+def _read(path: Path, limit: int = _OBSERVATION_CAP, mode: int = _FILE_MODE) -> bytes:
+    with _parent(path) as directory:
+        return _read_entry(directory, path.name, limit, mode)[0]
+
+
+def _image() -> ImageModule:
+    if __package__ == "deploy.router":
+        from deploy.router import supervisor_image  # noqa: PLC0415 -- Namespace development seam.
+
+        return cast("ImageModule", supervisor_image)
+    path = LIB / "supervisor_image.py"
+    data = _read(path, _MODULE_CAP, 0o644)
+    name = "_brain_coordinator_image"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InstallationHeldError("INSTALLATION_IMAGE_MODULE_REFUSED")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    exec(compile(data, str(path), "exec"), module.__dict__)  # noqa: S102 -- Held root IMAGE bytes.
+    return cast("ImageModule", module)
+
+
+def _time_namespace() -> str:
+    value = str(TIME_NAMESPACE.readlink())
+    if _TIME_NAMESPACE.fullmatch(value) is None:
+        raise InstallationHeldError("INSTALLATION_TIME_NAMESPACE_REFUSED")
+    return value
+
+
+def _boot_id() -> str:
+    value = BOOT_ID.read_text(encoding="utf-8")
+    if not value.endswith("\n") or _BOOT.fullmatch(value[:-1]) is None:
+        raise InstallationHeldError("INSTALLATION_BOOT_ID_REFUSED")
+    return value[:-1]
+
+
+def shared_mount(mountinfo: str, *, readonly: bool) -> bool:
+    """Pure mount DATA parser; callers still read the actual kernel mountinfo."""
+    matches = []
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        if (
+            len(fields) >= _MOUNT_FIELDS
+            and fields[4] == str(PUBLIC_PATH.parent)
+            and "-" in fields[6:]
+        ):
+            flags = set(fields[5].split(","))
+            matches.append(
+                ("ro" in flags and "rw" not in flags)
+                if readonly
+                else ("rw" in flags and "ro" not in flags)
+            )
+    return matches == [True]
+
+
+def _identity(release: BrainRelease) -> tuple[object, ...]:
+    return release.path, release.sv, release.sequence, release.bundle_sha256, release.table_sha256
+
+
+def _release_record(release: BrainRelease) -> tuple[dict[str, object], bytes]:
+    receipt = _read(release.path / "root.trust.json")
+    expected = {
+        "format": 1,
+        "sv": release.sv,
+        "seq": release.sequence,
+        "bundle_sha256": release.bundle_sha256,
+        "table_sha256": release.table_sha256,
+    }
+    if _object(receipt) != expected:
+        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
+    return {
+        **{key: value for key, value in expected.items() if key != "format"},
+        "receipt_sha256": hashlib.sha256(receipt).hexdigest(),
+    }, receipt
+
+
+def _observation(
+    data: bytes, row: Profile, release: dict[str, object], started: int
+) -> dict[str, object]:
+    value = _object(data)
+    if (
+        len(data) > _OBSERVATION_CAP
+        or set(value) != _OBS_FIELDS
+        or _canonical(value) != data
+        or value["format"] != "brain.startup.v1"
+        or value["provider_id"] != row.provider
+        or type(value["cli_uid"]) is not int
+        or value["cli_uid"] != row.uid
+        or type(value["runner_uid"]) is not int
+        or value["runner_uid"] != row.uid + 30
+        or value["cli_version"] != row.version
+        or row.pin is None
+        or value["tree_pin_sha256"] != row.pin
+        or value["tree_sha256"] != row.pin
+        or any(
+            type(value[name]) is not type(expected) or value[name] != expected
+            for name, expected in release.items()
+        )
+    ):
+        raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+    for name in ("tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+        if type(value[name]) is not str or _DIGEST.fullmatch(cast("str", value[name])) is None:
+            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+    measured = value["measured_mono_ns"]
+    if type(measured) is not int or not started <= measured <= _MAX_INT:
+        raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+    return value
+
+
+def _projection_structure(value: dict[str, object]) -> None:
+    if (
+        set(value) != _FIELDS
+        or value["format"] != FORMAT
+        or type(value["boot_id"]) is not str
+        or _BOOT.fullmatch(value["boot_id"]) is None
+        or type(value["time_namespace"]) is not str
+        or _TIME_NAMESPACE.fullmatch(value["time_namespace"]) is None
+        or type(value["published_mono_ns"]) is not int
+        or not 0 <= value["published_mono_ns"] <= _MAX_INT
+        or type(value["observation_max_age_ms"]) is not int
+        or not 0 < value["observation_max_age_ms"] <= _MAX_INT
+    ):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    release = value["release"]
+    if (
+        type(release) is not dict
+        or set(release) != _RELEASE_FIELDS
+        or type(release["sv"]) is not str
+        or not release["sv"]
+        or type(release["seq"]) is not int
+        or not 0 < release["seq"] <= _MAX_INT
+    ):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    for name in _RELEASE_FIELDS - {"sv", "seq"}:
+        if type(release[name]) is not str or _DIGEST.fullmatch(release[name]) is None:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    rows = value["observations"]
+    if type(rows) is not list or not 0 < len(rows) <= len(_SUPPORTED):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    providers = [_row_structure(row, release, value["published_mono_ns"]) for row in rows]
+    if providers != sorted(set(providers)):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+
+
+def _row_structure(row: object, release: dict[str, object], published: int) -> str:
+    if (
+        type(row) is not dict
+        or set(row) != _OBS_FIELDS
+        or row["format"] != "brain.startup.v1"
+        or type(row["provider_id"]) is not str
+        or row["provider_id"] not in _SUPPORTED
+        or any(
+            type(row[name]) is not type(expected) or row[name] != expected
+            for name, expected in release.items()
+        )
+        or type(row["cli_version"]) is not str
+        or not row["cli_version"]
+        or type(row["measured_mono_ns"]) is not int
+        or not 0 <= row["measured_mono_ns"] <= published
+        or len(_canonical(row)) > _OBSERVATION_CAP
+    ):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    provider = row["provider_id"]
+    if (
+        type(row["cli_uid"]) is not int
+        or row["cli_uid"] != _UIDS[provider]
+        or type(row["runner_uid"]) is not int
+        or row["runner_uid"] != _UIDS[provider] + 30
+    ):
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    for name in ("tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+        if type(row[name]) is not str or _DIGEST.fullmatch(row[name]) is None:
+            raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    if row["tree_sha256"] != row["tree_pin_sha256"]:
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    return provider
+
+
+def _write_all(descriptor: int, data: bytes) -> None:
+    remaining = memoryview(data)
+    while remaining:
+        count = os.write(descriptor, remaining)
+        if count <= 0:
+            raise InstallationHeldError("INSTALLATION_WRITE_FAILED")
+        remaining = remaining[count:]
+
+
+def _rename_new(directory: int, name: str) -> None:
+    """Linux atomic no-replace; never expose a linked public temporary alias."""
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError:
+        raise InstallationHeldError("INSTALLATION_ATOMIC_PUBLISH_UNAVAILABLE") from None
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if (
+        rename(
+            directory,
+            name.encode("ascii"),
+            directory,
+            PUBLIC_PATH.name.encode("ascii"),
+            _RENAME_NOREPLACE,
+        )
+        != 0
+    ):
+        if ctypes.get_errno() == errno.EEXIST:
+            raise FileExistsError(errno.EEXIST, "INSTALLATION_TARGET_EXISTS")
+        raise InstallationHeldError("INSTALLATION_ATOMIC_PUBLISH_REFUSED")
+
+
+def _replace_entry(directory: int, name: str, prior: os.stat_result | None) -> str:
+    try:
+        current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        current = None
+    if (None if prior is None else _file_identity(prior)) != (
+        None if current is None else _file_identity(current)
+    ):
+        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
+    if prior is None:
+        _rename_new(directory, name)
+        return ""
+    os.replace(name, PUBLIC_PATH.name, src_dir_fd=directory, dst_dir_fd=directory)
+    return ""
+
+
+def _remove_temp(directory: int, name: str, descriptor: int) -> None:
+    current = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    if _file_identity(current) != _file_identity(os.fstat(descriptor)):
+        raise InstallationHeldError("INSTALLATION_TEMP_CHANGED")
+    os.unlink(name, dir_fd=directory)
+
+
+def _publish(value: dict[str, object]) -> Path:
+    _projection_structure(value)
+    data = _canonical(value) + b"\n"
+    if len(data) > MAX_BYTES:
+        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
+    with _parent(PUBLIC_PATH) as directory:
+        if stat.S_IMODE(os.fstat(directory).st_mode) != _DIR_MODE:
+            raise InstallationHeldError("INSTALLATION_CUSTODY_REFUSED")
+        try:
+            prior_data, prior = _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)
+        except FileNotFoundError:
+            prior = None
+        else:
+            previous = _object(prior_data)
+            _projection_structure(previous)
+            if _canonical(previous) + b"\n" != prior_data:
+                raise InstallationHeldError("INSTALLATION_EXISTING_REFUSED")
+        name = ".providers-" + os.urandom(16).hex()
+        descriptor = os.open(
+            name,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=directory,
+        )
+        try:
+            os.fchown(descriptor, 0, 0)
+            _write_all(descriptor, data)
+            os.fchmod(descriptor, _FILE_MODE)
+            os.fsync(descriptor)
+            held = os.fstat(descriptor)
+            _file(held, MAX_BYTES, _FILE_MODE)
+            if _file_identity(held) != _file_identity(
+                os.stat(name, dir_fd=directory, follow_symlinks=False)
+            ):
+                raise InstallationHeldError("INSTALLATION_TEMP_CHANGED")
+            name = _replace_entry(directory, name, prior)
+        finally:
+            try:
+                if name:
+                    _remove_temp(directory, name, descriptor)
+            finally:
+                os.close(descriptor)
+        os.fsync(directory)
+        if _read_entry(directory, PUBLIC_PATH.name, MAX_BYTES, _FILE_MODE)[0] != data:
+            raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
+    return PUBLIC_PATH
+
+
+def coordinate(trusted_release: BrainRelease, selections: Mapping[str, str]) -> Path:
+    """Observe every explicitly selected provider, then publish one atomic projection.
+
+    The fixed actual signed-export verifier is rechecked before and after. A
+    constructed release record/old observation is never accepted as verification.
+    Failures preserve any previous projection and never return a success path.
+    """
+    _root()
+    try:
+        if not shared_mount(MOUNTINFO.read_text(encoding="utf-8"), readonly=False):
+            raise InstallationHeldError("INSTALLATION_SHARED_RW_MOUNT_REQUIRED")
+        image = _image()
+        if _identity(image.verified_brain_release()) != _identity(trusted_release):
+            raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
+        approved = cast(
+            "PolicyModule",
+            image._image_module(image.BRAIN_POLICY, "_brain_root_policy"),  # noqa: SLF001 -- Fixed IMAGE owner seam.
+        )
+        policy = approved.RootPolicy.from_paths(trusted_release.path)
+        installed = policy.installed_providers()
+        chosen = tuple(sorted(selections.items()))
+        if (
+            not chosen
+            or len(chosen) != len({provider for provider, _model in chosen})
+            or any(
+                type(provider) is not str
+                or provider not in _SUPPORTED
+                or provider not in installed
+                or type(model) is not str
+                or not model
+                for provider, model in chosen
+            )
+        ):
+            raise InstallationHeldError("INSTALLATION_EXPLICIT_MODEL_SELECTION_REQUIRED")
+        release, receipt = _release_record(trusted_release)
+        settings = image._RUNTIME_POLICY.load()  # noqa: SLF001 -- Same protected IMAGE policy.
+        age = settings.observation_max_age_ms
+        if type(age) is not int or not 0 < age <= _MAX_INT:
+            raise InstallationHeldError("INSTALLATION_FRESHNESS_REQUIRED")
+        boot = _boot_id()
+        time_namespace = _time_namespace()
+        observations = []
+        for provider, model in chosen:
+            row = next(row for row in policy.profiles if row.provider == provider)
+            if re.fullmatch(row.model_pattern, model) is None:
+                raise InstallationHeldError("INSTALLATION_EXPLICIT_MODEL_SELECTION_REQUIRED")
+            started = _mono()
+            path = image.observe_brain_startup(trusted_release, provider, model)
+            if path != OBSERVATIONS / (provider + ".json"):
+                raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
+            observations.append(_observation(_read(path), row, release, started))
+        published = _mono()
+        if any(
+            not 0 <= published - cast("int", row["measured_mono_ns"]) <= age * _MS_NS
+            for row in observations
+        ):
+            raise InstallationHeldError("INSTALLATION_OBSERVATION_STALE")
+        if (
+            _identity(image.verified_brain_release()) != _identity(trusted_release)
+            or _release_record(trusted_release)[1] != receipt
+            or _boot_id() != boot
+            or _time_namespace() != time_namespace
+        ):
+            raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
+        policy.installed_providers()  # Actual table/tree/current checks after all VERSION probes.
+        return _publish(
+            {
+                "format": FORMAT,
+                "boot_id": boot,
+                "time_namespace": time_namespace,
+                "published_mono_ns": published,
+                "observation_max_age_ms": age,
+                "release": release,
+                "observations": observations,
+            }
+        )
+    except (OSError, ValueError, TypeError, StopIteration):
+        raise InstallationHeldError("INSTALLATION_INPUT_UNAVAILABLE") from None

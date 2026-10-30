@@ -1,0 +1,34 @@
+{
+  "source": {
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "tests/unit/brain/test_runner_startup_controls.py": "6daf0f5fbd8ddced9c06ac0ed404a72efe19fff0b1ecabb78b5b8b7982a41b16",
+    "src/trader/sys/service/brain.py": "edd0a67fcafeeb90c1da36cab869db28f1b94ad8c7fe284bfc3dfb2e557786c9",
+    "tests/unit/service/test_brain_installation_factory.py": "86bee8960e9383294792c1fe4a4b0bf0a2e303e283f594f846ad27ddcbd86bdc"
+  },
+  "factory_readonly_dependencies_held": true,
+  "control_old_readonly_proof": {
+    "IR10_start_and_URL_and_all_R7_codecs_unchanged": true,
+    "all_other_module_ast_nodes_exact": true,
+    "control_only_changes": [
+      "ControlWorker.__init__ finite lifecycle state",
+      "ControlWorker.run cooperative stop wake/finally",
+      "five new lifecycle methods"
+    ],
+    "no_TaskGroup": true,
+    "old_tests_invocation_main_readonly_byte_exact_files": 82,
+    "standalone_aclose_cleanup_close_pair_ast_exact": true,
+    "startup_guards_observation_nonce_single_clock_session_prefix_ast_exact": true,
+    "startup_main_ast_exact": true,
+    "startup_only_changes": [
+      "one ControlWorker import",
+      "two fixed HELD codes",
+      "bootstrap connects once then constructs real default worker and coordinator",
+      "three private lifecycle helpers"
+    ]
+  },
+  "core_factory_old_source_proof": true,
+  "native_status": "UNRUN",
+  "IR12_actual_old_publication_controls_raw": "43c7898136189510f87f485ef7929d988abe9759d0fea1708967607de5b5023e",
+  "phase_ready": false
+}

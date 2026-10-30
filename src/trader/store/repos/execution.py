@@ -10,10 +10,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
+from weakref import WeakKeyDictionary
 
-from trader.store.audit_db import AuditContext, now
+from trader.store.audit_db import AuditContext, AuditHead, now
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.connection import WriterConnection
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.migrate import require_full
 from trader.store.repos.base import (
@@ -59,7 +61,6 @@ from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, Verdict
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
-    from trader.store.connection import WriterConnection
     from trader.store.repos.risk_publication import PublicationRow
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
@@ -296,6 +297,41 @@ def _ownership_order_projection(
     previous[row.client_id] = row, sequence, anchor
 
 
+@dataclass(frozen=True, slots=True)
+class _OwnershipHistory:
+    """The book's order/position audit projection as of one verified audit head."""
+
+    sequence: int
+    row_hash: str
+    observations: list[OwnershipPositionObservation]
+    projections: dict[str, tuple[OrderRow, int, int]]
+
+
+# Per single-writer connection and book (this process only): a work bound, never authority.
+# Rows up to the cached verified head are append-only and were projected by this writer; the
+# entry is removed before it is advanced, and a changed head row projects the history again.
+_OWNERSHIP_HISTORY: Final[
+    WeakKeyDictionary[WriterConnection, dict[RiskBook, _OwnershipHistory]]
+] = WeakKeyDictionary()
+
+
+def _ownership_cached(
+    writer: WriterConnection,
+    books: dict[RiskBook, _OwnershipHistory],
+    book: RiskBook,
+    verified: AuditHead,
+) -> _OwnershipHistory | None:
+    """Remove and return the book's projection while its verified head row is unchanged."""
+    cached = books.pop(book, None)
+    if cached is None or cached.sequence > verified.sequence:
+        return None
+    if cached.sequence and writer.query(
+        "SELECT row_hash FROM audit_log WHERE seq=?", (cached.sequence,)
+    ) != [(cached.row_hash,)]:
+        return None
+    return cached
+
+
 def _ownership_history(
     writer: WriterConnection,
     book: RiskBook,
@@ -305,10 +341,13 @@ def _ownership_history(
 ) -> tuple[tuple[OwnershipPositionObservation, ...], tuple[tuple[str, int], ...]]:
     audit = Audit(writer, clock)
     verified = audit.verify_new()
-    observations = []
-    projections: dict[str, tuple[OrderRow, int, int]] = {}
+    books = _OWNERSHIP_HISTORY.setdefault(writer, {}) if type(writer) is WriterConnection else {}
+    cached = _ownership_cached(writer, books, book, verified)
+    observations = [] if cached is None else cached.observations
+    projections: dict[str, tuple[OrderRow, int, int]] = {} if cached is None else cached.projections
     for values in writer.query(
-        "SELECT seq,action FROM audit_log WHERE book=? ORDER BY seq", (book.value,)
+        "SELECT seq,action FROM audit_log WHERE book=? AND seq>? ORDER BY seq",
+        (book.value, 0 if cached is None else cached.sequence),
     ):
         sequence, action = values
         if type(sequence) is not int or not 1 <= sequence <= verified.sequence:
@@ -333,6 +372,10 @@ def _ownership_history(
                 raise RepositoryConflictError("OWNERSHIP_POSITION_HISTORY_EFFECT_CHANGED")
             if row.signed_qty == 0:
                 observations.append(OwnershipPositionObservation(row, sequence))
+    if type(writer) is WriterConnection:
+        books[book] = _OwnershipHistory(
+            verified.sequence, verified.row_hash, observations, projections
+        )
     current_sequences = dict(order_sequences)
     anchors = []
     for current_order in orders:

@@ -250,16 +250,40 @@ def _argv(value: object, *, frozen: bool = False) -> tuple[str, ...]:
     return result
 
 
+def _file_identity(details: os.stat_result) -> tuple[int, ...]:
+    """Reading may update atime; every custody/content identity field stays fixed."""
+    return (
+        details.st_dev,
+        details.st_ino,
+        details.st_uid,
+        details.st_gid,
+        details.st_mode,
+        details.st_nlink,
+        details.st_size,
+        details.st_mtime_ns,
+        details.st_ctime_ns,
+    )
+
+
 def _protected_bytes(path: Path, limit: int) -> bytes:
     helper._root_file(path)  # noqa: SLF001 - same IMAGE custody implementation.
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
     try:
         before = os.fstat(descriptor)
-        if before != path.lstat() or before.st_mode & 0o222 or before.st_size > limit:
+        identity = _file_identity(before)
+        if (
+            identity != _file_identity(path.lstat())
+            or before.st_mode & 0o222
+            or before.st_size > limit
+        ):
             raise helper.HelperError("mutable or oversized approved file")
         with os.fdopen(descriptor, "rb", closefd=False) as stream:
             data = stream.read(limit + 1)
-        if before != os.fstat(descriptor) or before != path.lstat() or len(data) > limit:
+        if (
+            identity != _file_identity(os.fstat(descriptor))
+            or identity != _file_identity(path.lstat())
+            or len(data) > limit
+        ):
             raise helper.HelperError("approved file changed")
         return data
     finally:
@@ -270,13 +294,20 @@ def _tree_file(path: Path) -> tuple[int, str]:
     descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
     try:
         before = os.fstat(descriptor)
-        if before != path.lstat() or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+        identity = _file_identity(before)
+        if (
+            identity != _file_identity(path.lstat())
+            or not stat.S_ISREG(before.st_mode)
+            or before.st_nlink != 1
+        ):
             raise helper.HelperError("CLI file identity refused")
         digest = hashlib.sha256()
         with os.fdopen(descriptor, "rb", closefd=False) as stream:
             while chunk := stream.read(_READ_CHUNK):
                 digest.update(chunk)
-        if before != os.fstat(descriptor) or before != path.lstat():
+        if identity != _file_identity(os.fstat(descriptor)) or identity != _file_identity(
+            path.lstat()
+        ):
             raise helper.HelperError("CLI file changed")
         return before.st_size, digest.hexdigest()
     finally:
@@ -784,6 +815,14 @@ def _private_directory(descriptor: int, uid: int) -> None:
         raise helper.HelperError("SETTINGS_REFUSED")
 
 
+def _settings_path_matches(parent: int, name: str, identity: tuple[int, ...]) -> bool:
+    try:
+        details = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    except OSError:
+        return False
+    return identity == _file_identity(details)
+
+
 def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
     try:
         descriptor = os.open(
@@ -793,17 +832,23 @@ def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
         return {}
     try:
         before = os.fstat(descriptor)
+        identity = _file_identity(before)
         if (
             not stat.S_ISREG(before.st_mode)
             or before.st_uid != uid
             or before.st_nlink != 1
             or stat.S_IMODE(before.st_mode) != _SETTINGS_MODE
             or before.st_size > _MAX_SETTINGS
+            or not _settings_path_matches(parent, name, identity)
         ):
             raise helper.HelperError("SETTINGS_REFUSED")
         with os.fdopen(descriptor, "rb", closefd=False) as stream:
             data = stream.read(_MAX_SETTINGS + 1)
-        if before != os.fstat(descriptor) or len(data) > _MAX_SETTINGS:
+        if (
+            identity != _file_identity(os.fstat(descriptor))
+            or not _settings_path_matches(parent, name, identity)
+            or len(data) > _MAX_SETTINGS
+        ):
             raise helper.HelperError("SETTINGS_REFUSED")
         return _json_object(data)
     finally:

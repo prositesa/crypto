@@ -11,12 +11,16 @@ import shutil
 import stat
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 import pytest
 from deploy.router import brain_root_policy as policy
 from deploy.router import brain_spawn_helper as helper
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 
 @pytest.fixture
@@ -436,6 +440,168 @@ def test_tree_file_mutation_during_actual_read_still_refuses(
         assert after.st_size == before.st_size
 
 
+@contextmanager
+def _during_actual_read(path: Path, mutate: Callable[[], None]) -> Iterator[None]:
+    before = path.lstat()
+    fdopen = os.fdopen
+    mutated = False
+
+    def reader(descriptor: int, mode: str, *, closefd: bool) -> object:
+        details = os.fstat(descriptor)
+        if (details.st_dev, details.st_ino) != (before.st_dev, before.st_ino):
+            return fdopen(descriptor, mode, closefd=closefd)
+        assert mode == "rb"
+        stream = fdopen(descriptor, "rb", closefd=closefd)
+
+        class MutatingReader:
+            def __enter__(self) -> Self:
+                return self
+
+            def __exit__(self, *_args: object) -> None:
+                stream.close()
+
+            def read(self, count: int) -> bytes:
+                nonlocal mutated
+                data = stream.read(count)
+                if data and not mutated:
+                    mutated = True
+                    mutate()
+                return data
+
+        return MutatingReader()
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(os, "fdopen", reader)
+        yield
+    assert mutated is True
+
+
+@pytest.mark.parametrize("mutation", ["content", "metadata", "replacement"])
+def test_settings_file_mutation_during_actual_read_still_refuses(
+    tmp_path: Path, mutation: str
+) -> None:
+    path = tmp_path / "settings.json"
+    payload = b'{"user":"preserved"}'
+    path.write_bytes(payload)
+    path.chmod(0o600)
+    before = path.lstat()
+
+    def mutate() -> None:
+        if mutation == "content":
+            # Still valid JSON: a byte-level mutation must fail before parsing.
+            with path.open("ab") as stream:
+                stream.write(b" ")
+        elif mutation == "metadata":
+            path.chmod(0o400)
+        else:
+            path.rename(tmp_path / "original-settings.json")
+            path.write_bytes(payload)
+            path.chmod(0o600)
+
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        with (
+            _during_actual_read(path, mutate),
+            pytest.raises(helper.HelperError, match=r"^SETTINGS_REFUSED$"),
+        ):
+            policy._settings_read(parent, path.name, os.geteuid())
+    finally:
+        os.close(parent)
+    after = path.lstat()
+    assert after.st_uid == before.st_uid == os.geteuid()
+    if mutation == "content":
+        assert after.st_size == before.st_size + 1
+        assert after.st_mode == before.st_mode
+    elif mutation == "metadata":
+        assert stat.S_IMODE(after.st_mode) == 0o400
+        assert after.st_size == before.st_size
+    else:
+        assert after.st_ino != before.st_ino
+        assert after.st_size == before.st_size
+        assert after.st_mode == before.st_mode
+        assert path.read_bytes() == payload
+        assert (tmp_path / "original-settings.json").lstat().st_ino == before.st_ino
+
+
+def test_settings_reader_correlates_path_after_actual_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "settings.json"
+    payload = b'{"user":"preserved"}'
+    path.write_bytes(payload)
+    path.chmod(0o600)
+    original = tmp_path / "original-settings.json"
+    open_file = os.open
+    parent = open_file(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    switched = False
+
+    def swap_after_open(name: str, flags: int, *, dir_fd: int | None = None) -> int:
+        nonlocal switched
+        descriptor = open_file(name, flags, dir_fd=dir_fd)
+        assert name == path.name
+        assert dir_fd == parent
+        path.rename(original)
+        path.write_bytes(payload)
+        path.chmod(0o600)
+        held = os.fstat(descriptor)
+        replacement = path.lstat()
+        assert held.st_ino == original.lstat().st_ino != replacement.st_ino
+        assert held.st_nlink == replacement.st_nlink == 1
+        assert held.st_mode == replacement.st_mode
+        assert held.st_size == replacement.st_size
+        assert held.st_uid == replacement.st_uid == os.geteuid()
+        switched = True
+        return descriptor
+
+    def refuse_read(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("a path/descriptor mismatch reached content reading")
+
+    monkeypatch.setattr(os, "open", swap_after_open)
+    monkeypatch.setattr(os, "fdopen", refuse_read)
+    try:
+        with pytest.raises(helper.HelperError, match=r"^SETTINGS_REFUSED$"):
+            policy._settings_read(parent, path.name, os.geteuid())
+    finally:
+        os.close(parent)
+    assert switched is True
+    assert path.read_bytes() == original.read_bytes() == payload
+
+
+def _native_protected_read_fences(root: Path) -> None:
+    path = root / "protected-read.json"
+    for mutation in ("content", "metadata"):
+        path.write_bytes(b'{"value":"fixture"}')
+        path.chmod(0o444)
+        before = path.lstat()
+        assert before.st_uid == before.st_gid == 0
+        assert before.st_nlink == 1
+
+        def mutate(kind: str = mutation) -> None:
+            if kind == "content":
+                path.chmod(0o644)
+                with path.open("ab") as stream:
+                    stream.write(b" ")
+                path.chmod(0o444)
+            else:
+                path.chmod(0o400)
+
+        with (
+            _during_actual_read(path, mutate),
+            pytest.raises(helper.HelperError, match=r"^approved file changed$"),
+        ):
+            policy._protected_bytes(path, 4096)
+        after = path.lstat()
+        assert after.st_ino == before.st_ino
+        assert after.st_uid == after.st_gid == 0
+        if mutation == "content":
+            assert after.st_size == before.st_size + 1
+            assert after.st_mode == before.st_mode
+        else:
+            assert stat.S_IMODE(after.st_mode) == 0o400
+            assert after.st_size == before.st_size
+    path.unlink()
+
+
 def _native_policy_tree(root: Path) -> tuple[Path, Path]:
     binary = root / "bin/claude_cli/2.1.292/bin/claude"
     binary.parent.mkdir(parents=True)
@@ -495,12 +661,26 @@ def _native_installed_policy(root: Path, binary: Path, tree: Path) -> None:
     table.chmod(0o444)
     _receipt(release, table)
     (release / "root.trust.json").chmod(0o444)
+    protected = (table, release / "root.trust.json")
+    original_times = {path: path.lstat().st_mtime_ns for path in protected}
+    for path in protected:
+        os.utime(path, ns=(0, original_times[path]))
+        staged = path.lstat()
+        assert staged.st_atime_ns == 0
+        assert staged.st_mtime_ns == original_times[path]
+        assert staged.st_uid == staged.st_gid == 0
+        assert stat.S_IMODE(staged.st_mode) == 0o444
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(policy, "_RELEASE_ROOT", root / "releases")
         patch.setattr(policy, "_BIN_ROOT", root / "bin")
         loaded = policy.RootPolicy.from_paths(release)
         launch = loaded.resolve(_call())
         loaded.verify_tree(launch)
+        for path in protected:
+            after = path.lstat()
+            assert after.st_mtime_ns == original_times[path]
+            assert after.st_uid == after.st_gid == 0
+            assert stat.S_IMODE(after.st_mode) == 0o444
         binary.write_bytes(b"#!/bin/sh\nexit 1\n")
         with pytest.raises(helper.HelperError, match="differs from approved pin"):
             loaded.verify_tree(launch)
@@ -525,6 +705,22 @@ def _native_settings(root: Path) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
     policy._write_settings(launch, relative)
     assert json.loads(path.read_bytes())["user_key"] == "محفوظ"
+    original_mtime = path.lstat().st_mtime_ns
+    os.utime(path, ns=(0, original_mtime))
+    staged = path.lstat()
+    assert staged.st_atime_ns == 0
+    assert staged.st_uid == staged.st_gid == 1102
+    assert staged.st_mtime_ns == original_mtime
+    assert stat.S_IMODE(staged.st_mode) == 0o600
+    parent = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        assert policy._settings_read(parent, path.name, 1102) == value
+    finally:
+        os.close(parent)
+    after = path.lstat()
+    assert after.st_mtime_ns == original_mtime
+    assert after.st_uid == after.st_gid == 1102
+    assert stat.S_IMODE(after.st_mode) == 0o600
     before = path.read_bytes()
 
     def refuse_replace(*_args: object, **_kwargs: object) -> None:
@@ -553,6 +749,7 @@ def _native_policy_main() -> None:
     root = Path(tempfile.mkdtemp(prefix="brain-policy-fixture-", dir="/run"))
     root.chmod(0o755)
     try:
+        _native_protected_read_fences(root)
         binary, tree = _native_policy_tree(root)
         _native_installed_policy(root, binary, tree)
         _native_settings(root)
@@ -567,6 +764,10 @@ def _native_policy_main() -> None:
                         "actual_agy_settings_private_chain_owner_mode_unicode_merge",
                         "actual_rename_failure_keeps_previous_and_cleans_temp",
                         "actual_settings_symlink_does_not_read_auth",
+                        "actual_protected_receipt_table_old_atime_positive",
+                        "actual_settings_old_atime_positive",
+                        "actual_protected_read_content_mutation_refused",
+                        "actual_protected_read_metadata_mutation_refused",
                     ],
                     "production_release_accepted": False,
                 }

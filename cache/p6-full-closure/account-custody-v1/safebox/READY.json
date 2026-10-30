@@ -1,0 +1,146 @@
+{
+  "API": {
+    "AccountBinding": "Existing four fields + context_ref:str|None=None,context_sha256:str|None=None only. HOME is prospective /home/ai/<provider>/accounts/<acc_id>/home, not measured pre-provisioned custody.",
+    "AccountBindings": "AccountBindings(clock, profiles, *, identity:IdentityPort|None=None); async bind(profile,account_id)->AccountBinding; async for_call(BoundCall)->AccountBinding",
+    "HelperClient": "start_call(call,rendered,binding=None,*,accounts=None); start_login(profile,binding=None,*,accounts=None). Credential operation requires actual context and owner; re-read after root-authenticated connect before any request bytes.",
+    "HelperExecution": "accounts=AccountBindingPort|None; mandatory for credential CALL before charter/render; VERSION keeps installation-only path; STATUS HELD.",
+    "identity": "IdentityPort.async measure()->ContextIdentity(boot_id,time_namespace,measured_mono_ns); constructor DATA is not native authority. Actual Root-authenticated metadata-only producer must validate peer/nonce/freshness. None holds. Each response must fit the actual SafeBox Clock before/after bracket; boot/domain must match across read.",
+    "private_v2": "Existing payload plus helper_version=2/account_id/context_ref/context_sha256. No HOME/argv/env authority; SCM_RIGHTS/cleanup receipt v1 unchanged. No CLOCK wire invented."
+  },
+  "changed_old_functions": {
+    "src/trader_safebox/attestd/execution.py": [
+      "HelperExecution.__init__",
+      "HelperExecution.execute",
+      "HelperSignInPort.start"
+    ],
+    "src/trader_safebox/attestd/helper_client.py": [
+      "_request",
+      "HelperClient._grant",
+      "HelperClient._start",
+      "HelperClient.start_call",
+      "HelperClient.start_login"
+    ]
+  },
+  "claim": "3e3a984c4",
+  "closed_call_fields": [
+    "account_id",
+    "boot_id",
+    "call_id",
+    "call_payload_sha256",
+    "dispatch_record_hash",
+    "episode_id",
+    "expires_mono_ns",
+    "format",
+    "invocation_record_hash",
+    "issued_mono_ns",
+    "kind",
+    "model",
+    "provider_id",
+    "request_sha256",
+    "runner_uid",
+    "start_nonce",
+    "time_namespace"
+  ],
+  "closed_login_fields": [
+    "account_add_record_hash",
+    "account_id",
+    "boot_id",
+    "core_signin_session_id",
+    "expires_mono_ns",
+    "format",
+    "issued_mono_ns",
+    "provider_id",
+    "runner_uid",
+    "signin_admin_record_hash",
+    "start_nonce",
+    "time_namespace"
+  ],
+  "consumer_source_inputs": {
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/attestd/drain.py": "8804318830069732ad76b92ae7ce205de2cad0cb23bf68693bea2c78099e7727",
+    "src/trader_safebox/attestd/live_watch.py": "682a01a52aed9005ac63db23389d2835bc61d37c4dae0d205d142e6a950d6332",
+    "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94",
+    "src/trader_safebox/attestd/render.py": "e8ec055d0cb6f58500c829d6de4b17bd151ab5e200b46843bd4a7798d09b7af8",
+    "src/trader_safebox/attestd/signin.py": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50",
+    "src/trader_safebox/attestd/slots.py": "d9c1f585d8fc2f206ba5d9ac1f98306af9ec941c261b4f7a0eb1e2c9c01c9252",
+    "src/trader_safebox/attestd/spawn_profile.py": "de7ed26167f92f803e312abae098e21c5422a0502fa665543dc52eec0516fe55",
+    "src/trader_safebox/vault/clock.py": "118a167244a89537d1168e827c5fa8660c98aaa3c085076cfe65ded71ef5a6b3",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+  },
+  "effective_plan_inputs": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "implemented_checks": [
+    "actual native UID1120 gate",
+    "Core1001:1001 regular0444 nlink1 cap8192",
+    "root-protected held parent FDs and path/FD identity before/after excluding atime only",
+    "actual fstatvfs ST_RDONLY plus distinct mount/device/live parent and no child overrides",
+    "strict canonical compact ASCII JSON+LF duplicate/unknown/type/ID/hash/nonce/field checks",
+    "exact independent unchanged encode_call raw6 SHA, callid/provider/runner/profile/kind/model/episode bindings",
+    "same measured boot/time-domain and ownClock issued<=now<expires across read; max300000ms staging does not extend CLI/session TTL",
+    "before-charter account validation and before-bytes re-read under existing external SlotPool"
+  ],
+  "owned_source": {
+    "src/trader_safebox/attestd/accounts.py": {
+      "ast_sha256": "8f0d3e2085ecf1310aa6fb5d8780e64913e03d0ee2636154dd563e376f003aa4",
+      "bytes": 20541,
+      "sha256": "61a5c345a1e63b6d44645e374524cde3ae6748c69282389cfc3ed5265c5f7def",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "ast_sha256": "9d34d61d11676b5dfa174a946c9d257c593ef31356bbef4eef1d36491b6ef072",
+      "bytes": 13308,
+      "sha256": "9103aa502f6bad32be8dd269a83fb9290b85f14d527c2266ccabb275288c875c",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "ast_sha256": "19228b96338ae9c77d70dce759b1821bd2e633b68d03c592693485df60611c75",
+      "bytes": 27197,
+      "sha256": "dcb75d7b5cbf633a25a62ea89bd186d35a4f2af4f65bfa07ee97f486beffca50",
+      "utf8_lf": true
+    },
+    "tests/safebox/attestd/test_accounts.py": {
+      "ast_sha256": "e009fcc3c9ebf71bceb1c4153c45ac18773ed644a98fdc978c748590d99d9aff",
+      "bytes": 17375,
+      "sha256": "a99854c35a26b84400863d5d6069df8ab01c018af21f07ad714f042d0f01f6be",
+      "utf8_lf": true
+    }
+  },
+  "remaining": [
+    "Root-reviewed frozen metadata-only CLOCK ABI and actual SafeBox root-authenticated adapter; no ctypes/TW2 waiver/import escape",
+    "Actual HelperClockPort/RuntimeInputs/OwnedServer factory wiring, sameClock/profiles after actual release identity",
+    "Root helper concurrency must serve CLOCK while a credential connection waits for pre-send revalidation; no guessed multi-RPC stream",
+    "Root actual native source qualification/new and affected old fixtures; actual CoreRW/SafeBoxRO/RootRO mount and UID1120/kernel account HOME proof",
+    "Actual durable per-operation Root catalog provisioning/claims/cleanup and Core session retirement integration",
+    "Official STATUS/canary/logout/active/account-generation claims remain absent; whole6 and target/P0/signed release/deployment acceptance OPEN"
+  ],
+  "replay_qualification": "Identical reads are intentionally repeatable for revalidation. No local read consumes, renews or mints operation identity. Actual durable one-shot HOME claim/restart/uncertain replay refusal belongs to Root AccountHomes before fork.",
+  "request_hash_qualification": "request_sha256 is a separate Core full-request journal digest. Its shape and protected producer lineage are checked; it cannot be recomputed from missing private fields in public raw6. No such recomputation claimed.",
+  "static": "Ruff check --no-cache, Ruff format --check, scoped strict mypy all PASS. Initial/intermediate diagnostics retained. No pytest/native/Git/router/provider/credentials used by worker.",
+  "status": "READY source/static for DATA + RO reader + private v2 binding; actual identity adapter remains HELD",
+  "tests": {
+    "AST_validated": true,
+    "literal_selectors_file": "selectors.json",
+    "no_skips": true,
+    "old_focused_test_bytes_held": {
+      "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7",
+      "tests/safebox/attestd/test_helper_client.py": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+      "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+      "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f",
+      "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+    },
+    "parallel_test_drift": [
+      {
+        "after": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707",
+        "before": "f8451e74c0a185179eb3d71fed938b99dee1609e5be9d271456fd8b344ad6b57",
+        "path": "tests/unit/service/test_brain_account_context.py"
+      }
+    ],
+    "qualifications": "Synthetic DATA/metadata/source ports never establish native namespace/root/home authority. Actual socketpairs prove zero request bytes after changed/retired re-read, with root connection explicitly synthetic. Actual foreign UID is a negative only.",
+    "reserved_request_absent": true
+  },
+  "unchanged_semantics_qualified": "AST equality specifically for receipt/rights/cleanup/drain/watch/cancellation helper bodies; changed dependency behavior is not called unchanged. Old credential fixtures require separately claimed binding retarget and actual native runs."
+}

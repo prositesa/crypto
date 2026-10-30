@@ -1,0 +1,68 @@
+{
+  "APIs": {
+    "AccountContextPublisher": "(journal,clock,identity_reader), fixed protected production path /run/trader-brain-context, no caller path/UID/model/HOME/approval/credential access.",
+    "ContextIdentityReader": "measure()->ContextIdentity(boot_id,time_namespace); required actual qualified native producer supplied by ROOT IR13 composition, not synthetic production data.",
+    "CoreInvocationProducer": "(journal,clock,*,publisher=None). New production composition must supply mandatory concrete publisher; optional None preserves historical unit fixtures only.",
+    "InvocationContextPublisher": "clock property + publish_invocation(frame:BrainInvocationV1,dispatch:JournalEntry,invocation:JournalEntry)->None",
+    "publish_login": "(start:SignInStart,runner:Session,account_add:JournalEntry,signin_admin:JournalEntry,*,mint_tip:str,deadline_utc_ns:int|None=None)->PublishedContext. ROOT calls only after actual BRAIN_ADMIN append before runtime.signin_start/outbox.",
+    "raw_call_bytes": "Independent exact canonical raw6 encoder from validated Core composite, no LF/prefix. Tests alone compare actual runner/SafeBox byte oracles.",
+    "retire_login": "(provider:ProviderId,core_signin_session_id:str)->None. Exact current identity only; absent file is already retired, a different session preserved/refused; cleanup remains available even after publisher failure.",
+    "runtime_login": "bind_login_contexts(publisher) before startup; exact runner-bound retirement at terminal/cancel/detach/close. check_context_retirement() AFTER cleanup effect BEFORE admin success reply; fixed LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED on latched failure."
+  },
+  "affected_old_literal_cases": 23,
+  "affected_old_test_functions": 11,
+  "claim": "ac702544b; parent owns Git/integration/native/grants/MANIFEST/glue",
+  "clock_window": "Same Clock as CoreInvocationProducer/runtime binding. mono-before/UTC/mono-after bracket; issued=after; expires=before+min(original issueUTC+300000ms, optional actual CALL/login deadline)-nowUTC. Reject future/stale/reversed/overflow. Required identity reader rechecked before/after publication.",
+  "contract_clarifications_from_ROOT": [
+    "LOGIN exact12, CALL exact17; dispatch LOGIN13 was counting error",
+    "LOGIN has own300000ms engineering staging permit only, optional actual narrower deadline; no existing Core login expiry or CLI duration claimed",
+    "LOGIN required actual mint_tip captured before admin precheck/append; intervening verified entries only journal-owned DAY_ANCHOR/CHECKPOINT; no new wire field",
+    "Retirement failure latches unavailable; cancellation/detach/close cleanup continues; Root checks typed error before admin reply"
+  ],
+  "current_contract_sha256": "8dc7c634572614a30df57350c22d0a30dd18e85c4bd0e0900619b191f793f9b4",
+  "custody": "Native dirfd/O_PATH/NOFOLLOW plus path/fd before-after fences; root0:0 ancestry/root0755, leafCore1001:1001/0755; Core0444/nlink1 regular files. Full file identity excludes atime only. Temp file fsync, no-replace link, temp unlink then directory fsync; uncertain published file is retained, never overwritten/reissued under another id. Readers must refuse temporary nlink2; final checked nlink1.",
+  "forbidden_operations_performed": false,
+  "format": "p6.account-custody.core-producer-static.v1",
+  "initial_contract_sha256": "8dc7c634572614a30df57350c22d0a30dd18e85c4bd0e0900619b191f793f9b4",
+  "new_literal_cases": 39,
+  "new_test_functions": 17,
+  "preimage_runtime_sha256": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4",
+  "preserved_failures": [
+    "ruff-first-static-failure.log (parametrize tuple style)",
+    "mypy-first-static-failure.log (test referred to non-exported module os; use same actual os module)",
+    "selector-proof-first-failure.json (old Enum-valued list counted from AST without importing tests)"
+  ],
+  "remaining_ROOT": [
+    "Mandatory concrete publisher/identity reader composition in brain.py",
+    "Actual Admin append/mint_tip/account-add/session LOGIN publication and typed failure-before-ACK glue in brain_admin.py",
+    "Real distinct CoreRW/attestdRO/IMAGErootRO mount provisioning, root/calls/login custody and native UID mapping",
+    "Native new39/affected-old23; architecture/import grants/MF/context updates; integrated review",
+    "SafeBox binding/helper per-account HOME producers, real STATUS/logout/canary/charter/SI9 and target/full gate/release/deploy remain separately OPEN"
+  ],
+  "source": {
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 57083,
+      "sha256": "ae99c29801a90cb406f018d605b818f127cdae08f447760791f3c4a140f96469"
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "bytes": 25124,
+      "sha256": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442"
+    },
+    "tests/unit/service/test_brain_account_context.py": {
+      "bytes": 30011,
+      "sha256": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707"
+    }
+  },
+  "static": {
+    "changed_original_functions": 6,
+    "literal_selectors_reserved_request": "PASS",
+    "mypy_strict_scoped3": "PASS",
+    "original_runtime_functions_unchanged": 51,
+    "readonly_original_test_files_byteexact": 93,
+    "ruff_no_cache": "PASS",
+    "stdin_format_idempotence_and_AST": "PASS",
+    "utf8_lf_bom_absent": "PASS"
+  },
+  "status": "SOURCE_STATIC_READY; NATIVE_UNRUN; WHOLE_PHASE6_OPEN",
+  "test_qualification": "All tests authored, not run. Actual local journal/fsync/regular-file/symlink/hardlink/FIFO/path replacement mechanics with explicitly synthetic directory-owner profile using actual test uid, synthetic Clock/boot/channel seams. No getuid/stat fakes; no actual CoreUID1001/root-RO-mount/P0/attestd/HOME/official identity proof. Actual wrong-kernel-uid negative authored, unrun."
+}

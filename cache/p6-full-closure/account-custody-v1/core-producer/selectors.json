@@ -1,0 +1,142 @@
+[
+  {
+    "literal_cases": 2,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_names_alone_cannot_create_a_cycle_or_episode"
+  },
+  {
+    "literal_cases": 3,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_closed_scope_cannot_authorize_an_invocation"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_existing_debit_cannot_be_bound_to_a_different_native_prompt"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length"
+  },
+  {
+    "literal_cases": 3,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in"
+  },
+  {
+    "literal_cases": 6,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_record_leaves_no_account_state_relay_or_setting"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "affected-old",
+    "selector": "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_raw6_matches_actual_runner_and_safebox_oracles"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_hook_observes_real_fsync_and_recovered_invocation_before_return"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_runtime_publication_refusal_sends_nothing_and_keeps_durable_debit"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original"
+  },
+  {
+    "literal_cases": 5,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_stale_foreign_or_changed_composite_never_publishes"
+  },
+  {
+    "literal_cases": 4,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_login_real_journal_prefix_and_staging_permit_then_exact_retirement"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_login_mint_prefix_rejects_intervening_human_record"
+  },
+  {
+    "literal_cases": 8,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_different_clock_is_refused_before_any_bind_or_effect"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published"
+  },
+  {
+    "literal_cases": 2,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_call_deadline_and_staging_cap_both_narrow_actual_window"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_retired_foreign_runner_never_retires_current_permit"
+  },
+  {
+    "literal_cases": 4,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_mountinfo_data_requires_exact_single_writable_mount"
+  },
+  {
+    "literal_cases": 1,
+    "scope": "new",
+    "selector": "tests/unit/service/test_brain_account_context.py::test_actual_wrong_uid_fails_before_any_protected_path_open"
+  }
+]

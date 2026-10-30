@@ -1,11 +1,11 @@
 {
-  "status": "OPEN_IR13_GUARDED_CORE_CLOCK_AND_PHASE_ACCEPTANCE",
-  "at_utc": "2026-10-30T13:44:48.026302+00:00",
+  "status": "OPEN_PHASE_ACCEPTANCE_NO_OPEN_REVIEW_FINDING_AT_00E",
+  "at_utc": "2026-10-30T14:18:31.189481+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independentPhase6 integratedbatch. IR01-12 causal findings individually closed in exact repairedsource/native evidence. Newcommitted4df actualrunnercontrol lifetime and Coreobservedpin factory reviewed with no additional sourcefinding; actualB4/B50 are focusedqualified only. FullPhase6/merge/deploymentacceptance remainsOPEN.",
-  "reviewed_source_head": "82ee79102060313c720e23befcf7d2ab70402ff9",
-  "observed_tip": "82ee79102060313c720e23befcf7d2ab70402ff9",
+  "reviewed_source_head": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
+  "observed_tip": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
   "source_pins": {
     "deploy/router/.dockerignore": "7fce396139345a7ca0eacc8785ce4e2029f838e56f28087b2d444074a022b2b0",
     "deploy/router/Dockerfile": "21a700f936e340f75056e7bf63abb5f5772c1fa1b993177c4abf8bc1acf67350",
@@ -15,7 +15,7 @@
     "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
     "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
     "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
-    "deploy/router/brain_startup_coordinator.py": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+    "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
     "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
     "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
     "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
@@ -23,7 +23,7 @@
     "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
     "src/trader/sys/service/app.py": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f",
     "src/trader/sys/service/brain.py": "edd0a67fcafeeb90c1da36cab869db28f1b94ad8c7fe284bfc3dfb2e557786c9",
-    "src/trader/sys/service/brain_installation.py": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+    "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
     "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
     "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
     "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
@@ -81,7 +81,8 @@
     "tests/unit/deploy/test_brain_clock_domain.py": "e7cef4711253934a7faca6c31ba026cf1adb1f92290ecaa3fcce86c446cce02d",
     "tests/unit/service/test_brain_clock_domain.py": "7360dc18cedbd9f8118b5ede8810c59e954e9947465a0e1d4644164cf11139d9",
     "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
-    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7"
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "tests/unit/service/test_brain_guarded_clock.py": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e"
   },
   "issues": [
     {
@@ -489,7 +490,7 @@
     {
       "id": "P6-IR-13",
       "severity": "MAJOR",
-      "status": "OPEN_STATIC_CONFIRMED_GUARDED_CORE_CAUSAL_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain_installation.py",
       "lines": [
         744,
@@ -552,14 +553,26 @@
         "RealnativeCoreUID1001/P0/ROmount/RouterOS targetacceptance remainsseparate. Currentordinarydumpable1parity andtargettraderuserclockrun cannotclose thisguardedcompositionfinding."
       ],
       "owner": "ROOT notified; existingclockowner/test-firstclaim toberesolved byROOT",
-      "native_limit": "No newtest/probe wasrunbyreviewer; finding issource+primarykernelcausal proof. OriginalnewclockB143hasnoguard_process callanddoesnotcoverthisactualentrypoint."
+      "native_limit": "Causal x86 nonroot guardedprocess proof only. No realCoreUID1001/RouterOSclock/P0/productionstartup orwholephaseacceptance inferred.",
+      "repaired_source_sha256": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+      "repaired_IMAGE_source_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "repaired_lines": [
+        747,
+        703
+      ],
+      "repaired_test_sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
+      "reason": "Whole moduleAST is exact afteronlyaddingO_PATH toheldnsdirectoryopen. Sameopenat2/fstatfs/mount/path/feature/nativeerror checks andactualdumpable0/umask077/core0 remain. Actualnonrootchild positive nowretains preguardclockdomain despite realroot0511/O_RDONLYEACCES; unchangedtest firstfailed causally on4f231 andthenpassed on00e togetherwithactualparity/localcontextmutation controlsB4. Original15fc85ddREDpreserved. No permissionfallback/targetUID/P0/wholephaseacceptance.",
+      "evidence": [
+        "IR13_actual_original_RED",
+        "IR13_actual_repair_B4"
+      ]
     }
   ],
   "new_confirmed_source_findings": [
     {
       "id": "P6-IR-13",
       "severity": "MAJOR",
-      "status": "OPEN_STATIC_CONFIRMED_GUARDED_CORE_CAUSAL_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain_installation.py",
       "lines": [
         744,
@@ -622,7 +635,19 @@
         "RealnativeCoreUID1001/P0/ROmount/RouterOS targetacceptance remainsseparate. Currentordinarydumpable1parity andtargettraderuserclockrun cannotclose thisguardedcompositionfinding."
       ],
       "owner": "ROOT notified; existingclockowner/test-firstclaim toberesolved byROOT",
-      "native_limit": "No newtest/probe wasrunbyreviewer; finding issource+primarykernelcausal proof. OriginalnewclockB143hasnoguard_process callanddoesnotcoverthisactualentrypoint."
+      "native_limit": "Causal x86 nonroot guardedprocess proof only. No realCoreUID1001/RouterOSclock/P0/productionstartup orwholephaseacceptance inferred.",
+      "repaired_source_sha256": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+      "repaired_IMAGE_source_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "repaired_lines": [
+        747,
+        703
+      ],
+      "repaired_test_sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
+      "reason": "Whole moduleAST is exact afteronlyaddingO_PATH toheldnsdirectoryopen. Sameopenat2/fstatfs/mount/path/feature/nativeerror checks andactualdumpable0/umask077/core0 remain. Actualnonrootchild positive nowretains preguardclockdomain despite realroot0511/O_RDONLYEACCES; unchangedtest firstfailed causally on4f231 andthenpassed on00e togetherwithactualparity/localcontextmutation controlsB4. Original15fc85ddREDpreserved. No permissionfallback/targetUID/P0/wholephaseacceptance.",
+      "evidence": [
+        "IR13_actual_original_RED",
+        "IR13_actual_repair_B4"
+      ]
     }
   ],
   "input_qualification": {
@@ -899,7 +924,7 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
-    "PreserveallpriorRED/qualifiedevidence andIR01-12causalclosures. Repair/qualifyIR13actualguardedCorensdirectoryread underexistingclockownership; sameintegratedreviewcontinues, nopermissivepermission/dumpabilityfallback.",
+    "PreservealloriginalRED andIR01-13causalclosures at exactrepairedsources. Sameintegratedreviewcontinuesforactuallyfrozennewproductiondelta; privateCLOCKarchitectureadvice isnotimplementedproduceracceptance.",
     "Actualconfirmedcharterbaseline/globalapproval/HUMANmodelselection+maxbytes owners, genuineofficialHOME/account/samecontextSTATUS/canary, liveSI5/SI7factoryregistration and fullSI9confirmedpublisher/sequence remainOPEN/expectedHELD; transactionalCharterStore implementation alone is not that authority.",
     "Coreobservedpin factory and harnesscontrol caller nowimplemented/reviewed andfocusedB50qualified. Actualnative1001/1120 crosscontainercaller/modelproducer/HOME/completeRuntimeInputs/startbarriers and RO/RW/time-identity/P0 proofs remainrequired.",
     "Refresh actual isolatedSafeBoxreleasepayload/runtimeclosure and realprogramwheel/context aftercurrentLedger/Web/consent/projection/control/factorymodules. Oldoffline6/programwheel evidence stayshistorical onoriginalinputs, notacceptedcurrentpayload.",
@@ -918,7 +943,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "Read-onlycommitted82eeclockSOURCE4, actualCoreentrypoint/guardcallerchain, frozenreceipts/tests andprimaryLinuxkernel/manpages; atomicAST/policybytesverifiedheld.",
+    "source_reads": "Committed00eIR13SOURCE2/byteexactguardedchildtest, actualbaselineB1FAIL/repairB4, frozenTW2 andSI/Linuxplanboundaries; separatelyownedaccountWIPexcluded.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -926,13 +951,14 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir09-ir11-repair-47e9ca9c.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-repair-results-9d9eb293.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir12-composition-fa2b5065.json",
-      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-c9020a2f.json"
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-c9020a2f.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir13-repair-889cd9b3.json"
     ],
     "public_primary_documentation_web_calls": 4
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
   "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
-  "reviewed_production_source_head": "82ee79102060313c720e23befcf7d2ab70402ff9",
+  "reviewed_production_source_head": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
   "prior_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
     "sha256": "39662a9e1e26b2f6527832bfd44abf443e5094064d064ff5be6ce34a2fb4f494",
@@ -1498,76 +1524,7 @@
     "Ordinary dependency union retains BrainFactory/_start_brain/OwnedExchangeTime plus real ExecutionStoreRuntime/SchemaFact/journal budget/refusal lifetime, and literal config decision/type coverage from both parents. Schema logging remains metadata/preflightUNVERIFIED. Source+43/5 evidence supports this bounded integration, not a simultaneous fully authenticated production Core/runner/account lifetime.",
     "Coreapplicationidle framing IR08 isCLOSED in sourcef75/actualB8; firstbyte awaits outsideoneaggregateframebudget and boundedouterHELLO remains. Currentrunnercontrol integration preserves that client source; no wholephaseclaim."
   ],
-  "open_actual_failures": [
-    {
-      "id": "P6-IR-13",
-      "severity": "MAJOR",
-      "status": "OPEN_STATIC_CONFIRMED_GUARDED_CORE_CAUSAL_BASELINE_PENDING",
-      "path": "src/trader/sys/service/brain_installation.py",
-      "lines": [
-        744,
-        747
-      ],
-      "reviewed_source_sha256": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
-      "finding": "The new nativeclock guard opens /proc/<ownpid>/ns withO_RDONLY. RealCore main firstsetsPR_SET_DUMPABLE=0; Linux procfs thenowns this0511 directory asroot. NonrootCoreUID1001 withoutDACread capability cannotopen itforread, so validnativeclock domain is refused and genuineinstalledprojection is discarded asUNVERIFIED.",
-      "causal_composition": [
-        {
-          "path": "src/trader/sys/service/__main__.py",
-          "sha256": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
-          "lines": [
-            12
-          ],
-          "effect": "Real publicCore entrypoint invokesguard_process before importingapp/productionfactory."
-        },
-        {
-          "path": "src/trader/admin/vault/process_guard.py",
-          "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
-          "lines": [
-            46,
-            47
-          ],
-          "effect": "Actual libcprctl sets and verifiesdumpable0; never weaken forclock measurement."
-        },
-        {
-          "path": "src/trader/sys/service/brain.py",
-          "lines": [
-            252,
-            259,
-            271
-          ],
-          "effect": "production_brain usesinstalled_specs; typedclock refusal clears allcompiledpins and leavesproviderinstallationUNVERIFIED. Administration maystayup, noauthoritybypass isclaimed."
-        }
-      ],
-      "primary_evidence": [
-        {
-          "url": "https://raw.githubusercontent.com/torvalds/linux/v5.6/fs/proc/base.c",
-          "lines": [
-            1705,
-            1724,
-            1756,
-            2920
-          ],
-          "supports": "Nonworldreadabledirectories under nondumpabletasks becomeownedroot; nsdirectorymode0511."
-        },
-        {
-          "url": "https://raw.githubusercontent.com/torvalds/linux/v5.6/fs/statfs.c",
-          "lines": [
-            106,
-            114
-          ],
-          "supports": "fd_statfs usesfdget_raw; O_PATH descriptor canretainfstatfsverification."
-        }
-      ],
-      "minimal_fix": "Use O_PATH|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC for the heldnsdirectory throughsameopenat2NO_XDEV|NO_SYMLINKS|BENEATH, keepingallfstatfs/path/context/feature/mount checks. Mirroronlynecessaryguardchange. NoPR_SET_DUMPABLE relaxation, elevatedcapability, EACCES-asabsence orfallback.",
-      "required_checks": [
-        "PreservecurrentB4/B143qualifiedscope and newcausalbaseline onexactoldsource. Realnonrootchild mustcallactualguard_process, verifydumpable0 andUID, thenmeasureclock; do not alterpytestparentprocess orforgepermissions.",
-        "Repairedguardedchild positive and ordinarynativeparity plusactuallyaffectedproc/fstatfs/openat2/fakeproc/denial/partial/context controls; exactsource/archive/image beforeafter.",
-        "RealnativeCoreUID1001/P0/ROmount/RouterOS targetacceptance remainsseparate. Currentordinarydumpable1parity andtargettraderuserclockrun cannotclose thisguardedcompositionfinding."
-      ],
-      "owner": "ROOT notified; existingclockowner/test-firstclaim toberesolved byROOT",
-      "native_limit": "No newtest/probe wasrunbyreviewer; finding issource+primarykernelcausal proof. OriginalnewclockB143hasnoguard_process callanddoesnotcoverthisactualentrypoint."
-    }
-  ],
+  "open_actual_failures": [],
   "resolved_actual_failures": [
     {
       "id": "CTX-WINDOWS-METADATA",
@@ -1630,6 +1587,21 @@
         "IR12_affected_root13"
       ],
       "old_failure_preserved": true
+    },
+    {
+      "id": "P6-IR-13",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
+      "source_pins": {
+        "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+        "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+        "tests/unit/service/test_brain_guarded_clock.py": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e"
+      },
+      "evidence": [
+        "IR13_actual_original_RED",
+        "IR13_actual_repair_B4"
+      ],
+      "old_failure_preserved": true
     }
   ],
   "review_history": [
@@ -1674,6 +1646,12 @@
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-c9020a2f.json",
       "sha256": "c9020a2fa323735f211bb0354cf99a58835e827dfe3658705ffa9fd013541c3a",
       "prior_status": "OPEN_PHASE_ACCEPTANCE_NO_OPEN_REVIEW_FINDING_AT_4DF",
+      "all_prior_bytes_and_failures_preserved": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir13-repair-889cd9b3.json",
+      "sha256": "889cd9b31e05a8bed45b8180b17f69f0e3f4b5e84c83486ceaef402bd3eadce1",
+      "prior_status": "OPEN_IR13_GUARDED_CORE_CLOCK_AND_PHASE_ACCEPTANCE",
       "all_prior_bytes_and_failures_preserved": true
     }
   ],
@@ -3025,5 +3003,147 @@
     "new_source_findings": [
       "P6-IR-13"
     ]
+  },
+  "IR13_repair_review_00e": {
+    "source_head": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
+    "frozen_files": 1950,
+    "archive_sha256": "bcbc6d511416277428f7d72a0dd0b78a673b72d412cf82170f7602e839f52467",
+    "source_pins": {
+      "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+      "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "tests/unit/service/test_brain_guarded_clock.py": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e"
+    },
+    "independent_AST_proof": {
+      "src/trader/sys/service/brain_installation.py": {
+        "whole_module_AST_exact_after_only_removing_namespace_O_PATH": true,
+        "before_sha256": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+        "after_sha256": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84"
+      },
+      "deploy/router/brain_startup_coordinator.py": {
+        "whole_module_AST_exact_after_only_removing_namespace_O_PATH": true,
+        "before_sha256": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+        "after_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111"
+      }
+    },
+    "causal_test_byteexact": true,
+    "evidence": {
+      "IR13_actual_original_RED": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\router-clock-domain\\ir13-guard\\native-baseline\\P6-IR13-GUARDED-BASELINE-4f2-result.json",
+        "sha256": "6687736996449c9237d36bbb1d4ac3a4008f7344a803e82ce171719160474ea4",
+        "head": "4f231d9e5b02c44435f9c1d684a63bc2e8c6a19b",
+        "archive_sha256": "743aa561e9dda8b6a693fd82b1baec7b19718eba1b1e4421b2a2a4766d65ba30",
+        "file_count": 1950,
+        "state": "RED_OR_UNQUALIFIED",
+        "qualified": false,
+        "exit": 1,
+        "before": [],
+        "after": [],
+        "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "worktree_status_at_freeze": "M src/trader/agent/brain/runtime.py",
+        "raw_sha256": "15fc85dd6a80dee26d051e6356b3b0e9d9f695b344c70bd11261243cfe16e74a",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain",
+              "kind": "failed",
+              "fingerprint": "f102dde9331b2aa0958f7246da5e6a0d0804ff955367bb86b8a10ed6cf851e39",
+              "lines": [
+                "E       AssertionError: {'after': {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}}, 'before': {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}, 'euid': 1000, 'namespace_directory': {'mode': 329, 'owner': 0, 'readonly_errno': 13}, ...}",
+                "E       assert {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}} == {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}",
+                "E",
+                "E         Differing items:",
+                "E         {'core': {'refused': 'InstallationUnavailableError'}} != {'core': {'domain': 'time:[4026532529]'}}",
+                "E         {'image': {'refused': 'InstallationHeldError'}} != {'image': {'domain': 'time:[4026532529]'}}",
+                "E",
+                "E         Full diff:",
+                "E           {",
+                "E               'core': {",
+                "E         -         'domain': 'time:[4026532529]',",
+                "E         +         'refused': 'InstallationUnavailableError',",
+                "E               },",
+                "E               'image': {",
+                "E         -         'domain': 'time:[4026532529]',",
+                "E         +         'refused': 'InstallationHeldError',",
+                "E               },",
+                "E           }"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      },
+      "IR13_actual_repair_B4": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\router-clock-domain\\ir13-guard\\native-repair\\P6-IR13-GUARDED-REPAIR-00e-result.json",
+        "sha256": "028fd7e7588452450db1422b84fa2bb8d9ffe9d4feb4afea98661a94cc419023",
+        "head": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
+        "archive_sha256": "bcbc6d511416277428f7d72a0dd0b78a673b72d412cf82170f7602e839f52467",
+        "file_count": 1950,
+        "state": "QUALIFIED_FOCUSED_ONLY",
+        "qualified": true,
+        "exit": 0,
+        "before": [],
+        "after": [],
+        "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "worktree_status_at_freeze": "M deploy/router/brain_root_policy.py\n M src/trader/agent/brain/runtime.py\n?? deploy/router/brain_account_homes.py\n?? src/trader/sys/service/brain_account_context.py\n?? tests/unit/service/test_brain_account_context.py",
+        "raw_sha256": "57c9776e934cd6e82c27cfa0b540990f65282b4a501af2e74c79bb1a6afc9e88",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    },
+    "test_review": "Real nonrootforkchild callsactualguard andreadsrealprctl/umask/core/proc metadata. Parent unchanged; nsroot0511/readEACCES required, preguardmeasurementrequired. Oldrefusal failspositiveassertion ratherthanqualifyingasHELD. SingleASCIIreport<=PIPE_BUF/4096, boundedjoin/SIGKILLreap; no nativeUID/proc/backend forged.",
+    "unrelated_WIP": "Native freeze explicitlyexcluded separatelyownedaccount/runtime/rootpolicy/newhome/context WIP. No read/adoption/review orqualification ofthosebytes.",
+    "retained_IR12": "IR12 remainsclosed: wholemoduleAST proof preservesatomicpublish functions; runtimepolicy965ec580 unchanged. No repeatedpublicationtestsneeded forthisoneflagrepair.",
+    "source_disposition": "IR13closedonly; allactualphasegates/target/deployment remainOPEN."
+  },
+  "private_clock_producer_architecture": {
+    "status": "CONDITIONALLY_COMPATIBLE_ENGINEERING_PROPOSAL_NOT_IMPLEMENTED",
+    "scope_basis": {
+      "SI_plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "Linux_plan_sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "SI_lines": [
+        381,
+        385,
+        410,
+        458,
+        460,
+        784,
+        792,
+        953,
+        965,
+        968,
+        970,
+        1987,
+        2978,
+        2980
+      ],
+      "TW2_source": "tests/safebox/frozen/test_boundary.py:55 explicitlyomitsctypes fromSafeBoxSTDLIB; existingIMAGE helperoutsidepackage alreadyusesnativecode and istrustanchor.",
+      "interpretation": "No explicitCLOCK verb isstatedinplan. A closedinternalmetadata refinement ofexistingIMAGE trustanchor/helper isconsistentwith itsrequirednativeinstallation/P0 role anddoesnotinherentlywidenthepublicSI5/R7/CallRun/AttestFrame/MATRIX. Recordthisengineering scope/refinementandowner/preflight inexistingclaim; notanINVARIANTwaiver ornewuserdecision."
+    },
+    "allowed_direction": "ReuseexistingprivateIMAGEroothelper asanactualnativeclockproducer withstrictseparatev2CLOCK codec andstdlibonlySafeBoxclient, subjecttoactualsource/native qualification. NoCore/IMAGEmoduleimportintoSafeBox, ctypes/cffi/nativeimportescape, arbitrarycommand/subprocess orcaller-suppliedfalseglobal.",
+    "no_implemented_alternative": "Existinghelperv1implementsnoCLOCK producer. Runtimepolicy isbudgetDATA, notclockmeasurement. SafeBoxos.fstatvfs lacksprocfsf_typeproof; unguardedENOENT orcopiedlabel cannotreplacenativeproof. No readyproduceriscredited.",
+    "required_boundary": [
+      "Fixedprivateendpoint/rootcustody, SafeBoxverifiesactualuid0/PID/socketidentity beforeanybyte; helperderivesactualcalleruid1120 andPID>0fromSO_PEERCRED. No requestedPID/UID/path/domain/command; exactclosedrequestnonce/version andsmallboundedreply, noancillaryFDs forCLOCK.",
+      "Rootactuallychecksheldpeerproc viafstatfs/openat2/stablemount/proc/startidentity beforeafter, preventsPIDreuse/exit/mismatch, andkeepsdenied/partial/unavailable/malformedHELD. No callerboolean/desiredpin substitutes proof.",
+      "Rootmustmeasurebothitscurrentdomain andactualpeerCURRENTdomain andrequireequality beforecallingrootmonotonic apeerclockstamp. Sameboot alone isinsufficient; time_for_childrenmaydifferlegitimately butcannotstandinforcurrent. Differentcurrentdomains areHELD; no hiddenoffsettranslation/setns.",
+      "UID0alone isnotproof ofpermissiontoreadnon-dumpablepeer nslinks. Actualusernamespace/capability context mayneedCAP_SYS_PTRACE; verifyitunderplannedIMAGEcontext. No silentcapabilitygrant orpermissionerror-asglobalfallback.",
+      "SafeBoxbindsreply toownactualpid/requestnonce/boot andfreshownedmonotonic requestwindow usingfiniteexistingtrustedbudgets, withstableauthenticatedRootpeer. Metadata/EOF/error neverbecomesinstalled/HOME/account/READY/approval.",
+      "Preserveexistingv1spawn/SCM_RIGHTS/raw-wait/UIDACK/slot/killcleanup protocols. CLOCK cannotspawn/acceptpaths/sweepUIDs/killactiveCLI orconsumeafakehelpercleanupreceipt. Unknownversion/op neverfallback orblindlyretry.",
+      "MaintainTW2/TW3/importclosure, exactMANIFEST/SafeBoxpayload andpublicMATRIX/CallRun6/R7/AttestFrame/INVARIANT bytes. Actualaffectedclosure/architecture/privateprotocol/rootnondumpable-peer/forgedlabel/PIDreuse/freshness/cancel/slot-survival andtargetchecks required beforeacceptance."
+    ],
+    "acceptance": "Architectureadviceonly. NoCLOCKsource/port/factory/release isimplemented oracceptedbythisreview."
   }
 }

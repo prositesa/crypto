@@ -1,0 +1,511 @@
+"""Account context DATA and synthetic transport controls; no root acceptance.
+
+Fixture hashes/namespace/account labels are declared synthetic. Pure decoding
+does not prove UID1120, native proc, a RO mount, a journal entry, HOME custody or
+approval. Real socketpair controls below bypass only the root peer connection,
+and require zero request bytes when the independently re-read context changes.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import socket
+import stat
+from dataclasses import replace
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.safebox.attestd.test_slots import profiles
+from trader_safebox import wire
+from trader_safebox.attestd import accounts as owner
+from trader_safebox.attestd import helper_client as helper
+from trader_safebox.attestd.execution import AccountBinding, HelperExecution
+from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, bind_call, encode_call
+from trader_safebox.attestd.render import render_prompt
+from trader_safebox.attestd.spawn_profile import RunKind
+from trader_safebox.vault.clock import SystemClock
+
+if TYPE_CHECKING:
+    from trader_safebox.attestd.spawn_profile import LaunchProfile
+
+ACCOUNT = "acc_" + "0" * 26
+CALL = "cal_" + "1" * 26
+EPISODE = "epi_" + "2" * 26
+SESSION = "sgn_" + "3" * 26
+BOOT = "12345678-1234-1234-1234-123456789abc"
+DOMAIN = "time:[12345]"
+NOW = 1000
+MOUNT_ROOT = b"1 0 0:1 / / rw - overlay overlay rw\n"
+
+
+def bound() -> BoundCall:
+    value = CallRun(
+        CALL,
+        EPISODE,
+        wire.CallKind.FINAL,
+        "FINAL",
+        "gpt-test",
+        CallBody("ROLE", "user prompt", "brain.decision.v1", '{"type":"object"}'),
+    )
+    return bind_call(value, peer_uid=1133, profiles=profiles())
+
+
+def row(*, login: bool = False) -> dict[str, object]:
+    call = bound()
+    value: dict[str, object] = {
+        "format": "brain.account-login-context.v1" if login else "brain.account-call-context.v1",
+        "provider_id": call.profile.provider,
+        "runner_uid": call.profile.runner_uid,
+        "account_id": ACCOUNT,
+        "boot_id": BOOT,
+        "time_namespace": DOMAIN,
+        "issued_mono_ns": NOW - 1,
+        "expires_mono_ns": NOW + 100,
+        "start_nonce": "a" * 32,
+    }
+    if login:
+        value.update(
+            {
+                "core_signin_session_id": SESSION,
+                "account_add_record_hash": "b" * 64,
+                "signin_admin_record_hash": "c" * 64,
+            }
+        )
+    else:
+        value.update(
+            {
+                "call_id": CALL,
+                "call_payload_sha256": hashlib.sha256(encode_call(call.request)).hexdigest(),
+                "kind": call.request.kind.value,
+                "model": call.request.model,
+                "episode_id": EPISODE,
+                "request_sha256": "d" * 64,
+                "dispatch_record_hash": "e" * 64,
+                "invocation_record_hash": "f" * 64,
+            }
+        )
+    return value
+
+
+def decode(value: dict[str, object], *, login: bool = False, clock_ns: int = NOW) -> AccountBinding:
+    call = bound()
+    return owner._decode(
+        owner._canonical(value),
+        call.profile,
+        clock_ns=clock_ns,
+        boot_id=BOOT,
+        time_namespace=DOMAIN,
+        call=None if login else call,
+        account_id=ACCOUNT if login else None,
+    )
+
+
+def metadata(**changes: int) -> os.stat_result:
+    fields = {
+        "mode": stat.S_IFREG | 0o444,
+        "ino": 2,
+        "dev": 3,
+        "nlink": 1,
+        "uid": 1001,
+        "gid": 1001,
+        "size": 200,
+    }
+    fields.update(changes)
+    return os.stat_result(
+        (
+            *(
+                fields[name]
+                for name in (
+                    "mode",
+                    "ino",
+                    "dev",
+                    "nlink",
+                    "uid",
+                    "gid",
+                    "size",
+                )
+            ),
+            1,
+            2,
+            3,
+        )
+    )
+
+
+def test_data_call_binds_exact_raw6_and_prospective_home_without_claiming_custody() -> None:
+    call = bound()
+    value = row()
+    binding = decode(value)
+    digest = hashlib.sha256(encode_call(call.request)).hexdigest()
+    assert len(value) == 17
+    assert binding == AccountBinding(
+        ACCOUNT,
+        "codex_cli",
+        1103,
+        f"/home/ai/codex/accounts/{ACCOUNT}/home",
+        f"calls/{CALL}.{digest}.json",
+        hashlib.sha256(owner._canonical(value)).hexdigest(),
+    )
+    # Re-reading identical DATA does not mint a new operation or renew expiry.
+    assert decode(value) == binding
+    with pytest.raises(owner.AccountContextError):
+        decode(value, clock_ns=NOW + 100)
+
+
+def test_data_login_exact12_is_staging_not_cli_session_ttl() -> None:
+    value = row(login=True)
+    assert len(value) == 12
+    binding = decode(value, login=True)
+    assert binding.context_ref == "login/codex_cli.json"
+    assert binding.account_id == ACCOUNT
+    value["expires_mono_ns"] = NOW - 1 + 300000 * 1_000_000
+    assert decode(value, login=True).account_id == ACCOUNT
+    value["expires_mono_ns"] = NOW + 300000 * 1_000_000
+    with pytest.raises(owner.AccountContextError):
+        decode(value, login=True)
+
+
+@pytest.mark.parametrize(
+    ("field", "invalid"),
+    [
+        ("format", "brain.account-login-context.v1"),
+        ("account_id", "account-one"),
+        ("provider_id", "claude_cli"),
+        ("runner_uid", 1131),
+        ("runner_uid", True),
+        ("call_id", "cal_other"),
+        ("call_payload_sha256", "a" * 64),
+        ("kind", "FORECASTER"),
+        ("model", "different-model"),
+        ("episode_id", None),
+        ("boot_id", "87654321-1234-1234-1234-123456789abc"),
+        ("time_namespace", "kernel-global"),
+        ("start_nonce", "A" * 32),
+        ("request_sha256", "private-request-not-a-digest"),
+        ("dispatch_record_hash", "A" * 64),
+        ("invocation_record_hash", True),
+        ("issued_mono_ns", NOW + 1),
+        ("issued_mono_ns", True),
+        ("expires_mono_ns", NOW),
+        ("expires_mono_ns", 2**63),
+    ],
+)
+def test_data_field_lineage_and_clock_mismatch_refused(field: str, invalid: object) -> None:
+    value = row()
+    value[field] = invalid
+    with pytest.raises(owner.AccountContextError):
+        decode(value)
+
+
+@pytest.mark.parametrize("login", [False, True])
+def test_closed_canonical_context_refuses_missing_extra_duplicate_and_noncanonical_data(
+    login: bool,
+) -> None:
+    value = row(login=login)
+    raw = owner._canonical(value)
+    mutations = [raw[:-1], raw + b"\n", b" " + raw, raw.replace(b'"format":', b'"format": ')]
+    mutations.append(raw[:-2] + b',"account_id":"' + ACCOUNT.encode("ascii") + b'"}\n')
+    changed = dict(value)
+    changed["authority"] = True
+    mutations.append(owner._canonical(changed))
+    del changed["authority"]
+    del changed["start_nonce"]
+    mutations.append(owner._canonical(changed))
+    call = bound()
+    for data in mutations:
+        with pytest.raises(owner.AccountContextError):
+            owner._decode(
+                data,
+                call.profile,
+                clock_ns=NOW,
+                boot_id=BOOT,
+                time_namespace=DOMAIN,
+                call=None if login else call,
+                account_id=ACCOUNT if login else None,
+            )
+
+
+def test_raw6_schema_and_body_changes_cannot_reuse_original_context() -> None:
+    call = bound()
+    changed = replace(
+        call,
+        request=replace(
+            call.request,
+            body=replace(
+                call.request.body,
+                user_text="different prompt",
+            ),
+        ),
+    )
+    with pytest.raises(owner.AccountContextError):
+        owner._decode(
+            owner._canonical(row()),
+            changed.profile,
+            clock_ns=NOW,
+            boot_id=BOOT,
+            time_namespace=DOMAIN,
+            call=changed,
+        )
+    value = row()
+    value["request_sha256"] = "1" * 64
+    # This separate protected journal digest cannot be recomputed from raw6.
+    # Its bytes still change the opaque context identity sent to root.
+    assert decode(value).context_sha256 != decode(row()).context_sha256
+
+
+@pytest.mark.parametrize("field", ["account_add_record_hash", "signin_admin_record_hash"])
+def test_login_requires_each_real_journal_link_shape(field: str) -> None:
+    value = row(login=True)
+    value[field] = "not-a-journal-digest"
+    with pytest.raises(owner.AccountContextError):
+        decode(value, login=True)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"uid": 0},
+        {"gid": 0},
+        {"mode": stat.S_IFLNK | 0o444},
+        {"mode": stat.S_IFREG | 0o644},
+        {"nlink": 2},
+        {"size": 0},
+        {"size": 8193},
+    ],
+)
+def test_synthetic_metadata_custody_negative_controls(changes: dict[str, int]) -> None:
+    owner._file(metadata())
+    with pytest.raises(owner.AccountContextError):
+        owner._file(metadata(**changes))
+
+
+@pytest.mark.parametrize("folder", ["/foreign", "..", "login/extra", "", "calls/../login"])
+def test_reader_refuses_unadmitted_parent_before_open(folder: str) -> None:
+    with pytest.raises(owner.AccountContextError), owner._parent(folder):
+        raise AssertionError("unadmitted parent reached its yield")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"1 0 0:1 / / ro - overlay overlay ro\n",
+        (
+            b"1 0 0:1 / / rw - overlay overlay rw\n"
+            b"2 1 0:2 / /run/trader-brain-context rw - tmpfs tmpfs rw\n"
+        ),
+        (
+            b"2 1 0:2 / /run/trader-brain-context ro - tmpfs tmpfs rw\n"
+            b"3 2 0:3 / /run/trader-brain-context/calls ro - tmpfs tmpfs ro\n"
+        ),
+        b"2 1 0:2 / /run/trader-brain-context ro,rw - tmpfs tmpfs rw\n",
+        b"2 1 0:2 / /run/trader-brain-context ro - tmpfs tmpfs rw",
+    ],
+)
+def test_mount_data_requires_distinct_readonly_export_without_child_overrides(data: bytes) -> None:
+    owner._readonly_export(
+        MOUNT_ROOT + b"2 1 0:2 / /run/trader-brain-context ro - tmpfs tmpfs rw\n",
+        device=os.makedev(0, 2),
+    )
+    with pytest.raises(owner.AccountContextError):
+        owner._readonly_export(data)
+
+
+def test_mount_data_requires_actual_held_device_and_live_parent_chain() -> None:
+    valid = MOUNT_ROOT + b"2 1 0:2 / /run/trader-brain-context ro - tmpfs tmpfs rw\n"
+    with pytest.raises(owner.AccountContextError):
+        owner._readonly_export(valid, device=os.makedev(0, 3))
+    with pytest.raises(owner.AccountContextError):
+        owner._readonly_export(valid + b"3 1 0:3 / /run ro - tmpfs tmpfs ro\n")
+
+
+def test_actual_nonroot_reader_refuses_foreign_uid_before_any_context_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert os.getresuid() != (1120,) * 3
+
+    def not_read(_reference: str) -> bytes:
+        raise AssertionError("foreign UID reached context read")
+
+    monkeypatch.setattr(owner, "_read", not_read)
+    with pytest.raises(owner.AccountContextError):
+        asyncio.run(owner.AccountBindings(SystemClock(), profiles()).for_call(bound()))
+
+
+class SyntheticAccounts:
+    def __init__(self, binding: AccountBinding, *, retired: bool = False) -> None:
+        self.binding, self.retired = binding, retired
+
+    async def bind(self, _profile: LaunchProfile, _account_id: str) -> AccountBinding:
+        if self.retired:
+            raise owner.AccountContextError("synthetic retired context")
+        return self.binding
+
+    async def for_call(self, _call: BoundCall) -> AccountBinding:
+        if self.retired:
+            raise owner.AccountContextError("synthetic retired context")
+        return self.binding
+
+
+@pytest.mark.parametrize("retired", [False, True])
+def test_synthetic_context_change_after_connect_sends_zero_actual_socket_bytes(
+    monkeypatch: pytest.MonkeyPatch,
+    retired: bool,
+) -> None:
+    call = bound()
+    binding = decode(row())
+    source = SyntheticAccounts(replace(binding, context_sha256="0" * 64), retired=retired)
+
+    async def run() -> None:
+        client = helper.HelperClient(SystemClock(), frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+        local, remote = socket.socketpair()
+        local.settimeout(0.0)
+        remote.settimeout(0.0)
+
+        async def synthetic_connection(_deadline: int) -> socket.socket:
+            return local
+
+        monkeypatch.setattr(client, "_connect", synthetic_connection)
+        try:
+            with pytest.raises(helper.HelperHeldError):
+                await client.start_call(
+                    call,
+                    render_prompt(call, "SYNTHETIC charter DATA"),
+                    binding,
+                    accounts=source,
+                )
+            async with asyncio.timeout(1):
+                assert await asyncio.get_running_loop().sock_recv(remote, 1) == b""
+        finally:
+            local.close()
+            remote.close()
+
+    asyncio.run(run())
+
+
+def test_private_v2_encoder_contains_only_bound_metadata_and_no_home_override() -> None:
+    call = bound()
+    binding = decode(row())
+    data = json.loads(helper._request(call, render_prompt(call, "SYNTHETIC charter DATA"), binding))
+    assert data["helper_version"] == 2
+    assert data["account_id"] == ACCOUNT
+    assert data["context_ref"] == binding.context_ref
+    assert data["context_sha256"] == binding.context_sha256
+    assert set(data) == {
+        "helper_mode",
+        "provider",
+        "kind",
+        "model",
+        "system",
+        "prompt",
+        "schema_id",
+        "schema",
+        "helper_version",
+        "account_id",
+        "context_ref",
+        "context_sha256",
+    }
+    assert "home" not in data
+    with pytest.raises(helper.HelperHeldError):
+        helper._request(call, render_prompt(call, "SYNTHETIC charter DATA"))
+
+
+def test_missing_owner_holds_before_charter_or_helper_sideeffects() -> None:
+    class UnreadCharter:
+        async def charter_core(self) -> bytes:
+            raise AssertionError("missing account owner reached charter.get")
+
+    clock = SystemClock()
+    client = helper.HelperClient(clock, frame_timeout_ms=1000, cleanup_timeout_ms=1000)
+    execution = HelperExecution(profiles(), client, clock, charter=UnreadCharter(), accounts=None)
+    with pytest.raises(helper.HelperHeldError, match="account context unavailable"):
+        asyncio.run(execution.execute(bound()))
+
+
+def test_version_installation_request_stays_unbound_and_status_is_held() -> None:
+    profile = bound().profile
+    version = bind_call(
+        CallRun(CALL, None, RunKind.VERSION, "PROBE", "gpt-test", CallBody("", "version")),
+        peer_uid=profile.runner_uid,
+        profiles=profiles(),
+    )
+    packet = json.loads(helper._request(version, None))
+    assert packet == {
+        "helper_mode": "CALL",
+        "provider": profile.provider,
+        "kind": "VERSION",
+        "model": "gpt-test",
+        "system": "",
+        "prompt": "",
+        "schema_id": "",
+        "schema": "",
+    }
+    with pytest.raises(helper.HelperError):
+        helper._request(version, None, decode(row()))
+    status = bind_call(
+        replace(version.request, kind=RunKind.STATUS),
+        peer_uid=profile.runner_uid,
+        profiles=profiles(),
+    )
+    with pytest.raises(helper.HelperHeldError, match="uncorrelated"):
+        helper._request(status, None)
+
+
+class DataClock:
+    def __init__(self, before: int = NOW, after: int = NOW) -> None:
+        self.before, self.after = before, after
+        self.reads = 0
+
+    def now_utc_ns(self) -> int:
+        return NOW
+
+    def monotonic_ns(self) -> int:
+        self.reads += 1
+        return self.before if self.reads <= 2 else self.after
+
+
+class DataIdentity:
+    def __init__(self, value: owner.ContextIdentity) -> None:
+        self.value = value
+
+    async def measure(self) -> owner.ContextIdentity:
+        return self.value
+
+
+@pytest.mark.parametrize(
+    ("measured", "after"),
+    [(NOW - 1, NOW), (NOW + 1, NOW), (NOW, NOW - 1)],
+)
+def test_identity_data_cannot_pass_a_reversed_or_outside_owned_clock_bracket(
+    measured: int,
+    after: int,
+) -> None:
+    # This calls only the bracket validator. It never reaches UID/custody/read
+    # admission and makes no native namespace or production identity claim.
+    identity = DataIdentity(owner.ContextIdentity(BOOT, DOMAIN, measured))
+    source = owner.AccountBindings(DataClock(after=after), profiles(), identity=identity)
+    with pytest.raises(owner.AccountContextError):
+        asyncio.run(source._measure())
+
+
+def test_missing_native_identity_owner_is_held_instead_of_accepting_assumed_namespace() -> None:
+    source = owner.AccountBindings(DataClock(), profiles(), identity=None)
+    with pytest.raises(owner.AccountContextError, match="native identity producer unavailable"):
+        asyncio.run(source._measure())
+
+
+@pytest.mark.parametrize("field", ["home", "account_id", "context_ref", "context_sha256"])
+def test_constructed_or_mutated_binding_has_no_context_override_authority(field: str) -> None:
+    binding = decode(row())
+    invalid = {
+        "home": "/home/ai/codex",
+        "account_id": "account-one",
+        "context_ref": "../login/codex_cli.json",
+        "context_sha256": "A" * 64,
+    }
+    object.__setattr__(binding, field, invalid[field])
+    with pytest.raises(helper.HelperHeldError):
+        helper.validate_account_binding(binding, bound().profile, call=bound())

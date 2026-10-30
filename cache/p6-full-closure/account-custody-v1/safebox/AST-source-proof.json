@@ -1,0 +1,188 @@
+{
+  "allowed_import_roots": {
+    "src/trader_safebox/attestd/accounts.py": [
+      "__future__",
+      "collections",
+      "contextlib",
+      "dataclasses",
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "re",
+      "stat",
+      "sys",
+      "trader_safebox",
+      "typing"
+    ],
+    "src/trader_safebox/attestd/execution.py": [
+      "__future__",
+      "asyncio",
+      "dataclasses",
+      "os",
+      "trader_safebox",
+      "typing"
+    ],
+    "src/trader_safebox/attestd/helper_client.py": [
+      "__future__",
+      "asyncio",
+      "collections",
+      "dataclasses",
+      "enum",
+      "fcntl",
+      "hashlib",
+      "json",
+      "os",
+      "pathlib",
+      "re",
+      "socket",
+      "stat",
+      "struct",
+      "sys",
+      "trader_safebox",
+      "typing"
+    ]
+  },
+  "focused_old_tests_byte_exact": {
+    "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7",
+    "tests/safebox/attestd/test_helper_client.py": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+    "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+    "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+  },
+  "literal_selectors": [
+    "tests/safebox/attestd/test_accounts.py::test_data_call_binds_exact_raw6_and_prospective_home_without_claiming_custody",
+    "tests/safebox/attestd/test_accounts.py::test_data_login_exact12_is_staging_not_cli_session_ttl",
+    "tests/safebox/attestd/test_accounts.py::test_data_field_lineage_and_clock_mismatch_refused",
+    "tests/safebox/attestd/test_accounts.py::test_closed_canonical_context_refuses_missing_extra_duplicate_and_noncanonical_data",
+    "tests/safebox/attestd/test_accounts.py::test_raw6_schema_and_body_changes_cannot_reuse_original_context",
+    "tests/safebox/attestd/test_accounts.py::test_login_requires_each_real_journal_link_shape",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_metadata_custody_negative_controls",
+    "tests/safebox/attestd/test_accounts.py::test_reader_refuses_unadmitted_parent_before_open",
+    "tests/safebox/attestd/test_accounts.py::test_mount_data_requires_distinct_readonly_export_without_child_overrides",
+    "tests/safebox/attestd/test_accounts.py::test_mount_data_requires_actual_held_device_and_live_parent_chain",
+    "tests/safebox/attestd/test_accounts.py::test_actual_nonroot_reader_refuses_foreign_uid_before_any_context_read",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_context_change_after_connect_sends_zero_actual_socket_bytes",
+    "tests/safebox/attestd/test_accounts.py::test_private_v2_encoder_contains_only_bound_metadata_and_no_home_override",
+    "tests/safebox/attestd/test_accounts.py::test_missing_owner_holds_before_charter_or_helper_sideeffects",
+    "tests/safebox/attestd/test_accounts.py::test_version_installation_request_stays_unbound_and_status_is_held",
+    "tests/safebox/attestd/test_accounts.py::test_identity_data_cannot_pass_a_reversed_or_outside_owned_clock_bracket",
+    "tests/safebox/attestd/test_accounts.py::test_missing_native_identity_owner_is_held_instead_of_accepting_assumed_namespace",
+    "tests/safebox/attestd/test_accounts.py::test_constructed_or_mutated_binding_has_no_context_override_authority"
+  ],
+  "missing_native_identity": "No CLOCK codec/producer has been fabricated; IdentityPort None holds. Root owns frozen metadata-only helper ABI/producer and actual factory.",
+  "native_execution": "UNRUN by worker; actual ROOT qualification pending",
+  "no_skips_or_mock_uid_changes": true,
+  "old_function_AST": {
+    "src/trader_safebox/attestd/execution.py": {
+      "added_functions": [
+        "AccountBindingPort.for_call"
+      ],
+      "changed_old_functions": [
+        "HelperExecution.__init__",
+        "HelperExecution.execute",
+        "HelperSignInPort.start"
+      ],
+      "removed_old_functions": [],
+      "unchanged_old_functions": {
+        "AccountBindingPort.bind": "a8ac910788330416501aa6ca46bd40de2f6aa1904562f7bc828b5a1e765a65b9",
+        "CharterPort.charter_core": "b70a0d271abd939e36b0db11d3c3c9f3708dec0b3082a2c25dd1fb322dde3489",
+        "HelperExecution._collect": "d6f6488744f9e111d8590daf67b6c45c325c1ebdcb13299a9104e88027ca6daf",
+        "HelperExecution._render": "bd9ccac84b1703009a8e72d14de94759e2cbe24dffc6d14914cf8f213a791332",
+        "HelperSignInPort.__init__": "cff3993e8ffc0e7acb17ccb8865fc54232152b637a3942eefdb77d54925a5f48",
+        "_stop": "2a6664904023058f62fbcca1d75609a66f49d1e81070464c44e002f2988056ff",
+        "_writable": "443722a9bd37b82847f051a784e0c622ec826984900bb920dbb2ad189bf957da",
+        "_writable.available": "50005dfdcfb20dc5eb333e322d975381f6edce4903937eec0c61d6258d53377f",
+        "_write_owned": "da3951c6b6bd12408bb490519802bf45df490b7fd7b5a1c0d65cad680b3cce3c"
+      }
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "added_functions": [
+        "validate_account_binding",
+        "HelperClient.start_call.revalidate",
+        "HelperClient.start_login.revalidate"
+      ],
+      "changed_old_functions": [
+        "_request",
+        "HelperClient._grant",
+        "HelperClient._start",
+        "HelperClient.start_call",
+        "HelperClient.start_login"
+      ],
+      "removed_old_functions": [],
+      "unchanged_old_functions": {
+        "HelperClient.__init__": "57d4e826a633e71bd58464c2a2920618cd953ce9baa4214ab77161694c55b4ca",
+        "HelperClient._abandon_start": "2a23308e5e38e60272e4c8d0164cefb59a09a8f311cdd182296a7bffd9ccd025",
+        "HelperClient._connect": "5cdf72210fedb87f524b96cb030cdddc657bcc5c67c3a6c1d5acb60e104de425",
+        "HelperClient.hold": "6a20ea52c4365607d0c2a191cc6f83dbad9e2d4882546db19a7eae9d4626ba81",
+        "HelperFailureError.__init__": "f1f7b29bdc3e26ce1377975180b759594704feb0c291e961c471bea61a4122f4",
+        "HelperRefusalError.__init__": "83e4e8b97ef31224dce00590e339e7da1d940a91ca68923debf7fc4856603e4d",
+        "HelperSession.__init__": "87ee36899a008c67caf4c539c564de0f8b2b142106dd4aae5b934b9dd2be4c80",
+        "HelperSession._terminal": "6e8f691e3df97dbbb620af53fb41d549013378388869ce7c824617ebc7c287ae",
+        "HelperSession.cancel_and_wait": "d4fe3efb81031ae48cddc7e488611899251c05f5a35a090003f3ea016ed479de",
+        "HelperSession.close": "b4339b4ccca528dd5724e927849b6ecbcb407c946647cd35a7e657ed379b13be",
+        "HelperSession.take_descriptors": "47c9743fec2f0fbe6cbeed3db58bca8f37ddc968e53732faa645a8ee24973c0d",
+        "HelperSession.wait": "55d0e70bd1a73f89906da552495154ccad80bf62f2ce188c235f590dd300574f",
+        "_close": "9949055690238a4058519849c8919a72a209d57ad1fb71b55c8724de53809e89",
+        "_constant": "6f29c89c47cec2ca115c321e8f5f4e813501402cec0fb079a1a3de71fb87ebd3",
+        "_encode": "62b06943339855c86f7af1d2a9f8e8fdf839f0a6d30cf5fc3ea94171c801a5a3",
+        "_endpoint": "c96d6826df05f8c113eac42de1f4d22059dd86ed32f67a64439a1e7aa44899b6",
+        "_frame": "ff680223ced00626d84da2ece8b0dbf24d599de19eb8e3d60e600f90147e585e",
+        "_header": "0e6569a4c559010c09f752948a639d2e81f35d46b59caf1b85845c358937bf79",
+        "_inherit": "2f5fd6f7e0816ecd19b45105de749a1fd33211aef3b4c8de22bb99eeb8eb823e",
+        "_message": "970439c738849d13ea2f67be2928858d9759447b8bec86d02e40d4899028b4f2",
+        "_pairs": "700b91845f16781d90acca7364599408af2cd8ef2c4d0b4a2b0a85adbaffbc28",
+        "_pipes": "a273b8c27958a56f151dee8a270c8fd952bb9e3ed06675d132770d1feec8cdc6",
+        "_pty": "d75775fc28b1b783961ace168de21ee1a012c5caa8a1bb8258e2dfb52d2f4c18",
+        "_read_exact": "4c72fbd0c85b973d35bc8df240cda8952e0f7c43ba848b802c8b5f1af470b62a",
+        "_ready": "8026bb116e6fbf82f6cbf1f20fca6a6cd85fe9ac59f531852b7798e9b12dfa68",
+        "_ready.available": "f13c8d943a2224aad915fe51b88bc6b89f91438360e64c25005e71fe40c9eded",
+        "_refusal": "811902924fd05707367b81e105ec2714d878a0bafc050816657b40efae3f8894",
+        "_rights": "bf06038df37ff5bbf375ec9aea95e035e0514574fc2e145efead10de982099cb",
+        "_rss": "a30bf7b5f1579b1bdb6d564f2fbd825c8b38d0d6acc2c3b5f017987bcb627349",
+        "_timeout": "46e229dcdb40329ba0a6646f727a88fc8c0acc5d5748c66de29bfa2083d8b5e4",
+        "_wait_status": "d296e07573d0e4c240fd48a1e054fd0f07f613cc0ed5e0e98cce88cccf4da07e",
+        "authenticate_root": "2b3fcd175625248f770cfa594ec0b2a568a4506e90d56b63b4bb83fc0c7ab510",
+        "decode_terminal": "3ca7e950ee23d5e8db5cd48c402edfa6c89e5af7377a41c57c75a380b91098de",
+        "now": "f95fc82a11cd9a8ebe693c6a471583c7aca0ab6a8d8608acc767515c37880efd",
+        "receive_handoff": "55a842373e4613b8a50808c123140df088908b76d9c8cb6bdb1eef5cf75e8a92"
+      }
+    }
+  },
+  "old_tests_changed_by_parallel_owners": [
+    {
+      "after": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707",
+      "before": "f8451e74c0a185179eb3d71fed938b99dee1609e5be9d271456fd8b344ad6b57",
+      "path": "tests/unit/service/test_brain_account_context.py"
+    }
+  ],
+  "old_tests_inventory_size": 917,
+  "reserved_request_absent": true,
+  "source": {
+    "src/trader_safebox/attestd/accounts.py": {
+      "ast_sha256": "8f0d3e2085ecf1310aa6fb5d8780e64913e03d0ee2636154dd563e376f003aa4",
+      "bytes": 20541,
+      "sha256": "61a5c345a1e63b6d44645e374524cde3ae6748c69282389cfc3ed5265c5f7def",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "ast_sha256": "9d34d61d11676b5dfa174a946c9d257c593ef31356bbef4eef1d36491b6ef072",
+      "bytes": 13308,
+      "sha256": "9103aa502f6bad32be8dd269a83fb9290b85f14d527c2266ccabb275288c875c",
+      "utf8_lf": true
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "ast_sha256": "19228b96338ae9c77d70dce759b1821bd2e633b68d03c592693485df60611c75",
+      "bytes": 27197,
+      "sha256": "dcb75d7b5cbf633a25a62ea89bd186d35a4f2af4f65bfa07ee97f486beffca50",
+      "utf8_lf": true
+    },
+    "tests/safebox/attestd/test_accounts.py": {
+      "ast_sha256": "e009fcc3c9ebf71bceb1c4153c45ac18773ed644a98fdc978c748590d99d9aff",
+      "bytes": 17375,
+      "sha256": "a99854c35a26b84400863d5d6069df8ab01c018af21f07ad714f042d0f01f6be",
+      "utf8_lf": true
+    }
+  },
+  "stdlib_allowlist_byte_sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+}

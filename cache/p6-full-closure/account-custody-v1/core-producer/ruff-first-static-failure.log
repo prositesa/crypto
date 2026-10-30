@@ -1,0 +1,12 @@
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\service\test_brain_account_context.py:693:26
+    |
+693 | @pytest.mark.parametrize("deadline_s,expected_s", [(10, 10), (600, 300)])
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^
+694 | def test_call_deadline_and_staging_cap_both_narrow_actual_window(
+695 |     files: Path,
+    |
+help: Use a `tuple` for the first argument
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

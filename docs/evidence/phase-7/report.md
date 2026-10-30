@@ -57,14 +57,19 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   Corrected dependency projection `3ad2d61d…` qualifies retained architecture inputs;
   an initial traversal-order proof assertion is preserved UNQUALIFIED and was corrected to
   actual call counters before any new gate.
-- New authoritative combined foundation gate: **RUNNING**, `P7-FOUNDATION-1afc`, on frozen
-  `1afc31585666d576a4ca342a287f08d7b030d2cb`,1632 files, ZIP `f30765d384e1a7cf75be2f0f5866604f4f78cabaff1532becd891587ca2c189a`,
-  image `b04f0459…`, original7200s budget. It follows a concrete reviewed replay correction
-  and qualified focused checks. Consume actual tools/A/B results before any merge decision;
-  the earlier497b run stays INFRA and whole Phase7 acceptance stays OPEN.
-  New1afc tools completed exit0: Ruff/format1193/mypy1167,32 import contracts,locks;
-  native Python3.14.8/x86_64 snapshot1632 and host source identities held.
-  `foundation-tools-1afc-result.json`, raw `d5fd1602f6b31d1bb9ed27f347d3e64f6d7b4c7e506af698f3720e84209118fa`. WholeA/B remain RUNNING.
+- Corrected authoritative combined foundation gate: **GREEN**, `P7-FOUNDATION-1afc`,
+  frozen `1afc31585666d576a4ca342a287f08d7b030d2cb`,1632 files, ZIP
+  `f30765d384e1a7cf75be2f0f5866604f4f78cabaff1532becd891587ca2c189a`, image `b04f0459…`.
+  **A40919 and B40919 passed**, zero failure,error,skip,deselection; all tools exit0,
+ 32 import contracts kept, locks verified. Source/ZIP/image held before and after.
+  Duration6025.15s; combined raw `9f13a06d…`, Araw `b63ffca5…`, Braw `0410670e…`.
+  Original7200s INFRA remains historical and is not upgraded; no sole-cause claim.
+- Current-main coordination and start-confirmation docs are ordinary-integrated. Only
+  HANDOFF and this report differ from frozen1afc; every executable/test/fixture/config/
+  grant/lock and spec/owner-doc input, including readme-answers, stays byte-exact.
+  The initial main-doc proof compared an older base and is preserved UNQUALIFIED;
+  actual frozen1af equality was verified before merge. Final bounded-scope merge review and actual verified merge are pending.
+
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

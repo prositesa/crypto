@@ -56,13 +56,17 @@ class Book:
 def build(path: Path, clock: FakeClock, seed: CeilingSet | None = None) -> Book:
     ledger = Ledger(path, clock=clock)
     numbers, defaults = image_defaults()
-    ceilings = CeilingStore(ledger, clock, seed=seed or numbers, defaults=defaults)
-    outbox = Outbox(ledger, clock, templates.load())
-    identity = MailIdentity(ledger, clock)
-    consent = Consent(
-        ledger, clock, ceilings=ceilings, outbox=outbox, identity=identity,
-        approvals=Approvals(ledger),
-    )  # fmt: skip
+    try:
+        ceilings = CeilingStore(ledger, clock, seed=seed or numbers, defaults=defaults)
+        outbox = Outbox(ledger, clock, templates.load())
+        identity = MailIdentity(ledger, clock)
+        consent = Consent(
+            ledger, clock, ceilings=ceilings, outbox=outbox, identity=identity,
+            approvals=Approvals(ledger),
+        )  # fmt: skip
+    except BaseException:
+        ledger.close()  # a refused start leaves no connection open
+        raise
     transport = Transport()
     phrase = PhraseStore(ledger)
     mailer = Mailer(

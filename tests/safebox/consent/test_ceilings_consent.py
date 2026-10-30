@@ -45,7 +45,7 @@ def looser(values: dict[str, object] | None = None) -> dict[str, object]:
     numbers, _ = image_defaults()
     document = document_of(numbers)
     table = dict(document["values"])  # type: ignore[call-overload]
-    table.update(values or {"RISK_PER_TRADE": "0.15", "LEVERAGE": "40"})
+    table.update(values or {"RISK_PER_TRADE": "0.15", "OPEN_POSITIONS": "12"})
     document["values"] = table
     return document
 

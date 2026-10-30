@@ -214,7 +214,7 @@ class Consent:
             self.outbox.queue(
                 tx,
                 "RECEIPT_KEY",
-                {"venue": venue.value, "kind": "CONNECT" if first else "RENEW",
+                {"venue": venue.value, "key_act": "CONNECT" if first else "RENEW",
                  "masked_key": masked_key},
             )  # fmt: skip
         self._commit(venues=changes)
@@ -241,11 +241,8 @@ class Consent:
                  "baseline_release": release_sha256, "halt_cleared": was_halted},
             )  # fmt: skip
             tx.execute(
-                "INSERT INTO consent (id, consent_id, live_on, ceiling_set_sha256, "
-                "baseline_release, at_ns) VALUES (1, ?, 1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET "
-                "consent_id = excluded.consent_id, live_on = 1, "
-                "ceiling_set_sha256 = excluded.ceiling_set_sha256, "
-                "baseline_release = excluded.baseline_release, at_ns = excluded.at_ns",
+                "INSERT OR REPLACE INTO consent (id, consent_id, live_on, ceiling_set_sha256, "
+                "baseline_release, at_ns) VALUES (1, ?, 1, ?, ?, ?)",
                 (consent_id, sha, release_sha256, self._clock.now_utc_ns()),
             )
             changes = self.venues.go_live(tx, active)

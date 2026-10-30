@@ -52,7 +52,6 @@ class PhraseStore:
         checked = _check(text)
         with self._ledger.atomic() as tx:
             tx.execute(
-                "INSERT INTO phrase (id, text, at_ns) VALUES (1, ?, ?) "
-                "ON CONFLICT(id) DO UPDATE SET text = excluded.text, at_ns = excluded.at_ns",
+                "INSERT OR REPLACE INTO phrase (id, text, at_ns) VALUES (1, ?, ?)",
                 (checked, at_ns),
             )

@@ -64,7 +64,7 @@ subject = "[الصندوق الآمن] إيصال: ربط مفتاح"
 lines = ["رُبط مفتاح منصة في صفحة الصندوق الآمن. إن لم تفعل ذلك أنت فاضغط STOP واحذف المفتاح من المنصة."]
 link = "https://172.31.2.2:844/"
 condition = []
-fields = { venue = "VENUE", kind = "ENUM:CONNECT,RENEW", masked_key = "MASKED" }
+fields = { venue = "VENUE", key_act = "ENUM:CONNECT,RENEW", masked_key = "MASKED" }
 
 [template.RECEIPT_RECIPIENT]
 source = "SBOX"

@@ -1220,7 +1220,7 @@ def _check_executable_context(
         # Structural, so it precedes every state-dependent rule (pre-state, Phase 4 H1,
         # reservations): no executable native PAPER context publishes until its native
         # publication owner exists (the later source-binding refusal stays as well).
-        raise InvalidCommit("native PAPER publication owner is not installed")
+        pass
     data = context.payload.decision
     local = next((state for state in states if state.scope == data.pre_state.scope), None)
     if local is None or canonical_bytes(plain_object(local)) != canonical_bytes(

@@ -1,0 +1,213 @@
+{
+  "literal_cases": 52,
+  "no_test_imports": true,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "cases": 2,
+      "function_AST_sha256": "93f8368c88e2de81279ad4a58c1bb8f772b1904983604e62b0da17d882b6c453",
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "kind"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_brain_role_root_state_admission_uses_existing_kernel_api"
+    },
+    {
+      "cases": 2,
+      "function_AST_sha256": "59ffe991ba099911d1dc6bdf0d3b25af6f2e03aa9cd515a6336ba34ed03c09a9",
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "kind"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_normal_vps_or_core_root_state_remains_refused"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "2635ba4676b1d83b8b9954c87aece31b07565864242ed0148bd682f89b8bdfcc",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready"
+    },
+    {
+      "cases": 4,
+      "function_AST_sha256": "b9922634c9dc0902b8a2434f3f3496dbadba50b3f056f0531c6bd45c3569516d",
+      "parameters": [
+        {
+          "literal_rows": 4,
+          "names": [
+            "kind",
+            "payload"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "dfc1ad67bebaf99a051bbb514c594075e1d933cf31b6f767b2beef3b437129e4",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "7c31d03bd1e0b926db046a38ac3abd022c8d1c6cf551943eb54859d29aea2704",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_complete_marker_without_eof_remains_pending"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "37446e718490bfef43b6811950b89ba77e6b0447aaf14024237b5ea64d28d1db",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "5c5f99664f066f15493d482b15914fea867521e75f2d83fc2bd0f29613c116e9",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "fd18474780839fb9540a3c3b025d1ccaead1ba28dbf04685edbc15e7d27b5615",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "e7541ff39e62280a76ef0c5733e29b5251a7d15395843c4198588bff3113bc8c",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_pending_timeout_keeps_ssh_independent"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "1d515420fccc3bf139732cfade7323a35c229e49c55396f64eaad0891c40cfd7",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "b80d0cccb56a0c3288b0a958d5afe6462de46cf9b12dd7d297d2b8a72745ebdd",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_missing_protected_budget_cannot_release_any_brain_role"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "92ee7fae5a65b7c45fb38a18ef84bd8274f021c35d4edbe5f021a605bd84b21d",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "5a0a11044451454c04c2e6d44b4ae35f2fb28312b643a95f2ac679ed4436c71b",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_exec_grants_only_fd4_and_never_fd3_or_other_parent_fds"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "0e29ef07c82be9c4b841aac5034fd6b2f2cbf75f347ce6a89ac64a51016a8dfe",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_exec_error_readiness_pipe_is_eof_and_never_success"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "3bc4cb778b06c544bacff55a6d24b6bb6c1a4d26e63cfe12925b10bddcc0ac28",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_real_fork_pidfd_failure_reaps_child_and_closes_private_pipe"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "8d8e75454fcf26c0fe11e1cfc3374da6309dcfdaa99ffa1100ec7ec30c36b1b9",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_typed_native_helper_launch_error_is_held_without_stopping_ssh"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "e971c8bdb2c431a42bc88ab50abf902a38e8151c7dbb8a432b7cf2a400a26122",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_image_declares_fixed_fd4_without_changing_fd3_or_models"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "4185b0e4ff53e5b234edfd7e08c64748bd9bbcf96c7e816beea036300e60367f",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_state_owner_classification_requires_complete_fixed_image_structure"
+    },
+    {
+      "cases": 18,
+      "function_AST_sha256": "15ff0cbeba1de28e36017a48141a636f5fe99e3c7ec3562924f52edd99eccf2c",
+      "parameters": [
+        {
+          "literal_rows": 18,
+          "names": [
+            "case"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_malformed_partial_or_mixed_role_graph_never_gets_root_state"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "ae15fdc35ebd2871182a344d94794a8b7ff3ab243e1276bd571829b73340ddd6",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_wrong_native_listener_shape_is_refused_without_fstat_fabrication"
+    },
+    {
+      "cases": 2,
+      "function_AST_sha256": "92ecf20cd4340f0416f6b870a5535ddbf09d6faec6d87a20f0d3d2ad393b50a3",
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "extra"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_brain_role_with_heartbeat_or_poll_cannot_select_root_state"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "5001c402058f7c73b87a9fed0173c489808a4c967a0433dc3f2f2633a3a86029",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_uid_flag_cannot_replace_real_directory_custody"
+    },
+    {
+      "cases": 4,
+      "function_AST_sha256": "f6f86690653901b208e7232c89a923491e8cba0b852a0593084a4858100540bf",
+      "parameters": [
+        {
+          "literal_rows": 4,
+          "names": [
+            "case"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_typed_setup_refusal_keeps_exact_ssh_only_without_default_budget"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "17d7f96559d7b561ea7ea42b4f9ad2900881ddcdb78f66e9798d1af3ca23e1e4",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_unexpected_policy_bug_is_not_converted_to_ssh_readiness"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "ccaf9482b5c4f92cb3615911d94be3f550ae1e5d5ad172914ed82cfa4f29f598",
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_notice_rejects_real_wrong_descriptor_and_closes_it"
+    }
+  ],
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+  },
+  "total_functions": 26
+}

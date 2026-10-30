@@ -1,0 +1,98 @@
+{
+  "APIs": {
+    "Child": "existing pid/log_fd plus optional owned ready_fd/pid_fd, never supplied from IPC.",
+    "Supervisor": "helper_cleanup_timeout_ms keyword defaultsNone; nonbrain VPS/Core defaults retained; actual brain roles can never start with missing budget/generation. Private live Child+pidfd+anonymous reader created by _fork_exec ready_fd=4 only.",
+    "helper_main": "only --serve --trusted-release <fixed approved release> optionally --ready-fd 4; actual production_from_paths singlecall held. _StartupNotice validates Root-owned anonymous writable nonblocking FIFO, CLOEXEC immediately, fixed marker+close after actual daemon startup sweep and protected listen before workerfork.",
+    "image": "brain_services declares fixedFD4 onlyhelper, FD3 staysattestd; run_brain_services publishes/loads protected helper budget and parent-prebinds attestationlistener. Expected typed setup refusal leaves exact SSH-only table with no helper/consumer/default budget. Unexpected code errors propagate."
+  },
+  "claims": [
+    "db4f07658",
+    "66fd9e1c0"
+  ],
+  "generation_contract": {
+    "budget_bound": "existing1..300000ms helpercleanup ceiling only; no new key/timing/cap",
+    "loss": "invalidate first; TERM/KILL/reap owned dependents, no fresh helper while oldconsumers owned; cleanup deadline uses existingprotected120000ms and latches HELD on unconfirmedcleanup; SSH/control independent",
+    "marker": "brain-helper-ready-v1 LF",
+    "missing_partial_wrong_extra_timeout_stale": "HELD",
+    "no_new_RPC": "no helper CLOCK/VERSION/login/approval/model probe or worker slot consumed",
+    "ready_fd": 4,
+    "required": "exact marker then clean EOF + same still-owned live unreaped pidfd Child + current protected held endpoint inode before launch"
+  },
+  "guard_ownership_sha256": "97e3d27ab1f17f2963ee43a2bdfb0c7d477014b63d146f1e9138cbe077deeaaf",
+  "known_old_input_changes": [
+    "test_brain_image helper full argv now appends --ready-fd4",
+    "test_brain_image attestd start uses uninitialized __new__ object without an actual helper generation; production no longer bypasses constructor/readiness",
+    "test_brain_runtime_policy composer spy lacks load/error-class and expects no construction at all on expected setup refusal; actual new contract preserves only SSH"
+  ],
+  "native_closed_drivers": {
+    "_native_helper_ready_control": {
+      "cases": [
+        "actual startup/sweep/listen -> marker+EOF/live pidfd -> pipe closed before worker boundary",
+        "actual startup sweep followed by controlled refusal -> no socket/no ack"
+      ],
+      "controls": 2,
+      "marker": "BRAIN_HELPER_STARTUP_PROOF"
+    },
+    "_native_root_state_control": {
+      "controls": 4,
+      "marker": "BRAIN_ROOT_STATE_PROOF",
+      "source": "3386 authored functions AST exact; actual Root4 causal RED retained by ROOT"
+    }
+  },
+  "new_tests": {
+    "functions": 26,
+    "literal_cases": 52,
+    "ordinary_limits": "real native owned files/anonymous pipe/pidfd/fork/exec/TERM/KILL/reap under actual test uid; endpoint/profile DATA substitutes fixed production Root path only, never UID/stat results. Four Root-state ordinary rows assert ROOT_REQUIRED under nonroot; they do not claim Root positive or skip. Composition-spy tests explicitly DATA, no Root/custody/readiness acceptance.",
+    "selector_file": "source-proof-selectors.json"
+  },
+  "original_Root4_causal_failure": {
+    "external_cleanup_bridge": "d251c55b6bde4c76bdbb97de0a08d6a36cca4409c7f66964fe40e040c13a5e2f",
+    "kernel": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "original_wrapper": "UNQUAL removedfalse retained by ROOT; no replay or rewriting",
+    "raw": "1ebffa322f237d211b3117e58ae6fddef4e1c1cf1b83ee216d79b846cf98317a",
+    "six_authored_baseline_functions_AST": "EXACT3386",
+    "source": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525"
+  },
+  "ownership_sha256": "dee52e87c63f2004eb19975c52aaa6ae1c2b6e92e8d779b688c43ea9cc07b68d",
+  "preflight_sha256": "9708be4b07ae95eb310b081578210a3363d2dfb9341571dd584c7b2268bd9b3f",
+  "remaining_required_ROOT_work": [
+    "commit/adopt exactsource4 and refresh MF/image/artifact pins",
+    "first native new52 ordinary cases and actual Root4 repaired + Rootstartup2, focused meaningful affected old selectors only",
+    "claim old argv/uninitialized constructor/composer expected-input repairs after actual failure; no compatibilitywaiver",
+    "same integrated review, authoritative fullgates/target/P0/release/merge/deploy and all remainingPhase6 prerequisites"
+  ],
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+  },
+  "source_proof_sha256": "2cf6ac6220b4f1b9af6b7fa999945dbc3a5e584faffa0870b473d9bf9da81fb0",
+  "state_custody_predicate": {
+    "Root0_only_for_exact_Brain_or_Deploy_only_SSH_graph": true,
+    "complete_prefix": "optional full brain-helper+attestd inexactorder, no partial/mixed graph; helperfixedPython/script/serve/releaseargs and /opt/brain-sb slot; attestdmatchingvenv/module/release/cwd/groups1110/nproc128/FD3flags; unboundNone DATA declaration only or actual fixed AF_UNIX STREAM listeningfd+Root0:1110/0660protectedpath",
+    "exact_SSH": "sshd; /usr/sbin/sshd -D -e -o AllowUsers=deploy; cwd/; emptygroups; listenerNone; nproc512",
+    "malformed_source_tests": "18graph cases+actualwrongFIFO/INETfd+heartbeat/poll+actualUIDflagDirectoryrefusal",
+    "native_SafeDirectory_class_and_fresh_FD_path_checks": true,
+    "no_heartbeat_or_watchdog": true,
+    "no_uid_flag_only_authority": true,
+    "ordinary_VPS_Core_portal_state_owner": 1001,
+    "runners": "only unique fixed runnerUIDnames, groups1110/nproc512, common /data/releases cwd, exactvenv/module/provider plusfive finite knowntransportflagpairs; no unknown flags/models"
+  },
+  "static": {
+    "AST_selectors_reserved_request": "PASS",
+    "Ruff": "PASS",
+    "format": "PASS",
+    "source_before_after_static": "EXACT",
+    "strict_mypy": "PASS"
+  },
+  "static_sha256": "e608d4da4a422c983697a28774eb432f9825c7bdac70665e8a5a0c4d5b95bccb",
+  "status": "SOURCE4_FROZEN_STATIC_READY_NATIVE_UNRUN_NOT_PHASE_ACCEPTANCE",
+  "unchanged": "FD3/Corekeyroles and environmental restrictions; RootHome/clock/account/CallRun6/R7/AttestFrame/grants; all old helper custody/limits/RSS/rawwaitstatus/UIDlease/sweep/worker functions AST exact except three declared lifecycle functions; all old tests unchanged by worker",
+  "worker_operations": {
+    "Git": 0,
+    "native_Docker_SSH_router": 0,
+    "old_tests_docs_MF_grants": 0,
+    "provider_or_credentials": 0
+  }
+}

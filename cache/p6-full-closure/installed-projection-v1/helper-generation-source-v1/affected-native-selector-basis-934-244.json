@@ -1,0 +1,776 @@
+{
+  "format": "p6.helper-generation-affected-native-selector-basis.v1",
+  "at_utc": "2026-10-30T19:57:34.476904+00:00",
+  "status": "READONLY_BASELINE_MAP_NOT_FINAL_FROZEN_SOURCE_SELECTORS",
+  "owner": "ROOT01a187fc / p6_helper_runtime owns SOURCE3+newtest; same independent batch reviewer only maps frozen inputs.",
+  "scope": "One helper-generation readiness goal + qualified IR16 narrow root-state prerequisite. No source/test authoring, mutable-source review, native runs or gate acceptance.",
+  "claim_basis": {
+    "preflight": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\helper-barrier-readiness-20261030.json",
+      "sha256": "9708be4b07ae95eb310b081578210a3363d2dfb9341571dd584c7b2268bd9b3f"
+    },
+    "claim_commit_prefix_ROOT_supplied": "66fd",
+    "claim_full_commit_not_invented": true,
+    "frozen_HANDOFF": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-baseline-244\\source\\docs\\HANDOFF.md",
+      "sha256": "a1d869711b9271e19599a13686edc65703a875eeaaee0ee1acba93a805fa7f9b",
+      "row_line": 258
+    },
+    "IR16_claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\rootstate-guard-repair-ownership.json",
+      "sha256": "97e3d27ab1f17f2963ee43a2bdfb0c7d477014b63d146f1e9138cbe077deeaaf"
+    }
+  },
+  "plans_still_equal": {
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "bytes": 178170
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "bytes": 572746
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "bytes": 83644
+    }
+  },
+  "frozen_inputs": {
+    "934": {
+      "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+      "files": 2017,
+      "manifest_sha256": "31c7843edae6bbb54e472cd117d3631ed583b8f1649e56127100fdb659422565",
+      "archive_sha256": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989"
+    },
+    "244": {
+      "head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "files": 2018,
+      "manifest_sha256": "a44eeb1d45f15a6d5871493c83c6c191513a56cec4f6283a01b40c76a5fca11b",
+      "archive_sha256": "5efabfc8835cbdaa1abdf5469bf7d0cc2f608f6897cb324efad9f174ccb6bcc8"
+    },
+    "comparison": "All deploy/router modules and existing tests/unit/deploy inputs equal between934 and244; only added deploy test Root4 file3386 absent934. Existing checks are not blanket-replayed."
+  },
+  "source_pins": {
+    "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+    "deploy/router/brain_spawn_helper.py": "5c1133b2388f3efe648e2c880a72ad0b7404ee20287aac42b39a08cb24972292",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59"
+  },
+  "selector_counts": {
+    "ROOT_REQUIRED_NOT_NATIVE_PROOF": {
+      "functions": 2,
+      "literal_cases": 4
+    },
+    "affected_ordinary": {
+      "functions": 26,
+      "literal_cases": 44
+    },
+    "conditional_existing": {
+      "functions": 2,
+      "literal_cases": 9
+    }
+  },
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_fixed_environment_and_exact_drop_privileges_command",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_fixed_environment_and_exact_drop_privileges_command",
+      "lines": [
+        159,
+        197
+      ],
+      "function_AST_sha256": "f268e515b92cc5f84910eda51373dab98c62873570075e4a9be153b2ec5fb51f",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Shared ServiceSpec/child exec path gains private FD4 but fixed uid/groups/environment/prlimit commands must stay exact for ordinary services.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_service_refuses_invalid_supplementary_groups",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_service_refuses_invalid_supplementary_groups",
+      "lines": [
+        201,
+        205
+      ],
+      "function_AST_sha256": "a1a750beaadbae25a4287ca122a529d2c314a03cef30741cbeb4e4f87b291035",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 3,
+      "parametrization": [
+        {
+          "names": [
+            "groups"
+          ],
+          "literal_case_count": 3,
+          "literal_cases_source": "[(True,), (-1,), (12, 12)]"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Closed IMAGE role graph and service declaration custody cannot widen existing native supplemental-group rejection.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+      "lines": [
+        518,
+        572
+      ],
+      "function_AST_sha256": "8451528e170bc1cf8d930f57e9b184ab6c51304a32265b4425f8dbaabadd3d58",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Actual fork/exec/default FD3 key FIFO crosses changed child-descriptor path; absence of FD4 and all extra fds remains required for ordinary keyed child.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+      "lines": [
+        575,
+        591
+      ],
+      "function_AST_sha256": "c7e1e634d144a4988b19bfa2db2b3b4c4cb606193b0419e4d9126ee081590241",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Actual no-key child and exec-failure path must not acquire FD3/FD4 or leak new pipe ends.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+      "lines": [
+        346,
+        377
+      ],
+      "function_AST_sha256": "a25e8362f6c311fe0ff3d89f78add73a92d225b580db14bab9f4c690ec05af92",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Direct Supervisor.tick now consumes readiness events; default clock/mark/status behavior stays based on actual supplied inputs.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_stop_order_and_budgets_are_idempotent",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_stop_order_and_budgets_are_idempotent",
+      "lines": [
+        322,
+        343
+      ],
+      "function_AST_sha256": "3a3a23ee0880e4306d0d04e6b3350a01f0b5cb80bbd6baf4fd2de980b32a7720",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Shared stop/_stop_tick/request_restart handles owned generations; default core/portal then SSH stop order and unchanged finite budgets must remain.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor",
+      "lines": [
+        594,
+        623
+      ],
+      "function_AST_sha256": "59ac29554705e2a109269bcd37765c0fde5515fa9ade3b59a419dbb908853899",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Constructor/role differentiation changes for brain Root state; default Core watchdog+clockmark constructor contract must stay intact.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "lines": [
+        692,
+        731
+      ],
+      "function_AST_sha256": "82dab47af15937a485a3925f562598423da17d236343b8d835da0a33c0273f85",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Shared _reap lifecycle gains helper invalidation; real default core child must reap exactly once and retain exit78 policy.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "lines": [
+        460,
+        470
+      ],
+      "function_AST_sha256": "c0a0d43867d53a94ab0359a9faeca4f5ceabf1cbf461120304a2ebe87218ceef",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "start/listen constructor custody barriers change; genuine nonroot default rejection must precede every launch/control side effect.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+      "lines": [
+        766,
+        834
+      ],
+      "function_AST_sha256": "35279814973262edea509981ac6fb3748c73299f09b79a3b4d7bedf5ab6b965b",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Actual child descriptor/key path modified; default Core file-to-FIFO race must retain nonblocking fail-closed behavior.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service",
+      "lines": [
+        91,
+        116
+      ],
+      "function_AST_sha256": "01533840b444942b84cce9f20a9bfcba73edfa6aea9a943926b8e77252d6e9c8",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "New exact closed brain graph consumes existing fixed UID/group domains; no hole or new uid authority may emerge.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+      "lines": [
+        125,
+        154
+      ],
+      "function_AST_sha256": "d93bc0083073bedf75e9364915563df932c9f741c331fd94c497e5500529ad8f",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Existing complete helper argv/table assertion is genuinely affected by private --ready-fd4 declaration; keep ssh/attestd/runner source and identities.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_unknown_or_duplicate_provider_selection_is_closed",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_unknown_or_duplicate_provider_selection_is_closed",
+      "lines": [
+        158,
+        168
+      ],
+      "function_AST_sha256": "b40dbafe71e91adbec5815135264908b9244945d04ab5ddfbe1d752da616a439",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 3,
+      "parametrization": [
+        {
+          "names": [
+            "providers"
+          ],
+          "literal_case_count": 3,
+          "literal_cases_source": "[('unknown',), ('codex_cli', 'codex_cli'), ('dsh_cli',)]"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Complete helper/dependent graph must reject unknown/duplicate/removed providers before service declaration.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_extra_descriptor_cannot_be_granted_to_any_other_service",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_extra_descriptor_cannot_be_granted_to_any_other_service",
+      "lines": [
+        197,
+        200
+      ],
+      "function_AST_sha256": "e6a5a6b4bda6b35c6b5f8c1ab14a5f2e81dbba897a3fafe79d05fd120b27cdcb",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 5,
+      "parametrization": [
+        {
+          "names": [
+            "name"
+          ],
+          "literal_case_count": 5,
+          "literal_cases_source": "['sshd', 'core', 'portal', 'brain-helper', 'runner@codex_cli']"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Legacy listener-FD3 remains attestd-only; new private ready FD4 must not loosen old descriptor authority.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_inherited_descriptor_must_be_explicit_native_fd",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_attestd_inherited_descriptor_must_be_explicit_native_fd",
+      "lines": [
+        204,
+        208
+      ],
+      "function_AST_sha256": "620769954d18f73b8f8d05023ee8ae2e743e0961a1790a75deb193f9a87d64a3",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 5,
+      "parametrization": [
+        {
+          "names": [
+            "descriptor"
+          ],
+          "literal_case_count": 5,
+          "literal_cases_source": "[-1, 0, 1, 2, True]"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Listener-FD3 strict native-int checks remain separate from private helper FD4.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "lines": [
+        211,
+        250
+      ],
+      "function_AST_sha256": "9338f1292cd2f8b4084efed035228d73001a18372a0ce91b09e8df2bce8be965",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Fixture bypasses Supervisor.__init__ with object.__new__; genuine new helper-generation prerequisite is missing. Actual baseline failure must precede separately owned fixture repair; do not waive production barrier.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_image.py::test_kernel_source_identity_pin_tracks_final_image_bytes",
+      "path": "tests/unit/deploy/test_brain_image.py",
+      "function": "test_kernel_source_identity_pin_tracks_final_image_bytes",
+      "lines": [
+        271,
+        275
+      ],
+      "function_AST_sha256": "d419ae242432e300e36bd7b7a5bba7ca4d2ded2e61bfc9658617e12083a42101",
+      "module_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "supervisor.py source changes force exact KERNEL_SHA refresh and byte identity check in IMAGE.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_fixed_policy_has_exact_finite_schema_and_canonical_bytes",
+      "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+      "function": "test_fixed_policy_has_exact_finite_schema_and_canonical_bytes",
+      "lines": [
+        61,
+        69
+      ],
+      "function_AST_sha256": "28bdfc0aba5ab6c413d32949e72e8f54abfc113d90825e35893d013942ebc902",
+      "module_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "New barrier consumer uses existing helper_cleanup_timeout_ms finite schema/default; no HUMAN key, field or policy ABI expansion.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_concrete_helper_budgets_keep_existing_300_second_ceiling",
+      "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+      "function": "test_concrete_helper_budgets_keep_existing_300_second_ceiling",
+      "lines": [
+        89,
+        95
+      ],
+      "function_AST_sha256": "848bc6e990b5d26742031103d08e22897157623d7c3296011b6db63e7a6b48b8",
+      "module_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "literal_case_count": 5,
+      "parametrization": [
+        {
+          "names": [
+            "name"
+          ],
+          "literal_case_count": 5,
+          "literal_cases_source": "['attestd_frame_timeout_ms', 'helper_cleanup_timeout_ms', 'version_timeout_ms', 'version_frame_timeout_ms', 'version_cleanup_timeout_ms']"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "New consumer must honor existing protected helper cleanup budget and ceiling. One literal row names helper_cleanup_timeout_ms; all5 share same existing decoder contract.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_actual_brain_service_argv_uses_exact_existing_five_required_flags",
+      "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+      "function": "test_actual_brain_service_argv_uses_exact_existing_five_required_flags",
+      "lines": [
+        125,
+        151
+      ],
+      "function_AST_sha256": "b17ed9cfed9951e5c328e9f01ee543f77ac25d996028844978116803ac3c75cd",
+      "module_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "brain_services caller changes for helper FD4; runner exact existing5 flags and attestd FD3 must remain unchanged.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction",
+      "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+      "function": "test_root_composer_publication_fences_listener_and_any_service_construction",
+      "lines": [
+        228,
+        278
+      ],
+      "function_AST_sha256": "2c5c3add7637c8b0ff27921e9f0e7ae3d7413a0c7b1f6f55c7ec718ad33b4ab9",
+      "module_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "literal_case_count": 2,
+      "parametrization": [
+        {
+          "names": [
+            "publication_refused"
+          ],
+          "literal_case_count": 2,
+          "literal_cases_source": "[False, True]"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "False/True publisher spy lacks newly consumed protected policy load/error-class. Expected SSH-only recovery is an actual composition input change; do not invent native custody from spies or patch before actual RED.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_ssh_only_held_composition_never_publishes_policy_or_opens_attestd_listener",
+      "path": "tests/unit/deploy/test_brain_runtime_policy.py",
+      "function": "test_ssh_only_held_composition_never_publishes_policy_or_opens_attestd_listener",
+      "lines": [
+        281,
+        310
+      ],
+      "function_AST_sha256": "c64c4993c6c187b38664023ffcc60481545d44962ce16cdf19fe48ef715de5e4",
+      "module_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Declared-missing/publication/load refusal must retain SSH independently; no helper/attestd listener or successful policy authority from fallback.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_spawn_helper.py::test_official_nonroot_entry_refuses_before_policy_or_input",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "function": "test_official_nonroot_entry_refuses_before_policy_or_input",
+      "lines": [
+        64,
+        67
+      ],
+      "function_AST_sha256": "df67846c983e419daa7a5f442fed1921ace1758e180ac602cd3e08842cd3b9c5",
+      "module_sha256": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "New private serve grammar/ready fd must preserve official genuine nonroot refusal before policy/input.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "function": "test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+      "lines": [
+        1027,
+        1039
+      ],
+      "function_AST_sha256": "c4da8094e4e7823758f37d15af3c4801259225d3aa29776c5c87e01ec4a933eb",
+      "module_sha256": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Actual _accept_loop gains ready marker; startup cleanup failure must still precede bind/listen/ack.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "function": "test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+      "lines": [
+        1042,
+        1057
+      ],
+      "function_AST_sha256": "28e18d2233a30e960866e82f4c1c20f643490000ebd6a485ad72aac6fb6c74fc",
+      "module_sha256": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "affected_ordinary",
+      "changed_input_basis": "Mandatory cleanup source for readiness must preserve every fixed CLI UID attempt and exclude root/1120; one failure cannot fake completion.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener",
+      "path": "tests/unit/deploy/test_brain_account_composition.py",
+      "function": "test_actual_helper_entry_calls_production_factory_before_listener",
+      "lines": [
+        237,
+        277
+      ],
+      "function_AST_sha256": "5aa3f7d19cee22d4c2aee7e528f8cea18ab8dd35246b7f490fba2b679a6c241e",
+      "module_sha256": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
+      "literal_case_count": 2,
+      "parametrization": [
+        {
+          "names": [
+            "refused"
+          ],
+          "literal_case_count": 2,
+          "literal_cases_source": "[False, True]"
+        }
+      ],
+      "category": "affected_ordinary",
+      "changed_input_basis": "_main/serve_forever adds optional IMAGE-only readiness channel; both actual legacy success/refusal factory spies must retain factory-before-listener with no fabricated authority.",
+      "launch_condition": "Direct changed producer/consumer input according to claim; ROOT confirms final frozen AST/callgraph before launch.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_control_actual_socket_closed_verbs_and_frames",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_control_actual_socket_closed_verbs_and_frames",
+      "lines": [
+        660,
+        689
+      ],
+      "function_AST_sha256": "8a760de1bc84f92185635f3bf15ce0b5e07471117d520bca7c6e42a24dace3c4",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 8,
+      "parametrization": [
+        {
+          "names": [
+            "frame",
+            "accepted"
+          ],
+          "literal_case_count": 8,
+          "literal_cases_source": "[(b'{\"verb\":\"status\"}\\n', True), (b'{\"verb\":\"restart\",\"service\":\"core\"}\\n', True), (b'{\"verb\":\"restart\",\"service\":\"unknown\"}\\n', False), (b'{\"verb\":\"restart\",\"service\":\"core\",\"argv\":[\"/bin/sh\"]}\\n', False), (b'{\"verb\":\"status\",\"verb\":\"restart\"}\\n', False), (b'{\"verb\":\"status\"}\\n{\"verb\":\"restart\",\"service\":\"core\"}\\n', False), (b'{\"verb\":\"status\"}', False), (b'x' * 1025 + b'\\n', False)]"
+        }
+      ],
+      "category": "conditional_existing",
+      "changed_input_basis": "Control service must stay responsive while readiness pending. This existing test directly checks _control_request rather than selector starvation; new barrier controls must prove responsive polling.",
+      "launch_condition": "Reuse retained GREEN if _control_request/ControlReceiver and consumed config unchanged; run only if actual SOURCE_READY changes those inputs.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_supervisor.py::test_watchdog_does_not_keep_extending_kill_deadline",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "function": "test_watchdog_does_not_keep_extending_kill_deadline",
+      "lines": [
+        305,
+        319
+      ],
+      "function_AST_sha256": "0d7b396c09a866a69e170783885188d5664c9459bf4328fab7e82bd11cd07f5a",
+      "module_sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "literal_case_count": 1,
+      "parametrization": [],
+      "category": "conditional_existing",
+      "changed_input_basis": "Existing default watchdog Kill deadline remains finite while barrier poll lifecycle changes.",
+      "launch_condition": "Reuse retained GREEN if _watchdog and watchdog inputs AST/config held; otherwise affected default-control check.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_brain_role_root_state_admission_uses_existing_kernel_api",
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "function": "test_brain_role_root_state_admission_uses_existing_kernel_api",
+      "lines": [
+        177,
+        188
+      ],
+      "function_AST_sha256": "93f8368c88e2de81279ad4a58c1bb8f772b1904983604e62b0da17d882b6c453",
+      "module_sha256": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+      "literal_case_count": 2,
+      "parametrization": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_case_count": 2,
+          "literal_cases_source": "['brain', 'brain-ssh']"
+        }
+      ],
+      "category": "ROOT_REQUIRED_NOT_NATIVE_PROOF",
+      "changed_input_basis": "Preserved3386 Root4 source. serve role-custody repair directly addresses native causalRED; under ordinary nonroot these2x2 branches only assert ROOT_REQUIRED.",
+      "launch_condition": "Ordinary pytest counts cannot discharge nativeRoot4. Root owner executes original closed _native_root_state_control on actualRoot with source/caps/cleanup evidence after repair.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_normal_vps_or_core_root_state_remains_refused",
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "function": "test_normal_vps_or_core_root_state_remains_refused",
+      "lines": [
+        192,
+        200
+      ],
+      "function_AST_sha256": "59ffe991ba099911d1dc6bdf0d3b25af6f2e03aa9cd515a6336ba34ed03c09a9",
+      "module_sha256": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+      "literal_case_count": 2,
+      "parametrization": [
+        {
+          "names": [
+            "kind"
+          ],
+          "literal_case_count": 2,
+          "literal_cases_source": "['vps', 'core']"
+        }
+      ],
+      "category": "ROOT_REQUIRED_NOT_NATIVE_PROOF",
+      "changed_input_basis": "Preserved3386 Root4 source. serve role-custody repair directly addresses native causalRED; under ordinary nonroot these2x2 branches only assert ROOT_REQUIRED.",
+      "launch_condition": "Ordinary pytest counts cannot discharge nativeRoot4. Root owner executes original closed _native_root_state_control on actualRoot with source/caps/cleanup evidence after repair.",
+      "proof_limit": "Component pytest only; not whole-gate or native Root/target acceptance."
+    }
+  ],
+  "known_compatibility_inputs_not_yet_qualified_test_failures": [
+    "Complete helper argv assertion has no --ready-fd4 in baseline.",
+    "attestd start fixture uses object.__new__ and never constructs genuine helper generation; metadata-only spy cannot prove barrier.",
+    "publicationFalse/True spies lack protected RuntimePolicy.load/error-class and stop before constructor; actual new SSH-only behavior differs.",
+    "SSH-only HELD must not imply policies/listener/attested readiness."
+  ],
+  "new_source_review": "Deferred until exact SOURCE_READY. Mutable production3 and new additions not read or approved. No old test assertion updates authored here.",
+  "new_test_provenance": {
+    "existing_Root4_module": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-baseline-244\\source\\tests\\unit\\deploy\\test_brain_helper_barrier.py",
+      "sha256": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+      "all_functions_AST": {
+        "_root_state_specs": {
+          "lines": [
+            30,
+            53
+          ],
+          "AST_sha256": "a3365513dabe1736bd280dc9f1700f57140b70627e901e3f7627f62eb407d4f7"
+        },
+        "_root_state_child": {
+          "lines": [
+            56,
+            128
+          ],
+          "AST_sha256": "e7e1e62916b30da2a3260ae578f1893a03018e7d34866e818d289ceca239e591"
+        },
+        "_root_state_case": {
+          "lines": [
+            131,
+            173
+          ],
+          "AST_sha256": "86fc0b46bf7669a09b5af920ca91cd8b1ec64ab197e9ac3cd434b5073f06f6e7"
+        },
+        "test_brain_role_root_state_admission_uses_existing_kernel_api": {
+          "lines": [
+            177,
+            188
+          ],
+          "AST_sha256": "93f8368c88e2de81279ad4a58c1bb8f772b1904983604e62b0da17d882b6c453"
+        },
+        "test_normal_vps_or_core_root_state_remains_refused": {
+          "lines": [
+            192,
+            200
+          ],
+          "AST_sha256": "59ffe991ba099911d1dc6bdf0d3b25af6f2e03aa9cd515a6336ba34ed03c09a9"
+        },
+        "_native_root_state_control": {
+          "lines": [
+            203,
+            234
+          ],
+          "AST_sha256": "581658c7fd64aa6ffab537bfc0850e5332e4df767715b62257f93da9b994b5f4"
+        }
+      },
+      "required_preservation": "Retain all6 baseline functions/signatures/control assertions as qualified originalRoot4. New functions appended only; final ROOT verifies AST against3386."
+    },
+    "Root4_native_driver": "Original _native_root_state_control direct nativeRoot4: brain+brainSSH desired admit, vps+Core Root0 refuse; no service launch and stop-only tick after actual custody guard. Original RED1ebf/externalcleanupd251 preserved.",
+    "clock_test_ff3": {
+      "path": "tests/unit/deploy/test_brain_clock_probe.py",
+      "sha256": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87",
+      "unchanged_outside_goal": true,
+      "repeat_scope": "None: RootCLOCK remains separate actual readlinkerrno13 RED; no peer/exit/wrongUID rerun for this goal."
+    },
+    "new_barrier_selectors": "9708 proposal names are not yet existing frozen collection nodes. ROOT verifies final literal selectors/reservedrequest/caseIDs from actual SOURCE_READY AST."
+  },
+  "actual_Root_native_affected": [
+    {
+      "entrypoint": "tests.unit.deploy.test_brain_helper_barrier:_native_root_state_control",
+      "expected_controls": 4,
+      "pytest_selector_count_not_applicable": true,
+      "basis": "IR16 actual RED + new narrow serve role-state repair; retain actual nativeRoot/defaultcaps/4distinctchildren/control socket/FD/source/fixturecleanup and negativeVPS/Core."
+    },
+    {
+      "entrypoint": "tests.unit.deploy.test_brain_spawn_helper --root-native-lifecycle",
+      "closed_function": "_native_lifecycle_main",
+      "existing_controls": 3,
+      "basis": "_lifecycle_daemon actually invokes _accept_loop; new ready-channel startup/listen/finally behavior crosses this default no-channel lifecycle. Actual malformed disconnect, worker1101 cleanup while1102 lives, daemonkill/restart orphan sweep. ROOT qualifies final affected callgraph before rerun; no rootpytest fakeUID substitution."
+    },
+    {
+      "entrypoint": "New worker-owned closed helper-barrier native controls after SOURCE_READY",
+      "expected_controls": null,
+      "basis": "ActualFD4 writableFIFO/cleanEOF/marker+timeout, readiness only afterstartup+protectedlisten, exactliveChild generation, helperloss dependentstop/reap/noFDworkerleak, SSH/control responsiveness. Final names/counts/runner belong ROOT; none invented now."
+    }
+  ],
+  "retained_unaffected_unless_final_input_change": [
+    "RestartPolicy/ClockGate pure arithmetic tests: reuse if actual definitions and constants unchanged; helper readiness does not change their math contract.",
+    "Existing native helper protocol/PTY/cleanup leaf controls reuse exact source/input proof if worker, SCM_RIGHTS, UID leases, cleanup and receipt logic held. Existing native lifecycle3 differs because it calls modified _accept_loop.",
+    "test_image_supervisor vault/ctl wrapper2mode/nativeFD leading-option tests reuse if wrapper/KeyPayload paths/config held; new default _child_exec FD regression is covered by exact supervisor real-child checks, no blanket wrapper replay.",
+    "Existing policy parser/custody/version-probe/encode tests outside listed finitebudget/schema/composition reuse if source/config held; no all-module replay.",
+    "Core link install/account recovery, signed release, IMAGE runtimepolicy atomic publishers, rootclock/other SI5/6/SI7 sources remain outside this lease. No oldGREEN upgrade to current wholePhase6."
+  ],
+  "final_ROOT_preflight_requirements": [
+    "Freeze exact final source3/newtest and any separately claimed actual failing old fixture repairs before selectors; keep original failed source/results. Bind all source/grant/doc/config inputs, not unchanged AST alone.",
+    "Recalculate every literal test/class/function count and parametrize names from final frozen source; request reserved; validate actual param IDs/collection only through authorized run. This baseline map does not assert final newtest counts.",
+    "Require KERNEL_SHA==actual finalsupervisor bytes; stale pin remains immediate blocker, never weaken hash assertion.",
+    "After source READY, run affected architecture scanner scope required by actual import/grant/config changes; reuse exact historical proofs when inputs held. Do not infer emptyCI or focused passes are wholeGate.",
+    "New Root4 ordinary ROOT_REQUIRED4 are not nativeRoot pass; own actualRoot controls require cleanup/custody/source/image/caps proof. NativeARM/wholegate/mutations/release/whole6 remain explicit required debts."
+  ],
+  "operations": {
+    "source_edits": 0,
+    "old_or_new_test_edits": 0,
+    "mutable_SOURCE3_reads": 0,
+    "Git_actions": 0,
+    "native_or_Docker_runs": 0,
+    "new_agents": 0,
+    "assertion_or_fixture_patches_authored": 0
+  },
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

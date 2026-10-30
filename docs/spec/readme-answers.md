@@ -1494,3 +1494,16 @@ or container-start authority. Existing router file deployment rules remain.
 No configuration command could be executed: no authenticated host administration channel was
 available. The user cannot open WinBox now. Preserve the exact script and read-only access
 evidence in.cache/sync-router, and resume the already authorized request when access is available.
+
+
+### 2026-10-30 — Codex continues Phase 8 while Claude and Kimi finish Phases 5 and 6
+
+The user to Codex01a187fc: «طيب كمل الثامنة الى ان ينتهون كيمي وكلاودي».
+Codex continues the saved Phase8 Gemini work now, alongside its Phase7 responsibility, while
+Claude85437152 owns Phase5 and Kimi Code owns Phase6. This supersedes the earlier P7-only boundary
+and sequential-work hold for independent Phase8 work only; it transfers no Phase9+ files or P5/P6
+ownership. Reuse the existing code, reviews, qualified gates and artifact/capture evidence.
+The actual shared runner/helper/attestd/image, core-cycle and portal producers remain named
+dependencies of final acceptance; full scope, authoritative gates, target-router checks, mutations,
+integrated review, verified merges, deployment and formal acceptance remain required. This adds
+no LIVE, paid call, credential access, sign-in or RouterOS authority.

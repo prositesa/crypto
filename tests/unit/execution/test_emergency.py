@@ -12,6 +12,7 @@ from tests.unit.control.support import (
     FakeAccount,
     FakeStepJournal,
     FakeStopper,
+    cid,
     order,
     position,
 )
@@ -29,9 +30,11 @@ from trader.execution.emergency import (
     StepOutcome,
     own_role,
 )
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderKind, PositionSide
 from trader_domain.exec_ids import BookLetter, ClientIdRole
-from trader_domain.venues import VenueId
+
+USD_M = ContractVenue.USD_M
 
 DEADLINE = 10**18
 RUN = RunRef(run_id="run-a", actor="HUMAN")
@@ -100,7 +103,7 @@ def test_rc_ft22_emergency_stop_keeps_verified_protection_and_closes_the_rest() 
         ("cancel", "BTCUSDT", "o1"),
         ("close:emg:SHORT", "ETHUSDT", None),
     ]
-    assert report.kept_protected == ((VenueId.BINANCE, "BTCUSDT"),)
+    assert report.kept_protected == ((USD_M, "BTCUSDT"),)
     assert {o.order_id for o in account.orders} == {"o2"}
 
 
@@ -174,9 +177,12 @@ def test_a_crash_between_begin_and_finish_is_unknown_on_restart() -> None:
         run_id=RUN.run_id,
         procedure=ProcedureKind.CANCEL_ENTRIES,
         kind=StepKind.CANCEL_ENTRY,
-        venue=VenueId.BINANCE,
+        book=BookLetter.LIVE,
+        segment=USD_M,
         symbol="BTCUSDT",
         order_id="o1",
+        client_id=cid(ClientIdRole.ENT, 1),
+        store=OrderKind.ORDER,
         quantity=None,
         attempt=1,
     )
@@ -223,7 +229,7 @@ def test_rc_e01_protect_all_never_invents_a_stop_level() -> None:
             position("SOLUSDT", "100", verified=True),
         ]
     )
-    levels = {(VenueId.BINANCE, "BTCUSDT"): Decimal(61000)}
+    levels = {(USD_M, "BTCUSDT"): Decimal(61000)}
     report = asyncio.run(
         _procedures(account).protect_all(RUN, stop_levels=levels, deadline_ns=DEADLINE)
     )
@@ -231,7 +237,7 @@ def test_rc_e01_protect_all_never_invents_a_stop_level() -> None:
         ("protect:61000:LONG", "BTCUSDT", None),
         ("close:emg:LONG", "ETHUSDT", None),
     ]
-    assert report.kept_protected == ((VenueId.BINANCE, "SOLUSDT"),)
+    assert report.kept_protected == ((USD_M, "SOLUSDT"),)
     without_db = FakeAccount(positions=[position("BTCUSDT", "900", verified=False)])
     asyncio.run(_procedures(without_db).protect_all(RUN, stop_levels=None, deadline_ns=DEADLINE))
     assert without_db.calls == [("close:emg:LONG", "BTCUSDT", None)]
@@ -239,8 +245,14 @@ def test_rc_e01_protect_all_never_invents_a_stop_level() -> None:
 
 def test_malformed_listing_and_bounds_are_refused() -> None:
     with pytest.raises(EmergencyError):
+        ListedOrder(segment=USD_M, symbol="", order_id="1", client_id=None, store=OrderKind.ORDER)
+    with pytest.raises(EmergencyError):
         ListedOrder(
-            venue=VenueId.BINANCE, symbol="", order_id="1", client_id=None, store=OrderKind.ORDER
+            segment="USD_M",  # type: ignore[arg-type]
+            symbol="BTCUSDT",
+            order_id="1",
+            client_id=None,
+            store=OrderKind.ORDER,
         )
     with pytest.raises(EmergencyError):
         position("BTCUSDT", "-1", verified=True)

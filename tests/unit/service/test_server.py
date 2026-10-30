@@ -104,6 +104,8 @@ def health() -> CoreHealth:
         store_state="UNVERIFIED",
         vault_state="KEY_MISSING",
         preflight_state="WARN",
+        non_flat=None,
+        last_protect_verified_ns=None,
     )
 
 

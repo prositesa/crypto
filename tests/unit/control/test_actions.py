@@ -10,11 +10,14 @@ from dataclasses import dataclass, field
 import pytest
 
 from tests.unit.control.support import (
+    START_NS,
     FakeAccount,
     FakeStepJournal,
     RecordingAudit,
     RecordingFallback,
+    RecordingTrips,
     authority,
+    clock,
     consent,
     order,
     package,
@@ -25,6 +28,7 @@ from trader.sys.control.actions import AuthorityStopper, ControlActionError, Con
 from trader.sys.control.authority import AuthorityState, ControlAction
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import TripKind
 
 DEADLINE = 10**18
 
@@ -55,13 +59,17 @@ class SafeBox:
 
 
 def _desk(
-    state: AuthorityState, account: FakeAccount, gate: EntryGate, box: SafeBox
+    state: AuthorityState,
+    account: FakeAccount,
+    gate: EntryGate,
+    box: SafeBox,
+    trips: RecordingTrips | None = None,
 ) -> ControlDesk:
     procedures = EmergencyProcedures(
         reads=account,
         actions=account,
         journal=FakeStepJournal(),
-        stopper=AuthorityStopper(state),
+        stopper=AuthorityStopper(state, trips if trips is not None else RecordingTrips(), clock()),
         flat_reads=2,
         max_close_attempts=2,
     )
@@ -137,14 +145,19 @@ def test_emergency_stop_runs_the_procedure_with_request_and_result_rows() -> Non
             position("ETHUSDT", "400", verified=False),
         ],
     )
-    gate, box = EntryGate(), SafeBox()
+    gate, box, trips = EntryGate(), SafeBox(), RecordingTrips()
     receipt = asyncio.run(
-        _desk(state, account, gate, box).emergency_stop(
+        _desk(state, account, gate, box, trips).emergency_stop(
             RunRef(run_id="run1", actor="HUMAN"), deadline_ns=DEADLINE
         )
     )
     assert state.emergency_active is True
     assert state.live_authorized is False
+    # plan 7.7 step 1: the P4 USER_STOP trip on the LIVE book, journaled
+    assert trips.engaged == [(TripKind.USER_STOP, RiskBook.LIVE, "HUMAN", START_NS)]
+    trip_rows = [row for row in audit.rows if row[0] == ControlAction.USER_STOP_TRIP.value]
+    assert len(trip_rows) == 1
+    assert trip_rows[0][1]["trip_engaged"] is True
     assert receipt.report is not None
     assert receipt.report.status is ProcedureStatus.COMPLETE
     assert ("cancel", "BTCUSDT", "o1") in account.calls
@@ -152,7 +165,53 @@ def test_emergency_stop_runs_the_procedure_with_request_and_result_rows() -> Non
     assert not any(call[1] == "BTCUSDT" and call[0].startswith("close") for call in account.calls)
     actions = audit.actions()
     assert actions.count(ControlAction.EMERGENCY_STOP.value) == 3  # request, stop, result
+    assert actions.index(ControlAction.USER_STOP_TRIP.value) < len(actions) - 1
     assert box.halts == ["EMERGENCY_STOP"]
+
+
+def test_the_stopper_voids_and_trips_and_a_failed_trip_never_undoes_the_void() -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    state = _live(audit, fallback)
+    trips = RecordingTrips(down=True)
+    stopper = AuthorityStopper(state, trips, clock())
+    stopper.stop(actor="ROOT")
+    assert state.live_authorized is False
+    assert state.emergency_active is True
+    first = stopper.last
+    assert first is not None
+    assert first.void is not None
+    assert first.trip_engaged is False
+    assert audit.rows[-1][0] == ControlAction.USER_STOP_TRIP.value
+    assert audit.rows[-1][1]["trip_engaged"] is False
+    # idempotent void; the trip is asked again and journaled again
+    trips.down = False
+    stopper.stop(actor="ROOT")
+    second = stopper.last
+    assert second is not None
+    assert second.void is None
+    assert second.trip_engaged is True
+    assert trips.engaged == [(TripKind.USER_STOP, RiskBook.LIVE, "ROOT", START_NS)]
+    assert audit.actions().count(ControlAction.LVA_VOID.value) == 1
+
+
+def test_the_stopper_trip_row_goes_to_the_fallback_with_core_db_unwritable() -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    state = _live(audit, fallback)
+    audit.down = True
+    trips = RecordingTrips()
+    AuthorityStopper(state, trips, clock()).stop(actor="HUMAN")
+    assert trips.engaged[0][0] is TripKind.USER_STOP
+    assert [row[0] for row in fallback.rows] == [
+        ControlAction.LVA_VOID.value,
+        ControlAction.USER_STOP_TRIP.value,
+    ]
+
+
+def test_the_stopper_needs_its_ports() -> None:
+    with pytest.raises(ControlActionError):
+        AuthorityStopper(object(), RecordingTrips(), clock())  # type: ignore[arg-type]
+    with pytest.raises(ControlActionError):
+        AuthorityStopper(authority(), None, clock())  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("verb", ["close_out", "cancel_entries"])

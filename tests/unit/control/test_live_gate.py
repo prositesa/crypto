@@ -2,7 +2,9 @@
 
 The truth table uses the pure decision only. Every LiveGate.check in this file reads a phase
 producer whose lock is CLOSED (phases 1..5, a failing producer, no producer), so the software
-live lock stays closed and no write path exists anywhere in these tests.
+live lock stays closed. LG-2 runs the real core dispatch path behind the licence, the
+BinanceTradeFace, whose gate writer is a recording transport spy (the trade-face test rig): no
+network, no safe box and no key are reached.
 """
 
 import asyncio
@@ -11,6 +13,7 @@ from dataclasses import dataclass, field
 
 import pytest
 
+from tests.unit.adapters.binance.test_trade_face import declared, expected_order, rig
 from tests.unit.control.support import (
     CEILING_SHA,
     EARLY_PHASES,
@@ -20,6 +23,8 @@ from tests.unit.control.support import (
     consent,
     package,
 )
+from tests.unit.execution.test_venue_models import order as venue_order
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.sys.control.authority import AuthorityState
 from trader.sys.control.live_gate import (
     CONDITIONS,
@@ -31,8 +36,10 @@ from trader.sys.control.live_gate import (
     evaluate,
     gated,
 )
+from trader_domain.guard_wire import GateEffect
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook
+from trader_domain.venue_models import OrderRequest, OrderSide, StpMode
 from trader_domain.venues import VenueId
 
 DEADLINE = 10**18
@@ -192,16 +199,46 @@ def test_a_smaller_live_requires_never_opens_the_lock() -> None:
 
 
 @dataclass
-class WriteSpy:
-    """Counts what would reach the LIVE venue (every write here is non-GET)."""
+class TransportSpy:
+    """Every gate.write that left the REAL trade face, with its WRITE_TABLE HTTP method."""
 
-    sent: list[IntentEffect] = field(default_factory=list)
+    writes: list[tuple[str, str]] = field(default_factory=list)
+
+    def non_get(self) -> list[tuple[str, str]]:
+        return [write for write in self.writes if write[1] != "GET"]
 
 
-async def _dispatch(gate: LiveGate, spy: WriteSpy, effect: IntentEffect) -> bool:
+_METHODS = {row.endpoint_id: row.method for row in WRITE_TABLE}
+
+
+def _proposed(effect: IntentEffect) -> tuple[OrderRequest, dict[str, str]]:
+    """A LIVE entry (risk-increasing) or a LIVE reduce-only order, with its exact wire params."""
+    if effect is IntentEffect.RISK_INCREASING:
+        return venue_order(envelope=declared()), expected_order()
+    reducing = venue_order(
+        envelope=declared(GateEffect.RISK_REDUCING),
+        reduce_only=True,
+        stp=StpMode.EXPIRE_MAKER,
+        side=OrderSide.SELL,
+    )
+    params = expected_order() | {
+        "side": "SELL",
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+        "reduceOnly": "true",
+    }
+    return reducing, params
+
+
+async def _dispatch(gate: LiveGate, spy: TransportSpy, effect: IntentEffect) -> bool:
+    """The real dispatch path of core for one LIVE intent: the LiveGate licence, then the
+    BinanceTradeFace with its gate writer as the transport spy (the only LIVE write boundary
+    of core: every request it sends is a non-GET gate.write to the safe box)."""
+    proposed, params = _proposed(effect)
+    data = rig(proposed, params)
     verdict = await gate.check(_context(effect), VIEW, deadline_ns=DEADLINE)
     if verdict.licensed:
-        spy.sent.append(effect)
+        await data.face.submit_order(data.token, proposed, deadline_ns=10**9)
+    spy.writes += [(sent.endpoint_id, _METHODS[sent.endpoint_id]) for sent in data.gate.calls]
     return verdict.licensed
 
 
@@ -213,17 +250,48 @@ def test_lg2_after_every_restart_live_authorized_is_false_and_no_increase_is_sen
         restarted = authority()
         assert restarted.live_authorized is False
         gate = LiveGate(authority=restarted, phases=PhaseSource(EARLY_PHASES), live_requires=19)
-        spy = WriteSpy()
+        spy = TransportSpy()
         for _ in range(5):
             assert asyncio.run(_dispatch(gate, spy, IntentEffect.RISK_INCREASING)) is False
-        assert spy.sent == []
+        assert spy.non_get() == []  # zero non-GET for LIVE risk-increasing intents
         for _ in range(3):
             assert asyncio.run(_dispatch(gate, spy, IntentEffect.RISK_REDUCING)) is True
-        assert spy.sent == [IntentEffect.RISK_REDUCING] * 3
+        # reductions still reach the LIVE book through the same path
+        assert spy.non_get() == [("BN-UM-ORDER-NEW", "POST")] * 3
         verdict = asyncio.run(
             gate.check(_context(IntentEffect.RISK_INCREASING), VIEW, deadline_ns=DEADLINE)
         )
         assert LiveCondition.AUTHORIZED in verdict.failed
+
+
+def test_lg2_the_spy_sees_an_increase_when_the_gate_is_bypassed() -> None:
+    """The spy is behind the real path: an unlicensed increase sent anyway WOULD be counted."""
+    spy = TransportSpy()
+    proposed, params = _proposed(IntentEffect.RISK_INCREASING)
+    data = rig(proposed, params)
+    asyncio.run(data.face.submit_order(data.token, proposed, deadline_ns=10**9))
+    spy.writes += [(sent.endpoint_id, _METHODS[sent.endpoint_id]) for sent in data.gate.calls]
+    assert spy.non_get() == [("BN-UM-ORDER-NEW", "POST")]
+
+
+def test_a_missing_guard_hash_fails_the_gate_without_voiding() -> None:
+    state = authority()
+    state.go_live(consent=consent(package()), package=package(), actor="HUMAN")
+    gate = LiveGate(authority=state, phases=PhaseSource(EARLY_PHASES), live_requires=19)
+    outage = OperatingView(
+        guard_live_on=True,
+        guard_ceiling_set_sha256=None,
+        consent_ceiling_set_sha256=CEILING_SHA,
+        ceiling_view_sha256=CEILING_SHA,
+        withdrawal_permission_detected=False,
+        entry_gate_code=None,
+    )
+    verdict = asyncio.run(
+        gate.check(_context(IntentEffect.RISK_INCREASING), outage, deadline_ns=DEADLINE)
+    )
+    assert not verdict.licensed
+    assert LiveCondition.CEILINGS_ATTESTED in verdict.failed
+    assert state.live_authorized is True
 
 
 def test_an_unattested_ceiling_seen_by_the_gate_voids_the_lva() -> None:

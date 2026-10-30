@@ -2,6 +2,7 @@
 
 import dataclasses
 import inspect
+from collections.abc import Mapping
 
 import pytest
 
@@ -12,9 +13,11 @@ from tests.unit.control.support import (
     EARLY_PHASES,
     KEY_SHA,
     OTHER_SHA,
+    START_NS,
     RecordingAudit,
     RecordingFallback,
     authority,
+    clock,
     consent,
     inputs,
     package,
@@ -32,6 +35,8 @@ from trader.sys.control.authority import (
 )
 from trader.sys.control.golive_package import PermissionRead, ReconFact, build_golive_package
 from trader_domain.venues import VenueId
+
+CONSENT = "con_01TEST"
 
 
 def _live(state: AuthorityState) -> bool:
@@ -113,9 +118,7 @@ def test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings() -> None:
     assert state.live_authorized is False
 
 
-@pytest.mark.parametrize(
-    "reason", sorted(set(VoidReason) - VENUE_VOID_REASONS, key=str)
-)
+@pytest.mark.parametrize("reason", sorted(set(VoidReason) - VENUE_VOID_REASONS, key=str))
 def test_every_global_reason_voids_the_lva(reason: VoidReason) -> None:
     audit = RecordingAudit()
     state, record = _authorized(audit)
@@ -124,7 +127,10 @@ def test_every_global_reason_voids_the_lva(reason: VoidReason) -> None:
     assert receipt.lva_id == record.lva_id
     assert receipt.outcome.audited is True
     assert audit.actions()[-1] == ControlAction.LVA_VOID.value
-    assert state.restore(record, recovery_passed=True) is False  # a voided lva_ stays void
+    assert audit.rows[-1][1]["consent_id"] == CONSENT
+    assert audit.rows[-1][1]["at_utc_ns"] == START_NS
+    # a voided lva_ stays void
+    assert state.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
 
 
 @pytest.mark.parametrize("reason", sorted(VENUE_VOID_REASONS, key=str))
@@ -155,7 +161,12 @@ def test_stop_live_works_with_core_db_unwritable_through_the_fallback() -> None:
     assert state.live_authorized is False
     assert state.stop_live_active is True
     assert (receipt.outcome.audited, receipt.outcome.fallback_noted) == (False, True)
-    assert fallback.rows[0][1] == {"reason": "STOP_LIVE", "lva_id": record.lva_id}
+    assert fallback.rows[0][1] == {
+        "reason": "STOP_LIVE",
+        "lva_id": record.lva_id,
+        "consent_id": CONSENT,
+        "at_utc_ns": START_NS,
+    }
 
 
 def test_stop_live_stands_even_when_both_sinks_fail() -> None:
@@ -181,9 +192,9 @@ def test_amendment3_restore_only_after_the_start_recovery_passed() -> None:
     audit = RecordingAudit()
     restarted = authority(audit)
     assert restarted.live_authorized is False
-    assert restarted.restore(record, recovery_passed=False) is False
+    assert restarted.restore(record, recovery_passed=False, current_consent_id=CONSENT) is False
     assert _live(restarted) is False
-    assert restarted.restore(record, recovery_passed=True) is True
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is True
     assert _live(restarted) is True
     assert audit.actions() == [ControlAction.LIVE_RESUME.value]
 
@@ -192,11 +203,169 @@ def test_restore_is_refused_after_stop_live_or_an_audit_failure() -> None:
     _first, record = _authorized()
     stopped = authority()
     stopped.void(VoidReason.STOP_LIVE, actor="HUMAN")
-    assert stopped.restore(record, recovery_passed=True) is False
+    assert stopped.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
     failing = authority(RecordingAudit(down=True))
     with pytest.raises(AuthorityRefusedError, match="AUDIT_FAILED"):
-        failing.restore(record, recovery_passed=True)
+        failing.restore(record, recovery_passed=True, current_consent_id=CONSENT)
     assert failing.live_authorized is False
+
+
+@pytest.mark.parametrize("reason", sorted(set(VoidReason) - VENUE_VOID_REASONS, key=str))
+def test_a_void_survives_a_restart_and_the_old_lva_is_never_restored(reason: VoidReason) -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    first.void(reason, actor="HUMAN")
+    later = clock()
+    later.advance_ns(60 * 10**9)
+    restarted = authority(audit, fallback, at=later)  # a new process over the same durable sinks
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+    assert restarted.live_authorized is False
+    assert ControlAction.LIVE_RESUME.value not in audit.actions()
+
+
+def test_stop_live_with_core_db_unwritable_still_blocks_the_restore_after_a_restart() -> None:
+    """The worst case: the void row reaches only the EmergencyJournal fallback (sbox halt down)."""
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    first, record = _authorized(audit, fallback)
+    audit.down = True
+    first.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    assert ControlAction.LVA_VOID.value not in audit.actions()
+    audit.down = False  # core.db is writable again after the restart
+    restarted = authority(audit, fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+    assert restarted.live_authorized is False
+
+
+@pytest.mark.parametrize(
+    "action",
+    [
+        ControlAction.STOP_LIVE,
+        ControlAction.EMERGENCY_STOP,
+        ControlAction.EMERGENCY_MODE,
+        ControlAction.LVA_VOID,
+    ],
+)
+def test_a_stop_pressed_while_no_lva_was_held_blocks_a_later_restore(action: ControlAction) -> None:
+    """A press after a restart but before the restore names no lva_; its time still voids."""
+    fallback = RecordingFallback()
+    _first, record = _authorized()
+    fallback.rows.append((action.value, {"lva_id": None, "at_utc_ns": START_NS + 5}, "ROOT"))
+    restarted = authority(RecordingAudit(), fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+
+
+def test_an_older_void_does_not_block_a_newer_lva() -> None:
+    audit = RecordingAudit(
+        rows=[(ControlAction.LVA_VOID.value, {"lva_id": None, "at_utc_ns": START_NS - 1}, "HUMAN")]
+    )
+    _first, record = _authorized()
+    restarted = authority(audit)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is True
+
+
+@pytest.mark.parametrize("current", [None, "con_OTHER", ""])
+def test_restore_needs_the_safe_box_current_consent(current: str | None) -> None:
+    _first, record = _authorized()
+    restarted = authority()
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=current) is False
+    assert restarted.live_authorized is False
+
+
+class RawFallback(RecordingFallback):
+    """A fallback whose history read returns exactly the given rows (malformed ones too)."""
+
+    raw: tuple[object, ...] = ()
+
+    def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        return self.raw  # type: ignore[return-value]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        ("control.stop_live", {"lva_id": None}),  # an undated void
+        ("control.emergency_cancel_entries", {"phase": "requested"}),  # an undated fallback note
+        ("control.stop_live",),
+        ("control.stop_live", {"at_utc_ns": 1}, "extra"),
+        (None, {}),
+        ("control.stop_live", ["not", "a", "mapping"]),
+        "control.stop_live",
+    ],
+)
+def test_a_malformed_history_row_refuses_the_restore(row: object) -> None:
+    fallback = RawFallback()
+    fallback.raw = (row,)
+    _first, record = _authorized()
+    restarted = authority(RecordingAudit(), fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+
+
+@pytest.mark.parametrize("sink", ["audit", "fallback"])
+def test_an_unreadable_history_refuses_the_restore(sink: str) -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    _first, record = _authorized()
+    if sink == "audit":
+        audit.unreadable = True
+    else:
+        fallback.unreadable = True
+    restarted = authority(audit, fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+    built = package()
+    with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
+        restarted.go_live(consent=consent(built), package=built, actor="HUMAN")
+
+
+def test_a_later_fallback_note_means_the_audit_failed_and_blocks_the_restore() -> None:
+    fallback = RecordingFallback(
+        rows=[
+            (
+                ControlAction.EMERGENCY_CANCEL_ENTRIES.value,
+                {"phase": "requested", "at_utc_ns": START_NS},
+                "HUMAN",
+            )
+        ]
+    )
+    _first, record = _authorized()
+    restarted = authority(RecordingAudit(), fallback)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id=CONSENT) is False
+
+
+def test_a_voided_consent_is_never_replayed_even_with_an_advancing_clock() -> None:
+    audit, fallback = RecordingAudit(), RecordingFallback()
+    moving = clock()
+    state = authority(audit, fallback, at=moving)
+    built = package()
+    press = consent(built)
+    first = state.go_live(consent=press, package=built, actor="HUMAN")
+    moving.advance_ns(1)
+    state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    moving.advance_ns(1)
+    with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
+        state.go_live(consent=press, package=built, actor="HUMAN")
+    assert state.live_authorized is False
+    # durable as well: a new process over the same sinks refuses the same old consent
+    moving.advance_ns(1)
+    restarted = authority(audit, fallback, at=moving)
+    with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
+        restarted.go_live(consent=press, package=built, actor="HUMAN")
+    assert restarted.restore(first, recovery_passed=True, current_consent_id=CONSENT) is False
+    # only his NEW press clears the void
+    moving.advance_ns(1)
+    fresh = consent(built, consent_id="con_02NEWPRESS", pressed_ns=moving.now_utc_ns())
+    record = restarted.go_live(consent=fresh, package=built, actor="HUMAN")
+    assert restarted.live_authorized is True
+    assert record.consent_id == "con_02NEWPRESS"
+
+
+def test_a_consent_pressed_before_a_stop_held_by_nobody_is_refused() -> None:
+    """STOP LIVE pressed between his press and core's mint (no lva_ held) cancels that press."""
+    moving = clock()
+    state = authority(at=moving)
+    moving.advance_ns(1)
+    state.void(VoidReason.STOP_LIVE, actor="HUMAN")
+    built = package()
+    with pytest.raises(AuthorityRefusedError, match="CONSENT_VOIDED"):
+        state.go_live(consent=consent(built), package=built, actor="HUMAN")
 
 
 @pytest.mark.parametrize(
@@ -231,12 +400,49 @@ def test_an_unattested_ceiling_change_voids_and_an_attested_one_does_not() -> No
     assert state.live_authorized is False
 
 
+@pytest.mark.parametrize(
+    ("view", "guard", "consent_hash"),
+    [
+        (CEILING_SHA, None, CEILING_SHA),  # a GuardFacts outage
+        (None, CEILING_SHA, CEILING_SHA),  # no CeilingView read
+        (CEILING_SHA, CEILING_SHA, None),  # sbox consent unreadable
+        (OTHER_SHA, OTHER_SHA, CEILING_SHA),  # his Save: the guard already shows it, consent lags
+        (CEILING_SHA, OTHER_SHA, CEILING_SHA),  # the guard lags behind his Save
+    ],
+)
+def test_a_transient_or_lagging_ceiling_read_fails_condition_3_without_voiding(
+    view: str | None, guard: str | None, consent_hash: str | None
+) -> None:
+    audit = RecordingAudit()
+    state, _record = _authorized(audit)
+    assert not state.check_ceilings(
+        ceiling_view_sha256=view,
+        guard_ceiling_set_sha256=guard,
+        consent_ceiling_set_sha256=consent_hash,
+    )
+    assert state.live_authorized is True
+    assert ControlAction.LVA_VOID.value not in audit.actions()
+
+
+def test_an_unattested_view_voids_even_when_the_guard_hash_is_missing() -> None:
+    state, _record = _authorized()
+    assert not state.check_ceilings(
+        ceiling_view_sha256=OTHER_SHA,
+        guard_ceiling_set_sha256=None,
+        consent_ceiling_set_sha256=CEILING_SHA,
+    )
+    assert state.live_authorized is False
+
+
 def test_go_live_clears_stop_live_and_emergency() -> None:
-    state = authority()
+    moving = clock()
+    state = authority(at=moving)
     state.void(VoidReason.EMERGENCY_STOP, actor="HUMAN")
     assert (state.stop_live_active, state.emergency_active) == (True, True)
+    moving.advance_ns(1)
     built = package()
-    state.go_live(consent=consent(built), package=built, actor="HUMAN")
+    press = consent(built, consent_id="con_02AFTERSTOP", pressed_ns=moving.now_utc_ns())
+    state.go_live(consent=press, package=built, actor="HUMAN")
     assert (state.stop_live_active, state.emergency_active, state.live_authorized) == (
         False,
         False,

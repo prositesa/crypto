@@ -20,6 +20,13 @@ from a fresh listing and is reduce-only. The ports are the ExecEngine's safety d
 SYSTEM safety intent per step, the composition's journal chain with its EmergencyJournal fallback
 as the safety exit), the fresh exchange listing and the stop-live hook. This module imports no
 Store, OMS, bus, recon, risk engine or satellite (AR-P-05-DISPATCH, EX-T06 / RC-14).
+
+A step carries everything its venue request needs: the listing segment (ContractVenue), the book,
+and for a cancel the order's store and OUR client id (plan 4.4 WRITE_TABLE: a cancel goes by
+origClientOrderId or clientAlgoId, in the store the order lives in). ``step_intent`` turns a step
+into the exact venue_models request inside an exec_plan SystemIntent, with a deterministic
+intent id (trigger_ref = the job kind and the step id), so a restart re-derives the same client
+id and a step is never sent twice under another id (RC-FT25.e3).
 """
 
 from collections.abc import Awaitable, Callable, Mapping
@@ -29,17 +36,49 @@ from enum import StrEnum
 from typing import Final, Literal, Protocol
 
 from trader_domain.canonical_json import canonical_sha256
-from trader_domain.exchange_models import OrderKind, PositionSide
-from trader_domain.exec_ids import BookLetter, ClientIdRole, Ownership, classify_client_id
-from trader_domain.venues import VenueId
+from trader_domain.contract_family import ContractVenue
+from trader_domain.exchange_models import OrderKind, PositionSide, Side
+from trader_domain.exec_ids import (
+    BookLetter,
+    ClientIdRole,
+    DispatchKey,
+    DispatchPurpose,
+    Ownership,
+    classify_client_id,
+    client_id,
+)
+from trader_domain.exec_plan import SystemIntent, system_intent
+from trader_domain.guard_wire import GateEnvelope
+from trader_domain.risk_intent import IntentAction, IntentKey, RiskBook, trade_intent_id
+from trader_domain.venue_models import (
+    AlgoRequest,
+    AlgoType,
+    CancelRequest,
+    OrderRequest,
+    OrderType,
+    RespType,
+    StpMode,
+    VenueScope,
+    WorkingType,
+)
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 ENTRY_ROLES: Final = frozenset(
     {ClientIdRole.ENT, ClientIdRole.ADD, ClientIdRole.RPL, ClientIdRole.MAN}
 )
 PROTECTIVE_ROLES: Final = frozenset({ClientIdRole.STP, ClientIdRole.TKP, ClientIdRole.TRL})
+CLOSE_ROLES: Final = frozenset({ClientIdRole.EMG, ClientIdRole.KFL})
 _ROLE_CHARS: Final = 3
 BEGUN: Final = "BEGUN"
-_VENUE_ORDER: Final = tuple(VenueId)
+_SEGMENT_ORDER: Final = tuple(ContractVenue)
+# The strategy version of every emergency SYSTEM intent (an identity input only).
+EMERGENCY_STRATEGY: Final = "sys_emergency@v1.0#00000e16"
+_BOOKS: Final = {
+    BookLetter.LIVE: RiskBook.LIVE,
+    BookLetter.PAPER: RiskBook.PAPER,
+    BookLetter.SIMULATION: RiskBook.SIMULATION,
+    BookLetter.BACKTEST: RiskBook.BACKTEST,
+}
 
 
 class EmergencyError(ValueError):
@@ -91,21 +130,25 @@ def _text(value: object, name: str) -> str:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ListedOrder:
-    """One working order as listed from the exchange (either store)."""
+    """One working order as listed from the exchange: its listing segment and its store."""
 
-    venue: VenueId
+    segment: ContractVenue
     symbol: str
     order_id: str
     client_id: str | None
     store: OrderKind
 
     def __post_init__(self) -> None:
-        if type(self.venue) is not VenueId or type(self.store) is not OrderKind:
-            raise EmergencyError("ListedOrder needs a VenueId and an OrderKind")
+        if type(self.segment) is not ContractVenue or type(self.store) is not OrderKind:
+            raise EmergencyError("ListedOrder needs a ContractVenue segment and an OrderKind")
         _text(self.symbol, "symbol")
         _text(self.order_id, "order_id")
         if self.client_id is not None:
             _text(self.client_id, "client_id")
+
+    @property
+    def venue(self) -> VenueId:
+        return venue_of(self.segment)
 
     @property
     def role(self) -> tuple[ClientIdRole, BookLetter] | None:
@@ -116,7 +159,7 @@ class ListedOrder:
 class ListedPosition:
     """One non-zero position as listed from the exchange, with its protection verdict."""
 
-    venue: VenueId
+    segment: ContractVenue
     symbol: str
     side: PositionSide
     quantity: Decimal
@@ -124,8 +167,8 @@ class ListedPosition:
     protection_verified: bool
 
     def __post_init__(self) -> None:
-        if type(self.venue) is not VenueId:
-            raise EmergencyError("venue must be a VenueId")
+        if type(self.segment) is not ContractVenue:
+            raise EmergencyError("segment must be a ContractVenue")
         _text(self.symbol, "symbol")
         if self.side not in {PositionSide.LONG, PositionSide.SHORT}:
             raise EmergencyError("a listed position is LONG or SHORT")
@@ -136,6 +179,14 @@ class ListedPosition:
             raise EmergencyError("a listed position has a non-zero quantity")
         if type(self.protection_verified) is not bool:
             raise EmergencyError("protection_verified is a native bool")
+
+    @property
+    def venue(self) -> VenueId:
+        return venue_of(self.segment)
+
+    @property
+    def instrument(self) -> tuple[ContractVenue, str]:
+        return self.segment, self.symbol
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -156,28 +207,53 @@ class AccountListing:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ProcedureStep:
-    """One journaled step; its id is the same after a restart of the same run."""
+    """One journaled step; its id is the same after a restart of the same run.
+
+    ``segment`` and ``book`` name the venue scope; a cancel also carries the order's ``store``
+    and OUR ``client_id`` (the cancel target), a close or a protection its ``quantity`` from the
+    fresh listing.
+    """
 
     run_id: str
     procedure: ProcedureKind
     kind: StepKind
-    venue: VenueId | None
+    book: BookLetter
+    segment: ContractVenue | None
     symbol: str | None
     order_id: str | None
+    client_id: str | None
+    store: OrderKind | None
     quantity: Decimal | None
     attempt: int
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not BookLetter:
+            raise EmergencyError("a step names its BookLetter")
+        if self.segment is not None and type(self.segment) is not ContractVenue:
+            raise EmergencyError("a step segment is a ContractVenue")
+        if self.store is not None and type(self.store) is not OrderKind:
+            raise EmergencyError("a step store is an OrderKind")
+        if type(self.attempt) is not int or self.attempt < 1:
+            raise EmergencyError("a step attempt is a native int >= 1")
+
+    @property
+    def venue(self) -> VenueId | None:
+        return None if self.segment is None else venue_of(self.segment)
 
     @property
     def step_id(self) -> str:
         return canonical_sha256(
             {
-                "v": 1,
+                "v": 2,
                 "run_id": self.run_id,
                 "procedure": self.procedure.value,
                 "kind": self.kind.value,
-                "venue": None if self.venue is None else self.venue.value,
+                "book": self.book.value,
+                "segment": None if self.segment is None else self.segment.value,
                 "symbol": self.symbol,
                 "order_id": self.order_id,
+                "client_id": self.client_id,
+                "store": None if self.store is None else self.store.value,
                 "attempt": self.attempt,
             }
         )
@@ -242,15 +318,15 @@ class ProcedureReport:
     run_id: str
     status: ProcedureStatus
     steps: tuple[tuple[ProcedureStep, StepOutcome], ...]
-    kept_protected: tuple[tuple[VenueId, str], ...]
+    kept_protected: tuple[tuple[ContractVenue, str], ...]
     flat: bool | None
 
 
-type StopLevels = Mapping[tuple[VenueId, str], Decimal]
+type StopLevels = Mapping[tuple[ContractVenue, str], Decimal]
 
 
 def _largest_first(position: ListedPosition) -> tuple[Decimal, int, str]:
-    return (-position.notional_usd, _VENUE_ORDER.index(position.venue), position.symbol)
+    return (-position.notional_usd, _SEGMENT_ORDER.index(position.segment), position.symbol)
 
 
 class EmergencyProcedures:
@@ -265,12 +341,16 @@ class EmergencyProcedures:
         stopper: LiveStopper,
         flat_reads: int,
         max_close_attempts: int,
+        book: BookLetter = BookLetter.LIVE,
     ) -> None:
         if any(port is None for port in (reads, actions, journal, stopper)):
             raise EmergencyError("every emergency port is required")
         for value in (flat_reads, max_close_attempts):
             if type(value) is not int or value < 1:
                 raise EmergencyError("flat_reads and max_close_attempts are native ints >= 1")
+        if type(book) is not BookLetter:
+            raise EmergencyError("the procedures act on one BookLetter")
+        self._book = book
         self._reads = reads
         self._actions = actions
         self._journal = journal
@@ -304,26 +384,43 @@ class EmergencyProcedures:
             return outcome
         return outcome
 
-    def _new(  # noqa: PLR0913 - the step identity fields, all explicit
-        self,
-        run: RunRef,
-        procedure: ProcedureKind,
-        kind: StepKind,
-        *,
-        venue: VenueId | None = None,
-        symbol: str | None = None,
-        order_id: str | None = None,
-        quantity: Decimal | None = None,
-        attempt: int = 1,
+    def _for_order(
+        self, run: RunRef, procedure: ProcedureKind, kind: StepKind, order: ListedOrder
     ) -> ProcedureStep:
         return ProcedureStep(
             run_id=run.run_id,
             procedure=procedure,
             kind=kind,
-            venue=venue,
-            symbol=symbol,
-            order_id=order_id,
-            quantity=quantity,
+            book=self._book,
+            segment=order.segment,
+            symbol=order.symbol,
+            order_id=order.order_id,
+            client_id=order.client_id,
+            store=order.store,
+            quantity=None,
+            attempt=1,
+        )
+
+    def _for_position(
+        self,
+        run: RunRef,
+        procedure: ProcedureKind,
+        kind: StepKind,
+        position: ListedPosition,
+        *,
+        attempt: int,
+    ) -> ProcedureStep:
+        return ProcedureStep(
+            run_id=run.run_id,
+            procedure=procedure,
+            kind=kind,
+            book=self._book,
+            segment=position.segment,
+            symbol=position.symbol,
+            order_id=None,
+            client_id=None,
+            store=None,
+            quantity=position.quantity,
             attempt=attempt,
         )
 
@@ -346,16 +443,9 @@ class EmergencyProcedures:
         done: list[tuple[ProcedureStep, StepOutcome]] = []
         for order in orders:
             ours = order.role
-            if ours is None or ours[0] not in roles or ours[1] is not BookLetter.LIVE:
+            if ours is None or ours[0] not in roles or ours[1] is not self._book:
                 continue
-            step = self._new(
-                run,
-                procedure,
-                kind,
-                venue=order.venue,
-                symbol=order.symbol,
-                order_id=order.order_id,
-            )
+            step = self._for_order(run, procedure, kind, order)
 
             async def act(step: ProcedureStep = step) -> StepOutcome:
                 return await self._actions.cancel_by_id(step, deadline_ns=deadline_ns)
@@ -373,15 +463,7 @@ class EmergencyProcedures:
         attempt: int,
         deadline_ns: int,
     ) -> tuple[ProcedureStep, StepOutcome]:
-        step = self._new(
-            run,
-            procedure,
-            StepKind.REDUCE_CLOSE,
-            venue=position.venue,
-            symbol=position.symbol,
-            quantity=position.quantity,
-            attempt=attempt,
-        )
+        step = self._for_position(run, procedure, StepKind.REDUCE_CLOSE, position, attempt=attempt)
 
         async def act() -> StepOutcome:
             return await self._actions.reduce_close(
@@ -416,10 +498,10 @@ class EmergencyProcedures:
             listing.orders,
             deadline_ns=deadline_ns,
         )
-        kept: list[tuple[VenueId, str]] = []
+        kept: list[tuple[ContractVenue, str]] = []
         for position in sorted(listing.positions, key=_largest_first):
             if position.protection_verified:
-                kept.append((position.venue, position.symbol))
+                kept.append(position.instrument)
                 continue
             steps.append(
                 await self._reduce(
@@ -440,20 +522,15 @@ class EmergencyProcedures:
         levels: StopLevels = {} if stop_levels is None else stop_levels
         listing = await self._listing(deadline_ns)
         steps: list[tuple[ProcedureStep, StepOutcome]] = []
-        kept: list[tuple[VenueId, str]] = []
+        kept: list[tuple[ContractVenue, str]] = []
         for position in sorted(listing.positions, key=_largest_first):
             if position.protection_verified:
-                kept.append((position.venue, position.symbol))
+                kept.append(position.instrument)
                 continue
-            level = levels.get((position.venue, position.symbol))
+            level = levels.get(position.instrument)
             if type(level) is Decimal and level.is_finite() and level > 0:
-                step = self._new(
-                    run,
-                    ProcedureKind.PROTECT_ALL,
-                    StepKind.PROTECT,
-                    venue=position.venue,
-                    symbol=position.symbol,
-                    quantity=position.quantity,
+                step = self._for_position(
+                    run, ProcedureKind.PROTECT_ALL, StepKind.PROTECT, position, attempt=1
                 )
 
                 async def act(
@@ -488,13 +565,13 @@ class EmergencyProcedures:
         steps = await self._cancel_by_role(
             run, procedure, StepKind.CANCEL_ENTRY, listing.orders, deadline_ns=deadline_ns
         )
-        blocked: set[tuple[VenueId, str]] = set()
+        blocked: set[tuple[ContractVenue, str]] = set()
         flat = False
         for attempt in range(1, self._max_close_attempts + 1):
             pending = [
                 position
                 for position in sorted(listing.positions, key=_largest_first)
-                if (position.venue, position.symbol) not in blocked
+                if position.instrument not in blocked
             ]
             for position in pending:
                 step, outcome = await self._reduce(
@@ -503,9 +580,9 @@ class EmergencyProcedures:
                 )  # fmt: skip
                 steps.append((step, outcome))
                 if outcome is StepOutcome.UNKNOWN:
-                    blocked.add((position.venue, position.symbol))
+                    blocked.add(position.instrument)
             flat, listing = await self._flat(deadline_ns)
-            if flat or not [p for p in listing.positions if (p.venue, p.symbol) not in blocked]:
+            if flat or not [p for p in listing.positions if p.instrument not in blocked]:
                 break
         if flat:
             steps += await self._cancel_by_role(
@@ -528,7 +605,7 @@ def _report(
     run: RunRef,
     steps: list[tuple[ProcedureStep, StepOutcome]],
     *,
-    kept: tuple[tuple[VenueId, str], ...],
+    kept: tuple[tuple[ContractVenue, str], ...],
     flat: bool | None,
 ) -> ProcedureReport:
     if any(outcome in {StepOutcome.UNKNOWN, StepOutcome.NOT_SENT} for _step, outcome in steps):
@@ -545,3 +622,180 @@ def _report(
         kept_protected=kept,
         flat=flat,
     )
+
+
+# ----- a step as its venue request (the safety dispatch's input) ---------------------------------
+
+_CANCEL_PURPOSE: Final = {
+    StepKind.CANCEL_ENTRY: DispatchPurpose.CANCEL_ENTRY,
+    StepKind.CANCEL_LEFTOVER: DispatchPurpose.CLEANUP,
+}
+_CLOSE_PURPOSE: Final = {
+    ClientIdRole.EMG: DispatchPurpose.EMERGENCY,
+    ClientIdRole.KFL: DispatchPurpose.KILL_FLATTEN,
+}
+_ACTION: Final = {
+    StepKind.CANCEL_ENTRY: IntentAction.CANCEL_ENTRY,
+    StepKind.CANCEL_LEFTOVER: IntentAction.MOVE_PROTECTION,
+    StepKind.PROTECT: IntentAction.MOVE_PROTECTION,
+    StepKind.REDUCE_CLOSE: IntentAction.CLOSE,
+}
+_NO_TARGET: Final = "NONE"
+_NEW_TRADE: Final = "NEW"
+
+
+def _closing_side(side: object) -> Side:
+    if side is PositionSide.LONG:
+        return Side.SELL
+    if side is PositionSide.SHORT:
+        return Side.BUY
+    raise EmergencyError("a close or a protection needs the LONG or SHORT position side")
+
+
+@dataclass(frozen=True, slots=True)
+class _Identity:
+    key: IntentKey
+    dispatch: DispatchKey
+    scope: VenueScope
+    instrument: InstrumentKey
+
+
+def _identity(step: ProcedureStep, purpose: DispatchPurpose) -> _Identity:
+    """The deterministic SYSTEM intent of a step: trigger_ref = the job kind and the step id."""
+    if step.segment is None or step.symbol is None:
+        raise EmergencyError("a venue step names its segment and symbol")
+    book = _BOOKS[step.book]
+    target = (
+        step.client_id
+        if step.client_id is not None and classify_client_id(step.client_id) is Ownership.OWN
+        else _NO_TARGET
+    )
+    key = IntentKey(
+        strategy_version_id=EMERGENCY_STRATEGY,
+        book=book,
+        venue=step.segment,
+        symbol=step.symbol,
+        action=_ACTION[step.kind],
+        trade_ref=_NEW_TRADE,
+        target_ref=target,
+        trigger_ref=f"{step.procedure.value}.{step.step_id}",
+        leg=0,
+    )
+    return _Identity(
+        key=key,
+        dispatch=DispatchKey(trade_intent_id(key), purpose, 0, 0),
+        scope=VenueScope(book=book, venue_id=venue_of(step.segment), segment=step.segment),
+        instrument=InstrumentKey(step.segment, step.symbol),
+    )
+
+
+def _quantity(step: ProcedureStep) -> Decimal:
+    value = step.quantity
+    if type(value) is not Decimal or not value.is_finite() or value <= 0:
+        raise EmergencyError("a close or a protection carries the listed positive quantity")
+    return value
+
+
+def _cancel_request(step: ProcedureStep) -> tuple[_Identity, CancelRequest]:
+    ours = own_role(step.client_id)
+    if step.client_id is None or ours is None or step.store is None or ours[1] is not step.book:
+        raise EmergencyError("a cancel goes by OUR client id of this book, in its store")
+    identity = _identity(step, _CANCEL_PURPOSE[step.kind])
+    request = CancelRequest(
+        scope=identity.scope,
+        key=identity.instrument,
+        dispatch_key=identity.dispatch,
+        client_id=step.client_id,
+        venue_order_id=None,
+        store=step.store,
+    )
+    return identity, request
+
+
+def _close_request(
+    step: ProcedureStep, side: object, role: object, envelope: GateEnvelope | None
+) -> tuple[_Identity, OrderRequest]:
+    if role not in CLOSE_ROLES or type(role) is not ClientIdRole:
+        raise EmergencyError("a procedure close is role emg or kfl")
+    identity = _identity(step, _CLOSE_PURPOSE[role])
+    request = OrderRequest(
+        scope=identity.scope,
+        key=identity.instrument,
+        dispatch_key=identity.dispatch,
+        envelope=envelope,
+        client_id=client_id(identity.dispatch, role, step.book, identity.scope.segment, 0),
+        side=_closing_side(side),
+        stp=StpMode.EXPIRE_MAKER,
+        resp_type=RespType.RESULT,
+        order_type=OrderType.MARKET,
+        quantity=_quantity(step),
+        price=None,
+        tif=None,
+        good_till_date_ms=None,
+        reduce_only=True,
+    )
+    return identity, request
+
+
+def _protect_request(
+    step: ProcedureStep, side: object, stop_price: object, envelope: GateEnvelope | None
+) -> tuple[_Identity, AlgoRequest]:
+    if type(stop_price) is not Decimal or not stop_price.is_finite() or stop_price <= 0:
+        raise EmergencyError("a protection needs a durable positive stop level (RC-E01)")
+    identity = _identity(step, DispatchPurpose.PROTECT_STOP)
+    request = AlgoRequest(
+        scope=identity.scope,
+        key=identity.instrument,
+        dispatch_key=identity.dispatch,
+        envelope=envelope,
+        client_id=client_id(
+            identity.dispatch, ClientIdRole.STP, step.book, identity.scope.segment, 0
+        ),
+        side=_closing_side(side),
+        stp=StpMode.EXPIRE_MAKER,
+        resp_type=RespType.ACK,
+        algo_type=AlgoType.STOP_MARKET,
+        quantity=_quantity(step),
+        trigger_price=stop_price,
+        limit_price=None,
+        tif=None,
+        good_till_date_ms=None,
+        working_type=WorkingType.MARK_PRICE,
+        reduce_only=True,
+        close_position=False,
+        price_protect=False,
+        callback_rate=None,
+        activation_price=None,
+    )
+    return identity, request
+
+
+def step_intent(
+    step: ProcedureStep,
+    *,
+    side: PositionSide | None = None,
+    role: ClientIdRole | None = None,
+    stop_price: Decimal | None = None,
+    envelope: GateEnvelope | None = None,
+) -> SystemIntent:
+    """The exact venue request of one step, bound in an exec_plan SystemIntent.
+
+    CANCEL_ENTRY and CANCEL_LEFTOVER become a CancelRequest by OUR client id in the order's own
+    store (purposes CANCEL_ENTRY and CLEANUP); REDUCE_CLOSE a reduce-only MARKET OrderRequest
+    of the listed quantity (role emg -> EMERGENCY, kfl -> KILL_FLATTEN); PROTECT a reduce-only
+    STOP_MARKET AlgoRequest at the durable level (PROTECT_STOP). The envelope, when given, is the
+    caller's SYSTEM / RISK_REDUCING declaration; system_intent refuses any other.
+    """
+    if type(step) is not ProcedureStep:
+        raise EmergencyError("step_intent needs a ProcedureStep")
+    identity: _Identity
+    request: OrderRequest | AlgoRequest | CancelRequest
+    if step.kind in _CANCEL_PURPOSE:
+        identity, request = _cancel_request(step)
+    elif step.kind is StepKind.REDUCE_CLOSE:
+        identity, request = _close_request(step, side, role, envelope)
+    elif step.kind is StepKind.PROTECT:
+        identity, request = _protect_request(step, side, stop_price, envelope)
+    else:
+        raise EmergencyError("this step kind sends nothing to a venue")
+    return system_intent(identity.dispatch.purpose, identity.key.trigger_ref, identity.key, request)

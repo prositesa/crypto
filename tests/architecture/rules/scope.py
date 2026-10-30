@@ -930,6 +930,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "no exchange input replay, process startup or trading authority.",
     ),
     Grant(
+        "src/trader/bus/timers.py",
+        "SCOPE-LATER",
+        "class Timers",
+        _PHASE_5 + " E11; AR-E-01; the one monotonic deadline heap",
+        "Exact Timers definition; injected monotonic clock only, no sleep, thread, event loop, "
+        "process or trading authority.",
+    ),
+    Grant(
         "src/trader/execution/ejournal.py",
         "SCOPE-LATER",
         "class EmergencyJournal",

@@ -506,6 +506,14 @@
 "exec.ejournal.spare_files" = 1
 # exec.ejournal.retain_days: class H, AI reach NEVER; EXECUTION EX-18; P5 E5: archive retention
 "exec.ejournal.retain_days" = 90
+# exec.twap.books: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The books whose capped IOC entries may be sliced; never LIVE
+"exec.twap.books" = ["SIMULATION", "PAPER"]
+# exec.twap.depth_fraction_trigger: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. An entry is sliced when its quantity exceeds this share of the visible depth inside its slippage cap; each slice takes at most this share
+"exec.twap.depth_fraction_trigger" = "0.10"
+# exec.twap.max_slices: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The most slices of one entry
+"exec.twap.max_slices" = 10
+# exec.twap.interval_s: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. Seconds between two slices
+"exec.twap.interval_s" = 10
 
 # map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
 "map.max_price_dev" = "0.02"

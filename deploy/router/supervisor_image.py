@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248"
+KERNEL_SHA: Final = "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")
@@ -94,6 +94,7 @@ ATTESTD_SOCKET: Final = Path("/run/brain/attestd.sock")
 ATTESTD_BACKLOG: Final = 16
 ATTESTD_SOCKET_MODE: Final = 0o660
 BRAIN_RUN_MODE: Final = 0o711
+_HELPER_CLEANUP_MAX_MS: Final = 300_000
 BRAIN_INSTALL: Final = Path("/opt/brain-sb")
 BRAIN_EXPORT_LOADER: Final = LIB / "brain_release.py"
 BRAIN_POLICY: Final = LIB / "brain_root_policy.py"
@@ -161,12 +162,15 @@ class BrainPolicyModule(Protocol):
 
 
 class TransportSettings(Protocol):
+    helper_cleanup_timeout_ms: int
+
     def runner_arguments(self) -> tuple[str, ...]: ...
 
     def version_arguments(self) -> dict[str, int]: ...
 
 
 class RuntimePolicyModule(Protocol):
+    RuntimePolicyError: type[ValueError]
     defaults: Callable[[], TransportSettings]
     load: Callable[[], TransportSettings]
     publish: Callable[[], Path]
@@ -856,6 +860,8 @@ def brain_services(
                 "--serve",
                 "--trusted-release",
                 str(safe_box.path),
+                "--ready-fd",
+                "4",
             ),
             Path("/"),
             nproc=128,
@@ -940,6 +946,31 @@ def brain_listener() -> socket.socket:
     return listener
 
 
+def _brain_transport(
+    specs: tuple[kernel_types.ServiceSpec, ...],
+) -> tuple[tuple[kernel_types.ServiceSpec, ...], socket.socket, tuple[int, int], int]:
+    helper = next(spec for spec in specs if spec.name == "brain-helper")
+    if helper.argv[-2:] != ("--ready-fd", "4"):
+        raise ImageError("IMAGE private helper channel required")
+    _RUNTIME_POLICY.publish()
+    budget = getattr(_RUNTIME_POLICY.load(), "helper_cleanup_timeout_ms", None)
+    if type(budget) is not int or not 1 <= budget <= _HELPER_CLEANUP_MAX_MS:
+        raise ImageError("IMAGE protected helper budget unavailable")
+    listener = brain_listener()
+    try:
+        held = ATTESTD_SOCKET.lstat()
+        identity = held.st_dev, held.st_ino
+        specs = tuple(
+            replace(spec, listener_fd=listener.fileno()) if spec.name == "attestd" else spec
+            for spec in specs
+        )
+    except BaseException:
+        listener.close()
+        raise
+    else:
+        return specs, listener, identity, budget
+
+
 def run_brain_services(k: Kernel, declarations: Services | None) -> None:
     """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
     require_root()
@@ -955,6 +986,7 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
             k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
         )
         build = 0
+        helper_cleanup_timeout_ms = None
         if declarations is not None:
             specs, build = declarations.specs, declarations.built_utc_ns
             if (
@@ -964,17 +996,22 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
                 or any(spec.name in {"core", "portal"} for spec in specs)
             ):
                 raise ImageError("IMAGE brain services refused")
-            if sum(spec.name == "attestd" for spec in specs) != 1:
+            if (
+                sum(spec.name == "attestd" for spec in specs) != 1
+                or sum(spec.name == "brain-helper" for spec in specs) != 1
+            ):
                 raise ImageError("IMAGE attestd declaration required")
-            # Publish protected DATA before any uid1120 listener/child can start.
-            _RUNTIME_POLICY.publish()
-            listener = brain_listener()
-            held = ATTESTD_SOCKET.lstat()
-            listener_identity = held.st_dev, held.st_ino
-            specs = tuple(
-                replace(spec, listener_fd=listener.fileno()) if spec.name == "attestd" else spec
-                for spec in specs
-            )
+            # Missing/unsafe protected inputs keep the exact SSH-only brain role.
+            # No default budget, helper or consumer is admitted by this fallback.
+            try:
+                specs, listener, listener_identity, helper_cleanup_timeout_ms = _brain_transport(
+                    specs
+                )
+            except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
+                specs = (k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),)
+                build = 0
+                sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
+                sys.stdout.flush()
         else:
             sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
             sys.stdout.flush()
@@ -990,6 +1027,7 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
             heartbeat=None,
             build_utc_ns=build,
             watchdog_poll_s=None,
+            helper_cleanup_timeout_ms=helper_cleanup_timeout_ms,
         )
         instance.listen(SUPCTL_GID)
         instance.serve()

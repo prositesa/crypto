@@ -791,7 +791,7 @@ class Recon:
         return self._quarantine_halt or self._halt_latched
 
     @property
-    def withdrawal_detected(self) -> bool:
+    def funds_outflow_detected(self) -> bool:
         """NTC.WITHDRAWAL_PERMISSION_DETECTED, latched like HALTED (PLAN 7.5 D5, D13)."""
         return self._withdrawal_latched
 
@@ -1079,15 +1079,6 @@ class Recon:
             quick |= self._relevant_keys(local)
             trigger = trigger or Loop.LIGHT_POLL.value
             self._schedule(Loop.LIGHT_POLL, self._light_interval_s(), now)
-        if not throttled and self._light_due_now("coinm", now):
-            # L-D: COIN-M algo orders every recon.poll_s.coinm_algo (BX-CFG-11).
-            quick |= {
-                algo.request.key
-                for algo in local.algos
-                if algo.request.key.segment is ContractVenue.COIN_M and algo.state not in _ALGO_DONE
-            }
-            trigger = trigger or Loop.LIGHT_POLL.value
-            self._light_due["coinm"] = now + self._keys.poll_coinm_algo_s * NS_PER_SECOND
         if quick:
             self._quick_keys.clear()
             self._due.pop(Loop.AFTER_ACTION, None)
@@ -1103,8 +1094,9 @@ class Recon:
         return due is not None and due <= now
 
     def _light_interval_s(self) -> int:
-        """L-D: the shortest of the positions, working-orders and algo-orders polls (the
-        COIN-M algo poll has its own, shorter, schedule)."""
+        """L-D: the shortest of the positions, working-orders and algo-orders polls. COIN-M
+        protection is polled by the Guard every recon.poll_s.coinm_algo (E12 ``Guard.poll``,
+        BX-CFG-11: by the venue's ``algo_push`` capability, never a branch over segments)."""
         return min(
             self._keys.poll_positions_s,
             self._keys.poll_working_orders_s,
@@ -1583,7 +1575,6 @@ class Recon:
                 ("balance", self._keys.poll_balance_s),
                 ("config", self._keys.poll_symbol_config_s),
                 ("status", self._keys.poll_api_trading_status_s),
-                ("coinm", self._keys.poll_coinm_algo_s),
             ):
                 self._light_due.setdefault(name, observed + seconds * NS_PER_SECOND)
             self._remember_account(result.read)

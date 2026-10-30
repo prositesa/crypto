@@ -805,7 +805,7 @@ def test_rc_ft21_a_withdraw_stays_halted_on_later_reads_until_resolved() -> None
     later = rig.full()
     assert not later.verdicts.halted
     assert rig.recon.state() is LinkState.HALTED
-    assert rig.recon.withdrawal_detected
+    assert rig.recon.funds_outflow_detected
     assert rig.recon.entry_code() is RiskCode.RECONCILIATION_FAILED
     facts = rig.recon.venue_facts(as_of_utc_ns=1, clock_usable=True, live_lock_passed=False)
     assert facts.withdrawal_permission_detected
@@ -813,7 +813,7 @@ def test_rc_ft21_a_withdraw_stays_halted_on_later_reads_until_resolved() -> None
     assert len(rig.voids.calls) == 1
     assert rig.recon.resolve()
     assert rig.recon.state() is LinkState.RUNNING
-    assert not rig.recon.withdrawal_detected
+    assert not rig.recon.funds_outflow_detected
 
 
 # --- the stable-read rule ----

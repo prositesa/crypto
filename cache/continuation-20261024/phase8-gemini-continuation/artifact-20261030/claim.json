@@ -1,0 +1,48 @@
+{
+  "owner": "ROOT Codex 01a187fc-7bd0-75a0-b2c4-d07af93e2528",
+  "machine": "win-naji",
+  "date": "2026-10-30",
+  "phase": 8,
+  "scope": "P78-7/B10 official agy Linux-arm64 artifact prerequisite only",
+  "status": "ARTIFACT_STATIC_QUALIFIED_SOURCE_TOOL_CLAIMED",
+  "base": "ea597343c3d7578343697c406fdeda11da4725db",
+  "plan_sha256": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/fv-design/PLAN.md": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+  },
+  "effective_owner": {
+    "P5": "Claude85437152",
+    "P6_RUNTIME_IMAGE": "Kimi Code session_bf64e024",
+    "P7_P8": "ROOT01a187fc",
+    "P9_PLUS": "existing owners unchanged"
+  },
+  "retained_green": "PR46 ordinary merge9777d0c02; A40919+B40919 on1afc; independent review3eaa5647; do not replay",
+  "boundaries": [
+    "No runtime backend/settings writer in SERVICE",
+    "Do not change AGY_VERSION_PIN/deciders until coupled B10 integration",
+    "No installed product mutation/provider call/credential access",
+    "Target checks only trader-test via existing gate runner"
+  ],
+  "tracked_paths": [
+    "docs/evidence/phase-8/report.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "scripts/qualify_agy_artifact.py",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py"
+  ],
+  "next": "Implement reusable local-only vendor artifact qualifier and hostile-archive tests; do not create release protocol or change P6 source.",
+  "sync": "Start sync/status LOCK_BUSY respected; no override",
+  "artifact": {
+    "version": "1.4.10",
+    "archive_sha256": "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+    "binary_sha256": "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+    "vendor_sha512_match": true,
+    "native_execution": false,
+    "production_tree_sha256": null
+  },
+  "payload_sync": "Vendor archive .gz excluded; binary221MB exceeds25MiB cap. Keep both local in canonical cache. Small receipts/provenance mirror; no filter override/splitting."
+}

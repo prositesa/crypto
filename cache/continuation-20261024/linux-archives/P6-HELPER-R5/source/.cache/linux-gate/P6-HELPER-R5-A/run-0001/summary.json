@@ -1,0 +1,72 @@
+{
+ "label": "P6-HELPER-R5-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+  "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink",
+  "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn"
+ ],
+ "started_utc": "2026-10-30T01:52:41.248049+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 100604,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.1,
+   "tail": "{\"files\": 1645, \"directories\": 165, \"skipped\": 0}",
+   "files": 1645,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 25.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+      "kind": "failed",
+      "fingerprint": "e72f1d7a8d9d8d2727eecb146f51b710f33a2b2c1d3e5d7f9a54717e0b03c6bc",
+      "lines": [
+       "E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink",
+      "kind": "failed",
+      "fingerprint": "e72f1d7a8d9d8d2727eecb146f51b710f33a2b2c1d3e5d7f9a54717e0b03c6bc",
+      "lines": [
+       "E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn",
+      "kind": "failed",
+      "fingerprint": "a6fb3d2964db06af40ddf43c734dad640573be0ef3e11aabbf0c37c2726691f1",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'stop'",
+       "E         Actual message: 'account entry mode is wider than the custody modes'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,187 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_spawn_helper.py tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_process_boundaries.py::test_every_source_file_belongs_to_a_known_process tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/architecture/test_exec_static.py::test_current_phase5_packages_use_only_allowed_controls
+.....................FFF..........                                       [100%]
+=================================== FAILURES ===================================
+_______________________ test_account_entry_matrix_exact ________________________
+
+    def test_account_entry_matrix_exact() -> None:
+        matrix = json.loads(
+            Path("tests/unit/brain/data/account_entry_matrix.json").read_text(encoding="utf-8")
+        )
+        for row in matrix["rows"]:
+            kind = row["entry"]
+            if kind == "ancestor":
+>               entry = helper.AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_spawn_helper.py:851: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:6: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountEntry(kind='dir', path='.', modes=frozenset({457, 493}))
+
+    def __post_init__(self) -> None:
+        if self.kind not in {"dir", "file"}:
+            raise HelperError("invalid account entry kind")
+        if (
+            type(self.path) is not str
+            or not self.path
+            or self.path == ".."
+            or self.path.startswith(("/", "../"))
+            or "/../" in self.path
+            or self.path.endswith("/..")
+            or "\x00" in self.path
+        ):
+            raise HelperError("account entry path must be plain and relative")
+        if type(self.modes) is not frozenset or not self.modes:
+            raise HelperError("invalid account entry modes")
+        allowed = {0o700} if self.kind == "dir" else {0o400, 0o600}
+        if any(type(mode) is not int for mode in self.modes) or not self.modes <= allowed:
+>           raise HelperError("account entry mode is wider than the custody modes")
+E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes
+
+deploy/router/brain_spawn_helper.py:223: HelperError
+______ test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_account_walk_uses_lstat_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0ca587e520>
+
+    def test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(helper, "_root_parents", lambda _path: None)
+        home = tmp_path / "home"
+        home.mkdir(mode=0o700)
+        private = home / ".claude"
+        private.mkdir(mode=0o700)
+        auth = private / ".credentials.json"
+        auth.write_bytes(b"fixture")
+        auth.chmod(0o600)
+        entries = (
+            helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+            helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+        )
+>       assert helper._account_refusal(home, entries, os.geteuid()) is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_spawn_helper.py:878: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/brain_spawn_helper.py:295: in _account_refusal
+    refusal = _home_refusal(home, uid)
+              ^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/brain_spawn_helper.py:277: in _home_refusal
+    refusal = _ancestor_refusal(home)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+deploy/router/brain_spawn_helper.py:256: in _ancestor_refusal
+    entry = AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:6: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = AccountEntry(kind='dir', path='.', modes=frozenset({457, 493}))
+
+    def __post_init__(self) -> None:
+        if self.kind not in {"dir", "file"}:
+            raise HelperError("invalid account entry kind")
+        if (
+            type(self.path) is not str
+            or not self.path
+            or self.path == ".."
+            or self.path.startswith(("/", "../"))
+            or "/../" in self.path
+            or self.path.endswith("/..")
+            or "\x00" in self.path
+        ):
+            raise HelperError("account entry path must be plain and relative")
+        if type(self.modes) is not frozenset or not self.modes:
+            raise HelperError("invalid account entry modes")
+        allowed = {0o700} if self.kind == "dir" else {0o400, 0o600}
+        if any(type(mode) is not int for mode in self.modes) or not self.modes <= allowed:
+>           raise HelperError("account entry mode is wider than the custody modes")
+E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes
+
+deploy/router/brain_spawn_helper.py:223: HelperError
+__________________ test_account_is_checked_twice_before_spawn __________________
+
+tmp_path = PosixPath('/scratch/basetemp/test_account_is_checked_twice_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c0ca587efd0>
+
+    def test_account_is_checked_twice_before_spawn(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        events: list[str] = []
+        home = tmp_path / "home"
+        home.mkdir(mode=0o700)
+        private = home / ".claude"
+        private.mkdir(mode=0o700)
+        auth = private / ".credentials.json"
+        auth.write_bytes(b"fixture")
+        auth.chmod(0o600)
+        entries = (
+            helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+            helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+        )
+        launch = helper.Launch("claude_cli", 1101, tmp_path / "binary", home, "a" * 64, 1000, entries)
+    
+        class Policy:
+            def resolve(self, _request: bytes) -> helper.Launch:
+                return launch
+    
+            def verify_tree(self, _launch: helper.Launch) -> None:
+                events.append("verify")
+    
+            def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+                return helper.Invocation((), (), b"", b"", b"")
+    
+        monkeypatch.setattr(helper, "_root_main", lambda: None)
+        monkeypatch.setattr(helper, "_peer", lambda _connection: None)
+        monkeypatch.setattr(helper, "_receive_request", lambda *_args: b"")
+        monkeypatch.setattr(helper, "_root_file", lambda _path: None)
+        monkeypatch.setattr(helper, "_directory", lambda *_args: None)
+        monkeypatch.setattr(helper, "_root_parents", lambda _path: None)
+        monkeypatch.setattr(helper, "_sweep_orphans", lambda *_args: None)
+        monkeypatch.setattr(
+            helper,
+            "_stage",
+            lambda _root, _uid: helper.RunPaths(
+                tmp_path / "run", tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd"
+            ),
+        )
+        monkeypatch.setattr(helper, "_invocation", lambda *_args: None)
+        monkeypatch.setattr(helper, "_finish_stage", lambda **_kwargs: None)
+        original = helper._account_refusal
+    
+        def checked(home_path: Path, rows: tuple[helper.AccountEntry, ...], uid: int) -> str | None:
+            events.append("account")
+            return original(home_path, rows, uid)
+    
+        monkeypatch.setattr(helper, "_account_refusal", checked)
+    
+        def stop(*_args: object) -> None:
+            events.append("spawn")
+            raise helper.HelperError("stop")
+    
+        monkeypatch.setattr(helper, "_spawn", stop)
+>       with _SocketPair() as pair, pytest.raises(helper.HelperError, match="stop"):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'stop'
+E         Actual message: 'account entry mode is wider than the custody modes'
+
+tests/unit/deploy/test_brain_spawn_helper.py:942: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn
+3 failed, 31 passed in 23.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T01:52:41.248049+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100604, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1645, \"directories\": 165, \"skipped\": 0}", "files": 1645, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 25.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 31}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact", "kind": "failed", "fingerprint": "e72f1d7a8d9d8d2727eecb146f51b710f33a2b2c1d3e5d7f9a54717e0b03c6bc", "lines": ["E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes"]}, {"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink", "kind": "failed", "fingerprint": "e72f1d7a8d9d8d2727eecb146f51b710f33a2b2c1d3e5d7f9a54717e0b03c6bc", "lines": ["E           deploy.router.brain_spawn_helper.HelperError: account entry mode is wider than the custody modes"]}, {"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn", "kind": "failed", "fingerprint": "a6fb3d2964db06af40ddf43c734dad640573be0ef3e11aabbf0c37c2726691f1", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'stop'", "E         Actual message: 'account entry mode is wider than the custody modes'"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact
+  - failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink
+  - failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_is_checked_twice_before_spawn
+RED P6-HELPER-R5-A: pytest-A: 4 finding(s)

@@ -1,11 +1,11 @@
 {
-  "status": "OPEN_IR14_ACCOUNT_PUBLISHER_RECOVERY_AND_PHASE_ACCEPTANCE",
-  "at_utc": "2026-10-30T16:35:19.856463+00:00",
+  "status": "OPEN_IR15_FACTORY_LIFECYCLE_AND_ROOT_CLOCK_NATIVE_POSITIVE_RED",
+  "at_utc": "2026-10-30T17:22:06.968262+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
-  "scope": "SAME independent continuing Phase6 integrated batch: new actual Core/IMAGE/SafeBox account-clock production composition, production test boundaries, closed25 IMAGE context and cleanup production bypass. IR01-13 retained CLOSED; new Core publisher IR14 OPEN. Authored cleanup test898a excluded from self-independent review. Focused native evidence only; no wholePhase6, merge or release acceptance.",
-  "reviewed_source_head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
-  "observed_tip": "a61 native frozen source matches all24 inspected held inputs; new test-only21fd fixture binding inspected separately; ROOT final integration head not yet supplied",
+  "scope": "SAME independent continuing Phase6 integrated batch. IR01-14 source findings individually CLOSED on bounded exact evidence; IR15 actual factory orphan lifecycle OPEN/provisional native, RootCLOCK actual positive RED unclosed. Separate external source bridge qualifies actual28fARM29 without rewriting original UNQUAL wrapper or raw. No self-independent cleanup898a test approval; no whole6/merge/release acceptance.",
+  "reviewed_source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+  "observed_tip": "Immutablee282 atomic source reviewed;28fARM source bridge independently qualified separately. Any current owner IR15/clock WIP excluded.",
   "source_pins": {
     "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
     "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
@@ -85,14 +85,15 @@
     "tests/unit/service/test_brain_guarded_clock.py": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
     "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
     "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
-    "src/trader/sys/service/brain_account_context.py": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442",
+    "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
     "deploy/router/brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
     "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
     "src/trader_safebox/attestd/identity.py": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
     "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
     "tests/unit/service/test_brain_account_production.py": "21fd41e3222d20d00992c2828343e2ffbaecf1ca28b80e53556e75a9a4e7e103",
     "tests/unit/deploy/test_brain_account_composition.py": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
-    "tests/safebox/attestd/test_production_inputs.py": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f"
+    "tests/safebox/attestd/test_production_inputs.py": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f",
+    "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6"
   },
   "issues": [
     {
@@ -580,7 +581,7 @@
     {
       "id": "P6-IR-14",
       "severity": "MAJOR",
-      "status": "OPEN_SOURCE_FINDING_CAUSAL_NATIVE_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain_account_context.py",
       "lines": [
         341,
@@ -619,14 +620,123 @@
           "effect": "Restart creates an empty volatile signin map and bind_login_contexts performs no owned permit recovery."
         }
       ],
-      "scope_note": "New Core publisher scope; old IR12 IMAGE coordinator/runtime-policy atomic closure remains CLOSED. Availability/recovery finding, not evidence of authorization bypass or completed signin.",
-      "minimal_fix": "Use genuine atomic no-replace publication with target nlink1 while retaining mount/custody/journal/clock/no-overwrite guards. Recovery may retire only a fully validated permit matching actual durable provider/account/session/add/admin journal ownership and protected same-inode leftovers. Adoption needs a genuine recovered session owner, absent today. Foreign/malformed/mismatching/unsafe artifacts remain HELD. No replay of SIGNIN_START or arbitrary stale JSON deletion.",
+      "scope_note": "CLOSED only atomic nlink2 publication finding. IR15 actual factory ordinary nlink1 orphan lifecycle and deterministic PID/sequence leftover debt remain OPEN. Direct saved-SID retirement test is not production startup recovery. No whole6/ARM current-source/full gate/release approval.",
+      "minimal_fix": "Implemented genuine atomic no-replace renameat2, without overwriting existing permit or adopting legacy artifacts.",
       "owner": "ROOT accepted provisional IR14 and is claiming NEW test_brain_context_crash.py only; production0edda read-only pending actual causal baseline.",
       "required_checks": [
-        "Actual fork/SIGKILL baseline immediately after genuine link before unlink, same protected filesystem+journal, exact source pins and preserved failure.",
-        "Owned permit safe recovery/retirement plus genuine new publication positive after restart; foreign/malformed/symlink/unowned-hardlink/lineage mismatch must remain HELD.",
-        "Review minimal actual repair and affected native source/input proof; no pass or recovery implementation inferred now."
+        "IR14 causal/component source and native16 qualification satisfied at frozene282.",
+        "Current architecture/native target/full phase gates still mandatory; no automatic reuse of older28f ARM run for07b8 source.",
+        "IR15 actual factory recovery remains OPEN and separately requires genuine causal/native caller proof."
+      ],
+      "causal_baseline": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-baseline-83f\\P6-IR14-BASELINE-83f-result.json",
+        "sha256": "8e0f7624f14094e90bf3ef794a228b751b158ce2a238bd37f5e852ae45e75cfb",
+        "head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+        "archive_sha256": "6d5c5b4838036dc8101d46d13baac86a6fa13153dadf7dfa9c3b44402c70a263",
+        "files": 2014,
+        "outcomes": {
+          "failed": 1,
+          "passed": 3
+        },
+        "raw_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f",
+        "original_failure_retained": true
+      },
+      "repaired_source_sha256": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+      "repaired_test_sha256": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+      "repaired_lines": [
+        360,
+        584,
+        590,
+        591,
+        600
+      ],
+      "reason": "Linux renameat2(RENAME_NOREPLACE=1) atomically moves own private temp to final target without second alias/overwrite. Correct C ABI argtypes/restype; missing symbol/nonzero return fail HELD, no fallback. Existing custody/mount/native identity/clock/cap/nlink1/no-replacement/fsync checks held. Independent whole-module AST exact after only declared ctypes+flag+helper and publish link/unlink replacement; test whole AST held except real syscall boundary hook. Actual original83f1FAIL3PASS86f27 preserved, repaired e2824new+12affected B16PASSa126. Unsafe legacy hardlinks stay HELD.",
+      "evidence": [
+        "IR14_actual_original_RED83f",
+        "IR14_atomic_repair_e282_B16"
       ]
+    },
+    {
+      "id": "P6-IR-15",
+      "severity": "MAJOR",
+      "status": "OPEN_PROVISIONAL_SOURCE_LIFECYCLE_FINDING_NATIVE_BASELINE_PENDING",
+      "path": "src/trader/sys/service/brain.py",
+      "lines": [
+        291,
+        305,
+        306,
+        307,
+        309,
+        310
+      ],
+      "reviewed_source_sha256": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+      "finding": "Actual production Core factory has no caller to retire/recover an owned fixed login permit after restart. A fully completed valid nlink1 permit survives SIGKILL while Runtime loses volatile pending signin state. Later genuine HUMAN SIGNIN_START cannot replace it, even after expiry.",
+      "causal_composition": [
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "sha256": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
+          "lines": [
+            461,
+            469,
+            480,
+            487,
+            788,
+            792,
+            1396
+          ],
+          "effect": "New runtime starts with empty _signins. Binding only assigns retirement owner. Retirement requires old volatile views; CANCEL rejects absent view, and graceful close only visits known current views."
+        },
+        {
+          "path": "src/trader/sys/service/brain_account_context.py",
+          "sha256": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442",
+          "lines": [
+            48,
+            341,
+            557,
+            567,
+            575,
+            580
+          ],
+          "effect": "Fixed login/<provider>.json must be absent for publication. Expiry never removes it. retire_login requires trusted caller to supply matching old SID; no startup recovery exists in this reviewed source."
+        },
+        {
+          "path": "src/trader/sys/service/brain_admin.py",
+          "sha256": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+          "lines": [
+            859,
+            860,
+            968,
+            969,
+            970
+          ],
+          "effect": "CANCEL relies on missing runtime view. Fresh START appends genuine record then finds old target and refuses without relay."
+        }
+      ],
+      "distinction": "IR14 is link/unlink nlink2 atomic publication. Atomic prevention can close IR14 independently while ordinary completed nlink1 orphan still blocks production startup lifecycle. Direct exact-owner helper retirement is not the missing factory caller. No authorization bypass or completed signin claimed.",
+      "existing_test_limit": {
+        "path": "tests/unit/service/test_brain_context_crash.py",
+        "sha256": "7730c5adbaf025eb7290f52d2b83c4b07884183c094b1466a3e40ffc0d3c4407",
+        "lines": [
+          267,
+          270,
+          271,
+          273,
+          274
+        ],
+        "assessment": "_restart_exact directly calls new publisher.retire_login(P,savedOldSID), then publishes a new journaled session. Meaningful atomic/exact-owner component oracle, but it supplies old state absent from real factory; no production lifecycle pass."
+      },
+      "minimal_safe_contract": [
+        "After exclusive actual BrainJournal.open and before Admin/server admission, a real publisher recovery caller inspects only fixed closed provider login filenames using existing nofollow/Core-owner/nlink1/fixed-mount/path-inode custody fences.",
+        "Strict canonical permit must correlate with actual replayed SIGNIN_START hash/type/provider/account, genuine matching ACCOUNT_ADD hash/type/order/account ownership, and SID derived from an actual prior mint tip with only journal-owned rollover records in between. Embedded JSON/hash strings alone do not prove origin.",
+        "Revoke/retire only that proven orphan under same-inode before unlink and fsync. Do not restore _SignIn, synthesize START/CANCEL/code, claim signed-in or claim old CLI cleanup. Old process cleanup requires its own genuine owner proof.",
+        "Expired TTL/old boot or domain may be historical revocation evidence after durable ownership proof; never fresh launch authority. Ambiguous origin/custody/lineage stays byte-preserved with explicit fixed startup HELD debt before admission. No arbitrary stale-target deletion, overwrite or retry adoption."
+      ],
+      "required_checks": [
+        "TEST-FIRST actual factory lifecycle after fully completed nlink1 publication and real Core child crash, same actual journal/filesystem. New production_brain must invoke recovery itself; no test-only direct retire_login(oldSID) shortcut. Only a new explicit HUMAN action may start/publish later session.",
+        "Mismatching genuine journal/provider/account/SID/add hash, malformed/symlink/hardlink/changed-inode candidates remain HELD unchanged. Expired/oldboot revocation semantics explicit.",
+        "Source+actual causal/native proof required before closure. Until then keep explicit lifecycle debt OPEN; focused component acceptance cannot close wholePhase6."
+      ],
+      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only."
     }
   ],
   "new_confirmed_source_findings": [
@@ -713,7 +823,7 @@
     {
       "id": "P6-IR-14",
       "severity": "MAJOR",
-      "status": "OPEN_SOURCE_FINDING_CAUSAL_NATIVE_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain_account_context.py",
       "lines": [
         341,
@@ -752,14 +862,123 @@
           "effect": "Restart creates an empty volatile signin map and bind_login_contexts performs no owned permit recovery."
         }
       ],
-      "scope_note": "New Core publisher scope; old IR12 IMAGE coordinator/runtime-policy atomic closure remains CLOSED. Availability/recovery finding, not evidence of authorization bypass or completed signin.",
-      "minimal_fix": "Use genuine atomic no-replace publication with target nlink1 while retaining mount/custody/journal/clock/no-overwrite guards. Recovery may retire only a fully validated permit matching actual durable provider/account/session/add/admin journal ownership and protected same-inode leftovers. Adoption needs a genuine recovered session owner, absent today. Foreign/malformed/mismatching/unsafe artifacts remain HELD. No replay of SIGNIN_START or arbitrary stale JSON deletion.",
+      "scope_note": "CLOSED only atomic nlink2 publication finding. IR15 actual factory ordinary nlink1 orphan lifecycle and deterministic PID/sequence leftover debt remain OPEN. Direct saved-SID retirement test is not production startup recovery. No whole6/ARM current-source/full gate/release approval.",
+      "minimal_fix": "Implemented genuine atomic no-replace renameat2, without overwriting existing permit or adopting legacy artifacts.",
       "owner": "ROOT accepted provisional IR14 and is claiming NEW test_brain_context_crash.py only; production0edda read-only pending actual causal baseline.",
       "required_checks": [
-        "Actual fork/SIGKILL baseline immediately after genuine link before unlink, same protected filesystem+journal, exact source pins and preserved failure.",
-        "Owned permit safe recovery/retirement plus genuine new publication positive after restart; foreign/malformed/symlink/unowned-hardlink/lineage mismatch must remain HELD.",
-        "Review minimal actual repair and affected native source/input proof; no pass or recovery implementation inferred now."
+        "IR14 causal/component source and native16 qualification satisfied at frozene282.",
+        "Current architecture/native target/full phase gates still mandatory; no automatic reuse of older28f ARM run for07b8 source.",
+        "IR15 actual factory recovery remains OPEN and separately requires genuine causal/native caller proof."
+      ],
+      "causal_baseline": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-baseline-83f\\P6-IR14-BASELINE-83f-result.json",
+        "sha256": "8e0f7624f14094e90bf3ef794a228b751b158ce2a238bd37f5e852ae45e75cfb",
+        "head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+        "archive_sha256": "6d5c5b4838036dc8101d46d13baac86a6fa13153dadf7dfa9c3b44402c70a263",
+        "files": 2014,
+        "outcomes": {
+          "failed": 1,
+          "passed": 3
+        },
+        "raw_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f",
+        "original_failure_retained": true
+      },
+      "repaired_source_sha256": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+      "repaired_test_sha256": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+      "repaired_lines": [
+        360,
+        584,
+        590,
+        591,
+        600
+      ],
+      "reason": "Linux renameat2(RENAME_NOREPLACE=1) atomically moves own private temp to final target without second alias/overwrite. Correct C ABI argtypes/restype; missing symbol/nonzero return fail HELD, no fallback. Existing custody/mount/native identity/clock/cap/nlink1/no-replacement/fsync checks held. Independent whole-module AST exact after only declared ctypes+flag+helper and publish link/unlink replacement; test whole AST held except real syscall boundary hook. Actual original83f1FAIL3PASS86f27 preserved, repaired e2824new+12affected B16PASSa126. Unsafe legacy hardlinks stay HELD.",
+      "evidence": [
+        "IR14_actual_original_RED83f",
+        "IR14_atomic_repair_e282_B16"
       ]
+    },
+    {
+      "id": "P6-IR-15",
+      "severity": "MAJOR",
+      "status": "OPEN_PROVISIONAL_SOURCE_LIFECYCLE_FINDING_NATIVE_BASELINE_PENDING",
+      "path": "src/trader/sys/service/brain.py",
+      "lines": [
+        291,
+        305,
+        306,
+        307,
+        309,
+        310
+      ],
+      "reviewed_source_sha256": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+      "finding": "Actual production Core factory has no caller to retire/recover an owned fixed login permit after restart. A fully completed valid nlink1 permit survives SIGKILL while Runtime loses volatile pending signin state. Later genuine HUMAN SIGNIN_START cannot replace it, even after expiry.",
+      "causal_composition": [
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "sha256": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
+          "lines": [
+            461,
+            469,
+            480,
+            487,
+            788,
+            792,
+            1396
+          ],
+          "effect": "New runtime starts with empty _signins. Binding only assigns retirement owner. Retirement requires old volatile views; CANCEL rejects absent view, and graceful close only visits known current views."
+        },
+        {
+          "path": "src/trader/sys/service/brain_account_context.py",
+          "sha256": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442",
+          "lines": [
+            48,
+            341,
+            557,
+            567,
+            575,
+            580
+          ],
+          "effect": "Fixed login/<provider>.json must be absent for publication. Expiry never removes it. retire_login requires trusted caller to supply matching old SID; no startup recovery exists in this reviewed source."
+        },
+        {
+          "path": "src/trader/sys/service/brain_admin.py",
+          "sha256": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+          "lines": [
+            859,
+            860,
+            968,
+            969,
+            970
+          ],
+          "effect": "CANCEL relies on missing runtime view. Fresh START appends genuine record then finds old target and refuses without relay."
+        }
+      ],
+      "distinction": "IR14 is link/unlink nlink2 atomic publication. Atomic prevention can close IR14 independently while ordinary completed nlink1 orphan still blocks production startup lifecycle. Direct exact-owner helper retirement is not the missing factory caller. No authorization bypass or completed signin claimed.",
+      "existing_test_limit": {
+        "path": "tests/unit/service/test_brain_context_crash.py",
+        "sha256": "7730c5adbaf025eb7290f52d2b83c4b07884183c094b1466a3e40ffc0d3c4407",
+        "lines": [
+          267,
+          270,
+          271,
+          273,
+          274
+        ],
+        "assessment": "_restart_exact directly calls new publisher.retire_login(P,savedOldSID), then publishes a new journaled session. Meaningful atomic/exact-owner component oracle, but it supplies old state absent from real factory; no production lifecycle pass."
+      },
+      "minimal_safe_contract": [
+        "After exclusive actual BrainJournal.open and before Admin/server admission, a real publisher recovery caller inspects only fixed closed provider login filenames using existing nofollow/Core-owner/nlink1/fixed-mount/path-inode custody fences.",
+        "Strict canonical permit must correlate with actual replayed SIGNIN_START hash/type/provider/account, genuine matching ACCOUNT_ADD hash/type/order/account ownership, and SID derived from an actual prior mint tip with only journal-owned rollover records in between. Embedded JSON/hash strings alone do not prove origin.",
+        "Revoke/retire only that proven orphan under same-inode before unlink and fsync. Do not restore _SignIn, synthesize START/CANCEL/code, claim signed-in or claim old CLI cleanup. Old process cleanup requires its own genuine owner proof.",
+        "Expired TTL/old boot or domain may be historical revocation evidence after durable ownership proof; never fresh launch authority. Ambiguous origin/custody/lineage stays byte-preserved with explicit fixed startup HELD debt before admission. No arbitrary stale-target deletion, overwrite or retry adoption."
+      ],
+      "required_checks": [
+        "TEST-FIRST actual factory lifecycle after fully completed nlink1 publication and real Core child crash, same actual journal/filesystem. New production_brain must invoke recovery itself; no test-only direct retire_login(oldSID) shortcut. Only a new explicit HUMAN action may start/publish later session.",
+        "Mismatching genuine journal/provider/account/SID/add hash, malformed/symlink/hardlink/changed-inode candidates remain HELD unchanged. Expired/oldboot revocation semantics explicit.",
+        "Source+actual causal/native proof required before closure. Until then keep explicit lifecycle debt OPEN; focused component acceptance cannot close wholePhase6."
+      ],
+      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only."
     }
   ],
   "input_qualification": {
@@ -1036,11 +1255,12 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
-    "Close new Core publisher IR14 with actual retained causal fork/SIGKILL baseline, minimal safe owned recovery/atomic publication repair and exact-source affected native proof; no stale JSON overwrite/adoption/replay.",
-    "Preserve IR01-13 original failures/closures. Qualify only two failed Core sync-witness params after exact test-only repair; retain unaffected passes when inputs held. Authored cleanup898a requires external independent test assessment; this reviewer approves no own test.",
-    "Genuine confirmed charter/global approval/HUMAN model selection/maxbytes, same-account STATUS/canary/logout/remove, live SI5/SI7 registrations and full SI9 confirmedpublisher remain OPEN/expected HELD where absent. Constructors are not that authority.",
-    "Actual Core1001/attestd1120/root helper cross-container startup and native clock/P0/proc permission/current-domain/RO-RW distinct export/HOME custody proofs remain required. B62/35/30/9/52 and production41 are focused only.",
-    "Refresh current SafeBox signed payload/runtime closure/program wheels/context/image; complete native RouterOS ARM trader-test, authoritative full gates/mutation/phase acceptance, current-main/dependency integration, final same-batch input proof, verified merges and release/deploy. Whole6 OPEN; merge_readyfalse."
+    "IR01-14 causal source closures retained, including exact atomic07b8/e282B16. IR15 actual factory ordinary nlink1 orphan recovery and private deterministic PID/sequence temp residue lifecycle remain OPEN; no direct saved-SID shortcut can prove factory recovery.",
+    "Diagnose actual RootCLOCK peer positive RED b557 with bounded owner-controlled causal proof. Exit/wrongUID negatives and cleanup are qualified controls only; no exact errno or successful Root1120/P0 native clock inferred. No capability or proc guard waiver.",
+    "ARM actual28f failed29 cases qualified through separate explicit external source bridge417a. Original wrapper553f remains UNQUAL and raw35dc preserved. This evidence does not apply automatically to later e282 or IR15 changes.",
+    "Core witness failed2 qualified B2; original firstRED preserved. This reviewer excludes authored cleanup898a test from self-independent approval. Actual25 source caller/context and final post-freeze metadata inputs require their actual qualification without limit waiver.",
+    "Genuine confirmed charter/global approval/HUMAN model selection/maxbytes, same-account STATUS/canary/logout/remove, live SI5/SI7 registrations/full SI9 confirmedpublisher remain OPEN/expected HELD where absent. Actual Core1001/attestd1120/root cross-container P0/proc/domain/RO-RW/export/HOME startup acceptance still required.",
+    "Current signed payload/runtime closure/program wheels/context/image, native RouterOS ARM current-source checks, authoritative full gates/mutation/phase acceptance, current-main/dependency integration, final same-batch proof, verified merges and release/deploy remain OPEN; merge_readyfalse."
   ],
   "historical_failures_preserved": {
     "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
@@ -1055,7 +1275,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "Read-only actual account-clock composition, direct frozen a61 byte comparisons and test-only21fd AST proof; no tests/native/project imports/Git/source mutation. Prior IR01-13 retained.",
+    "source_reads": "Immutablee282 atomic+unchanged-test AST proof, actualB16; immutable28f official runner/source/ZIP/pack/job/locks/summary/raw and externalwrapper bridge; actualRootCLOCK3defaultcapsRED. No Git commands/native/test/source edits.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -1066,17 +1286,23 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-c9020a2f.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir13-repair-889cd9b3.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-account-composition-40889c14.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-login-lifecycle-fd00da1c.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-lifecycle-status-4bed3e85.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-atomic-arm-bridge-57e6b3e6.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
   "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
-  "reviewed_production_source_head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+  "reviewed_production_source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
   "prior_review": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-account-composition-40889c14.json",
-    "sha256": "40889c14c8490ab4f0cbe892ebcb72d643f3db92568aab9673873c4f7d047722",
-    "anchor": "00eacaafce0ec69a2a49b43537487d230f9b5fdd",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-atomic-arm-bridge-57e6b3e6.json",
+    "sha256": "57e6b3e63c5dd52d5a7d1c3748e9af67708d68b3c22472a9d06a0d20d6dab817",
     "preserved_exact": true
   },
   "continuation_evidence": {
@@ -1639,20 +1865,32 @@
   ],
   "open_actual_failures": [
     {
-      "id": "PRODUCTION_CORE_FSYNC_WITNESS_FIRST",
-      "status": "OPEN_TESTONLY_REPAIR_NATIVE_PENDING",
-      "source_head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
-      "raw_sha256": "2f829cb7d194bbdf95691136cd5d2b07ebd43c937a026f7b0b218baf49805459",
-      "actual_outcome": "41PASS2FAIL; original cohort remains RED",
-      "path": "tests/unit/service/test_brain_account_production.py",
-      "lines": [
-        208,
-        227,
-        298,
-        299
-      ],
-      "cause": "Actual captured journal._sync not observed by patching os.fsync only; current one-binding repair21fd statically reviewed, native not yet received.",
-      "owner": "ROOT existing coreworker test-only sync lease"
+      "id": "ROOT_CLOCK_PEER_POSITIVE_FIRST",
+      "status": "OPEN_ACTUAL_RED_CAUSE_NOT_YET_DIAGNOSED",
+      "path": "deploy/router/brain_clock_probe.py",
+      "source_sha256": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
+      "source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\P6-ROOT-CLOCK3-FIRST-e282\\result.json",
+      "receipt_sha256": "b6ab231048e6a46261768e2fdc46dade01593318ac8d5606f694f67da66ba58c",
+      "raw_sha256": "b55768bd13fd5260dcda4de8f01e9e0219db23c03fa22953af271e25ca65dbed",
+      "actual_outcome": "Root CLOCK peer positive raises fixed ClockProbeHeldError; exit/wrong-uid negatives PASS. Overall exit1, never positive acceptance.",
+      "native_context": {
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "UID": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "extra_capabilities": [],
+        "source_ZIP_manifest_image_held": true,
+        "no_owned_children": true,
+        "no_abstract_fixtures": true,
+        "matching_container_ids_after": [],
+        "protected_coordinator2449_held": true
+      },
+      "diagnostic_limit": "No exact errno or failed native operation inferred from broad fixed HELD exception. ROOT owns causal bounded diagnosis; no permission/capability/guard waiver by reviewer."
     }
   ],
   "resolved_actual_failures": [
@@ -1732,6 +1970,50 @@
         "IR13_actual_repair_B4"
       ],
       "old_failure_preserved": true
+    },
+    {
+      "id": "PRODUCTION_CORE_FSYNC_WITNESS_FIRST",
+      "status": "CLOSED_TEST_INSTRUMENTATION_REPAIR_FOCUSED_ONLY",
+      "source_head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+      "raw_sha256": "2f829cb7d194bbdf95691136cd5d2b07ebd43c937a026f7b0b218baf49805459",
+      "actual_outcome": "41PASS2FAIL; original cohort remains RED",
+      "path": "tests/unit/service/test_brain_account_production.py",
+      "lines": [
+        208,
+        227,
+        298,
+        299
+      ],
+      "cause": "Actual captured journal._sync not observed by patching os.fsync only; current one-binding repair21fd statically reviewed, native not yet received.",
+      "owner": "ROOT existing coreworker test-only sync lease",
+      "repair_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-core-tests\\fixture-sync-repair\\native-976\\P6-CORE-FSYNC-FAILED2-976-result.json",
+      "repair_receipt_sha256": "e937a7ececc4421de2903ad5602d4c872814716e6d17518fb9d6beb58d4297c1",
+      "repair_head": "976a3479011285dbffa1e935f53a3074105c38bd",
+      "repair_archive_sha256": "dc8d816f18eac901b551b31aab4c1e04ad7b9974340945e5640f5793fc577c5d",
+      "repair_outcomes": {
+        "passed": 2
+      },
+      "repair_raw_sha256": "727396274964f8558f59905f63e438539e6c94fe9339badb688da917267e1a2a",
+      "qualification": "Only both failed parameters qualified on exact21fd; original41PASS2FAIL remains retained RED; no full gate upgrade."
+    },
+    {
+      "id": "P6-IR-14",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+      "source_pins": {
+        "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+        "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+        "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+        "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197"
+      },
+      "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-atomic-e282\\P6-IR14-ATOMIC-NEW-AFFECTED-e282-result.json",
+      "receipt_sha256": "cd8623adc8712b67317d0fdafd7a887c9d4857dda1f3a6c9120ebd716989c224",
+      "raw_sha256": "a126f9c385a99b394056bdc331abfbe482303ab37e94701dc05e962e7fc0e4fd",
+      "outcomes": {
+        "passed": 16
+      },
+      "original_RED_raw_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f",
+      "limit": "Atomic scope only; IR15/factory/gates/whole6 open"
     }
   ],
   "review_history": [
@@ -1794,6 +2076,38 @@
         "P6-IR-14"
       ],
       "authored_test_exclusion": "cleanup898a"
+    },
+    {
+      "at_utc": "2026-10-30T17:02:07.301828+00:00",
+      "prior_sha256": "fd00da1cec82d4bde6b0248d829b2e3575b6073b3033d8fdeb88a7f525c4a7e6",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-login-lifecycle-fd00da1c.json",
+      "source_head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+      "new_findings": [
+        "P6-IR-15"
+      ],
+      "status": "OPEN_IR14_ATOMIC_REPAIR_AND_IR15_PRODUCTION_LOGIN_RESTART_LIFECYCLE"
+    },
+    {
+      "at_utc": "2026-10-30T17:02:43.585038+00:00",
+      "prior_sha256": "4bed3e85fbe85d54b93edf2c6f1abf9a5e758c61e7a4b9825c521b46b95933f9",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-lifecycle-status-4bed3e85.json",
+      "change": "Replace superseded current witness-native-pending claims with actual976 B2 focused qualification; preserve originala61 RED and all lifecycle debt."
+    },
+    {
+      "at_utc": "2026-10-30T17:22:06.968262+00:00",
+      "prior_sha256": "57e6b3e63c5dd52d5a7d1c3748e9af67708d68b3c22472a9d06a0d20d6dab817",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-atomic-arm-bridge-57e6b3e6.json",
+      "status": "OPEN_IR15_FACTORY_LIFECYCLE_AND_ROOT_CLOCK_NATIVE_POSITIVE_RED",
+      "closed_findings": [
+        "P6-IR-14"
+      ],
+      "open_findings": [
+        "P6-IR-15"
+      ],
+      "new_actual_RED": [
+        "ROOT_CLOCK_PEER_POSITIVE_FIRST"
+      ],
+      "external_ARMbridge": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json"
     }
   ],
   "current_continuation_evidence": {
@@ -2190,11 +2504,24 @@
       "before_sha256": "b6625f372d36c55990fd18248ce63803e09ee828e7b71c8c392c6f749f11e9f0",
       "after_sha256": "21fd41e3222d20d00992c2828343e2ffbaecf1ca28b80e53556e75a9a4e7e103",
       "whole_AST_exact_after_removing_one_import_and_one_witness_binding": true,
-      "native_status": "UNRUN at review write; no repaired pass inferred"
+      "native_status": "QUALIFIED_FOCUSED_B2 on976 source2013 ZIPdc8d; raw727396274964f8558f59905f63e438539e6c94fe9339badb688da917267e1a2a. Actual two failed parameters only, originala61 first41PASS2FAIL preserved RED."
     },
     "provisional_until_ROOT_final_freeze": true,
     "retained_closures": "IR01-13 closed evidence preserved. Guard Core47c/coordinator2449/runtimepolicy965 exact; new changed CLOCK/account call paths independently inspected.",
-    "SafeBox_release_limit": "Old offline B2/root6 is historical on old payload; changed SafeBox/account/identity/runtime/MANIFEST and program/context require current release/export/wheel proof."
+    "SafeBox_release_limit": "Old offline B2/root6 is historical on old payload; changed SafeBox/account/identity/runtime/MANIFEST and program/context require current release/export/wheel proof.",
+    "latest_bounded_atomic_review": {
+      "head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+      "source_pins": {
+        "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+        "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+        "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+        "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197"
+      },
+      "archive_sha256": "cc6c15a7d2dfcc480b291fc01854b88445c1f4fa41ab40669d43f8aafd65484c",
+      "native_B16": "qualifiedfocusedonly",
+      "IR15_owner_WIP_excluded": true
+    },
+    "actual_ARM29_metadata_bridge": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json"
   },
   "new11_review_evidence": {
     "IR08_repaired_B8": {
@@ -2698,7 +3025,7 @@
     "input_qualification": "Retain firstprojection/contextB112 only for exact47fe inputs93aa. IR11B18 qualifies1e640source56b/931 and actualtests; 1e640->40a changes onlyHANDOFF, controlworker, charter and SafeBoxMANIFEST, none are imports/data inputs of the slotcodec/BrainRelease constructor cases. CurrentIR09/10B34 qualifies40a/ecc/4ec includingmanifest. Original109PASS3FAIL,8FAIL10PASS androot2FAIL4PASS remainRED. OldSI5B54 is not automatically inherited across changedLedger/Web.",
     "native_limit": "Final actual repaired receipts read after transition: IR11B18PASS on1e640/b663 raw5914561d, andIR09/10/USERINFOB34PASS on40a/928a raw3f7854f8. Source/ZIP/image held before/after, nofailure/skip/deselection. Only bounded causal findings closed."
   },
-  "source_pins_basis": "Current account-composition pins freshly read and source reviewed; all production/context/guard inputs equal a61. Coretest21fd differs only import+actual journal sync witness binding. Other older entries are retained review history, not a blanket final-tree proof.",
+  "source_pins_basis": "Newest bounded source review is frozene282 Core atomic07b8/test1872. Other retained source-pin entries reflect their prior reviewed sources; current owners WIP and final full integration not preapproved. External ARMbridge applies only exact28f.",
   "ir12_and_live_composition_4df": {
     "reviewed_source_head": "4df8a60a249f7521d8bcb7faa4b040d3febfb24d",
     "native_frozen_files": 1947,
@@ -3532,7 +3859,7 @@
         "src/trader/sys/service/brain_admin.py:924"
       ],
       "assessment": "Factory owns shared actual journal/Clock/native identity reader/publisher, binds invocation and retirement owners. Admin record is durable before publication, then real runner relay; publication refusal latches runtime with no START. Cancellation may clean an existing owned session under global admission debt; post-effect debt prevents APPLIED. No genuine charter/account readiness fabricated.",
-      "open": "IR14 fixed provider permit crash/restart recovery; two first-new native test witness failures retained."
+      "open": "IR14 atomic source now CLOSED at07b8/e282B16. IR15 actual factory orphan-login recovery remains OPEN. Core witness21fd native B2 qualified; original RED retained."
     },
     "IMAGE": {
       "paths": [
@@ -3583,10 +3910,76 @@
       "invalid_fixture_failure": "Earlier BB6e account shape failure before target remains UNQUALIFIED, never causal RED."
     },
     "production_test_review": {
-      "Core": "Meaningful actual journal/file/queue/reopen and retirement controls, explicit synthetic UID1000/HUMAN/runner/native identity DATA. First41PASS2FAIL raw2f829cb7 remains RED. Captured BrainJournal._sync alias at journal.py61 is missed by os.fsync-only witness; test227 indexes empty phases. This is instrumentation failure, not proof product omitted sync. Current21fd adds exactly actual alias witness binding forwarding actual original fsync; wholeAST otherwise held; two failed params native pending.",
+      "Core": "Meaningful actual journal/file/queue/reopen/retirement controls with explicit synthetic UID1000/HUMAN/runner/native identity DATA. Originala61 first41PASS2FAIL raw2f829cb7 preserved RED: imported BrainJournal._sync alias was not observed by os.fsync-only witness and test227 indexed empty phases. Not product sync omission. Repair21fd adds exactly alias witness binding forwarding actual original fsync, wholeAST otherwise held; two failed parameters actually qualified B2 on976/DC8d/raw72739627. No full-suite/gate acceptance inferred.",
       "IMAGE": "Positive composition/acquisition seams explicitly DATA; actual wrongUID/wrongmode negatives remain. Test confirms production factory before listener, no caller authority kwargs.",
       "SafeBox": "Actual producer class graph, real resource FD closure, startup ordering and repeated cancellation cleanup with explicitly DATA release/listener/budget leaves; no operational approval invented."
     },
     "other_findings": "No additional concrete causal defect found in inspected new composition; missing full production/target authority remains required acceptance debt, not implemented by constructor."
+  },
+  "login_restart_lifecycle_review_83f": {
+    "status": "IR15_OPEN_SOURCE_GAP_NATIVE_PENDING",
+    "source_head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+    "source_pins": {
+      "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+      "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
+      "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+      "src/trader/sys/service/brain_account_context.py": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442",
+      "tests/unit/service/test_brain_context_crash.py": "7730c5adbaf025eb7290f52d2b83c4b07884183c094b1466a3e40ffc0d3c4407"
+    },
+    "IR14_original_actual_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-baseline-83f\\P6-IR14-BASELINE-83f-result.json",
+    "IR14_original_actual_receipt_sha256": "8e0f7624f14094e90bf3ef794a228b751b158ce2a238bd37f5e852ae45e75cfb",
+    "IR14_raw_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f",
+    "direct_retire_test_not_factory_acceptance": true,
+    "mutable_atomic_owner_source_excluded": true,
+    "reviewer_source_edits_tests_Git": 0
+  },
+  "Core_fsync_repair_B2": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-core-tests\\fixture-sync-repair\\native-976\\P6-CORE-FSYNC-FAILED2-976-result.json",
+    "sha256": "e937a7ececc4421de2903ad5602d4c872814716e6d17518fb9d6beb58d4297c1",
+    "head": "976a3479011285dbffa1e935f53a3074105c38bd",
+    "archive_sha256": "dc8d816f18eac901b551b31aab4c1e04ad7b9974340945e5640f5793fc577c5d",
+    "raw_sha256": "727396274964f8558f59905f63e438539e6c94fe9339badb688da917267e1a2a",
+    "outcomes": {
+      "passed": 2
+    },
+    "source": "21fd41e3 actual sync alias witness binding; original firstRED retained",
+    "qualified_focused_only": true
+  },
+  "IR14_atomic_review_e282": {
+    "status": "CLOSED_ATOMIC_SOURCE_FINDING_ONLY",
+    "source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+    "archive_sha256": "cc6c15a7d2dfcc480b291fc01854b88445c1f4fa41ab40669d43f8aafd65484c",
+    "files": 2015,
+    "source_pins": {
+      "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+      "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+      "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+      "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197"
+    },
+    "static_packet_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\atomic-source-static.json",
+    "static_packet_sha256": "9197bf6e6092103473a845c3b6fc23be535cdce24020a24898a1b11a60823160",
+    "independent_whole_module_AST_exact_after_declared_atomic_delta": true,
+    "independent_test_whole_AST_exact_except_real_boundary_hook": true,
+    "native_B16_receipt_sha256": "cd8623adc8712b67317d0fdafd7a887c9d4857dda1f3a6c9120ebd716989c224",
+    "native_B16_raw_sha256": "a126f9c385a99b394056bdc331abfbe482303ab37e94701dc05e962e7fc0e4fd",
+    "source_ZIP_image_before_after_held": true,
+    "scope": "Atomic nlink2 only, no future lifecycle caller approval. New Core FFI scope remains subject to ordinary affected architecture/full gates; reviewer grants no scanner/MF/INVARIANT waiver."
+  },
+  "official_ARM_failed29_external_bridge": {
+    "status": "QUALIFIED_FOCUSED_NATIVE_ARM_B29_BY_EXTERNAL_SOURCE_INPUT_BRIDGE",
+    "qualified_focused_only": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json",
+    "sha256": "417aabc3d3cf7675d1e852fae678d95c1fc40b3819e0ad01234ebe71dbc7fbfd",
+    "head": "28f966360659ff3d583c300edf93be84e26fd8ff",
+    "archive_sha256": "4a2f6d82bb6d3f9d6c13b1c0fbd1da7614f7894359cefdf9efb41e9d2f6a820c",
+    "actual_outcomes": {
+      "passed": 29
+    },
+    "raw_sha256": "35dc8ddcf564079b1acaf56c7cc7ac402b0629bb5352a4220d7d4e9350db68d9",
+    "original_wrapper_result_sha256": "553f2cee13b79ffa105a87a017a934f048e108245b991ae00e26c5deab5fe8b6",
+    "original_wrapper_status_retained": "RED_OR_UNQUALIFIED_TARGET / qualifiedfalse",
+    "metadata_literal_retained": "summary.head=unknown",
+    "justification": "All original non-head predicates independently hold. Immutable git_head1465 assumes .git directory and returnsunknown for linked .git file; external executed clean40HEAD+alltrackedSHA+GitZIP before/after assertions plus independently exact ZIP/source/2014-member expectedpack/job/locks close only that metadata gap. Actual official CLI0/strictGREEN/B29/noother/aarch64/3.14.8/testhost.3/cleanuptrue remain unchanged.",
+    "limits": "Exact28f15selectors/29 actual uid1000 synthetic-role cases only. Not e282 atomic/sourceWIP/Root1120/P0/wholephase/merge/release. No rerun or raw rewrite."
   }
 }

@@ -1,0 +1,39 @@
+{
+ "label": "P6-OLD-ACCOUNT-FIXTURE-REPAIR-56e",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T17:20:11.174823+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67312,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.2,
+   "tail": "{\"files\": 2015, \"directories\": 175, \"skipped\": 0}",
+   "files": 2015,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 25
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

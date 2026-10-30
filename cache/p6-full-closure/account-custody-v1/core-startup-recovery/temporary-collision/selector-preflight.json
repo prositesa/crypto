@@ -1,0 +1,35 @@
+{
+  "UTF8_LF": true,
+  "cases": 2,
+  "current_relevant_function_AST": {
+    "_publish": "61a53c04d0e8cfe25521e2dc55b984b2582b6f6c95ce24794b57e36319fa7fd2",
+    "_rename_new": "33d2622f8f04eda3222aebcea3b5ebc48ad5dc0051713408127a424ecc6b5faa",
+    "publish_login": "19981fb63259d400a6836c9a93666812cbb705496c1f7e85331a902ae60f5311"
+  },
+  "held_publish_native_AST_unchanged": true,
+  "parametrize_fields": [],
+  "production_current_sha256": "407156780bebe5b8ba16fd411b96091040da789623fcd7bc33153d5f1e20606b",
+  "read_only_fixture_byte_drift": {},
+  "readonly_validation_worktree_newfile_exists": false,
+  "reserved_request_absent": true,
+  "source_input_drift": {
+    "src/trader/sys/service/brain_account_context.py": {
+      "before": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+      "now": "407156780bebe5b8ba16fd411b96091040da789623fcd7bc33153d5f1e20606b"
+    }
+  },
+  "source_sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e",
+  "state": "AST_SELECTOR_PREFLIGHT_PASS",
+  "tests": [
+    {
+      "cases": 1,
+      "line": 140,
+      "selector": "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary"
+    },
+    {
+      "cases": 1,
+      "line": 212,
+      "selector": "tests/unit/service/test_brain_context_temporary.py::test_native_noreplace_collision_preserves_existing_target_and_owned_source"
+    }
+  ]
+}

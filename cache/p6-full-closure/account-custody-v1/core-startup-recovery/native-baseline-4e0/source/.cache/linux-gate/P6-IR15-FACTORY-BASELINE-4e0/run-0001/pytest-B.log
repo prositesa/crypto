@@ -1,0 +1,433 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_context_startup_recovery.py
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False] _
+
+files = PosixPath('/tmp/br-9mpd1vm8/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-9mpd1vm8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be3408382b0>
+rollover = False
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=rollover)
+        target = files / "login" / f"{P.value}.json"
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=None)
+        proof.update({"case": "proven-old-permit", "restart_exit": exit_code, "restart": restarted})
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+        assert restarted["outcome"] == "FRESH_FACTORY_AND_EXPLICIT_START"
+>       assert restarted["admission"] == [
+            {"boundary": "admin-construction", "old_permit_absent": True},
+            {"boundary": "server-construction", "old_permit_absent": True},
+        ]
+E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]
+E         
+E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}
+E         
+E         Full diff:
+E           [
+E               {
+E                   'boundary': 'admin-construction',
+E         -         'old_permit_absent': True,
+E         ?                              ^^^
+E         +         'old_permit_absent': False,
+E         ?                              ^^^^
+E               },
+E               {
+E                   'boundary': 'server-construction',
+E         -         'old_permit_absent': True,
+E         ?                              ^^^
+E         +         'old_permit_absent': False,
+E         ?                              ^^^^
+E               },
+E           ]
+
+tests/unit/service/test_brain_context_startup_recovery.py:415: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"proven-old-permit","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381293730599030,"dev":94,"full_mode":33060,"gid":1000,"ino":336424,"mtime_ns":1793381293722598598,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381293730599030,"dev":94,"full_mode":33060,"gid":1000,"ino":336424,"mtime_ns":1793381293722598598,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":17,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"expected_new_session_id":"sgn_FVX6VYTAPPW470VZSNRWRNDK63","factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381293730599030,"dev":94,"full_mode":33060,"gid":1000,"ino":336424,"mtime_ns":1793381293722598598,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"new_document":{"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","boot_id":"01234567-0123-4567-89ab-0123456789ab","core_signin_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","expires_mono_ns":301000000000,"format":"brain.account-login-context.v1","issued_mono_ns":1000000000,"provider_id":"claude_cli","runner_uid":1131,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","start_nonce":"0123456789abcdef0123456789abcdef","time_namespace":"kernel-global"},"new_runner_nonce":"ffffffffffffffffffffffffffffffff","new_session_id":null,"new_signin_admin_hash":"4a7df843afff388e5ef26ba8b7ba88d47577f52cc471740803617eab107a262b","no_automatic_start_cancel_or_adoption":true,"no_channel_delivery":true,"old_permit_absent_before_runner_attach":false,"outcome":"FRESH_FACTORY_AND_EXPLICIT_START","owners_released":true,"reply_code":"PENDING_OR_BROKEN","reply_type":"AdminRefusedV2","restart_pid":18,"target_after_explicit_start":{"ctime_ns":1793381293730599030,"dev":94,"full_mode":33060,"gid":1000,"ino":336424,"mtime_ns":1793381293722598598,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True] _
+
+files = PosixPath('/tmp/br-0ivq9y5i/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-0ivq9y5i')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c3ef490>
+rollover = True
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_factory_restart_revokes_durable_login_before_admission_and_new_human_start(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=rollover)
+        target = files / "login" / f"{P.value}.json"
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=None)
+        proof.update({"case": "proven-old-permit", "restart_exit": exit_code, "restart": restarted})
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+        assert restarted["outcome"] == "FRESH_FACTORY_AND_EXPLICIT_START"
+>       assert restarted["admission"] == [
+            {"boundary": "admin-construction", "old_permit_absent": True},
+            {"boundary": "server-construction", "old_permit_absent": True},
+        ]
+E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]
+E         
+E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}
+E         
+E         Full diff:
+E           [
+E               {
+E                   'boundary': 'admin-construction',
+E         -         'old_permit_absent': True,
+E         ?                              ^^^
+E         +         'old_permit_absent': False,
+E         ?                              ^^^^
+E               },
+E               {
+E                   'boundary': 'server-construction',
+E         -         'old_permit_absent': True,
+E         ?                              ^^^
+E         +         'old_permit_absent': False,
+E         ?                              ^^^^
+E               },
+E           ]
+
+tests/unit/service/test_brain_context_startup_recovery.py:415: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"proven-old-permit","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381295030025486,"dev":94,"full_mode":33060,"gid":1000,"ino":336432,"mtime_ns":1793381295014024623,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381295030025486,"dev":94,"full_mode":33060,"gid":1000,"ino":336432,"mtime_ns":1793381295014024623,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"fsync_phases":["journal-fsync","journal-fsync","journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":86401000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":20,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"expected_new_session_id":"sgn_703EMA6ZVFM97D6CK40TBEFWFK","factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381295030025486,"dev":94,"full_mode":33060,"gid":1000,"ino":336432,"mtime_ns":1793381295014024623,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"new_document":{"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","boot_id":"01234567-0123-4567-89ab-0123456789ab","core_signin_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","expires_mono_ns":86701000000000,"format":"brain.account-login-context.v1","issued_mono_ns":86401000000000,"provider_id":"claude_cli","runner_uid":1131,"signin_admin_record_hash":"2e26230f615b027f2970091c1c6162e669a3ab31752748af5ed0cdf9fc1b299b","start_nonce":"0123456789abcdef0123456789abcdef","time_namespace":"kernel-global"},"new_runner_nonce":"ffffffffffffffffffffffffffffffff","new_session_id":null,"new_signin_admin_hash":"f8135fba7dcaf2d5cc49c70aa2659576be00fed3316a09b947c6adeb064d6b0f","no_automatic_start_cancel_or_adoption":true,"no_channel_delivery":true,"old_permit_absent_before_runner_attach":false,"outcome":"FRESH_FACTORY_AND_EXPLICIT_START","owners_released":true,"reply_code":"PENDING_OR_BROKEN","reply_type":"AdminRefusedV2","restart_pid":21,"target_after_explicit_start":{"ctime_ns":1793381295030025486,"dev":94,"full_mode":33060,"gid":1000,"ino":336432,"mtime_ns":1793381295014024623,"nlink":1,"sha256":"5182059068759f39aca880dc0ce07c0e415006aa5de4c1e3e2da03ca9518a221","size":576,"uid":1000}},"restart_exit":0,"rollover":true,"signin_admin_record_hash":"2e26230f615b027f2970091c1c6162e669a3ab31752748af5ed0cdf9fc1b299b","utc_ns":1700086400000000000}
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage] _
+
+files = PosixPath('/tmp/br-23wiclvm/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-23wiclvm')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c54cef0>
+guard = 'admin-lineage'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=False)
+        target = files / "login" / f"{P.value}.json"
+        if guard == "foreign-alias":
+            alias = target.parent / f".account.{proof['publisher_pid']}.foreign"
+            assert not alias.exists()
+            os.link(target, alias)
+            assert target.lstat().st_nlink == alias.lstat().st_nlink == 2
+        else:
+            document = json.loads(target.read_bytes())
+            if guard == "admin-lineage":
+                # A genuine durable ADD hash is not this permit's SIGNIN_START admin.
+                document["signin_admin_record_hash"] = proof["account_add_record_hash"]
+            elif guard == "add-lineage":
+                # A genuine durable SIGNIN_START hash is not the account's ADD lineage.
+                document["account_add_record_hash"] = proof["signin_admin_record_hash"]
+            elif guard == "session":
+                account, different_tip = proof["account_id"], proof["signin_admin_record_hash"]
+                assert type(account) is str
+                assert type(different_tip) is str
+                document["core_signin_session_id"] = signin_session_id_of(P, account, different_tip)
+                assert document["core_signin_session_id"] != proof["old_session_id"]
+            target.chmod(0o600)
+            data = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+            target.write_bytes(b'{"format":\n' if guard == "malformed" else data)
+            target.chmod(0o444)
+            with target.open("rb") as held:
+                os.fsync(held.fileno())
+            if guard != "malformed":
+                # Valid schema/custody, independently invalid durable ownership.
+                assert context._login_document(target.read_bytes()) == document
+        before = _files(target)
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=guard)
+        proof.update(
+            {"case": guard, "guarded_files": before, "restart_exit": exit_code, "restart": restarted}
+        )
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "STARTUP_HELD"
+E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'
+E         
+E         - STARTUP_HELD
+E         + FACTORY_ADMITTED_GUARDED_PERMIT
+
+tests/unit/service/test_brain_context_startup_recovery.py:489: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"admin-lineage","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381296326095494,"dev":94,"full_mode":33060,"gid":1000,"ino":336986,"mtime_ns":1793381296310094624,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381296326095494,"dev":94,"full_mode":33060,"gid":1000,"ino":336986,"mtime_ns":1793381296310094624,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"guarded_files":{"claude_cli.json":{"ctime_ns":1793381296406099849,"dev":94,"full_mode":33060,"gid":1000,"ino":336986,"mtime_ns":1793381296406099849,"nlink":1,"sha256":"f39fb639f971851b39ffba026857571c6f3227a19d60fae7d5fc0f34841ef8bc","size":570,"uid":1000}},"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":23,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381296406099849,"dev":94,"full_mode":33060,"gid":1000,"ino":336986,"mtime_ns":1793381296406099849,"nlink":1,"sha256":"f39fb639f971851b39ffba026857571c6f3227a19d60fae7d5fc0f34841ef8bc","size":570,"uid":1000}},"outcome":"FACTORY_ADMITTED_GUARDED_PERMIT","owners_released":true,"restart_pid":24},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage] _
+
+files = PosixPath('/tmp/br-385_jdn8/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-385_jdn8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c3cd8c0>
+guard = 'add-lineage'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=False)
+        target = files / "login" / f"{P.value}.json"
+        if guard == "foreign-alias":
+            alias = target.parent / f".account.{proof['publisher_pid']}.foreign"
+            assert not alias.exists()
+            os.link(target, alias)
+            assert target.lstat().st_nlink == alias.lstat().st_nlink == 2
+        else:
+            document = json.loads(target.read_bytes())
+            if guard == "admin-lineage":
+                # A genuine durable ADD hash is not this permit's SIGNIN_START admin.
+                document["signin_admin_record_hash"] = proof["account_add_record_hash"]
+            elif guard == "add-lineage":
+                # A genuine durable SIGNIN_START hash is not the account's ADD lineage.
+                document["account_add_record_hash"] = proof["signin_admin_record_hash"]
+            elif guard == "session":
+                account, different_tip = proof["account_id"], proof["signin_admin_record_hash"]
+                assert type(account) is str
+                assert type(different_tip) is str
+                document["core_signin_session_id"] = signin_session_id_of(P, account, different_tip)
+                assert document["core_signin_session_id"] != proof["old_session_id"]
+            target.chmod(0o600)
+            data = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+            target.write_bytes(b'{"format":\n' if guard == "malformed" else data)
+            target.chmod(0o444)
+            with target.open("rb") as held:
+                os.fsync(held.fileno())
+            if guard != "malformed":
+                # Valid schema/custody, independently invalid durable ownership.
+                assert context._login_document(target.read_bytes()) == document
+        before = _files(target)
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=guard)
+        proof.update(
+            {"case": guard, "guarded_files": before, "restart_exit": exit_code, "restart": restarted}
+        )
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "STARTUP_HELD"
+E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'
+E         
+E         - STARTUP_HELD
+E         + FACTORY_ADMITTED_GUARDED_PERMIT
+
+tests/unit/service/test_brain_context_startup_recovery.py:489: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"add-lineage","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381297754173226,"dev":94,"full_mode":33060,"gid":1000,"ino":337477,"mtime_ns":1793381297734172138,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381297754173226,"dev":94,"full_mode":33060,"gid":1000,"ino":337477,"mtime_ns":1793381297734172138,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"guarded_files":{"claude_cli.json":{"ctime_ns":1793381297786174968,"dev":94,"full_mode":33060,"gid":1000,"ino":337477,"mtime_ns":1793381297786174968,"nlink":1,"sha256":"c566a9809c6d97093ab99c7f32eb79aacb9611c7bb432389c6e2d5c0f2b95fa4","size":570,"uid":1000}},"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":26,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381297786174968,"dev":94,"full_mode":33060,"gid":1000,"ino":337477,"mtime_ns":1793381297786174968,"nlink":1,"sha256":"c566a9809c6d97093ab99c7f32eb79aacb9611c7bb432389c6e2d5c0f2b95fa4","size":570,"uid":1000}},"outcome":"FACTORY_ADMITTED_GUARDED_PERMIT","owners_released":true,"restart_pid":27},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session] _
+
+files = PosixPath('/tmp/br-pw5co_bc/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-pw5co_bc')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c3cd150>
+guard = 'session'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=False)
+        target = files / "login" / f"{P.value}.json"
+        if guard == "foreign-alias":
+            alias = target.parent / f".account.{proof['publisher_pid']}.foreign"
+            assert not alias.exists()
+            os.link(target, alias)
+            assert target.lstat().st_nlink == alias.lstat().st_nlink == 2
+        else:
+            document = json.loads(target.read_bytes())
+            if guard == "admin-lineage":
+                # A genuine durable ADD hash is not this permit's SIGNIN_START admin.
+                document["signin_admin_record_hash"] = proof["account_add_record_hash"]
+            elif guard == "add-lineage":
+                # A genuine durable SIGNIN_START hash is not the account's ADD lineage.
+                document["account_add_record_hash"] = proof["signin_admin_record_hash"]
+            elif guard == "session":
+                account, different_tip = proof["account_id"], proof["signin_admin_record_hash"]
+                assert type(account) is str
+                assert type(different_tip) is str
+                document["core_signin_session_id"] = signin_session_id_of(P, account, different_tip)
+                assert document["core_signin_session_id"] != proof["old_session_id"]
+            target.chmod(0o600)
+            data = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+            target.write_bytes(b'{"format":\n' if guard == "malformed" else data)
+            target.chmod(0o444)
+            with target.open("rb") as held:
+                os.fsync(held.fileno())
+            if guard != "malformed":
+                # Valid schema/custody, independently invalid durable ownership.
+                assert context._login_document(target.read_bytes()) == document
+        before = _files(target)
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=guard)
+        proof.update(
+            {"case": guard, "guarded_files": before, "restart_exit": exit_code, "restart": restarted}
+        )
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "STARTUP_HELD"
+E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'
+E         
+E         - STARTUP_HELD
+E         + FACTORY_ADMITTED_GUARDED_PERMIT
+
+tests/unit/service/test_brain_context_startup_recovery.py:489: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"session","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381299038243120,"dev":94,"full_mode":33060,"gid":1000,"ino":337907,"mtime_ns":1793381299026242466,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381299038243120,"dev":94,"full_mode":33060,"gid":1000,"ino":337907,"mtime_ns":1793381299026242466,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"guarded_files":{"claude_cli.json":{"ctime_ns":1793381299078245297,"dev":94,"full_mode":33060,"gid":1000,"ino":337907,"mtime_ns":1793381299074245079,"nlink":1,"sha256":"f6e1d0afc696d5b6c716fa4666e62347f23b21ae1ca8182a89ceb18b20e37de1","size":570,"uid":1000}},"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":29,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381299078245297,"dev":94,"full_mode":33060,"gid":1000,"ino":337907,"mtime_ns":1793381299074245079,"nlink":1,"sha256":"f6e1d0afc696d5b6c716fa4666e62347f23b21ae1ca8182a89ceb18b20e37de1","size":570,"uid":1000}},"outcome":"FACTORY_ADMITTED_GUARDED_PERMIT","owners_released":true,"restart_pid":30},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias] _
+
+files = PosixPath('/tmp/br-gmqs0x2m/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-gmqs0x2m')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c4fc350>
+guard = 'foreign-alias'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=False)
+        target = files / "login" / f"{P.value}.json"
+        if guard == "foreign-alias":
+            alias = target.parent / f".account.{proof['publisher_pid']}.foreign"
+            assert not alias.exists()
+            os.link(target, alias)
+            assert target.lstat().st_nlink == alias.lstat().st_nlink == 2
+        else:
+            document = json.loads(target.read_bytes())
+            if guard == "admin-lineage":
+                # A genuine durable ADD hash is not this permit's SIGNIN_START admin.
+                document["signin_admin_record_hash"] = proof["account_add_record_hash"]
+            elif guard == "add-lineage":
+                # A genuine durable SIGNIN_START hash is not the account's ADD lineage.
+                document["account_add_record_hash"] = proof["signin_admin_record_hash"]
+            elif guard == "session":
+                account, different_tip = proof["account_id"], proof["signin_admin_record_hash"]
+                assert type(account) is str
+                assert type(different_tip) is str
+                document["core_signin_session_id"] = signin_session_id_of(P, account, different_tip)
+                assert document["core_signin_session_id"] != proof["old_session_id"]
+            target.chmod(0o600)
+            data = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+            target.write_bytes(b'{"format":\n' if guard == "malformed" else data)
+            target.chmod(0o444)
+            with target.open("rb") as held:
+                os.fsync(held.fileno())
+            if guard != "malformed":
+                # Valid schema/custody, independently invalid durable ownership.
+                assert context._login_document(target.read_bytes()) == document
+        before = _files(target)
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=guard)
+        proof.update(
+            {"case": guard, "guarded_files": before, "restart_exit": exit_code, "restart": restarted}
+        )
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "STARTUP_HELD"
+E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'
+E         
+E         - STARTUP_HELD
+E         + FACTORY_ADMITTED_GUARDED_PERMIT
+
+tests/unit/service/test_brain_context_startup_recovery.py:489: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"foreign-alias","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381300342314101,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381300342314101,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"guarded_files":{".account.32.foreign":{"ctime_ns":1793381300386316496,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":2,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000},"claude_cli.json":{"ctime_ns":1793381300386316496,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":2,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":32,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"factory_return_old_permit_absent":false,"files_after_close":{".account.32.foreign":{"ctime_ns":1793381300386316496,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":2,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000},"claude_cli.json":{"ctime_ns":1793381300386316496,"dev":94,"full_mode":33060,"gid":1000,"ino":338240,"mtime_ns":1793381300334313666,"nlink":2,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"outcome":"FACTORY_ADMITTED_GUARDED_PERMIT","owners_released":true,"restart_pid":33},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+_ test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed] _
+
+files = PosixPath('/tmp/br-u4nuj81i/synthetic-context-mount')
+tmp_path = PosixPath('/tmp/br-u4nuj81i')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be33c4fdc50>
+guard = 'malformed'
+
+    @pytest.mark.parametrize(
+        "guard", ["admin-lineage", "add-lineage", "session", "foreign-alias", "malformed"]
+    )
+    def test_factory_startup_holds_unproven_login_without_admission_or_file_mutation(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        guard: str,
+    ) -> None:
+        settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
+        proof = _crash(settings, clock, files, rollover=False)
+        target = files / "login" / f"{P.value}.json"
+        if guard == "foreign-alias":
+            alias = target.parent / f".account.{proof['publisher_pid']}.foreign"
+            assert not alias.exists()
+            os.link(target, alias)
+            assert target.lstat().st_nlink == alias.lstat().st_nlink == 2
+        else:
+            document = json.loads(target.read_bytes())
+            if guard == "admin-lineage":
+                # A genuine durable ADD hash is not this permit's SIGNIN_START admin.
+                document["signin_admin_record_hash"] = proof["account_add_record_hash"]
+            elif guard == "add-lineage":
+                # A genuine durable SIGNIN_START hash is not the account's ADD lineage.
+                document["account_add_record_hash"] = proof["signin_admin_record_hash"]
+            elif guard == "session":
+                account, different_tip = proof["account_id"], proof["signin_admin_record_hash"]
+                assert type(account) is str
+                assert type(different_tip) is str
+                document["core_signin_session_id"] = signin_session_id_of(P, account, different_tip)
+                assert document["core_signin_session_id"] != proof["old_session_id"]
+            target.chmod(0o600)
+            data = (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+            target.write_bytes(b'{"format":\n' if guard == "malformed" else data)
+            target.chmod(0o444)
+            with target.open("rb") as held:
+                os.fsync(held.fileno())
+            if guard != "malformed":
+                # Valid schema/custody, independently invalid durable ownership.
+                assert context._login_document(target.read_bytes()) == document
+        before = _files(target)
+        exit_code, restarted = _restart(settings, clock, target, proof, guard=guard)
+        proof.update(
+            {"case": guard, "guarded_files": before, "restart_exit": exit_code, "restart": restarted}
+        )
+        _emit(tmp_path, proof)
+        assert exit_code == 0, restarted
+>       assert restarted["outcome"] == "STARTUP_HELD"
+E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'
+E         
+E         - STARTUP_HELD
+E         + FACTORY_ADMITTED_GUARDED_PERMIT
+
+tests/unit/service/test_brain_context_startup_recovery.py:489: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR15_CAUSAL_PROOF {"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJNRX5R8WSE4ZCYE8Q948XMJD","case":"malformed","directory_profile":"OWNED_TEST_UID_DATA","files_after_kill":{"claude_cli.json":{"ctime_ns":1793381301566380729,"dev":94,"full_mode":33060,"gid":1000,"ino":339260,"mtime_ns":1793381301546379639,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"files_before_kill":{"claude_cli.json":{"ctime_ns":1793381301566380729,"dev":94,"full_mode":33060,"gid":1000,"ino":339260,"mtime_ns":1793381301546379639,"nlink":1,"sha256":"d958d157991fd68805f72d9bd4d191c2c70185f5e0700d53919a0de54cc3e15f","size":570,"uid":1000}},"fsync_phases":["journal-fsync","context-write-after-durable-admin","context-file-fsync","context-directory-fsync","journal-fsync"],"guarded_files":{"claude_cli.json":{"ctime_ns":1793381301594382252,"dev":94,"full_mode":33060,"gid":1000,"ino":339260,"mtime_ns":1793381301594382252,"nlink":1,"sha256":"56f645df4814d15663c134a4b83fd6d40711272ffcbe36c43fb4ef15593724c6","size":11,"uid":1000}},"mint_tip":"9bc4fb8740e8d60de83a7f61b655e6af076ed19af9d3aa7c581de4aa9bd81498","mono_ns":1000000000,"old_nonce":"0123456789abcdef0123456789abcdef","old_session_id":"sgn_C3XXJHTACQXCPQV0CPV7Q93PCX","outcome":"FULLY_PUBLISHED_AND_FSYNCED","production_core1001_ro_p0_delivery_or_old_cli_cleanup_proof":false,"publisher_pid":35,"raw_wait_status":9,"restart":{"admission":[{"boundary":"admin-construction","old_permit_absent":false},{"boundary":"server-construction","old_permit_absent":false}],"factory_return_old_permit_absent":false,"files_after_close":{"claude_cli.json":{"ctime_ns":1793381301594382252,"dev":94,"full_mode":33060,"gid":1000,"ino":339260,"mtime_ns":1793381301594382252,"nlink":1,"sha256":"56f645df4814d15663c134a4b83fd6d40711272ffcbe36c43fb4ef15593724c6","size":11,"uid":1000}},"outcome":"FACTORY_ADMITTED_GUARDED_PERMIT","owners_released":true,"restart_pid":36},"restart_exit":0,"rollover":false,"signin_admin_record_hash":"737b8d8c827d5c044bacb363804e64bd460c55d7546dac9b84b23a527477d3ae","utc_ns":1700000000000000000}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]
+FAILED tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]
+7 failed in 13.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T17:27:39.185104+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 158224, "steps": {"snapshot": {"exit": 0, "seconds": 25.0, "tail": "{\"files\": 2016, \"directories\": 175, \"skipped\": 0}", "files": 2016, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]", "kind": "failed", "fingerprint": "1e7e62bdacd817166553b90c22e08cdaea12e2b24c0d53f2ab342ada782c3cab", "lines": ["E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]", "E", "E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}", "E", "E         Full diff:", "E           [", "E               {", "E                   'boundary': 'admin-construction',", "E         -         'old_permit_absent': True,", "E         ?                              ^^^", "E         +         'old_permit_absent': False,", "E         ?                              ^^^^", "E               },", "E               {", "E                   'boundary': 'server-construction',", "E         -         'old_permit_absent': True,", "E         ?                              ^^^", "E         +         'old_permit_absent': False,", "E         ?                              ^^^^", "E               },", "E           ]"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]", "kind": "failed", "fingerprint": "1e7e62bdacd817166553b90c22e08cdaea12e2b24c0d53f2ab342ada782c3cab", "lines": ["E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]", "E", "E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}", "E", "E         Full diff:", "E           [", "E               {", "E                   'boundary': 'admin-construction',", "E         -         'old_permit_absent': True,", "E         ?                              ^^^", "E         +         'old_permit_absent': False,", "E         ?                              ^^^^", "E               },", "E               {", "E                   'boundary': 'server-construction',", "E         -         'old_permit_absent': True,", "E         ?                              ^^^", "E         +         'old_permit_absent': False,", "E         ?                              ^^^^", "E               },", "E           ]"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]", "kind": "failed", "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86", "lines": ["E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'", "E", "E         - STARTUP_HELD", "E         + FACTORY_ADMITTED_GUARDED_PERMIT"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]", "kind": "failed", "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86", "lines": ["E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'", "E", "E         - STARTUP_HELD", "E         + FACTORY_ADMITTED_GUARDED_PERMIT"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]", "kind": "failed", "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86", "lines": ["E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'", "E", "E         - STARTUP_HELD", "E         + FACTORY_ADMITTED_GUARDED_PERMIT"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]", "kind": "failed", "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86", "lines": ["E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'", "E", "E         - STARTUP_HELD", "E         + FACTORY_ADMITTED_GUARDED_PERMIT"]}, {"id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]", "kind": "failed", "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86", "lines": ["E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'", "E", "E         - STARTUP_HELD", "E         + FACTORY_ADMITTED_GUARDED_PERMIT"]}], "skips": {}}}}}

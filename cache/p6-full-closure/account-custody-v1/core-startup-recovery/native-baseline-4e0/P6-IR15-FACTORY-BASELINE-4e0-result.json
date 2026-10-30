@@ -1,0 +1,197 @@
+{
+  "head": "4e068b947470514513e82330eba927c9e83c5902",
+  "archive_sha256": "92690decfb54d0deda8e1c35db286315c84b6b40f8c4a8dacbeb10dacd2ab60c",
+  "file_count": 2016,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR15-FACTORY-BASELINE-4e0",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_context_startup_recovery.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-baseline-4e0\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR15-FACTORY-BASELINE-4e0",
+    "--",
+    "tests/unit/service/test_brain_context_startup_recovery.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 50.17450100003043,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR15-FACTORY-BASELINE-4e0",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+      "failed: tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]"
+    ],
+    "started_utc": "2026-10-30T17:27:39.185104+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 158224,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.0,
+        "tail": "{\"files\": 2016, \"directories\": 175, \"skipped\": 0}",
+        "files": 2016,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 15.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 7
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[False]",
+              "kind": "failed",
+              "fingerprint": "1e7e62bdacd817166553b90c22e08cdaea12e2b24c0d53f2ab342ada782c3cab",
+              "lines": [
+                "E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]",
+                "E",
+                "E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}",
+                "E",
+                "E         Full diff:",
+                "E           [",
+                "E               {",
+                "E                   'boundary': 'admin-construction',",
+                "E         -         'old_permit_absent': True,",
+                "E         ?                              ^^^",
+                "E         +         'old_permit_absent': False,",
+                "E         ?                              ^^^^",
+                "E               },",
+                "E               {",
+                "E                   'boundary': 'server-construction',",
+                "E         -         'old_permit_absent': True,",
+                "E         ?                              ^^^",
+                "E         +         'old_permit_absent': False,",
+                "E         ?                              ^^^^",
+                "E               },",
+                "E           ]"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start[True]",
+              "kind": "failed",
+              "fingerprint": "1e7e62bdacd817166553b90c22e08cdaea12e2b24c0d53f2ab342ada782c3cab",
+              "lines": [
+                "E       AssertionError: assert [{'boundary': 'admin-construction', 'old_permit_absent': False}, {'boundary': 'server-construction', 'old_permit_absent': False}] == [{'boundary': 'admin-construction', 'old_permit_absent': True}, {'boundary': 'server-construction', 'old_permit_absent': True}]",
+                "E",
+                "E         At index 0 diff: {'boundary': 'admin-construction', 'old_permit_absent': False} != {'boundary': 'admin-construction', 'old_permit_absent': True}",
+                "E",
+                "E         Full diff:",
+                "E           [",
+                "E               {",
+                "E                   'boundary': 'admin-construction',",
+                "E         -         'old_permit_absent': True,",
+                "E         ?                              ^^^",
+                "E         +         'old_permit_absent': False,",
+                "E         ?                              ^^^^",
+                "E               },",
+                "E               {",
+                "E                   'boundary': 'server-construction',",
+                "E         -         'old_permit_absent': True,",
+                "E         ?                              ^^^",
+                "E         +         'old_permit_absent': False,",
+                "E         ?                              ^^^^",
+                "E               },",
+                "E           ]"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[admin-lineage]",
+              "kind": "failed",
+              "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86",
+              "lines": [
+                "E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'",
+                "E",
+                "E         - STARTUP_HELD",
+                "E         + FACTORY_ADMITTED_GUARDED_PERMIT"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[add-lineage]",
+              "kind": "failed",
+              "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86",
+              "lines": [
+                "E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'",
+                "E",
+                "E         - STARTUP_HELD",
+                "E         + FACTORY_ADMITTED_GUARDED_PERMIT"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[session]",
+              "kind": "failed",
+              "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86",
+              "lines": [
+                "E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'",
+                "E",
+                "E         - STARTUP_HELD",
+                "E         + FACTORY_ADMITTED_GUARDED_PERMIT"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[foreign-alias]",
+              "kind": "failed",
+              "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86",
+              "lines": [
+                "E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'",
+                "E",
+                "E         - STARTUP_HELD",
+                "E         + FACTORY_ADMITTED_GUARDED_PERMIT"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation[malformed]",
+              "kind": "failed",
+              "fingerprint": "3159177cda3a11079a657ea5d279977bcb570cbba9199eca3bfbb02e3def4d86",
+              "lines": [
+                "E       AssertionError: assert 'FACTORY_ADMITTED_GUARDED_PERMIT' == 'STARTUP_HELD'",
+                "E",
+                "E         - STARTUP_HELD",
+                "E         + FACTORY_ADMITTED_GUARDED_PERMIT"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "b08f56dca5cfafe54b6168cce5156a6965262154621538dab5fd477cac9a8269"
+}

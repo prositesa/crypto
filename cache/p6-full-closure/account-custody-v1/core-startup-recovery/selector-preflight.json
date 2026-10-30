@@ -1,0 +1,42 @@
+{
+  "cases": 7,
+  "new_source_sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+  "preexisting_input_byte_drift": {},
+  "reserved_request_absent": true,
+  "retire_login_call_count": 0,
+  "state": "AST_SELECTOR_PREFLIGHT_PASS",
+  "tests": [
+    {
+      "cases": 2,
+      "line": 401,
+      "parametrize": [
+        {
+          "field": "rollover",
+          "values": [
+            false,
+            true
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start"
+    },
+    {
+      "cases": 5,
+      "line": 445,
+      "parametrize": [
+        {
+          "field": "guard",
+          "values": [
+            "admin-lineage",
+            "add-lineage",
+            "session",
+            "foreign-alias",
+            "malformed"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+    }
+  ],
+  "utf8_lf": true
+}

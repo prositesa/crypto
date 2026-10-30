@@ -1,0 +1,101 @@
+{
+  "head": "56ee280e733cb95de8d6a80b872d74a9f8d4fe72",
+  "archive_sha256": "05653ee9f45ac263a71ddb717c9b6172c200c83f6c15c31e79a6c759850939f4",
+  "file_count": 2015,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? tests/unit/service/test_brain_context_startup_recovery.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-OLD-ACCOUNT-FIXTURE-REPAIR-56e",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls",
+    "tests/safebox/attestd/test_execution.py::test_only_typed_complete_admission_refusal_becomes_prespawn_code",
+    "tests/safebox/attestd/test_execution.py::test_account_label_and_actual_selected_home_cannot_be_ignored",
+    "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit",
+    "tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success",
+    "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_session_requires_real_receipt_after_eof_and_latches_unknown_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_missing_cleanup_receipt_times_out_and_holds_client"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\old-input-fixture-repair\\native-first-56e\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-OLD-ACCOUNT-FIXTURE-REPAIR-56e",
+    "--",
+    "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+    "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+    "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+    "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating",
+    "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt",
+    "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls",
+    "tests/safebox/attestd/test_execution.py::test_only_typed_complete_admission_refusal_becomes_prespawn_code",
+    "tests/safebox/attestd/test_execution.py::test_account_label_and_actual_selected_home_cannot_be_ignored",
+    "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit",
+    "tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success",
+    "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports",
+    "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_session_requires_real_receipt_after_eof_and_latches_unknown_cleanup",
+    "tests/safebox/attestd/test_helper_client.py::test_missing_cleanup_receipt_times_out_and_holds_client"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 39.78821849997621,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-OLD-ACCOUNT-FIXTURE-REPAIR-56e",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T17:20:11.174823+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67312,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.2,
+        "tail": "{\"files\": 2015, \"directories\": 175, \"skipped\": 0}",
+        "files": 2015,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 25
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "9920537ea86495ab9de76b450ad87c37711307596389c657257c5a7651051a58"
+}

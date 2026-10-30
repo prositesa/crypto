@@ -10,6 +10,13 @@ The frozen v1 API represents its original legacy policy fields only. Configured
 paper fee models and KR12 settlement operands require the explicit outer v2 declaration and complete
 evaluation_policy(); the inner decision.policy remains a legacy projection.
 
+The user's FAST hard limits (Phase 10 task OP2, ``EvaluationPolicy.fast_limits``) and the
+partial-depth age of the gate settings (``GatePolicy.partial_depth_max_age_ns``) are v2 operands
+too: the frozen v1 schema cannot hold them, so v1's capture refuses a policy that carries either
+(the second and last explicit v1 refusal, beside the settlement one; a v1 context of a FAST
+decision would replay without the limits and never match its answer), and v2 stores both in its
+outer model, left out when None, so every earlier context keeps its bytes and its hash.
+
 A decision on an AGGREGATE scope (multi-venue task MV14b) stores the scope in the outer v2
 model too (``aggregate``: its record, ``aggregate_states``: its state slots as models, as the
 decision's own pre-state is kept), so its replay decides both layers again. A decision without
@@ -54,7 +61,7 @@ from trader_domain.risk_inputs import (
     RiskInputs,
 )
 from trader_domain.risk_intent import LiveStage, TradeIntent
-from trader_domain.risk_limits import METHOD_KEYS, RiskLimitSet, RiskMethod
+from trader_domain.risk_limits import METHOD_KEYS, FastLimits, RiskLimitSet, RiskMethod
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import (
     ExactDecimal,
@@ -492,6 +499,11 @@ class DecisionContext(_Stored):
             or policy.settlement_total_loss_fraction is not None
         ):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
+        if policy.fast_limits is not None or (
+            policy.gate_policy is not None
+            and policy.gate_policy.partial_depth_max_age_ns is not None
+        ):
+            raise ValueError("v1 cannot store the FAST limits or the partial-depth age; use v2")
         payload = _Payload.model_validate(
             plain_object(
                 {
@@ -590,6 +602,10 @@ class _PayloadV2(_Stored):
         default=None, exclude_if=lambda value: value is None
     )
     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    fast_limits: FastLimits | None = Field(default=None, exclude_if=lambda value: value is None)
+    partial_depth_max_age_ns: NonnegativeInt | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 
@@ -736,7 +752,15 @@ class DecisionContextV2(_Stored):
             limits,
             pre_state,
             derived,
-            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
+            replace(
+                policy,
+                settlement_limits=None,
+                settlement_total_loss_fraction=None,
+                fast_limits=None,
+                gate_policy=None
+                if policy.gate_policy is None
+                else replace(policy.gate_policy, partial_depth_max_age_ns=None),
+            ),
             record_prev_hash=record_prev_hash,
             record_at_utc_ns=record_at_utc_ns,
         )
@@ -765,6 +789,10 @@ class DecisionContextV2(_Stored):
                     "aggregate_states": None if aggregate is None else aggregate.states,
                     "settlement_limits": policy.settlement_limits,
                     "settlement_total_loss_fraction": policy.settlement_total_loss_fraction,
+                    "fast_limits": policy.fast_limits,
+                    "partial_depth_max_age_ns": None
+                    if policy.gate_policy is None
+                    else policy.gate_policy.partial_depth_max_age_ns,
                 }
             )
         )
@@ -794,7 +822,18 @@ class DecisionContextV2(_Stored):
             self.payload.decision.policy.restore(),
             settlement_limits=self.payload.settlement_limits,
             settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
+            fast_limits=self.payload.fast_limits,
         )
+        gates = policy.gate_policy
+        if self.payload.partial_depth_max_age_ns is not None:
+            if gates is None:
+                raise ValueError("a stored partial-depth age belongs to stored gate settings")
+            policy = replace(
+                policy,
+                gate_policy=replace(
+                    gates, partial_depth_max_age_ns=self.payload.partial_depth_max_age_ns
+                ),
+            )
         if self.payload.paper_fee_model is None:
             return policy
         selected, at = paper_fee_model_from_record(self.payload.paper_fee_model)

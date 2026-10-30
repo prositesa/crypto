@@ -12,6 +12,21 @@ one-bet rule, the manual lock and the FAST budget, then the P4 portfolio caps ov
 rows on ``E_agg`` (the fresh venues' equity; a stale venue's positions and working entries at no
 less than ``|N| x s``, rule MV-0). The caps of one instrument or one margin pool stay the venue's
 alone.
+
+Phase 10 task OP2, checked again from the raw facts for an intent whose budget class is FAST
+(derived here again from its authority kind, K38: an ARMING or the lab's assumed arming, whatever
+the intent records): the user's FAST hard limits and the book's FAST facts are known and fresh, a
+new trade has room under the open-trade limit (a limit of 0 refuses every FAST entry), the
+realised FAST loss of the decision's UTC day is below min(the fast daily key, the working fast
+limit, his ceiling) x the day-start equity, the brake holds the FAST share of the normal risk, and
+an aggregate FAST budget is read no looser than the limits. The brains' size factor is the smaller
+of the registered and the recorded one. The depth of the side taken is the ``DepthSample``'s (with
+depth facts beside it, only when it counts as the gate takes it: no older than the snapshot age,
+measured over the band; without any, as in P4, by the price age), else that side's ``DepthFact``
+(a lower bound used as it is, under its own age); a pair
+without a judged local book is admitted on a fresh sample or on fresh facts of both sides (K28).
+A FAST entry may keep the symbol's leverage in force instead of the lowest feasible one (Q10);
+every limit is still checked at that leverage.
 """
 
 from __future__ import annotations
@@ -90,6 +105,38 @@ _RATIO = Fraction(1, 1_000_000_000_000)
 _STABLE = frozenset({"USDT", "USDC", "USD1", "U"})
 _ROOT_CONTEXT = Context(prec=50)
 _SHA256_LENGTH = 64
+
+
+_NS_PER_DAY = 86_400 * 1_000_000_000
+"""The UTC day of the exchange-corrected clock, restated (no engine definition is shared)."""
+_NEW_TRADES = frozenset({IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT})
+_FAST_AUTHORITIES = frozenset({"ARMING", "LAB_ASSUMED_ARMED"})
+"""K38, restated: the authority kinds whose intents draw on the FAST budget."""
+_DEPTH_BAND = Fraction(5, 1000)
+"""P4 amendment 1's depth band (0.5% of the mid), restated: a sample over a wider band is not a
+depth of the side."""
+
+
+def _fast_class(intent: TradeIntent) -> bool:
+    """The FAST budget class of ``intent``, from its authority kind alone (K38; the recorded
+    ``budget_class`` is never read: an intent that omits it is FAST all the same)."""
+    kind = intent.authority_kind
+    return kind is not None and kind.value in _FAST_AUTHORITIES
+
+
+def _facts_fresh(
+    market: MarketFacts, now: int, snapshot_age: int | None, partial_age: int | None
+) -> bool:
+    """OP2 item 5 again: both sides' ``DepthFact`` are present and fresh by their own age (an
+    exact one the snapshot's, a lower bound the partial-depth age, never while that age is
+    unknown): what stands for a counting ``DepthSample``."""
+    for fact in (market.liquidity.bid_depth, market.liquidity.ask_depth):
+        if fact is None:
+            return False
+        age = snapshot_age if fact.exact else partial_age
+        if age is None or age < 0 or not 0 <= now - fact.as_of_utc_ns <= age:
+            return False
+    return True
 
 
 class _HoldingView(Protocol):
@@ -557,21 +604,33 @@ class _RawGates:
                 and not quality.ntc_codes
             )
             # gate_open is evidence, never an authorization. A fresh independent book
-            # sample is still necessary when the aggregate did not judge a local book.
+            # sample is still necessary when the aggregate did not judge a local book, or, for a
+            # warm pair (OP2 item 5, K28), fresh depth facts of both sides.
             if quality.book_judged is not True:
-                depth = _known(market.liquidity.depth)
-                _require(self._fresh(depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns))
                 # A measured sample only: the lab's proxy never decides on PAPER or LIVE (hand-off
                 # H-5), for a held symbol as for the candidate (hardening H3).
                 _require(
                     market.liquidity.source.value != "LIQUIDITY_PROXY"
                     or self.intent.book in {RiskBook.BACKTEST, RiskBook.SIMULATION}
                 )
-                _require(
-                    depth.symbol == key.symbol
-                    and _f(depth.best_bid) > 0
-                    and _f(depth.best_ask) > _f(depth.best_bid)
-                )
+                depth = market.liquidity.depth
+                if depth is not None and self._fresh(
+                    depth.as_of_utc_ns, self.gates.depth_snapshot_max_age_ns
+                ):
+                    _require(
+                        depth.symbol == key.symbol
+                        and _f(depth.best_bid) > 0
+                        and _f(depth.best_ask) > _f(depth.best_bid)
+                    )
+                else:
+                    _require(
+                        _facts_fresh(
+                            market,
+                            self.inputs.now_utc_ns,
+                            self.gates.depth_snapshot_max_age_ns,
+                            self.gates.partial_depth_max_age_ns,
+                        )
+                    )
 
     def _instrument(self) -> None:
         spec = _known(self.inputs.instrument(self.intent.instrument_key))
@@ -732,7 +791,7 @@ class _RawGates:
                 or facts.drawdown_rest_until_ns <= self.inputs.now_utc_ns
             )
         )
-        if self.policy.fast:
+        if self.policy.fast or _fast_class(self.intent):
             _require(not guard.fast_latch_total and not facts.fast_latch)
         canaries = [row.canary for row in guard.venues.values()]
         _require(
@@ -825,8 +884,21 @@ class _RawGates:
         self._quality()
         self._instrument()
         self._guard()
+        self._fast_budget()
         self._aggregate()
         self._settlement()
+
+    def _fast_budget(self) -> None:
+        """OP2 item 4 again, for a FAST-class intent: known limits, known and fresh book facts,
+        room under the open-trade limit for a new trade, and a fast path that a limit of 0 has
+        not closed; the day's loss is the ``_Check``'s."""
+        if not _fast_class(self.intent):
+            return
+        limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
+        _require(self._fresh(use.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
+        _require(limits.max_open_positions > 0)
+        if self.intent.action in _NEW_TRADES:
+            _require(use.open_trades < limits.max_open_positions)
 
 
 @dataclass(frozen=True, slots=True)
@@ -1436,9 +1508,13 @@ class _Check:
                 raise ValueError("missing independently required fact")
             if not (intent.authority_ref is not None):
                 raise ValueError("missing independently required fact")
-            factors.append(
-                _f(self.policy.guard.registered_authorities[intent.authority_ref].size_factor)
+            registered = _f(
+                self.policy.guard.registered_authorities[intent.authority_ref].size_factor
             )
+            recorded = intent.authority_size_factor
+            factors.append(registered if recorded is None else min(registered, _f(recorded)))
+        if _fast_class(intent):
+            factors.append(_f(_known(self.policy.fast_limits).risk_fraction_of_normal))
         market = self.markets[self.spec.key]
         scheduled = (
             self.spec.family is ContractFamily.TRADIFI_PERPETUAL
@@ -1535,16 +1611,13 @@ class _Check:
 
     def _liquidity(self) -> None:
         facts = self.markets[self.spec.key].liquidity
-        _require(facts.volume is not None and facts.depth is not None and facts.top is not None)
+        _require(facts.volume is not None and facts.top is not None)
         if not (facts.volume is not None):
-            raise ValueError("missing independently required fact")
-        if not (facts.depth is not None):
             raise ValueError("missing independently required fact")
         if not (facts.top is not None):
             raise ValueError("missing independently required fact")
         _require(
             self._fresh(facts.volume.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
-            and self._fresh(facts.depth.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
             and self._fresh(facts.top.as_of_utc_ns, self.policy.book_terms.max_price_age_ns)
         )
         _require(
@@ -1555,7 +1628,7 @@ class _Check:
         volume = _f(facts.volume.quote_volume_24h)
         _require(volume >= _f(self.limits.min_quote_volume_24h))
         _require(size <= _f(self.limits.max_notional_share_of_volume_24h) * volume)
-        depth = _f(facts.depth.ask_notional if self.side > 0 else facts.depth.bid_notional)
+        depth = self._depth(self.markets[self.spec.key])
         _require(size <= _f(self.limits.max_notional_share_of_depth) * depth)
         if facts.impact is not None and self._fresh(
             facts.impact.as_of_utc_ns, self.policy.book_terms.max_price_age_ns
@@ -1593,6 +1666,64 @@ class _Check:
         )
         if self.policy.swing_price is not None:
             _require(self.side * (_f(self.policy.swing_price) - self.declared) > 0)
+
+    def _depth(self, market: MarketFacts) -> Fraction:
+        """The depth of the side taken. Without any ``DepthFact`` (every input before OP2) it is
+        the ``DepthSample``'s under the price age, as in P4 (the economic check stays
+        independent of the gate's snapshot age: test_verify_gates). With facts beside it the
+        sample counts only as the gate takes it (no older than the snapshot age, over at most the
+        band) and the price age, so the verifier sizes on the depth the engine chose; else that
+        side's ``DepthFact`` (OP2 item 5) under the price age and its own age (an exact one the
+        snapshot's, a lower bound the partial-depth age, unknown when that is), with the gate's
+        rule that the facts of both sides are fresh."""
+        facts, age = market.liquidity, self.policy.book_terms.max_price_age_ns
+        gates = _known(self.policy.gate_policy)
+        snapshot, partial = gates.depth_snapshot_max_age_ns, gates.partial_depth_max_age_ns
+        sample = facts.depth
+        rival = facts.bid_depth is not None or facts.ask_depth is not None
+        if (
+            sample is not None
+            and self._fresh(sample.as_of_utc_ns, age)
+            and (
+                not rival
+                or (
+                    self._fresh(sample.as_of_utc_ns, snapshot)
+                    and _f(sample.band_fraction) <= _DEPTH_BAND
+                )
+            )
+        ):
+            return _f(sample.ask_notional if self.side > 0 else sample.bid_notional)
+        _require(_facts_fresh(market, self.inputs.now_utc_ns, snapshot, partial))
+        fact = _known(facts.ask_depth if self.side > 0 else facts.bid_depth)
+        own = snapshot if fact.exact else partial
+        _require(self._fresh(fact.as_of_utc_ns, age) and self._fresh(fact.as_of_utc_ns, own))
+        return _f(fact.value_usd)
+
+    def _fast_day(self) -> None:
+        """OP2 item 4: a FAST-class intent needs the realised FAST loss of the decision's UTC
+        day (a read of an earlier day holds none of it) below min(the fast daily key, the
+        working fast limit, his ceiling) x the day-start equity."""
+        if not _fast_class(self.intent):
+            return
+        limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
+        ceiling = _known(self.policy.ceiling).values[CeilingKey.FAST_DAILY_LOSS]
+        _require(type(ceiling) is Decimal and ceiling.is_finite())
+        now = self.inputs.now_utc_ns
+        _require(now - use.as_of_utc_ns >= 0)
+        same_day = use.as_of_utc_ns // _NS_PER_DAY == now // _NS_PER_DAY
+        loss = _f(use.day_loss_usd) if same_day else _ZERO
+        cap = min(_f(limits.daily_loss_fraction), _f(self.state.working.fast), _f(ceiling))
+        _require(loss < cap * _f(use.day_start_equity_usd))
+
+    def _kept_leverage(self) -> bool:
+        """True for a FAST-class new trade at the symbol's leverage in force (OP2 item 6, Q10):
+        its leverage need not be the lowest feasible one; every limit is checked at it."""
+        facts = _known(self.policy.guard).venues[self.venue]
+        return (
+            _fast_class(self.intent)
+            and self.intent.action in _NEW_TRADES
+            and facts.leverage_in_force.get(self.spec.symbol) == self.leverage
+        )
 
     def _cvar(self, exposures: Mapping[str, Fraction]) -> Fraction:
         model = self.derived.cvar_model
@@ -1794,12 +1925,17 @@ class _Check:
                     for item in context.manual
                 )
             )
-        if self.policy.fast:
+        if self.policy.fast or _fast_class(self.intent):
             fast = _known(context.fast)
-            _require(sum(use.trades for use in fast.uses) < fast.max_trades)
+            trades, fraction = fast.max_trades, _f(fast.daily_loss_fraction)
+            own = self.policy.fast_limits
+            if _fast_class(self.intent) and own is not None:
+                trades = max(1, min(trades, own.max_open_positions))
+                fraction = min(fraction, _f(own.daily_loss_fraction))
+            _require(sum(use.trades for use in fast.uses) < trades)
             _require(
                 sum((_f(use.day_loss_usd) for use in fast.uses), _ZERO)
-                < _f(fast.daily_loss_fraction) * _f(fast.day_start_equity_usd)
+                < fraction * _f(fast.day_start_equity_usd)
             )
 
     def _aggregate_book(self, loss: Fraction) -> None:
@@ -2205,7 +2341,8 @@ class _Check:
             wallet_override = _f(held.isolated_wallet) + _down(margin / self.leverage)
         _require(self._liquidation(table, total_q, combined, self.leverage, wallet_override))
         self._fences(phi, next_payment)
-        if intent.action is not IntentAction.ADD:
+        self._fast_day()
+        if intent.action is not IntentAction.ADD and not self._kept_leverage():
             self._lowest(table, total_q, combined, rows)
 
     def _lowest(
@@ -2545,7 +2682,7 @@ class _Check:
                 - reserved
             )
         )
-        if policy.fast:
+        if policy.fast or _fast_class(self.intent):
             _require(
                 fast
                 <= _down(
@@ -2797,7 +2934,7 @@ class _ProtectionCheck(_Check):
             _f(guard.headroom_total_usd),
         )
         _require(increase + self._coin_reserve(slip) <= _down(headroom * factor - self.reserved))
-        if self.policy.fast:
+        if self.policy.fast or _fast_class(self.intent):
             _require(
                 w + funding
                 <= _down(
@@ -2825,6 +2962,7 @@ class _ProtectionCheck(_Check):
             )
         )
         self._fences(phi, next_payment)
+        self._fast_day()
 
 
 class _MinimumCheck(_Check):

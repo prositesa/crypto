@@ -109,6 +109,7 @@ from trader_domain.risk_limits import (
     LIMIT_DIRECTIONS,
     LIMIT_FAMILIES,
     LIMIT_PREFIX,
+    FastLimits,
     LimitDirection,
     RiskLimitSet,
     RiskMethod,
@@ -203,8 +204,11 @@ _DECIMAL_CEILINGS: Final = (
     (CeilingKey.DRAWDOWN_FLATTEN, "max_drawdown_fraction"),
     (CeilingKey.LIQ_BUFFER_MULT, "min_liq_buffer_ratio"),
 )
-"""M1: the CeilingKey values that are R1 limit keys of the same meaning. TOTAL_LOSS,
-DRAWDOWN_REST_S and FAST_DAILY_LOSS have no R1 limit key; R8 and the fences read them."""
+"""M1: the CeilingKey values that are R1 limit keys of the same meaning. TOTAL_LOSS and
+DRAWDOWN_REST_S have no R1 limit key; R8 and the fences read them. FAST_DAILY_LOSS bounds the
+FAST key ``risk.limits.fast.daily_loss_fraction`` (Phase 10 task OP2), which is held outside the
+limit set (``risk_limits.FastLimits``): L0 caps the fast day with min(that key, the working fast
+limit, this ceiling) itself (``risk_evaluate.fast_daily_cap``)."""
 _WHOLE_CEILINGS: Final = (
     (CeilingKey.LEVERAGE, "max_leverage"),
     (CeilingKey.OPEN_POSITIONS, "max_open_positions"),
@@ -1163,6 +1167,9 @@ class PolicyTerms:
     ``canary_other_venues`` is SI28's canary.other_venues policy (C4 open item F). The swing
     level and the TradFi reopening move have no producer yet: a plan without a swing skips that
     stop term (risk_sizing.py:51-53) and a TradFi entry is refused STATS_UNAVAILABLE.
+    ``fast_limits`` are the user's FAST hard limits (Phase 10 task OP2); the configuration does
+    not register ``risk.limits.fast.*`` yet, so the composition root passes None and every
+    FAST-class entry is refused until it does.
     """
 
     method: RiskMethod
@@ -1184,6 +1191,7 @@ class PolicyTerms:
     canary_other_venues: CanaryOtherVenues | None = None
     settlement_limits: SettlementLimits | None = None
     settlement_total_loss_fraction: Decimal | None = None
+    fast_limits: FastLimits | None = None
 
     def __post_init__(self) -> None:
         if not (
@@ -1196,6 +1204,7 @@ class PolicyTerms:
             and _optional(self.gate_policy, GatePolicy)
             and _optional(self.venue_terms, VenueMarginTerms)
             and _optional(self.canary_other_venues, CanaryOtherVenues)
+            and _optional(self.fast_limits, FastLimits)
         ):
             raise TypeError("policy terms hold exact settings-derived values")
         # The ranges are EvaluationPolicy's own: build one once so a bad term fails here.
@@ -1257,6 +1266,7 @@ class PolicyTerms:
             paper_fee_effective_at_utc_ns=paper_fee_effective_at_utc_ns,
             settlement_limits=self.settlement_limits,
             settlement_total_loss_fraction=self.settlement_total_loss_fraction,
+            fast_limits=self.fast_limits,
         )
 
 

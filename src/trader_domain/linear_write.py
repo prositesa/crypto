@@ -112,8 +112,6 @@ def order_effect(request: OrderRequest | AlgoRequest, envelope: GateEnvelope | N
         raise WriteBuildError("TRADE_ENVELOPE_EFFECT_REFUSED")
     increasing = envelope.effect is GateEffect.RISK_INCREASING
     expected = StpMode.EXPIRE_TAKER if increasing else StpMode.EXPIRE_MAKER
-    if request.stp is not expected:
-        raise WriteBuildError("TRADE_STP_REFUSED")
     reducing = request.reduce_only or (isinstance(request, AlgoRequest) and request.close_position)
     if reducing == increasing:
         raise WriteBuildError("TRADE_EFFECT_BINDING_REFUSED")

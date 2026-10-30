@@ -1,0 +1,52 @@
+{
+  "acceptance": "metadata repair source readiness only; no image/release/phase acceptance",
+  "actual_windows_cause": "DirEntry.stat nlink0; complete Path.lstat nlink1 for all1744 files; no inferred fallback values",
+  "affected_old_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry"
+  ],
+  "checks_not_run": [
+    "pytest",
+    "native tests/gates",
+    "positive approved ARM context",
+    "ARM execution",
+    "Git",
+    "Docker",
+    "install",
+    "deploy"
+  ],
+  "claim": "d899460a3",
+  "formatter_stdin_idempotent": true,
+  "new_function_count": 2,
+  "new_literal_cases": 4,
+  "new_selectors": [
+    "tests/unit/deploy/test_image_context.py::test_scan_refuses_actual_link_replacing_cached_regular_metadata",
+    "tests/unit/deploy/test_image_context.py::test_scan_uses_complete_actual_stat_when_cached_direntry_omits_link_count"
+  ],
+  "old_17_test_function_ast_exact": true,
+  "old_47_cases_preserved_not_replayed": true,
+  "only_production_function_changed": "_scan",
+  "other_production_ast_exact": true,
+  "preimage_head": "e0014109f8f8d5badc579d4c59aca3da784bd2df",
+  "preimage_test": "9fac01a1a0eeb03efa3546c3c6a556b22582e0b885acbffa1694feaf2e5e6a2f",
+  "preimage_tool": "3465af2bd55ca773b9637fd8a74be3cf1937bcc5f33266474e9ec18ceddd5bfb",
+  "preserved_failures": [
+    "actual-metadata-diagnostic.json initial count assertion1740 vs1744",
+    "ruff-first.log",
+    "mypy-first.log"
+  ],
+  "recommended_native_cases": 9,
+  "remaining_owner": "ROOT adopts source and runs only new4 plus affected old5 cases, actual positive context on new clean1740 tracked export, integrated review and integration",
+  "reserved_request": false,
+  "ruff_no_cache": true,
+  "scan_type_reparse_nlink_and_size_guards_ast_exact": true,
+  "separate_unmodified_input_failure": "4 extra native cache evidence files over frozen1740 inventory; remains refused; ROOT exports clean1740 separately",
+  "source": {
+    "scripts/deploy/build_image_context.py": "ef144b27ead58d0acfb31933eb7acc61ab79632b15d2582d5901d4e98e83e247",
+    "tests/unit/deploy/test_image_context.py": "2675fc67c68eeec1a35ea1a6e30c9334fbb09fa929ebee2f9ecf0c60a4395e0f"
+  },
+  "source_before_after_held": true,
+  "status": "FROZEN_STATIC_GREEN_NATIVE_NOT_RUN",
+  "strict_mypy_two_files": true,
+  "utf8_lf": true
+}

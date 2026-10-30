@@ -1,0 +1,34 @@
+{
+  "source_head": "e0014109f8f8d5badc579d4c59aca3da784bd2df",
+  "archive_sha256": "65fd89037cc27dca7a7470af9ae53b123cab5ac8f21398b6ba55a82e88ed49ca",
+  "file_count": 1740,
+  "scope": "Actual locked ARM wheel DATA, native Windows context preparation only; no wheel execution/imagebuild/install/router/target acceptance",
+  "before": [],
+  "runs": [
+    {
+      "argv": [
+        "C:\\Python314\\python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\native-first\\source\\scripts\\deploy\\build_image_context.py",
+        "--source",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\native-first\\source",
+        "--inventory",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-first\\input-inventory.json",
+        "--wheelhouse",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\offline-wheels\\aarch64\\wheels",
+        "--output",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-first\\context-a",
+        "--platform",
+        "manylinux_2_41_aarch64"
+      ],
+      "exit": 2,
+      "stdout": "",
+      "stderr": "image context refused\n"
+    }
+  ],
+  "qualified": false,
+  "error_type": "RuntimeError",
+  "error": "context preparation refused",
+  "after": []
+}

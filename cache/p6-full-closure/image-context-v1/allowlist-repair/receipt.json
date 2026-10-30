@@ -1,0 +1,36 @@
+{
+  "before_sha256": "dbf6c5e75400fa880e72ca8d9423c19dab53a9625a6abfb3fabcf760f0747448",
+  "after_sha256": "2d31e73914581aa23d2d58e206cf617c3b929128c4c914b944e7e626d9ef6a44",
+  "changed_function": "test_image_identities_groups_directory_modes_and_closed_build_context",
+  "other_function_ASTs_exact": true,
+  "old_assertions_held_except_exact_expected_allowlist": true,
+  "added_exact_allowentries": [
+    "brain_startup.py",
+    "safe-box-wheels/",
+    "safe-box-wheels/*.whl",
+    "safe-box-wheels/safebox.lock"
+  ],
+  "new_COPY_guard": "exact one wheel-only root0444 destination; no lock in runtime directory",
+  "checks": [
+    {
+      "argv": [
+        "check",
+        "--no-cache"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "format",
+        "--check"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "native": "UNRUN",
+  "original_RED": "native-first/P6-IMAGE-CONTEXT-GLUE-e001-result.json"
+}

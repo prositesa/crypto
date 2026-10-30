@@ -1,0 +1,12 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_image_context.py:532:50
+    |
+531 |     calls = cached_directory_metadata(monkeypatch, root, incomplete=False, mutate=mutate)
+532 |     with pytest.raises(build.ContextError, match="input (link|special file) refused"):
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+533 |         build._scan(root)
+534 |     assert calls == []
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

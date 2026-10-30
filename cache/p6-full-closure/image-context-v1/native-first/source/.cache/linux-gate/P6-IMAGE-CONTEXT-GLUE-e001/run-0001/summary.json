@@ -1,0 +1,77 @@
+{
+ "label": "P6-IMAGE-CONTEXT-GLUE-e001",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context"
+ ],
+ "started_utc": "2026-10-30T08:45:48.803745+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62680,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.0,
+   "tail": "{\"files\": 1740, \"directories\": 166, \"skipped\": 0}",
+   "files": 1740,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+      "kind": "failed",
+      "fingerprint": "71f25ef85d61983ae69688b28573bfb94de8ed858d30382363c635160b799ac3",
+      "lines": [
+       "E       AssertionError: assert {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'safe-box-wheels/', 'safe-box-wheels/*.whl', 'bootstrap.toml', 'brain_root_policy.py', 'brain_release.py', 'safe-box-wheels/safebox.lock', 'supervisor.py', 'supervisor_image.py', 'health.sh', 'sshd_config', 'entrypoint.sh', 'brain_startup.py'} == {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'bootstrap.t",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'safe-box-wheels/'",
+       "E         'brain_startup.py'",
+       "E         'safe-box-wheels/*.whl'",
+       "E         'safe-box-wheels/safebox.lock'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'bootstrap.toml',",
+       "E               'brain_release.py',",
+       "E               'brain_root_policy.py',",
+       "E               'brain_spawn_helper.py',",
+       "E         +     'brain_startup.py',",
+       "E               'entrypoint.sh',",
+       "E               'health.sh',",
+       "E               'profile.sh',",
+       "E         +     'safe-box-wheels/',",
+       "E         +     'safe-box-wheels/*.whl',",
+       "E         +     'safe-box-wheels/safebox.lock',",
+       "E               'sshd_config',",
+       "E               'supervisor.py',",
+       "E               'supervisor_image.py',",
+       "E               'wrappers.sh',",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

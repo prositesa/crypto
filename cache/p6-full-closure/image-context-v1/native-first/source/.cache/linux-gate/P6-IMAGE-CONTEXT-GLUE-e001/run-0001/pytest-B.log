@@ -1,0 +1,73 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_image_identities_groups_directory_modes_and_closed_build_context _____
+
+    def test_image_identities_groups_directory_modes_and_closed_build_context() -> None:
+        docker = source("Dockerfile")
+        assert "FROM python:3.14-slim-trixie@" + BASE_DIGEST in docker
+        for uid, name in ((1001, "core"), (1002, "portal"), (1003, "deploy")):
+            assert f"useradd --uid {uid} --gid {uid} --create-home" in docker
+            assert f"groupadd --gid {uid} {name}" in docker
+            assert "usermod --password '*' " + name in docker
+        assert "groupadd --gid 1004 coresock" in docker
+        assert "groupadd --gid 1005 supctl" in docker
+        assert "usermod --append --groups coresock core" in docker
+        assert "usermod --append --groups coresock,supctl deploy" in docker
+        assert (
+            "systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata"
+            in docker
+        )
+        assert "find / -xdev -perm /6000 -type f -exec chmod a-s {} +" in docker
+        assert 'ENTRYPOINT ["/usr/local/sbin/trader-vps-entrypoint"]' in docker
+        ignore = source(".dockerignore").splitlines()
+        assert "*" in ignore
+        allowed = {line[1:] for line in ignore if line.startswith("!")}
+>       assert allowed == {
+            "entrypoint.sh",
+            "sshd_config",
+            "profile.sh",
+            "supervisor.py",
+            "supervisor_image.py",
+            "wrappers.sh",
+            "health.sh",
+            "bootstrap.toml",
+            "brain_spawn_helper.py",
+            "brain_root_policy.py",
+            "brain_release.py",
+        }
+E       AssertionError: assert {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'safe-box-wheels/', 'safe-box-wheels/*.whl', 'bootstrap.toml', 'brain_root_policy.py', 'brain_release.py', 'safe-box-wheels/safebox.lock', 'supervisor.py', 'supervisor_image.py', 'health.sh', 'sshd_config', 'entrypoint.sh', 'brain_startup.py'} == {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'bootstrap.toml', 'brain_root_policy.py', 'brain_release.py', 'supervisor.py', 'supervisor_image.py', 'health.sh', 'sshd_config', 'entrypoint.sh'}
+E         
+E         Extra items in the left set:
+E         'safe-box-wheels/'
+E         'brain_startup.py'
+E         'safe-box-wheels/*.whl'
+E         'safe-box-wheels/safebox.lock'
+E         
+E         Full diff:
+E           {
+E               'bootstrap.toml',
+E               'brain_release.py',
+E               'brain_root_policy.py',
+E               'brain_spawn_helper.py',
+E         +     'brain_startup.py',
+E               'entrypoint.sh',
+E               'health.sh',
+E               'profile.sh',
+E         +     'safe-box-wheels/',
+E         +     'safe-box-wheels/*.whl',
+E         +     'safe-box-wheels/safebox.lock',
+E               'sshd_config',
+E               'supervisor.py',
+E               'supervisor_image.py',
+E               'wrappers.sh',
+E           }
+
+tests/unit/deploy/test_entrypoint_static.py:102: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context
+1 failed, 1 passed in 0.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T08:45:48.803745+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62680, "steps": {"snapshot": {"exit": 0, "seconds": 18.0, "tail": "{\"files\": 1740, \"directories\": 166, \"skipped\": 0}", "files": 1740, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context", "kind": "failed", "fingerprint": "71f25ef85d61983ae69688b28573bfb94de8ed858d30382363c635160b799ac3", "lines": ["E       AssertionError: assert {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'safe-box-wheels/', 'safe-box-wheels/*.whl', 'bootstrap.toml', 'brain_root_policy.py', 'brain_release.py', 'safe-box-wheels/safebox.lock', 'supervisor.py', 'supervisor_image.py', 'health.sh', 'sshd_config', 'entrypoint.sh', 'brain_startup.py'} == {'profile.sh', 'wrappers.sh', 'brain_spawn_helper.py', 'bootstrap.t", "E", "E         Extra items in the left set:", "E         'safe-box-wheels/'", "E         'brain_startup.py'", "E         'safe-box-wheels/*.whl'", "E         'safe-box-wheels/safebox.lock'", "E", "E         Full diff:", "E           {", "E               'bootstrap.toml',", "E               'brain_release.py',", "E               'brain_root_policy.py',", "E               'brain_spawn_helper.py',", "E         +     'brain_startup.py',", "E               'entrypoint.sh',", "E               'health.sh',", "E               'profile.sh',", "E         +     'safe-box-wheels/',", "E         +     'safe-box-wheels/*.whl',", "E         +     'safe-box-wheels/safebox.lock',", "E               'sshd_config',", "E               'supervisor.py',", "E               'supervisor_image.py',", "E               'wrappers.sh',", "E           }"]}], "skips": {}}}}}

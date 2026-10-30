@@ -2,11 +2,12 @@
 readme-answers "Tests on the router itself, never emulated").
 
 Nothing here reaches the router: the ssh/scp runner is a fake that records every argument list
-and answers as the router would, and the router side (the lock, the cached venv, the job) runs on
-the test's own tmp directories with an injected venv builder and inner run. These tests check the
-argument lists, the refusal of labels and run names, the cleanup on success and on failure, the
-lock (refusal and stale break), the venv reuse and rebuild, the strict judging of the reports and
-that no emulated arm64 path remains.
+and answers as the router's test container would, and the router side (the lock, the cached venv,
+the job) runs on the test's own tmp directories with an injected venv builder, inner run and
+target check. These tests check the argument lists, the target (the test container trader-test,
+never the product container), the refusal of labels and run names, the cleanup on success and on
+failure, the lock (refusal and stale break), the venv reuse and rebuild, the strict judging of the
+reports and that no emulated arm64 path remains.
 """
 
 import gzip
@@ -19,7 +20,6 @@ import subprocess
 import sys
 import tarfile
 from collections.abc import Mapping, Sequence
-from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -51,10 +51,12 @@ LABEL = "L1"
 RUN = "L1-20261029T101500Z"
 OTHER = "other-20261029T090000Z"
 KEY = "c" * 64
-TARGET = RouterTarget("trader@172.31.0.2", 22, "")
+TARGET = RouterTarget("trader@172.31.0.3", 22, "")
 TMP = "tmp"
-SHM = "/dev/shm"  # noqa: S108 - a mount point of the jail, never written
-HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.2' (ED25519) to the list of known hosts."
+HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
+TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test\n"
+NOT_TEST = "not 'trader-test'"  # what a target with another host name is told
+REFUSED = "ssh: connect to host: Connection refused"
 PASSING = {"exit_status": 0, "outcomes": {"passed": 3}, "failures": [], "skips": {}}
 FULL = {**PASSING, "outcomes": {"passed": PASSED_FLOOR}}
 
@@ -63,17 +65,22 @@ def _pairs(args: Sequence[str]) -> set[tuple[str, str]]:
     return set(itertools.pairwise(args))
 
 
+def _test_container() -> list[str]:
+    """The router side's target check on the test container: nothing to refuse."""
+    return []
+
+
 # --- argument lists and remote commands ---------------------------------------------------------
 def test_ssh_and_scp_end_their_options_before_the_host_and_use_the_batch_options() -> None:
     command = gate.clean_command(RUN)
     ssh = gate.ssh_argv(TARGET, "ssh.exe", command)
     assert ssh[0] == "ssh.exe"
-    assert ssh[-3:] == ["--", "trader@172.31.0.2", command]
+    assert ssh[-3:] == ["--", "trader@172.31.0.3", command]
     assert {("-p", "22"), ("-o", "BatchMode=yes"), ("-o", "ConnectTimeout=8")} <= _pairs(ssh)
     assert "-i" not in ssh  # the Windows ssh-agent holds the key
     keyed = gate.ssh_argv(RouterTarget("trader@r", 2222, "/home/k"), "ssh", "true")
     assert keyed[1:5] == ["-i", "/home/k", "-p", "2222"]
-    destination = f"trader@172.31.0.2:/data/test-runs/{RUN}/router-pack.tar.gz"
+    destination = f"trader@172.31.0.3:/data/test-runs/{RUN}/router-pack.tar.gz"
     scp = gate.scp_argv(TARGET, "scp.exe", "./router-pack.tar.gz", destination)
     assert scp[0] == "scp.exe"
     assert ("-P", "22") in _pairs(scp)
@@ -123,7 +130,7 @@ def test_a_run_name_that_is_not_a_label_and_the_router_time_is_refused(run: str)
         gate.clean_command,
         lambda name: gate.start_command(name, "pytest"),
         lambda name: gate.router_paths(name, KEY, "A"),
-        lambda name: gate.router_part_argv(name, "A"),
+        lambda name: gate.router_child_argv(name, KEY, RouterJob("pytest", "A"), "A"),
     ):
         with pytest.raises(UsageError):
             build(run)
@@ -146,10 +153,6 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     assert gate.router_child_argv(RUN, KEY, job, "A") == [
         paths.python, "-I", f"{base}/work/scripts/linux_gate.py", "inner", f"--router-run={RUN}",
         f"--venv={KEY}", "--leg=A", "pytest", "--", "-k", "a and b",
-    ]  # fmt: skip
-    assert gate.router_part_argv(RUN, "B") == [
-        "/usr/local/bin/python3.14", "-I", f"/data/test-runs/{RUN}/work/scripts/linux_gate.py",
-        "router-part", "--run", RUN, "--part", "B",
     ]  # fmt: skip
     leg = gate.leg_command("r.json", [], python=paths.python, scratch=paths.scratch)
     assert leg[:3] == [paths.python, "-m", "pytest"]
@@ -272,25 +275,77 @@ def test_the_openssh_lookup_and_rules_are_the_ones_of_sync_state(tmp_path: Path)
     )
 
 
-def test_the_router_comes_from_the_manifest_or_the_default(tmp_path: Path) -> None:
+def test_the_target_is_the_test_container_never_the_manifests_product_host(
+    tmp_path: Path,
+) -> None:
     assert gate.router_target(tmp_path / "none.json") == TARGET
+    assert RouterTarget().host == gate.ROUTER_TEST_HOST == "trader@172.31.0.3"
     manifest = tmp_path / "manifest.json"
-    document = {"format": 1, "host": "trader@10.0.0.9", "port": 2222, "identity": "~/.ssh/k"}
-    manifest.write_text(json.dumps(document), encoding="utf-8")
+    product = {"format": 1, "host": "trader@172.31.0.2", "port": 2200, "identity": "~/.ssh/k"}
+    manifest.write_text(json.dumps(product), encoding="utf-8")
+    keyed = RouterTarget("trader@172.31.0.3", 22, str(tmp_path / ".ssh" / "k"))
+    assert gate.router_target(manifest, home=tmp_path) == keyed  # host and port: the product's
+    manifest.write_text(
+        json.dumps({**product, "test_host": "trader@10.0.0.9", "test_port": 2222}), encoding="utf-8"
+    )
     expected = RouterTarget("trader@10.0.0.9", 2222, str(tmp_path / ".ssh" / "k"))
     assert gate.router_target(manifest, home=tmp_path) == expected
 
 
 @pytest.mark.parametrize(
     "bad",
-    [{"host": "-oProxyCommand=x"}, {"host": "a b"}, {"host": 7}, {"port": 0}, {"port": "22"},
-     {"port": True}, {"identity": 3}],
+    [{"test_host": "-oProxyCommand=x"}, {"test_host": "a b"}, {"test_host": 7},
+     {"test_port": 0}, {"test_port": "22"}, {"test_port": True}, {"identity": 3}],
 )  # fmt: skip
 def test_an_invalid_router_manifest_is_refused(tmp_path: Path, bad: dict[str, object]) -> None:
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"format": 1, **bad}), encoding="utf-8")
     with pytest.raises(gate.InfraError):
         gate.router_target(manifest)
+
+
+def test_the_target_check_is_a_fixed_command_that_creates_nothing() -> None:
+    command = gate.target_command()
+    assert command == (
+        "printf '%s%s' 'LINUX-GATE-TARGET ' \"$(uname -n)\"; for p in /data/tape /data/archive "
+        '/data/recorder /data/ollama /data/selftest; do if [ -e "$p" ] || [ -L "$p" ]; then '
+        "printf ' %s' \"$p\"; fi; done; printf '\\n'"
+    )
+    for word in ("mkdir", "rm ", ">", "touch", "tee"):
+        assert word not in command
+
+
+@pytest.mark.parametrize(
+    ("code", "output", "problems"),
+    [
+        (0, TEST_CONTAINER, []),
+        (0, f"{HOST_KEY_NOTICE}\n{TEST_CONTAINER}", []),
+        (0, f"{gate.TARGET_MARKER}trader-vps\n", [f"its host name is 'trader-vps', {NOT_TEST}"]),
+        (0, f"{gate.TARGET_MARKER}trader-test /data/tape /data/recorder\n",
+         ["/data/tape exists there (product data)", "/data/recorder exists there (product data)"]),
+        (0, f"{gate.TARGET_MARKER}\n", [f"its host name is '', {NOT_TEST}"]),
+        (0, "trader-test\n", ["it did not answer the target check (exit 0): trader-test"]),
+        (255, f"{TEST_CONTAINER}{REFUSED}\n",
+         [f"it did not answer the target check (exit 255): {TEST_CONTAINER}{REFUSED}"]),
+    ],
+)  # fmt: skip
+def test_only_the_test_container_without_product_data_is_a_target(
+    code: int, output: str, problems: list[str]
+) -> None:
+    assert gate.target_answer_problems(code, output) == problems
+
+
+def test_the_router_side_checks_its_own_host_name_and_product_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tape = tmp_path / "tape"
+    monkeypatch.setattr(gate, "ROUTER_PROTECTED", (str(tape),))
+    monkeypatch.setattr(socket, "gethostname", lambda: "trader-test")
+    assert gate.this_target_problems() == []
+    tape.symlink_to(tmp_path / "nowhere")  # even a dangling link marks the product container
+    assert gate.this_target_problems() == [f"{tape} exists there (product data)"]
+    monkeypatch.setattr(socket, "gethostname", lambda: "trader-vps")
+    assert gate.this_target_problems()[0] == "its host name is 'trader-vps', not 'trader-test'"
 
 
 # --- the snapshot pack --------------------------------------------------------------------------
@@ -577,12 +632,12 @@ class _Child:
         self, argv: Sequence[str], environment: Mapping[str, str], cwd: Path, keep: Sequence[int]
     ) -> tuple[int, dict[str, Any] | None, str]:
         self.calls.append((list(argv), dict(environment), cwd, tuple(keep)))
-        part = argv[-1]
-        hypothesis = cwd / part / "work" / ".cache" / "hypothesis"
+        part = cwd.name  # the inner run of a part starts in the part's own directory
+        hypothesis = cwd / "work" / ".cache" / "hypothesis"
         assert not hypothesis.exists(), "a part starts from a fresh tree"
         hypothesis.mkdir(parents=True)  # what a leg leaves behind
         if self.result is None:
-            return 3, None, f"{gate.JAIL_REFUSED}unshare: Operation not permitted"
+            return 1, None, "ModuleNotFoundError: No module named 'scripts'"
         steps = {name.replace("{part}", part): step
                  for name, step in self.result["steps"].items()}  # fmt: skip
         return 0, {**self.result, "steps": steps}, ""
@@ -598,31 +653,32 @@ def _venv_build(target: Path, locks: Path, environment: Mapping[str, str]) -> tu
 PART_RESULT = {
     "machine": "aarch64",
     "max_rss_kib": 7,
-    "steps": {"jail": {"exit": 0}, "install": {"exit": 0}, "pytest-{part}": {"exit": 0}},
+    "steps": {"install": {"exit": 0}, "pytest-{part}": {"exit": 0}},
 }
 
 
-def test_a_router_job_runs_its_part_confined_in_a_fresh_tree_and_writes_its_result(
+def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     job = RouterJob("pytest", "A", ("-k", "a and b"))
     runs, venvs = _unpacked(tmp_path, job)
     child = _Child(PART_RESULT)
     code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-    )
+        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=_test_container,
+    )  # fmt: skip
     assert code == EXIT_GREEN
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert result["complete"] is True
-    assert list(result["steps"]) == ["snapshot", "venv", "tree-A", "jail-A", "install-A",
-                                     "pytest-A"]  # fmt: skip
+    assert list(result["steps"]) == ["snapshot", "venv", "tree-A", "install-A", "pytest-A"]
     assert (result["machine"], result["router"]["swept"]) == ("aarch64", [])
     assert result["steps"]["tree-A"]["files"] == 3
     argv, environment, cwd, keep = child.calls[0]
-    assert argv == gate.router_part_argv(RUN, "A")
-    assert environment == {"PATH": gate.ROUTER_SYSTEM_PATH, "HOME": str(runs / RUN / "home"),
-                           "LANG": "C.UTF-8", "TMPDIR": str(runs / RUN / "tmp")}  # fmt: skip
-    assert cwd == runs / RUN
+    key = gate.load_job(runs / RUN / gate.ROUTER_JOB)[2]
+    assert argv == gate.router_child_argv(RUN, key, job, "A")  # the inner run itself, no jail
+    paths = gate.router_paths(RUN, key, "A")
+    assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp}
+    assert cwd == runs / RUN / "A"
     assert len(keep) == 1  # the lock: the part's inner run holds it too
     part = runs / RUN / "A"
     assert (part / "work" / "src" / "x.py").read_text("utf-8") == "X = 1\n"
@@ -635,12 +691,11 @@ def test_a_router_job_runs_its_part_confined_in_a_fresh_tree_and_writes_its_resu
     second = OTHER
     _unpacked(tmp_path, job, second)
     child = _Child(PART_RESULT)
-    assert (
-        gate.router_inner_main(
-            second, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-        )
-        == EXIT_GREEN
-    )
+    code = gate.router_inner_main(
+        second, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=_test_container,
+    )  # fmt: skip
+    assert code == EXIT_GREEN
     reused = json.loads((runs / second / gate.ROUTER_RESULT).read_text("utf-8"))
     assert reused["steps"]["venv"]["reused"] is True
 
@@ -649,14 +704,18 @@ def test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree(tmp_path: 
     runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
     child = _Child(PART_RESULT)  # asserts that no leg sees what the other left
     code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-    )
+        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=_test_container,
+    )  # fmt: skip
     assert code == EXIT_GREEN
-    assert [call[0] for call in child.calls] == [gate.router_part_argv(RUN, leg) for leg in "AB"]
+    key = gate.load_job(runs / RUN / gate.ROUTER_JOB)[2]
+    assert [call[0] for call in child.calls] == [
+        gate.router_child_argv(RUN, key, RouterJob("pytest", leg), leg) for leg in "AB"
+    ]
+    assert [call[2] for call in child.calls] == [runs / RUN / leg for leg in "AB"]
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert list(result["steps"]) == [
-        "snapshot", "venv", "tree-A", "jail-A", "install-A", "pytest-A",
-        "tree-B", "jail-B", "install-B", "pytest-B",
+        "snapshot", "venv", "tree-A", "install-A", "pytest-A", "tree-B", "install-B", "pytest-B",
     ]  # fmt: skip
     assert gate.router_leg_findings(result["steps"], gate.LEGS, floor=0) == [
         f"step pytest-{leg} wrote no pytest report (exit 0): its tests were not judged"
@@ -672,22 +731,24 @@ def test_a_router_job_with_a_wrong_snapshot_or_no_inner_result_is_incomplete(
     (runs / RUN / "work" / "extra.py").write_text("x\n", encoding="utf-8")
     child = _Child(None)
     code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-    )
+        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=_test_container,
+    )  # fmt: skip
     assert code == EXIT_INFRA
     assert child.calls == []
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert (result["complete"], result["steps"]["snapshot"]["exit"]) == (False, 1)
     (runs / RUN / "work" / "extra.py").unlink()
     code = gate.router_inner_main(
-        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-    )
+        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=_test_container,
+    )  # fmt: skip
     assert code == EXIT_INFRA
     result = json.loads((runs / RUN / gate.ROUTER_RESULT).read_text("utf-8"))
     assert result["complete"] is False
-    for leg in gate.LEGS:  # no part runs without its jail: no result, never an unconfined run
+    for leg in gate.LEGS:  # a part whose inner run printed no result: never judged as passed
         assert result["steps"][f"inner-{leg}"] == {
-            "exit": 3, "tail": f"{gate.JAIL_REFUSED}unshare: Operation not permitted",
+            "exit": 1, "tail": "ModuleNotFoundError: No module named 'scripts'",
         }  # fmt: skip
 
 
@@ -700,8 +761,9 @@ def test_a_second_router_job_is_refused_while_one_runs(
     try:
         child = _Child(None)
         code = gate.router_inner_main(
-            RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child
-        )
+            RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+            target=_test_container,
+        )  # fmt: skip
     finally:
         holder.release()
     assert code == ROUTER_BUSY_EXIT
@@ -711,9 +773,34 @@ def test_a_second_router_job_is_refused_while_one_runs(
 
 def test_the_router_side_refuses_any_uid_but_its_own(tmp_path: Path) -> None:
     runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
-    code = gate.router_inner_main(RUN, runs=runs, venvs=venvs, uid=os.getuid() + 1)
+    code = gate.router_inner_main(
+        RUN, runs=runs, venvs=venvs, uid=os.getuid() + 1, target=_test_container
+    )
     assert code == EXIT_INFRA
     assert not (runs / gate.ROUTER_LOCK_NAME).exists()
+
+
+def test_the_router_side_refuses_the_product_container_before_anything_runs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs, venvs = _unpacked(tmp_path, RouterJob("legs"))
+    child = _Child(PART_RESULT)
+
+    def product() -> list[str]:
+        return gate.target_problems("trader-vps", ["/data/tape"])
+
+    code = gate.router_inner_main(
+        RUN, runs=runs, venvs=venvs, uid=os.getuid(), build=_venv_build, child=child,
+        target=product,
+    )  # fmt: skip
+    assert code == EXIT_INFRA
+    assert child.calls == []
+    assert not (runs / gate.ROUTER_LOCK_NAME).exists()
+    assert not (runs / RUN / gate.ROUTER_OWNER).exists()
+    assert not venvs.exists()
+    assert capsys.readouterr().out.startswith(
+        f"{gate.TARGET_REFUSED}its host name is 'trader-vps', not 'trader-test'; /data/tape"
+    )
 
 
 # --- the laptop side with a fake ssh/scp runner -------------------------------------------------
@@ -746,6 +833,7 @@ class _FakeRouter:
             result, upload, start, fetch, busy,
         )  # fmt: skip
         self.named, self.interrupt = named, interrupt
+        self.probe = (0, f"{HOST_KEY_NOTICE}\n{TEST_CONTAINER}")  # the target check's answer
         self.calls: list[list[str]] = []
         self.kinds: list[str] = []
         self.job: dict[str, Any] = {}
@@ -772,13 +860,17 @@ class _FakeRouter:
             (cwd / argv[-1]).write_text(json.dumps(self.result), encoding="utf-8")
             return 0, ""
         command = argv[-1]
-        if command.startswith("umask"):
-            self.kinds.append("mkrun")
-            return 0, f"{self.named}\n{HOST_KEY_NOTICE}\n"
-        if "router-clean" in command:
-            self.kinds.append("clean")
-            return 0, ""
-        self.kinds.append("start")
+        answers = {"probe": self.probe, "mkrun": (0, f"{self.named}\n{HOST_KEY_NOTICE}\n"),
+                   "clean": (0, "")}  # fmt: skip
+        kind = (
+            "probe" if command == gate.target_command()
+            else "mkrun" if command.startswith("umask")
+            else "clean" if "router-clean" in command
+            else "start"
+        )  # fmt: skip
+        self.kinds.append(kind)
+        if kind in answers:
+            return answers[kind]
         if self.interrupt:
             raise KeyboardInterrupt  # Ctrl-C on the laptop while the run goes on on the router
         assert log is not None
@@ -826,7 +918,8 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
     fake = _FakeRouter(_result(_leg("A", PASSING)))
     argv = ["router-pytest", "--leg", "A", "--label", LABEL, "--", "-k", "a and b"]
     assert _main(argv, fake, monkeypatch) == EXIT_GREEN
-    assert fake.kinds == ["mkrun", "upload", "start", "fetch", "clean"]
+    assert fake.kinds == ["probe", "mkrun", "upload", "start", "fetch", "clean"]
+    assert fake.calls[0][-3:] == ["--", "trader@172.31.0.3", gate.target_command()]
     assert fake.calls[-1][-1] == gate.clean_command(RUN)
     assert fake.job["mode"] == "pytest"
     assert (fake.job["leg"], fake.job["args"], fake.job["files"]) == ("A", ["-k", "a and b"], 2)
@@ -850,9 +943,12 @@ def test_a_router_leg_runs_in_order_and_removes_its_directory(
 @pytest.mark.parametrize(
     ("fake", "kinds"),
     [
-        (_FakeRouter(None, upload=1), ["mkrun", "upload", "clean"]),
-        (_FakeRouter(None, start=1, fetch=False), ["mkrun", "upload", "start", "fetch", "clean"]),
-        (_FakeRouter(None, busy=True), ["mkrun", "upload", "start", "clean"]),
+        (_FakeRouter(None, upload=1), ["probe", "mkrun", "upload", "clean"]),
+        (
+            _FakeRouter(None, start=1, fetch=False),
+            ["probe", "mkrun", "upload", "start", "fetch", "clean"],
+        ),
+        (_FakeRouter(None, busy=True), ["probe", "mkrun", "upload", "start", "clean"]),
     ],
 )
 def test_the_run_directory_is_removed_when_the_run_fails(
@@ -868,6 +964,36 @@ def test_the_run_directory_is_removed_when_the_run_fails(
     assert fake.calls[-1][-1] == gate.clean_command(RUN)
     if fake.busy:
         assert f"the router is busy: run {OTHER} holds" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("probe", "needle"),
+    [
+        ((0, f"{gate.TARGET_MARKER}trader-vps\n"), "its host name is 'trader-vps'"),
+        ((0, f"{gate.TARGET_MARKER}trader-test /data/archive\n"),
+         "/data/archive exists there (product data)"),
+        ((255, "ssh: connect to host 172.31.0.3 port 22: Connection timed out\n"),
+         "it did not answer the target check (exit 255)"),
+    ],
+)  # fmt: skip
+def test_a_target_that_is_not_the_test_container_is_refused_before_anything_is_made(
+    laptop: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    probe: tuple[int, str],
+    needle: str,
+) -> None:
+    del laptop
+    fake = _FakeRouter(_result(_leg("A", PASSING)))
+    fake.probe = probe
+    argv = ["router-pytest", "--leg", "A", "--label", LABEL, "--", "tests/x.py"]
+    assert _main(argv, fake, monkeypatch) == EXIT_INFRA
+    assert fake.kinds == ["probe"]  # no run directory, no upload, nothing started or removed
+    output = capsys.readouterr().out
+    assert f"RED infrastructure: refused target {TARGET.host}: it is not the test container" in (
+        output
+    )
+    assert needle in output
 
 
 def test_an_incomplete_router_result_is_an_infrastructure_failure(
@@ -896,8 +1022,8 @@ def test_an_incomplete_router_result_is_an_infrastructure_failure(
         (["router-gate"], {**_leg("A", FULL), **_leg("B", {**FULL, "exit_status": 0}, 0),
                            "install-B": {"exit": 1}}, "step install-B failed with exit 1"),
         (["router-gate"], {**_leg("A", FULL), **_leg("B", FULL),
-                           "jail-A": {"exit": 1, "tail": "/data is writable"}},
-         "step jail-A failed with exit 1: /data is writable"),
+                           "tree-A": {"exit": 1, "tail": "unpacked 2 files"}},
+         "step tree-A failed with exit 1: unpacked 2 files"),
     ],
 )  # fmt: skip
 def test_a_router_run_is_judged_by_the_strict_rules_of_the_gate(
@@ -962,7 +1088,7 @@ def test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run(
     fake = _FakeRouter(None, interrupt=True)
     with pytest.raises(KeyboardInterrupt):
         _main(["router-gate", "--label", LABEL], fake, monkeypatch)
-    assert fake.kinds == ["mkrun", "upload", "start", "clean"]
+    assert fake.kinds == ["probe", "mkrun", "upload", "start", "clean"]
     assert fake.calls[-1][-1] == gate.clean_command(RUN)
 
 
@@ -972,126 +1098,28 @@ def test_a_run_whose_name_never_came_back_is_left_to_the_sweep(
     del laptop
     fake = _FakeRouter(None, named="garbage")
     assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_INFRA
-    assert fake.kinds == ["mkrun"]
+    assert fake.kinds == ["probe", "mkrun"]
     assert "a later run removes what is left" in capsys.readouterr().out
 
 
-def test_the_spot_check_on_the_router_needs_its_confined_part() -> None:
-    names = ("snapshot", "venv", "tree-spot", "jail-spot", "install-spot", *gate.SPOT_STEPS)
+def test_the_spot_check_on_the_router_needs_its_part_setup() -> None:
+    names = ("snapshot", "venv", "tree-spot", "install-spot", *gate.SPOT_STEPS)
     steps: dict[str, dict[str, object]] = {name: {"exit": 0} for name in names}
     steps["pytest-spot"] = {"exit": 0, "report": PASSING}
     result = {"machine": "aarch64", "steps": steps}
     assert gate.router_findings(RouterJob("arm64"), result) == []
-    del steps["jail-spot"]
-    assert "step jail-spot did not run" in gate.router_findings(RouterJob("arm64"), result)
+    del steps["install-spot"]
+    assert "step install-spot did not run" in gate.router_findings(RouterJob("arm64"), result)
 
 
-# --- the jail of a part -------------------------------------------------------------------------
-# The router's mounts (read 2026-10-29), a /tmp mount the jail covers and a read-only mount whose
-# name has a space.
-ROUTER_MOUNTS = (
-    "100 90 0:50 / / rw,nodev,relatime - overlay overlay rw,lowerdir=0:1",
-    "101 100 0:51 / /dev rw,nosuid,relatime - tmpfs tmpfs rw,size=65536k",
-    "102 101 0:52 / /dev/shm rw,nosuid,nodev,relatime - tmpfs shm rw",
-    "103 101 0:53 / /dev/pts rw,nosuid,noexec,relatime - devpts devpts rw",
-    "104 100 259:1 /home /home/trader rw,nosuid,nodev,relatime - ext4 /dev/nvme0n1 rw",
-    "105 100 259:1 /data /data rw,nosuid,nodev,relatime - ext4 /dev/nvme0n1 rw",
-    "106 100 259:1 /keys /etc/ssh/keys rw,nosuid,nodev,relatime - ext4 /dev/nvme0n1 rw",
-    "107 100 0:54 / /proc rw,nosuid,nodev,noexec,relatime - proc proc rw",
-    "108 100 0:55 / /sys rw,nosuid,nodev,noexec,relatime - sysfs sysfs rw",
-    "109 108 0:56 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime - cgroup2 cgroup2 rw",
-    "110 100 0:57 / /mnt/with\\040space ro,relatime - tmpfs tmpfs ro",
-    "111 100 0:58 / /tmp rw,nosuid,nodev,relatime - tmpfs tmpfs rw",
-)  # fmt: skip
-ROUTER_MOUNTINFO = "\n".join(ROUTER_MOUNTS)
-
-
-def test_the_jail_makes_every_mount_read_only_but_the_parts_own() -> None:
-    part, venv = f"/data/test-runs/{RUN}/A", f"/data/test-venv/{KEY}"
-    private = {gate.TMP_MOUNT: f"{part}/{TMP}"}
-    plan = gate.jail_plan(ROUTER_MOUNTINFO, part, venv, private, gate.JAIL_TMPFS)
-    readonly = gate.MS_REMOUNT | gate.MS_BIND | gate.MS_RDONLY
-    locked = gate.MS_NOSUID | gate.MS_NODEV
-    assert plan == [
-        gate.MountStep("", "/", gate.MS_REC | gate.MS_PRIVATE),
-        gate.MountStep(part, part, gate.MS_BIND),
-        gate.MountStep(venv, venv, gate.MS_BIND),
-        gate.MountStep(f"{part}/{TMP}", gate.TMP_MOUNT, gate.MS_BIND),
-        gate.MountStep(
-            "tmpfs", SHM, gate.MS_NOSUID | gate.MS_NODEV, "tmpfs", "size=65536k,mode=1777"
-        ),  # a tmpfs: tests judge /dev/shm by its type
-        gate.MountStep("", "/", readonly | gate.MS_NODEV),
-        gate.MountStep("", "/home/trader", readonly | locked),
-        gate.MountStep("", "/data", readonly | locked),
-        gate.MountStep("", "/etc/ssh/keys", readonly | locked),
-    ]
-    assert gate.parse_mounts(ROUTER_MOUNTINFO)[-2] == ("/mnt/with space",
-                                                       frozenset({"ro", "relatime"}))  # fmt: skip
-    with pytest.raises(ValueError, match="no mount point"):
-        gate.parse_mounts("1 2 3")
-
-
-JAIL_CHECK = """
-import json, os, socket, sys
-part, venv, tmp, parent = sys.argv[1:5]
-names = sorted(name for _index, name in socket.if_nameindex())
-print(json.dumps({"root": os.access("/", os.W_OK), "parent": os.access(parent, os.W_OK),
-                  "part": os.access(part, os.W_OK), "venv": os.access(venv, os.W_OK),
-                  "tmp": os.path.samefile("/tmp", tmp), "names": names}))
-"""
-ENTER_JAIL = """
-import os, sys
-from pathlib import Path
-from scripts import linux_gate as gate
-part, venv, tmp, parent, check = sys.argv[1:6]
-plan = gate.jail_plan(Path("/proc/self/mountinfo").read_text("utf-8"), part, venv, {"/tmp": tmp})
-try:
-    gate.enter_jail(plan)
-except OSError as exc:
-    print(gate.JAIL_REFUSED + str(exc), flush=True)
-    raise SystemExit(3) from None
-os.execv(sys.executable, [sys.executable, "-I", check, part, venv, tmp, parent])
-"""
-
-
-def test_the_jail_either_confines_or_refuses_and_never_runs_unconfined(tmp_path: Path) -> None:
-    """On the router the jail holds (this test then checks it from inside, as a test process
-    sees it); where namespaces or mounts are not allowed (a Docker leg) it refuses and the
-    command never runs."""
-    part, venv, tmp = tmp_path / "part", tmp_path / "venv", tmp_path / "part" / "tmp"
-    tmp.mkdir(parents=True)
-    venv.mkdir()
-    check = tmp_path / "check.py"
-    check.write_text(JAIL_CHECK, encoding="utf-8")
-    done = subprocess.run(  # not isolated: it imports scripts.linux_gate from the project root
-        [sys.executable, "-c", ENTER_JAIL, str(part), str(venv), str(tmp), str(tmp_path),
-         str(check)],
-        cwd=PROJECT_ROOT, capture_output=True, text=True, encoding="utf-8", timeout=120,
-        check=False,
-    )  # fmt: skip
-    if done.returncode == 3:
-        assert done.stdout.startswith(gate.JAIL_REFUSED), done.stdout + done.stderr
-        return
-    assert done.returncode == 0, done.stdout + done.stderr
-    seen = json.loads(done.stdout)
-    assert seen == {"root": False, "parent": False, "part": True, "venv": True, "tmp": True,
-                    "names": ["lo"]}  # fmt: skip
-
-
-def test_the_jail_check_names_every_hole(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    paths = gate.InnerPaths(
-        tmp_path, str(tmp_path), str(tmp_path), "python", str(tmp_path), "", tmp=str(tmp_path)
-    )
-    tape = tmp_path / "tape"
-    tape.mkdir()
-    monkeypatch.setattr(gate, "ROUTER_PROTECTED", (str(tape),))
-    monkeypatch.setattr(socket, "if_nameindex", lambda: [(1, "lo"), (2, "eth0")])
-    problems = gate.jail_problems(paths)
-    assert f"{tape} is writable" in problems
-    assert f"{gate.TMP_MOUNT} is not the part's own {tmp_path}" in problems
-    assert "network interfaces ['eth0', 'lo']: only lo may exist" in problems
-    missing = replace(paths, home=str(tmp_path / "missing"))
-    assert f"{tmp_path / 'missing'} is not writable" in gate.jail_problems(missing)
+# --- no jail on the test container -------------------------------------------------------------
+def test_no_jail_remains_for_the_test_container() -> None:
+    """The user-namespace jail of the first runs made every root-owned path read as uid 65534
+    (about 370 vault tests failed for that alone); the test container holds no product data."""
+    source = (PROJECT_ROOT / "scripts" / "linux_gate.py").read_text(encoding="utf-8")
+    for word in ("unshare", "CLONE_NEWUSER", "uid_map", "RLIMIT_DATA", "router-part"):
+        assert word not in source
+    assert gate.PART_SETUP == ("tree", "install")
 
 
 def test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints() -> None:

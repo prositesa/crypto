@@ -22,13 +22,18 @@ Subcommands (host side):
 
 The router target (user decision of 2026-10-29, readme-answers "Tests on the router itself, never
 emulated"): the laptop never runs an emulated arm64 container again. The target-hardware runs go
-to the trader-vps container on the router (aarch64, Debian 13, Python 3.14) over the Windows
-OpenSSH build; the laptop's native linux/amd64 Docker legs above stay as they are.
+to the throwaway TEST container ``trader-test`` on the router (aarch64, Debian 13, Python 3.14,
+the image of trader-vps without any product data; ``ROUTER_TEST_HOST``, or ``test_host`` and
+``test_port`` in the deploy manifest) over the Windows OpenSSH build; the laptop's native
+linux/amd64 Docker legs above stay as they are. The product container is never a target: before
+every run the laptop asks the target for its host name and its product data (``target_command``)
+and refuses one that is not ``ROUTER_TEST_HOSTNAME`` or holds any path of ``ROUTER_PROTECTED``;
+the router side checks the same again before it takes the lock (``this_target_problems``).
 
 * ``router-pytest --leg A|B [--label L] [-- args]``  one leg on the router with the same
   environment, report plugin and strict judging as the Docker leg. Only node ids under tests/
   and ``-k``, ``-m``, ``-x``, ``-q``, ``-v`` are accepted (``validate_router_pytest_args``): an
-  option such as ``--basetemp`` or ``-p`` could point pytest at the product data.
+  option such as ``--basetemp`` or ``-p`` could point pytest outside the run's directory.
 * ``router-gate --label L``  both complete legs on the router, one after the other.
 * ``arm64 --label L``  the arm64 spot check, now native on the router: pip check, the VP-08 import
   check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
@@ -40,31 +45,24 @@ under ``/data/test-venv/<sha256>/`` (reused while its marker matches), one run a
 under /data/test-runs whose record names the run's process group; a record under a free flock is
 stale only when that group has no process left), under ``ionice -c 2 -n 7`` and ``nice -n 10``.
 Each leg (and the spot check) gets a fresh tree unpacked from the pack (its own Hypothesis
-database, scratch, HOME and TMPDIR) and runs CONFINED (``jail_plan``, ``enter_jail``): new user,
-mount and network namespaces in which every mount is read-only except that part's directory and
-the venv, /tmp and /var/tmp are that part's own, /dev/shm a fresh tmpfs, only a loopback exists, and
-each process may hold ``ROUTER_DATA_LIMIT`` bytes of data. The inner run checks the confinement
-first (step ``jail``) and runs no test without it. ``result.json`` is copied back and the run
-directory removed on success, failure and Ctrl-C: ``router-clean`` stops the run's process group
-(TERM, then KILL) before it removes the directory, and every run removes the directories that
-earlier runs left once they are older than any run can be (``sweep_runs``). Every remote command
-is built from the validated label or run name and fixed paths only; the pytest arguments travel
-inside the pack, never on a command line. The product data under /data (``ROUTER_PROTECTED``)
-is read-only to every test process.
+database, scratch, HOME and TMPDIR). There is no jail: the test container holds no product data
+and its own memory limit bounds a run (the user-namespace jail of the first runs inside trader-vps
+made every root-owned path read as the overflow uid 65534, and about 370 vault tests failed with
+VaultPermissionError for that alone). ``result.json`` is copied back and the run directory removed
+on success, failure and Ctrl-C: ``router-clean`` stops the run's process group (TERM, then KILL)
+before it removes the directory, and every run removes the directories that earlier runs left once
+they are older than any run can be (``sweep_runs``). Every remote command is built from the
+validated label or run name and fixed paths only; the pytest arguments travel inside the pack,
+never on a command line.
 
 Router legs are NOT the Docker legs (do not read a router GREEN as a Docker GREEN or the other
-way round): the router has no root, so there is no UID peer broker (scripts/
-linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
-tests/safebox/gate/test_admission.py cannot pass there; inside the jail's user namespace (an
-unprivileged one may map only uid 1000) a root-owned path such as / reads as owned by the
-overflow uid 65534, so the tests that require root-owned ancestors (the vault's directory checks,
-tests/unit/vault/test_vault_states.py: 16 errors in the first router run, 2026-10-29) fail there.
-A dedicated test container on the router (root inside it, only /data/test-runs and
-/data/test-venv mounted; RouterOS commands the user runs) would remove these differences. Further:
-the memory limit is per process
-(RLIMIT_DATA), not one cgroup for the leg; git-ignored files are never sent (the Docker snapshot
-copies the whole working tree); the Hypothesis database starts empty in every run. No limit is
-relaxed and no skip is allowed to hide these differences.
+way round): the test container's SSH user is uid 1000 without root, so there is no UID peer
+broker (scripts/linux_uid_peer_fixture.py) and the test process keeps its supplementary group, and
+tests/safebox/gate/test_admission.py cannot pass there; the container has its network interface
+where a Docker leg has none; the memory limit is the container's (memory-max 6 GiB), not
+``MEMORY_LIMIT`` per leg; git-ignored files are never sent (the Docker snapshot copies the whole
+working tree); the Hypothesis database starts empty in every run. No limit is relaxed and no skip
+is allowed to hide these differences.
 
 L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
 is RED. No transition exception, owner move or known-failure baseline is read. The explicit
@@ -295,10 +293,17 @@ SLOT_POLL_S: Final = 10
 NS_PER_S: Final = 1_000_000_000
 
 # --- the router (user decision of 2026-10-29: target-hardware runs on the router itself) ---------
-# Host and user come from the deploy manifest of scripts/sync_state.py when it names them.
+# The runs go to the throwaway test container trader-test (user, 2026-10-30), never to the
+# product container trader-vps: its host comes from ``test_host``/``test_port`` of the deploy
+# manifest of scripts/sync_state.py when it names them (the manifest's ``host`` is the product
+# container and is never read here), and every run first checks the target's host name and that
+# it holds no product data (``target_command``, ``this_target_problems``).
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
-ROUTER_DEFAULT_HOST: Final = "trader@172.31.0.2"
+ROUTER_TEST_HOST: Final = "trader@172.31.0.3"
+ROUTER_TEST_HOSTNAME: Final = "trader-test"
 ROUTER_DEFAULT_PORT: Final = 22
+TARGET_MARKER: Final = "LINUX-GATE-TARGET "
+TARGET_REFUSED: Final = "LINUX-GATE-TARGET-REFUSED "
 MAX_PORT: Final = 65535
 ROUTER_PYTHON: Final = "/usr/local/bin/python3.14"
 ROUTER_MACHINE: Final = "aarch64"
@@ -306,11 +311,10 @@ ROUTER_UID: Final = 1000
 ROUTER_NICE: Final = 10
 # Best effort, lowest priority: the product's disk work goes first (util-linux ionice).
 ROUTER_IONICE: Final = ("ionice", "-c", "2", "-n", "7")
-# The only two directories a router run writes; the product data next to them is read-only to
-# every test process (the jail below).
-ROUTER_DATA: Final = "/data"
+# The only two directories a router run writes.
 ROUTER_RUNS: Final = "/data/test-runs"
 ROUTER_VENVS: Final = "/data/test-venv"
+# The product data: a target where any of these exists is the product container and is refused.
 ROUTER_PROTECTED: Final = (
     "/data/tape", "/data/archive", "/data/recorder", "/data/ollama", "/data/selftest",
 )  # fmt: skip
@@ -330,13 +334,12 @@ ROUTER_MODES: Final = ("pytest", "arm64", "legs")
 SPOT_PART: Final = "spot"
 ROUTER_PARTS: Final = (*LEGS, SPOT_PART)
 # The setup of a router run (the runner's unpacked snapshot, the cached venv) and of each part
-# (its fresh tree, the confinement check, the editable install); a part's step is "<step>-<part>".
+# (its fresh tree, the editable install); a part's step is "<step>-<part>".
 ROUTER_SETUP: Final = ("snapshot", "venv")
-PART_SETUP: Final = ("tree", "jail", "install")
+PART_SETUP: Final = ("tree", "install")
 SPOT_STEPS: Final = ("pip-check", "vp08-runtime", "vp08-dev", "ruff-src", "pytest-spot")
 ROUTER_BUSY_EXIT: Final = 75  # EX_TEMPFAIL: another run holds the router lock
 BUSY_MARKER: Final = "LINUX-GATE-ROUTER-BUSY "
-JAIL_REFUSED: Final = "LINUX-GATE-JAIL-REFUSED "
 VENV_BUILD_TIMEOUT_S: Final = 2400
 ROUTER_TRANSFER_TIMEOUT_S: Final = 600
 ROUTER_KILL_GRACE_S: Final = 60
@@ -357,31 +360,9 @@ ROUTER_SWEEP_AGE_S: Final = (
 # option such as --basetemp, -p, -c, -o or --rootdir could point pytest at the product data).
 ROUTER_PYTEST_FLAGS: Final = frozenset({"-x", "-q", "-v"})
 ROUTER_PYTEST_VALUED: Final = frozenset({"-k", "-m"})
-# The jail of a part: the data each process may hold (the Docker legs' MEMORY_LIMIT, per process),
-# the mounts left as they are (kernel file systems) and the private directories of the part.
-ROUTER_DATA_LIMIT: Final = 4 * 1024**3
-JAIL_KEPT_MOUNTS: Final = ("/proc", "/sys", "/dev")
-TMP_MOUNT: Final = "/tmp"  # noqa: S108 - a mount point the jail covers, never written here
-JAIL_PRIVATE: Final[Mapping[str, str]] = {TMP_MOUNT: "tmp", "/var/tmp": "tmp"}  # noqa: S108
-# /dev/shm stays a tmpfs (tests judge it by its file system), a fresh one of the size the
-# container's own has, so no part sees the product's shared memory.
-JAIL_TMPFS: Final[Mapping[str, str]] = {"/dev/shm": "size=65536k,mode=1777"}  # noqa: S108
-MOUNTINFO_FIELDS: Final = 6  # a mountinfo line has at least: id parent dev root point options
-PART_DIRECTORIES: Final = ("scratch", "home", "tmp")
-# mount(2) flags and the interface flags of the loopback (linux/fs.h, linux/if.h, linux/sockios.h).
-MS_RDONLY: Final = 0x1
-MS_NOSUID: Final = 0x2
-MS_NODEV: Final = 0x4
-MS_NOEXEC: Final = 0x8
-MS_REMOUNT: Final = 0x20
-MS_BIND: Final = 0x1000
-MS_REC: Final = 0x4000
-MS_PRIVATE: Final = 0x40000
-LOCKED_MOUNT_FLAGS: Final[Mapping[str, int]] = {
-    "nosuid": MS_NOSUID, "nodev": MS_NODEV, "noexec": MS_NOEXEC,
-}  # fmt: skip
-SIOCSIFFLAGS: Final = 0x8914
-LOOPBACK_UP: Final = 0x1 | 0x8 | 0x40  # IFF_UP | IFF_LOOPBACK | IFF_RUNNING
+# The private directories of a part (its HOME and TMPDIR live there).
+PART_TMP: Final = "tmp"
+PART_DIRECTORIES: Final = ("scratch", "home", PART_TMP)
 STAT_PGRP: Final = 2  # /proc/<pid>/stat after the command name: state ppid pgrp ...
 STAT_STARTTIME: Final = 19  # ... starttime (field 22)
 # Copies of scripts/sync_state.py (scripts do not import each other at run time; a unit test keeps
@@ -440,7 +421,6 @@ _VENV_KEY_RE: Final = re.compile(r"^[0-9a-f]{64}$")
 # A node id of a router run: a path under tests/ (no dot segment, no absolute path) and an
 # optional "::" selector.
 _NODE_PATH_RE: Final = re.compile(r"^tests(?:/[A-Za-z0-9_][A-Za-z0-9_.-]*)*/?$")
-_MOUNT_ESCAPE_RE: Final = re.compile(r"\\([0-7]{3})")
 _MYPY_RE: Final = re.compile(
     r"^(?P<file>[^:\s][^:]*):(?P<line>\d+):(?:\d+:)? error: (?P<message>.*?)"
     r"(?:  \[(?P<code>[a-z0-9-]+)\])?$"
@@ -628,7 +608,7 @@ def router_paths(run: str, key: str, part: str) -> InnerPaths:
         home=f"{base}/home",
         path=f"{venv}/bin:{ROUTER_SYSTEM_PATH}",
         copy=False,
-        tmp=f"{base}/{JAIL_PRIVATE[TMP_MOUNT]}",
+        tmp=f"{base}/{PART_TMP}",
     )
 
 
@@ -887,7 +867,7 @@ def compare(observed: Observed) -> tuple[list[str], list[str]]:
 def router_expected_steps(legs: Sequence[str]) -> list[tuple[str, frozenset[int]]]:
     """Every step a router run of ``legs`` must report (named as ``observe`` names them for the
     one ``router`` result) and the exit codes it may end with: the run's setup, then each leg's
-    own setup (its fresh tree, the confinement, the install) and the leg."""
+    own setup (its fresh tree, the install) and the leg."""
     steps = [(f"router:{s}" if s in SETUP_STEPS else s, EXIT_ZERO) for s in ROUTER_SETUP]
     for leg in legs:
         steps += [(f"{s}-{leg}", EXIT_ZERO) for s in PART_SETUP]
@@ -1236,13 +1216,6 @@ class _InnerRun:
                             "tail": "" if loaded else "no report was written",
                             "report": loaded}  # fmt: skip
 
-    def jail_check(self) -> bool:
-        """The ``jail`` step of a router part: no test runs unless the confinement holds."""
-        problems = jail_problems(self.paths)
-        tail = "; ".join(problems) or "confined: data read-only, private tmp, loopback only"
-        self.steps["jail"] = {"exit": 1 if problems else 0, "seconds": 0.0, "tail": tail}
-        return not problems
-
     def finish(self) -> int:
         """Print the result document as the last line; the exit code of the container.
 
@@ -1265,8 +1238,7 @@ class _InnerRun:
 
 
 def inner_main(args: argparse.Namespace) -> int:
-    """The container side of every subcommand, and the inner run of one part of a router job
-    (confined; its first step checks the confinement)."""
+    """The container side of every subcommand, and the inner run of one part of a router job."""
     router = args.router_run is not None
     if router != (args.venv is not None):
         raise UsageError("inner: --router-run and --venv go together")
@@ -1279,7 +1251,7 @@ def inner_main(args: argparse.Namespace) -> int:
     else:
         paths = CONTAINER_PATHS
     run = _InnerRun(paths)
-    if (router and not run.jail_check()) or not run.prepare():
+    if not run.prepare():
         return run.finish()
     if args.mode == "tools":
         run.tools(args.only or TOOL_STEPS)
@@ -2119,7 +2091,7 @@ def check_unpacked(work: Path, files: int) -> dict[str, Any]:
 def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
     """The ``tree`` step of a part: a fresh tree from the run's pack in ``<run>/<part>/work`` (no
     leftover of another leg, so its own Hypothesis database under .cache) and the part's private
-    directories (scratch, HOME, tmp, shm)."""
+    directories (scratch, HOME, tmp)."""
     target = base / validate_part(part)
     try:
         target.mkdir(mode=0o700)
@@ -2133,122 +2105,24 @@ def unpack_part(base: Path, part: str, files: int) -> dict[str, Any]:
     return check_unpacked(target / "work", files)
 
 
-# --- the jail of a part: read-only data, private tmp, loopback only -----------------------------
+# --- the target: the test container, never the product container ------------------------------
 
 
-@dataclass(frozen=True, slots=True)
-class MountStep:
-    """One mount(2) call of the jail ("" = no source, no file system type, no options)."""
-
-    source: str
-    target: str
-    flags: int
-    fstype: str = ""
-    options: str = ""
-
-
-def parse_mounts(mountinfo: str) -> list[tuple[str, frozenset[str]]]:
-    """The mount points of /proc/self/mountinfo with their per-mount options."""
-    mounts: list[tuple[str, frozenset[str]]] = []
-    for line in mountinfo.splitlines():
-        fields = line.split(" ")
-        if len(fields) < MOUNTINFO_FIELDS:
-            raise ValueError(f"mountinfo line {line!r} has no mount point and options")
-        point = _MOUNT_ESCAPE_RE.sub(lambda match: chr(int(match.group(1), 8)), fields[4])
-        mounts.append((point, frozenset(fields[5].split(","))))
-    return mounts
-
-
-def jail_plan(
-    mountinfo: str,
-    part: str,
-    venv: str,
-    private: Mapping[str, str],
-    tmpfs: Mapping[str, str] | None = None,
-) -> list[MountStep]:
-    """The mounts of a part's jail, in order: nothing propagates out; the part's directory and the
-    venv are bound onto themselves (writable mounts of their own, made before the rest turns
-    read-only); ``private`` (mount point -> a directory of the part) covers /tmp and /var/tmp,
-    ``tmpfs`` (mount point -> options) puts a fresh tmpfs on /dev/shm; then every other writable
-    mount except the kernel file systems (``JAIL_KEPT_MOUNTS``) is remounted read-only with its
-    locked flags (nosuid, nodev, noexec). A mount point the jail's own mounts cover is not
-    remounted (the remount would hit the jail's mount)."""
-    tmpfs = tmpfs or {}
-    steps = [MountStep("", "/", MS_REC | MS_PRIVATE)]
-    steps += [MountStep(path, path, MS_BIND) for path in (part, venv)]
-    steps += [MountStep(source, target, MS_BIND) for target, source in private.items()]
-    steps += [MountStep("tmpfs", target, MS_NOSUID | MS_NODEV, "tmpfs", options)
-              for target, options in tmpfs.items()]  # fmt: skip
-    covered = {part, venv, *private, *tmpfs}
-    for point, options in parse_mounts(mountinfo):
-        kept = any(point == top or point.startswith(f"{top}/") for top in JAIL_KEPT_MOUNTS)
-        if kept or point in covered or "rw" not in options:
-            continue
-        locked = sum(flag for name, flag in LOCKED_MOUNT_FLAGS.items() if name in options)
-        steps.append(MountStep("", point, MS_REMOUNT | MS_BIND | MS_RDONLY | locked))
-    return steps
-
-
-def enter_jail(steps: Sequence[MountStep], data_limit: int = ROUTER_DATA_LIMIT) -> None:
-    """Confine this process and everything it runs as ``jail_plan`` says: new user, mount and
-    network namespaces (the same uid and gid inside, no group change possible), the mounts, the
-    loopback up and the data limit per process. Any failure raises OSError and the caller runs
-    nothing. The process keeps no capability once it executes its (non-root) program."""
-    import ctypes  # noqa: PLC0415 - Linux only, router only
-    import fcntl  # noqa: PLC0415
-    import resource  # noqa: PLC0415
-    import struct  # noqa: PLC0415
-
-    uid, gid = os.getuid(), os.getgid()
-    os.unshare(os.CLONE_NEWUSER | os.CLONE_NEWNS | os.CLONE_NEWNET)
-    maps = (("setgroups", "deny"), ("uid_map", f"{uid} {uid} 1"), ("gid_map", f"{gid} {gid} 1"))
-    for name, text in maps:
-        Path("/proc/self", name).write_text(text, encoding="ascii")
-    mount = ctypes.CDLL(None, use_errno=True).mount
-    mount.argtypes = (ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_ulong,
-                      ctypes.c_void_p)  # fmt: skip
-    for step in steps:
-        source = os.fsencode(step.source) if step.source else None
-        fstype = os.fsencode(step.fstype) if step.fstype else None
-        options = os.fsencode(step.options) if step.options else None
-        if mount(source, os.fsencode(step.target), fstype, step.flags, options) != 0:
-            errno = ctypes.get_errno()
-            raise OSError(errno, f"mount {step.source or '-'} {step.target} {step.flags:#x}: "
-                                 f"{os.strerror(errno)}")  # fmt: skip
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
-        fcntl.ioctl(probe, SIOCSIFFLAGS, struct.pack("16sH14s", b"lo", LOOPBACK_UP, b""))
-    resource.setrlimit(resource.RLIMIT_DATA, (data_limit, data_limit))
-
-
-def jail_problems(paths: InnerPaths) -> list[str]:
-    """Why the confinement of a router part does not hold (empty when it holds): the root file
-    system, the data, the other runs and venvs must be read-only, the part's own directories
-    writable, /tmp the part's own, and the loopback the one interface, and working."""
-    readonly = ("/", ROUTER_DATA, *ROUTER_PROTECTED, ROUTER_RUNS, ROUTER_VENVS)
-    problems = [
-        f"{path} is writable"
-        for path in readonly
-        if Path(path).exists(follow_symlinks=False) and os.access(path, os.W_OK)
-    ]
-    own = (paths.work, paths.scratch, paths.home, paths.tmp)
-    problems += [f"{path} is not writable" for path in own if not os.access(path, os.W_OK)]
-    try:
-        if not Path(TMP_MOUNT).samefile(paths.tmp):
-            problems.append(f"{TMP_MOUNT} is not the part's own {paths.tmp}")
-    except OSError as exc:
-        problems.append(f"{TMP_MOUNT} cannot be compared with {paths.tmp}: {exc}")
-    names = sorted(name for _index, name in socket.if_nameindex())
-    if names != ["lo"]:
-        problems.append(f"network interfaces {names}: only lo may exist")
-    try:
-        with (
-            socket.create_server(("127.0.0.1", 0)) as server,
-            socket.create_connection(server.getsockname()[:2], timeout=QUICK_TIMEOUT_S),
-        ):
-            pass
-    except OSError as exc:
-        problems.append(f"the loopback does not work: {exc}")
+def target_problems(hostname: str, present: Sequence[str]) -> list[str]:
+    """Why a target is not the test container (empty when it is): its host name must be
+    ``ROUTER_TEST_HOSTNAME`` and no product data (``ROUTER_PROTECTED``; ``present`` names what
+    exists there) may exist."""
+    problems = []
+    if hostname != ROUTER_TEST_HOSTNAME:
+        problems.append(f"its host name is {hostname!r}, not {ROUTER_TEST_HOSTNAME!r}")
+    problems += [f"{path} exists there (product data)" for path in present]
     return problems
+
+
+def this_target_problems() -> list[str]:
+    """``target_problems`` of the machine this runs on (the router side, before the lock)."""
+    present = [path for path in ROUTER_PROTECTED if os.path.lexists(path)]
+    return target_problems(socket.gethostname(), present)
 
 
 # --- one router job ----------------------------------------------------------------------------
@@ -2263,42 +2137,6 @@ def router_child_argv(run: str, key: str, job: RouterJob, part: str) -> list[str
         paths.python, "-I", f"{paths.work}/scripts/linux_gate.py", "inner",
         f"--router-run={run}", f"--venv={key}", *leg, job.mode, "--", *job.args,
     ]  # fmt: skip
-
-
-def router_part_argv(run: str, part: str) -> list[str]:
-    """``router-part`` of one part with the router's Python (the runner's copy of this file)."""
-    script = f"{ROUTER_RUNS}/{validate_run(run)}/work/scripts/linux_gate.py"
-    return [ROUTER_PYTHON, "-I", script, "router-part", "--run", run, "--part", validate_part(part)]
-
-
-def router_part_main(run: str, part: str) -> int:
-    """``router-part``: confine this process for one part of the run's job (``jail_plan``,
-    ``enter_jail``) and replace it by the part's inner run. Without the jail nothing runs: it
-    prints ``JAIL_REFUSED`` and the reason."""
-    base = Path(ROUTER_RUNS) / validate_run(run)
-    job, _files, key = load_job(base / ROUTER_JOB)
-    jobs = dict(job.parts())
-    if validate_part(part) not in jobs:
-        raise UsageError(f"the router job {job.step} has no part {part}")
-    paths = router_paths(run, key, part)
-    part_dir = base / part
-    private = {target: str(part_dir / name) for target, name in JAIL_PRIVATE.items()
-               if Path(target).is_dir()}  # fmt: skip
-    tmpfs = {target: options for target, options in JAIL_TMPFS.items() if Path(target).is_dir()}
-    try:
-        mountinfo = Path("/proc/self/mountinfo").read_text(encoding="utf-8")
-        venv = f"{ROUTER_VENVS}/{key}"
-        enter_jail(jail_plan(mountinfo, str(part_dir), venv, private, tmpfs))
-    except (OSError, ValueError) as exc:
-        print(f"{JAIL_REFUSED}{exc}", flush=True)
-        return EXIT_INFRA
-    argv = router_child_argv(run, key, jobs[part], part)
-    try:
-        os.chdir(part_dir)
-        os.execve(argv[0], argv, child_environment({}, paths=paths))  # noqa: S606 - fixed argv
-    except OSError as exc:
-        print(f"the inner run of part {part} could not start: {exc}", flush=True)
-    return EXIT_INFRA
 
 
 ChildRunner = Callable[
@@ -2340,24 +2178,22 @@ def _run_child(
 
 
 def _run_parts(
-    base: Path,
-    job: RouterJob,
-    files: int,
-    environment: Mapping[str, str],
-    child: ChildRunner,
-    keep_fds: Sequence[int],
+    base: Path, job: RouterJob, files: int, key: str, child: ChildRunner, keep_fds: Sequence[int]
 ) -> dict[str, Any]:
-    """Each part of the job in its own fresh tree, confined (``router-part``): their steps (a
-    part's setup step named ``<step>-<part>``) and whether every part reported a result."""
+    """Each part of the job in its own fresh tree: the part's inner run in the cached venv, from
+    the part's directory, with the part's environment (its HOME and TMPDIR); their steps (a part's
+    setup step named ``<step>-<part>``) and whether every part reported a result."""
     steps: dict[str, dict[str, Any]] = {}
     complete = True
     about: dict[str, Any] = {}
-    for part, _part_job in job.parts():
+    for part, part_job in job.parts():
         steps[f"tree-{part}"] = unpack_part(base, part, files)
         if steps[f"tree-{part}"]["exit"] != 0:
             complete = False
             continue
-        code, inner, tail = child(router_part_argv(base.name, part), environment, base, keep_fds)
+        argv = router_child_argv(base.name, key, part_job, part)
+        environment = child_environment({}, paths=router_paths(base.name, key, part))
+        code, inner, tail = child(argv, environment, base / part, keep_fds)
         if inner is None:
             failure = tail or "the inner run printed no result"
             steps[f"inner-{part}"] = {"exit": code or EXIT_RED, "tail": failure}
@@ -2397,7 +2233,7 @@ def _router_job(
     steps["venv"] = ensure_venv(venvs, key, python, lambda target: build(target, work, environment))
     if steps["venv"]["exit"] != 0:
         return result
-    parts = _run_parts(base, job, files, environment, child, keep_fds)
+    parts = _run_parts(base, job, files, key, child, keep_fds)
     return {**parts, "steps": {**steps, **parts["steps"]}, "router": result["router"]}
 
 
@@ -2409,17 +2245,22 @@ def router_inner_main(
     uid: int = ROUTER_UID,
     build: Callable[[Path, Path, Mapping[str, str]], tuple[int, str]] = _build_venv,
     child: ChildRunner = _run_child,
+    target: Callable[[], list[str]] = this_target_problems,
 ) -> int:
     """The router side of a router job (``router-inner --run R``), run by the router's own
-    Python as uid 1000 under ionice and nice: record the run's process group, take the lock
-    (refused while another run holds it or its processes still run; a stale lock is broken and
-    its run directory removed), remove the run directories earlier runs left, check the unpacked
-    snapshot, make or reuse the cached venv, run each part confined in its own fresh tree, write
-    ``result.json`` and print its result line."""
+    Python as uid 1000 under ionice and nice: refuse any machine but the test container
+    (``target``), record the run's process group, take the lock (refused while another run holds
+    it or its processes still run; a stale lock is broken and its run directory removed), remove
+    the run directories earlier runs left, check the unpacked snapshot, make or reuse the cached
+    venv, run each part in its own fresh tree, write ``result.json`` and print its result line."""
     runs = runs or Path(ROUTER_RUNS)
     base = runs / validate_run(run)
     if os.getuid() != uid:
         print(f"router-inner runs as uid {uid}, this is uid {os.getuid()}", flush=True)
+        return EXIT_INFRA
+    refused = target()
+    if refused:
+        print(TARGET_REFUSED + "; ".join(refused), flush=True)
         return EXIT_INFRA
     loaded = load_job(base / ROUTER_JOB)
     _write_json(base / ROUTER_OWNER, owner_record())
@@ -2486,14 +2327,16 @@ def openssh_tool(
 class RouterTarget:
     """Where the router runs go: ``user@host``, the SSH port and the key file ("" = the agent)."""
 
-    host: str = ROUTER_DEFAULT_HOST
+    host: str = ROUTER_TEST_HOST
     port: int = ROUTER_DEFAULT_PORT
     identity: str = ""
 
 
 def router_target(manifest: Path = ROUTER_MANIFEST, home: Path | None = None) -> RouterTarget:
-    """The router of the deploy manifest of scripts/sync_state.py (host, port, identity), or
-    ``trader@172.31.0.2`` when there is no manifest. An invalid manifest is refused."""
+    """The test container of the deploy manifest of scripts/sync_state.py (``test_host``,
+    ``test_port`` and the shared ``identity``), ``ROUTER_TEST_HOST`` on port 22 when it names none
+    or there is no manifest. The manifest's ``host`` (the product container) is never read. An
+    invalid manifest is refused."""
     try:
         document = json.loads(manifest.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -2502,13 +2345,13 @@ def router_target(manifest: Path = ROUTER_MANIFEST, home: Path | None = None) ->
         raise InfraError(f"the router manifest {shown(manifest)} cannot be read: {exc}") from exc
     if not isinstance(document, dict):
         raise InfraError(f"the router manifest {shown(manifest)} is not an object")
-    host = document.get("host", ROUTER_DEFAULT_HOST)
-    port = document.get("port", ROUTER_DEFAULT_PORT)
+    host = document.get("test_host", ROUTER_TEST_HOST)
+    port = document.get("test_port", ROUTER_DEFAULT_PORT)
     identity = document.get("identity", "")
     if not isinstance(host, str) or HOST_RE.fullmatch(host) is None:
-        raise InfraError(f"the router manifest's host {host!r} is not user@host")
+        raise InfraError(f"the router manifest's test_host {host!r} is not user@host")
     if type(port) is not int or not 0 < port <= MAX_PORT:
-        raise InfraError(f"the router manifest's port {port!r} is not a TCP port")
+        raise InfraError(f"the router manifest's test_port {port!r} is not a TCP port")
     if not isinstance(identity, str):
         raise InfraError("the router manifest's identity is not a path")
     if identity.startswith("~/"):
@@ -2535,6 +2378,28 @@ def scp_argv(target: RouterTarget, tool: str, source: str, destination: str) -> 
         tool, *_identity_options(target), "-P", str(target.port), *SSH_OPTIONS, "--",
         source, destination,
     ]  # fmt: skip
+
+
+def target_command() -> str:
+    """Print ``TARGET_MARKER``, the target's host name and every path of ``ROUTER_PROTECTED``
+    that exists there, on one line (fixed text; it creates nothing)."""
+    paths = " ".join(ROUTER_PROTECTED)
+    return (
+        f"printf '%s%s' '{TARGET_MARKER}' \"$(uname -n)\"; for p in {paths}; do "
+        f'if [ -e "$p" ] || [ -L "$p" ]; then printf \' %s\' "$p"; fi; done; printf \'\\n\''
+    )
+
+
+def target_answer_problems(code: int, output: str) -> list[str]:
+    """Why the answer to ``target_command`` does not show the test container (empty when it
+    does): its last marker line names the host and the product data present (ssh's own notices
+    may come before or after it)."""
+    if code == 0:
+        for line in reversed(output.splitlines()):
+            if line.startswith(TARGET_MARKER):
+                fields = line.removeprefix(TARGET_MARKER).split()
+                return target_problems(fields[0] if fields else "", fields[1:])
+    return [f"it did not answer the target check (exit {code}): {_tail(output)[-300:]}"]
 
 
 def mkrun_command(label: str) -> str:
@@ -2750,6 +2615,19 @@ def write_pack(
             "refused": dict(sorted(refused.items()))}  # fmt: skip
 
 
+def check_target(link: RouterLink, cwd: Path) -> None:
+    """Refuse the target unless it is the test container (``target_command``): before every run,
+    before anything is created there."""
+    code, output = link.remote(target_command(), cwd=cwd)
+    problems = target_answer_problems(code, output)
+    if problems:
+        raise InfraError(
+            f"refused target {link.target.host}: it is not the test container "
+            f"{ROUTER_TEST_HOSTNAME} ({'; '.join(problems)}); the product container is never a "
+            "test target"
+        )
+
+
 def _make_run(link: RouterLink, label: str, cwd: Path) -> str:
     """Create the run directory; its name is the line the router printed (ssh's own notices,
     such as a newly added host key, may come before or after it)."""
@@ -2802,12 +2680,13 @@ def _clean(link: RouterLink, run: str, cwd: Path) -> bool:
 def _router_run(
     link: RouterLink, label: str, job: RouterJob, run_dir: Path
 ) -> tuple[str, dict[str, Any] | None, bool, dict[str, Any]]:
-    """Pack, create the run directory, upload, run, fetch the result and ALWAYS stop the run and
-    remove its directory (also after Ctrl-C); the run's name, its result, whether it was removed
-    and the pack's counts. A run directory whose name never came back is removed by a later run
-    (``sweep_runs``)."""
+    """Check the target (``check_target``), pack, create the run directory, upload, run, fetch
+    the result and ALWAYS stop the run and remove its directory (also after Ctrl-C); the run's
+    name, its result, whether it was removed and the pack's counts. A run directory whose name
+    never came back is removed by a later run (``sweep_runs``)."""
     with tempfile.TemporaryDirectory(prefix="linux-gate-router-") as tmp:
         staging = Path(tmp)
+        check_target(link, staging)
         document = job_document(label, job, venv=venv_key(ROOT))
         counts = write_pack(ROOT, snapshot_files(ROOT), staging / ROUTER_PACK, document)
         run = ""
@@ -2946,18 +2825,15 @@ def _parser() -> argparse.ArgumentParser:
     inner.add_argument("--router-run")
     inner.add_argument("--venv")
     inner.add_argument("rest", nargs=argparse.REMAINDER)
-    for name in ("router-inner", "router-part", "router-clean"):
+    for name in ("router-inner", "router-clean"):
         router_side = commands.add_parser(name, help=argparse.SUPPRESS)
         router_side.add_argument("--run", required=True)
-        if name == "router-part":
-            router_side.add_argument("--part", choices=ROUTER_PARTS, required=True)
     return parser
 
 
 # The subcommands that run on the router itself (started by the laptop's remote commands only).
 ROUTER_SIDE: Final[Mapping[str, Callable[[argparse.Namespace], int]]] = {
     "router-inner": lambda args: router_inner_main(args.run),
-    "router-part": lambda args: router_part_main(args.run, args.part),
     "router-clean": lambda args: router_clean_main(args.run),
 }
 

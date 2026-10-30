@@ -1,0 +1,186 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_dispatch_properties.py -q -p no:cacheprovider -x --durations=5
+F
+=================================== FAILURES ===================================
+________________________ TestDispatchProperties.runTest ________________________
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 507, in runTest
+  |     run_state_machine_as_test(cls, settings=self.settings)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 271, in run_state_machine_as_test
+  |     state_machine_test()
+  |     ~~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py", line 122, in run_state_machine
+  |     @given(st.data())
+  |                ^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py", line 2295, in wrapped_test
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 166, in _submit
+    |     report = self.loop.run_until_complete(self.engine.submit(intent, deadline_ns=deadline))
+    |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    |     return future.result()
+    |            ~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/execution/engine.py", line 363, in submit
+    |     return await self._handoff(stored)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 456, in _handoff
+    |     observation = await dispatch(
+    |                   ^^^^^^^^^^^^^^^
+    |     ...<10 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/dispatch.py", line 272, in dispatch
+    |     claimed = journal.claim_sent(record)
+    |   File "/work/tests/unit/execution/e11_support.py", line 189, in claim_sent
+    |     self.crash.hit(CrashPoint.CP1)
+    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+    |   File "/work/tests/unit/execution/e11_support.py", line 101, in hit
+    |     raise SimulatedCrash(point.value)
+    | tests.unit.execution.e11_support.SimulatedCrash: CP-1
+    | 
+    | During handling of the above exception, another exception occurred:
+    | 
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 219, in submit_new
+    |     self._submit(self.decisions - 1)
+    |     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 170, in _submit
+    |     self.engine = self._boot()  # a supervisor restart keeps the kernel boot
+    |                   ~~~~~~~~~~^^
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 117, in _boot
+    |     reports = self.loop.run_until_complete(engine.resume())
+    |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    |     return future.result()
+    |            ~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/execution/engine.py", line 521, in resume
+    |     reports.append(self._never_sent(record))
+    |                    ~~~~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 532, in _never_sent
+    |     order = self._orders.order(record.key)
+    |   File "/work/tests/unit/execution/e11_support.py", line 246, in order
+    |     return oms_inputs.order(
+    |            ~~~~~~~~~~~~~~~~^
+    |         OrderState.CREATED if state == "CREATED" else OrderState.SENT,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<5 lines>...
+    |         pre_dispatch_position=oms_inputs.position(record.scope),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/tests/unit/execution/oms_normal_inputs.py", line 89, in order
+    |     return machine.OrderRecord(
+    |            ~~~~~~~~~~~~~~~~~~~^
+    |         scope=cast("VenueScope", values["scope"]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<18 lines>...
+    |         expiry_reason_raw=cast("str | None", values["expiry_reason_raw"]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "<string>", line 23, in __init__
+    |   File "/work/src/trader_domain/exec_machine.py", line 245, in __post_init__
+    |     raise ValueError("E2_SCOPE_MISMATCH")
+    | ValueError: E2_SCOPE_MISMATCH
+    | Failing test case:
+    | state = DispatchMachine()
+    | state.created_rows_are_unsent_and_o2_is_only_theirs()
+    | state.frames_end_before_the_cutoff_and_stay_in_their_instance()
+    | state.one_live_row_per_instrument()
+    | state.one_post_per_key_after_tx2_in_write_ahead_order()
+    | state.the_stream_speaks_only_of_sent_rows_within_their_limits()
+    | state.crash_at(point=<CrashPoint.CP1: 'CP-1'>)
+    | state.created_rows_are_unsent_and_o2_is_only_theirs()
+    | state.frames_end_before_the_cutoff_and_stay_in_their_instance()
+    | state.one_live_row_per_instrument()
+    | state.one_post_per_key_after_tx2_in_write_ahead_order()
+    | state.the_stream_speaks_only_of_sent_rows_within_their_limits()
+    | state.submit_late()
+    | state.created_rows_are_unsent_and_o2_is_only_theirs()
+    | state.frames_end_before_the_cutoff_and_stay_in_their_instance()
+    | state.one_live_row_per_instrument()
+    | state.one_post_per_key_after_tx2_in_write_ahead_order()
+    | state.the_stream_speaks_only_of_sent_rows_within_their_limits()
+    | state.submit_new()
+    | state.teardown()
+    | Explanation:
+    |     These lines were always and only run by failing test cases:
+    |         /work/src/trader/execution/engine.py:521
+    |         /work/src/trader_domain/exec_machine.py:245
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 225, in submit_late
+    |     self._submit(self.decisions - 1, late=True)
+    |     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/tests/unit/execution/test_dispatch_properties.py", line 166, in _submit
+    |     report = self.loop.run_until_complete(self.engine.submit(intent, deadline_ns=deadline))
+    |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    |     return future.result()
+    |            ~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/execution/engine.py", line 363, in submit
+    |     return await self._handoff(stored)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 474, in _handoff
+    |     return self._never_sent(record)
+    |            ~~~~~~~~~~~~~~~~^^^^^^^^
+    |   File "/work/src/trader/execution/engine.py", line 532, in _never_sent
+    |     order = self._orders.order(record.key)
+    |   File "/work/tests/unit/execution/e11_support.py", line 246, in order
+    |     return oms_inputs.order(
+    |            ~~~~~~~~~~~~~~~~^
+    |         OrderState.CREATED if state == "CREATED" else OrderState.SENT,
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<5 lines>...
+    |         pre_dispatch_position=oms_inputs.position(record.scope),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "/work/tests/unit/execution/oms_normal_inputs.py", line 89, in order
+    |     return machine.OrderRecord(
+    |            ~~~~~~~~~~~~~~~~~~~^
+    |         scope=cast("VenueScope", values["scope"]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<18 lines>...
+    |         expiry_reason_raw=cast("str | None", values["expiry_reason_raw"]),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     )
+    |     ^
+    |   File "<string>", line 23, in __init__
+    |   File "/work/src/trader_domain/exec_machine.py", line 245, in __post_init__
+    |     raise ValueError("E2_SCOPE_MISMATCH")
+    | ValueError: E2_SCOPE_MISMATCH
+    | Failing test case:
+    | state = DispatchMachine()
+    | state.created_rows_are_unsent_and_o2_is_only_theirs()
+    | state.frames_end_before_the_cutoff_and_stay_in_their_instance()
+    | state.one_live_row_per_instrument()
+    | state.one_post_per_key_after_tx2_in_write_ahead_order()
+    | state.the_stream_speaks_only_of_sent_rows_within_their_limits()
+    | state.submit_late()
+    | state.created_rows_are_unsent_and_o2_is_only_theirs()
+    | state.frames_end_before_the_cutoff_and_stay_in_their_instance()
+    | state.one_live_row_per_instrument()
+    | state.one_post_per_key_after_tx2_in_write_ahead_order()
+    | state.the_stream_speaks_only_of_sent_rows_within_their_limits()
+    | state.submit_late()
+    | state.teardown()
+    | Explanation:
+    |     These lines were always and only run by failing test cases:
+    |         /work/src/trader_domain/exec_machine.py:245
+    +------------------------------------
+============================= slowest 5 durations ==============================
+14.67s call     tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T03:35:01.942380+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 197404, "steps": {"snapshot": {"exit": 0, "seconds": 17.2, "tail": "{\"files\": 1743, \"directories\": 170, \"skipped\": 0}", "files": 1743, "directories": 170, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest", "kind": "failed", "fingerprint": "942a4578825f1b60f31bba964dd7dba10a73e14921690cc9b353a639688d647f", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py\", line N, in runTest", "  |     run_state_machine_as_test(cls, settings=self.settings)", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py\", line N, in run_state_machine_as_test", "  |     state_machine_test()", "  |     ~~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/stateful.py\", line N, in run_state_machine", "  |     @given(st.data())", "  |                ^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/hypothesis/core.py\", line N, in wrapped_test", "  |     raise the_error_hypothesis_found", "  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/execution/test_dispatch_properties.py\", line N, in _submit", "    |     report = self.loop.run_until_complete(self.engine.submit(intent, deadline_ns=deadline))", "    |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "    |     return future.result()", "    |            ~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit", "    |     return await self._handoff(stored)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in _handoff", "    |     observation = await dispatch(", "    |                   ^^^^^^^^^^^^^^^", "    |     ...<10 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/execution/dispatch.py\", line N, in dispatch", "    |     claimed = journal.claim_sent(record)", "    |   File \"/work/tests/unit/execution/e11_support.py\", line N, in claim_sent", "    |     self.crash.hit(CrashPoint.CP1)", "    |     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/unit/execution/e11_support.py\", line N, in hit", "    |     raise SimulatedCrash(point.value)", "    | tests.unit.execution.e11_support.SimulatedCrash: CP-1", "    |", "    | During handling of the above exception, another exception occurred:", "    |", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/execution/test_dispatch_properties.py\", line N, in submit_new", "    |     self._submit(self.decisions - 1)", "    |     ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/tests/unit/execution/test_dispatch_properties.py\", line N, in _submit", "    |     self.engine = self._boot()  # a supervisor restart keeps the kernel boot", "    |                   ~~~~~~~~~~^^", "    |   File \"/work/tests/unit/execution/test_dispatch_properties.py\", line N, in _boot", "    |     reports = self.loop.run_until_complete(engine.resume())", "    |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "    |     return future.result()", "    |            ~~~~~~~~~~~~~^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in resume", "    |     reports.append(self._never_sent(record))", "    |                    ~~~~~~~~~~~~~~~~^^^^^^^^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in _never_sent", "    |     order = self._orders.order(record.key)", "    |   File \"/work/tests/unit/execution/e11_support.py\", line N, in order", "    |     return oms_inputs.order(", "    |            ~~~~~~~~~~~~~~~~^", "    |         OrderState.CREATED if state == \"CREATED\" else OrderState.SENT,", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<5 lines>...", "    |         pre_dispatch_position=oms_inputs.position(record.scope),", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"/work/tests/unit/execution/oms_normal_inputs.py\", line N, in order", "    |     return machine.OrderRecord(", "    |            ~~~~~~~~~~~~~~~~~~~^", "    |         scope=cast(\"VenueScope\", values[\"scope\"]),", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<18 lines>...", "    |         expiry_reason_raw=cast(\"str | None\", values[\"expiry_reason_raw\"]),", "    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     )", "    |     ^", "    |   File \"<string>\", line N, in __init__", "    |   File \"/work/src/trader_domain/exec_machine.py\", line N, in __post_init__", "    |     raise ValueError(\"E2_SCOPE_MISMATCH\")"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest
+RED E11-d-A-2: pytest-A: 3 finding(s)

@@ -1,0 +1,76 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_dispatch_properties.py -q -p no:cacheprovider -x --durations=5
+.F
+=================================== FAILURES ===================================
+____ test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2 _____
+
+    def test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2() -> None:
+        """A fixed rule walk: the invariants above are not vacuous (gate frames, a venue refusal,
+        a fill and its stream, netting refusals, crashes with same-boot restarts, a host reboot, O2
+        and a duplicate all happen and every invariant holds after each step)."""
+        machine = DispatchMachine()
+        checks: tuple[Callable[[], None], ...] = (
+            machine.one_post_per_key_after_tx2_in_write_ahead_order,
+            machine.created_rows_are_unsent_and_o2_is_only_theirs,
+            machine.frames_end_before_the_cutoff_and_stay_in_their_instance,
+            machine.one_live_row_per_instrument,
+            machine.the_stream_speaks_only_of_sent_rows_within_their_limits,
+        )
+        try:
+            steps: tuple[Callable[[], None], ...] = (
+                lambda: machine.venue_answer_fault(FaultKind.REFUSE_1008.value),
+                machine.submit_new,  # 0 BTC: refused by the venue, REJECTED, BTC free again
+                machine.submit_late,  # 1 ETH: at its cutoff, never sent, O2
+                lambda: machine.crash_at(CrashPoint.CP1),
+                machine.submit_new,  # 2 BTC: TX1, crash, same-boot restart, O2 by resume
+                lambda: machine.fills(full=True),
+                machine.submit_new,  # 3 ETH: filled IOC, UNKNOWN_OUTCOME, ETH owned
+                lambda: machine.crash_at(CrashPoint.CP2B),
+                machine.submit_new,  # 4 BTC: handed to the venue, crash, same-boot restart
+                machine.submit_new,  # 5 ETH: POSITION_CONFLICT
+                machine.submit_new,  # 6 BTC: POSITION_CONFLICT
+                lambda: machine.restart(reboot=True),
+                machine.stream_events,
+            )
+            for step in steps:
+                step()
+                for check in checks:
+                    check()
+            machine._submit(0)
+            assert {row[1] for row in machine._frames()} == {key_of(0), key_of(3), key_of(4)}
+            assert len(machine._posts()) == 3
+            assert machine.rig.crash.fired == [CrashPoint.CP1, CrashPoint.CP2B]
+            assert (machine.rig.boots, machine.rig.instances) == (2, 4)
+            states = [machine.sink.dispatch_state(key_of(n)) for n in range(7)]
+>           assert states == ["OUTCOME", "NOT_SENT", "NOT_SENT", "SENT", "SENT", None, None]
+E           AssertionError: assert ['OUTCOME', 'NOT_SENT', 'NOT_SENT', 'OUTCOME', 'SENT', None, None] == ['OUTCOME', 'NOT_SENT', 'NOT_SENT', 'SENT', 'SENT', None, None]
+E             
+E             At index 3 diff: 'OUTCOME' != 'SENT'
+E             
+E             Full diff:
+E               [
+E                   'OUTCOME',
+E                   'NOT_SENT',
+E                   'NOT_SENT',
+E             -     'SENT',
+E             +     'OUTCOME',
+E                   'SENT',
+E                   None,
+E                   None,
+E               ]
+
+tests/unit/execution/test_dispatch_properties.py:393: AssertionError
+============================= slowest 5 durations ==============================
+2.86s call     tests/unit/execution/test_dispatch_properties.py::TestDispatchProperties::runTest
+0.04s call     tests/unit/execution/test_dispatch_properties.py::test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_dispatch_properties.py::test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T03:36:01.361966+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125912, "steps": {"snapshot": {"exit": 0, "seconds": 19.7, "tail": "{\"files\": 1743, \"directories\": 170, \"skipped\": 0}", "files": 1743, "directories": 170, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 7.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_dispatch_properties.py::test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2", "kind": "failed", "fingerprint": "6f0c930b51392a91def67051f6e753dfe8530c235171f6bbc51bc794ea43cdc8", "lines": ["E           AssertionError: assert ['OUTCOME', 'NOT_SENT', 'NOT_SENT', 'OUTCOME', 'SENT', None, None] == ['OUTCOME', 'NOT_SENT', 'NOT_SENT', 'SENT', 'SENT', None, None]", "E", "E             At index 3 diff: 'OUTCOME' != 'SENT'", "E", "E             Full diff:", "E               [", "E                   'OUTCOME',", "E                   'NOT_SENT',", "E                   'NOT_SENT',", "E             -     'SENT',", "E             +     'OUTCOME',", "E                   'SENT',", "E                   None,", "E                   None,", "E               ]"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_dispatch_properties.py::test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2
+RED E11-d-A-3: pytest-A: 2 finding(s)

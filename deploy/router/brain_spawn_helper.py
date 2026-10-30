@@ -1,10 +1,10 @@
 # IMAGE is an existing standalone script namespace, not an importable product package.
 # ruff: noqa: INP001
-"""Root IMAGE process/pipe kernel (SI6A 4.7); no production policy is installed.
+"""Root IMAGE process/pipe/PTY boundary (SI6A 4.7).
 
 Owner: .cache/si-design/PLAN.md 4.7, SI6A; brain PLAN B10.
-The entry point stays HELD. A future root supervisor must compose the verified
-SF1 policy and a monotonic Clock explicitly. IPC never supplies that authority.
+The entry point loads only a root-owned installed policy/release. The SF1 installer
+and genuine approved CLI pins remain prerequisites; IPC never supplies that authority.
 This component neither attests answers nor implements ExecutionPort/slots.
 
 Only the main, single-threaded long-lived root process may call serve_connection.
@@ -18,6 +18,7 @@ from __future__ import annotations
 import array
 import ctypes
 import fcntl
+import importlib.util
 import json
 import os
 import select
@@ -28,8 +29,11 @@ import stat
 import struct
 import sys
 import tempfile
+import termios
 import threading
+import time
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
 from typing import Final, Protocol
 
@@ -40,6 +44,7 @@ RSS_CAP_BYTES: Final = 1536 * 1024 * 1024
 RSS_INTERVAL_NS: Final = 1_000_000_000
 TERM_GRACE_NS: Final = 5 * RSS_INTERVAL_NS
 CLOUD_CEILING_MS: Final = 300000
+SIGN_IN_TTL_MS: Final = 900000
 ARG_BYTES_LIMIT: Final = 126976
 _FILE_MODE: Final = 0o640
 _INPUT_MODE: Final = 0o750
@@ -52,9 +57,21 @@ _PIPE_COUNT: Final = 3
 _PIN_LENGTH: Final = 64
 _REQUEST_RIGHTS_BYTES: Final = 64
 _CHILD_ARG_COUNT: Final = 4
+_TIOCGPTN: Final = 0x80045430
+_PTY_ROWS: Final = 50
+_PTY_COLUMNS: Final = 500
+_EXIT_BYTES: Final = 1024
+_MAX_WORKERS: Final = 3
+_REQUEST_TIMEOUT_MS: Final = 5000
+_SOCKET_MODE: Final = 0o660
+_WAIT_STATUS_MAX: Final = 65535
+_STATUS_LOW_MASK: Final = 0xFF
+_STATUS_SIGNAL_MASK: Final = 0x7F
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _READY: Final = b"R"
+_PTY_READY: Final = b"P"
+_REFUSAL: Final = b"F"
 _FAILED: Final = b"E"
 _CANCEL: Final = b"C"
 _NANOSECONDS: Final = 1_000_000_000
@@ -83,9 +100,57 @@ class HeldError(HelperError):
     """Trusted root composition or an actual release prerequisite is absent."""
 
 
+class NotSignedInError(HelperError):
+    """The declared authentication file is absent; no sign-in fact is fabricated."""
+
+
+class AccountMetadataRefusedError(HelperError):
+    """Declared account metadata failed root custody admission."""
+
+
+class CleanupFailedError(HelperError):
+    """Typed marker whose cause preserves an actual owned cleanup failure."""
+
+
+class RefusalCode(StrEnum):
+    NOT_SIGNED_IN = "NOT_SIGNED_IN"
+    ACCOUNT_METADATA_REFUSED = "ACCOUNT_METADATA_REFUSED"
+    PROFILE_HELD = "PROFILE_HELD"
+    FAILED = "FAILED"
+
+
+class FailureCode(StrEnum):
+    EXECUTION_FAILED = "EXECUTION_FAILED"
+    CLEANUP_FAILED = "CLEANUP_FAILED"
+
+
+class RemoteRefusalError(HelperError):
+    def __init__(self, code: RefusalCode, cleanup: str) -> None:
+        super().__init__("IMAGE refused the launch")
+        self.code = code
+        self.cleanup = cleanup
+
+
+class RemoteFailureError(HelperError):
+    def __init__(
+        self, code: FailureCode, wait_status: int | None, peak_rss_bytes: int, cleanup: str
+    ) -> None:
+        super().__init__("IMAGE execution or cleanup failed")
+        self.code = code
+        self.wait_status = wait_status
+        self.peak_rss_bytes = peak_rss_bytes
+        self.cleanup = cleanup
+
+
 class ClockPort(Protocol):
     def monotonic_ns(self) -> int:
         """Return actual monotonic nanoseconds; never caller request time."""
+
+
+class MonotonicClock:
+    def monotonic_ns(self) -> int:
+        # IMAGE cannot import a mutable product package for root process authority.
+        return time.monotonic_ns()  # noqa: TID251 - standalone IMAGE clock adapter.
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +164,13 @@ class Launch:
     tree_sha256: str | None
     timeout_ms: int | None
     account: tuple[AccountEntry, ...] = ()
+    mode: str = "CALL"
+    kind: str = "FINAL"
+    model: str = ""
+    system: bytes = b""
+    prompt: bytes = b""
+    schema: bytes = b""
+    protocol_version: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,11 +193,11 @@ class Invocation:
 
 
 class RootPolicy(Protocol):
-    """Unwired SF1/table port held by IMAGE root, not a remote trust flag.
+    """SF1/table port held by IMAGE root, not a remote trust flag.
 
     verify_tree must do the actual approved release/tree check on every launch;
-    a populated Launch.tree_sha256 by itself is not verification. No concrete
-    production implementation or fake production pin is provided here.
+    a populated Launch.tree_sha256 by itself is not verification. The sibling
+    concrete policy requires the IMAGE installer's protected approved table.
     """
 
     def resolve(self, request: bytes) -> Launch: ...
@@ -140,15 +212,57 @@ class Exit:
     reason: str
     wait_status: int
     peak_rss_bytes: int
+    cleanup: str = "COMPLETE"
+    protocol_version: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class Handoff:
+    kind: str
+    descriptors: tuple[int, ...]
 
 
 @dataclass(slots=True)
 class _Child:
     pid: int
     ready: int
-    stdio: tuple[int, int, int]
+    stdio: tuple[int, ...]
     deadline: int
     wait_status: int | None = None
+    cli_uid: int | None = None
+    peak_rss_bytes: int = 0
+
+
+@dataclass(slots=True)
+class _Exchange:
+    version: int
+    authenticated: bool = False
+    granted: bool = False
+    interactive: bool = False
+    cleanup_failed: bool = False
+    receipt_started: bool = False
+    child: _Child | None = None
+
+
+def _policy_version(policy: RootPolicy | None) -> int:
+    value = getattr(policy, "protocol_version", 0)
+    if type(value) is not int or value not in {0, 1}:
+        raise HelperError("unsupported IMAGE protocol version")
+    return value
+
+
+def _cleanup_group(primary: BaseException, cleanup: BaseException) -> BaseExceptionGroup:
+    marker = CleanupFailedError("IMAGE owned cleanup failed")
+    marker.__cause__ = cleanup
+    return BaseExceptionGroup("IMAGE operation and cleanup failed", [primary, marker])
+
+
+def _contains_cleanup_failure(error: BaseException) -> bool:
+    if isinstance(error, CleanupFailedError):
+        return True
+    return isinstance(error, BaseExceptionGroup) and any(
+        _contains_cleanup_failure(item) for item in error.exceptions
+    )
 
 
 def _now(clock: ClockPort) -> int:
@@ -218,7 +332,10 @@ class AccountEntry:
             raise HelperError("account entry path must be plain and relative")
         if type(self.modes) is not frozenset or not self.modes:
             raise HelperError("invalid account entry modes")
-        allowed = {0o700} if self.kind == "dir" else {0o400, 0o600}
+        if self.kind == "dir":
+            allowed = {0o700, 0o711, 0o755} if self.path == "." else {0o700}
+        else:
+            allowed = {0o400, 0o600}
         if any(type(mode) is not int for mode in self.modes) or not self.modes <= allowed:
             raise HelperError("account entry mode is wider than the custody modes")
 
@@ -230,9 +347,9 @@ def _entry_refusal(
     *,
     ancestor: bool = False,
 ) -> str | None:
-    if type(uid) is not int or uid <= 0:
+    if type(uid) is not int or uid < 0 or (uid == 0 and not ancestor):
         return "account_uid"
-    kind = "ancestor" if ancestor else entry.kind
+    kind = "ancestor" if ancestor else "auth" if entry.kind == "file" else "account_dir"
     if details is None:
         reason = "missing"
     elif stat.S_ISLNK(details.st_mode):
@@ -318,8 +435,10 @@ def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) ->
 def _require_account(launch: Launch) -> None:
     if launch.account:
         refusal = _account_refusal(launch.home, launch.account, launch.cli_uid)
+        if refusal == "auth_missing":
+            raise NotSignedInError(refusal)
         if refusal is not None:
-            raise HelperError(refusal)
+            raise AccountMetadataRefusedError(refusal)
 
 
 def _root_file(path: Path) -> None:
@@ -357,11 +476,18 @@ def _launch(launch: Launch) -> int:
         or len(pin) != _PIN_LENGTH
         or any(character not in "0123456789abcdef" for character in pin)
         or type(timeout) is not int
-        or not 0 < timeout <= CLOUD_CEILING_MS
+        or launch.mode not in {"CALL", "LOGIN", "LOGOUT", "REMOVE"}
+        or not 0 < timeout <= (SIGN_IN_TTL_MS if launch.mode != "CALL" else CLOUD_CEILING_MS)
     ):
         raise HelperError("invalid trusted launch prerequisite")
-    _root_file(launch.binary)
-    _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    try:
+        _root_file(launch.binary)
+    except FileNotFoundError:
+        raise HeldError("approved CLI is not installed") from None
+    try:
+        _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    except (HelperError, OSError):
+        raise AccountMetadataRefusedError("account directory custody refused") from None
     _require_account(launch)
     return timeout
 
@@ -454,6 +580,52 @@ def _send_stdio(connection: socket.socket, descriptors: tuple[int, int, int]) ->
         raise HelperError("descriptor handoff failed")
 
 
+def _pty_descriptor(descriptor: int) -> None:
+    # Linux TIOCGPTN succeeds only on a PTY master, not the slave or an arbitrary tty.
+    if not stat.S_ISCHR(os.fstat(descriptor).st_mode) or not os.isatty(descriptor):
+        raise HelperError("PTY master required")
+    fcntl.ioctl(descriptor, _TIOCGPTN, struct.pack("I", 0))
+    _inherit(descriptor, enabled=False)
+
+
+def receive_pty(connection: socket.socket) -> int:
+    """Receive one owned PTY master; close every descriptor on malformed custody."""
+    payload, ancillary, flags, _ = connection.recvmsg(
+        1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    descriptors = _extract_rights(ancillary)
+    try:
+        _pty_message(payload, ancillary, flags, descriptors)
+        _pty_descriptor(descriptors[0])
+        return descriptors[0]
+    except BaseException:
+        _close(descriptors)
+        raise
+
+
+def _pty_message(
+    payload: bytes,
+    ancillary: list[tuple[int, int, bytes]],
+    flags: int,
+    descriptors: list[int],
+) -> None:
+    if (
+        payload != _PTY_READY
+        or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+        or len(ancillary) != 1
+        or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
+        or len(descriptors) != 1
+    ):
+        raise HelperError("invalid PTY descriptor message")
+
+
+def _send_pty(connection: socket.socket, descriptor: int) -> None:
+    _pty_descriptor(descriptor)
+    rights = array.array("i", [descriptor])
+    if connection.sendmsg([_PTY_READY], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) != 1:
+        raise HelperError("PTY descriptor handoff failed")
+
+
 def _stage(run_root: Path, uid: int) -> RunPaths:
     _directory(run_root, 0, _RUN_MODE)
     run = Path(tempfile.mkdtemp(prefix="call-", dir=run_root))
@@ -467,8 +639,11 @@ def _stage(run_root: Path, uid: int) -> RunPaths:
         for path in (temporary, cwd):
             os.chown(path, uid, uid)
         return RunPaths(run, inputs, temporary, cwd)
-    except BaseException:
-        shutil.rmtree(run)
+    except BaseException as primary:
+        try:
+            shutil.rmtree(run)
+        except BaseException as cleanup:  # noqa: BLE001 - preserve actual owned cleanup failure.
+            raise _cleanup_group(primary, cleanup) from None
         raise
 
 
@@ -560,9 +735,19 @@ def _close_except(retained: set[int]) -> None:
 
 
 def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -> None:
+    _restricted_child(launch, descriptors, bridge, pty_mode=False)
+
+
+def _restricted_child(
+    launch: Launch, descriptors: tuple[int, ...], bridge: Path, *, pty_mode: bool = False
+) -> None:
     stdin_read, stdout_write, stderr_write, context, notice = descriptors
     try:
-        os.setpgid(0, 0)
+        if pty_mode:
+            os.setsid()
+            fcntl.ioctl(stdin_read, termios.TIOCSCTTY, 0)
+        else:
+            os.setpgid(0, 0)
         os.umask(_CHILD_UMASK)
         for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
             os.dup2(source, target, inheritable=True)
@@ -635,7 +820,13 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
             os._exit(127)
         _own_group(pid)
         _close((stdin_read, stdout_write, stderr_write, context, notice_write))
-        return _Child(pid, notice_read, (stdin_write, stdout_read, stderr_read), deadline)
+        return _Child(
+            pid,
+            notice_read,
+            (stdin_write, stdout_read, stderr_read),
+            deadline,
+            cli_uid=launch.cli_uid,
+        )
     except BaseException as primary_error:
         cleanup_errors: list[BaseException] = []
         if pid is not None and pid > 0:
@@ -648,9 +839,45 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
         except BaseException as error:  # noqa: BLE001 - retain alongside the original failure.
             cleanup_errors.append(error)
         if cleanup_errors:
-            raise BaseExceptionGroup(
-                "IMAGE fork setup and rollback failed", [primary_error, *cleanup_errors]
+            raise _cleanup_group(
+                primary_error, BaseExceptionGroup("IMAGE fork rollback failed", cleanup_errors)
             ) from None
+        raise
+
+
+def _spawn_pty(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: int) -> _Child:
+    bridge = Path(__file__).absolute()
+    for path in (bridge, Path(sys.executable).resolve(), *(tool.resolve() for tool in _TOOLS)):
+        _root_file(path)
+    context = _sealed_context(launch, paths, invocation)
+    descriptors = [context]
+    pid: int | None = None
+    try:
+        master, slave = os.openpty()
+        descriptors.extend((master, slave))
+        for descriptor in (master, slave):
+            _inherit(descriptor, enabled=False)
+        fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", _PTY_ROWS, _PTY_COLUMNS, 0, 0))
+        notice_read, notice_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((notice_read, notice_write))
+        _root_main()
+        pid = os.fork()
+        if pid == 0:
+            _restricted_child(
+                launch, (slave, slave, slave, context, notice_write), bridge, pty_mode=True
+            )
+            os._exit(127)
+        # setsid must run in the child before a group exists; parent setpgid would prevent it.
+        _close((slave, context, notice_write))
+        return _Child(pid, notice_read, (master,), deadline, cli_uid=launch.cli_uid)
+    except BaseException as primary_error:
+        try:
+            if pid is not None and pid > 0:
+                _rollback_fork(pid)
+        except BaseException as cleanup_error:  # noqa: BLE001 - retain the owned rollback failure.
+            raise _cleanup_group(primary_error, cleanup_error) from None
+        finally:
+            _close(descriptors)
         raise
 
 
@@ -860,6 +1087,21 @@ def _exited(pid: int) -> bool:
     return os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
 
 
+def _uid_rss(uid: int) -> int:
+    total = 0
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            status = (entry / "status").read_bytes()
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        fields = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+        if int(fields[b"Uid"].split()[0]) == uid:
+            total += int(fields.get(b"VmRSS", b"0").split()[0]) * 1024
+    return total
+
+
 def _kill_group(pid: int, kind: signal.Signals) -> None:
     try:
         os.killpg(pid, kind)
@@ -916,22 +1158,46 @@ def _orphans(uid: int) -> list[tuple[int, int]]:
 def _sweep_orphans(uid: int, clock: ClockPort) -> None:
     if type(uid) is not int or uid <= 0 or uid == ATTESTD_UID:
         raise HelperError("invalid orphan-sweep uid")
-    for pid, started in _orphans(uid):
-        _signal_orphan(pid, uid, started, signal.SIGTERM)
+    if not _orphans(uid):
+        return
+    try:
+        for pid, started in _orphans(uid):
+            _signal_orphan(pid, uid, started, signal.SIGTERM)
+        deadline = _now(clock) + TERM_GRACE_NS
+        while _orphans(uid) and _now(clock) < deadline:
+            _reap_uid(uid)
+            if _orphans(uid):
+                select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+    finally:
+        # Even a clock/proc observation fault cannot bypass owned KILL/reap.
+        _kill_uid(uid)
     deadline = _now(clock) + TERM_GRACE_NS
     while _orphans(uid) and _now(clock) < deadline:
-        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
-    for pid, started in _orphans(uid):
-        _signal_orphan(pid, uid, started, signal.SIGKILL)
-    while True:
-        try:
-            reaped, _ = os.waitpid(-1, os.WNOHANG)
-        except ChildProcessError:
-            break
-        if reaped <= 0:
-            break
+        _reap_uid(uid)
+        if _orphans(uid):
+            select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
     if _orphans(uid):
         raise HelperError("uid orphan sweep incomplete")
+
+
+def _reap_uid(uid: int) -> None:
+    for pid, _ in _orphans(uid):
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            continue
+
+
+def _kill_uid(uid: int) -> None:
+    killed = [
+        pid for pid, started in _orphans(uid) if _signal_orphan(pid, uid, started, signal.SIGKILL)
+    ]
+    for pid in killed:
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            # A previous helper's process may be owned by PID1; only that parent can reap it.
+            continue
 
 
 def _terminate(child: _Child, clock: ClockPort) -> int:
@@ -967,8 +1233,9 @@ def _control_reason(connection: socket.socket) -> str:
 def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit:
     peak = 0
     while True:
-        rss = _group_rss(child.pid)
+        rss = _group_rss(child.pid) if child.cli_uid is None else _uid_rss(child.cli_uid)
         peak = max(peak, rss)
+        child.peak_rss_bytes = peak
         if rss > RSS_CAP_BYTES:
             return Exit("RSS_LIMIT", _terminate(child, clock), peak)
         if _exited(child.pid):
@@ -990,28 +1257,28 @@ def _serve_connection(
     clock: ClockPort | None = None,
     run_root: Path | None = None,
     request_timeout_ms: int | None = None,
+    exchange: _Exchange | None = None,
 ) -> Exit:
     """Serve one authenticated1120 call and supervise it through teardown.
 
-    A separate future root supervisor owns listening/accept and supplies the
-    real SF1 policy/Clock. There is deliberately no stand-alone runnable daemon.
+    Root composition owns listening/accept and supplies the real SF1 policy/Clock.
     request_timeout_ms is explicit root configuration, not an incoming override.
     """
+    if exchange is None:
+        exchange = _Exchange(_policy_version(policy))
     _root_main()
     _peer(connection)
+    exchange.authenticated = True
     if policy is None or clock is None or run_root is None or request_timeout_ms is None:
         raise HeldError("verified root composition required")
     if type(request_timeout_ms) is not int or not 0 < request_timeout_ms <= CLOUD_CEILING_MS:
         raise HelperError("invalid root request deadline")
     request = _receive_request(connection, clock, _now(clock) + request_timeout_ms * _MILLISECONDS)
     launch = policy.resolve(request)
-    timeout = _launch(launch)
-    policy.verify_tree(launch)
-    _sweep_orphans(launch.cli_uid, clock)
+    timeout = _prepare_launch(launch, policy, clock, exchange)
     paths = _stage(run_root, launch.cli_uid)
     child: _Child | None = None
     completed = False
-    handed_off = False
     primary_error: BaseException | None = None
     try:
         invocation = policy.render(launch, paths)
@@ -1019,34 +1286,336 @@ def _serve_connection(
         # Revalidate immediately before fork; no caller supplied verification bit.
         policy.verify_tree(launch)
         _require_account(launch)
-        child = _spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
+        spawn = _spawn if launch.mode == "CALL" else _spawn_pty
+        child = spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
+        exchange.child = child
         _ready(child, connection, clock)
-        _send_stdio(connection, child.stdio)
-        _close(child.stdio)
-        handed_off = True
+        _grant(connection, launch, child, exchange)
         result = _monitor(child, connection, clock)
         completed = True
     except BaseException as error:
         primary_error = error
         raise
-    else:
-        return result
     finally:
         try:
             _finish_stage(
-                child,
-                paths,
-                clock,
+                child=child,
+                paths=paths,
+                clock=clock,
                 uid=launch.cli_uid,
                 completed=completed,
-                handed_off=handed_off,
+                handed_off=exchange.granted,
             )
         except BaseException as cleanup_error:
+            exchange.cleanup_failed = True
             if primary_error is not None:
                 raise BaseExceptionGroup(
                     "IMAGE call and cleanup failed", [primary_error, cleanup_error]
                 ) from None
             raise
+    if launch.mode == "REMOVE" and result.reason == "EXITED" and result.wait_status == 0:
+        try:
+            _remove_home(launch)
+        except BaseException:
+            exchange.cleanup_failed = True
+            raise
+    return result
+
+
+def _grant(connection: socket.socket, launch: Launch, child: _Child, exchange: _Exchange) -> None:
+    if launch.mode == "CALL":
+        _send_stdio(connection, (child.stdio[0], child.stdio[1], child.stdio[2]))
+    else:
+        _send_pty(connection, child.stdio[0])
+    exchange.granted = True
+    _close(child.stdio)
+
+
+def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
+    if (
+        type(launch) is not Launch
+        or type(launch.protocol_version) is not int
+        or launch.protocol_version not in {0, 1}
+        or (exchange.version == 1 and launch.protocol_version != 1)
+    ):
+        raise HelperError("launch protocol differs from IMAGE policy")
+    exchange.version = launch.protocol_version
+    exchange.interactive = launch.mode != "CALL"
+    return _launch(launch)
+
+
+def _prepare_launch(
+    launch: Launch, policy: RootPolicy, clock: ClockPort, exchange: _Exchange
+) -> int:
+    timeout = _bind_launch(launch, exchange)
+    policy.verify_tree(launch)
+    try:
+        _sweep_orphans(launch.cli_uid, clock)
+    except BaseException:
+        exchange.cleanup_failed = True
+        raise
+    # The old CLI may have mutated its home while stopping. Recheck before root-owned
+    # rendering can merge settings or create any other account-bound side effect.
+    _require_account(launch)
+    return timeout
+
+
+def _remove_home(launch: Launch) -> None:
+    """Only an actually successful frozen logout can reach this root cleanup."""
+    _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    parent = os.open(launch.home.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        shutil.rmtree(launch.home.name, dir_fd=parent)
+    finally:
+        os.close(parent)
+
+
+def _send_frame(
+    connection: socket.socket, value: dict[str, object], *, marker: bytes = b""
+) -> None:
+    data = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
+        "ascii"
+    )
+    if not 0 < len(data) <= _EXIT_BYTES:
+        raise HelperError("IMAGE receipt exceeds its bound")
+    connection.sendall(marker + _LENGTH.pack(len(data)) + data)
+
+
+def _send_exit(connection: socket.socket, result: Exit, *, protocol_version: int = 0) -> None:
+    if (
+        type(protocol_version) is not int
+        or protocol_version not in {0, 1}
+        or result.cleanup != "COMPLETE"
+    ):
+        raise HelperError("invalid IMAGE completion outcome")
+    _raw_status(result.wait_status)
+    _peak_rss(result.peak_rss_bytes)
+    value: dict[str, object] = {
+        "reason": result.reason,
+        "wait_status": result.wait_status,
+        "peak_rss_bytes": result.peak_rss_bytes,
+    }
+    if protocol_version == 1:
+        value.update({"type": "helper.exit", "version": 1, "cleanup": "COMPLETE"})
+    elif protocol_version != 0:
+        raise HelperError("unsupported IMAGE receipt version")
+    _send_frame(connection, value)
+
+
+def _refusal_code(error: BaseException, *, cleanup_failed: bool) -> RefusalCode:
+    if cleanup_failed:
+        return RefusalCode.FAILED
+    if isinstance(error, NotSignedInError):
+        return RefusalCode.NOT_SIGNED_IN
+    if isinstance(error, AccountMetadataRefusedError):
+        return RefusalCode.ACCOUNT_METADATA_REFUSED
+    if isinstance(error, HeldError):
+        return RefusalCode.PROFILE_HELD
+    return RefusalCode.FAILED
+
+
+def _send_error(connection: socket.socket, exchange: _Exchange, error: BaseException) -> None:
+    if exchange.version != 1 or not exchange.authenticated or exchange.receipt_started:
+        return
+    exchange.cleanup_failed |= _contains_cleanup_failure(error)
+    cleanup = "FAILED" if exchange.cleanup_failed else "COMPLETE"
+    if not exchange.granted:
+        value: dict[str, object] = {
+            "type": "helper.refusal",
+            "version": 1,
+            "cleanup": cleanup,
+            "code": _refusal_code(error, cleanup_failed=exchange.cleanup_failed).value,
+        }
+        marker = _REFUSAL
+    else:
+        child = exchange.child
+        value = {
+            "type": "helper.failure",
+            "version": 1,
+            "cleanup": cleanup,
+            "code": (
+                FailureCode.CLEANUP_FAILED
+                if exchange.cleanup_failed
+                else FailureCode.EXECUTION_FAILED
+            ).value,
+            "wait_status": None if child is None else child.wait_status,
+            "peak_rss_bytes": 0 if child is None else child.peak_rss_bytes,
+        }
+        marker = b""
+    # A partial send is never retried or replaced by a success-shaped packet.
+    exchange.receipt_started = True
+    _send_frame(connection, value, marker=marker)
+
+
+def _receipt(connection: socket.socket, clock: ClockPort, deadline: int) -> dict[str, object]:
+    length = _LENGTH.unpack(_receive_bytes(connection, _LENGTH.size, clock, deadline))[0]
+    if not 0 < length <= _EXIT_BYTES:
+        raise HelperError("invalid IMAGE receipt size")
+    try:
+        value: object = json.loads(
+            _receive_bytes(connection, length, clock, deadline), object_pairs_hook=_exit_pairs
+        )
+    except (ValueError, UnicodeError, RecursionError):
+        raise HelperError("invalid IMAGE receipt JSON") from None
+    if type(value) is not dict:
+        raise HelperError("invalid IMAGE receipt object")
+    return value
+
+
+def _v1_header(value: dict[str, object], kind: str, fields: set[str]) -> str:
+    if (
+        set(value) != fields
+        or value["type"] != kind
+        or type(value["version"]) is not int
+        or value["version"] != 1
+    ):
+        raise HelperError("invalid versioned IMAGE receipt")
+    cleanup = value["cleanup"]
+    if type(cleanup) is not str or cleanup not in {"COMPLETE", "FAILED"}:
+        raise HelperError("invalid IMAGE cleanup outcome")
+    return cleanup
+
+
+def _refused(value: dict[str, object]) -> RemoteRefusalError:
+    cleanup = _v1_header(value, "helper.refusal", {"type", "version", "code", "cleanup"})
+    if type(value["code"]) is not str:
+        raise HelperError("invalid IMAGE refusal code")
+    try:
+        code = RefusalCode(value["code"])
+    except ValueError:
+        raise HelperError("unknown IMAGE refusal code") from None
+    if cleanup == "FAILED" and code is not RefusalCode.FAILED:
+        raise HelperError("failed cleanup cannot be an admission refusal")
+    return RemoteRefusalError(code, cleanup)
+
+
+def receive_handoff(
+    connection: socket.socket, *, kind: str, clock: ClockPort, deadline: int
+) -> Handoff:
+    """V1 handoff or typed refusal; authenticate the IMAGE server before calling.
+
+    The expected kind is CALL (three directional pipes) or PTY (one actual master).
+    EOF, a wrong-kind descriptor and malformed/extra ancillary data always refuse.
+    """
+    if kind not in {"CALL", "PTY"}:
+        raise HelperError("invalid expected handoff kind")
+    remaining = deadline - _now(clock)
+    if remaining <= 0 or not select.select([connection], [], [], _seconds(remaining))[0]:
+        raise HelperError("IMAGE handoff deadline")
+    payload, ancillary, flags, _ = connection.recvmsg(
+        1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    descriptors = _extract_rights(ancillary)
+    try:
+        return _handoff_message(
+            connection, kind, clock, deadline, (payload, ancillary, flags, descriptors)
+        )
+    except BaseException:
+        _close(descriptors)
+        raise
+
+
+def _handoff_message(
+    connection: socket.socket,
+    kind: str,
+    clock: ClockPort,
+    deadline: int,
+    received: tuple[bytes, list[tuple[int, int, bytes]], int, list[int]],
+) -> Handoff:
+    payload, ancillary, flags, descriptors = received
+    if payload == _REFUSAL:
+        if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+            raise HelperError("refusal cannot carry authority descriptors")
+        raise _refused(_receipt(connection, clock, deadline))
+    if kind == "CALL":
+        _rights_message(payload, ancillary, flags)
+        _pipe_directions(tuple(descriptors))
+    else:
+        _pty_message(payload, ancillary, flags, descriptors)
+        _pty_descriptor(descriptors[0])
+    return Handoff(kind, tuple(descriptors))
+
+
+def _raw_status(value: object, *, optional: bool = False) -> int | None:
+    if optional and value is None:
+        return None
+    if type(value) is not int or not 0 <= value <= _WAIT_STATUS_MAX:
+        raise HelperError("invalid raw waitpid status")
+    exited = value & _STATUS_LOW_MASK == 0
+    signaled = value & ~_STATUS_LOW_MASK == 0 and 0 < value & _STATUS_SIGNAL_MASK < signal.NSIG
+    if not exited and not signaled:
+        raise HelperError("raw status is not a terminal waitpid fact")
+    return value
+
+
+def _peak_rss(value: object) -> int:
+    if type(value) is not int or not 0 <= value < 2**63:
+        raise HelperError("invalid IMAGE RSS observation")
+    return value
+
+
+def _failed(value: dict[str, object]) -> RemoteFailureError:
+    cleanup = _v1_header(
+        value,
+        "helper.failure",
+        {"type", "version", "code", "cleanup", "wait_status", "peak_rss_bytes"},
+    )
+    if type(value["code"]) is not str:
+        raise HelperError("invalid IMAGE failure code")
+    try:
+        code = FailureCode(value["code"])
+    except ValueError:
+        raise HelperError("unknown IMAGE failure code") from None
+    if (code is FailureCode.CLEANUP_FAILED) != (cleanup == "FAILED"):
+        raise HelperError("failure code and cleanup outcome disagree")
+    return RemoteFailureError(
+        code,
+        _raw_status(value["wait_status"], optional=True),
+        _peak_rss(value["peak_rss_bytes"]),
+        cleanup,
+    )
+
+
+def receive_exit(
+    connection: socket.socket, *, clock: ClockPort, deadline: int, protocol_version: int = 0
+) -> Exit:
+    """Decode a bounded terminal receipt, after authenticated IMAGE descriptor custody."""
+    if type(protocol_version) is not int or protocol_version not in {0, 1}:
+        raise HelperError("invalid expected IMAGE receipt version")
+    value = _receipt(connection, clock, deadline)
+    fields = {"reason", "wait_status", "peak_rss_bytes"}
+    if protocol_version == 1:
+        if value.get("type") == "helper.failure":
+            raise _failed(value)
+        fields |= {"type", "version", "cleanup"}
+        if _v1_header(value, "helper.exit", fields) != "COMPLETE":
+            raise HelperError("an exit cannot claim failed cleanup")
+    if set(value) != fields:
+        raise HelperError("invalid exit receipt")
+    if type(value["reason"]) is not str or value["reason"] not in {
+        "EXITED",
+        "RSS_LIMIT",
+        "TIMEOUT",
+        "CANCELLED",
+        "DISCONNECTED",
+        "INVALID_CONTROL",
+    }:
+        raise HelperError("invalid exit receipt fields")
+    status = _raw_status(value["wait_status"])
+    if status is None:
+        raise HelperError("exit receipt lacks a raw waitpid status")
+    return Exit(
+        value["reason"], status, _peak_rss(value["peak_rss_bytes"]), "COMPLETE", protocol_version
+    )
+
+
+def _exit_pairs(values: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in values:
+        if name in result:
+            raise HelperError("duplicate exit receipt field")
+        result[name] = value
+    return result
 
 
 def _finish_stage(
@@ -1084,14 +1653,32 @@ def serve_connection(
     All keyword arguments are root composition only. No socket payload can
     supply them. Missing production SF1/policy/Clock wiring remains HELD.
     """
+    exchange = _Exchange(0)
     try:
-        return _serve_connection(
-            connection,
-            policy=policy,
-            clock=clock,
-            run_root=run_root,
-            request_timeout_ms=request_timeout_ms,
-        )
+        exchange.version = _policy_version(policy)
+        try:
+            result = _serve_connection(
+                connection,
+                policy=policy,
+                clock=clock,
+                run_root=run_root,
+                request_timeout_ms=request_timeout_ms,
+                exchange=exchange,
+            )
+        except BaseException as error:
+            try:
+                _send_error(connection, exchange, error)
+            except (OSError, HelperError) as receipt_error:
+                raise BaseExceptionGroup(
+                    "IMAGE operation and receipt failed", [error, receipt_error]
+                ) from None
+            raise
+        if exchange.version == 1 or exchange.interactive:
+            exchange.receipt_started = True
+            _send_exit(connection, result, protocol_version=exchange.version)
+        if exchange.version == 1:
+            return Exit(result.reason, result.wait_status, result.peak_rss_bytes, "COMPLETE", 1)
+        return result
     finally:
         connection.close()
 
@@ -1103,7 +1690,202 @@ def _main() -> None:
         and all(value.isdecimal() and len(value) <= _CHILD_ARG_COUNT for value in sys.argv[2:])
     ):
         _bridge_main(int(sys.argv[2]), int(sys.argv[3]))
-    raise HeldError("IMAGE root policy loader is not installed")
+    if len(sys.argv) != _CHILD_ARG_COUNT or sys.argv[1:3] != ["--serve", "--trusted-release"]:
+        raise HeldError("installed approved IMAGE release required")
+    _root_main()
+    module_path = Path(__file__).absolute().with_name("brain_root_policy.py")
+    _root_file(module_path)
+    specification = importlib.util.spec_from_file_location("brain_root_policy", module_path)
+    if specification is None or specification.loader is None:
+        raise HeldError("IMAGE policy loader unavailable")
+    sys.modules.setdefault("brain_spawn_helper", sys.modules[__name__])
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
+    specification.loader.exec_module(module)
+    policy = module.RootPolicy.from_paths(Path(sys.argv[3]))
+    serve_forever(policy=policy, clock=MonotonicClock())
+
+
+class _LeasedPolicy:
+    """Root per-provider lock; attestd's own slot admission remains independently required."""
+
+    def __init__(self, policy: RootPolicy, root: Path) -> None:
+        self.policy = policy
+        self.protocol_version = _policy_version(policy)
+        self.root = root
+        self.descriptor: int | None = None
+
+    def resolve(self, request: bytes) -> Launch:
+        launch = self.policy.resolve(request)
+        if launch.provider not in _UIDS or self.descriptor is not None:
+            raise HelperError("invalid provider lease")
+        path = self.root / (launch.provider + ".lock")
+        descriptor = os.open(
+            path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, _OWNER_MODE
+        )
+        self.descriptor = descriptor
+        _require_lock(descriptor)
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise HelperError("provider already active") from None
+        return launch
+
+    def verify_tree(self, launch: Launch) -> None:
+        self.policy.verify_tree(launch)
+
+    def render(self, launch: Launch, paths: RunPaths) -> Invocation:
+        return self.policy.render(launch, paths)
+
+    def close(self) -> None:
+        if self.descriptor is not None:
+            os.close(self.descriptor)
+            self.descriptor = None
+
+
+def _worker(
+    connection: socket.socket, policy: RootPolicy, clock: ClockPort, runs: Path, parent: int
+) -> None:
+    lease = _LeasedPolicy(policy, runs)
+    try:
+        _worker_identity(parent)
+        serve_connection(
+            connection,
+            policy=lease,
+            clock=clock,
+            run_root=runs,
+            request_timeout_ms=_REQUEST_TIMEOUT_MS,
+        )
+    except (HelperError, OSError, ValueError):
+        # Fixed refusal at this isolated connection; no caller bytes are logged.
+        os._exit(78)
+    except BaseException:  # noqa: BLE001 - isolated worker exits without printing secret-bearing data.
+        os._exit(70)
+    finally:
+        lease.close()
+        connection.close()
+    os._exit(0)
+
+
+def _worker_identity(parent: int) -> None:
+    os.setpgid(0, 0)
+    library = ctypes.CDLL(None, use_errno=True)
+    if library.prctl(1, signal.SIGKILL, 0, 0, 0) != 0 or os.getppid() != parent:
+        raise HelperError("helper parent changed")
+    if library.prctl(36, 1, 0, 0, 0) != 0:
+        raise HelperError("helper subreaper unavailable")
+
+
+def _reap_workers(workers: set[int]) -> None:
+    for pid in tuple(workers):
+        if os.waitpid(pid, os.WNOHANG)[0]:
+            workers.remove(pid)
+
+
+def _daemon_lock(root: Path) -> int:
+    descriptor = os.open(
+        root / "helper.lock", os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, _OWNER_MODE
+    )
+    try:
+        _require_lock(descriptor)
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BaseException:
+        os.close(descriptor)
+        raise
+    return descriptor
+
+
+def _require_lock(descriptor: int) -> None:
+    details = os.fstat(descriptor)
+    if (
+        not stat.S_ISREG(details.st_mode)
+        or details.st_uid != 0
+        or details.st_nlink != 1
+        or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+    ):
+        raise HelperError("helper lock custody refused")
+
+
+def _stale_endpoint(endpoint: Path) -> None:
+    try:
+        details = endpoint.lstat()
+    except FileNotFoundError:
+        return
+    if (
+        not stat.S_ISSOCK(details.st_mode)
+        or details.st_uid != 0
+        or details.st_gid != ATTESTD_UID
+        or stat.S_IMODE(details.st_mode) != _SOCKET_MODE
+    ):
+        raise HelperError("helper endpoint custody refused")
+    endpoint.unlink()
+
+
+def _stop_workers(workers: set[int]) -> None:
+    for pid in workers:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            continue
+    for pid in workers:
+        os.waitpid(pid, 0)
+
+
+def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
+    """Fixed root listener; uid1120 is the only accepted client and owns every call body."""
+    _root_main()
+    root = Path("/run/brain")
+    _directory(root, 0, _RUN_MODE)
+    runs = root / "calls"
+    if not runs.exists():
+        runs.mkdir(mode=_RUN_MODE)
+    _directory(runs, 0, _RUN_MODE)
+    endpoint = root / "helper.sock"
+    lock = _daemon_lock(root)
+    try:
+        _accept_loop(endpoint, runs, lock, policy, clock)
+    finally:
+        os.close(lock)
+
+
+def _accept_loop(
+    endpoint: Path, runs: Path, lock: int, policy: RootPolicy, clock: ClockPort
+) -> None:
+    # Exclusive root daemon lock proves no conforming live helper owns this protected socket.
+    _stale_endpoint(endpoint)
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.bind(str(endpoint))
+        identity = endpoint.lstat()
+        os.chown(endpoint, 0, ATTESTD_UID)
+        endpoint.chmod(_SOCKET_MODE)
+        listener.listen(_MAX_WORKERS)
+        workers: set[int] = set()
+        try:
+            while True:
+                _reap_workers(workers)
+                if not select.select([listener], [], [], 1.0)[0]:
+                    continue
+                connection, _ = listener.accept()
+                try:
+                    _peer(connection)
+                    if len(workers) >= _MAX_WORKERS:
+                        continue
+                    parent = os.getpid()
+                    pid = os.fork()
+                    if pid == 0:
+                        listener.close()
+                        os.close(lock)
+                        _worker(connection, policy, clock, runs, parent)
+                    workers.add(pid)
+                except HelperError:
+                    continue
+                finally:
+                    connection.close()
+        finally:
+            _stop_workers(workers)
+            current = endpoint.lstat()
+            if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
+                endpoint.unlink()
 
 
 if __name__ == "__main__":

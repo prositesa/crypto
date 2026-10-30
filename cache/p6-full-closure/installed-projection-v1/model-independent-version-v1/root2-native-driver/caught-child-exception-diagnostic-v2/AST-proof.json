@@ -1,0 +1,41 @@
+{
+  "format": "p6.root2.caught-exception-diagnostic.ast.v2",
+  "compile_only_no_execution": true,
+  "relative_to_diagnostic1": {
+    "inner_only_instrument_definitions_and_same_control_trace_wrapper_added": true,
+    "closed_hook_AST_exact": true,
+    "all_other_inner_AST_exact_after_only_instrumentation_removed": true,
+    "sole_authored_control_call_AST_exact": true,
+    "frozen_test_and_native_control_bytes_unchanged": true,
+    "host_only_HERE_and_embedded_inner_changed": true,
+    "full_host_AST_exact_after_metadata_normalization": true,
+    "run_owned_slot_and_all_resource_guard_cleanup_classification_AST_exact": true
+  },
+  "trace_behavior": {
+    "sys_settrace_only_around_existing_control": true,
+    "sys_settrace_None_in_finally": true,
+    "call_only_target_frames": true,
+    "line_and_opcode_trace_disabled": true,
+    "read_exception_event_type_only": true,
+    "output_fd": 2,
+    "new_FDs_or_protocol_writes": false,
+    "events_max_per_actual_PID": 64,
+    "duplicate_file_function_line_class_events_suppressed": true,
+    "event_bytes_cap": 2048,
+    "all_instrumentation_exceptions_swallowed_inside_callback_only": true,
+    "exception_messages_args_locals_values_data": false,
+    "source_known_parent_decode_scalars_captured": false,
+    "actual_UID_and_eUID_zero_before_output": true,
+    "FD2_fstat_exact_to_original_precondition_stderr_before_every_output": true,
+    "reused_or_closed_FD2_never_written": true,
+    "prepublication_unsafe_bare_FD2_variant_preserved_unexecuted": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\pre-retained-stderr-fence-unpublished"
+  },
+  "relative_to_original": "Original nonhook/guard/control/resource AST remain exact outside declared diagnostic1 hook/reporting and diagnostic2 instrumentation wrappers. No production/test mutation.",
+  "runner_sha256": "905a80a28e286e9bf53538e4459f3c8d31c2721957bdf87bff50b59ceb585add",
+  "inner_sha256": "2647d1c31e8df47776cd52eef42b16b4811b686e4b992f023e36b378c464c55b",
+  "prior_runner_sha256": "c7f0bf4ffa84643d2e2a275feff8c422b711bd04597e716dab6a567cbe15bfc9",
+  "prior_inner_sha256": "5211ce4c3f17bc10a75a8e8bdf8f5df33c0a855cd967e34b0028e3fc487b531a",
+  "final_instrumentation_removed_full_AST_comparison_pass": true,
+  "final_host_metadata_normalized_full_AST_comparison_pass": true,
+  "initial_verifier_RED_preserved_sha256": "4f49ff20675986fc3514ef6f4abf1bd97f03f09ce7a4a6d01c8854dea4db07b2"
+}

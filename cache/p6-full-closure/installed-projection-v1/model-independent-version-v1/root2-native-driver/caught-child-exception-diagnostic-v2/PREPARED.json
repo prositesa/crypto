@@ -1,0 +1,101 @@
+{
+  "format": "p6.root2.caught-exception-diagnostic.prepared.v2",
+  "status": "PREPARED_UNEXECUTED_DIAGNOSTIC_ONLY",
+  "at_utc": "2026-10-30T21:23:43.218489+00:00",
+  "native_executed": false,
+  "qualified": false,
+  "phase_ready": false,
+  "merge_ready": false,
+  "target_or_P0_acceptance": false,
+  "provider_acceptance": false,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\runner.py",
+    "--frozen",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "--expected-head",
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "--label",
+    "P6-ROOT2-CAUGHT-EXCEPTION-DIAG-ec703"
+  ],
+  "command_powershell": "& 'C:/Python314/python.exe' -I 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\runner.py' --frozen 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2' --expected-head ec703afe64684eb46c75d17a8b65500e5002cde7 --label P6-ROOT2-CAUGHT-EXCEPTION-DIAG-ec703",
+  "source": {
+    "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "critical_pins": {
+      "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+      "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+      "tests/unit/deploy/test_brain_version_startup.py": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+    },
+    "file_count": 2019,
+    "format": "p6.root-version2-finalized-frozen.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "inner_sha256": "2647d1c31e8df47776cd52eef42b16b4811b686e4b992f023e36b378c464c55b",
+    "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "native_control_ast_proof_sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897",
+    "runner_sha256": "905a80a28e286e9bf53538e4459f3c8d31c2721957bdf87bff50b59ceb585add"
+  },
+  "artifacts": {
+    "runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\runner.py",
+      "sha256": "905a80a28e286e9bf53538e4459f3c8d31c2721957bdf87bff50b59ceb585add"
+    },
+    "container_driver.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\container_driver.py",
+      "sha256": "2647d1c31e8df47776cd52eef42b16b4811b686e4b992f023e36b378c464c55b"
+    },
+    "frozen-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\frozen-proof.json",
+      "sha256": "6eac9d1e8ef663a017e56bbf08a38649215a8f38f4e6b4e3ac0afc553bec9d86"
+    },
+    "native-control-AST.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\native-control-AST.json",
+      "sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897"
+    },
+    "AST-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\AST-proof.json",
+      "sha256": "7d3e94142451ae83c2e09d4bd28b8b48d910668124632164074185a6052395c4"
+    },
+    "trace-frame-catalog.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\trace-frame-catalog.json",
+      "sha256": "5313591acbd9ad570041047c04fea11ab4d1e62264da3fd7e6f3df4d7e226237"
+    },
+    "source-preservation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\source-preservation.json",
+      "sha256": "a5b1b5de6ffebb2322aa93a9d40992524e78d56b5bc712495b98ab3bd74eeb04"
+    },
+    "initial-static-normalizer-failure.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\caught-child-exception-diagnostic-v2\\initial-static-normalizer-failure.json",
+      "sha256": "4f49ff20675986fc3514ef6f4abf1bd97f03f09ce7a4a6d01c8854dea4db07b2"
+    }
+  },
+  "prior_actual_diagnostic": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\failed-root2-exception-diagnostic-v1\\P6-ROOT2-OBSERVED-EXCEPTION-DIAG-ec703\\result.json",
+    "result_sha256": "4fcaebb8b5bfc7043622088141a0d2fbe5981e6c5eda98e16ff36d28d2f90b00",
+    "raw_sha256": "4b7ff72e9ac380048373fd0f8f06034b2e513552f0ce653fdee190f0770a59a8",
+    "state": "DIAGNOSTIC_EXECUTED_NOT_ACCEPTANCE",
+    "qualified": false,
+    "resources_held": false,
+    "actual_fact": "JSONDecodeError at brain_startup._decode_mediator:327 via _mediator:279/_observe:465/observe_version:528. Underlying mediator/helper cause remainsUNKNOWN. No byte count/rawstatus/permission/capability cause inferred."
+  },
+  "instrumentation": "sys.settrace only around the SAME unchanged authored control call; sys.settrace(None) in finally. Exception events in 56 exact frozen code-object frames only. Exception tuple inspected solely for known type. Output consists of known class/file/function/line/sourcepin, actual PID/UID/eUID and bounded counters/false diagnostic flags; NO messages/args/locals/data.",
+  "stderr_safety": "Actual UID=eUID=0 AND fstat(2) exactly equal original precondition fd_before[2] before every os.write(2). No new FD, no protocol writes. Closed/rebound/reused mediator or CLI FD2 is never written. Callback errors including closed-FD2 errors are swallowed only within trace instrumentation; all original control exceptions propagate normally. NonRoot mediator exceptions cannot be emitted under this fence; absence of event is not proof of no failure.",
+  "limits": {
+    "distinct_events_per_PID": 64,
+    "event_payload_max_bytes": 2048,
+    "trace_line_and_opcode_events": false,
+    "trace_file_functions": 56,
+    "serialized_docker_command_windows_chars": 23179,
+    "source_argument_bytecount_or_rawstatus_capture": false
+  },
+  "scope": "First observed entry repeats only to diagnose concrete prior hidden failure. If unexpectedly succeeds, mismatch is first unexecuted second case of the unchanged authored control. No filtering, no Root4/Root6/CLOCK/ordinary replay. Synthetic pinned CLI only; no provider/signin/model/phase acceptance.",
+  "host_differences": "Relative to immutable diag1: only HERE exclusive cache directory and embedded instrumented inner. Same forced diagnostic-only final classification qualified/root2_pass=false, unchanged six owned-slot executor, resource/caps/UID/deadline/cleanup/guard logic.",
+  "preserved_static_failures": "Prepublication bare-FD2 variant preserved UNEXECUTED; fixed instrumentation fstats inherited stderr to prevent descriptor-reuse contamination. Initial normalization proof failed due transformer ordering before READY; original failure recorded and corrected exact full-module/host AST proof passed. No project source/test change or native run.",
+  "next": "ROOT executes this exact new label once if needed, inspects closed child exception metadata. Keep original, diagnostic1, and this diagnostic raw/result independent and never upgrade original failures."
+}

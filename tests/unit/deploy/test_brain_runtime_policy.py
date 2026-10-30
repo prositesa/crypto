@@ -480,15 +480,15 @@ def _native_atomic(root: Path, patch: pytest.MonkeyPatch) -> list[str]:
     assert wrote is True
     assert not target.exists()
     assert not list(root.iterdir())
-    original_link = os.link
+    original_rename = policy._rename_new
     winner = replace(policy.defaults(), control_queue_size=1).encode()
 
-    def insert_winner(src: object, dst: object, **kwargs: object) -> None:
+    def insert_winner(directory: int, name: str) -> None:
         _put(target, winner)
-        original_link(src, dst, **kwargs)  # type: ignore[arg-type]  # Real no-replace syscall.
+        original_rename(directory, name)  # Real no-replace syscall.
 
     with patch.context() as scheduled:
-        scheduled.setattr(os, "link", insert_winner)
+        scheduled.setattr(policy, "_rename_new", insert_winner)
         with pytest.raises(policy.RuntimePolicyError, match=r"^RUNTIME_POLICY_EXISTING_MISMATCH$"):
             policy.publish()
     assert target.read_bytes() == winner
@@ -496,7 +496,7 @@ def _native_atomic(root: Path, patch: pytest.MonkeyPatch) -> list[str]:
     target.unlink()
     winner = policy.defaults().encode()
     with patch.context() as scheduled:
-        scheduled.setattr(os, "link", insert_winner)
+        scheduled.setattr(policy, "_rename_new", insert_winner)
         assert policy.publish() == target
     assert target.read_bytes() == winner
     assert target.lstat().st_nlink == 1

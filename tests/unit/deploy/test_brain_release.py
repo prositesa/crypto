@@ -14,13 +14,20 @@ import hashlib
 import io
 import json
 import os
+import secrets
+import stat
+import sys
 import tarfile
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, Self
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from deploy.router import brain_release as owner
 from tests.safebox.attestd.test_export import manifest_for, sample_archive, signed, tar_for
+from tests.safebox.vault.test_keys import SEED
 from tests.safebox.vault.test_writer_runtime import NAMESPACE, World, synthetic_keys, world
 from tests.safebox.vault.writer_support import ManualClock
 
@@ -28,6 +35,9 @@ from trader_safebox.approve.keys import ApprovalKeyProducer
 from trader_safebox.attestd.export import canonical_statement, create_signed_export
 from trader_safebox.vault.filevault import FileVault
 from trader_safebox.vault.keys import KeyManager
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 __all__ = ("world",)
 
@@ -293,3 +303,366 @@ def test_receipt_schema_matches_helper_and_is_only_internal_result(
         owner.verify_snapshot(
             owner.ExportSnapshot(b"", b"", owner._receipt(verified), b"", b"", b"")
         )
+
+
+def test_recovery_identity_fence_refuses_replaced_name_without_overwriting(tmp_path: Path) -> None:
+    original = tmp_path / "entry"
+    original.write_bytes(b"original")
+    details = original.lstat()
+    replacement = tmp_path / "replacement"
+    replacement.write_bytes(b"replacement")
+    replacement.replace(original)
+    directory = owner._directory_fd(tmp_path)
+    try:
+        with pytest.raises(owner.ReleaseError):
+            owner._same_entry(directory, "entry", details)
+        assert original.read_bytes() == b"replacement"
+    finally:
+        os.close(directory)
+
+
+def test_recovery_private_transition_never_repins_or_drops_highwater() -> None:
+    with pytest.raises(owner.ReleaseError, match="approval key changed"):
+        owner._private_transition("approval.pin", b"new", b"old")
+    current = canonical_statement("fixture-2", "a" * 64, 2)
+    lower = canonical_statement("fixture-1", "b" * 64, 1)
+    with pytest.raises(owner.ReleaseError, match="sequence refused"):
+        owner._private_transition("release.highwater", lower, current)
+    owner._private_transition("release.highwater", current, lower)
+    with pytest.raises(owner.ReleaseError):
+        owner._private_transition("unknown", b"data", None)
+
+
+def test_root_recovery_command_refuses_official_nonroot_before_files() -> None:
+    assert os.geteuid() == 1000
+    with pytest.raises(owner.ReleaseError, match="IMAGE root required"):
+        _root_recovery_controls()
+
+
+def _root_snapshot(sv: str = "fixture-1", sequence: int = 1) -> owner.ExportSnapshot:
+    """Public RFC8032 fixture in memory; no account/key file or production key is read."""
+    archive, manifest = sample_archive()
+    private = Ed25519PrivateKey.from_private_bytes(SEED)
+    public = private.public_key()
+    der = public.public_bytes(Encoding.DER, PublicFormat.SubjectPublicKeyInfo)
+    statement = canonical_statement(sv, hashlib.sha256(archive).hexdigest(), sequence)
+    return owner.ExportSnapshot(
+        archive,
+        manifest,
+        statement,
+        private.sign(statement),
+        public.public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo),
+        (hashlib.sha256(der).hexdigest() + "\n").encode("ascii"),
+    )
+
+
+class _RootCase:
+    """Supplemental real-root fixture in its own /run subtree; all failure bytes retained."""
+
+    def __init__(self, base: Path, label: str) -> None:
+        self.root = base / label
+        self.root.mkdir(mode=0o755)
+        self.root.chmod(0o755)
+        self.brain = self.root / "brain"
+        self.brain.mkdir(mode=0o700)
+        self.brain.chmod(0o700)
+        self.trust = self.brain / "trust"
+        self.trust.mkdir(mode=0o700)
+        self.trust.chmod(0o700)
+        self.install = self.root / "install"
+        self.install.mkdir(mode=0o755)
+        self.install.chmod(0o755)
+        self.patch = pytest.MonkeyPatch()
+        self.patch.setattr(owner, "TRUST_ROOT", self.trust)
+        self.patch.setattr(owner, "INSTALL_ROOT", self.install)
+        self.snapshot = _root_snapshot()
+        self.verified = owner.verify_snapshot(self.snapshot)  # Real OpenSSL signature verification.
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_args: object) -> None:
+        self.patch.undo()
+
+    def pin(self) -> None:
+        owner._pin_and_sequence(self.verified)
+
+    def slot(self, copied: owner.ExportSnapshot | None = None) -> tuple[Path, owner._Verified]:
+        copied = self.snapshot if copied is None else copied
+        verified = owner.verify_snapshot(copied)
+        slot = self.install / verified.sv
+        owner._make_directory(slot)
+        owner._write_contents(slot, verified, copied)
+        owner._new_file(slot / "root.trust.json", owner._receipt(verified))
+        return slot, verified
+
+
+def _must_hold(operation: Callable[[], object]) -> None:
+    with pytest.raises((owner.ReleaseError, OSError)):
+        operation()
+
+
+class _ReachedExportError(RuntimeError):
+    """Stop before external producer input; never a mocked successful verification."""
+
+
+def _root_export_stop() -> owner.ExportSnapshot:
+    raise _ReachedExportError("actual root custody reached export boundary")
+
+
+def _root_pin_controls(base: Path) -> list[str]:
+    results: list[str] = []
+    for mode in (0o400, 0o600):
+        with _RootCase(base, f"pin-{mode:o}") as case:
+            pending = case.trust / ".approval.pin.pending"
+            owner._new_file(pending, case.snapshot.fingerprint, mode)
+            inode = pending.lstat().st_ino
+            case.pin()
+            assert (case.trust / "approval.pin").lstat().st_ino == inode
+            assert stat.S_IMODE((case.trust / "approval.pin").lstat().st_mode) == 0o400
+            assert (case.trust / "approval.pin").read_bytes() == case.snapshot.fingerprint
+            assert not pending.exists()
+            results.append(f"legacy-pin-complete-{mode:o}")
+    with _RootCase(base, "private-layout") as case:
+        owner._private_directory(case.trust)
+        _must_hold(lambda: owner._root_directory(case.trust))
+        case.pin()
+        assert stat.S_IMODE(case.brain.lstat().st_mode) == 0o700
+        assert stat.S_IMODE(case.trust.lstat().st_mode) == 0o700
+        case.patch.setattr(owner, "read_export", _root_export_stop)
+        with pytest.raises(_ReachedExportError, match="reached export boundary"):
+            owner.load_verified_release()
+        results.append("IR05-actual-root0700-private-layout-public-policy-held")
+    with _RootCase(base, "unique-partial") as case:
+        partial = case.trust / (".approval.pin." + "a" * 32 + ".pending")
+        owner._new_file(partial, b"partial", 0o600)
+        inode = partial.lstat().st_ino
+        case.pin()
+        assert partial.read_bytes() == b"partial"
+        assert partial.lstat().st_ino == inode
+        results.append("future-unique-partial-retained-new-verified-write")
+    return results
+
+
+def _root_pin_negatives(base: Path) -> list[str]:
+    results: list[str] = []
+    for fault in ("mismatch", "partial", "symlink", "hardlink", "writable", "nonroot"):
+        with _RootCase(base, "pin-negative-" + fault) as case:
+            pending = case.trust / ".approval.pin.pending"
+            data = (
+                b"other\n"
+                if fault == "mismatch"
+                else (b"partial" if fault == "partial" else case.snapshot.fingerprint)
+            )
+            if fault == "symlink":
+                pending.symlink_to("missing")
+            else:
+                owner._new_file(pending, data)
+                if fault == "hardlink":
+                    (case.trust / "second-link").hardlink_to(pending)
+                elif fault == "writable":
+                    pending.chmod(0o666)
+                elif fault == "nonroot":
+                    os.chown(pending, 1000, 1000)
+            before = pending.lstat()
+            _must_hold(case.pin)
+            assert pending.lstat().st_ino == before.st_ino
+            assert not (case.trust / "approval.pin").exists()
+            if fault != "symlink":
+                assert pending.read_bytes() == data
+            results.append("legacy-pin-" + fault + "-HELD-retained")
+    return results
+
+
+def _root_activation_controls(base: Path) -> list[str]:
+    results: list[str] = []
+    for pending_kind in ("highwater", "current"):
+        with _RootCase(base, "activate-" + pending_kind) as case:
+            case.pin()
+            case.slot()
+            pending = (
+                case.trust / ".release.highwater.pending"
+                if pending_kind == "highwater"
+                else case.install / ".current.pending"
+            )
+            if pending_kind == "highwater":
+                owner._new_file(pending, case.snapshot.statement, 0o400)
+            else:
+                pending.symlink_to(case.verified.sv)
+            inode = pending.lstat().st_ino
+            owner._activate(case.verified)
+            final = (
+                case.trust / "release.highwater"
+                if pending_kind == "highwater"
+                else case.install / "current"
+            )
+            assert final.lstat().st_ino == inode
+            assert not pending.exists()
+            current_inode = (case.install / "current").lstat().st_ino
+            owner._activate(case.verified)
+            assert (case.install / "current").lstat().st_ino == current_inode
+            assert (case.trust / "release.highwater").read_bytes() == case.snapshot.statement
+            results.append("legacy-" + pending_kind + "-resume-idempotent")
+    with _RootCase(base, "after-highwater-before-current") as case:
+        case.pin()
+        _, old = case.slot()
+        owner._activate(old)
+        copied = _root_snapshot("fixture-2", 2)
+        _, newer = case.slot(copied)
+        owner._atomic_private("release.highwater", copied.statement)
+        (case.install / ".current.pending").symlink_to(newer.sv)
+        owner._activate(newer)
+        assert (case.install / "current").readlink() == Path(newer.sv)
+        assert (case.trust / "release.highwater").read_bytes() == copied.statement
+        _must_hold(lambda: owner._pin_and_sequence(old))
+        results.append("after-highwater-before-current-resume-no-downgrade")
+    return results
+
+
+def _root_activation_negatives(base: Path) -> list[str]:
+    results: list[str] = []
+    for fault in (
+        "current-file",
+        "current-dangling",
+        "pending-other",
+        "pending-file",
+        "highwater-partial",
+    ):
+        with _RootCase(base, "activate-negative-" + fault) as case:
+            case.pin()
+            case.slot()
+            path = case.install / ("current" if fault.startswith("current") else ".current.pending")
+            if fault == "highwater-partial":
+                path = case.trust / ".release.highwater.pending"
+                owner._new_file(path, b"partial", 0o400)
+            elif fault.endswith("file"):
+                owner._new_file(path, b"unknown object")
+            else:
+                path.symlink_to("unlisted-slot")
+            inode = path.lstat().st_ino
+            _must_hold(lambda: owner._activate(case.verified))
+            assert path.lstat().st_ino == inode
+            assert not (case.trust / "release.highwater").exists()
+            results.append(fault + "-HELD-retained")
+    return results
+
+
+def _root_receipt_controls(base: Path) -> list[str]:
+    results: list[str] = []
+    for fault in ("complete", "partial"):
+        with _RootCase(base, "receipt-" + fault) as case:
+            slot, _ = case.slot()
+            verified = owner.verify_snapshot(_root_snapshot(sequence=2))
+            desired = owner._receipt(verified)
+            pending = slot / ".root.trust.json.pending"
+            data = desired if fault == "complete" else b"partial"
+            owner._new_file(pending, data)
+            inode = pending.lstat().st_ino
+            directory = owner._protected_fd(slot)
+            try:
+                previous = owner._owned_at(directory, "root.trust.json", frozenset({0o444}))
+                assert previous is not None
+                if fault == "complete":
+                    owner._publish_owned(directory, "root.trust.json", desired, 0o444, previous)
+                    assert (slot / "root.trust.json").lstat().st_ino == inode
+                    assert (slot / "root.trust.json").read_bytes() == desired
+                else:
+                    with pytest.raises(owner.ReleaseError):
+                        owner._publish_owned(directory, "root.trust.json", desired, 0o444, previous)
+                    assert pending.read_bytes() == data
+                    assert pending.lstat().st_ino == inode
+                    assert (slot / "root.trust.json").read_bytes() == previous[0]
+            finally:
+                os.close(directory)
+            results.append("receipt-refresh-" + fault)
+    return results
+
+
+def _root_stage_controls(base: Path) -> list[str]:
+    with _RootCase(base, "partial-stage") as case:
+        stage = case.install / (".staging-" + case.verified.sv)
+        owner._make_directory(stage)
+        owner._write_contents(stage, case.verified, case.snapshot)
+        (stage / "venv").mkdir(mode=0o755)
+        (stage / "venv/lib").mkdir(mode=0o755)
+        (stage / "venv/lib64").symlink_to("lib")
+        owner._new_file(stage / "venv/pyvenv.cfg", b"unqualified partial runtime", 0o600)
+        inode = stage.lstat().st_ino
+        owner._prepare_stage(stage, case.verified, case.snapshot)
+        assert not list(stage.iterdir())
+        assert stage.lstat().st_ino != inode
+        retained = next(case.install.glob(".recovery-*"))
+        assert (retained / "stage").lstat().st_ino == inode
+        assert (retained / "stage/venv/pyvenv.cfg").read_bytes() == b"unqualified partial runtime"
+        assert (retained / "stage/venv/lib64").readlink() == Path("lib")
+        identity = json.loads((retained / "identity.json").read_text(encoding="utf-8"))
+        assert identity["bundle_sha256"] == case.verified.bundle_sha256
+        assert identity["runtime"] == "UNQUALIFIED_NOT_REUSED"
+        assert identity["source_inode"] == inode
+    return ["partial-stage-custody-quarantine-original-bytes-no-runtime-reuse"]
+
+
+def _root_stage_negatives(base: Path) -> list[str]:
+    results: list[str] = []
+    for fault in ("wrong-signed-file", "unlisted", "symlink", "hardlink", "writable"):
+        with _RootCase(base, "stage-negative-" + fault) as case:
+            stage = case.install / (".staging-" + case.verified.sv)
+            owner._make_directory(stage)
+            owner._write_contents(stage, case.verified, case.snapshot)
+            if fault == "wrong-signed-file":
+                (stage / owner.TABLE_PATH).write_bytes(b"corrupt")
+            elif fault == "unlisted":
+                owner._new_file(stage / "unlisted", b"unlisted")
+            elif fault == "symlink":
+                (stage / "unknown-link").symlink_to("missing")
+            elif fault == "hardlink":
+                (stage / "second-link").hardlink_to(stage / owner.TABLE_PATH)
+            else:
+                (stage / owner.TABLE_PATH).chmod(0o666)
+            inode = stage.lstat().st_ino
+            with pytest.raises((owner.ReleaseError, OSError)):
+                owner._prepare_stage(stage, case.verified, case.snapshot)
+            assert stage.lstat().st_ino == inode
+            assert not list(case.install.glob(".recovery-*"))
+            results.append("stage-" + fault + "-HELD-retained")
+    return results
+
+
+def _root_recovery_controls() -> dict[str, object]:
+    """Explicit ROOT-only command; no skip/uid bypass in the official pytest cohort.
+
+    This checks recovery filesystem/crypto custody, not an offline venv build,
+    complete load_verified_release acceptance, RouterOS or phase completion.
+    Every synthetic fixture, quarantine and identity record stays in /run.
+    """
+    owner._root()
+    base = Path("/run") / ("trader-brain-release-recovery-" + secrets.token_hex(16))
+    base.mkdir(mode=0o755)
+    base.chmod(0o755)
+    results = [
+        name
+        for suite in (
+            _root_pin_controls,
+            _root_pin_negatives,
+            _root_activation_controls,
+            _root_activation_negatives,
+            _root_receipt_controls,
+            _root_stage_controls,
+            _root_stage_negatives,
+        )
+        for name in suite(base)
+    ]
+    return {
+        "status": "PASS",
+        "scope": "IR02_IR05_RECOVERY_ONLY",
+        "controls": results,
+        "count": len(results),
+        "retained_fixture": str(base),
+        "runtime_build": "UNRUN",
+    }
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--root-recovery"]:
+        raise SystemExit("explicit --root-recovery required")
+    print(json.dumps(_root_recovery_controls(), sort_keys=True))  # noqa: T201 - explicit native receipt.

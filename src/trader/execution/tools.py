@@ -2,8 +2,9 @@
 
 The tools order and check; they add no authority. Prices, time-in-force and the TWAP schedule
 come from trader_domain.exec_plan (plan_dispatch, cap_price, twap_schedule, slice_request), every
-write goes through the E11 dispatcher (trader.execution.dispatch: TX1, the exclusive TX2 CAS,
-then one token-first write), and every answer is settled by the E2 machine and the OMS ports.
+write goes through the ExecEngine (its one stored-request helper, TX1, the E11 dispatcher's
+exclusive TX2 CAS, then one token-first write), and every answer is settled by the E2 machine
+and the OMS ports.
 Nothing here signs, opens a connection or retries a write.
 
 - GTX: exec_plan keeps a GTX a GTX (never coerced to a taker TIF) and sets its TTL cancel time.
@@ -14,65 +15,50 @@ Nothing here signs, opens a connection or retries a write.
 - Maximum slippage: a risk-increasing entry or ADD is a marketable LIMIT IOC (MARKET is always a
   capped IOC on LIVE and PAPER, so paper measures what live does; there is no switch). The cap is
   exec_plan's reference x (1 +/- bps / 10^4), clipped inside PERCENT_PRICE and marketTakeBound.
-  ``check_entry_cap`` re-checks every entry request before it is stored and refuses
-  NTC.EXCESSIVE_SLIPPAGE when its price or the best opposite price is beyond the cap. The cap
-  never applies to reduce-only, protective or emergency closes (``cap_applies``).
-- TWAP (books in exec.twap.books only; LIVE is refused by construction): ``plan_twap`` slices a
-  capped IOC entry whose quantity exceeds exec.twap.depth_fraction_trigger of the visible depth
-  inside the cap; ``TwapRunner`` sends each slice under its own dispatch key (the slice index is
-  in the cid hash) after a RiskGate recheck, at min(planned, recheck-approved remainder, unsent
-  approved remainder), waits for protection to cover the filled quantity before the next slice,
-  and ends the schedule on a gate close, STOP LIVE, a kill trip, an unresolved slice or a restart.
-  A restart never re-slices: any stored slice row of the intent ends the run (``restore_twap``).
+  exec_plan refuses an entry whose best opposite price is beyond the cap; ``check_entry_cap``
+  re-checks every TWAP slice request before it is stored and refuses NTC.EXCESSIVE_SLIPPAGE when
+  its price or the best opposite price is beyond the cap. The cap never applies to reduce-only,
+  protective or emergency closes (``cap_applies``).
+- TWAP (books in exec.twap.books only; LIVE is refused by construction): ``TwapRunner`` is the
+  ExecEngine's TwapPort. Inside the engine's admission ``plan_twap`` slices a capped IOC entry
+  whose quantity exceeds exec.twap.depth_fraction_trigger of the visible depth inside the cap;
+  the engine stores slice 0 under the admission (which reserves the whole approval) and sends
+  every later slice through its own ``dispatch_slice`` under its own dispatch key (the slice
+  index is in the cid hash), each row committed by ``SliceReservation`` under that reservation.
+  The runner rechecks the RiskGate before each slice, sends min(planned, recheck-approved
+  remainder, unsent approved remainder), waits for protection to cover the filled quantity
+  before the next slice, and ends the schedule on a gate close, STOP LIVE, a kill trip (checked
+  after the interval wait and again right before each send), an unresolved slice or a restart.
+  A restart never re-slices: the stored slice-0 row makes the intent a DUPLICATE in the engine,
+  and a later stored row ends the run (``restore_twap``).
 - Connection failover (REST only; the spare connection is the safe box's): a write in flight on
   a failed connection is INDETERMINATE and is resolved by a query of its client id
   (``FailoverResolver``); a new connection never carries the same client id again. There is no
   alternative host and no WebSocket API order entry (BX-ENV-06).
 """
 
-import asyncio
 from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Protocol
+from types import MappingProxyType
+from typing import Final, Protocol
 
-from trader.execution.dispatch import (
-    AcceptanceBounds,
-    DispatchBindingError,
-    DispatchObservation,
-    DispatchStage,
-    dispatch,
-    send_window,
-)
 from trader.execution.engine import (
-    ClockUncertainty,
     ExecJournal,
     ExecStatus,
-    ExecTiming,
     ExecutionReport,
-    OrderAcknowledger,
-    OrderRecords,
-    OutcomePublisher,
-    PlanInputs,
-    acceptance_bounds,
-    request_id,
-    stored_horizon_ns,
+    SliceAdmission,
+    SliceSender,
 )
-from trader_domain.binance_write import WriteBuildError, build_write_request, frame_sha256
 from trader_domain.clock import Clock
-from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
     EvidenceSource,
-    LocalAction,
-    LocalEvidence,
     OrderEvidence,
     OrderRecord,
     OrderState,
-    apply_evidence,
 )
 from trader_domain.exec_plan import (
     DispatchPlan,
@@ -84,7 +70,7 @@ from trader_domain.exec_plan import (
     slice_request,
     twap_schedule,
 )
-from trader_domain.guard_wire import GateEffect, encode
+from trader_domain.guard_wire import GateEffect
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
@@ -98,11 +84,7 @@ from trader_domain.venue_models import (
     VenueOrder,
     VenueResult,
 )
-from trader_domain.venue_ports import VenueReads, VenueWrites
-from trader_domain.venue_write_binding import WriteOperation, WriteRow
-
-if TYPE_CHECKING:
-    from trader_domain.venues import InstrumentKey
+from trader_domain.venue_ports import VenueReads
 
 NS_PER_SECOND: Final = 1_000_000_000
 _MATH: Final = Context(prec=180)
@@ -123,9 +105,6 @@ _TERMINAL_NATIVE: Final = frozenset(
         OrderStatus.EXPIRED_IN_MATCH,
         OrderStatus.REJECTED,
     }
-)
-_OUTCOME_STATES: Final = frozenset(
-    {OrderState.REJECTED, OrderState.CANCELED, OrderState.EXPIRED, OrderState.UNKNOWN}
 )
 _UNRESOLVED_STATES: Final = frozenset(
     {
@@ -362,10 +341,22 @@ class TwapEnd(StrEnum):
     UNPROTECTED = "UNPROTECTED"
 
 
+_UNSETTLED_ENDS: Final = frozenset({TwapEnd.UNRESOLVED, TwapEnd.UNPROTECTED, TwapEnd.RESTART})
+_STOP_CODES: Final = MappingProxyType(
+    {
+        TwapEnd.KILL_TRIP: RiskCode.KILL_SWITCH_ACTIVE,
+        TwapEnd.STOP_LIVE: RiskCode.LIVE_NOT_AUTHORIZED,
+        TwapEnd.GATE_CLOSED: RiskCode.BOOK_DISABLED,
+    }
+)
+"""The refusal of an entry whose schedule would start while a stop is in force."""
+
+
 @dataclass(frozen=True, slots=True)
 class TwapRun:
     """One schedule's progress. ``sent`` lists every slice whose bytes may have left (a stored
-    row that left CREATED); its sum never exceeds ``approved_quantity``."""
+    row that left CREATED); its sum never exceeds ``approved_quantity``. ``reports`` are the
+    engine's report of each dispatched slice, in order."""
 
     intent_id: str
     approved_quantity: Decimal
@@ -374,6 +365,7 @@ class TwapRun:
     filled: Decimal = Decimal(0)
     end: TwapEnd | None = None
     code: RiskCode | None = None
+    reports: tuple[ExecutionReport, ...] = ()
 
     def __post_init__(self) -> None:
         if self.sent_quantity > self.approved_quantity:
@@ -382,6 +374,21 @@ class TwapRun:
     @property
     def sent_quantity(self) -> Decimal:
         return sum((quantity for _, quantity in self.sent), Decimal(0))
+
+    @property
+    def report(self) -> ExecutionReport:
+        """The intent's answer: UNKNOWN_OUTCOME (the last slice's cid) while a slice is
+        unresolved, unprotected or restarted; REFUSED or NOT_SENT when no slice left; else
+        RECORDED. ``order_state`` is None: no single order is the schedule's state."""
+        last = self.reports[-1].client_id if self.reports else None
+        if self.end is None or self.end in _UNSETTLED_ENDS:
+            return ExecutionReport(
+                self.intent_id, ExecStatus.UNKNOWN_OUTCOME, client_id=last, code=self.code
+            )
+        if not self.sent:
+            status = ExecStatus.REFUSED if self.code is not None else ExecStatus.NOT_SENT
+            return ExecutionReport(self.intent_id, status, client_id=last, code=self.code)
+        return ExecutionReport(self.intent_id, ExecStatus.RECORDED, client_id=last, code=self.code)
 
 
 def slice_quantity(run: TwapRun, planned: TwapSlice, rechecked: Decimal) -> Decimal:
@@ -397,10 +404,11 @@ def slice_quantity(run: TwapRun, planned: TwapSlice, rechecked: Decimal) -> Deci
 
 
 def restore_twap(journal: ExecJournal, approved: ApprovedOrderIntent) -> TwapRun | None:
-    """After a restart: the stored slice rows of this intent end the schedule (RESTART).
+    """The stored PRIMARY rows of this intent as an ended (RESTART) run, None when it has none.
 
-    None when the intent has no PRIMARY row. The rest is never re-sliced from the original
-    quantity; the stored rows are the engine's restart scan's (O2 or reconciliation).
+    TwapRunner.run starts only when slice 0's row is the intent's only row; any later row means
+    a run began before, and the rest is never re-sliced from the original quantity (the stored
+    rows are the engine's restart scan's: O2 or reconciliation).
     """
     rows: list[tuple[DispatchKey, Decimal]] = []
     for key in journal.load_keys():
@@ -446,43 +454,119 @@ class SliceProtection(Protocol):
         ...
 
 
-class SliceSender(Protocol):
-    async def dispatch_slice(
+class DepthReading(Protocol):
+    async def depth(
+        self, approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, *, deadline_ns: int
+    ) -> tuple[DepthLevel, ...] | None:
+        """The opposite side's visible depth (price, base quantity), None when not fresh."""
+        ...
+
+
+class SliceReservation:
+    """The SliceAdmission of one admitted schedule: later slice rows under ONE reservation.
+
+    The engine's admission reserved the whole approval and committed slice 0's row under it
+    (``first``). Every later slice row is committed through ``port`` (the native TX1 of a slice
+    row under its intent's reservation) only while the quantity of the intent's rows that may
+    have been sent stays at most the approved quantity; a row the journal settled NOT_SENT left
+    nothing and frees its quantity (its O2 released it). A row of another intent, side,
+    instrument or scope, a reduce-only row, a slice index that does not follow the last, or a
+    quantity beyond the approval never reaches the port (RISK.CALC_FAILURE).
+    """
+
+    def __init__(
         self,
-        approved: ApprovedOrderIntent,
-        key: DispatchKey,
-        quantity: Decimal,
         *,
-        deadline_ns: int,
-    ) -> ExecutionReport: ...
+        journal: ExecJournal,
+        approved: ApprovedOrderIntent,
+        first: DispatchRecord,
+        port: SliceAdmission,
+    ) -> None:
+        if (
+            type(approved) is not ApprovedOrderIntent
+            or type(first) is not DispatchRecord
+            or first.key != DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+            or first.quantity is None
+            or first.quantity > approved.quantity
+            or first.reduce_only
+            or first.side is not approved.side
+            or first.instrument != approved.key
+        ):
+            raise ToolError("E14_SLICE_RESERVATION_REFUSED")
+        self._journal = journal
+        self._approved = approved
+        self._first = first
+        self._port = port
+        self._rows: list[DispatchRecord] = [first]
+
+    def outstanding(self) -> Decimal:
+        """The approved quantity the intent's slice rows hold (every row not settled NOT_SENT)."""
+        return sum(
+            (
+                row.quantity
+                for row in self._rows
+                if row.quantity is not None and self._journal.dispatch_state(row.key) != "NOT_SENT"
+            ),
+            Decimal(0),
+        )
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        first, last = self._first, self._rows[-1]
+        if (
+            type(record) is not DispatchRecord
+            or record.key.intent_id != first.key.intent_id
+            or record.key.purpose is not DispatchPurpose.PRIMARY
+            or record.key.attempt != 0
+            or record.key.slice <= last.key.slice
+            or (record.scope, record.instrument, record.side, record.kind)
+            != (first.scope, first.instrument, first.side, first.kind)
+            or record.reduce_only
+            or record.quantity is None
+            or record.quantity <= 0
+            or self.outstanding() + record.quantity > self._approved.quantity
+        ):
+            # Never a slice row above the reserved approval or outside its intent.
+            return RiskCode.CALC_FAILURE
+        code = self._port.commit(record)
+        if code is None:
+            self._rows.append(record)
+        return code
 
 
 class TwapRunner:
-    """Runs one TWAP schedule; never sends a slice twice and never more than the approval."""
+    """The ExecEngine's TwapPort: one schedule, never a slice twice, never above the approval.
+
+    The engine stores and sends slice 0 inside its admission and every later slice through its
+    own ``dispatch_slice`` (the SliceSender); the runner only orders the schedule: the interval
+    wait, a stop check after it, the RiskGate recheck, a stop check right before each send, the
+    slice quantity, the settled fill and the protection cover before the next slice.
+    """
 
     def __init__(  # noqa: PLR0913 - every port is an explicit composition input
         self,
         *,
         clock: Clock,
         journal: ExecJournal,
-        sender: SliceSender,
         gate: SliceGate,
         control: TwapControl,
         waiter: Waiter,
         fills: SliceFills,
         protection: SliceProtection,
+        depth: DepthReading,
+        admission: SliceAdmission,
         config: ToolConfig,
     ) -> None:
         if type(config) is not ToolConfig:
             raise ToolError("E14_TOOL_CONFIG_REFUSED")
         self._clock = clock
         self._journal = journal
-        self._sender = sender
         self._gate = gate
         self._control = control
         self._waiter = waiter
         self._fills = fills
         self._protection = protection
+        self._depth = depth
+        self._admission = admission
         self._config = config
 
     def _now(self) -> int:
@@ -491,16 +575,74 @@ class TwapRunner:
             raise ToolError("E14_CLOCK_REFUSED")
         return value
 
+    def applies(self, approved: ApprovedOrderIntent) -> bool:
+        return type(approved) is ApprovedOrderIntent and approved.book in self._config.twap_books
+
+    async def schedule(
+        self,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        *,
+        deadline_ns: int,
+    ) -> tuple[TwapSlice, ...] | Refusal | None:
+        """``plan_twap`` over the current visible depth; no fresh depth is a refusal (an entry
+        that might need slicing is never sent whole on a guess), and so is a stop in force: no
+        schedule starts while a gate close, STOP LIVE or a kill trip holds."""
+        if not self.applies(approved):
+            return None
+        stop = self._control.stop_reason()
+        if stop is not None:
+            return Refusal(_STOP_CODES.get(stop, RiskCode.CALC_FAILURE))
+        depth = await self._depth.depth(approved, spec, deadline_ns=deadline_ns)
+        if depth is None:
+            return Refusal(RiskCode.MISSING_ORDER_BOOK)
+        return plan_twap(approved, spec, facts, depth, self._config)
+
+    def shape(
+        self,
+        approved: ApprovedOrderIntent,
+        planned: OrderRequest,
+        quantity: Decimal,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> OrderRequest | Refusal:
+        """The slice of a fresh plan (slice_request, never above the planned quantity), then
+        ``check_entry_cap``."""
+        request = slice_request(
+            planned, quantity, spec, market=approved.order_kind is OrderKind.MARKET
+        )
+        if isinstance(request, Refusal):
+            return request
+        refusal = check_entry_cap(request, spec, facts)
+        return request if refusal is None else refusal
+
+    def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceReservation:
+        return SliceReservation(
+            journal=self._journal, approved=approved, first=first, port=self._admission
+        )
+
     async def run(
-        self, approved: ApprovedOrderIntent, slices: tuple[TwapSlice, ...], *, handoff_ns: int
+        self,
+        sender: SliceSender,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        *,
+        first: ExecutionReport,
+        handoff_ns: int,
     ) -> TwapRun:
-        """Send the schedule slice by slice; ``handoff_ns`` is each slice's handoff budget."""
-        if (
-            type(approved) is not ApprovedOrderIntent
-            or approved.book not in self._config.twap_books
-        ):
+        """Settle slice 0 (``first``, sent by the engine) and send the rest through ``sender``;
+        ``handoff_ns`` is each later slice's handoff budget."""
+        if not self.applies(approved):
             raise ToolError("E14_TWAP_BOOK_REFUSED")
-        if type(handoff_ns) is not int or handoff_ns <= 0 or type(slices) is not tuple:
+        if (
+            type(handoff_ns) is not int
+            or handoff_ns <= 0
+            or type(slices) is not tuple
+            or not slices
+            or type(first) is not ExecutionReport
+            or first.intent_id != approved.intent_id
+        ):
             raise ToolError("E14_TWAP_INPUT_REFUSED")
         if any(
             type(item) is not TwapSlice
@@ -509,48 +651,69 @@ class TwapRunner:
         ):
             raise ToolError("E14_TWAP_SLICE_KEYS_REFUSED")
         restored = restore_twap(self._journal, approved)
-        if restored is not None:
-            # A stored row means a run began before: never re-slice (CP-T, M5-92).
+        if restored is None:
+            raise ToolError("E14_TWAP_FIRST_ROW_MISSING")
+        if [key for key, _ in restored.sent] != [slices[0].key]:
+            # A later slice row means a run began before: never re-slice (CP-T, M5-92).
             return restored
         run = TwapRun(approved.intent_id, approved.quantity, slices)
+        run = await self._settle(run, approved, slices[0], first, handoff_ns)
         current = approved
-        for planned in slices:
-            stop = self._control.stop_reason()
-            if stop is None:
-                await self._waiter.until(planned.due_mono_ns)
-                stop = self._control.stop_reason()
-            if stop is not None:
-                return replace(run, end=stop)
-            rechecked = await self._gate.recheck(current)
-            if isinstance(rechecked, RiskCode):
-                return replace(run, end=TwapEnd.REFUSED, code=rechecked)
-            if type(rechecked) is not ApprovedOrderIntent or (
-                rechecked.intent_id,
-                rechecked.book,
-                rechecked.key,
-                rechecked.side,
-            ) != (approved.intent_id, approved.book, approved.key, approved.side):
-                raise ToolError("E14_RECHECK_BINDING_REFUSED")
-            current = rechecked
-            quantity = slice_quantity(run, planned, rechecked.quantity)
-            if quantity == 0:
-                return replace(run, end=TwapEnd.COMPLETED)
-            run = await self._one(run, current, planned.key, quantity, handoff_ns)
+        for planned in slices[1:]:
             if run.end is not None:
                 return run
-        return replace(run, end=TwapEnd.COMPLETED)
+            step = await self._next(run, current, planned)
+            if isinstance(step, TwapRun):
+                return step
+            current, quantity = step
+            report = await sender.dispatch_slice(
+                current, planned.key, quantity, deadline_ns=self._now() + handoff_ns
+            )
+            run = await self._settle(
+                run, current, replace(planned, quantity=quantity), report, handoff_ns
+            )
+        return run if run.end is not None else replace(run, end=TwapEnd.COMPLETED)
 
-    async def _one(  # noqa: PLR0911 - each slice outcome ends or continues at its own step
+    async def _next(
+        self, run: TwapRun, current: ApprovedOrderIntent, planned: TwapSlice
+    ) -> tuple[ApprovedOrderIntent, Decimal] | TwapRun:
+        """The rechecked approval and quantity of the next slice, or the run's end."""
+        stop = self._control.stop_reason()
+        if stop is None:
+            await self._waiter.until(planned.due_mono_ns)
+            # A stop that arrived during the interval wait ends the schedule here.
+            stop = self._control.stop_reason()
+        if stop is not None:
+            return replace(run, end=stop)
+        rechecked = await self._gate.recheck(current)
+        if isinstance(rechecked, RiskCode):
+            return replace(run, end=TwapEnd.REFUSED, code=rechecked)
+        if type(rechecked) is not ApprovedOrderIntent or (
+            rechecked.intent_id,
+            rechecked.book,
+            rechecked.key,
+            rechecked.side,
+        ) != (current.intent_id, current.book, current.key, current.side):
+            raise ToolError("E14_RECHECK_BINDING_REFUSED")
+        quantity = slice_quantity(run, planned, rechecked.quantity)
+        if quantity == 0:
+            return replace(run, end=TwapEnd.COMPLETED)
+        # A stop that arrived during the recheck still ends the schedule before any send.
+        stop = self._control.stop_reason()
+        if stop is not None:
+            return replace(run, end=stop)
+        return rechecked, quantity
+
+    async def _settle(  # noqa: PLR0911 - each slice outcome ends or continues at its own step
         self,
         run: TwapRun,
         approved: ApprovedOrderIntent,
-        key: DispatchKey,
-        quantity: Decimal,
+        planned: TwapSlice,
+        report: ExecutionReport,
         handoff_ns: int,
     ) -> TwapRun:
-        report = await self._sender.dispatch_slice(
-            approved, key, quantity, deadline_ns=self._now() + handoff_ns
-        )
+        key, quantity = planned.key, planned.quantity
+        run = replace(run, reports=(*run.reports, report))
         if report.status is ExecStatus.NOT_SENT:
             # Provably unsent (a PRICE_BAND race included): the next slice reprices.
             return run
@@ -564,275 +727,16 @@ class TwapRunner:
             # never retried under its key; the next slice reprices from a fresh reference.
             return run
         record = self._journal.record(key)
-        if type(record) is not DispatchRecord:
+        if type(record) is not DispatchRecord or record.quantity != quantity:
             return replace(run, end=TwapEnd.UNRESOLVED)
         filled = await self._fills.settled_fill(record, deadline_ns=self._now() + handoff_ns)
         if filled is None or filled < 0 or filled > quantity:
+            # Not terminal yet, or a reading no slice order can give: never the next slice.
             return replace(run, end=TwapEnd.UNRESOLVED)
         run = replace(run, filled=run.filled + filled)
         if run.filled > 0 and not await self._protection.cover(approved, run.filled):
             return replace(run, end=TwapEnd.UNPROTECTED)
         return run
-
-
-# --- the slice path over the E11 ports -----------------------------------------------------
-class SliceAdmission(Protocol):
-    def commit(self, record: DispatchRecord) -> RiskCode | None:
-        """Native TX1 of one slice row under its intent's reservation; None once committed."""
-        ...
-
-
-@dataclass(frozen=True, slots=True)
-class _Slice:
-    request: OrderRequest
-    record: DispatchRecord
-
-
-class EngineSlices:
-    """The E11 path for one TWAP slice: fresh plan, slice, cap check, TX1, dispatch, OMS.
-
-    The same steps and ports as ExecEngine.submit after its admission, with the slice's own key
-    and quantity. Nothing is retried; a duplicate key never reaches the venue.
-    """
-
-    def __init__(  # noqa: PLR0913 - every production port is an explicit composition input
-        self,
-        *,
-        clock: Clock,
-        journal: ExecJournal,
-        writes: VenueWrites,
-        rows: tuple[WriteRow, ...],
-        plans: PlanInputs,
-        uncertainty: ClockUncertainty,
-        orders: OrderRecords,
-        oms: OrderAcknowledger,
-        outcomes: OutcomePublisher,
-        admission: SliceAdmission,
-        timing: ExecTiming,
-        boot_id: str,
-    ) -> None:
-        if (
-            type(rows) is not tuple
-            or any(type(row) is not WriteRow for row in rows)
-            or type(timing) is not ExecTiming
-            or type(boot_id) is not str
-            or not boot_id
-        ):
-            raise ToolError("E14_COMPOSITION_REFUSED")
-        self._clock = clock
-        self._journal = journal
-        self._writes = writes
-        self._rows = rows
-        self._plans = plans
-        self._uncertainty = uncertainty
-        self._orders = orders
-        self._oms = oms
-        self._outcomes = outcomes
-        self._admission = admission
-        self._timing = timing
-        self._bounds: AcceptanceBounds = acceptance_bounds(timing)
-        self._boot_id = boot_id
-        self._locks: dict[InstrumentKey, asyncio.Lock] = {}
-
-    def _now(self) -> int:
-        value = self._clock.monotonic_ns()
-        if type(value) is not int or value < 0:
-            raise ToolError("E14_CLOCK_REFUSED")
-        return value
-
-    def _row(self, segment: ContractVenue) -> WriteRow:
-        rows = [
-            row
-            for row in self._rows
-            if row.operation is WriteOperation.ORDER_NEW and row.segment is segment
-        ]
-        if len(rows) != 1:
-            raise ToolError("E14_ROW_AMBIGUOUS_OR_MISSING")
-        return rows[0]
-
-    async def dispatch_slice(
-        self,
-        approved: ApprovedOrderIntent,
-        key: DispatchKey,
-        quantity: Decimal,
-        *,
-        deadline_ns: int,
-    ) -> ExecutionReport:
-        if (
-            type(approved) is not ApprovedOrderIntent
-            or type(key) is not DispatchKey
-            or key.intent_id != approved.intent_id
-            or key.purpose is not DispatchPurpose.PRIMARY
-            or approved.book not in TWAP_BOOKS_ALLOWED
-        ):
-            raise ToolError("E14_SLICE_BINDING_REFUSED")
-        if type(deadline_ns) is not int or deadline_ns < 0:
-            raise ToolError("E14_DEADLINE_REFUSED")
-        lock = self._locks.setdefault(approved.key, asyncio.Lock())
-        async with lock:
-            if self._journal.dispatch_state(key) is not None:
-                return ExecutionReport(
-                    key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
-                )
-            stored = await self._stored(approved, key, quantity, deadline_ns)
-            if isinstance(stored, RiskCode):
-                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
-            code = self._admission.commit(stored.record)
-            if code is not None:
-                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
-            return await self._handoff(stored)
-
-    async def _stored(  # noqa: PLR0911 - each refusal ends the slice at its own step
-        self, approved: ApprovedOrderIntent, key: DispatchKey, quantity: Decimal, deadline_ns: int
-    ) -> _Slice | RiskCode:
-        uncertainty = self._uncertainty.uncertainty_ns()
-        if (
-            type(uncertainty) is not int
-            or uncertainty < 0
-            or uncertainty > self._bounds.clock_uncertainty_ns
-        ):
-            return RiskCode.CLOCK_SKEW
-        inputs = await self._plans.inputs(approved, key, deadline_ns=deadline_ns)
-        if inputs is None:
-            return RiskCode.STALE_MARKET_DATA
-        spec, facts = inputs
-        if type(facts) is not PlanFacts or facts.dispatch_key != key:
-            raise ToolError("E14_PLAN_KEY_REFUSED")
-        planned = plan_dispatch(approved, spec, facts)
-        if isinstance(planned, Refusal):
-            return planned.code
-        request = slice_request(
-            planned.request, quantity, spec, market=approved.order_kind is OrderKind.MARKET
-        )
-        if isinstance(request, Refusal):
-            return request.code
-        refusal = check_entry_cap(request, spec, facts)
-        if refusal is not None:
-            return refusal.code
-        envelope = request.envelope
-        if envelope is None:
-            raise ToolError("E14_SLICE_ENVELOPE_REQUIRED")
-        row = self._row(request.scope.segment)
-        try:
-            wire = build_write_request(
-                WriteOperation.ORDER_NEW,
-                request,
-                endpoint_id=row.endpoint_id,
-                request_id=request_id(key),
-                client_id=request.client_id,
-                envelope=request.envelope,
-            )
-        except WriteBuildError:
-            return RiskCode.CALC_FAILURE
-        digest = frame_sha256(wire)
-        record = DispatchRecord(
-            key=key,
-            scope=request.scope,
-            instrument=request.key,
-            family=approved.family,
-            kind=JournalOrderKind.ORDER,
-            client_id=request.client_id,
-            canonical_request=encode(wire),
-            request_hash=digest,
-            side=request.side,
-            quantity=request.quantity,
-            reduce_only=request.reduce_only,
-            origin=envelope.origin,
-            trade_id=None,
-            safety_exit=False,
-            journal_source="DB",
-            recv_window_ms=self._timing.recv_window_write_ms,
-            horizon_local_ns=stored_horizon_ns(deadline_ns, self._timing, self._bounds),
-            gate_request_sha256=digest,
-            tx2_boot_id=self._boot_id,
-            sign_ts_ms=None,
-        )
-        return _Slice(request, record)
-
-    async def _handoff(self, stored: _Slice) -> ExecutionReport:
-        record = stored.record
-        _, latest_sign = send_window(record, self._bounds)
-        try:
-            observation = await dispatch(
-                self._journal,
-                self._writes,
-                WriteOperation.ORDER_NEW,
-                self._row(record.scope.segment),
-                stored.request,
-                record,
-                self._clock,
-                boot_id=self._boot_id,
-                deadline_ns=latest_sign,
-                bounds=self._bounds,
-            )
-        except DispatchBindingError:
-            if self._journal.dispatch_state(record.key) == "CREATED":
-                return self._never_sent(record)
-            return _unknown(record)
-        if observation.stage is DispatchStage.NOT_SENT:
-            return self._never_sent(record)
-        if observation.stage is DispatchStage.ALREADY_HANDED:
-            return ExecutionReport(
-                record.key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
-            )
-        if observation.stage is DispatchStage.CLAIMED_NOT_SENT:
-            return _unknown(record)
-        return self._observed(record, observation)
-
-    def _never_sent(self, record: DispatchRecord) -> ExecutionReport:
-        order = self._orders.order(record.key)
-        if type(order) is not OrderRecord or order.state is not OrderState.CREATED:
-            raise ToolError("E14_CREATED_ORDER_REQUIRED")
-        transition = self._outcomes.outcome(
-            record.key, order, LocalEvidence(LocalAction.NOT_SENT, self._now())
-        )
-        return ExecutionReport(
-            record.key.intent_id,
-            ExecStatus.NOT_SENT,
-            client_id=record.client_id,
-            order_state=transition.order.state,
-        )
-
-    def _observed(
-        self, record: DispatchRecord, observation: DispatchObservation
-    ) -> ExecutionReport:
-        result = observation.result
-        order = self._orders.order(record.key)
-        if result is None or type(order) is not OrderRecord or record.client_id is None:
-            return _unknown(record)
-        snapshot = result.snapshot
-        if snapshot is not None and type(snapshot) is not VenueOrder:
-            return _unknown(record)
-        evidence = OrderEvidence(
-            source=EvidenceSource.REST,
-            scope=record.scope,
-            key=record.instrument,
-            family=record.family,
-            client_id=record.client_id,
-            observed_mono_ns=self._now(),
-            result=VenueResult(result.outcome, snapshot),
-        )
-        try:
-            updated, effects = apply_evidence(order, evidence)
-        except ValueError:
-            return _unknown(record)
-        if updated.state is OrderState.ACKED and not effects:
-            state = self._oms.acknowledge(record.key, order, evidence).order.state
-        elif updated.state in _OUTCOME_STATES:
-            state = self._outcomes.outcome(record.key, order, evidence).order.state
-        else:
-            return _unknown(record)
-        if state is OrderState.UNKNOWN or state is None:
-            return _unknown(record)
-        return ExecutionReport(
-            record.key.intent_id, ExecStatus.RECORDED, client_id=record.client_id, order_state=state
-        )
-
-
-def _unknown(record: DispatchRecord) -> ExecutionReport:
-    return ExecutionReport(
-        record.key.intent_id, ExecStatus.UNKNOWN_OUTCOME, client_id=record.client_id
-    )
 
 
 # --- query by client id: the fill of a slice and the failover resolution ------------------

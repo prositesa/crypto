@@ -3,12 +3,14 @@
 The venue is SimExchange (VenueCore matching: a crossing GTX is rejected -5022, an unfillable
 FOK -5021, an IOC remainder EXPIRES); its call log is the oracle for "exactly one order" and
 "no second send". The journal is e11_support's MemoryJournal (the DbJournal CAS model that
-survives a restart like the FULL Store); the entries run through the real ExecEngine, the TWAP
-slices through tools.EngineSlices (the same dispatcher, E2 machine and OMS ports).
+survives a restart like the FULL Store); every entry and every TWAP slice runs through the real
+ExecEngine (its submit branches to the tools.TwapRunner port inside its admission; each later
+slice is its dispatch_slice: the same stored-request helper, lock, dispatcher, E2 machine and
+OMS ports). The slice rows are committed by tools.SliceReservation over the journal reserve.
 
 Crash point (ADOPTED, E14): CP-T, the TWAP crash, a process death after slice k's bytes left
 (its row SENT, the venue executed it) and before the runner recorded it. Restart is a NEW
-EngineSlices and TwapRunner over the same sink and venue.
+ExecEngine and TwapRunner over the same sink and venue.
 
 Mutation catalogue (ADOPTED definitions, E14; the original M5-91..M5-94 rows of the test
 strategy are lost, as the E1/E2 errata record for theirs). Each row names its source site and
@@ -28,6 +30,13 @@ its killing tests:
 - M5-E14-CLOSE the cap applied to an emergency close: tools.cap_applies is true for a
   reduce-only order. Killed by
   test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes.
+- Review mutants (E14 fix round): R11 the stop check after the interval wait removed, killed
+  by test_twap_stop_during_the_interval_wait_ends_before_the_recheck; the stop check right
+  before a send removed, killed by test_twap_stop_during_the_recheck_sends_nothing_more; R19 a
+  live slice order read as settled, R18 a foreign client id's snapshot accepted and R14 a fill
+  above the slice quantity accepted, killed by test_query_fills_reads_only_this_terminal_slice,
+  test_twap_ends_unresolved_on_a_fill_reading_no_slice_can_give and
+  test_query_order_refuses_a_foreign_client_id.
 The evidence of each mutant's run is in .cache/claude-85437152/r6/e14/.
 """
 
@@ -42,6 +51,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from pydantic import ValidationError
 
+from tests.unit.config.support import valid_bootstrap
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
@@ -69,16 +79,20 @@ from tests.unit.sim import frame
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.sim.exchange import SimExchange
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
+from trader.config import build_settings
 from trader.config.keys import PHASE_5_TOOL_KEYS, default_registry
 from trader.execution import tools
 from trader.execution.engine import (
     ExecEngine,
+    ExecEngineError,
     ExecJournal,
     ExecStatus,
     ExecutionReport,
+    SliceSender,
 )
 from trader.execution.intake import IntentIntake
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.sys.service.exec_wiring import tool_config
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
@@ -101,13 +115,13 @@ from trader_domain.exec_plan import (
 )
 from trader_domain.guard_wire import GuardCode
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
 from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import UNSEALED
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import OrderRequest, StpMode, Tif, VenueOrder, VenueResult
-from trader_domain.venue_ports import DispatchToken, VenueWrites
+from trader_domain.venue_ports import DispatchToken, VenueReads, VenueWrites
 
 D = Decimal
 ENTRY = D("82760.00")
@@ -184,9 +198,11 @@ class CrashAt:
 
 
 class Plans:
-    """PlanInputs: the plan fixture's facts for the asked key, with the test's overrides."""
+    """PlanInputs: the plan fixture's facts for the asked key at the rig clock's monotonic now,
+    with the test's overrides."""
 
-    def __init__(self) -> None:
+    def __init__(self, clock: ManualClock) -> None:
+        self.clock = clock
         self.overrides: dict[str, Any] = {}
         self.spec: InstrumentRiskSpec = make_spec()
 
@@ -194,18 +210,63 @@ class Plans:
         self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
     ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
         assert deadline_ns >= 0
-        return self.spec, replace(plan_cases.facts(approved), dispatch_key=key, **self.overrides)
+        facts = replace(
+            plan_cases.facts(approved), dispatch_key=key, now_mono_ns=self.clock.monotonic_ns()
+        )
+        return self.spec, replace(facts, **self.overrides)
 
 
 class Reserve:
-    """SliceAdmission: TX1 of the slice row is the journal reserve."""
+    """The SliceAdmission port under tools.SliceReservation: TX1 of a slice row is the journal
+    reserve (the engine's own TX1 of slice 0 is the admission's)."""
 
     def __init__(self, journal: CrashJournal) -> None:
         self.journal = journal
+        self.commits: list[DispatchKey] = []
 
     def commit(self, record: Any) -> RiskCode | None:
         self.journal.reserve(record)
+        self.commits.append(record.key)
         return None
+
+
+DEPTH = ((ENTRY, D("0.05")), (ENTRY * D("1.01"), D(1000)))
+
+
+@dataclass
+class Depth:
+    """DepthReading: the opposite side's visible depth (None: not fresh)."""
+
+    levels: tuple[DepthLevel, ...] | None = DEPTH
+
+    async def depth(
+        self, approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, *, deadline_ns: int
+    ) -> tuple[DepthLevel, ...] | None:
+        assert type(approved) is ApprovedOrderIntent
+        assert spec.key == approved.key
+        assert deadline_ns >= 0
+        return self.levels
+
+
+class Runner(tools.TwapRunner):
+    """The TwapRunner port, keeping each finished run for the assertions."""
+
+    def __init__(self, **ports: Any) -> None:
+        super().__init__(**ports)
+        self.runs: list[tools.TwapRun] = []
+
+    async def run(
+        self,
+        sender: SliceSender,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        *,
+        first: ExecutionReport,
+        handoff_ns: int,
+    ) -> tools.TwapRun:
+        result = await super().run(sender, approved, slices, first=first, handoff_ns=handoff_ns)
+        self.runs.append(result)
+        return result
 
 
 @dataclass
@@ -215,50 +276,40 @@ class ToolRig:
     sink: MemoryJournal = field(default_factory=MemoryJournal)
     crash: Crash = field(default_factory=Crash)
     events: Events = field(default_factory=Events)
-    plans: Plans = field(default_factory=Plans)
     instances: int = 0
 
     def __post_init__(self) -> None:
         self.publisher = Recorder(self.sink, self.crash)
         self.capture = Capture(self.venue)
+        self.plans = Plans(self.clock)
 
     def journal(self) -> CrashJournal:
         self.instances += 1
         return CrashJournal(self.sink, self.crash, self.events, self.clock, f"i{self.instances}")
 
-    def slices(self, writes: object | None = None) -> tools.EngineSlices:
-        journal = self.journal()
-        inner = self.capture if writes is None else writes
-        return tools.EngineSlices(
-            clock=self.clock,
-            journal=cast("ExecJournal", journal),
-            writes=cast(
-                "VenueWrites",
-                CrashWrites(
-                    cast("VenueWrites", inner), self.crash, self.events, self.clock, "slices"
-                ),
-            ),
-            rows=WRITE_TABLE,
-            plans=self.plans,
-            uncertainty=Uncertainty(),
-            orders=RowOrders(self.sink),
-            oms=self.publisher,
-            outcomes=self.publisher,
-            admission=Reserve(journal),
-            timing=TIMING,
-            boot_id="boot-sim-1",
-        )
-
-    def engine(self, intent: TradeIntent, answer: GateAnswer) -> ExecEngine:
+    def engine(
+        self,
+        intent: TradeIntent,
+        answer: GateAnswer,
+        *,
+        twap: "Twap | None" = None,
+        writes: object | None = None,
+    ) -> ExecEngine:
         journal = self.journal()
         admission = SimAdmission(journal)
         assert answer.approval is not None
         admission.override[intent.intent_id] = answer.approval
         intake = IntentIntake(AnsweringGate({intent.intent_id: answer}))
+        inner = self.capture if writes is None else writes
         engine = ExecEngine(
             clock=self.clock,
             journal=cast("ExecJournal", journal),
-            writes=cast("VenueWrites", self.capture),
+            writes=cast(
+                "VenueWrites",
+                CrashWrites(
+                    cast("VenueWrites", inner), self.crash, self.events, self.clock, "engine"
+                ),
+            ),
             rows=WRITE_TABLE,
             admission=admission,
             plans=self.plans,
@@ -270,6 +321,7 @@ class ToolRig:
             intake=intake,
             timing=TIMING,
             boot_id="boot-sim-1",
+            twap=None if twap is None else twap.runner(self, journal),
         )
         asyncio.run(intake.evaluate(intent, Vacant().owners))
         return engine
@@ -382,7 +434,7 @@ def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:
     reference = D(82_000)
     cap = cap_price(Side.BUY, reference, D(15), make_spec())
     assert cap == D("82123.0")
-    approved = sealed(1401, book=RiskBook.SIMULATION)
+    approved = sealed(1401)
     key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
     tool_rig.plans.overrides = {"reference_price": reference, "best_opposite": D(82_100)}
     inputs = asyncio.run(tool_rig.plans.inputs(approved, key, deadline_ns=0))
@@ -392,15 +444,15 @@ def test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it() -> None:
     assert isinstance(planned, DispatchPlan)
     assert planned.request.price == cap < ENTRY
     assert tools.check_entry_cap(planned.request, make_spec(), facts) is None
-    # The hub's best opposite price already beyond the cap: nothing is stored or sent.
+    # The hub's best opposite price already beyond the cap: nothing is stored or sent, whole
+    # or sliced.
     tool_rig.plans.overrides = {"reference_price": reference, "best_opposite": D(82_200)}
-    report = asyncio.run(
-        tool_rig.slices().dispatch_slice(
-            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
-        )
-    )
+    report, _ = submit(tool_rig, 1401)
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
+    sliced, _, _, _ = twap_submit(tool_rig, 1424)
+    assert (sliced.status, sliced.code) == (ExecStatus.REFUSED, RiskCode.EXCESSIVE_SLIPPAGE)
     assert tool_rig.sink.dispatch_state(key) is None
+    assert tool_rig.sink.records == {}
     assert tool_rig.submits() == []
 
 
@@ -599,12 +651,10 @@ def test_entry_result_never_reads_an_impossible_state_as_settled(
 
 
 # --- TWAP -----------------------------------------------------------------------------------
-DEPTH = ((ENTRY, D("0.05")), (ENTRY * D("1.01"), D(1000)))
-
-
 def twap_case(
     serial: int, tool_rig: ToolRig, **updates: Any
 ) -> tuple[ApprovedOrderIntent, tuple[TwapSlice, ...]]:
+    """The approval of ``serial`` and the schedule plan_twap gives it at the rig's now."""
     approved = sealed(serial, **updates)
     key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
     facts = replace(
@@ -655,11 +705,17 @@ class Control:
 
 @dataclass
 class Gate:
+    """RiskGate.recheck per later slice (call 1 is slice 1); may raise a stop during call N."""
+
     answers: dict[int, ApprovedOrderIntent | RiskCode] = field(default_factory=dict)
     calls: int = 0
+    control: Control | None = None
+    stop_at: int | None = None
 
     async def recheck(self, approved: ApprovedOrderIntent) -> ApprovedOrderIntent | RiskCode:
         self.calls += 1
+        if self.control is not None and self.calls == self.stop_at:
+            self.control.reason = tools.TwapEnd.STOP_LIVE
         return self.answers.get(self.calls, approved)
 
 
@@ -679,34 +735,105 @@ class Cover:
 
 
 class Clocked:
-    def __init__(self, clock: ManualClock) -> None:
-        self.clock = clock
+    """The interval wait on the rig clock; may raise ``reason`` during wait number ``stop_at``."""
+
+    def __init__(
+        self,
+        clock: ManualClock,
+        control: Control | None = None,
+        stop_at: int | None = None,
+        reason: tools.TwapEnd = tools.TwapEnd.STOP_LIVE,
+    ) -> None:
+        self.clock, self.control, self.stop_at, self.reason = clock, control, stop_at, reason
+        self.calls = 0
 
     async def until(self, mono_ns: int) -> None:
+        self.calls += 1
         now = self.clock.monotonic_ns()
         if mono_ns > now:
             self.clock.advance_ns(mono_ns - now)
+        if self.control is not None and self.calls == self.stop_at:
+            self.control.reason = self.reason
 
 
-def runner(
-    tool_rig: ToolRig,
-    *,
-    gate: Gate | None = None,
-    control: Control | None = None,
-    cover: Cover | None = None,
-    writes: object | None = None,
-) -> tools.TwapRunner:
-    return tools.TwapRunner(
-        clock=tool_rig.clock,
-        journal=cast("ExecJournal", tool_rig.journal()),
-        sender=tool_rig.slices(writes),
-        gate=Gate() if gate is None else gate,
-        control=Control() if control is None else control,
-        waiter=Clocked(tool_rig.clock),
-        fills=tools.QueryFills(tool_rig.venue, tool_rig.clock),
-        protection=Cover() if cover is None else cover,
-        config=CONFIG,
-    )
+@dataclass
+class Fills:
+    """SliceFills giving a fixed reading."""
+
+    value: Decimal | None
+
+    async def settled_fill(self, record: Any, *, deadline_ns: int) -> Decimal | None:
+        assert record.quantity is not None
+        assert deadline_ns >= 0
+        return self.value
+
+
+class Altered:
+    """VenueReads: the venue's real answer with its snapshot altered (status, cid, quantity)."""
+
+    def __init__(self, inner: SimExchange, **update: object) -> None:
+        self.inner, self.update = inner, update
+
+    async def order_by_client_id(
+        self, key: Any, client: str, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        result = await self.inner.order_by_client_id(key, client, deadline_ns=deadline_ns)
+        assert result.snapshot is not None
+        return VenueResult(result.outcome, result.snapshot.model_copy(update=self.update))
+
+
+@dataclass
+class Twap:
+    """The engine's TwapRunner port with the test's ports."""
+
+    control: Control = field(default_factory=Control)
+    gate: Gate = field(default_factory=Gate)
+    cover: Cover = field(default_factory=Cover)
+    depth: Depth = field(default_factory=Depth)
+    waiter: Clocked | None = None
+    fills: Any = None
+    built: Runner | None = None
+    reserve: Reserve | None = None
+
+    def runner(self, tool_rig: ToolRig, journal: CrashJournal) -> Runner:
+        self.reserve = Reserve(journal)
+        self.built = Runner(
+            clock=tool_rig.clock,
+            journal=cast("ExecJournal", journal),
+            gate=self.gate,
+            control=self.control,
+            waiter=Clocked(tool_rig.clock) if self.waiter is None else self.waiter,
+            fills=tools.QueryFills(tool_rig.venue, tool_rig.clock)
+            if self.fills is None
+            else self.fills,
+            protection=self.cover,
+            depth=self.depth,
+            admission=self.reserve,
+            config=CONFIG,
+        )
+        return self.built
+
+    @property
+    def runs(self) -> list[tools.TwapRun]:
+        assert self.built is not None
+        return self.built.runs
+
+    @property
+    def run(self) -> tools.TwapRun:
+        (run,) = self.runs
+        return run
+
+
+def twap_submit(
+    tool_rig: ToolRig, serial: int, twap: Twap | None = None, *, writes: object | None = None
+) -> tuple[ExecutionReport, Twap, ApprovedOrderIntent, tuple[TwapSlice, ...]]:
+    """One entry through ExecEngine.submit with the TWAP port composed."""
+    twap = Twap() if twap is None else twap
+    approved, slices = twap_case(serial, tool_rig)
+    intent, answer = answered(serial)
+    engine = tool_rig.engine(intent, answer, twap=twap, writes=writes)
+    report = asyncio.run(engine.submit(intent, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF))
+    return report, twap, approved, slices
 
 
 def executed(tool_rig: ToolRig) -> Decimal:
@@ -720,35 +847,58 @@ def executed(tool_rig: ToolRig) -> Decimal:
     return total
 
 
+def test_engine_slices_a_large_entry_and_sends_a_small_one_whole() -> None:
+    """The ExecEngine branches to TWAP inside its admission only when plan_twap slices."""
+    whole_rig = rig()
+    deep = Twap(depth=Depth(((ENTRY, D(1)),)))
+    report, deep, approved, _ = twap_submit(whole_rig, 1426, deep)
+    # One whole order; its FILLED answer carries fills, so E11 leaves it SENT for the OMS.
+    assert report.status is ExecStatus.UNKNOWN_OUTCOME
+    assert [request.quantity for request in whole_rig.capture.requests] == [approved.quantity]
+    assert whole_rig.submits() == [report.client_id]
+    assert executed(whole_rig) == approved.quantity
+    assert deep.runs == []
+    blind_rig = rig()
+    blind = Twap(depth=Depth(None))
+    refused, blind, _, _ = twap_submit(blind_rig, 1427, blind)
+    # No fresh depth: an entry that might need slicing is never sent whole on a guess.
+    assert (refused.status, refused.code) == (ExecStatus.REFUSED, RiskCode.MISSING_ORDER_BOOK)
+    assert blind_rig.sink.records == {}
+    assert blind_rig.submits() == []
+
+
 def test_twap_sends_each_slice_once_and_protection_covers_after_each() -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1413, tool_rig)
-    cover = Cover()
-    run = asyncio.run(runner(tool_rig, cover=cover).run(approved, slices, handoff_ns=HANDOFF))
+    report, twap, approved, slices = twap_submit(tool_rig, 1413)
+    run = twap.run
     assert run.end is tools.TwapEnd.COMPLETED
     assert run.sent_quantity == run.filled == approved.quantity
-    assert cover.covered == [D("0.005") * (index + 1) for index in range(6)]
+    assert twap.cover.covered == [D("0.005") * (index + 1) for index in range(6)]
     keys = [request.dispatch_key for request in tool_rig.capture.requests]
     assert keys == [item.key for item in slices]
     cids = tool_rig.submits()
     assert len(cids) == len(set(cids)) == 6
+    assert report == ExecutionReport(approved.intent_id, ExecStatus.RECORDED, client_id=cids[-1])
     writes = [mono for kind, _, _, mono in tool_rig.events.rows if kind == "WRITE"]
     assert [b - a for a, b in pairwise(writes)] == [CONFIG.interval_ns] * 5
     assert executed(tool_rig) == approved.quantity
+    # Slice 0's row is the admission's TX1; every later row went through the SliceReservation.
+    assert twap.reserve is not None
+    assert twap.reserve.commits == [item.key for item in slices[1:]]
+    assert twap.gate.calls == 5
 
 
 def test_twap_stop_live_mid_schedule_cancels_the_rest() -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1414, tool_rig)
     control = Control()
-    cover = Cover(stop_after=2, control=control)
-    run = asyncio.run(
-        runner(tool_rig, control=control, cover=cover).run(approved, slices, handoff_ns=HANDOFF)
-    )
+    twap = Twap(control=control, cover=Cover(stop_after=2, control=control))
+    report, twap, approved, _ = twap_submit(tool_rig, 1414, twap)
+    run = twap.run
     assert run.end is tools.TwapEnd.STOP_LIVE
     assert run.sent_quantity == D("0.010") <= approved.quantity
     assert len(tool_rig.submits()) == 2
     assert executed(tool_rig) == D("0.010")
+    assert report.status is ExecStatus.RECORDED
 
 
 @pytest.mark.parametrize(
@@ -756,21 +906,52 @@ def test_twap_stop_live_mid_schedule_cancels_the_rest() -> None:
 )
 def test_twap_never_starts_while_a_stop_is_in_force(reason: tools.TwapEnd) -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1415, tool_rig)
-    run = asyncio.run(
-        runner(tool_rig, control=Control(reason)).run(approved, slices, handoff_ns=HANDOFF)
-    )
-    assert (run.end, run.sent) == (reason, ())
+    report, twap, _, _ = twap_submit(tool_rig, 1415, Twap(control=Control(reason)))
+    assert report.status is ExecStatus.REFUSED
+    assert report.code is not None
+    assert twap.runs == []
+    assert tool_rig.sink.records == {}
     assert tool_rig.submits() == []
+
+
+@pytest.mark.parametrize(
+    "reason", [tools.TwapEnd.GATE_CLOSED, tools.TwapEnd.KILL_TRIP, tools.TwapEnd.STOP_LIVE]
+)
+def test_twap_stop_during_the_interval_wait_ends_before_the_recheck(
+    reason: tools.TwapEnd,
+) -> None:
+    """R11: the stop raised during the wait before slice 1 ends the run at once."""
+    tool_rig = rig()
+    control = Control()
+    twap = Twap(control=control, waiter=Clocked(tool_rig.clock, control, 1, reason))
+    report, twap, _, slices = twap_submit(tool_rig, 1428, twap)
+    run = twap.run
+    assert (run.end, run.code) == (reason, None)
+    assert [key for key, _ in run.sent] == [slices[0].key]
+    assert len(tool_rig.submits()) == 1
+    # Ended after the wait itself, before any RiskGate recheck of slice 1.
+    assert twap.gate.calls == 0
+    assert report.status is ExecStatus.RECORDED
+
+
+def test_twap_stop_during_the_recheck_sends_nothing_more() -> None:
+    tool_rig = rig()
+    control = Control()
+    twap = Twap(control=control, gate=Gate(control=control, stop_at=2))
+    _, twap, _, slices = twap_submit(tool_rig, 1429, twap)
+    run = twap.run
+    assert run.end is tools.TwapEnd.STOP_LIVE
+    assert [key for key, _ in run.sent] == [item.key for item in slices[:2]]
+    assert len(tool_rig.submits()) == 2
+    assert twap.gate.calls == 2
 
 
 def test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule() -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1416, tool_rig)
     smaller = sealed(1416, quantity=D("0.012"))
     larger = sealed(1416, quantity=D(1))
-    gate = Gate({2: larger, 3: smaller})
-    run = asyncio.run(runner(tool_rig, gate=gate).run(approved, slices, handoff_ns=HANDOFF))
+    _, twap, _, _ = twap_submit(tool_rig, 1416, Twap(gate=Gate({1: larger, 2: smaller})))
+    run = twap.run
     assert run.end is tools.TwapEnd.COMPLETED
     assert [quantity for _, quantity in run.sent] == [D("0.005"), D("0.005"), D("0.002")]
     assert [request.quantity for request in tool_rig.capture.requests] == [
@@ -779,24 +960,23 @@ def test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule() -> N
         D("0.002"),
     ]
     refused_rig = rig()
-    approved, slices = twap_case(1417, refused_rig)
-    refused = asyncio.run(
-        runner(refused_rig, gate=Gate({2: RiskCode.KILL_SWITCH_ACTIVE})).run(
-            approved, slices, handoff_ns=HANDOFF
-        )
+    _, refused, _, _ = twap_submit(
+        refused_rig, 1417, Twap(gate=Gate({1: RiskCode.KILL_SWITCH_ACTIVE}))
     )
-    assert (refused.end, refused.code) == (tools.TwapEnd.REFUSED, RiskCode.KILL_SWITCH_ACTIVE)
+    assert (refused.run.end, refused.run.code) == (
+        tools.TwapEnd.REFUSED,
+        RiskCode.KILL_SWITCH_ACTIVE,
+    )
     assert len(refused_rig.submits()) == 1
 
 
 def test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices() -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1423, tool_rig)
     tool_rig.venue.faults = FaultScript(
         (Fault(FaultKind.GATE_REFUSED, "submit_order", 100, GuardCode.PRICE_BAND),)
     )
-    cover = Cover()
-    run = asyncio.run(runner(tool_rig, cover=cover).run(approved, slices, handoff_ns=HANDOFF))
+    _, twap, approved, slices = twap_submit(tool_rig, 1423)
+    run = twap.run
     assert run.end is tools.TwapEnd.COMPLETED
     assert [key for key, _ in run.sent] == [item.key for item in slices]
     assert run.sent_quantity == approved.quantity
@@ -805,7 +985,7 @@ def test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices() -> 
     assert (refused.dispatch_key, refused.executed) == (slices[0].key, False)
     cids = tool_rig.submits()
     assert len(cids) == len(set(cids)) == 6
-    assert cover.covered[0] == D("0.005")
+    assert twap.cover.covered[0] == D("0.005")
     assert executed(tool_rig) == D("0.025")
 
 
@@ -814,32 +994,46 @@ def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:
     approved, slices = twap_case(1418, tool_rig)
     crashing = CrashAt(tool_rig.capture, 3)
     with pytest.raises(SimulatedCrash, match="CP-T"):
-        asyncio.run(runner(tool_rig, writes=crashing).run(approved, slices, handoff_ns=HANDOFF))
+        twap_submit(tool_rig, 1418, writes=crashing)
     assert len(tool_rig.submits()) == 3
     assert tool_rig.sink.dispatch_state(slices[2].key) == "SENT"
-    # Restart: a new runner over the same durable rows and venue.
-    restarted = asyncio.run(runner(tool_rig).run(approved, slices, handoff_ns=HANDOFF))
-    assert restarted.end is tools.TwapEnd.RESTART
-    assert [key for key, _ in restarted.sent] == [item.key for item in slices[:3]]
-    assert restarted.sent_quantity == D("0.015") <= approved.quantity
+    # Restart: a new engine and runner over the same durable rows and venue.
+    intent, answer = answered(1418)
+    twap = Twap()
+    restarted = tool_rig.engine(intent, answer, twap=twap)
+    deadline = tool_rig.clock.monotonic_ns() + HANDOFF
+    again = asyncio.run(restarted.submit(intent, deadline_ns=deadline))
+    assert again.status is ExecStatus.DUPLICATE
+    assert twap.runs == []
+    stored = tools.restore_twap(cast("ExecJournal", tool_rig.sink), approved)
+    assert stored is not None
+    assert stored.end is tools.TwapEnd.RESTART
+    assert [key for key, _ in stored.sent] == [item.key for item in slices[:3]]
+    assert stored.sent_quantity == D("0.015") <= approved.quantity
+    # A run handed this schedule again ends RESTART at once (M5-92): no slice is sent.
+    assert twap.built is not None
+    first = ExecutionReport(approved.intent_id, ExecStatus.UNKNOWN_OUTCOME)
+    rerun = asyncio.run(
+        twap.built.run(restarted, approved, slices, first=first, handoff_ns=HANDOFF)
+    )
+    assert (rerun.end, rerun.sent) == (tools.TwapEnd.RESTART, stored.sent)
+    # The restarted engine never sends a stored key again, nor a slice it did not admit.
+    duplicate = asyncio.run(
+        restarted.dispatch_slice(approved, slices[2].key, D("0.005"), deadline_ns=deadline)
+    )
+    assert duplicate.status is ExecStatus.DUPLICATE
+    fresh = tool_rig.engine(intent, answer, twap=Twap())
+    with pytest.raises(ExecEngineError, match="EXEC_SLICE_NOT_ADMITTED"):
+        asyncio.run(fresh.dispatch_slice(approved, slices[3].key, D("0.005"), deadline_ns=deadline))
     assert len(tool_rig.submits()) == 3
     assert executed(tool_rig) <= approved.quantity
-    # A re-planned schedule cannot carry the stored keys again either.
-    again = asyncio.run(
-        tool_rig.slices().dispatch_slice(
-            approved,
-            slices[2].key,
-            D("0.005"),
-            deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF,
-        )
-    )
-    assert again.status is ExecStatus.DUPLICATE
-    assert len(tool_rig.submits()) == 3
+    # A slice dispatch sets the engine's in-flight flag: its restart scan is then refused.
+    with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+        asyncio.run(fresh.resume())
 
 
 def test_twap_ends_when_a_slice_is_unresolved_or_protection_fails() -> None:
     tool_rig = rig()
-    approved, slices = twap_case(1419, tool_rig)
     # Slice 0's answer is lost and its query finds nothing yet: the schedule ends there.
     tool_rig.venue.faults = FaultScript(
         (
@@ -847,38 +1041,163 @@ def test_twap_ends_when_a_slice_is_unresolved_or_protection_fails() -> None:
             Fault(FaultKind.QUERY_LAG, "order_by_client_id", 0, None),
         )
     )
-    unresolved = asyncio.run(runner(tool_rig).run(approved, slices, handoff_ns=HANDOFF))
+    report, twap, _, slices = twap_submit(tool_rig, 1419)
+    unresolved = twap.run
     assert unresolved.end is tools.TwapEnd.UNRESOLVED
     assert [key for key, _ in unresolved.sent] == [slices[0].key]
     assert len(tool_rig.submits()) == 1
-    unprotected_rig = rig()
-    approved, slices = twap_case(1420, unprotected_rig)
-    unprotected = asyncio.run(
-        runner(unprotected_rig, cover=Cover(ok=False)).run(approved, slices, handoff_ns=HANDOFF)
+    assert report == ExecutionReport(
+        report.intent_id, ExecStatus.UNKNOWN_OUTCOME, client_id=tool_rig.submits()[0]
     )
-    assert unprotected.end is tools.TwapEnd.UNPROTECTED
+    unprotected_rig = rig()
+    _, unprotected, _, _ = twap_submit(unprotected_rig, 1420, Twap(cover=Cover(ok=False)))
+    assert unprotected.run.end is tools.TwapEnd.UNPROTECTED
     assert len(unprotected_rig.submits()) == 1
+
+
+@pytest.mark.parametrize("status", [OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED])
+def test_twap_never_sends_the_next_slice_while_a_slice_order_still_works(
+    status: OrderStatus,
+) -> None:
+    """R19: a live (non-terminal) slice order is never read as settled."""
+    tool_rig = rig()
+    fills = tools.QueryFills(
+        cast("VenueReads", Altered(tool_rig.venue, status=status)), tool_rig.clock
+    )
+    _, twap, _, _ = twap_submit(tool_rig, 1431, Twap(fills=fills))
+    assert twap.run.end is tools.TwapEnd.UNRESOLVED
+    assert len(tool_rig.submits()) == 1
+    assert twap.cover.covered == []
+
+
+def test_twap_ends_unresolved_on_a_fill_reading_no_slice_can_give() -> None:
+    """R18 and R14: another order's snapshot, or a fill above the slice quantity, never sizes
+    protection and never lets the next slice go."""
+    foreign_rig = rig()
+    foreign = tools.QueryFills(
+        cast("VenueReads", Altered(foreign_rig.venue, client_id="ENT-another-order")),
+        foreign_rig.clock,
+    )
+    _, twap, _, _ = twap_submit(foreign_rig, 1432, Twap(fills=foreign))
+    assert twap.run.end is tools.TwapEnd.UNRESOLVED
+    assert len(foreign_rig.submits()) == 1
+    assert twap.cover.covered == []
+    above_rig = rig()
+    _, above, _, _ = twap_submit(above_rig, 1433, Twap(fills=Fills(D("0.006"))))
+    assert above.run.end is tools.TwapEnd.UNRESOLVED
+    assert len(above_rig.submits()) == 1
+    assert above.cover.covered == []
+
+
+def test_query_fills_reads_only_this_terminal_slice() -> None:
+    tool_rig = rig()
+    _, _, _, slices = twap_submit(tool_rig, 1434)
+    record = tool_rig.sink.records[slices[0].key]
+    assert record.quantity == D("0.005")
+    clock, venue = tool_rig.clock, tool_rig.venue
+
+    def reading(**update: object) -> Decimal | None:
+        reads = cast("VenueReads", Altered(venue, **update))
+        fills = tools.QueryFills(reads, clock)
+        return asyncio.run(fills.settled_fill(record, deadline_ns=10**30))
+
+    assert reading() == D("0.005")
+    # The same cid on an order larger than this slice row: never this slice's fill.
+    assert reading(quantity=D("0.006"), executed_quantity=D("0.006")) is None
+    assert reading(status=OrderStatus.NEW) is None
+    assert reading(status=OrderStatus.PARTIALLY_FILLED, executed_quantity=D("0.002")) is None
+    assert reading(client_id="ENT-another-order") is None
+
+
+def test_query_order_refuses_a_foreign_client_id() -> None:
+    tool_rig = rig()
+    report, key = submit(tool_rig, 1435)
+    assert report.status is ExecStatus.UNKNOWN_OUTCOME
+    assert tool_rig.sink.dispatch_state(key) == "SENT"
+    record = tool_rig.sink.records[key]
+    own = asyncio.run(tools.query_order(tool_rig.venue, record, tool_rig.clock, deadline_ns=10**30))
+    assert own is not None
+    assert own.client_id == record.client_id
+    foreign = cast("VenueReads", Altered(tool_rig.venue, client_id="ENT-another-order"))
+    assert (
+        asyncio.run(tools.query_order(foreign, record, tool_rig.clock, deadline_ns=10**30)) is None
+    )
+
+
+@dataclass
+class Port:
+    commits: list[DispatchKey] = field(default_factory=list)
+
+    def commit(self, record: Any) -> RiskCode | None:
+        self.commits.append(record.key)
+        return None
+
+
+def test_slice_reservation_commits_later_slices_only_under_the_approval() -> None:
+    tool_rig = rig()
+    _, _, approved, slices = twap_submit(tool_rig, 1436)
+    rows = [tool_rig.sink.records[item.key] for item in slices]
+    journal = cast("ExecJournal", tool_rig.sink)
+    port = Port()
+    held = tools.SliceReservation(journal=journal, approved=approved, first=rows[0], port=port)
+    assert held.outstanding() == D("0.005")
+    assert held.commit(rows[1]) is None
+    assert held.outstanding() == D("0.010")
+    # Never above the approval (0.010 held + 0.025 > 0.030), never a slice index that does not
+    # follow the last, never a reduce-only, other-side or empty row.
+    for refused in (
+        replace(rows[2], quantity=D("0.025")),
+        rows[1],
+        replace(rows[2], reduce_only=True),
+        replace(rows[2], side=Side.SELL),
+        replace(rows[2], quantity=D(0)),
+    ):
+        assert held.commit(refused) is RiskCode.CALC_FAILURE
+    assert port.commits == [rows[1].key]
+    # A row the journal settled NOT_SENT left nothing: its O2 freed its quantity.
+    tool_rig.sink.settle(rows[1].key, "NOT_SENT")
+    assert held.outstanding() == D("0.005")
+    assert held.commit(replace(rows[2], quantity=D("0.025"))) is None
+    assert held.outstanding() == D("0.030") == approved.quantity
+    assert held.commit(rows[3]) is RiskCode.CALC_FAILURE
+    assert port.commits == [rows[1].key, rows[2].key]
+    # Only slice 0 of this approval opens a reservation.
+    for first in (rows[1], replace(rows[0], quantity=approved.quantity + D("0.001"))):
+        with pytest.raises(tools.ToolError, match="E14_SLICE_RESERVATION_REFUSED"):
+            tools.SliceReservation(journal=journal, approved=approved, first=first, port=port)
 
 
 def test_twap_runner_refuses_the_live_book_and_foreign_keys() -> None:
     tool_rig = rig()
     approved, slices = twap_case(1421, tool_rig)
     live = sealed(1422, book=RiskBook.LIVE)
+    intent, answer = answered(1421)
+    twap = Twap()
+    engine = tool_rig.engine(intent, answer, twap=twap)
+    runner = twap.built
+    assert runner is not None
+    assert runner.applies(live) is False
+    facts = plan_cases.facts(live)
+    assert asyncio.run(runner.schedule(live, make_spec(), facts, deadline_ns=0)) is None
+    first = ExecutionReport(approved.intent_id, ExecStatus.NOT_SENT)
     with pytest.raises(tools.ToolError, match="E14_TWAP_BOOK_REFUSED"):
-        asyncio.run(runner(tool_rig).run(live, slices, handoff_ns=HANDOFF))
+        asyncio.run(runner.run(engine, live, slices, first=first, handoff_ns=HANDOFF))
     shifted = tuple(replace(item, key=replace(item.key, attempt=1)) for item in slices)
     with pytest.raises(tools.ToolError, match="E14_TWAP_SLICE_KEYS_REFUSED"):
-        asyncio.run(runner(tool_rig).run(approved, shifted, handoff_ns=HANDOFF))
-    with pytest.raises(tools.ToolError, match="E14_SLICE_BINDING_REFUSED"):
-        asyncio.run(
-            tool_rig.slices().dispatch_slice(
-                live,
-                DispatchKey(live.intent_id, DispatchPurpose.PRIMARY, 0, 0),
-                D("0.005"),
-                deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF,
-            )
-        )
+        asyncio.run(runner.run(engine, approved, shifted, first=first, handoff_ns=HANDOFF))
+    deadline = tool_rig.clock.monotonic_ns() + HANDOFF
+    plain = tool_rig.engine(intent, answer)
+    for sender, approval, key in (
+        (engine, live, DispatchKey(live.intent_id, DispatchPurpose.PRIMARY, 0, 1)),
+        # Slice 0 is only ever the admission's.
+        (engine, approved, slices[0].key),
+        # An engine without the TWAP port sends no slice.
+        (plain, approved, slices[1].key),
+    ):
+        with pytest.raises(ExecEngineError, match="EXEC_SLICE_BINDING_REFUSED"):
+            asyncio.run(sender.dispatch_slice(approval, key, D("0.005"), deadline_ns=deadline))
     assert tool_rig.submits() == []
+    assert tool_rig.sink.records == {}
 
 
 def test_slice_request_never_raises_quantity_and_keeps_the_planned_identity() -> None:
@@ -938,15 +1257,8 @@ def test_slice_quantities_never_sum_above_the_approval(
 # --- connection failover --------------------------------------------------------------------
 def test_failover_resolves_by_query_with_exactly_one_order() -> None:
     tool_rig = rig()
-    approved = sealed(1430, book=RiskBook.SIMULATION)
-    key = DispatchKey(approved.intent_id, DispatchPurpose.PRIMARY, 0, 0)
     tool_rig.venue.faults = fault(FaultKind.DROP_RESPONSE)
-    slices = tool_rig.slices()
-    report = asyncio.run(
-        slices.dispatch_slice(
-            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
-        )
-    )
+    report, key = submit(tool_rig, 1430)
     assert report.status is ExecStatus.UNKNOWN_OUTCOME
     state = tool_rig.sink.dispatch_state(key)
     assert state == "SENT"
@@ -964,11 +1276,7 @@ def test_failover_resolves_by_query_with_exactly_one_order() -> None:
     assert order is not None
     assert apply_evidence(order, evidence)[0].state is OrderState.FILLED
     # The spare connection never carries the same client id again.
-    again = asyncio.run(
-        slices.dispatch_slice(
-            approved, key, approved.quantity, deadline_ns=tool_rig.clock.monotonic_ns() + HANDOFF
-        )
-    )
+    again, _ = submit(tool_rig, 1430)
     assert again.status is ExecStatus.DUPLICATE
     assert tool_rig.submits() == [report.client_id]
     assert resolver.may_carry(replace(key, attempt=1)) is True
@@ -987,3 +1295,9 @@ def test_failover_action_per_row_state(state: str, action: tools.FailoverAction)
     assert tools.failover_action(state) is action
     with pytest.raises(tools.ToolError):
         tools.failover_action(None)
+
+
+def test_tool_config_is_built_from_the_registered_keys_in_force() -> None:
+    assert tool_config(build_settings(valid_bootstrap())) == CONFIG
+    with pytest.raises(ValueError, match="registration refused"):
+        tool_config(cast("Any", {"exec.twap.books": ("LIVE",)}))

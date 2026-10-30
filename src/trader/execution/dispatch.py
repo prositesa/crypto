@@ -263,7 +263,9 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     if type(deadline_ns) is not int or deadline_ns < 0:
         raise DispatchBindingError("DISPATCH_DEADLINE_REFUSED")
     cutoff, latest_sign = send_window(record, bounds)
-    # The write deadline never passes the last signing time the stored horizon covers.
+    # The face's reply wait never passes the last signing time the stored horizon covers. Its
+    # frame write ends at the cutoff: the face reads that cutoff (send_window()[0]) from the
+    # durable context and never hands the gate a frame at or after it (P5 6, T3).
     deadline = min(deadline_ns, latest_sign)
     if started >= cutoff or deadline <= started:
         return _not_sent(record)

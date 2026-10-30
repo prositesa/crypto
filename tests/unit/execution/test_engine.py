@@ -8,9 +8,10 @@ the rebuilt frame hashes equal to the stored gate_request_sha256.
 """
 
 import asyncio
-from collections.abc import AsyncIterator, Iterator
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -21,6 +22,8 @@ from tests.unit.adapters.binance.test_trade_face import PIN, GateData, RegistryD
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.test_journal_model import make_record
+from tests.unit.execution.test_native_tx1 import publication
+from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
 from tests.unit.risk.input_support import make_spec
 from tests.unit.risk.support import make_intent
 from trader.adapters.binance.budget import WeightBudget
@@ -36,21 +39,25 @@ from trader.execution.engine import (
     request_id,
     stored_horizon_ns,
 )
-from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition
 from trader.execution.rate import RateGovernor, VenueRatePolicy
+from trader.risk.prepared import EntryCommitted, PreparedEntry
 from trader.store import core_database_settings
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.repos.base import load_row
-from trader.store.repos.models import DispatchRow
+from trader.store.repos.models import DispatchRow, OrderRow
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.exec_wiring import compose_trade_face
+from trader.sys.service.oms_publication import NativeOmsPublication
 from trader.sys.service.production_ports import DispatchContextError, StoreDispatchContexts
 from trader_domain.binance_write import build_write_request, frame_sha256
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import (
+    EvidenceSource,
     LocalAction,
     LocalEvidence,
     OrderEvidence,
@@ -65,6 +72,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_records import UNSEALED
+from trader_domain.risk_reservations import ReservationPhase
 from trader_domain.risk_verdict import ApprovedOrderIntent
 from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult, VenueScope
 from trader_domain.venue_ports import DispatchToken, VenueWrites
@@ -236,11 +244,17 @@ class Publisher:
 
 
 class AnsweringWrites:
-    """A synthetic VenueWrites that answers one fixed classified outcome."""
+    """A synthetic VenueWrites that answers one fixed classified outcome (and snapshot)."""
 
-    def __init__(self, scope: VenueScope, outcome: OutcomeClass) -> None:
+    def __init__(
+        self,
+        scope: VenueScope,
+        outcome: OutcomeClass,
+        snapshot: Callable[[OrderRequest], VenueOrder] | None = None,
+    ) -> None:
         self._scope = scope
         self.outcome = outcome
+        self.snapshot = snapshot
         self.calls: list[OrderRequest] = []
 
     @property
@@ -257,7 +271,7 @@ class AnsweringWrites:
             ClassifiedWriteOutcome(
                 self.outcome, "synthetic:engine_answer", segment=self._scope.segment
             ),
-            None,
+            None if self.snapshot is None else self.snapshot(request),
         )
 
 
@@ -382,6 +396,9 @@ def test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once(
         assert record.horizon_local_ns == stored_horizon_ns(DEADLINE, TIMING, BOUNDS)
         assert record.tx2_boot_id == BOOT
         assert len(current.gate.calls) == 1
+        # The frame-write deadline is the stored send cutoff (the caller's handoff deadline);
+        # only the reply wait runs to the last signing time (cutoff + gate timeout).
+        assert current.gate.deadlines == [(DEADLINE, DEADLINE + 6000 * NS_PER_MS)]
         sent = current.gate.calls[0]
         # The face rebuilt exactly the stored frame: same bytes, same SHA-256.
         assert encode(sent) == record.canonical_request
@@ -565,17 +582,289 @@ def test_engine_never_takes_a_non_entry_or_foreign_approval(tmp_path: Path) -> N
         assert current.gate.calls == []
 
 
-def test_context_reader_and_dispatcher_share_one_signing_end(tmp_path: Path) -> None:
-    """The face's durable context ends at the dispatcher's last signing time, not later."""
+def test_context_reader_and_dispatcher_share_one_send_cutoff(tmp_path: Path) -> None:
+    """The face's durable context ends at the dispatcher's send cutoff and carries it as the
+    frame-write deadline; a context read at the cutoff is refused."""
     with engine_rig(tmp_path) as current:
         report = asyncio.run(current.engine().submit(current.intent, deadline_ns=DEADLINE))
         assert report.status is ExecStatus.UNKNOWN_OUTCOME
         record = current.admission.committed[0]
-        _, latest_sign = send_window(record, BOUNDS)
+        cutoff, latest_sign = send_window(record, BOUNDS)
+        assert cutoff == DEADLINE
         source = StoreDispatchContexts(current.runtime.journal, boot_id=BOOT, bounds=BOUNDS)
-        assert asyncio.run(source.context(record.key, deadline_ns=latest_sign)) is not None
-        current.clock.advance_ns(latest_sign - START_MONO)
+        current.clock.advance_ns(cutoff - 1 - START_MONO)
+        served = asyncio.run(source.context(record.key, deadline_ns=latest_sign))
+        assert served is not None
+        assert served.send_by_ns == cutoff
+        current.clock.advance_ns(1)
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
-            asyncio.run(source.context(record.key, deadline_ns=latest_sign + 10**9))
+            asyncio.run(source.context(record.key, deadline_ns=latest_sign))
         assert decode(WriteRequest, record.canonical_request).request_id == request_id(record.key)
         assert DispatchStage.CLAIMED_NOT_SENT.value == "CLAIMED_NOT_SENT"
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_preflight_that_reaches_the_cutoff_never_hands_the_frame_to_the_gate(
+    tmp_path: Path, *, late: bool
+) -> None:
+    """The dispatcher hands off before the cutoff; the face's slow registry read then reaches
+    it. The durable context is refused there, so the gate never receives the frame, although
+    the reply deadline (cutoff + gate timeout) is still 6 s away. One nanosecond earlier the
+    frame leaves with the cutoff as its write deadline."""
+    with engine_rig(tmp_path) as current:
+        clock = current.clock
+        reached = DEADLINE if late else DEADLINE - 1
+
+        class SlowRegistry(RegistryData):
+            async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None:
+                binding = await super().row(endpoint_id, deadline_ns=deadline_ns)
+                clock.advance_ns(reached - clock.monotonic_ns())
+                return binding
+
+        scope = scope_of(current.approved)
+        row = row_for(scope.segment, WriteOperation.ORDER_NEW)
+        face = compose_trade_face(
+            scope,
+            clock,
+            gate=current.gate,
+            registry=RegistryInput(SlowRegistry(RegistryBinding(row, PIN)), PIN),
+            contexts=StoreDispatchContexts(current.runtime.journal, boot_id=BOOT, bounds=BOUNDS),
+            governor=RateGovernor(
+                {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, clock, WeightBudget
+            ),
+        )
+        report = asyncio.run(
+            current.engine(writes=face).submit(current.intent, deadline_ns=DEADLINE)
+        )
+        stored = current.stored()
+        assert stored is not None
+        assert stored.state == "SENT"
+        assert report.status is ExecStatus.UNKNOWN_OUTCOME
+        if late:
+            assert current.gate.calls == []
+        else:
+            assert current.gate.deadlines == [(DEADLINE, DEADLINE + 6000 * NS_PER_MS)]
+
+
+def snapshot_of(orders: Orders, status: OrderStatus) -> Callable[[OrderRequest], VenueOrder]:
+    """The venue snapshot of the stored order, as the gate's REST answer would carry it."""
+
+    def build(request: OrderRequest) -> VenueOrder:
+        own = orders.order(request.dispatch_key)
+        assert own is not None
+        return oms_inputs.snapshot(own, status)
+
+    return build
+
+
+def test_rest_ack_with_a_new_snapshot_is_committed_by_the_oms_not_the_outcome_publisher(
+    tmp_path: Path,
+) -> None:
+    with engine_rig(tmp_path) as current:
+        orders = Orders(current.runtime.journal, OrderState.SENT)
+        writes = AnsweringWrites(
+            scope_of(current.approved), OutcomeClass.ACCEPTED, snapshot_of(orders, OrderStatus.NEW)
+        )
+        report = asyncio.run(
+            current.engine(writes=cast("VenueWrites", writes), order_state=OrderState.SENT).submit(
+                current.intent, deadline_ns=DEADLINE
+            )
+        )
+        assert len(writes.calls) == 1
+        assert report.status is ExecStatus.RECORDED
+        assert report.order_state is OrderState.ACKED
+        assert report.client_id == current.admission.committed[0].client_id
+        assert current.publisher.outcomes == []
+        assert len(current.publisher.acknowledged) == 1
+        evidence = current.publisher.acknowledged[0]
+        assert evidence.source is EvidenceSource.REST
+        assert evidence.result is not None
+        assert evidence.result.outcome.outcome_class is OutcomeClass.ACCEPTED
+        assert type(evidence.result.snapshot) is VenueOrder
+        assert evidence.client_id == report.client_id
+
+
+def test_ack_that_carries_e2_effects_is_never_acknowledged_and_stays_unknown(
+    tmp_path: Path,
+) -> None:
+    """ACKED with obligations (here ADOPT/TWO_STABLE_READS of an UNKNOWN order) is no plain
+    acknowledgement: neither the OMS nor the outcome publisher runs; reconciliation settles it."""
+    with engine_rig(tmp_path) as current:
+        orders = Orders(current.runtime.journal, OrderState.UNKNOWN)
+        writes = AnsweringWrites(
+            scope_of(current.approved), OutcomeClass.ACCEPTED, snapshot_of(orders, OrderStatus.NEW)
+        )
+        report = asyncio.run(
+            current.engine(
+                writes=cast("VenueWrites", writes), order_state=OrderState.UNKNOWN
+            ).submit(current.intent, deadline_ns=DEADLINE)
+        )
+        assert len(writes.calls) == 1
+        assert report.status is ExecStatus.UNKNOWN_OUTCOME
+        assert report.order_state is None
+        assert current.publisher.acknowledged == []
+        assert current.publisher.outcomes == []
+
+
+def test_whole_chain_answer_of_the_real_face_reaches_the_outcome_publisher(
+    tmp_path: Path,
+) -> None:
+    """The REAL face's classified answer (the gate's categorical refusal: nothing was signed)
+    reaches outcome handling, and the E2 machine settles it REJECTED through the publisher."""
+    with engine_rig(tmp_path) as current:
+        report = asyncio.run(
+            current.engine(order_state=OrderState.SENT).submit(current.intent, deadline_ns=DEADLINE)
+        )
+        assert len(current.gate.calls) == 1
+        assert report.status is ExecStatus.RECORDED
+        assert report.order_state is OrderState.REJECTED
+        assert current.publisher.acknowledged == []
+        assert len(current.publisher.outcomes) == 1
+        evidence = current.publisher.outcomes[0]
+        assert type(evidence) is OrderEvidence
+        assert evidence.source is EvidenceSource.REST
+        assert evidence.result is not None
+        assert evidence.result.outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert evidence.result.snapshot is None
+
+
+class NativeAdmission:
+    """The actual RiskEngine's prepared entry; TX1 is the actual NativeEntryPublication."""
+
+    def __init__(self, risk: HandoffRig) -> None:
+        self.risk = risk
+        self.entry = publication(risk)
+        self.committed: list[DispatchRecord] = []
+
+    @asynccontextmanager
+    async def admit(self, intent: TradeIntent) -> AsyncIterator["NativeAdmitted"]:
+        async with self.risk.engine.prepare_entry(intent) as prepared:
+            yield NativeAdmitted(self, prepared)
+
+
+@dataclass
+class NativeAdmitted:
+    owner: NativeAdmission
+    prepared: PreparedEntry
+
+    @property
+    def approval(self) -> ApprovedOrderIntent | None:
+        return self.prepared.answer.approval
+
+    @property
+    def refusal(self) -> RiskCode | None:
+        return None
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        result = self.owner.entry.commit(self.prepared, record)
+        assert isinstance(result, EntryCommitted)
+        self.owner.committed.append(record)
+        return None
+
+
+class NativePlans:
+    """The world's own instrument spec and the E2 plan fixture's market facts."""
+
+    def __init__(self, risk: HandoffRig) -> None:
+        self.risk = risk
+
+    async def inputs(
+        self, approved: ApprovedOrderIntent, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[InstrumentRiskSpec, PlanFacts] | None:
+        assert deadline_ns >= START_MONO
+        spec = next(item for item in self.risk.world.inputs.instruments if item.key == approved.key)
+        facts = plan_cases.facts(approved)
+        assert facts.dispatch_key == key
+        return spec, facts
+
+
+def native_engine(
+    risk: HandoffRig, writes: AnsweringWrites, orders: Orders
+) -> tuple[ExecEngine, NativeAdmission]:
+    """The ExecEngine over the actual risk TX1, OMS and native publication of ONE Store."""
+    journal = risk.runtime.journal
+    oms = OMS(journal)
+    admission = NativeAdmission(risk)
+    engine = ExecEngine(
+        clock=journal.clock,
+        journal=journal,
+        writes=cast("VenueWrites", writes),
+        rows=WRITE_TABLE,
+        admission=admission,
+        plans=NativePlans(risk),
+        uncertainty=Uncertainty(),
+        orders=orders,
+        oms=oms,
+        outcomes=NativeOmsPublication(oms, risk.durable),
+        timing=TIMING,
+        boot_id=BOOT,
+    )
+    return engine, admission
+
+
+NATIVE_CASES: dict[str, tuple[ExecStatus, OrderState, str, str, bool, str]] = {
+    # case: report status, committed order state, order row, dispatch row, released, outbox
+    "ack": (ExecStatus.RECORDED, OrderState.ACKED, "ACKED", "SENT", False, "ORDER_SUBMITTED"),
+    "rejected": (
+        ExecStatus.RECORDED,
+        OrderState.REJECTED,
+        "REJECTED",
+        "OUTCOME",
+        True,
+        "ORDER_REJECTED",
+    ),
+    "never_sent": (
+        ExecStatus.NOT_SENT,
+        OrderState.REJECTED,
+        "REJECTED",
+        "NOT_SENT",
+        True,
+        "ORDER_REJECTED",
+    ),
+}
+
+
+@pytest.mark.parametrize("case", sorted(NATIVE_CASES))
+def test_engine_commits_through_the_real_oms_and_native_publication_on_one_store(
+    tmp_path: Path, case: str
+) -> None:
+    """Real RiskEngine TX1 -> ExecEngine -> real OMS.acknowledge / NativeOmsPublication.outcome
+    on the SAME Store: the ACK commit keeps the reservation; a REST rejection and the never-sent
+    O2 release it, each through the actual financial publication (P5 E11 item 2)."""
+    status, state, order_row, dispatch_row, released, kind = NATIVE_CASES[case]
+    with handoff_rig(tmp_path, requested_leverage=1) as risk:
+        journal = risk.runtime.journal
+        clock = cast("ManualClock", journal.clock)
+        clock.advance_ns(START_MONO)
+        clock.step_utc_ns(-START_MONO)  # monotonic only: the world's exchange time is unchanged
+        intent = risk.world.intents[0]
+        orders = Orders(journal, OrderState.CREATED if case == "never_sent" else OrderState.SENT)
+        writes = AnsweringWrites(
+            VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue),
+            OutcomeClass.ACCEPTED if case == "ack" else OutcomeClass.REJECTED,
+            snapshot_of(orders, OrderStatus.NEW) if case == "ack" else None,
+        )
+        engine, admission = native_engine(risk, writes, orders)
+        deadline = START_MONO if case == "never_sent" else DEADLINE
+        report = asyncio.run(engine.submit(intent, deadline_ns=deadline))
+        record = admission.committed[0]
+        cid = record.client_id
+        assert cid is not None
+        assert record.quantity is not None
+        stored = journal.owner.call(lambda writer: load_row(writer, OrderRow, (cid,), clock))
+        dispatched = journal.owner.call(
+            lambda writer: load_row(writer, DispatchRow, (key_text(record.key),), clock)
+        )
+        financial = risk.durable.repository.read(RiskBook.LIVE)
+        assert stored is not None
+        assert dispatched is not None
+        assert financial is not None
+        item = financial.ledger.items[0]
+        assert len(writes.calls) == (0 if case == "never_sent" else 1)
+        assert (report.status, report.order_state, report.client_id) == (status, state, cid)
+        assert (stored.state, dispatched.state) == (order_row, dispatch_row)
+        assert (item.phase is ReservationPhase.RELEASED) is released
+        assert item.retained_units == (0 if released else Fraction(record.quantity))
+        assert risk.runtime.outbox.read(after=0, limit=500)[-1].kind == kind
+        if case == "never_sent":
+            assert dispatched.sent_utc_ns is None

@@ -75,7 +75,13 @@ class RegistryBinding:
 
 @dataclass(frozen=True, slots=True)
 class DispatchContext:
-    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts."""
+    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts.
+
+    ``send_by_ns`` is the stored row's send cutoff (dispatch.send_window: the last signing
+    time the stored horizon covers minus the gate write timeout). The gate may sign up to its
+    timeout after it receives the frame (AMENDMENT 5), so the frame must reach it BEFORE this
+    local monotonic time; the face bounds its whole preflight and the frame write by it.
+    """
 
     key: DispatchKey
     scope: VenueScope
@@ -84,6 +90,7 @@ class DispatchContext:
     client_id: str
     envelope: GateEnvelope | None
     gate_request_sha256: str
+    send_by_ns: int
     amendment: DurableAmendContext | None = None
 
 
@@ -127,7 +134,11 @@ class RateSource(Protocol):
 
 
 class GateWriter(Protocol):
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome: ...
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
+        ...
 
 
 def _native[T: BaseModel](value: object, kind: type[T]) -> T:
@@ -195,6 +206,8 @@ def _context(
         or _HASH.fullmatch(context.gate_request_sha256) is None
     ):
         raise TradeFaceRefusedError("TRADE_DURABLE_ID_REFUSED")
+    if type(context.send_by_ns) is not int or context.send_by_ns <= 0:
+        raise TradeFaceRefusedError("TRADE_DURABLE_SEND_WINDOW_REFUSED")
     if (
         isinstance(request, (OrderRequest, AlgoRequest, AmendRequest))
         and request.envelope != context.envelope
@@ -290,7 +303,7 @@ class BinanceTradeFace:
         token: DispatchToken,
         proposed: NativeRequest,
         deadline_ns: int,
-    ) -> tuple[WriteRequest, object]:
+    ) -> tuple[WriteRequest, object, int]:
         if (
             self._registry is None
             or self._contexts is None
@@ -314,6 +327,10 @@ class BinanceTradeFace:
         context = _context(
             await self._contexts.context(key, deadline_ns=deadline_ns), key, self._scope, request
         )
+        # The frame must reach the gate before the stored send cutoff (P5 6, T3): every later
+        # preflight step and the frame write itself end there, never at the reply deadline.
+        send_by = min(deadline_ns, context.send_by_ns)
+        self._remaining(send_by)
         wire = _wire(operation, request, row, context)
         if operation is WriteOperation.ORDER_AMEND:
             # PLAN 4.4/5.3 (BX-DC-08) amend by orderId with modifyId, but the frozen SafeBox
@@ -321,15 +338,15 @@ class BinanceTradeFace:
             # every amend categorically. Until the user decides that SafeBox change, refuse here.
             raise TradeFaceRefusedError("TRADE_AMEND_GATE_ROW_UNDECIDED")
         effect = None if wire.envelope is None else wire.envelope.effect
-        permit = await self._rates.acquire(row, effect=effect, deadline_ns=deadline_ns)
+        permit = await self._rates.acquire(row, effect=effect, deadline_ns=send_by)
         if permit is None:
             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
         try:
-            self._remaining(deadline_ns)
+            self._remaining(send_by)
         except Exception:
             self._release(permit)
             raise
-        return wire, permit
+        return wire, permit, send_by
 
     def _release(self, permit: object) -> None:
         try:
@@ -354,9 +371,10 @@ class BinanceTradeFace:
     ) -> ClassifiedWriteOutcome:
         wire: WriteRequest | None = None
         permit: object | None = None
+        send_by = 0
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                wire, permit = await self._prepare(operation, token, request, deadline_ns)
+                wire, permit, send_by = await self._prepare(operation, token, request, deadline_ns)
         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
             wire = None
         if wire is None or self._gate is None or permit is None:
@@ -364,10 +382,13 @@ class BinanceTradeFace:
                 self._release(permit)
             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
         # No outer preflight timeout covers RPC: after-send errors must remain unknown.
+        # The client writes the frame only before send_by (the stored cutoff); it waits for
+        # the reply until deadline_ns, which the dispatcher keeps at or before the last signing
+        # time the stored horizon covers (send_by + the gate timeout).
         reply: GateOutcome | None = None
         before_gate: ClassifiedWriteOutcome | None = None
         try:
-            reply = await self._gate.write(wire, deadline_ns=deadline_ns)
+            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline_ns)
         except (ClientRefusedError, ProtocolRefusedError):
             # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
             before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)

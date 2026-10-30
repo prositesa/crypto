@@ -383,6 +383,8 @@ class ExecEngine:
 
     async def _handoff(self, stored: _Stored) -> ExecutionReport:
         record = stored.record
+        # The reply deadline is the last signing time; the frame-write cutoff (= the caller's
+        # handoff deadline) reaches the face through its durable context (send_by_ns).
         _, latest_sign = send_window(record, stored.bounds)
         try:
             observation = await dispatch(

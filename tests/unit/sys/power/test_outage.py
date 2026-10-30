@@ -52,7 +52,7 @@ def test_empty_window_and_invalid_clock_evidence_are_refused() -> None:
     with pytest.raises(ValueError, match="elapsed UTC"):
         outage_bounds(_alive(), 100 * NS_PER_S, 70 * NS_PER_S, same_boot=True)
     with pytest.raises(ValueError, match="at least one millisecond"):
-        outage_bounds(_alive(), 100 * NS_PER_S + 1, 70 * NS_PER_S, same_boot=True)
+        outage_bounds(_alive(), 100 * NS_PER_S + 1, 40 * NS_PER_S + 1, same_boot=True)
     with pytest.raises(TypeError, match="CoreHealth"):
         outage_bounds(None, 130 * NS_PER_S, 70 * NS_PER_S, same_boot=True)  # type: ignore[arg-type]
     with pytest.raises(TypeError, match="explicit native bool"):

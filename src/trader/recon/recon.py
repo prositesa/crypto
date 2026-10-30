@@ -1337,9 +1337,6 @@ class Recon:
         for q in local.quarantines:
             if q.binding.key != key or not q.entry_hold:
                 continue
-            start = min(start, q.sent_exchange_ms)
-            if q.pre_fill_cursor.isdigit():
-                start = min(start, int(q.pre_fill_cursor))
         return max(floor, start)
 
     async def _segment(

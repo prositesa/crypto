@@ -45,6 +45,8 @@ runner_uid = 1132
 cli_uid = 1102
 binary = "/data/bin/agy_cli/1.3.5/bin/agy"
 version = "1.3.5"
+# P78-2 R10: IMAGE preserves unrelated keys and enforces these exact B6 overrides.
+settings = {path = ".gemini/antigravity-cli/settings.json", overrides = {enableTelemetry = false, toolPermission = "strict", useG1Credits = false}}
 tree_sha256 = ""
 outer_timeout_ms = 300000
 argv = ["-p", "{prompt}", "--output-format", "json", "--json-schema", "{schema_file}", "--model", "{model}", "--print-timeout", "{print_timeout}"]

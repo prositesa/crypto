@@ -131,6 +131,7 @@ _OPTIONAL_FIELDS: Final = frozenset(
         "login",
         "logout",
         "sign_in_prompts",
+        "settings",
     }
 )
 _LOGIN_FIELDS: Final = frozenset(
@@ -406,6 +407,34 @@ def _check_account(entries: tuple[AccountEntry, ...]) -> None:
 
 
 @dataclass(frozen=True, slots=True)
+class SettingsRow:
+    """The three B6 agy overrides, applied only by IMAGE to its owned settings file."""
+
+    path: str
+    overrides: tuple[tuple[str, bool | str], ...]
+
+    def __post_init__(self) -> None:
+        if self.path != ".gemini/antigravity-cli/settings.json":
+            raise ProfileError("settings path differs from the pinned B6 path")
+        expected: tuple[tuple[str, bool | str], ...] = (
+            ("enableTelemetry", False),
+            ("toolPermission", "strict"),
+            ("useG1Credits", False),
+        )
+        if type(self.overrides) is not tuple or len(self.overrides) != len(expected):
+            raise ProfileError("settings overrides differ from B6")
+        for pair, pinned in zip(self.overrides, expected, strict=True):
+            if (
+                type(pair) is not tuple
+                or len(pair) != _PAIR_SIZE
+                or pair[0] != pinned[0]
+                or type(pair[1]) is not type(pinned[1])
+                or pair[1] != pinned[1]
+            ):
+                raise ProfileError("settings overrides differ from B6")
+
+
+@dataclass(frozen=True, slots=True)
 class LaunchProfile:
     """Trusted table metadata only. A complete pin is not a runtime digest attestation."""
 
@@ -428,6 +457,7 @@ class LaunchProfile:
     login: LoginRow | None = None
     logout: LogoutRow | None = None
     sign_in_prompts: tuple[str, ...] = ()
+    settings: SettingsRow | None = None
 
     def __post_init__(self) -> None:
         provider = _token(self.provider)
@@ -471,6 +501,10 @@ class LaunchProfile:
 
     def _check_rows(self) -> None:
         """P78-2 R3 rows; each is optional, and a missing row keeps its use HELD."""
+        if self.settings is not None:
+            if self.provider != "agy_cli" or type(self.settings) is not SettingsRow:
+                raise ProfileError("settings overrides belong only to agy")
+            self.settings.__post_init__()
         if self.stderr_cap_bytes is not None and _integer(self.stderr_cap_bytes) != (
             STDERR_CAP_BYTES
         ):
@@ -671,6 +705,26 @@ def _account(value: object) -> tuple[AccountEntry, ...]:
     return tuple(entries)
 
 
+def _settings(value: object) -> SettingsRow:
+    row = _mapping(value, frozenset({"path", "overrides"}))
+    overrides = _mapping(
+        row["overrides"], frozenset({"enableTelemetry", "toolPermission", "useG1Credits"})
+    )
+    if (
+        type(overrides["enableTelemetry"]) is not bool
+        or type(overrides["useG1Credits"]) is not bool
+    ):
+        raise ProfileError("settings switches must be booleans")
+    return SettingsRow(
+        _text(row["path"]),
+        (
+            ("enableTelemetry", cast("bool", overrides["enableTelemetry"])),
+            ("toolPermission", _text(overrides["toolPermission"])),
+            ("useG1Credits", cast("bool", overrides["useG1Credits"])),
+        ),
+    )
+
+
 def _profile(value: object) -> LaunchProfile:
     row = _mapping(value, _PROFILE_FIELDS, _OPTIONAL_FIELDS)
     pin = _text(row.get("tree_sha256", "")) or None
@@ -696,6 +750,7 @@ def _profile(value: object) -> LaunchProfile:
         _login(row["login"]) if "login" in row else None,
         _logout(row["logout"]) if "logout" in row else None,
         _strings(row.get("sign_in_prompts", [])),
+        _settings(row["settings"]) if "settings" in row else None,
     )
 
 

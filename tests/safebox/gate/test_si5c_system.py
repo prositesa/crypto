@@ -44,6 +44,9 @@ from tests.safebox.gate.loopback import (
     make_certs,
 )
 from tests.safebox.gate.test_server import Watched, peer, wait_until
+from tests.safebox.gate.test_web_pins_leaf import (  # noqa: F401 - a fixture, used by name
+    earlier_garbage_collected,
+)
 from tests.safebox.gate.wirepeer import lease_for, request_frame
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
@@ -642,6 +645,7 @@ def test_protect_writes_obey_the_per_host_cap_and_go_first() -> None:
 
 
 @LINUX
+@pytest.mark.usefixtures("earlier_garbage_collected")
 def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999(tmp_path: Path) -> None:
     sys.setswitchinterval(0.001)
     report = bench.run(tmp_path)

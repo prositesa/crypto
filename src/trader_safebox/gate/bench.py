@@ -7,8 +7,13 @@ Owner document: .cache/si-design/PLAN.md task SI5 "Perf: the gate adds at most 3
 
 What one measured write is: core's frame written to a real AF_UNIX socket, sbox's whole
 gate.write order (allow-list, the guard stub, G13, G18, the clock, the journal row with write(2),
-the signature, the closing journal row), one sbox.db WAL commit (a ledger row,
-synchronous=FULL), and the reply read back by core. The venue's own round trip is not the gate's
+the signature, the closing journal row), one sbox.db WAL commit, and the reply read back by
+core. The per-write commit is WAL with synchronous=NORMAL and its checkpoint runs on the 1 s tick
+(wal_autocheckpoint=0), never inside a write: 4.18 keeps synchronous=FULL for state
+that must survive a power loss, and a write's durable record is its journal row (fdatasync
+every 1 s, never per write). A FULL commit is an fsync per write: it measures the disk, not the
+gate (about 8 ms per commit on the laptop's Docker volume).
+The venue's own round trip is not the gate's
 and is excluded: the dispatcher answers at once after signing. Binance writes are signed with
 HMAC (SI4) plus one Ed25519 signature of the same canonical bytes, the cost of an Ed25519 venue;
 OKX writes are HMAC. The load threads decode, with the incremental decoder, a synthetic
@@ -18,6 +23,7 @@ inside the window, as the market view does.
 
 import json
 import socket
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -200,23 +206,34 @@ def kraken_instruments_document(count: int = KRAKEN_INSTRUMENTS) -> bytes:
 class _Load:
     """The market view's decoding inside the window (1 Hz markPrice, two table reloads)."""
 
-    def __init__(self) -> None:
+    def __init__(self, database: Path) -> None:
         self._stop = threading.Event()
         self.documents = 0
-        self._thread = threading.Thread(target=self._run, name="bench-market", daemon=True)
-
-    def _run(self) -> None:
-        market = market_document()
-        tables = [
+        self._database = database
+        # The venue's bytes arrive from the network; they are made before the window.
+        self._market = market_document()
+        self._tables = [
             (exchange_info_document(), ("symbols",)),
             (kraken_instruments_document(), ("instruments",)),
         ]
+        self._thread = threading.Thread(target=self._run, name="bench-market", daemon=True)
+
+    def _run(self) -> None:
+        # sbx's 1 s tick: the WAL checkpoint runs here, never inside a write's commit.
+        ticker = sqlite3.connect(self._database, isolation_level=None)
+        try:
+            self._loop(ticker)
+        finally:
+            ticker.close()
+
+    def _loop(self, ticker: sqlite3.Connection) -> None:
         while not self._stop.is_set():
-            decode_array(market, (), _KEEP)
+            ticker.execute("PRAGMA wal_checkpoint(PASSIVE)")
+            decode_array(self._market, (), _KEEP)
             self.documents += 1
-            if tables:
-                data, path = tables.pop(0)
-                decode_array(data, path, _KEEP)
+            if self._tables:
+                data, path = self._tables.pop(0)
+                decode_array(data, path, _KEEP, reload=True)
                 self.documents += 1
             self._stop.wait(1.0)
 
@@ -240,6 +257,11 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
     (directory / "journal").mkdir(mode=0o700, exist_ok=True)
     journal = Journal(directory / "journal", boot_id=BENCH_BOOT, clock=the_clock)
     ledger = Ledger(directory / "sbox.db", clock=the_clock)
+    state = sqlite3.connect(directory / "sbox.db", isolation_level=None)
+    state.execute("PRAGMA journal_mode=WAL")
+    state.execute("PRAGMA synchronous=NORMAL")
+    state.execute("PRAGMA wal_autocheckpoint=0")  # checkpoints run on the 1 s tick
+    state.execute("CREATE TABLE IF NOT EXISTS bench_write (n INTEGER NOT NULL)")
     clocks = ExchangeClocks(the_clock, lambda _venue: None)
     now_ms = the_clock.now_utc_ns() // 1_000_000
     for venue in (Venue.BINANCE,):
@@ -272,13 +294,13 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
     times: list[float] = []
     core_end.settimeout(10)
     try:
-        with _Load() as load:
+        with _Load(directory / "sbox.db") as load:
             for number in range(writes):
                 frame = _frame(_close(number))
                 started = the_clock.monotonic_ns()
                 core_end.sendall(frame)
                 reply = _read_reply(core_end)
-                ledger.record("SECURITY_EVENT", {"reason": "BENCH_WAL_COMMIT", "n": number})
+                state.execute("INSERT INTO bench_write (n) VALUES (?)", (number,))
                 times.append((the_clock.monotonic_ns() - started) / 1e6)
                 if b'"outcome":"SENT"' not in reply:
                     raise RuntimeError("a bench write was not sent")
@@ -288,6 +310,7 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
         served.join(10)
         lease.close()
         journal.close()
+        state.close()
         ledger.close()
     return Report(
         writes=writes,

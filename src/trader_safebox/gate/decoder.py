@@ -66,16 +66,20 @@ _DECODER: Final = json.JSONDecoder(
 
 
 @contextmanager
-def quiet_gc() -> Iterator[None]:
-    """gc.collect before a reload, then gc.disable and gc.freeze during it (PC2-12)."""
+def quiet_gc(*, reload: bool) -> Iterator[None]:
+    """No collection runs while a document is decoded (gc.disable). A table RELOAD (exchangeInfo,
+    brackets, risk limits, tiers, instruments) also runs gc.collect before it and gc.freeze
+    during it (PC2-12); the 1 Hz arrays (markPrice) are not reloads and never collect."""
     was_enabled = gc.isenabled()
-    gc.collect()
-    gc.freeze()
+    if reload:
+        gc.collect()
+        gc.freeze()
     gc.disable()
     try:
         yield
     finally:
-        gc.unfreeze()
+        if reload:
+            gc.unfreeze()
         if was_enabled:
             gc.enable()
 
@@ -140,7 +144,7 @@ def _enter(cursor: _Cursor, key: str) -> None:
             cursor.at += 1
 
 
-def decode_array(
+def decode_array(  # noqa: PLR0913 - every bound explicit
     data: bytes,
     path: Sequence[str],
     keep: frozenset[str],
@@ -149,6 +153,7 @@ def decode_array(
     max_bytes: int = MAX_DOCUMENT_BYTES,
     pause: Callable[[], None] | None = None,
     clock: Callable[[], int] | None = None,
+    reload: bool = False,
 ) -> list[dict[str, object]]:
     """The elements of the array at ``path`` (object keys; () for a top-level array), each
     reduced to the ``keep`` fields, decoded one element at a time with a yield every 0.3 ms."""
@@ -159,7 +164,7 @@ def decode_array(
     except UnicodeDecodeError:
         raise DecodeError("not UTF-8") from None
     cursor = _Cursor(text, pause or yield_gil, clock or _CLOCK.monotonic_ns)
-    with quiet_gc():
+    with quiet_gc(reload=reload):
         for key in path:
             _enter(cursor, key)
         cursor.expect("[")

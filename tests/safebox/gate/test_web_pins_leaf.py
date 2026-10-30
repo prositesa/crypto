@@ -2,10 +2,12 @@
 incremental decoder (si-design 4.4; PC2-04, PC2-08, PC2-12, PC2-13; task SI5)."""
 
 import datetime
+import gc
 import ipaddress
 import os
 import socket
 import stat
+import sys
 import threading
 from collections.abc import Iterator
 from pathlib import Path
@@ -172,11 +174,13 @@ def test_the_leaf_ignores_the_csr_and_is_built_by_sbox() -> None:
     "key", [ec.generate_private_key(ec.SECP384R1()), ed25519.Ed25519PrivateKey.generate()]
 )
 def test_only_an_ec_p256_key_is_accepted(key: ec.EllipticCurvePrivateKey) -> None:
-    handler = PortalLeaf(make_ca(), Ledger(Path(":memory:"), clock=FakeClock()), FakeClock())
+    ledger = Ledger(Path(":memory:"), clock=FakeClock())
+    handler = PortalLeaf(make_ca(), ledger, FakeClock())
     peer, lease = lease_for("sbox.sock", "root")
     assert handler(lease, {"csr_pem": csr(key)}) == {"refused": "CSR"}
     lease.close()
     peer.close()
+    ledger.close()
 
 
 def test_portal_core_and_deploy_are_refused_and_root_once_a_day(ledger: Ledger) -> None:
@@ -353,6 +357,18 @@ def test_sictl_refuses_a_bad_signature_or_a_lower_seq() -> None:
 # --- the incremental decoder -------------------------------------------------------------------
 
 
+@pytest.fixture
+def earlier_garbage_collected() -> None:
+    """A reload runs gc.collect (PC2-12): what earlier tests of the session left unclosed is
+    collected here first, so its finalizer warnings are not reported against this test."""
+    hook = sys.unraisablehook
+    sys.unraisablehook = lambda _unraisable: None
+    try:
+        gc.collect()
+    finally:
+        sys.unraisablehook = hook
+
+
 def test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms() -> None:
     pauses: list[int] = []
     times = iter(range(0, 10**12, 100_000))  # every reading advances 0.1 ms
@@ -368,6 +384,7 @@ def test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms() -> None:
     assert len(pauses) >= 100  # one yield per <= 0.3 ms of (virtual) decoding
 
 
+@pytest.mark.usefixtures("earlier_garbage_collected")
 def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
     data = bench.exchange_info_document()
     held: list[int] = []
@@ -378,7 +395,7 @@ def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() ->
         held.append(now - last[0])
         last[0] = now
 
-    decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause)
+    decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
     assert len(held) > 10, "the decoder never yielded"
     # The first interval holds the plan's gc.collect before a reload; every later one is
     # pure decoding between two yields: each GIL hold stays bounded (PC2-12).

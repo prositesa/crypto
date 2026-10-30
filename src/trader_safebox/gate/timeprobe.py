@@ -157,7 +157,10 @@ class TimeProbe:
         if not isinstance(result, Delivered):
             clocks.probe_failed(venue)
             return
-        self._note(venue, result)
+        if venue is not Venue.KRAKEN:
+            # Kraken's after-429 rule covers a 429, a 1015 page or a 403 on a SIGNED call
+            # (6.D G18); on the keyless read it is a relay block of the probe only.
+            self._note(venue, result)
         found = server_ms(venue, result.body) if result.status == _OK else None
         if venue is Venue.KRAKEN and _relay_block(result):
             clocks.note_relay_block(venue)

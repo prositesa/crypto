@@ -163,6 +163,17 @@ class MonotonicClock:
         return time.monotonic_ns()  # noqa: TID251 - standalone IMAGE clock adapter.
 
 
+class HomeCustody(Protocol):
+    """Actual root-owned held directory/catalog proof, never an IPC trust flag."""
+
+    home: Path
+    cli_uid: int
+
+    def check(self) -> None: ...
+
+    def close(self) -> None: ...
+
+
 @dataclass(frozen=True, slots=True)
 class Launch:
     """Root policy projection, never decoded from the untrusted IPC request."""
@@ -181,6 +192,8 @@ class Launch:
     prompt: bytes = b""
     schema: bytes = b""
     protocol_version: int = 0
+    account_context: object | None = None
+    home_custody: HomeCustody | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -433,14 +446,23 @@ def _home_refusal(home: Path, uid: int) -> str | None:
     return _entry_refusal(details, directory, uid)
 
 
-def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) -> str | None:
+def _account_refusal(
+    home: Path, entries: tuple[AccountEntry, ...], uid: int, *, custody: HomeCustody | None = None
+) -> str | None:
     if len(entries) > MAX_ACCOUNT_ENTRIES:
         raise HelperError("invalid account entry list")
     if type(uid) is not int or uid <= 0:
         return "account_uid"
     if not home.is_absolute() or home != Path(os.path.normpath(str(home))):
         raise HelperError("absolute normalized account home required")
-    refusal = _home_refusal(home, uid)
+    if custody is None:
+        refusal = _home_refusal(home, uid)
+    else:
+        try:
+            custody.check()
+        except (ValueError, OSError):
+            return "account_dir_custody_refused"
+        refusal = None if (custody.home, custody.cli_uid) == (home, uid) else "account_dir_custody_refused"
     if refusal is not None:
         return refusal
     parent = "."
@@ -467,7 +489,9 @@ def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) ->
 
 def _require_account(launch: Launch) -> None:
     if launch.account:
-        refusal = _account_refusal(launch.home, launch.account, launch.cli_uid)
+        refusal = _account_refusal(
+            launch.home, launch.account, launch.cli_uid, custody=launch.home_custody
+        )
         if refusal == "auth_missing":
             raise NotSignedInError(refusal)
         if refusal is not None:
@@ -497,7 +521,22 @@ def _directory(path: Path, uid: int, mode: int) -> None:
         raise HelperError("unprotected IMAGE directory")
 
 
-def _launch(launch: Launch) -> int:
+def _require_home(launch: Launch) -> None:
+    custody = launch.home_custody
+    if custody is None:
+        if launch.account_context is not None:
+            raise HeldError("leased account HOME proof required")
+        _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+        return
+    if custody.home != launch.home or custody.cli_uid != launch.cli_uid:
+        raise AccountMetadataRefusedError("account HOME proof differs from launch")
+    try:
+        custody.check()
+    except (OSError, ValueError):
+        raise AccountMetadataRefusedError("account HOME custody refused") from None
+
+
+def _launch_selection(launch: Launch) -> int:
     if type(launch) is not Launch or _UIDS.get(launch.provider) != launch.cli_uid:
         raise HelperError("invalid trusted provider binding")
     pin = launch.tree_sha256
@@ -517,8 +556,13 @@ def _launch(launch: Launch) -> int:
         _root_file(launch.binary)
     except FileNotFoundError:
         raise HeldError("approved CLI is not installed") from None
+    return timeout
+
+
+def _launch(launch: Launch) -> int:
+    timeout = _launch_selection(launch)
     try:
-        _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+        _require_home(launch)
     except (HelperError, OSError):
         raise AccountMetadataRefusedError("account directory custody refused") from None
     _require_account(launch)
@@ -1318,7 +1362,10 @@ def _serve_connection(
         raise HelperError("invalid root request deadline")
     request = _receive_request(connection, clock, _now(clock) + request_timeout_ms * _MILLISECONDS)
     launch = policy.resolve(request)
-    timeout = _prepare_launch(launch, policy, clock, exchange)
+    if launch.account_context is None:
+        timeout = _prepare_launch(launch, policy, clock, exchange)
+    else:
+        launch, timeout = _prepare_bound_launch(launch, policy, clock, exchange, connection)
     paths = _stage(run_root, launch.cli_uid)
     child: _Child | None = None
     completed = False
@@ -1328,6 +1375,9 @@ def _serve_connection(
         _invocation(invocation, launch, paths)
         # Revalidate immediately before fork; no caller supplied verification bit.
         policy.verify_tree(launch)
+        if launch.account_context is not None:
+            _require_home(launch)
+            _prelaunch_peer(connection)
         _require_account(launch)
         spawn = _spawn if launch.mode == "CALL" else _spawn_pty
         child = spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
@@ -1374,7 +1424,7 @@ def _grant(connection: socket.socket, launch: Launch, child: _Child, exchange: _
     _close(child.stdio)
 
 
-def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
+def _bind_exchange(launch: Launch, exchange: _Exchange) -> None:
     if (
         type(launch) is not Launch
         or type(launch.protocol_version) is not int
@@ -1384,7 +1434,48 @@ def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
         raise HelperError("launch protocol differs from IMAGE policy")
     exchange.version = launch.protocol_version
     exchange.interactive = launch.mode != "CALL"
+
+
+def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
+    _bind_exchange(launch, exchange)
     return _launch(launch)
+
+
+def _prelaunch_peer(connection: socket.socket) -> None:
+    if select.select([connection], [], [], 0)[0]:
+        _control_reason(connection)
+        raise HelperError("account operation peer cancelled before spawn")
+
+
+def _prepare_bound_launch(
+    launch: Launch, policy: RootPolicy, clock: ClockPort, exchange: _Exchange,
+    connection: socket.socket,
+) -> tuple[Launch, int]:
+    _bind_exchange(launch, exchange)
+    if launch.protocol_version != 1:
+        raise HeldError("account operations require existing strict completion protocol")
+    _launch_selection(launch)
+    policy.verify_tree(launch)
+    try:
+        _sweep_orphans(launch.cli_uid, clock)
+    except BaseException:
+        exchange.cleanup_failed = True
+        raise
+    _prelaunch_peer(connection)
+    prepare = getattr(policy, "prepare_account", None)
+    if not callable(prepare):
+        raise HeldError("leased account preparation owner unavailable")
+    prepared = prepare(launch)
+    if (
+        type(prepared) is not Launch or prepared.account_context is not launch.account_context
+        or prepared.home_custody is None
+    ):
+        raise HeldError("leased account preparation returned no actual custody")
+    timeout = _launch(prepared)
+    policy.verify_tree(prepared)
+    _prelaunch_peer(connection)
+    _require_account(prepared)
+    return prepared, timeout
 
 
 def _prepare_launch(
@@ -1777,6 +1868,8 @@ class _LeasedPolicy:
         self.descriptor: int | None = None
         self.control = control
         self.clock = clock
+        self.acknowledged_uid: int | None = None
+        self.home_custody: HomeCustody | None = None
 
     def resolve(self, request: bytes) -> Launch:
         launch = self.policy.resolve(request)
@@ -1796,6 +1889,7 @@ class _LeasedPolicy:
             if self.clock is None:
                 raise HeldError("worker UID acknowledgement clock missing")
             _announce_uid(self.control, launch.cli_uid, self.clock)
+            self.acknowledged_uid = launch.cli_uid
             self.control.close()
             self.control = None
         return launch
@@ -1806,13 +1900,33 @@ class _LeasedPolicy:
     def render(self, launch: Launch, paths: RunPaths) -> Invocation:
         return self.policy.render(launch, paths)
 
+    def prepare_account(self, launch: Launch) -> Launch:
+        if (
+            self.descriptor is None or self.acknowledged_uid != launch.cli_uid
+            or self.control is not None or self.home_custody is not None
+        ):
+            raise HeldError("account preparation requires acknowledged root UID lease")
+        prepare = getattr(self.policy, "prepare_account", None)
+        if not callable(prepare):
+            raise HeldError("native account preparation owner unavailable")
+        prepared = prepare(launch, self.descriptor)
+        if type(prepared) is not Launch or prepared.home_custody is None:
+            raise HeldError("native account preparation custody unavailable")
+        self.home_custody = prepared.home_custody
+        return prepared
+
     def close(self) -> None:
-        if self.control is not None:
-            self.control.close()
-            self.control = None
-        if self.descriptor is not None:
-            os.close(self.descriptor)
-            self.descriptor = None
+        try:
+            if self.home_custody is not None:
+                self.home_custody.close()
+                self.home_custody = None
+        finally:
+            if self.control is not None:
+                self.control.close()
+                self.control = None
+            if self.descriptor is not None:
+                os.close(self.descriptor)
+                self.descriptor = None
 
 
 def _worker(

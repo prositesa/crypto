@@ -22,10 +22,29 @@ gap instead (PLAN.md SG1, law 4, ATK-21). When a session ends the relay gets a g
 Binance pool is in its after-429 hold the user stream waits for its end (no listenKey request
 leaves during a hold, listenkey.py).
 
+Subscribing (MV19 review): every subscribe answer is awaited as the logon answer is (Bybit one
+``success`` answer per subscribe frame, OKX one ``subscribe`` event per channel, Kraken one
+``subscribed`` event per feed). A refusal (OKX ``error`` or ``channel-conn-count-error``, which OKX
+sends after the acknowledgement when its 30-connections-per-channel limit is reached, Bybit
+``success`` false, Kraken ``subscribed_failed``), during the subscribe or at any later time, ends
+the session: the relay gets its gap and the next session subscribes again, never a session that
+runs on with a channel the venue refused. Frames that arrive while the answers are awaited are
+relayed as usual.
+
+Live again (p5 PLAN 7.2 L-F, the stream is BUFFERING before the REST reads): the gap at a
+session's end makes core start a FULL run while the next session may still be in its reconnect
+pause, so sbox publishes a second gap once the stream is live again, after the venue acknowledged
+every subscribe (Binance: once the stream is open; its path is its subscription). A stream that
+core consumes as one (the OKX swap account: the private AND the business session) is live only
+when every one of its sessions is (``Liveness``), so the last FULL run always starts after the
+whole stream is buffering again. A session that stayed live for ``HEALTHY_S`` starts the
+reconnect pauses over.
+
 Connections go to the allow-listed stream host on port 443 (or its loopback rehearsal origin,
 http.py ``Origins``), with the system trust store, hostname checks and no proxy.
 """
 
+import contextlib
 import json
 import logging
 import socket
@@ -60,6 +79,8 @@ RECV_POLL_S: Final = 0.5
 AUTH_EXPIRY_MS: Final = 10_000
 """Bybit's auth expires 10 s after it is made."""
 RECONNECT_S: Final = (1.0, 2.0, 5.0, 10.0, 30.0)
+HEALTHY_S: Final = 60.0
+"""A session live (subscribed) for this long ran healthily: the next pause is the first again."""
 _NS_PER_S: Final = 1_000_000_000
 _NS_PER_MS: Final = 1_000_000
 _MS_PER_S: Final = 1_000
@@ -77,6 +98,8 @@ OKX_BUSINESS_CHANNELS: Final = ((("channel", "orders-algo"), ("instType", "SWAP"
 """The OKX business session's channel (MV19 "orders-algo on business"; it needs its own login,
 M19-3: without it no algo update arrives)."""
 OKX_BUSINESS: Final = "OKX_BUSINESS"
+OKX_SWAP: Final = "OKX_SWAP"
+"""The OKX swap account's private session; the business session feeds the same core stream."""
 KRAKEN_FEEDS: Final = (
     "open_orders",
     "open_orders_verbose",
@@ -91,6 +114,8 @@ _KRAKEN_SUBSCRIBE_FIELDS: Final = frozenset(
     {"event", "feed", "api_key", "original_challenge", "signed_challenge"}
 )
 _CONTROL_OPS: Final = frozenset({"auth", "ping", "pong"})
+_REFUSAL_EVENTS: Final = frozenset({"error", "channel-conn-count-error", "subscribed_failed"})
+"""Events that refuse a logon or a subscription (OKX, Kraken); Bybit says ``success`` false."""
 _KRAKEN_CONTROL_EVENTS: Final = frozenset(
     {"challenge", "pong", "subscribed", "unsubscribed", "subscribed_failed", "unsubscribed_failed"}
 )
@@ -122,7 +147,7 @@ STREAMS: Final = (
     StreamSpec(Venue.BINANCE, "USD_M", "fstream.binance.com", "/private/ws/"),
     StreamSpec(Venue.BINANCE, "COIN_M", "dstream.binance.com", "/ws/"),
     StreamSpec(Venue.BYBIT, "BYBIT_LINEAR", "stream.bybit.com", "/v5/private"),
-    StreamSpec(Venue.OKX, "OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
+    StreamSpec(Venue.OKX, OKX_SWAP, "ws.okx.com", "/ws/v5/private"),
     StreamSpec(Venue.OKX, OKX_BUSINESS, "ws.okx.com", "/ws/v5/business"),
     StreamSpec(Venue.KRAKEN, "KRAKEN_PF", "futures.kraken.com", "/ws/v1"),
 )
@@ -324,6 +349,86 @@ def _key_expired(text: str) -> bool:
     return document is not None and document.get("e") == _BINANCE_KEY_EXPIRED
 
 
+def _refused(document: dict[str, object]) -> bool:
+    """A venue's refusal of a logon or a subscription (never on Binance, which sends no frame)."""
+    return document.get("event") in _REFUSAL_EVENTS or document.get("success") is False
+
+
+def _subset(wanted: dict[str, str], answered: object) -> bool:
+    if not isinstance(answered, dict):
+        return False
+    fields = cast("dict[str, object]", answered)
+    return all(fields.get(name) == value for name, value in wanted.items())
+
+
+class _Acks:
+    """The subscribe answers a session still waits for (one per frame, channel or feed)."""
+
+    def __init__(self, spec: StreamSpec, frames: tuple[str, ...]) -> None:
+        self._venue = spec.venue
+        self._bybit = len(frames) if spec.venue is Venue.BYBIT else 0
+        self._okx = list(_okx_args(spec.segment)) if spec.venue is Venue.OKX else []
+        self._kraken = set(KRAKEN_FEEDS) if spec.venue is Venue.KRAKEN else set()
+
+    @property
+    def done(self) -> bool:
+        return not (self._bybit or self._okx or self._kraken)
+
+    def take(self, document: dict[str, object]) -> bool:
+        """True when ``document`` acknowledges one awaited part (it is then not relayed)."""
+        if self._venue is Venue.BYBIT:
+            return self._take_bybit(document)
+        if self._venue is Venue.OKX:
+            return self._take_okx(document)
+        feed = document.get("feed")
+        if document.get("event") != "subscribed" or feed not in self._kraken:
+            return False
+        self._kraken.discard(feed)
+        return True
+
+    def _take_bybit(self, document: dict[str, object]) -> bool:
+        if document.get("op") != "subscribe" or document.get("success") is not True:
+            return False
+        self._bybit = max(self._bybit - 1, 0)
+        return True
+
+    def _take_okx(self, document: dict[str, object]) -> bool:
+        if document.get("event") != "subscribe":
+            return False
+        for wanted in self._okx:
+            if _subset(wanted, document.get("arg")):
+                self._okx.remove(wanted)
+                return True
+        return False
+
+
+def _consumer(spec: StreamSpec) -> tuple[Venue, str]:
+    """The core stream a session feeds: the OKX business session feeds the swap account's."""
+    return spec.venue, OKX_SWAP if spec.segment == OKX_BUSINESS else spec.segment
+
+
+class Liveness:
+    """Which sessions are live (every subscribe acknowledged). A core stream is live again only
+    when EVERY session that feeds it is (the OKX swap account: private and business)."""
+
+    def __init__(self, specs: Iterable[StreamSpec]) -> None:
+        self._lock = threading.Lock()
+        self._feeds: dict[tuple[Venue, str], set[tuple[Venue, str]]] = {}
+        for spec in specs:
+            self._feeds.setdefault(_consumer(spec), set()).add((spec.venue, spec.segment))
+        self._live: set[tuple[Venue, str]] = set()
+
+    def up(self, spec: StreamSpec) -> bool:
+        """``spec``'s session is live; True when every session of its core stream now is."""
+        with self._lock:
+            self._live.add((spec.venue, spec.segment))
+            return self._feeds.get(_consumer(spec), set()) <= self._live
+
+    def down(self, spec: StreamSpec) -> None:
+        with self._lock:
+            self._live.discard((spec.venue, spec.segment))
+
+
 # ---------------------------------------------------------------------------------------------
 # Sessions
 # ---------------------------------------------------------------------------------------------
@@ -344,6 +449,7 @@ class PrivateSession:
         clock: Clock,
         listen_keys: ListenKeys | None = None,
         ping_s: float = PING_S,
+        liveness: Liveness | None = None,
     ) -> None:
         try:
             allowed = egress().allowed(spec.venue, spec.host)
@@ -360,6 +466,8 @@ class PrivateSession:
         self._clock = clock
         self._listen_keys = listen_keys
         self._ping_ns = int(ping_s * _NS_PER_S)
+        self._liveness = liveness or Liveness((spec,))
+        self._live_ns: int | None = None
 
     @property
     def spec(self) -> StreamSpec:
@@ -371,20 +479,34 @@ class PrivateSession:
             return 0.0
         return self._listen_keys.held_ms() / _MS_PER_S
 
-    def run(self, stop: threading.Event) -> None:
-        """One session; returns when it ends, fails or ``stop`` is set (the relay gets a gap)."""
+    def run(self, stop: threading.Event) -> bool:
+        """One session; returns when it ends, fails or ``stop`` is set (the relay gets a gap).
+
+        True when it ran healthily: live (every subscribe acknowledged) for ``HEALTHY_S``."""
         try:
-            self._run(stop)
-        except (
-            OSError,
-            WebSocketException,
-            SessionError,
-            SigningRefusedError,
-            VaultError,
-            ValueError,
-        ):
-            return
+            with contextlib.suppress(
+                OSError,
+                WebSocketException,
+                SessionError,
+                SigningRefusedError,
+                VaultError,
+                ValueError,
+            ):
+                self._run(stop)
         finally:
+            self._liveness.down(self._spec)
+            self._relay.gap(self._spec.venue)
+        return self._healthy()
+
+    def _healthy(self) -> bool:
+        live, self._live_ns = self._live_ns, None
+        return live is not None and self._clock.monotonic_ns() - live >= HEALTHY_S * _NS_PER_S
+
+    def _live(self) -> None:
+        """Every subscribe is acknowledged: when the whole core stream is live again, its gap
+        (core's FULL run starts only now, with the stream buffering, L-F)."""
+        self._live_ns = self._clock.monotonic_ns()
+        if self._liveness.up(self._spec):
             self._relay.gap(self._spec.venue)
 
     def _run(self, stop: threading.Event) -> None:
@@ -401,8 +523,13 @@ class PrivateSession:
             path = listen.stream_path(self._spec.path)
         with self._open(path) as session:
             secrets = self._logon(session, key)
-            for frame in _session_subscribe_frames(self._spec):
+            frames = _session_subscribe_frames(self._spec)  # Kraken: sent with its challenge
+            for frame in frames:
                 self._send(session, frame)
+            acks = _Acks(self._spec, frames)
+            while not acks.done:
+                self._await(session, acks.take, lambda text: self._inbound(text, listen, secrets))
+            self._live()
             self._relay_until(session, stop, listen, secrets)
 
     def _inbound(self, text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> None:
@@ -434,6 +561,8 @@ class PrivateSession:
             if isinstance(message, str):
                 if listen is not None and _key_expired(message):
                     return  # the venue ended the key: the next session creates a new one
+                if self._refusal(message):
+                    return  # a channel refused after its subscribe: end, gap, subscribe again
                 self._inbound(message, listen, secrets)
             now = self._clock.monotonic_ns()
             if ping is not None and now >= next_ping:
@@ -477,22 +606,35 @@ class PrivateSession:
             raise SessionError("outbound frame refused")
         session.send(frame)
 
+    def _refusal(self, text: str) -> bool:
+        if self._spec.venue is Venue.BINANCE:
+            return False
+        document = _document(text)
+        return document is not None and _refused(document)
+
     def _await(
-        self, session: ClientConnection, accept: Callable[[dict[str, object]], bool]
+        self,
+        session: ClientConnection,
+        accept: Callable[[dict[str, object]], bool],
+        other: Callable[[str], None] | None = None,
     ) -> dict[str, object]:
+        """The answer ``accept`` takes; a refusal or the timeout ends the session. Any other
+        frame goes to ``other`` (relayed while subscribe answers are awaited), else is dropped."""
         deadline = self._clock.monotonic_ns() + int(LOGON_TIMEOUT_S * _NS_PER_S)
         while True:
             left = (deadline - self._clock.monotonic_ns()) / _NS_PER_S
             if left <= 0:
-                raise SessionError("logon timed out")
+                raise SessionError("answer timed out")
             message = session.recv(timeout=left)
-            document = _document(message) if isinstance(message, str) else None
-            if document is None:
+            if not isinstance(message, str):
                 continue
-            if document.get("event") == "error" or document.get("success") is False:
-                raise SessionError("logon refused")
-            if accept(document):
+            document = _document(message)
+            if document is not None and _refused(document):
+                raise SessionError("refused")
+            if document is not None and accept(document):
                 return document
+            if other is not None:
+                other(message)
 
     def _logon(self, session: ClientConnection, key: VenueKey) -> tuple[str, ...]:
         """Log on; returns the session's secrets an inbound frame may echo (never relayed)."""
@@ -543,7 +685,8 @@ class Streams:
     def _keep(self, session: PrivateSession) -> None:
         attempt = 0
         while not self._stop.is_set():
-            session.run(self._stop)
+            if session.run(self._stop):
+                attempt = 0  # it ran healthily: the pauses start over
             pause = self._pauses[min(attempt, len(self._pauses) - 1)]
             attempt += 1
             if self._stop.wait(max(pause, session.hold_s())):  # never during a G18 hold
@@ -572,6 +715,8 @@ def private_streams(  # noqa: PLR0913 - every seam explicit
     listen = ListenKeys(
         keys=keys, opener=opener, pool=pool, weights=weights, events=events, clock=clock
     )
+    specs = tuple(spec for spec in STREAMS if keys.key(spec.venue) is not None)
+    liveness = Liveness(specs)
     return Streams(
         PrivateSession(
             spec,
@@ -582,7 +727,7 @@ def private_streams(  # noqa: PLR0913 - every seam explicit
             stamp_ms=lambda: clock.now_utc_ns() // _NS_PER_MS,
             clock=clock,
             listen_keys=listen,
+            liveness=liveness,
         )
-        for spec in STREAMS
-        if keys.key(spec.venue) is not None
+        for spec in specs
     )

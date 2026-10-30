@@ -14,16 +14,21 @@ from decimal import Decimal
 
 import pytest
 
+from tests.unit.adapters.gate_face_support import OKX, key
+from tests.unit.adapters.gate_face_support import scope as face_scope
+from tests.unit.adapters.read_support import LoopbackReader, okx_data
 from tests.unit.adapters.stream_support import (
     CLOCK,
     LinkOpener,
     VenueLink,
+    fill_row_facts,
     hub_of,
     next_event,
     scope,
 )
 from trader.adapters.base.sbox_verbs import StreamHub, attach_body
 from trader.adapters.base.user_stream import DecodedKind, FrameVerdict
+from trader.adapters.okx.recon_reads import OkxReconReads
 from trader.adapters.okx.user_stream import (
     BUSINESS_CHANNELS,
     PRIVATE_CHANNELS,
@@ -163,6 +168,44 @@ def test_an_order_row_with_a_trade_id_is_a_fill_with_okx_fee_sign() -> None:
     assert fill.maker is True
     assert fill.order_trade_time_ms == 1790000000003
     assert fill.stamp.transaction_time_ms == 1790000000003
+
+
+def rest_fill_row(**changes: object) -> dict[str, object]:
+    """The same fill as ``fill_row()`` in a trade/fills answer (doc copy fields): ts is when the
+    fill RECORD was generated and differs from fillTime, the trade time."""
+    row: dict[str, object] = {
+        "instType": "SWAP", "instId": "BTC-USDT-SWAP", "tradeId": "t-1", "ordId": "o-1",
+        "clOrdId": "fixture-order-one", "billId": "b-1", "subType": "1", "tag": "",
+        "fillPx": "60000", "fillSz": "1", "fillPnl": "0.5", "side": "buy", "posSide": "net",
+        "execType": "M", "feeCcy": "USDT", "fee": "-0.02", "ts": "1790000000042",
+        "fillTime": "1790000000003",
+    }  # fmt: skip
+    row.update(changes)
+    return row
+
+
+def rest_fills(row: Mapping[str, object]) -> object:
+    reader = LoopbackReader(lambda _target, _params: (200, okx_data([row])))
+    reads = OkxReconReads(face_scope(OKX), reader)
+    return asyncio.run(reads.fills_since(key(OKX), 1, until_ms=2, deadline_ns=10**15)).snapshot
+
+
+def test_one_fill_has_the_same_facts_from_the_orders_channel_and_trade_fills() -> None:
+    """MV19 review: the E9 overlap delivers one tradeId both ways; the OMS duplicate check
+    compares these facts. One reader (``fill_facts``) serves both: the time is fillTime in both
+    (never trade/fills' ts); only the fee field names differ (fee, feeCcy; fillFee, fillFeeCcy)."""
+    (streamed,) = events_of(frame("orders", fill_row()))
+    snapshot = rest_fills(rest_fill_row())
+    assert isinstance(snapshot, tuple)
+    (rest,) = snapshot
+    assert isinstance(streamed, OrderEvent)
+    assert fill_row_facts(streamed) == fill_row_facts(rest)
+    assert fill_row_facts(rest)["event_time_ms"] == 1790000000003  # fillTime, not ts
+
+
+def test_a_fill_without_its_time_is_malformed_never_time_zero() -> None:
+    assert decode(frame("orders", fill_row(fillTime=""))).kind is DecodedKind.MALFORMED
+    assert rest_fills(rest_fill_row(fillTime="")) is None
 
 
 def test_an_orders_algo_row_is_an_algo_event_read_like_the_rest_row() -> None:

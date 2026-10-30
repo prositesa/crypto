@@ -18,7 +18,9 @@ rows. Quantities stay in OKX's contracts (CONTRACT_LINEAR, as the REST read keep
 keeps OKX's sign (negative is a charge, as ``VenueFill`` keeps it):
 
 * orders: one ``OrderEvent`` per row; with a tradeId it is a fill (last fill = fillSz at fillPx,
-  fee fillFee, the dedupe identity), without one a state update (no trade id);
+  fee fillFee, PnL fillPnl, time fillTime, the dedupe identity), read by
+  ``recon_reads.fill_facts``, the SAME reader as ``trade/fills`` (a fill that arrives both ways,
+  the E9 overlap, has the same facts); without one a state update (no trade id);
 * orders-algo (business): one ``AlgoEvent`` per row (child order = ordId); a row without
   closeFraction does not say whether it covers the whole position (``close_position`` None);
 * positions: one ``AccountEvent`` with every listed row (net mode: signed pos, BOTH);
@@ -59,9 +61,11 @@ from trader.adapters.okx.recon_reads import (
     _TRIGGER_TYPE,
     INST_TYPE,
     SEGMENT,
+    STREAM_FEE,
     _side,
     _whole_cover,
     algo_shape,
+    fill_facts,
 )
 from trader_domain.clock import Clock
 from trader_domain.exchange_models import (
@@ -143,42 +147,42 @@ def _order(context: _Rows, row: Mapping[str, object], key: InstrumentKey) -> Ord
     status = _ORDER_STATUS.get(state, OrderStatus.UNKNOWN)
     order_type, tif = _ORDER_TYPE.get(text(row, "ordType"), (OrderType.UNKNOWN, None))
     trade_id = optional_text(row, "tradeId")
-    filled_ms = millis(row, "fillTime") if trade_id is not None else None
-    fill_fee_ccy = optional_text(row, "fillFeeCcy")
+    fill = fill_facts(row, STREAM_FEE) if trade_id is not None else None
+    updated_ms = millis(row, "uTime")
     return OrderEvent(
         kind="ORDER_TRADE_UPDATE",
-        stamp=context.stamp(millis(row, "uTime"), filled_ms),
+        stamp=context.stamp(updated_ms, None if fill is None else fill.time_ms),
         key=key,
         order_id=required_text(row, "ordId"),
         client_id=optional_text(row, "clOrdId"),
-        execution_type="TRADE" if trade_id is not None else status.value,
+        execution_type="TRADE" if fill is not None else status.value,
         status=status,
         exchange_status=state,
         original_quantity=decimal(row, "sz"),
-        last_quantity=decimal(row, "fillSz"),
+        last_quantity=decimal(row, "fillSz") if fill is None else fill.quantity,
         cumulative_quantity=decimal(row, "accFillSz"),
-        last_price=decimal(row, "fillPx"),
+        last_price=decimal(row, "fillPx") if fill is None else fill.price,
         order_price=decimal(row, "px") if order_type is OrderType.LIMIT else None,
         average_price=decimal(row, "avgPx"),
         trade_id=trade_id,
         modification_id=None,
-        order_trade_time_ms=filled_ms if trade_id is not None else millis(row, "uTime"),
+        order_trade_time_ms=updated_ms if fill is None else fill.time_ms,
         side=_side(row),
         order_type=order_type,
         tif=tif,
         position_side=_position_side(row),
         reduce_only=flag(row, "reduceOnly"),
         close_position=None,
-        maker=_MAKER.get(text(row, "execType")) if trade_id is not None else None,
+        maker=_MAKER.get(text(row, "execType")) if fill is not None else None,
         working_type=None,
         stop_price=None,
         activation_price=None,
         callback_rate=None,
         price_protect=None,
-        commission=decimal(row, "fillFee") if trade_id is not None else None,
-        commission_asset=fill_fee_ccy if trade_id is not None else None,
+        commission=None if fill is None else fill.commission,
+        commission_asset=None if fill is None else fill.commission_asset,
         margin_asset=None,
-        realized_pnl=decimal(row, "fillPnl") if trade_id is not None else None,
+        realized_pnl=None if fill is None else fill.realized_pnl,
         stp_raw=optional_text(row, "stpMode"),
         price_match_raw=None,
         good_till_date_ms=None,

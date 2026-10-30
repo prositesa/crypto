@@ -297,9 +297,11 @@ class RelayedUserStream:
         return (*self._drain(), *(event for event, _ in accepted))
 
     def _inline_gap(self) -> tuple[UserEvent, ...]:
-        """A relay GAP (sbox's session ended, the key expired or rotated) or a frame that cannot
-        be used: the subscription stays, the venue goes STALE and a new epoch buffers. Events
-        released before the gap are delivered first."""
+        """A relay GAP (sbox's session ended, the key expired or rotated, or the stream is live
+        again: sbox gaps once more after the venue acknowledged every resubscribe, so the last
+        FULL run starts with the stream buffering) or a frame that cannot be used: the
+        subscription stays, the venue goes STALE and a new epoch buffers. Events released
+        before the gap are delivered first."""
         released = self._drain()
         self._counts["gaps"] += 1
         lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)

@@ -16,16 +16,21 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.adapters.gate_face_support import BYBIT, key
+from tests.unit.adapters.gate_face_support import scope as face_scope
+from tests.unit.adapters.read_support import LoopbackReader, bybit_list
 from tests.unit.adapters.stream_support import (
     CLOCK,
     LinkOpener,
     VenueLink,
+    fill_row_facts,
     hub_of,
     next_event,
     scope,
 )
 from trader.adapters.base.sbox_verbs import StreamHub, attach_body
 from trader.adapters.base.user_stream import DEDUPE_WINDOW, DecodedKind, FrameVerdict
+from trader.adapters.bybit.recon_reads import BybitReconReads
 from trader.adapters.bybit.user_stream import TOPICS, BybitUserStream, decode_bybit_frame
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import (
@@ -185,6 +190,32 @@ def test_an_execution_is_a_fill_identified_by_exec_id_with_exact_cumulative() ->
     assert isinstance(last, OrderEvent)
     assert last.status is OrderStatus.FILLED
     assert last.cumulative_quantity == Decimal("0.004")
+
+
+def test_one_execution_has_the_same_fill_facts_from_the_stream_and_the_execution_list() -> None:
+    """MV19 review: the E9 start sequence overlaps the stream and the REST reads on purpose (buffer,
+    FULL run, drain), so one execId arrives both ways; the OMS duplicate check compares these
+    facts and any difference is OMS_FILL_ID_CONFLICT. One reader (``fill_facts``) serves both;
+    execPnl is on the stream row only, so neither source reads it."""
+    row = exec_row(execPnl="1.25", leavesQty="0.001", execQty="0.003", orderLinkId="x-1")
+    (streamed,) = events_of(frame("execution", row))
+    reader = LoopbackReader(lambda _target, _params: (200, bybit_list([row])))
+    reads = BybitReconReads(face_scope(BYBIT), reader)
+    read = asyncio.run(reads.fills_since(key(BYBIT), 1, until_ms=2, deadline_ns=10**15))
+    assert read.snapshot is not None
+    (rest,) = read.snapshot
+    assert isinstance(streamed, OrderEvent)
+    assert fill_row_facts(streamed) == fill_row_facts(rest)
+    assert fill_row_facts(rest)["realized_pnl"] is None
+    assert fill_row_facts(rest)["event_time_ms"] == 1790000000003
+
+
+def test_an_execution_without_its_time_is_malformed_never_time_zero() -> None:
+    assert decode(frame("execution", exec_row(execTime=""))).kind is DecodedKind.MALFORMED
+    reader = LoopbackReader(lambda _target, _params: (200, bybit_list([exec_row(execTime="")])))
+    reads = BybitReconReads(face_scope(BYBIT), reader)
+    read = asyncio.run(reads.fills_since(key(BYBIT), 1, until_ms=2, deadline_ns=10**15))
+    assert read.snapshot is None
 
 
 def test_funding_and_settlement_executions_wake_the_account_without_a_fill() -> None:

@@ -103,6 +103,7 @@ def algo_values() -> dict[str, object]:
         "client_algo_id": "documentation-algo",
         "status": AlgoStatus.NEW,
         "exchange_status": "NEW",
+        "rejection_reason_raw": None,
         "algo_type_raw": "CONDITIONAL",
         "order_type": OrderType.STOP_MARKET,
         "side": Side.SELL,
@@ -521,3 +522,30 @@ def test_the_vocabulary_has_no_decoder_io_clock_or_state_application_stub() -> N
     assert not any(isinstance(node, ast.Import) for node in ast.walk(module))
     assert "Any" not in source
     assert "normalize_event" not in ue.__all__
+
+
+def test_algo_native_failure_reason_is_required_nullable_and_lossless() -> None:
+    values = algo_values()
+    missing = {name: value for name, value in values.items() if name != "rejection_reason_raw"}
+    with pytest.raises(ValidationError, match="rejection_reason_raw"):
+        ue.AlgoEvent.model_validate(missing)
+    unknown = ue.AlgoEvent.model_validate(values)
+    assert unknown.rejection_reason_raw is None
+    # DOC BX-ALG-09 names o.rm; this literal is a synthetic native text, not a capture.
+    text = "native rm: margin check refused / \u0627\u0644\u0647\u0627\u0645\u0634"
+    rejected = ue.AlgoEvent.model_validate(
+        {
+            **values,
+            "status": AlgoStatus.REJECTED,
+            "exchange_status": "REJECTED",
+            "rejection_reason_raw": text,
+        }
+    )
+    assert rejected.rejection_reason_raw == text
+    assert rejected.model_dump()["rejection_reason_raw"] == text
+
+
+@pytest.mark.parametrize("bad", [True, 123, 1.5, "", "bad\x00reason"])
+def test_algo_native_failure_reason_refuses_coercion_empty_and_nul(bad: object) -> None:
+    with pytest.raises(ValidationError):
+        ue.AlgoEvent.model_validate({**algo_values(), "rejection_reason_raw": bad})

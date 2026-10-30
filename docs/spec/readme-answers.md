@@ -1523,3 +1523,21 @@ no LIVE, paid call, credential access, sign-in or RouterOS authority.
 
 The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
 Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
+
+## 2026-10-30: خريطة اعتماد المراحل 10–20
+
+قدّم المستخدم خريطة الاعتماد التالية للمتابعة. الأساسات والحسابات المذكورة قابلة للبناء قبل اكتمال الربط؛ قبول المرحلة كاملة يتطلب تبعياتها وفحوصها وتشغيلها. أولوية ROOT الحالية مستمرة: إغلاق 6 بالكامل ثم 7 ثم 8، مع حفظ العمل اللاحق القائم.
+
+| المرحلة | التبعيات المطلوبة للإقفال | الأجزاء الممكن بناؤها الآن |
+|---|---|---|
+| 10 كشف الفرص | 5: التنفيذ والحماية والتداول التجريبي؛ 9: موافقة العقول؛ 6: تشغيل العقول | الفحص والمؤشرات؛ OP2 في #45 |
+| 11 إدارة المراكز | 5: التخزين والتنفيذ والحماية والمطابقة؛ 10؛ مراجعة العقول | منطق الخروج والمراجعة في #28 |
+| 12 الاختبار على التاريخ | التخزين ومحاكي المنصة اللذان وصلا main مع #20 | أغلب أدوات المختبر في #28 |
+| 13 التداول التجريبي | #41 وبقية محرك التنفيذ من 5 | حسابات المعايرة والقياس |
+| 14–16 التعلم والمختبر والبطل والمتحدي | 12 و13 وأجزاء آخر 5 والعقول | الأساسات #44 والحسابات الصافية |
+| 17 لوحة التحكم | واجهة الإدارة من 5 وبوابة 6 | نماذج العرض، #26 |
+| 18 الأمان | أغلب الربط يحتاج 5 و6 | فاحص تسرب الأسرار #27 |
+| 19 الاستعادة بعد الانهيار | المطابقة وتسلسل بدء التشغيل من 5 | نماذج الانقطاع والاستئناف #29 و#33 |
+| 20 النشر | المراحل السابقة كلها | نماذج التثبيت والإصدار #30 و#34 |
+
+هذه إحالات تخطيطية كما قدّمها المستخدم، وليست شهادة دمج أو قبول حالي لطلبات الدمج المفتوحة. تظل نتائجها الفعلية وملاكها وحالة القبول في HANDOFF.

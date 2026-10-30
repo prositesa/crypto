@@ -8,9 +8,13 @@ no secret: the guard modules take bodies, so the fake hands them bodies.
 """
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from decimal import Decimal
+from urllib.parse import parse_qsl
 
+from trader_safebox.gate.server import Delivered
+from trader_safebox.venues.common import CanonicalRequest
 from trader_safebox.wire import Venue
 
 D = Decimal
@@ -47,6 +51,11 @@ class FakeVenue:
     log: list[dict[str, object]] = field(default_factory=list)
     pnl: dict[str, str] = field(default_factory=dict)
     """Kraken's PnL currency per symbol (absent: the account default, not USD)."""
+    open_stops: list[dict[str, object]] = field(default_factory=list)
+    """Binance's open algo conditionals (openAlgoOrders rows)."""
+
+    def protect_body(self) -> str:
+        return json.dumps(self.open_stops)
 
     # --- Kraken's own reads and feed (6.D) -----------------------------------------------------
 
@@ -58,7 +67,11 @@ class FakeVenue:
 
     def instruments_body(self) -> str:
         rows = [
-            {"symbol": s, "tradeable": True, "makerProtectionMillis": self.maker_protected.get(s, 0)}
+            {
+                "symbol": s,
+                "tradeable": True,
+                "makerProtectionMillis": self.maker_protected.get(s, 0),
+            }
             for s in sorted({*self.leverage, *self.maker_protected})
         ]
         return json.dumps({"result": "success", "instruments": rows})
@@ -273,6 +286,158 @@ class FakeVenue:
             leverage=leverage,
         )
         self.leverage[symbol] = leverage
+
+
+U8_TEST_CODE = -4999
+"""The two-stops refusal the tests pin (U8 is open: V20); production pins none until U8."""
+
+
+def _params(request: CanonicalRequest) -> dict[str, str]:
+    text = request.query + "&" + request.body.decode()
+    return dict(parse_qsl(text, keep_blank_values=True))
+
+
+def _answer(status: int, document: object) -> Delivered:
+    return Delivered(status, {}, json.dumps(document).encode())
+
+
+@dataclass
+class FakeExchange:
+    """FakeBinance's write side for the backstop and replace tests: its open conditionals, the
+    U8 uniqueness rule, -4137/-4138 on closePosition, -2021 for a stop through the mark, and
+    reduce-only closes. ``before_send`` sees every request before the venue does (journal-
+    before-effect and pending-before-signature checks)."""
+
+    account: FakeVenue
+    mark: Decimal = Decimal(100)
+    two_close_position_stops: bool = False
+    quantity_beside_close_position: bool = True
+    refuse_close_position: int | None = None
+    refuse_all: int | None = None
+    entry_status: int = 200
+    before_send: Callable[[CanonicalRequest, dict[str, str]], None] | None = None
+    seen: list[tuple[str, str, dict[str, str]]] = field(default_factory=list)
+
+    def ready(self, venue: Venue) -> bool:
+        return venue is self.account.venue
+
+    def send(
+        self, venue: Venue, request: CanonicalRequest, *, sign_basis_ms: int, protect: bool
+    ) -> Delivered:
+        del venue, sign_basis_ms, protect
+        params = _params(request)
+        if self.before_send is not None:
+            self.before_send(request, params)
+        self.seen.append((request.method, request.path, params))
+        if self.refuse_all is not None:
+            return _answer(400, {"code": self.refuse_all, "msg": "refused"})
+        if request.path == "/fapi/v1/algoOrder" and request.method == "POST":
+            return self._stop(params)
+        if request.path == "/fapi/v1/algoOrder" and request.method == "DELETE":
+            return self._cancel(params.get("clientAlgoId", ""))
+        if request.path == "/fapi/v1/order" and request.method == "POST":
+            return self._order(params)
+        return _answer(404, {"code": -1, "msg": "not modelled"})
+
+    def algo_posts(self) -> list[dict[str, str]]:
+        return [p for m, path, p in self.seen if (m, path) == ("POST", "/fapi/v1/algoOrder")]
+
+    def steps(self) -> list[str]:
+        names = {
+            ("POST", "/fapi/v1/algoOrder"): "place",
+            ("DELETE", "/fapi/v1/algoOrder"): "cancel",
+            ("POST", "/fapi/v1/order"): "order",
+        }
+        return [names.get((m, p), p) for m, p, _ in self.seen]
+
+    def _stop(self, params: dict[str, str]) -> Delivered:
+        whole = params.get("closePosition") == "true"
+        side = params.get("side", "")
+        if whole and self.refuse_close_position is not None:
+            return _answer(400, {"code": self.refuse_close_position, "msg": "closePosition"})
+        trigger = Decimal(params.get("triggerPrice", "0"))
+        through = trigger >= self.mark if side == "SELL" else trigger <= self.mark
+        if through:
+            return _answer(400, {"code": -2021, "msg": "Order would immediately trigger."})
+        same_side = [s for s in self.account.open_stops if s["side"] == side]
+        clash = any(
+            (whole and s["closePosition"] and not self.two_close_position_stops)
+            or ((whole != s["closePosition"]) and not self.quantity_beside_close_position)
+            for s in same_side
+        )
+        if clash:
+            return _answer(400, {"code": U8_TEST_CODE, "msg": "uniqueness"})
+        self.account.open_stops.append(
+            {
+                "clientAlgoId": params.get("clientAlgoId", ""),
+                "symbol": params.get("symbol", ""),
+                "side": side,
+                "orderType": "STOP_MARKET",
+                "triggerPrice": params.get("triggerPrice", ""),
+                "workingType": params.get("workingType", ""),
+                "closePosition": whole,
+                "reduceOnly": params.get("reduceOnly") == "true" or whole,
+                "quantity": params.get("quantity", "0"),
+                "priceProtect": False,
+                "positionSide": "BOTH",
+            }
+        )
+        return _answer(200, {"clientAlgoId": params.get("clientAlgoId"), "algoStatus": "NEW"})
+
+    def _cancel(self, client_id: str) -> Delivered:
+        kept = [s for s in self.account.open_stops if s["clientAlgoId"] != client_id]
+        if len(kept) == len(self.account.open_stops):
+            return _answer(400, {"code": -2011, "msg": "Unknown order sent."})
+        self.account.open_stops[:] = kept
+        return _answer(200, {"clientAlgoId": client_id, "algoStatus": "CANCELED"})
+
+    def _order(self, params: dict[str, str]) -> Delivered:
+        symbol = params.get("symbol", "")
+        held = self.account.positions.get(symbol)
+        if params.get("reduceOnly") != "true":
+            return _answer(self.entry_status, {"code": 0 if self.entry_status == 200 else -1013})
+        if held is None:
+            return _answer(400, {"code": -2022, "msg": "ReduceOnly Order is rejected."})
+        qty = min(abs(held.qty), Decimal(params.get("quantity", "0")))
+        held.qty -= qty if held.qty > 0 else -qty
+        if held.qty == 0:
+            del self.account.positions[symbol]
+            self.account.open_stops.clear()
+        return _answer(200, {"clientOrderId": params.get("newClientOrderId"), "status": "FILLED"})
+
+
+@dataclass
+class FakeGuardReader:
+    """The guard's own signed reads, answered from one ``FakeVenue`` (the GUARD lane's reads)."""
+
+    account: FakeVenue
+    paths: list[str] = field(default_factory=list)
+    failing: bool = False
+
+    def read(self, venue: Venue, row: object) -> object:
+        from trader_safebox.guard.shell import ReadAnswer  # noqa: PLC0415 - test double
+
+        path = getattr(row, "path", "")
+        params = dict(getattr(row, "params", {}))
+        self.paths.append(path)
+        if self.failing or venue is not self.account.venue:
+            return None
+        bodies: dict[str, Callable[[], str]] = {
+            "/fapi/v3/account": self.account.equity_body,
+            "/fapi/v3/positionRisk": self.account.positions_body,
+            "/fapi/v1/openAlgoOrders": self.account.protect_body,
+            "/fapi/v1/symbolConfig": self.account.leverage_body,
+            "/fapi/v1/income": lambda: "[]",
+            "/fapi/v1/leverageBracket": lambda: "[]",
+        }
+        if path == "/fapi/v1/algoOrder":
+            known = any(s["clientAlgoId"] == params.get("clientAlgoId") for s in
+                        self.account.open_stops)  # fmt: skip
+            return ReadAnswer(200 if known else 400, b'{"code":-2013}')
+        if path == "/fapi/v1/order":
+            return ReadAnswer(400, b'{"code":-2013,"msg":"Order does not exist."}')
+        body = bodies.get(path)
+        return None if body is None else ReadAnswer(200, body().encode())
 
 
 def mark_frame(venue: Venue, symbol: str, mark: str, event_ms: int, rate: str = "0.0001",

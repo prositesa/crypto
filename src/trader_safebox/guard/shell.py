@@ -624,7 +624,7 @@ class BackstopWriter:
 
     def place(self, action: Action) -> tuple[Answer, str | None]:
         """(the answer, the client id it was sent under or None when nothing was signed)."""
-        cid = self._mint(action.role.value)
+        cid = self._mint(action.role.value.lower())
         try:
             segment, row, params = backstop_request(action, cid)
             canonical = venues.build(action.venue, segment, row, params, minter=venues.Minter.GUARD)

@@ -26,6 +26,7 @@ from trader_safebox.guard.backstops import (
     b4_read,
 )
 from trader_safebox.guard.money import Side
+from trader_safebox.guard.rules import Action as RuleAction
 from trader_safebox.guard.rules import Pending
 from trader_safebox.guard.staleness import freshness_refusal
 from trader_safebox.guard.view import (
@@ -266,6 +267,14 @@ def test_an_algo_update_ends_our_stop_and_tells_b1() -> None:
     assert rig.runtime.drain() == ()
 
 
+def _state(item: VenueRuntime) -> tuple[bool, Decimal | None]:
+    return item.day_unbuilt, item.day_start_usd
+
+
+def _clear(item: VenueRuntime) -> bool:
+    return item.unified_wallet_clear
+
+
 # --- E_v^day at 00:00 ----------------------------------------------------------------------------
 
 
@@ -301,11 +310,9 @@ def test_a_venue_stale_at_midnight_waits_for_the_ledger_rebuild() -> None:
     item, _ = _day_runtime(midnight - 600 * S)
     _read(item, "200", midnight - 600 * S)  # 10 min before 00:00: not fresh at 00:00
     _read(item, "150", midnight + 600 * S)
-    assert item.day_unbuilt
-    assert item.day_start_usd is None  # never the post-gap equity
+    assert _state(item) == (True, None)  # never the post-gap equity
     item.day_rebuilt(midnight // DAY_NS, D(190))  # the ledger's E_v at 00:00 by time window
-    assert not item.day_unbuilt
-    assert item.day_start_usd == D(190)
+    assert _state(item) == (False, D(190))
 
 
 def test_an_unbuilt_day_blocks_entries_as_not_restored() -> None:
@@ -329,10 +336,10 @@ def test_kraken_inputs_are_strict_until_sboxs_own_reads_land() -> None:
         '{"instruments":[{"symbol":"PF_XBTUSD","makerProtectionMillis":20},'
         '{"symbol":"PF_ETHUSD","makerProtectionMillis":0}]}'
     )
-    assert item.unified_wallet_clear
+    assert _clear(item)
     assert not item.maker_protected_busy(gs.NOW_NS)
     item.kraken_balances('{"feed":"balances","unified_balances":true}')
-    assert not item.unified_wallet_clear
+    assert not _clear(item)
 
 
 def test_a_spot_side_account_log_row_trips_the_unified_wallet_rule() -> None:
@@ -343,9 +350,9 @@ def test_a_spot_side_account_log_row_trips_the_unified_wallet_rule() -> None:
         {"id": 8, "info": "spot trade", "margin_account": "flex", "asset": "usdt",
          "old_balance": "0", "new_balance": "5"},
     ]})  # fmt: skip
-    assert item.unified_wallet_clear
+    assert _clear(item)
     assert item.kraken_log_read(body) == 2
-    assert not item.unified_wallet_clear
+    assert not _clear(item)
     assert item.flows.held_usd == D(5)  # a positive SPOT-SIDE row is held back
     assert item.ledger_last_id == 8
     assert item.kraken_log_read(body) == 0  # never booked twice
@@ -353,7 +360,9 @@ def test_a_spot_side_account_log_row_trips_the_unified_wallet_rule() -> None:
 
 def test_maker_protection_holds_kr_w4_while_an_own_request_is_unresolved_and_150ms_after() -> None:
     item = VenueRuntime(venue=Venue.KRAKEN)
-    item.kraken_instruments_read('{"instruments":[{"symbol":"PF_XBTUSD","makerProtectionMillis":20}]}')
+    item.kraken_instruments_read(
+        '{"instruments":[{"symbol":"PF_XBTUSD","makerProtectionMillis":20}]}'
+    )
     item.unresolved["entL01" + "G" * 26] = "PF_XBTUSD"
     assert item.maker_protected_busy(gs.NOW_NS)
     item.request_resolved("entL01" + "G" * 26, gs.NOW_NS)
@@ -370,7 +379,7 @@ def test_a_non_usd_pnl_preference_refuses_kraken_entries_until_kr_w5() -> None:
     entry = gs.entry(v=Venue.KRAKEN, size="0.5")
     assert gs.run(entry, gs.view(not_usd)).code is GuardCode.VIEW_STALE
     assert gs.run(entry, gs.view(item)).code is None  # after sbox's one KR-W5 (USD)
-    stop = replace(entry, action=gs.Action.CONDITIONAL, reduce_only=True)
+    stop = replace(entry, action=RuleAction.CONDITIONAL, reduce_only=True)
     assert gs.run(stop, gs.view(not_usd)).code is not GuardCode.VIEW_STALE  # never a close
 
 

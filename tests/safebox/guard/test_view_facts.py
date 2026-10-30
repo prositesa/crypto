@@ -156,16 +156,20 @@ def test_an_unclean_start_is_unrestored_until_two_full_reads_10s_apart() -> None
     assert GuardCode.UNRESTORED in facts.block_reasons
     assert rig.runtime.judge(support.entry(), rig.envelope())[1] is not None  # refused
     item = rig.runtime.venues[Venue.BINANCE]
+
+    def unrestored() -> bool:
+        return item.unrestored
+
     rig.read_all()  # the first full round (equity and positions)
-    assert item.unrestored
+    assert unrestored()
     rig.clock.advance(9.9)
     rig.feed_marks()
     rig.read_all()  # a second round only 9.9 s later: still UNRESTORED (G3)
-    assert item.unrestored
+    assert unrestored()
     rig.clock.advance(0.1)
     rig.feed_marks()
     rig.read_all()  # a full round 10 s after the first: restored
-    assert not item.unrestored
+    assert not unrestored()
     rig.publish()
     assert rig.runtime.judge(support.entry(size="0.1"), rig.envelope())[1] is None
 

@@ -1,0 +1,38 @@
+Metadata-Version: 2.4
+Name: trader-desktop
+Version: 0.0.0.dev0
+Summary: Autonomous multi-AI crypto trading program for Linux (runs in a container on the user's router; read side only, no trading code).
+License-Expression: LicenseRef-Proprietary
+Classifier: Private :: Do Not Upload
+Classifier: Operating System :: POSIX :: Linux
+Classifier: Programming Language :: Python :: 3.14
+Classifier: Typing :: Typed
+Requires-Python: <3.15,>=3.14
+Requires-Dist: pydantic==2.13.5
+Provides-Extra: core
+Requires-Dist: SQLAlchemy==2.1.3; extra == "core"
+Requires-Dist: alembic==1.20.0; extra == "core"
+Requires-Dist: httpx2==2.13.1; extra == "core"
+Requires-Dist: websockets==17.2; extra == "core"
+Requires-Dist: cryptography==50.0.2; extra == "core"
+Provides-Extra: dash
+Requires-Dist: fastapi==0.142.2; extra == "dash"
+Requires-Dist: starlette==1.7.0; extra == "dash"
+Requires-Dist: uvicorn==0.54.0; extra == "dash"
+Requires-Dist: SQLAlchemy==2.1.3; extra == "dash"
+Provides-Extra: shim
+Requires-Dist: mcp==2.3.0; extra == "shim"
+Provides-Extra: harness
+Requires-Dist: httpx2==2.13.1; extra == "harness"
+Provides-Extra: ctl
+Provides-Extra: lab
+Requires-Dist: numpy==2.5.3; extra == "lab"
+Provides-Extra: dev
+Requires-Dist: pytest==9.1.1; extra == "dev"
+Requires-Dist: hypothesis==6.168.5; extra == "dev"
+Requires-Dist: coverage==7.16.2; extra == "dev"
+Requires-Dist: pytest-cov==7.1.0; extra == "dev"
+Requires-Dist: mypy==2.4.0; extra == "dev"
+Requires-Dist: ruff==0.16.10; extra == "dev"
+Requires-Dist: import-linter==2.15; extra == "dev"
+Requires-Dist: setuptools==84.0.0; extra == "dev"

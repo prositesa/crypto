@@ -1,0 +1,51 @@
+{
+  "all_other_module_ast_unchanged": true,
+  "baseline": {
+    "archive_sha256_prefix": "2905b191",
+    "files": 1891,
+    "raw_sha256": "adf92c0986b1707ec5c7c9ea07c698029b302a1889679890c4bd77fd62624b52",
+    "result": "1 FAIL TimeoutError",
+    "source_head_prefix": "39b"
+  },
+  "changed_ast_nodes": [
+    "_read_frame"
+  ],
+  "changed_path": "src/trader_harness/supervisor/link.py",
+  "claim": "fc5367dba",
+  "connect_ast_sha256": "47fa11f6c8d6f18d53ce0feb8afdb0cda699c7139f82d34955c62d4f75146c2f",
+  "connect_ast_unchanged": true,
+  "execution": "No native/pytest/Git/HANDOFF/provider/auth/credential operations by author; ROOT owns native result, freeze and integrated review.",
+  "frame_semantics": {
+    "cancel": "CancelledError unchanged/no interception",
+    "eof": "same empty partial bytes/expected full4-byte prefix",
+    "hello": "unchanged whole connect+HELLO+echo outer deadline",
+    "idle": "await reader.read(1) before inner timeout",
+    "incomplete_body": "unchanged raw body partial",
+    "incomplete_prefix": "combine already-consumed first byte with actual exception.partial; preserve whole original partial prefix and expected4",
+    "remaining_prefix_and_body": "one unchanged asyncio.timeout(seconds), no deadline reset"
+  },
+  "frozen_test_sha256": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395",
+  "frozen_test_unchanged": true,
+  "production_preimage_sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+  "production_sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106",
+  "public_actual_uid1001_silent_hello": "UNRUN/remaining; connect outer AST is source qualification only, no synthetic peer/auth substitution",
+  "read_frame_ast_sha256": "d837aa2adc4c0900125d8937439a063a3ca4b3ed48cd022531bb2836c03c8b19",
+  "scope": "No changes to params/defaults/wire/rate/peer/custody/nonce/clock/timeout values/test oracle or any other source.",
+  "selectors_packet_sha256": "8d95703852ec55a6cb71ccf600bc328b131e64c1908ffa4ef96b501c6503631e",
+  "static": [
+    {
+      "file": "repair-static-check.json",
+      "sha256": "c43295d6c0cc468c69eea470acaa62b07b5f26b44b3bd7b8191ebb6dc961885e"
+    },
+    {
+      "file": "repair-static-format.json",
+      "sha256": "33055606c2272dd11bf88ab7176def409fc7a0b126df298e70a8b3659c41bd56"
+    },
+    {
+      "file": "repair-static-mypy.json",
+      "sha256": "21191c826ce92ac59893206e93e76bad07e1aefa8f06e0077b111c30999f8af8"
+    }
+  ],
+  "status": "STATIC_READY_FOR_ROOT_NATIVE_QUALIFICATION",
+  "utf8_lf": true
+}

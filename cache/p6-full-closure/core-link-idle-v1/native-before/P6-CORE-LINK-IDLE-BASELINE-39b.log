@@ -1,0 +1,176 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline ___
+
+reader = <StreamReader eof transport=<_SelectorSocketTransport closed fd=15>>
+seconds = 0.25
+
+    async def _read_frame(reader: asyncio.StreamReader, seconds: float) -> bytes:
+        # One whole-frame wall deadline; no per-byte/header/body timeout reset.
+        async with asyncio.timeout(seconds):
+>           header = await reader.readexactly(FRAME_HEADER_BYTES)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/trader_harness/supervisor/link.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/streams.py:786: in readexactly
+    await self._wait_for_data('readexactly')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <StreamReader eof transport=<_SelectorSocketTransport closed fd=15>>
+func_name = 'readexactly'
+
+    async def _wait_for_data(self, func_name):
+        """Wait until feed_data() or feed_eof() is called.
+    
+        If stream was paused, automatically resume it.
+        """
+        # StreamReader uses a future to link the protocol feed_data() method
+        # to a read coroutine. Running two read coroutines at the same time
+        # would have an unexpected behaviour. It would not possible to know
+        # which coroutine would get the next data.
+        if self._waiter is not None:
+            raise RuntimeError(
+                f'{func_name}() called while another coroutine is '
+                f'already waiting for incoming data')
+    
+        assert not self._eof, '_wait_for_data after EOF'
+    
+        # Waiting for data while paused will make deadlock, so prevent it.
+        # This is essential for readexactly(n) for case when n > self._limit.
+        if self._paused:
+            self._paused = False
+            self._transport.resume_reading()
+    
+        self._waiter = self._loop.create_future()
+        try:
+>           await self._waiter
+E           asyncio.exceptions.CancelledError
+
+/usr/local/lib/python3.14/asyncio/streams.py:556: CancelledError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_unix_idle_before_f0')
+
+    def test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline(
+        tmp_path: Path,
+    ) -> None:
+        async def run() -> None:
+            # Framing DATA only: no authenticated uid1001 peer or acknowledged client.
+            raw = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, call_request()))
+            frame_seconds = 0.25
+            idle_seconds = 1.0
+            release = asyncio.Event()
+            reading = asyncio.Event()
+            done: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+    
+            async def accept(_reader: asyncio.StreamReader, peer: asyncio.StreamWriter) -> None:
+                try:
+                    await release.wait()
+                    peer.write(raw)
+                    await peer.drain()
+                finally:
+                    peer.close()
+                    with suppress(ConnectionError):
+                        await asyncio.wait_for(peer.wait_closed(), 1)
+                    done.set_result(None)
+    
+            path = tmp_path / "idle"
+            server = await asyncio.start_unix_server(accept, path=str(path))
+            reader, writer = await asyncio.open_unix_connection(str(path))
+    
+            async def read_started() -> bytes:
+                reading.set()
+                return await _read_frame(reader, frame_seconds)
+    
+            task = asyncio.create_task(read_started())
+            try:
+                await asyncio.wait_for(reading.wait(), 2)
+                # A fixed real silence exceeds the explicit frame budget fourfold.
+                # There is no partial prefix until this interval has elapsed.
+                await asyncio.sleep(idle_seconds)
+                release.set()
+                received = await asyncio.wait_for(task, 2)
+                assert received == raw
+                frame = decode_frame(received, accept=LINK_VERBS_TO_RUNNER)
+                assert frame == LinkFrame(LinkVerb.CALL_REQUEST, call_request())
+            finally:
+                release.set()
+                if not task.done():
+                    task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+                writer.close()
+                with suppress(ConnectionError):
+                    await asyncio.wait_for(writer.wait_closed(), 1)
+                server.close()
+                await server.wait_closed()
+                await asyncio.wait_for(done, 2)
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_link_client.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_link_client.py:415: in run
+    received = await asyncio.wait_for(task, 2)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+tests/unit/brain/test_link_client.py:406: in read_started
+    return await _read_frame(reader, frame_seconds)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_harness/supervisor/link.py:115: in _read_frame
+    async with asyncio.timeout(seconds):
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Timeout [expired]>
+exc_type = <class 'asyncio.exceptions.CancelledError'>
+exc_val = CancelledError(), exc_tb = <traceback object at 0x7ef812163980>
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool | None:
+        assert self._state in (_State.ENTERED, _State.EXPIRING)
+    
+        if self._timeout_handler is not None:
+            self._timeout_handler.cancel()
+            self._timeout_handler = None
+    
+        if self._state is _State.EXPIRING:
+            self._state = _State.EXPIRED
+    
+            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+                # Since there are no new cancel requests, we're
+                # handling this.
+                if issubclass(exc_type, exceptions.CancelledError):
+>                   raise TimeoutError from exc_val
+E                   TimeoutError
+
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: TimeoutError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline
+1 failed in 1.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:10:30.984431+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76576, "steps": {"snapshot": {"exit": 0, "seconds": 24.8, "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}", "files": 1891, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline", "kind": "failed", "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6", "lines": ["E           asyncio.exceptions.CancelledError", "E                   TimeoutError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline
+RED P6-CORE-LINK-IDLE-BASELINE-39b: pytest-B: 3 finding(s)

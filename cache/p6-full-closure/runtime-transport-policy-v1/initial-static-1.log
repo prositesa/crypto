@@ -1,0 +1,379 @@
+implicit-namespace-package: File `deploy\router\brain_runtime_policy.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> deploy\router\brain_runtime_policy.py:1:1
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> deploy\router\brain_runtime_policy.py:14:29
+   |
+12 | import os
+13 | import stat
+14 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+15 | from contextlib import contextmanager
+16 | from dataclasses import asdict, dataclass, fields
+   |
+help: Move into type-checking block
+
+suppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`
+   --> deploy\router\brain_runtime_policy.py:314:9
+    |
+312 |           ):
+313 |               raise RuntimePolicyError("RUNTIME_POLICY_TEMP_CHANGED")
+314 | /         try:
+315 | |             os.link(
+316 | |                 name,
+317 | |                 PUBLIC_PATH.name,
+318 | |                 src_dir_fd=directory,
+319 | |                 dst_dir_fd=directory,
+320 | |                 follow_symlinks=False,
+321 | |             )
+322 | |         except FileExistsError:
+323 | |             # Another IMAGE root publisher may have won. Never replace its entry.
+324 | |             pass
+    | |________________^
+325 |       finally:
+326 |           try:
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\brain_runtime_policy.py:346:9
+    |
+344 |             elif existing != data:
+345 |                 raise RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
+346 |         return PUBLIC_PATH
+    |         ^^^^^^^^^^^^^^^^^^
+347 |     except OSError:
+348 |         raise RuntimePolicyError("RUNTIME_POLICY_PUBLISH_FAILED") from None
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> deploy\router\supervisor_image.py:801:9
+    |
+799 |     if __package__ == "deploy.router":
+800 |         # Namespace use is for development/tests; standalone IMAGE loads held bytes below.
+801 |         from deploy.router import brain_runtime_policy
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+802 |
+803 |         return cast("RuntimePolicyModule", brain_runtime_policy)
+    |
+
+yoda-conditions: [*] Yoda condition detected
+  --> tests\unit\deploy\test_brain_runtime_policy.py:60:12
+   |
+58 |     assert len(settings.encode()) <= 4096
+59 |     assert policy.decode(settings.encode()) == settings
+60 |     assert policy.PUBLIC_PATH == Path("/run/brain/runtime-policy.json")
+   |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |     assert set(json.loads(settings.encode())) == set(_EXPECTED)
+62 |     with pytest.raises(FrozenInstanceError):
+   |
+   |
+59 |     assert policy.decode(settings.encode()) == settings
+   -     assert policy.PUBLIC_PATH == Path("/run/brain/runtime-policy.json")
+60 +     assert Path("/run/brain/runtime-policy.json") == policy.PUBLIC_PATH
+61 |     assert set(json.loads(settings.encode())) == set(_EXPECTED)
+   |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+  --> tests\unit\deploy\test_brain_runtime_policy.py:63:9
+   |
+61 |     assert set(json.loads(settings.encode())) == set(_EXPECTED)
+62 |     with pytest.raises(FrozenInstanceError):
+63 |         setattr(settings, "core_frame_timeout_ms", 1)
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+   |
+62 |     with pytest.raises(FrozenInstanceError):
+   -         setattr(settings, "core_frame_timeout_ms", 1)
+63 +         settings.core_frame_timeout_ms = 1
+64 |
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\deploy\test_brain_runtime_policy.py:69:57
+   |
+67 | def test_non_native_or_unbounded_values_refuse_before_projection(value: object) -> None:
+68 |     raw = {**_EXPECTED, "core_frame_timeout_ms": value}
+69 |     with pytest.raises(policy.RuntimePolicyError, match="RUNTIME_POLICY_(SCHEMA|VALUE)_REFUSED"):
+   |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+70 |         policy.decode(_canonical(raw))
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+  --> tests\unit\deploy\test_brain_runtime_policy.py:84:57
+   |
+82 | )
+83 | def test_concrete_helper_budgets_keep_existing_300_second_ceiling(name: str) -> None:
+84 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_VALUE_REFUSED$"):
+   |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+85 |         policy.decode(_canonical({**_EXPECTED, name: 300_001}))
+86 |     assert (
+   |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:115:57
+    |
+113 | )
+114 | def test_unknown_duplicate_noncanonical_or_oversized_data_is_closed(payload: bytes) -> None:
+115 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_SCHEMA_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+116 |         policy.decode(payload)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:194:57
+    |
+192 |     actual = tmp_path.lstat()
+193 |     assert stat.S_IMODE(actual.st_mode) == 0o700
+194 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PARENT_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+195 |         policy._directory(actual, parent=True)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:199:57
+    |
+198 | def test_actual_nonregular_metadata_is_refused_before_read(tmp_path: Path) -> None:
+199 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_FILE_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 |         policy._file(tmp_path.lstat())
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_runtime_policy.py:306:5
+    |
+304 |     info = target.lstat()
+305 |     assert info.st_uid == info.st_gid == 0
+306 |     assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o444
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+307 |     assert info.st_nlink == 1
+308 |     assert target.read_bytes() == _canonical(_EXPECTED)
+    |
+help: Break down assertion into multiple parts
+    |
+305 |     assert info.st_uid == info.st_gid == 0
+    -     assert stat.S_ISREG(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o444
+306 +     assert stat.S_ISREG(info.st_mode)
+307 +     assert stat.S_IMODE(info.st_mode) == 0o444
+308 |     assert info.st_nlink == 1
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:327:57
+    |
+325 |     _put(target, different)
+326 |     before = target.lstat()
+327 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_EXISTING_MISMATCH$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+328 |         policy.publish()
+329 |     assert target.read_bytes() == different
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:340:57
+    |
+338 |     _put(sentinel, policy.defaults().encode())
+339 |     target.symlink_to(sentinel)
+340 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PUBLISH_FAILED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+341 |         policy.publish()
+342 |     assert target.is_symlink() and sentinel.read_bytes() == policy.defaults().encode()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_runtime_policy.py:342:5
+    |
+340 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PUBLISH_FAILED$"):
+341 |         policy.publish()
+342 |     assert target.is_symlink() and sentinel.read_bytes() == policy.defaults().encode()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+343 |     target.unlink()
+344 |     os.mkfifo(target, 0o444)
+    |
+help: Break down assertion into multiple parts
+    |
+341 |         policy.publish()
+    -     assert target.is_symlink() and sentinel.read_bytes() == policy.defaults().encode()
+342 +     assert target.is_symlink()
+343 +     assert sentinel.read_bytes() == policy.defaults().encode()
+344 |     target.unlink()
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:345:57
+    |
+343 |     target.unlink()
+344 |     os.mkfifo(target, 0o444)
+345 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_FILE_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+346 |         policy.publish()
+347 |     assert stat.S_ISFIFO(target.lstat().st_mode)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:350:57
+    |
+348 |     target.unlink()
+349 |     os.link(sentinel, target)
+350 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_FILE_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+351 |         policy.publish()
+352 |     assert target.lstat().st_nlink == 2
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:356:57
+    |
+354 |     _put(target, policy.defaults().encode())
+355 |     os.chown(target, _UNPRIVILEGED_UID, _UNPRIVILEGED_UID, follow_symlinks=False)
+356 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_FILE_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+357 |         policy.publish()
+358 |     assert target.lstat().st_uid == _UNPRIVILEGED_UID
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:361:57
+    |
+359 |     target.unlink()
+360 |     root.chmod(0o755)
+361 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PARENT_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+362 |         policy.publish()
+363 |     assert not target.exists()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:368:57
+    |
+366 |     alias.symlink_to(root, target_is_directory=True)
+367 |     patch.setattr(policy, "PUBLIC_PATH", alias / target.name)
+368 |     with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PATH_REFUSED$"):
+    |                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+369 |         policy.publish()
+370 |     assert not target.exists()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+os-replace: [*] `os.replace()` should be replaced by `Path.replace()`
+   --> tests\unit\deploy\test_brain_runtime_policy.py:384:9
+    |
+382 |         successor = target.with_name("replacement")
+383 |         _put(successor, policy.defaults().encode())
+384 |         os.replace(successor, target)
+    |         ^^^^^^^^^^
+help: Replace with `Path(...).replace(...)`
+    |
+383 |         _put(successor, policy.defaults().encode())
+    -         os.replace(successor, target)
+384 +         Path(successor).replace(target)
+385 |
+    |
+
+function-uses-loop-variable: Function definition does not bind loop variable `case`
+   --> tests\unit\deploy\test_brain_runtime_policy.py:400:33
+    |
+398 |             if not fired:
+399 |                 fired = True
+400 |                 _mutate(target, case)
+    |                                 ^^^^
+401 |             return result
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:405:65
+    |
+403 |         with patch.context() as scheduled:
+404 |             scheduled.setattr(os, "read", read_then_mutate)
+405 |             with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_FILE_CHANGED$"):
+    |                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+406 |                 policy.load()
+407 |         assert fired is True
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:427:61
+    |
+425 |     with patch.context() as scheduled:
+426 |         scheduled.setattr(os, "write", fail_after_partial_write)
+427 |         with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_PUBLISH_FAILED$"):
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+428 |             policy.publish()
+429 |     assert wrote is True
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_runtime_policy.py:430:5
+    |
+428 |             policy.publish()
+429 |     assert wrote is True
+430 |     assert not target.exists() and not list(root.iterdir())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+431 |     original_link = os.link
+432 |     winner = replace(policy.defaults(), control_queue_size=1).encode()
+    |
+help: Break down assertion into multiple parts
+    |
+429 |     assert wrote is True
+    -     assert not target.exists() and not list(root.iterdir())
+430 +     assert not target.exists()
+431 +     assert not list(root.iterdir())
+432 |     original_link = os.link
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_runtime_policy.py:440:61
+    |
+438 |     with patch.context() as scheduled:
+439 |         scheduled.setattr(os, "link", insert_winner)
+440 |         with pytest.raises(policy.RuntimePolicyError, match="^RUNTIME_POLICY_EXISTING_MISMATCH$"):
+    |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+441 |             policy.publish()
+442 |     assert target.read_bytes() == winner
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> tests\unit\deploy\test_brain_runtime_policy.py:461:16
+    |
+459 |                     os._exit(0)
+460 |             os._exit(1)
+461 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+462 |             os._exit(2)
+463 |     assert os.waitpid(pid, 0) == (pid, 0)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_brain_runtime_policy.py:464:5
+    |
+462 |             os._exit(2)
+463 |     assert os.waitpid(pid, 0) == (pid, 0)
+464 |     assert not target.exists() and not list(root.iterdir())
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+465 |     return ["actual_nonroot_uid_refused_before_publication"]
+    |
+help: Break down assertion into multiple parts
+    |
+463 |     assert os.waitpid(pid, 0) == (pid, 0)
+    -     assert not target.exists() and not list(root.iterdir())
+464 +     assert not target.exists()
+465 +     assert not list(root.iterdir())
+466 |     return ["actual_nonroot_uid_refused_before_publication"]
+    |
+
+Found 29 errors.
+[*] 7 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,127 @@
+{
+  "claim": "d1fbf124b",
+  "contract_defaults_match_test_data_bytes": true,
+  "helper_writer_fields_and_constants_ast_match": true,
+  "helper_writer_schema_observed": {
+    "bytes": 12393,
+    "sha256": "c28af2b0e0f974795c5618a970e28fdc495af64e0c8561b790926614e8cf6774"
+  },
+  "inputs": {
+    "contract-defaults.json": {
+      "bytes": 346,
+      "sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "contract-scope.json": {
+      "bytes": 2105,
+      "sha256": "15d10a307d7b0c3d7c72bcb25c9c0980f9530298826892b6d09ab5bc65337eb6"
+    },
+    "pyproject.toml": {
+      "bytes": 40388,
+      "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+    },
+    "src/trader_safebox/attestd/runtime.py": {
+      "bytes": 18957,
+      "sha256": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98"
+    }
+  },
+  "native_root_entrypoint": "tests.safebox.attestd.test_transport_policy --root-policy (ROOT native owner only; not executed)",
+  "preimage": "both leased paths confirmed absent before first source edit; new additive files only",
+  "production_imports": [
+    "__future__",
+    "hashlib",
+    "json",
+    "os",
+    "stat",
+    "sys",
+    "contextlib",
+    "dataclasses",
+    "pathlib",
+    "typing",
+    "collections.abc"
+  ],
+  "reserved_request_parametrize_absent": true,
+  "selectors": [
+    {
+      "ast_sha256": "dba91403c38bdb361f797dfc8c664e46bc663007bdf72b80d3d4f81db9c47417",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_pure_data_codec_preserves_all_ten_fields_without_granting_custody"
+    },
+    {
+      "ast_sha256": "beb9ee480ce3dd56ffd4bfe571e2a2c65f134dd6c940e7d1f5a3d78b5fefa9bf",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_production_reader_has_no_caller_path_defaults_or_runtime_ports"
+    },
+    {
+      "ast_sha256": "8863057ac243e4b2d546998b35d7378a1f7ec6814a45f52898172f46658eb94c",
+      "cases_static": 80,
+      "parameters": [
+        "field",
+        "value"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_every_integer_rejects_wrong_type_nonpositive_and_overflow"
+    },
+    {
+      "ast_sha256": "1b5204a0b5a59dab88a88463e8f9826e00dce574978f94f29a050ac9a05311b8",
+      "cases_static": 5,
+      "parameters": [
+        "field"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_existing_helper_and_version_ceiling_is_preserved"
+    },
+    {
+      "ast_sha256": "940b01ee6d0d4439c08f9bba6635777dc14aca1044631687ef04e89adfe09c35",
+      "cases_static": 5,
+      "parameters": [
+        "field"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_other_fields_use_actual_int64_limit_without_invented_human_caps"
+    },
+    {
+      "ast_sha256": "9ad187c72d8c4231230d131b1deb19c00a34ad3aa076f54b265da114973e3d92",
+      "cases_static": 10,
+      "parameters": [
+        "field"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_missing_field_is_not_filled_by_a_default"
+    },
+    {
+      "ast_sha256": "9e8c48a67cdee9c5f7b001c866f59e4ce511aadc94fbb650cc8c5222d93a6b06",
+      "cases_static": 7,
+      "parameters": [
+        "field"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_foreign_authority_or_execution_fields_are_never_accepted"
+    },
+    {
+      "ast_sha256": "8d8a4de81fe5959ade126cb864066589246c57ecf889a07c0ebf4679e56f6b4d",
+      "cases_static": 4,
+      "parameters": [
+        "value"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_format_is_exact_and_versioned"
+    },
+    {
+      "ast_sha256": "528024021fd0627c3b34179267fa6e776e77ebb3fc0b426a172704f72840004f",
+      "cases_static": 18,
+      "parameters": [
+        "data"
+      ],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_malformed_duplicate_nonascii_and_noncanonical_bytes_are_refused"
+    },
+    {
+      "ast_sha256": "492e37f0bc96eb0e07fa0375f802adfb0b290b5b55f5304f27c12b100d7b30e1",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_actual_nonroot_owned_file_cannot_supply_production_budgets"
+    },
+    {
+      "ast_sha256": "abeac4b8e92a8c85d220ab958acbe5ba77f7b5957faddc3dd1e2332ac70562bf",
+      "cases_static": 1,
+      "parameters": [],
+      "selector": "tests/safebox/attestd/test_transport_policy.py::test_ordinary_cohort_cannot_run_the_root_custody_fixture"
+    }
+  ],
+  "static_case_count": 133
+}

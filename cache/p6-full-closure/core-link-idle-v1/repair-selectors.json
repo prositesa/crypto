@@ -1,0 +1,57 @@
+{
+  "claim": "fc5367dba",
+  "node_validation": "parsed current frozen source AST only; test imports/native collection not run",
+  "nodes": {
+    "test_actual_partial_frame_has_one_bounded_deadline": {
+      "ast_sha256": "bf251e86891aba7913a9b9a68618650a7311cc096d3f2dfcaa7e9e6831863eb0",
+      "end_line": 281,
+      "line": 275,
+      "literal_parametrize_ids": [
+        "header",
+        "body"
+      ]
+    },
+    "test_actual_unix_eof_and_truncation_never_make_a_frame": {
+      "ast_sha256": "0660dbd849798de9b54a4136820f28e64a648b2b23ef86dd9c3f1a6a10b218d0",
+      "end_line": 257,
+      "line": 246,
+      "literal_parametrize_ids": [
+        "eof",
+        "partial-header",
+        "partial-body"
+      ]
+    },
+    "test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline": {
+      "ast_sha256": "322928158c611dcfd4d89907830e86615157d18bc1dc140d9973902e88a6f6a8",
+      "end_line": 431,
+      "line": 377,
+      "literal_parametrize_ids": null
+    },
+    "test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body": {
+      "ast_sha256": "2d05614c13897c1173314c2b8499653eec2b573a3e9eef0780df2293599a94f6",
+      "end_line": 271,
+      "line": 260,
+      "literal_parametrize_ids": null
+    },
+    "test_native_read_cancellation_is_not_converted_to_a_frame": {
+      "ast_sha256": "7592851d4ec73ada8cca598813d01e2e0ae251e392d85c33770903682b4c7947",
+      "end_line": 293,
+      "line": 284,
+      "literal_parametrize_ids": null
+    }
+  },
+  "production_sha256": "f75ed58a50b850b68ad7ea9233b7b68bd16c590ae4885ec102358269dda63106",
+  "purpose": "previous failed idle node plus concretely affected partial prefix/body, cancellation, EOF/truncation and oversized-length negative controls only",
+  "reserved_parametrize_request_names": [],
+  "selectors": [
+    "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+    "tests/unit/brain/test_link_client.py::test_actual_partial_frame_has_one_bounded_deadline[header]",
+    "tests/unit/brain/test_link_client.py::test_actual_partial_frame_has_one_bounded_deadline[body]",
+    "tests/unit/brain/test_link_client.py::test_native_read_cancellation_is_not_converted_to_a_frame",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame[eof]",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame[partial-header]",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame[partial-body]",
+    "tests/unit/brain/test_link_client.py::test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body"
+  ],
+  "test_sha256": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395"
+}

@@ -1,0 +1,83 @@
+{
+  "head": "fc82629507c7d2451b367dfc9c4f73f05df26125",
+  "archive_sha256": "d096daed3ff546be3701a7f9695408cbf7d8a9335af305db67156b97eb2e6ce9",
+  "file_count": 1891,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? deploy/router/brain_runtime_policy.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CORE-LINK-IDLE-REPAIR-fc8-v2",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+    "tests/unit/brain/test_link_client.py::test_actual_partial_frame_has_one_bounded_deadline",
+    "tests/unit/brain/test_link_client.py::test_native_read_cancellation_is_not_converted_to_a_frame",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame",
+    "tests/unit/brain/test_link_client.py::test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-link-idle-v1\\native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CORE-LINK-IDLE-REPAIR-fc8-v2",
+    "--",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+    "tests/unit/brain/test_link_client.py::test_actual_partial_frame_has_one_bounded_deadline",
+    "tests/unit/brain/test_link_client.py::test_native_read_cancellation_is_not_converted_to_a_frame",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame",
+    "tests/unit/brain/test_link_client.py::test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 39.12933789996896,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CORE-LINK-IDLE-REPAIR-fc8-v2",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T10:33:57.548209+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 71608,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.6,
+        "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}",
+        "files": 1891,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 4.2,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "404ccf1fa11033c9ac91d5f2e4d7fc5e7762c4f812c960c9f7c1434fa9e5560a"
+}

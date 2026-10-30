@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline tests/unit/brain/test_link_client.py::test_actual_partial_frame_has_one_bounded_deadline tests/unit/brain/test_link_client.py::test_native_read_cancellation_is_not_converted_to_a_frame tests/unit/brain/test_link_client.py::test_actual_unix_eof_and_truncation_never_make_a_frame tests/unit/brain/test_link_client.py::test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body
+........                                                                 [100%]
+8 passed in 1.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:33:57.548209+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 71608, "steps": {"snapshot": {"exit": 0, "seconds": 23.6, "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}", "files": 1891, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 4.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 8}, "deselected": 0, "failures": [], "skips": {}}}}}

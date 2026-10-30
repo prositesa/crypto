@@ -1,0 +1,87 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-review/test_si6_mutants.py -s -rA -p no:randomly
+BASELINE: ........................................................................ [ 50%]
+.......................................................................  [100%]
+143 passed in 3.26s
+.M01_b1a_grace_le KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b1_does_not_fire_at_9_9s_and_fires_at_10s[BINANCE]']
+.M02_b1c_15s_gt KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_the_mark_through_s_star_for_15s_gives_a_reduce_only_close']
+.M03_lock_suppresses_every_event KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_mutation_b1_still_fires_on_expired_under_the_replace_lock']
+.M04_b1_uses_declared_stop KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_a_break_even_stop_cancelled_by_the_venue_gives_gps_at_the_entry[BINANCE]']
+.M05_b1a_no_core_stop_not_s1 KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b1_a_with_no_core_stop_request_is_s1']
+.M06_read_whole_close_in_flight_ignored KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_a_whole_position_close_in_flight_means_no_fire']
+.M07_b2_kraken_market_from_attempt_2 KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b2_on_kraken_is_an_ioc_on_every_attempt_repriced_from_the_fresh_mark']
+.M08_b2_scope_ignored KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_mutation_b2_never_touches_a_foreign_position_or_another_venue']
+.M09_b3_s1 KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b3_trims_ten_positions_by_the_smallest_quantities_never_closing_a_savable_one']
+.M10_b4_no_10s_apart KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b4_fires_on_two_reads_10s_apart_with_4161_and_an_unchanged_liquidation_price']
+.M11_b4_adds_not_blocked KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b4_fires_on_two_reads_10s_apart_with_4161_and_an_unchanged_liquidation_price']
+.M12_read_failed_keeps_off_3600s KILLED ['FAILED tests/safebox/guard/test_permissions.py::test_bybit_5xx_for_1800s_blocks_only_bybit_then_an_off_read_clears_it']
+.M13_401_transient KILLED ['FAILED tests/safebox/guard/test_permissions.py::test_transport_failures_are_read_failed_and_auth_is_refused']
+.M14_resume_survives_new_on KILLED ['FAILED tests/safebox/guard/test_permissions.py::test_a_second_on_after_the_tap_blocks_all_again']
+.M15_foreign_leverage_categorical KILLED ['FAILED tests/safebox/guard/test_leverage_canary.py::test_a_foreign_account_config_update_gives_leverage_changed_and_a_position_read']
+.M16_guard_lane_cap_ignored KILLED ['FAILED tests/safebox/guard/test_view_facts.py::test_mutation_the_guard_lane_caps_binance_at_240_a_minute']
+.M17_deposit_counted_at_once KILLED ['FAILED tests/safebox/guard/test_view_facts.py::test_mutation_a_deposit_is_held_back_until_classified_and_never_counted_as_pnl']
+.M18_resting_orders_dropped KILLED ['FAILED tests/safebox/guard/test_leverage_canary.py::test_a_leverage_write_with_a_resting_entry_is_refused_setting_not_flat']
+.M19_unrestored_after_one_read SURVIVED []
+FM20_b1a_second_read_while_pending KILLED ['FAILED tests/safebox/guard/test_backstops.py::test_b1_fires_after_exactly_one_confirming_read']
+.
+=================================== FAILURES ===================================
+_____________ test_mutant_is_killed[M19_unrestored_after_one_read] _____________
+
+name = 'M19_unrestored_after_one_read'
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_is_killed_M19_unre0')
+
+    @pytest.mark.parametrize("name", sorted(MUTANTS))
+    def test_mutant_is_killed(name: str, tmp_path: Path) -> None:
+        relative, old, new = MUTANTS[name]
+        path = ROOT / relative
+        original = path.read_bytes()
+        text = original.decode()
+        assert text.count(old) == 1, f"{name}: the original text occurs {text.count(old)} times"
+        for cache in path.parent.glob("__pycache__"):
+            for item in cache.glob(path.stem + ".*.pyc"):
+                item.unlink()
+        try:
+            path.write_bytes(text.replace(old, new).encode())
+            result = _child(tmp_path)
+        finally:
+            path.write_bytes(original)
+        assert _sha(path.read_bytes()) == _sha(original), f"{name}: not restored byte-exact"
+        lines = [line for line in result.stdout.splitlines() if line.startswith(("FAILED", "ERROR"))]
+        killed = result.returncode != 0
+        print(name, "KILLED" if killed else "SURVIVED", lines[:2])
+>       assert killed, f"SURVIVED {name}"
+E       AssertionError: SURVIVED M19_unrestored_after_one_read
+E       assert False
+
+.tmp-review/test_si6_mutants.py:172: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED .tmp-review/test_si6_mutants.py::test_baseline_passes
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M01_b1a_grace_le]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M02_b1c_15s_gt]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M03_lock_suppresses_every_event]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M04_b1_uses_declared_stop]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M05_b1a_no_core_stop_not_s1]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M06_read_whole_close_in_flight_ignored]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M07_b2_kraken_market_from_attempt_2]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M08_b2_scope_ignored]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M09_b3_s1]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M10_b4_no_10s_apart]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M11_b4_adds_not_blocked]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M12_read_failed_keeps_off_3600s]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M13_401_transient]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M14_resume_survives_new_on]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M15_foreign_leverage_categorical]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M16_guard_lane_cap_ignored]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M17_deposit_counted_at_once]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M18_resting_orders_dropped]
+PASSED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M20_b1a_second_read_while_pending]
+FAILED .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M19_unrestored_after_one_read]
+1 failed, 20 passed in 74.87s (0:01:14)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:32:29.183075+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65480, "steps": {"snapshot": {"exit": 0, "seconds": 54.1, "tail": "{\"files\": 1772, \"directories\": 171, \"skipped\": 0}", "files": 1772, "directories": 171, "skipped": 0}, "install": {"exit": 0, "seconds": 4.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 76.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 20}, "deselected": 0, "failures": [{"id": ".tmp-review/test_si6_mutants.py::test_mutant_is_killed[M19_unrestored_after_one_read]", "kind": "failed", "fingerprint": "df5bbd702a35e7fa86bdaca4340a4742e46bebf7dc804bbf0a0945c9eb654bca", "lines": ["E       AssertionError: SURVIVED M19_unrestored_after_one_read", "E       assert False"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-review/test_si6_mutants.py::test_mutant_is_killed[M19_unrestored_after_one_read]
+RED si6-review-mut: pytest-B: 2 finding(s)
+exit=1

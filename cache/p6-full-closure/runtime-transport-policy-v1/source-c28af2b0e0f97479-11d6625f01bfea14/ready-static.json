@@ -1,0 +1,118 @@
+{
+  "affected_old_selector": "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+  "claim": "d1fbf124b",
+  "effective_plans": {
+    "Brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+  },
+  "exact_old_AST_after_removing_only_flags_and_publication_call": true,
+  "file_identity_excludes_only_atime": true,
+  "fixed_runtime_defaults_match_ROOT_contract": true,
+  "format_ruff_mypy": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "deploy/router/brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runtime-transport-policy-v1\\ruff",
+        "deploy/router/brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runtime-transport-policy-v1\\mypy",
+        "deploy/router/brain_runtime_policy.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "native_or_provider_executed_by_worker": false,
+  "old_full_suite_replay_requested": false,
+  "old_image_functions_only_changed": [
+    "brain_services",
+    "run_brain_services"
+  ],
+  "old_image_tests_whole_bytes_unchanged": true,
+  "ordinary_literal_cases": 35,
+  "ordinary_selectors": [
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_fixed_policy_has_exact_finite_schema_and_canonical_bytes",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_non_native_or_unbounded_values_refuse_before_projection",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_concrete_helper_budgets_keep_existing_300_second_ceiling",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_unknown_duplicate_noncanonical_or_oversized_data_is_closed",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_actual_brain_service_argv_uses_exact_existing_five_required_flags",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_version_wrapper_forwards_only_same_protected_policy_budgets_and_explicit_selection",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_actual_wrong_directory_mode_is_refused_without_metadata_fabrication",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_actual_nonregular_metadata_is_refused_before_read",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_missing_protected_policy_never_falls_back_or_starts_version_probe",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_ssh_only_held_composition_never_publishes_policy_or_opens_attestd_listener"
+  ],
+  "production_release_accepted": false,
+  "remaining": [
+    "ROOT native new/affected qualification and same integrated review",
+    "ROOT packaging/Docker/router allowlist/MANIFEST/grants integration",
+    "Separate SafeBox fixed protected reader and actual2budget RuntimeInputs composition",
+    "Actual startup observer caller still needs genuine provider/model selection and helper readiness",
+    "Missing genuine trusted ports/account producer/SI7/SI9/Core projection remain HELD",
+    "Local600 plan vs currentCALL300 debt preserved, not qualified or relaxed"
+  ],
+  "reserved_request_parameter_names": [],
+  "root_expected_control_counts": {
+    "atomic": 3,
+    "custody": 2,
+    "existing": 1,
+    "mutation": 3,
+    "nonroot": 1,
+    "publish": 2
+  },
+  "root_expected_status": "ROOT_RUNTIME_POLICY_PASS",
+  "root_fixture_cleanup_required": true,
+  "root_fixture_prefix": "/run/brain-runtime-policy-fixture-",
+  "root_native_cases": [
+    "publish",
+    "existing",
+    "custody",
+    "mutation",
+    "atomic",
+    "nonroot"
+  ],
+  "root_native_command": "python -m tests.unit.deploy.test_brain_runtime_policy --root-native-runtime-policy <case>",
+  "root_publish_before_listener_and_children": true,
+  "source": {
+    "deploy/router/brain_runtime_policy.py": "c28af2b0e0f974795c5618a970e28fdc495af64e0c8561b790926614e8cf6774",
+    "deploy/router/supervisor_image.py": "11d6625f01bfea1435bea6b82055d4c8bf74ca38f7271d5b2d4609e9e715b54c",
+    "tests/unit/deploy/test_brain_runtime_policy.py": "07ccdb4f3bdda8d081d66d647452e9be02cbb08a5e3b2b8a43abc415f3fee6dc"
+  },
+  "status": "STATIC_FROZEN_READY_NOT_NATIVE_ACCEPTANCE",
+  "unchanged_inputs": {
+    "contract-defaults.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739",
+    "contract-scope.json": "15d10a307d7b0c3d7c72bcb25c9c0980f9530298826892b6d09ab5bc65337eb6",
+    "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "tests/unit/deploy/test_brain_image.py": "05aa91e3f3d3e910812c6086cd3fa370516595e32abc3b720c63bf25fe948d46"
+  }
+}

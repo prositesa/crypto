@@ -1,19 +1,19 @@
 {
-  "status": "OPEN_OBSERVATION_ATIME_CONTEXT_WINDOWS_AND_FINAL_INTEGRATION",
-  "at_utc": "2026-10-30T09:11:14.307482+00:00",
+  "status": "OPEN_CORE_LINK_IDLE_AND_PHASE_ACCEPTANCE",
+  "at_utc": "2026-10-30T10:13:27.901597+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
-  "scope": "Same continuing independent Phase6 integrated batch: original five repairs, IR06 repair, new attestd and runner startup, SI6A durable receiver/client, offline context producer and actual full x86 offline release fixture. Source review uses committed Git objects only; active Windows two-file WIP excluded.",
-  "reviewed_source_head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
-  "observed_tip": "dfab36e3a1ed55d02a59921818fe75bfd2ba632a",
+  "scope": "Same continuing independent Phase6 integrated batch on committed2a6: original five and IR06 retained, IR07 repaired with causal native evidence, Windows full-handle metadata/context qualified, ordinary main dependency union and actual inputs qualified. Newly confirmed major Core-link idle/frame timer remains OPEN. No source/native/Git changes by reviewer.",
+  "reviewed_source_head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
+  "observed_tip": "fc5367dba53ae7705d801433cfd83a051b43d8c9",
   "source_pins": {
     "deploy/router/.dockerignore": "0a2bedc308091262f9d9e2f32e2f2f1763d4817d52db92e126e242cc2199073c",
     "deploy/router/Dockerfile": "729ce29fc57d3082e6b7def2aa6c7058064129b8832fcc82132d605de61c55e3",
     "deploy/router/README.md": "5b23f52b7d68d601546be110ad0a41721603b3213e45159cb0564d9f39cf3a76",
     "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
-    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
-    "scripts/deploy/build_image_context.py": "ef144b27ead58d0acfb31933eb7acc61ab79632b15d2582d5901d4e98e83e247",
-    "scripts/linux_gate.py": "6fc6f6052e5700e91d9678a329ca9095fc4c730ee4dce68893fb979b316364bf",
+    "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+    "scripts/deploy/build_image_context.py": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
     "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
     "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
     "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
@@ -29,9 +29,9 @@
     "tests/unit/brain/test_runner_startup.py": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
     "tests/unit/deploy/test_brain_offline_release.py": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
     "tests/unit/deploy/test_brain_root_policy.py": "c9639fe16460e4b471828efb288ae120d36790d9665d3dd3778ad887f7aa94af",
-    "tests/unit/deploy/test_brain_startup.py": "a8db1915a3da5147709f408019cd3391c82a036913f6f21832992e974aa2dd45",
+    "tests/unit/deploy/test_brain_startup.py": "207d1124a01b09f04f2abbe4e66c43faba60e2e6f063883a74e8ff590f7c016c",
     "tests/unit/deploy/test_entrypoint_static.py": "2d31e73914581aa23d2d58e206cf617c3b929128c4c914b944e7e626d9ef6a44",
-    "tests/unit/deploy/test_image_context.py": "2675fc67c68eeec1a35ea1a6e30c9334fbb09fa929ebee2f9ecf0c60a4395e0f",
+    "tests/unit/deploy/test_image_context.py": "376e4c0a7f3e464a713e882f685909286c63fcb8495b0772c2629f8f31ca287f",
     "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
     "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
     "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
@@ -51,7 +51,13 @@
     "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
     "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
     "tests/unit/deploy/test_brain_release.py": "c23821c5b7b4f0d7d4a1e3265164c695d7e9c43c69c4685523ddae66e02b9b19",
-    "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7"
+    "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7",
+    "tests/unit/config/test_defaults.py": "78cce6df914a80c9d62207dfc42a13c3d0d8e816d33efef17ed7805407fc4f62",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader/sys/service/app.py": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f",
+    "tests/unit/config/test_properties.py": "c5501b84bf47c3d611c4adc49e3262ef031010235b12f999d0f7a3c3a649e009",
+    "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8"
   },
   "issues": [
     {
@@ -212,28 +218,125 @@
       "effect": "Fail-closed availability error OBSERVATION_TARGET_CHANGED; no authority bypass. Do not inflate to blocker/major.",
       "minimal_fix": "Compare the target dev/inode/uid/gid/mode/nlink/size/mtime_ns/ctime_ns identity, excluding atime; retain actual replacement/content/custody changes as refusal.",
       "owner": "existing helper owner, TEST-FIRST claim72a7b9d6c published by ROOT",
-      "status": "OPEN_CAUSAL_NATIVE_BASELINE_AND_REPAIR_PENDING",
-      "acceptance": "No production fix or native proof credited here; same batch will qualify actual repair."
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "acceptance": "Closed causal source finding only; no provider call, production release or ARM acceptance.",
+      "repaired_source_sha256": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+      "repaired_test_sha256": "207d1124a01b09f04f2abbe4e66c43faba60e2e6f063883a74e8ff590f7c016c",
+      "repaired_lines": [
+        378,
+        381,
+        404,
+        419
+      ],
+      "reason": "Target identity excludes only atime and binds dev/inode/uid/gid/mode/nlink/size/nanosecond mtime/ctime. Actual uid1131 read advances only atime and refreshed root0444 single-link publication succeeds; content/mode/inode/symlink/removal still refuse. Exact same six controls: original1FAIL5PASS retained RED0d8e, repair6PASSad5ff950; original finding stays MINOR.",
+      "evidence": [
+        "IR07_baseline_RED",
+        "IR07_root6_PASS"
+      ]
+    },
+    {
+      "id": "P6-IR-08",
+      "severity": "MAJOR",
+      "path": "src/trader_harness/supervisor/link.py",
+      "lines": [
+        113,
+        115,
+        116,
+        269,
+        278,
+        279,
+        280
+      ],
+      "reviewed_source_sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+      "finding": "Authenticated link frame deadline starts before the first byte, so normal between-frame silence spends the frame budget and closes a healthy Core link.",
+      "causal_composition": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "lines": [
+            305,
+            317,
+            321,
+            322,
+            323
+          ],
+          "effect": "Receive stays pending immediately after HELLO and during active work. A quiet frame budget causes link refusal, pump shutdown and cancellation of an otherwise valid long-running call, or disconnects before the next ordinary cycle."
+        },
+        {
+          "path": "src/trader/sys/service/server.py",
+          "lines": [
+            633,
+            637,
+            639,
+            652
+          ],
+          "effect": "Core correctly separates bounded HELLO from first-byte application-frame budget; client is asymmetric."
+        }
+      ],
+      "owner": "existing helper owner under ROOT42863674e; same batch",
+      "status": "OPEN_CONFIRMED_SOURCE_AND_NATIVE_CAUSAL_RED_REPAIR_PENDING",
+      "evidence": [
+        "IR08_native_before_RED"
+      ],
+      "native_limit": "ActualAF_UNIX framing helper baseline39b fails1 with TimeoutError; receipt remains RED/qualifiedfalse, no public authenticated UID1001 session or repaired pass inferred.",
+      "minimal_fix": "Wait for first application-frame byte outside the frame deadline, then retain ONE unchanged aggregate remaining-header+body deadline. Preserve outer connect/HELLO timeout232-244, native peer/path/nonce/echo, caps/size checks before allocation, EOF/truncation and cancellation cleanup, rate guard and no retry. Do not substitute a giant timeout or borrow SI5 idle policy.",
+      "required_checks": [
+        "Preserve actual old-source failure and source identity before repair.",
+        "Meaningful repaired idle-positive and existing EOF/truncation/header-body aggregate deadline/oversize/cancellation controls; exact source/archive identity.",
+        "Qualify connect outer deadline remains around silent HELLO and native authentication; no idle exemption before authenticated startup."
+      ]
     }
   ],
   "new_confirmed_source_findings": [
     {
-      "id": "P6-IR-07",
-      "severity": "MINOR",
-      "path": "deploy/router/brain_startup.py",
+      "id": "P6-IR-08",
+      "severity": "MAJOR",
+      "path": "src/trader_harness/supervisor/link.py",
       "lines": [
-        355,
-        378,
-        379,
-        380
+        113,
+        115,
+        116,
+        269,
+        278,
+        279,
+        280
       ],
-      "reviewed_source_sha256": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
-      "finding": "Observation refresh compares complete stat_result; an ordinary reader of the existing root0444 observation can update atime between target snapshots, falsely refusing unchanged observation publication.",
-      "effect": "Fail-closed availability error OBSERVATION_TARGET_CHANGED; no authority bypass. Do not inflate to blocker/major.",
-      "minimal_fix": "Compare the target dev/inode/uid/gid/mode/nlink/size/mtime_ns/ctime_ns identity, excluding atime; retain actual replacement/content/custody changes as refusal.",
-      "owner": "existing helper owner, TEST-FIRST claim72a7b9d6c published by ROOT",
-      "status": "OPEN_CAUSAL_NATIVE_BASELINE_AND_REPAIR_PENDING",
-      "acceptance": "No production fix or native proof credited here; same batch will qualify actual repair."
+      "reviewed_source_sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+      "finding": "Authenticated link frame deadline starts before the first byte, so normal between-frame silence spends the frame budget and closes a healthy Core link.",
+      "causal_composition": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "lines": [
+            305,
+            317,
+            321,
+            322,
+            323
+          ],
+          "effect": "Receive stays pending immediately after HELLO and during active work. A quiet frame budget causes link refusal, pump shutdown and cancellation of an otherwise valid long-running call, or disconnects before the next ordinary cycle."
+        },
+        {
+          "path": "src/trader/sys/service/server.py",
+          "lines": [
+            633,
+            637,
+            639,
+            652
+          ],
+          "effect": "Core correctly separates bounded HELLO from first-byte application-frame budget; client is asymmetric."
+        }
+      ],
+      "owner": "existing helper owner under ROOT42863674e; same batch",
+      "status": "OPEN_CONFIRMED_SOURCE_AND_NATIVE_CAUSAL_RED_REPAIR_PENDING",
+      "evidence": [
+        "IR08_native_before_RED"
+      ],
+      "native_limit": "ActualAF_UNIX framing helper baseline39b fails1 with TimeoutError; receipt remains RED/qualifiedfalse, no public authenticated UID1001 session or repaired pass inferred.",
+      "minimal_fix": "Wait for first application-frame byte outside the frame deadline, then retain ONE unchanged aggregate remaining-header+body deadline. Preserve outer connect/HELLO timeout232-244, native peer/path/nonce/echo, caps/size checks before allocation, EOF/truncation and cancellation cleanup, rate guard and no retry. Do not substitute a giant timeout or borrow SI5 idle policy.",
+      "required_checks": [
+        "Preserve actual old-source failure and source identity before repair.",
+        "Meaningful repaired idle-positive and existing EOF/truncation/header-body aggregate deadline/oversize/cancellation controls; exact source/archive identity.",
+        "Qualify connect outer deadline remains around silent HELLO and native authentication; no idle exemption before authenticated startup."
+      ]
     }
   ],
   "input_qualification": {
@@ -510,11 +613,10 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
-    "IR07 actual causal baseline, minimal claimed repair and meaningful native negative/positive/source identity proof; then same integrated review disposition.",
-    "Actual clean Windows context preparation must qualify on exact committed repaired source; current REDs and all failed copies remain historical evidence. No acceptance from focused B10 alone.",
-    "Ordinary main64c/PR49 dependency integration, conflicts and exact actual package/grant/doc/config/lock inputs must be qualified before affected architecture checks and authoritative full gate; final source/gate review cannot preapprove future source.",
-    "Actual trusted finite RuntimeInputs and SI5 handler factory, SI7 charter owner, official active account/HOME/canary and Core installed-pin admission, SI9 confirmed publisher/monotonic reservation remain OPEN/default HELD.",
-    "Required native ARM/trader-test target P0/UID/mount/root-RO/container controls, complete authoritative phase acceptance, verified merges and required release/deployment remain OPEN. No emulated ARM or product-container tests."
+    "Fix and qualify IR08 under its current owner, preserving causal native1FAIL and all framing/authentication/cancellation/rate guards; then same integrated batch disposition.",
+    "PR49/SI5 dependency integration and actual handler factory/SI7 stored charter/SI9 confirmed publisher+monotonic sequence/account+Core install projection/finite RuntimeInputs producers remain OPEN/default HELD. Qualify each actual changed input after integration.",
+    "Build and qualify the actual program wheel/package-data migrations and operational image; isolated SafeBox offline6 does not prove program packaging or all-production startup.",
+    "Complete required native ARM/trader-test P0/UID/mount/root-RO/container controls, authoritative whole gates, final integrated source/gate review, verified merges and required release/deployment. No merge-ready or wholePhase6 acceptance."
   ],
   "historical_failures_preserved": {
     "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
@@ -531,13 +633,13 @@
     "new_reviewers": 0,
     "committed_source_only": true,
     "writes": [
-      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-2a6-ad0fd3a1.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ]
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
   "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
-  "reviewed_production_source_head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+  "reviewed_production_source_head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
   "prior_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
     "sha256": "39662a9e1e26b2f6527832bfd44abf443e5094064d064ff5be6ce34a2fb4f494",
@@ -1094,7 +1196,428 @@
       }
     }
   },
-  "continuation_input_qualification": {
+  "continuation_composition_review": [
+    "Actual attestd validates numeric UID/GID/groups, all capabilities/NoNewPrivs, real isolated venv interpreter inode/path, package/archive/MANIFEST/receipt/profile byte closure and inherited fd3 custody; UID1120 relisten/self-peer happens before READY. Runtime factory remains absent/default HELD78, explicitly no ready claim.",
+    "Runner establishes actual umask/core-dump/dumpable guard, measured root-owned observation, version/tree/age, native provider UID, random HELLO and authenticated invocation. Per-call RunnerInstallation derives only Core-requested account data; actual official account/HOME binding and sign-in/status/canary owner are still required, no authenticated CLI-account acceptance inferred.",
+    "SI6A checks admitted uid1120 lease, fixed canonical64KiB outer frames, exact chunks/full512KiB cap, first-call-id immutable storage, sbox-own receive timestamp and WAL/FULL transaction before exact ACK; progress/EOF/refusal never success. Client authenticates fixed RO socket uid1010 before bytes, binds actual installed approval identity, and refuses PA2 without its real key owner. 32KiB charter cap fits the outer frame; real stored SI7 charter owner remains absent.",
+    "Committed offline fixture uses complete current MANIFEST+lock source, public RFC8032 signer, real RO volumes and four locked x86 wheels; actual loader/OpenSSL/pip hash/RECORD/freeze, installed UID1120 isolated interpreter/import closure, restart and tamper controls remain real. Native6PASS qualifies only this x86 fixture, default startup still expected HELD78, no confirmed SI9 publisher/ARM/production-startup acceptance.",
+    "Windows context source now qualifies actual full native metadata and share-READ locking; no production-platform expansion or ARM execution. Actual two21-file contexts are reproducible and all bytes independently match saved manifest.",
+    "Ordinary dependency union retains BrainFactory/_start_brain/OwnedExchangeTime plus real ExecutionStoreRuntime/SchemaFact/journal budget/refusal lifetime, and literal config decision/type coverage from both parents. Schema logging remains metadata/preflightUNVERIFIED. Source+43/5 evidence supports this bounded integration, not a simultaneous fully authenticated production Core/runner/account lifetime.",
+    "Core link remains fatally asymmetric during application idle/long calls; IR08 is open. Outer HELLO/connect deadline must remain bounded despite any later first-byte timer repair."
+  ],
+  "open_actual_failures": [
+    {
+      "id": "P6-IR-08",
+      "severity": "MAJOR",
+      "path": "src/trader_harness/supervisor/link.py",
+      "lines": [
+        113,
+        115,
+        116,
+        269,
+        278,
+        279,
+        280
+      ],
+      "reviewed_source_sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+      "finding": "Authenticated link frame deadline starts before the first byte, so normal between-frame silence spends the frame budget and closes a healthy Core link.",
+      "causal_composition": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "lines": [
+            305,
+            317,
+            321,
+            322,
+            323
+          ],
+          "effect": "Receive stays pending immediately after HELLO and during active work. A quiet frame budget causes link refusal, pump shutdown and cancellation of an otherwise valid long-running call, or disconnects before the next ordinary cycle."
+        },
+        {
+          "path": "src/trader/sys/service/server.py",
+          "lines": [
+            633,
+            637,
+            639,
+            652
+          ],
+          "effect": "Core correctly separates bounded HELLO from first-byte application-frame budget; client is asymmetric."
+        }
+      ],
+      "owner": "existing helper owner under ROOT42863674e; same batch",
+      "status": "OPEN_CONFIRMED_SOURCE_AND_NATIVE_CAUSAL_RED_REPAIR_PENDING",
+      "evidence": [
+        "IR08_native_before_RED"
+      ],
+      "native_limit": "ActualAF_UNIX framing helper baseline39b fails1 with TimeoutError; receipt remains RED/qualifiedfalse, no public authenticated UID1001 session or repaired pass inferred.",
+      "minimal_fix": "Wait for first application-frame byte outside the frame deadline, then retain ONE unchanged aggregate remaining-header+body deadline. Preserve outer connect/HELLO timeout232-244, native peer/path/nonce/echo, caps/size checks before allocation, EOF/truncation and cancellation cleanup, rate guard and no retry. Do not substitute a giant timeout or borrow SI5 idle policy.",
+      "required_checks": [
+        "Preserve actual old-source failure and source identity before repair.",
+        "Meaningful repaired idle-positive and existing EOF/truncation/header-body aggregate deadline/oversize/cancellation controls; exact source/archive identity.",
+        "Qualify connect outer deadline remains around silent HELLO and native authentication; no idle exemption before authenticated startup."
+      ]
+    }
+  ],
+  "resolved_actual_failures": [
+    {
+      "id": "CTX-WINDOWS-METADATA",
+      "owner": "ROOT existing two-file image-context repair lease",
+      "status": "CLOSED_IN_REVIEWED_SOURCE_AND_ACTUAL_WINDOWS_DATA_CHECKS",
+      "path": "scripts/deploy/build_image_context.py",
+      "lines": [
+        233,
+        244,
+        254,
+        255
+      ],
+      "evidence": [
+        "Win32_actual_OS_controls6",
+        "Win32_B19",
+        "actual_Windows_context21"
+      ],
+      "cause": "ROOT diagnosed native Windows path-versus-FD ctime metadata disagreement. Preserve all fields; no timestamp-check waiver or fake source acceptance. Current uncommitted native Win32 repair excluded.",
+      "repaired_source_sha256": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+      "repaired_test_sha256": "376e4c0a7f3e464a713e882f685909286c63fcb8495b0772c2629f8f31ca287f",
+      "reason": "Native FILE_BASIC_INFO creation/write/change/attributes correlated with complete file identity; one real share-READ-only handle held from initial snapshot through read/postcheck. Preserves real metadata change detection; Python ctime semantic disagreement replaced by native ChangeTime, not waived. Actual6 OS refusal/positive controls, B19 and two reproducible21-file contexts on2a6 qualified."
+    }
+  ],
+  "review_history": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-2a6-ad0fd3a1.json",
+      "sha256": "ad0fd3a1fe643c6fcce60a3a96b92106eeed5caa62ea2bbdeb9b95fcafd93744",
+      "prior_status": "OPEN_OBSERVATION_ATIME_CONTEXT_WINDOWS_AND_FINAL_INTEGRATION",
+      "all_prior_failures_and_evidence_retained": true
+    }
+  ],
+  "current_continuation_evidence": {
+    "IR07_baseline_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-OBSERVATION-BASELINE-7e9\\result.json",
+      "sha256": "196be303d92e9795699c6fbffe1085e4b1890266cf0f1107891190b5a22f0a9f",
+      "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+      "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+      "file_count": 1891,
+      "state": "CONFIRMED_NATIVE_DEFECT_BASELINE",
+      "qualified": false,
+      "exit": 1,
+      "log_sha256": "0d8e16d6fec26f02c5cb3aaf7f848b07f2901f8ac4afd54dd6916395f91922ca",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "scope": "Actual native x86 Linux ROOT observation refresh causal controls only; no provider call/production release/ARM acceptance",
+      "outcomes": [
+        {
+          "case": "read",
+          "status": "ROOT_OBSERVATION_REFRESH_FAILED",
+          "production_release_accepted": false
+        },
+        {
+          "case": "content",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "mode",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "inode",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "symlink",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "removed",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        }
+      ]
+    },
+    "IR07_root6_PASS": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\native-repair\\P6-OBSERVATION-REPAIR-2a6\\result.json",
+      "sha256": "9346565e351d06389536a6f455b72bb5d5fbec564e84c2b45d4f9707cb0c3dfd",
+      "head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
+      "archive_sha256": "44f92b45d6851448362798159d278b149c7269121f84d97c12094c760f4ff325",
+      "file_count": 1891,
+      "state": "QUALIFIED_NATIVE_ROOT_REPAIR",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "ad5ff950e1d888a7007e879a86594e06b092270b053fbae39c5f9159b0985d36",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "scope": "Actual native x86 Linux ROOT observation refresh causal controls only; no provider call/production release/ARM acceptance",
+      "outcomes": [
+        {
+          "case": "read",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "content",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "mode",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "inode",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "symlink",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        },
+        {
+          "case": "removed",
+          "status": "ROOT_OBSERVATION_REFRESH_PASS",
+          "production_release_accepted": false
+        }
+      ]
+    },
+    "Win32_actual_OS_controls6": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-handle-v1\\actual-own-data-controls.json",
+      "sha256": "7cc264ddf978c4afd0e32e7cf23592e243bce25b218e22588e71fdbf7fbbd6e9",
+      "status": "ACTUAL_WINDOWS_OWN_DATA_READ_AND_NEGATIVE_CONTROLS_PASS",
+      "scope": "own new Windows input DATA plus unchanged191862 inventory; real OS controls with explicit diagnostic callbacks; no pytest/native/ARM execution/full CLI context",
+      "source_sha256_before_after": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
+      "observations": [
+        {
+          "control": "write_while_locked",
+          "exception": "PermissionError",
+          "status": "REFUSED_BY_REAL_OS",
+          "winerror": null
+        },
+        {
+          "control": "rename_while_locked",
+          "exception": "PermissionError",
+          "status": "REFUSED_BY_REAL_OS",
+          "winerror": 32
+        },
+        {
+          "control": "actual_hardlink_before_read",
+          "nlink": 2,
+          "reason": "complete regular Windows input required",
+          "status": "REFUSED"
+        },
+        {
+          "control": "write_during_native_path_correlation",
+          "primary_handle_stayed_open": true,
+          "status": "REFUSED",
+          "type": "PermissionError",
+          "winerror": null
+        },
+        {
+          "control": "rename_during_native_path_correlation",
+          "primary_handle_stayed_open": true,
+          "status": "REFUSED",
+          "type": "PermissionError",
+          "winerror": 32
+        },
+        {
+          "control": "actual_native_metadata_change_during_read",
+          "reason": "Windows frozen input changed while reading",
+          "status": "REFUSED"
+        }
+      ]
+    },
+    "Win32_actual_metadata_diagnostic": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-handle-v1\\actual-metadata-before.json",
+      "sha256": "e01c8a77e014c528f0b5439bd07b0e77ec0128abb3dbe8685263ea93c981c375",
+      "status": "ACTUAL_PYTHON_PATH_FD_CTIME_DISAGREEMENT_NATIVE_BASIC_STABLE",
+      "scope": "own Windows input DATA and metadata read only; no pytest or native/ARM execution"
+    },
+    "Win32_B19": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-WINDOWS-HANDLE-AND-OBS-GUARD-7e9-result.json",
+      "sha256": "4f4a96783b2da6f337349a3743e54df8ca213201e0015f65595cdf32121200b7",
+      "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+      "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+      "file_count": 1891,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "576ace4b3f8f66fe4a893041e2b4bfe30e4a0ba98df1a095a33f63e279760f4c",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "pytest-B": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 19
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    },
+    "actual_Windows_context21": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-observation-repair\\result.json",
+      "sha256": "b177bc4e47827ee0d8b140e1f2d136a3bdbcb153c30bc5db522e36654f4ce002",
+      "source_head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
+      "archive_sha256": "44f92b45d6851448362798159d278b149c7269121f84d97c12094c760f4ff325",
+      "file_count": 1891,
+      "qualified": true,
+      "scope": "Actual locked ARM wheel DATA, native Windows context preparation only; no wheel execution/imagebuild/install/router/target acceptance",
+      "output_count": 21,
+      "reproducible": true,
+      "files_sha256": {
+        ".dockerignore": "0a2bedc308091262f9d9e2f32e2f2f1763d4817d52db92e126e242cc2199073c",
+        "bootstrap.toml": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625",
+        "brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+        "brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+        "brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+        "brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+        "context-manifest.json": "9a43ee39c766893cd34ca27d92f3254f01ef337ebf05dde2bb25bf251b05df25",
+        "Dockerfile": "729ce29fc57d3082e6b7def2aa6c7058064129b8832fcc82132d605de61c55e3",
+        "entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+        "health.sh": "7796ffffae17fbf81d2de21e8f785b861bd2c332cb332eae3375e037cb11f369",
+        "profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+        "release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+        "sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+        "supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+        "supervisor_image.py": "3f1b70d68b0d4a22666be92e0faa6b8d9f6734dddbe4b2dcdd0f5ff1943170de",
+        "wrappers.sh": "990e780fd11f0586e69410567ca8e2ed125a8300e7f14b852c09a19ec385631c",
+        "safe-box-wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1",
+        "safe-box-wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl": "87e9ce85beb6b328ba370cc6e6aea483c92617b4c95b1d33a49297eb662bfb04",
+        "safe-box-wheels/pycparser-3.0-py3-none-any.whl": "b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992",
+        "safe-box-wheels/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+        "safe-box-wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl": "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+      },
+      "runs": [
+        {
+          "exit": 0,
+          "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-observation-repair\\context-a\n",
+          "stderr": ""
+        },
+        {
+          "exit": 0,
+          "stdout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-observation-repair\\context-b\n",
+          "stderr": ""
+        }
+      ],
+      "both_output_trees_independently_hashed": true
+    },
+    "main_integration_input_packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\selector-packet.json",
+      "sha256": "d1d660f8fd9f17d4aa0d2359c8a2c387dfb6bae136a084ce14e5ac32174466c8",
+      "status": "AST_VALIDATED_INPUT_QUALIFICATION_ONLY_NATIVE_UNRUN",
+      "source_pin_count": 90,
+      "all90_exact_to_reviewed_2a6": true,
+      "merge": {
+        "commit": "4ff151a48b0ff0f5d364ce92985571c1461cb704",
+        "merge_base": "bcb28a30ff7ad2ebabb770790cc7043a65dd57e5",
+        "parents": [
+          "dfab36e3a1ed55d02a59921818fe75bfd2ba632a",
+          "d742abe05a6e73d0771af6c061add5c1624b57c1"
+        ]
+      },
+      "causal_groups": [
+        {
+          "group": "A",
+          "reason": "Merged real ExecutionStoreRuntime and SchemaFact/budget/main refusal lifetime with retained P6 BrainFactory/_start_brain/OwnedExchangeTime. StorePort structural API unchanged; actual source/behavior inputs changed."
+        },
+        {
+          "group": "B",
+          "reason": "Registry adds four entry+five journal H keys while retaining brain keys; tests literal decision/type tables and committed export changed. Unchanged function AST is not unchanged behavior."
+        },
+        {
+          "group": "C",
+          "reason": "Real brain service/admin/market bridge and all record/invocation/wire/runner-observation hashing reach changed canonical_json._plain. BrainAdmin scope remains explicit _scope projection; new exec keys do not become brain permissions."
+        }
+      ]
+    },
+    "main_integration_B43": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-MAIN-INTEGRATION-FOCUSED-7e9-result.json",
+      "sha256": "dabd196621fcc06eab3491094a81154d445a7a41062d32281cbde9fec808a15d",
+      "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+      "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+      "file_count": 1891,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "0b81fbbe5e1ff07407775e8e0b337ba4583a43931229af768ff087f4197ba953",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "pytest-B": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 43
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    },
+    "main_integration_arch_B5": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-MAIN-INTEGRATION-ARCH-7e9-result.json",
+      "sha256": "f833f4a4fa1af0e1962a4cee6bd20b7ca6999b98cd109223cb776efaca411013",
+      "head": "7e99b2ac57939615c56a742f0d4b658a7de805a0",
+      "archive_sha256": "43dbbc2a4a03b7735f750ac2df47546eb68fbc47ae3c9c71d32992184689b609",
+      "file_count": 1891,
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "log_sha256": "4d531c4e8779669fa54bc438a72801886b8952ca54d1c137bfd78ee24fe6e1f9",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "pytest-B": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 5
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    },
+    "IR08_native_before_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-link-idle-v1\\native-before\\P6-CORE-LINK-IDLE-BASELINE-39b-result.json",
+      "sha256": "2c22f758cb60c969fcee4e8e71c5c2905de3840513a87060f85d71db50b5b2c4",
+      "head": "39b03ae870a009796a12eb926ee30d706f0d560d",
+      "archive_sha256": "2905b191ff465365e0e79d641e37fc53780760876ab14fdd8aee5aa8b3d0186f",
+      "file_count": 1891,
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "log_sha256": "adf92c0986b1707ec5c7c9ea07c698029b302a1889679890c4bd77fd62624b52",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "pytest-B": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+              "kind": "failed",
+              "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+              "lines": [
+                "E           asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "historical_b3f_input_qualification": {
     "committed_bytes_only": true,
     "active_untracked_or_WIP_source_read": false,
     "post_review_committed_paths": [
@@ -1123,30 +1646,30 @@
     "context": "B47 retained on e001 source; B10 actual affected repair/glue cohort on b09 source. Current actual Windows clean-context command remains RED; no completed native/actual proof for active newer repair.",
     "future_dependency_merge": "Current-main64c/PR49 still future. These source-input proofs do not qualify that eventual dependency merge or final batch gate."
   },
-  "continuation_composition_review": [
-    "Actual attestd validates numeric UID/GID/groups, all capabilities/NoNewPrivs, real isolated venv interpreter inode/path, package/archive/MANIFEST/receipt/profile byte closure and inherited fd3 custody; UID1120 relisten/self-peer happens before READY. Runtime factory remains absent/default HELD78, explicitly no ready claim.",
-    "Runner establishes actual umask/core-dump/dumpable guard, measured root-owned observation, version/tree/age, native provider UID, random HELLO and authenticated invocation. Per-call RunnerInstallation derives only Core-requested account data; actual official account/HOME binding and sign-in/status/canary owner are still required, no authenticated CLI-account acceptance inferred.",
-    "SI6A checks admitted uid1120 lease, fixed canonical64KiB outer frames, exact chunks/full512KiB cap, first-call-id immutable storage, sbox-own receive timestamp and WAL/FULL transaction before exact ACK; progress/EOF/refusal never success. Client authenticates fixed RO socket uid1010 before bytes, binds actual installed approval identity, and refuses PA2 without its real key owner. 32KiB charter cap fits the outer frame; real stored SI7 charter owner remains absent.",
-    "Offline context admits closed tracked source inventory and only reviewed IMAGE allowlist plus four actual hash-locked ARM wheel data files, safe publication and link/extra/mutation refusals. ARM wheel DATA validation executes no ARM binary. Windows actual stat/FD metadata disagreement is unresolved in reviewed source; active WIP not inspected.",
-    "Committed offline fixture uses complete current MANIFEST+lock source, public RFC8032 signer, real RO volumes and four locked x86 wheels; actual loader/OpenSSL/pip hash/RECORD/freeze, installed UID1120 isolated interpreter/import closure, restart and tamper controls remain real. Native6PASS qualifies only this x86 fixture, default startup still expected HELD78, no confirmed SI9 publisher/ARM/production-startup acceptance."
-  ],
-  "open_actual_failures": [
-    {
-      "id": "CTX-WINDOWS-METADATA",
-      "owner": "ROOT existing two-file image-context repair lease",
-      "status": "OPEN_ACTUAL_RED_REPAIR_WIP_NOT_REVIEWED",
-      "path": "scripts/deploy/build_image_context.py",
-      "lines": [
-        233,
-        244,
-        254,
-        255
-      ],
-      "evidence": [
-        "context_actual_Windows_original_RED",
-        "context_actual_Windows_current_RED"
-      ],
-      "cause": "ROOT diagnosed native Windows path-versus-FD ctime metadata disagreement. Preserve all fields; no timestamp-check waiver or fake source acceptance. Current uncommitted native Win32 repair excluded."
-    }
-  ]
+  "current_input_qualification": {
+    "committed_objects_only": true,
+    "post_review_committed_paths_not_preapproved": [
+      "docs/HANDOFF.md",
+      "tests/unit/brain/test_link_client.py"
+    ],
+    "main_merge": "4ff151a48b0ff0f5d364ce92985571c1461cb704 ordinary parents dfab36e3+d742abe05 verified; additive app/config-test union independently reviewed; P5 financial/execution source acceptance belongs to its owner, not re-reviewed as new P6 scope.",
+    "main_input_packet_sha256": "d1d660f8fd9f17d4aa0d2359c8a2c387dfb6bae136a084ce14e5ac32174466c8",
+    "all90_actual_input_pins_exact_to_2a6": true,
+    "main_qualification": "FocusedB43 and affectedarchitectureB5 actual PASS apply to those90 held inputs; not a whole gate. New real program wheel SQL/package-data remains separate acceptance.",
+    "SafeBox_offline6_reuse": {
+      "compared_actual_inputs": 91,
+      "changed": [],
+      "basis": "loader, full SafeBox source closure incl intrinsicMANIFEST97afe, locked deps3543 and offline test exact to original b3f native6/B2. Main canonical_json belongs to program/harness and is outside isolated SafeBox closure.",
+      "runtime_sha256": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+      "loader_sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb"
+    },
+    "current_context_frozen": {
+      "head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
+      "files": 1891,
+      "archive_sha256": "44f92b45d6851448362798159d278b149c7269121f84d97c12094c760f4ff325",
+      "zip_hash_independently_verified": true,
+      "two_actual_contexts21_all_file_hashes_independently_verified": true
+    },
+    "new_Core_link_defect": "Production1f9 unchanged at2a6 and39b diagnostic; nativebefore RED preserved, future repair not included."
+  }
 }

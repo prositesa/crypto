@@ -1,0 +1,122 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-mut/test_e16_mutants.py -rA
+...F.................                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_mutant_is_killed[L3_unknown_withdrawal_read_as_off] ___________
+
+mid = 'L3_unknown_withdrawal_read_as_off'
+rel = 'src/trader/sys/control/live_gate.py'
+old = 'withdrawal_permission_detected=view.withdrawal_permission_detected is not False,'
+new = 'withdrawal_permission_detected=view.withdrawal_permission_detected is True,'
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_is_killed_L3_unkno0')
+
+    @pytest.mark.parametrize(("mid", "rel", "old", "new"), MUTANTS, ids=[m[0] for m in MUTANTS])
+    def test_mutant_is_killed(mid: str, rel: str, old: str, new: str, tmp_path: Path) -> None:
+        target = WORK / rel
+        original = target.read_bytes()
+        text = original.decode("utf-8")
+        assert text.count(old) == 1, f"{mid}: anchor count {text.count(old)}"
+        try:
+            target.write_bytes(text.replace(old, new).encode("utf-8"))
+            done = _run(tmp_path)
+        finally:
+            target.write_bytes(original)
+        assert target.read_bytes() == original
+        out = done.stdout.decode(errors="replace")
+        tail = "\n".join(line for line in out.splitlines() if line.startswith(("FAILED", "ERROR")))
+        print(f"{mid}: rc={done.returncode} {tail[:400]}")
+>       assert done.returncode != 0, f"{mid} SURVIVED (all E16 tests passed)"
+E       AssertionError: L3_unknown_withdrawal_read_as_off SURVIVED (all E16 tests passed)
+E       assert 0 != 0
+E        +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-x', '-p', 'no:cacheprovider', '--basetemp=/scratch/basetemp/test_mutant_is_killed_L3_unkno0/bt', 'tests/unit/control', 'tests/unit/execution/test_emergency.py', 'tests/security/test_live_unreachable.py'], returncode=0, stdout=b'........................................................................ [ 28%]\n........................................................................ [ 57%]\n........................................................................ [ 86%]\n.................................                                        [100%]\n249 passed in 9.55s\n', stderr=b'').returncode
+
+.tmp-mut/test_e16_mutants.py:133: AssertionError
+----------------------------- Captured stdout call -----------------------------
+L3_unknown_withdrawal_read_as_off: rc=0 
+==================================== PASSES ====================================
+_______________ test_mutant_is_killed[L1_guard_live_on_dropped] ________________
+----------------------------- Captured stdout call -----------------------------
+L1_guard_live_on_dropped: rc=1 FAILED tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required[changes2-AUTHORIZED]
+_____________ test_mutant_is_killed[L2_consent_hash_not_compared] ______________
+----------------------------- Captured stdout call -----------------------------
+L2_consent_hash_not_compared: rc=1 FAILED tests/unit/control/test_live_gate.py::test_each_part_of_a_composite_condition_is_required[changes5-CEILINGS_ATTESTED]
+__________ test_mutant_is_killed[L4_unreadable_phase_gate_opens_lock] __________
+----------------------------- Captured stdout call -----------------------------
+L4_unreadable_phase_gate_opens_lock: rc=1 FAILED tests/unit/control/test_live_gate.py::test_the_lock_is_closed_without_passed_rows_1_to_19[source2]
+____________ test_mutant_is_killed[A1_package_freshness_unchecked] _____________
+----------------------------- Captured stdout call -----------------------------
+A1_package_freshness_unchecked: rc=1 FAILED tests/unit/control/test_authority.py::test_a_press_needs_the_fresh_package_hash_and_the_bound_ceilings
+_________________ test_mutant_is_killed[A2_grant_before_audit] _________________
+----------------------------- Captured stdout call -----------------------------
+A2_grant_before_audit: rc=1 FAILED tests/unit/control/test_authority.py::test_an_unwritable_audit_grants_nothing
+________________ test_mutant_is_killed[A4_venue_void_keeps_vau] ________________
+----------------------------- Captured stdout call -----------------------------
+A4_venue_void_keeps_vau: rc=1 FAILED tests/unit/control/test_authority.py::test_c12_an_account_or_key_change_voids_only_that_venue[ACCOUNT_CHANGED]
+_____________ test_mutant_is_killed[A5_restore_ignores_stop_live] ______________
+----------------------------- Captured stdout call -----------------------------
+A5_restore_ignores_stop_live: rc=1 FAILED tests/unit/control/test_authority.py::test_restore_is_refused_after_stop_live_or_an_audit_failure
+___________ test_mutant_is_killed[A6_unattested_ceiling_never_voids] ___________
+----------------------------- Captured stdout call -----------------------------
+A6_unattested_ceiling_never_voids: rc=1 FAILED tests/unit/control/test_authority.py::test_an_unattested_ceiling_change_voids_and_an_attested_one_does_not
+___________ test_mutant_is_killed[G1_stale_permission_read_trusted] ____________
+----------------------------- Captured stdout call -----------------------------
+G1_stale_permission_read_trusted: rc=1 FAILED tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh
+________________ test_mutant_is_killed[G2_item_count_unchecked] ________________
+----------------------------- Captured stdout call -----------------------------
+G2_item_count_unchecked: rc=1 FAILED tests/unit/control/test_golive_package.py::test_a_ninth_line_or_a_duplicate_is_refused[recon]
+__________ test_mutant_is_killed[G6_unknown_permission_allows_press] ___________
+----------------------------- Captured stdout call -----------------------------
+G6_unknown_permission_allows_press: rc=1 FAILED tests/unit/control/test_golive_package.py::test_a_permission_read_older_than_the_page_is_not_fresh
+____________ test_mutant_is_killed[C2_stop_live_sets_no_stop_flag] _____________
+----------------------------- Captured stdout call -----------------------------
+C2_stop_live_sets_no_stop_flag: rc=1 FAILED tests/unit/control/test_actions.py::test_stop_live_is_immediate_cancels_live_entries_halts_sbox_and_audits
+__________ test_mutant_is_killed[E2_emergency_mode_opens_a_database] ___________
+----------------------------- Captured stdout call -----------------------------
+E2_emergency_mode_opens_a_database: rc=1 FAILED tests/security/test_live_unreachable.py::test_emergency_mode_and_procedures_never_open_core_db[emergency_mode.py]
+_____________ test_mutant_is_killed[E3_runs_while_core_holds_lock] _____________
+----------------------------- Captured stdout call -----------------------------
+E3_runs_while_core_holds_lock: rc=1 FAILED tests/unit/control/test_emergency_mode.py::test_core_holding_the_lock_is_refused_with_a_pointer_to_core_sock
+_________________ test_mutant_is_killed[X1_begun_step_resent] __________________
+----------------------------- Captured stdout call -----------------------------
+X1_begun_step_resent: rc=1 FAILED tests/unit/execution/test_emergency.py::test_a_crash_between_begin_and_finish_is_unknown_on_restart
+_______________ test_mutant_is_killed[X2_effect_without_journal] _______________
+----------------------------- Captured stdout call -----------------------------
+X2_effect_without_journal: rc=1 FAILED tests/unit/execution/test_emergency.py::test_journal_before_effect_an_unrecordable_step_is_not_sent
+____ test_mutant_is_killed[X4_leftover_protection_cancelled_while_not_flat] ____
+----------------------------- Captured stdout call -----------------------------
+X4_leftover_protection_cancelled_while_not_flat: rc=1 FAILED tests/unit/execution/test_emergency.py::test_not_flat_keeps_the_protection_and_reports_not_flat
+_________ test_mutant_is_killed[X5_unknown_close_resent_next_attempt] __________
+----------------------------- Captured stdout call -----------------------------
+X5_unknown_close_resent_next_attempt: rc=1 FAILED tests/unit/execution/test_emergency.py::test_rc_ft25_a_restart_after_the_send_never_resends_the_close
+_____ test_mutant_is_killed[X7_verified_position_closed_by_emergency_stop] _____
+----------------------------- Captured stdout call -----------------------------
+X7_verified_position_closed_by_emergency_stop: rc=1 FAILED tests/unit/control/test_actions.py::test_emergency_stop_runs_the_procedure_with_request_and_result_rows
+=========================== short test summary info ============================
+PASSED .tmp-mut/test_e16_mutants.py::test_baseline_passes
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L1_guard_live_on_dropped]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L2_consent_hash_not_compared]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L4_unreadable_phase_gate_opens_lock]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[A1_package_freshness_unchecked]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[A2_grant_before_audit]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[A4_venue_void_keeps_vau]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[A5_restore_ignores_stop_live]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[A6_unattested_ceiling_never_voids]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[G1_stale_permission_read_trusted]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[G2_item_count_unchecked]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[G6_unknown_permission_allows_press]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[C2_stop_live_sets_no_stop_flag]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[E2_emergency_mode_opens_a_database]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[E3_runs_while_core_holds_lock]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[X1_begun_step_resent]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[X2_effect_without_journal]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[X4_leftover_protection_cancelled_while_not_flat]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[X5_unknown_close_resent_next_attempt]
+PASSED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[X7_verified_position_closed_by_emergency_stop]
+FAILED .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L3_unknown_withdrawal_read_as_off]
+1 failed, 20 passed in 107.48s (0:01:47)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:11:42.641006+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 106780, "steps": {"snapshot": {"exit": 0, "seconds": 44.7, "tail": "{\"files\": 1844, \"directories\": 177, \"skipped\": 0}", "files": 1844, "directories": 177, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 108.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 20}, "deselected": 0, "failures": [{"id": ".tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L3_unknown_withdrawal_read_as_off]", "kind": "failed", "fingerprint": "9710226ba4b2c3fa8709a9eaaae77ea1f1adc89e1bc12b2a07c4d5508461dc82", "lines": ["E       AssertionError: L3_unknown_withdrawal_read_as_off SURVIVED (all E16 tests passed)", "E       assert 0 != 0", "E        +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-x', '-p', 'no:cacheprovider', '--basetemp=<tmp>', 'tests/unit/control', 'tests/unit/execution/test_emergency.py', 'tests/security/test_live_unreachable.py'], returncode=0, stdout=b'........................................................................ [ 28%]\\n......................................."]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-mut/test_e16_mutants.py::test_mutant_is_killed[L3_unknown_withdrawal_read_as_off]
+RED adhoc: pytest-B: 2 finding(s)

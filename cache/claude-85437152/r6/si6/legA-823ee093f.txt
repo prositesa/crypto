@@ -1,0 +1,15 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/guard tests/safebox/frozen/test_boundary.py tests/safebox/test_guard_rules.py tests/safebox/gate/test_gate_write.py tests/safebox/gate/test_verbs.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts_sb.py
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 39%]
+........................................................................ [ 53%]
+........................................................................ [ 66%]
+........................................................................ [ 79%]
+........................................................................ [ 92%]
+.......................................                                  [100%]
+543 passed in 208.95s (0:03:28)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:17:32.682846+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 100576, "steps": {"snapshot": {"exit": 0, "seconds": 34.0, "tail": "{\"files\": 1792, \"directories\": 210, \"skipped\": 0}", "files": 1792, "directories": 210, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 211.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 543}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN adhoc: pytest-A

@@ -1,0 +1,93 @@
+{
+  "claim": "d1fbf124b",
+  "data_api": "decode(bytes) -> RuntimePolicyData; DATA only, no custody/readiness",
+  "existing_sources_or_tests_edited": false,
+  "format": {
+    "src/trader_safebox/attestd/transport_policy.py": {
+      "ast_held": true,
+      "idempotent": true,
+      "utf8_lf": true
+    },
+    "tests/safebox/attestd/test_transport_policy.py": {
+      "ast_held": true,
+      "idempotent": true,
+      "utf8_lf": true
+    }
+  },
+  "inputs": {
+    "contract-defaults.json": {
+      "bytes": 346,
+      "sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "contract-scope.json": {
+      "bytes": 2105,
+      "sha256": "15d10a307d7b0c3d7c72bcb25c9c0980f9530298826892b6d09ab5bc65337eb6"
+    },
+    "pyproject.toml": {
+      "bytes": 40388,
+      "sha256": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+    },
+    "src/trader_safebox/attestd/runtime.py": {
+      "bytes": 18957,
+      "sha256": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98"
+    }
+  },
+  "native_controls_authored_not_run": [
+    "actual root protected fixture",
+    "forked real UID/GID1120 O_PATH positive plus O_RDONLY directory denial",
+    "root file uid/gid/mode/hardlink/symlink/FIFO/size/missing/noncanonical refusals",
+    "root parent mode/uid/gid/writable-ancestor/symlink refusals",
+    "same-bytes file and parent replacement refusals",
+    "actual write with restored mtime still changes ctime and refuses",
+    "actual read atime change allowed",
+    "root-owned sibling parent metadata/nlink changes allowed"
+  ],
+  "production_api": "load() -> AttestdBudgets(frame_timeout_ms, helper_cleanup_timeout_ms, policy_sha256); no arguments/defaults/ports",
+  "pytest_native_docker_provider_git_executed": false,
+  "remaining": [
+    "ROOT native unit/standalone controls",
+    "ROOT manifest/grants/Docker/glue/batch review",
+    "actual producer ports/account/SI7/SI9/full startup acceptance remains open",
+    "local600/currentCALL300 scope debt unchanged"
+  ],
+  "schema": "brain.runtime-policy.v1, exact format plus 10 positive integer fields; canonical ASCII compact sorted JSON+LF <=4096",
+  "source": {
+    "src/trader_safebox/attestd/transport_policy.py": {
+      "bytes": 8727,
+      "sha256": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15"
+    },
+    "tests/safebox/attestd/test_transport_policy.py": {
+      "bytes": 13902,
+      "sha256": "ce8803a8c824f1772a81b38b20e2bd83b15d2768bbd8dc9d55dddabcfca0072a"
+    }
+  },
+  "source_before_after_held": true,
+  "static": {
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runtime-transport-policy-v1\\sb-reader\\mypy",
+        "src/trader_safebox/attestd/transport_policy.py",
+        "tests/safebox/attestd/test_transport_policy.py"
+      ],
+      "output_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "returncode": 0
+    },
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_safebox/attestd/transport_policy.py",
+        "tests/safebox/attestd/test_transport_policy.py"
+      ],
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "returncode": 0
+    }
+  },
+  "static_case_count": 133,
+  "status": "STATIC_GREEN_NATIVE_NOT_RUN",
+  "test_functions": 11
+}

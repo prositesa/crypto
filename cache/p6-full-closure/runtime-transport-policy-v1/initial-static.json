@@ -1,0 +1,38 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "deploy/router/brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "deploy/router/supervisor_image.py"
+    ],
+    "exit": 0
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runtime-transport-policy-v1\\ruff",
+      "deploy/router/brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "deploy/router/supervisor_image.py"
+    ],
+    "exit": 1
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runtime-transport-policy-v1\\mypy",
+      "deploy/router/brain_runtime_policy.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py",
+      "deploy/router/supervisor_image.py"
+    ],
+    "exit": 0
+  }
+]

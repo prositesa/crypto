@@ -1,0 +1,19 @@
+{
+  "acceptance": "No historical failure upgraded; only ready-static.json describes final frozen source",
+  "initial_mypy": {
+    "exit_code": 1,
+    "finding": "test isinstance between two disjoint frozen slots dataclasses triggered unreachable; replaced with exact RuntimePolicyData type assertion"
+  },
+  "initial_ruff": {
+    "exit_code": 1,
+    "findings": [
+      "typing-only Iterator/Callable imports",
+      "unused stat import in test",
+      "Yoda condition",
+      "fork child BaseException requires justified terminal boundary suppression",
+      "line length"
+    ]
+  },
+  "resolution": "imports corrected, formatting AST held, justified fork boundary BLE001 suppression, exact type assertion; final source-pinned Ruff and strict Linux-scoped mypy both exit0",
+  "status": "HISTORICAL_UNFROZEN_STATIC_FAILURES_FIXED"
+}

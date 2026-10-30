@@ -1,0 +1,89 @@
+{
+  "head": "39b03ae870a009796a12eb926ee30d706f0d560d",
+  "archive_sha256": "2905b191ff465365e0e79d641e37fc53780760876ab14fdd8aee5aa8b3d0186f",
+  "file_count": 1891,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CORE-LINK-IDLE-BASELINE-39b",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-link-idle-v1\\native-before\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CORE-LINK-IDLE-BASELINE-39b",
+    "--",
+    "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 95.21976350003388,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CORE-LINK-IDLE-BASELINE-39b",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline"
+    ],
+    "started_utc": "2026-10-30T10:10:30.984431+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 76576,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.8,
+        "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}",
+        "files": 1891,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.2,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_link_client.py::test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+              "kind": "failed",
+              "fingerprint": "f6ee2c5f92c5f073fa027203819db83059ed9b010c7caf0a359d124f1a5249b6",
+              "lines": [
+                "E           asyncio.exceptions.CancelledError",
+                "E                   TimeoutError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "adf92c0986b1707ec5c7c9ea07c698029b302a1889679890c4bd77fd62624b52"
+}

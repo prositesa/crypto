@@ -1,0 +1,10 @@
+too-many-statements: Too many statements (54 > 50)
+   --> tests\unit\deploy\test_brain_runtime_policy.py:354:5
+    |
+354 | def _native_custody(root: Path, patch: pytest.MonkeyPatch) -> list[str]:
+    |     ^^^^^^^^^^^^^^^
+355 |     target = _fixture_target(root, patch)
+356 |     sentinel = root / "sentinel"
+    |
+
+Found 1 error.

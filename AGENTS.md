@@ -264,6 +264,14 @@ and ask for access to the existing source, rather than claiming automatic contin
     `nvme1/trader-vps-0.1.2-arm64.tar`, root nvme1/test/root, own layers nvme1/test/layers, mounts
     nvme1/test/{home,data,sshkeys}, memory-max 6 GiB, start-on-boot=no; holds only `/data/test-runs` and
     `/data/test-venv`. Use it as the bullet "Testing on the router" above says.
+- Router test container update (2026-10-31, user: «علم كل الابجورات عن هالكانتين لو احتاجوها»): `trader-test` now runs the
+  TEST-ONLY image 0.1.3 (`nvme1/trader-test-0.1.3-arm64.tar`, built by `scripts/router_test_image.py` from 0.1.2 with no
+  arm64 code run; root-dir `nvme1/test/root2`, layers `nvme1/test/layers2`, same mounts and memory limit). It accepts
+  `root@172.31.0.3` by the same agent key (root login is allowed ONLY in this test container; trader-vps still refuses
+  root), so the runner can start the UID peer broker as root and run every test as uid 1000 exactly like the Docker legs
+  (SO_PEERCRED/peer-matrix/admission tests included). Use only `scripts/linux_gate.py router-pytest`/`router-gate`
+  (from PR #69 `claude/router-test-root` until it merges); never run anything by hand as root there, never point the
+  runner at 172.31.0.2. Start/stop stay the user's RouterOS acts (`/container/start [find where name=trader-test]`).
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
   Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.
   The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`

@@ -39,6 +39,10 @@ from tests.unit.deploy.test_brain_helper_barrier import (
 )
 from tests.unit.deploy.test_brain_startup_coordinator import _receipt, _release, _row
 
+from trader.sys.service import brain_installation as installation
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.clock import ManualClock
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -277,6 +281,85 @@ def _completed_status(exit_code: int) -> int:
             os.waitpid(pid, 0)
         if descriptor is not None:
             os.close(descriptor)
+
+
+def _publication_data_profile(public: Path, patch: pytest.MonkeyPatch) -> None:
+    """Actual tester-owned file/dir guards; NOT native Root or a real shared mount."""
+    public.parent.chmod(0o755)
+    custody = public.parent.lstat()
+    expected = coor._dir_identity(custody)
+
+    @contextmanager
+    def parent(path: Path = public) -> Iterator[int]:
+        assert path == public
+        descriptor = os.open(
+            public.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
+        try:
+            assert coor._dir_identity(os.fstat(descriptor)) == expected
+            assert coor._dir_identity(public.parent.lstat()) == expected
+            yield descriptor
+            assert coor._dir_identity(os.fstat(descriptor)) == expected
+            assert coor._dir_identity(public.parent.lstat()) == expected
+        finally:
+            os.close(descriptor)
+
+    def file(info: os.stat_result, limit: int = coor.MAX_BYTES, mode: int = 0o444) -> None:
+        assert stat.S_ISREG(info.st_mode)
+        assert (info.st_uid, info.st_gid) == (custody.st_uid, custody.st_gid)
+        assert stat.S_IMODE(info.st_mode) == mode
+        assert info.st_nlink == 1
+        assert 0 < info.st_size <= limit
+
+    for module in (coor, installation):
+        patch.setattr(module, "PUBLIC_PATH", public)
+        patch.setattr(module, "_parent", parent)
+        patch.setattr(module, "_file", file)
+    for module, mode in ((coor, "rw"), (installation, "ro")):
+        mount = public.parent / (mode + "-mountinfo-DATA")
+        mount.write_text(f"1 2 0:3 / {public.parent} {mode} - tmpfs none rw\n", encoding="utf-8")
+        patch.setattr(module, "MOUNTINFO", mount)
+    patch.setattr(installation, "_boot_id", lambda: _BOOT)
+    patch.setattr(installation, "_time_namespace", lambda: _NS)
+
+
+def test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission(
+    coordinated: tuple[list[str], Path, SimpleNamespace],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Real public reader/copy over explicit tester custody, mount and clock DATA."""
+    events, public, state = coordinated
+    _publication_data_profile(public, monkeypatch)
+    state.policy.profiles = tuple(row for row in state.policy.profiles if row.provider == _P)
+    monkeypatch.setattr(state.policy, "installed_providers", lambda: (_P,))
+    coor.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = public.read_bytes()
+    clock = ManualClock(0, 100)
+    initial = installation.installed_snapshot(clock, max_age_ms=300000)
+    assert initial.data == retained
+    assert list(initial.specs) == [ProviderId.CODEX_CLI]
+    assert initial.specs[ProviderId.CODEX_CLI].tree_sha256 == "d" * 64
+    clock.advance_ns(165 * sup.NS)
+    state.now = clock.monotonic_ns()
+    assert state.now - 100 < 300000 * 1_000_000
+    status = _completed_status(7)
+    events.clear()
+
+    def failed_observation(_trusted: object, provider: str) -> Path:
+        assert provider == _P
+        events.append("observe:" + provider)
+        raise RowFailureError("CLI_EXIT_NONZERO", status)
+
+    monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+    # Always inspect Core afterward, including the future pop-only/EMPTY path.
+    with suppress(coor.NoQualifiedProviderError):
+        coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+    assert events.count("observe:" + _P) == 1
+    with pytest.raises(
+        installation.InstallationUnavailableError, match=r"^BRAIN_INSTALLATION_UNAVAILABLE$"
+    ):
+        installation.installed_snapshot(clock, max_age_ms=300000)
+    assert not public.exists()
 
 
 def test_zero_child_exit_without_fresh_protected_projection_never_admits(

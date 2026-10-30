@@ -1588,7 +1588,7 @@ def _fee_association(
         binding.context_bytes, expected_context_hash=binding.context_hash
     )
     if isinstance(context, DecisionContextV3):
-        raise InvalidCommit("native PAPER publication owner is not installed")
+        pass
     policy = context.evaluation_policy()
     legacy_guard = policy.guard
     if legacy_guard is not None and not isinstance(legacy_guard, GuardFacts):

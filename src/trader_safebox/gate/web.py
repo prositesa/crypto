@@ -20,6 +20,7 @@ import hashlib
 import sqlite3
 import threading
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final, cast
@@ -28,11 +29,13 @@ from trader_safebox.gate.admission import AcceptedConnection, AdmissionError
 from trader_safebox.gate.conn import FrameError, read_request, send_answer
 from trader_safebox.gate.server import ConnectionHandler, Events
 from trader_safebox.gate.stops import ALL_VENUES, Stops, UnstableLatch
+from trader_safebox.ledger import LedgerError, LedgerTransaction
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import Venue
 
 WEB_SOCKET: Final = "web.sock"
 WEB_MODE: Final = 0o660
+_SBWEB_UID: Final = 1012
 """4.4: socket 0660 in sbox:sbweb 0750."""
 VIEW_SECTIONS: Final = frozenset(
     {
@@ -42,6 +45,8 @@ VIEW_SECTIONS: Final = frozenset(
 )  # fmt: skip
 """The closed enum of view {section} (peers.toml view_sections)."""
 COOKIE_MAX: Final = 256
+DEVICE_LIFETIME_NS: Final = 180 * 24 * 60 * 60 * 1_000_000_000
+_MAX_STAMP: Final = (1 << 63) - 1
 RELEASE_ID_MAX: Final = 64
 _SCHEMA: Final = (
     "CREATE TABLE IF NOT EXISTS device ("
@@ -49,10 +54,22 @@ _SCHEMA: Final = (
 )
 
 WebHandler = Callable[[Mapping[str, object]], Mapping[str, object] | None]
+LeaseWebHandler = Callable[
+    [AcceptedConnection, str, Mapping[str, object]], Mapping[str, object] | None
+]
 
 
 class DeviceError(ValueError):
     """The device store is unavailable (fixed text)."""
+
+
+@dataclass(frozen=True, slots=True)
+class DeviceIdentity:
+    """Persisted identity metadata, never a caller's authorization token."""
+
+    sha256: str
+    added_ns: int
+    expires_ns: int
 
 
 def cookie_sha(cookie: str) -> str:
@@ -69,6 +86,7 @@ class Devices:
             self._db.execute("PRAGMA journal_mode=WAL")
             self._db.execute("PRAGMA synchronous=FULL")
             self._db.execute(_SCHEMA)
+            self._path = Path(self._db.execute("PRAGMA database_list").fetchone()[2])
         except sqlite3.Error:
             raise DeviceError("device store unavailable") from None
 
@@ -96,6 +114,68 @@ class Devices:
             except sqlite3.Error:
                 return False
         return found is not None
+
+    def require_in(
+        self, transaction: LedgerTransaction, cookie: object, now_ns: int
+    ) -> DeviceIdentity:
+        """Recheck the actual device row inside the state writer's transaction.
+
+        The 180-day expiry is measured from stored UTC added_ns (SI4.8); a
+        clock before pairing, or at/after expiry, cannot authorize a write.
+        No second connection/lock is acquired while the writer lock holds.
+        """
+        if (
+            type(transaction) is not LedgerTransaction
+            or type(cookie) is not str
+            or not 0 < len(cookie) <= COOKIE_MAX
+            or not cookie.isascii()
+            or type(now_ns) is not int
+            or not 0 <= now_ns <= _MAX_STAMP
+        ):
+            raise DeviceError("paired device unavailable")
+        try:
+            transaction.require_database(self._path)
+            rows = transaction.rows(
+                "SELECT added_ns, removed_ns FROM device WHERE sha = ?", (cookie_sha(cookie),)
+            )
+        except (LedgerError, sqlite3.Error):
+            raise DeviceError("paired device unavailable") from None
+        if len(rows) != 1:
+            raise DeviceError("paired device unavailable")
+        added_ns, removed_ns = rows[0]
+        if (
+            type(added_ns) is not int
+            or not 0 <= added_ns <= _MAX_STAMP - DEVICE_LIFETIME_NS
+            or removed_ns is not None
+            or not added_ns <= now_ns < added_ns + DEVICE_LIFETIME_NS
+        ):
+            raise DeviceError("paired device unavailable")
+        return DeviceIdentity(cookie_sha(cookie), added_ns, added_ns + DEVICE_LIFETIME_NS)
+
+
+def require_web_lease(lease: AcceptedConnection, verb: str) -> None:
+    """Native admission and an active sbweb lease, never a body-supplied identity."""
+    if (
+        type(lease) is not AcceptedConnection
+        or lease.uid != _SBWEB_UID
+        or lease.role != "sbweb"
+        or lease.pid <= 0
+    ):
+        raise AdmissionError("native sbweb connection required")
+    lease.require_verb(verb)
+
+
+def _leased_answer(
+    handler: LeaseWebHandler,
+    lease: AcceptedConnection,
+    verb: str,
+    cookie: object,
+    args: Mapping[str, object],
+) -> Mapping[str, object] | None:
+    require_web_lease(lease, verb)
+    if type(cookie) is not str:
+        raise DeviceError("paired device unavailable")
+    return handler(lease, cookie, args)
 
 
 class WebActs:
@@ -180,10 +260,18 @@ class WebActs:
 
 
 def serve_web(
-    handlers: Mapping[str, WebHandler], devices: Devices, events: Events, clock: Clock
+    handlers: Mapping[str, WebHandler],
+    devices: Devices,
+    events: Events,
+    clock: Clock,
+    *,
+    lease_handlers: Mapping[str, LeaseWebHandler] | None = None,
 ) -> ConnectionHandler:
     """One generic request after another; the device cookie is checked before every verb."""
     table = MappingProxyType(dict(handlers))
+    leased = MappingProxyType({} if lease_handlers is None else dict(lease_handlers))
+    if set(table) & set(leased):
+        raise DeviceError("duplicate web handler")
 
     def handle(lease: AcceptedConnection) -> None:
         while True:
@@ -192,19 +280,42 @@ def serve_web(
             except (FrameError, AdmissionError):
                 return
             handler = table.get(request.verb)
+            lease_handler = leased.get(request.verb)
             payload = request.payload
             args = payload.get("args")
-            if handler is None or set(payload) != {"args", "cookie"} or not isinstance(args, dict):
+            if (
+                (handler is None and lease_handler is None)
+                or set(payload) != {"args", "cookie"}
+                or not isinstance(args, dict)
+            ):
                 lease.close()
                 return
-            if not devices.known(payload.get("cookie")):
+            if lease_handler is not None:
+                try:
+                    answer = _leased_answer(
+                        lease_handler,
+                        lease,
+                        request.verb,
+                        payload.get("cookie"),
+                        cast("dict[str, object]", args),
+                    )
+                except AdmissionError:
+                    lease.close()
+                    return
+                except DeviceError:
+                    events.record(
+                        "SECURITY_EVENT",
+                        {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
+                    )
+                    answer = {"refused": "DEVICE"}
+            elif not devices.known(payload.get("cookie")):
                 events.record(
                     "SECURITY_EVENT",
                     {"reason": "DEVICE_MISMATCH", "socket": WEB_SOCKET, "verb": request.verb},
                 )
-                answer: Mapping[str, object] | None = {"refused": "DEVICE"}
+                answer = {"refused": "DEVICE"}
             else:
-                answer = handler(cast("dict[str, object]", args))
+                answer = cast("WebHandler", handler)(cast("dict[str, object]", args))
             if answer is None:
                 lease.close()
                 return

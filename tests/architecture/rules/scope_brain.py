@@ -64,8 +64,15 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         BRAIN_PLAN + " 5.3; B6 startup",
         "Connect only to /run/trader-brain/brain.sock; verify peer before HELLO bytes.",
     ),
+    Grant(
+        "src/trader_harness/supervisor/control_worker.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        BRAIN_PLAN + " AMENDMENT 6; B6/B7 sign-in relay",
+        "R7 start/code/cancel to fixed attestd; actual uid1120 checked before bytes.",
+    ),
 )
-"""The exact two attestd rows and two core-link rows; no process or restricted grants."""
+"""Exact local attestd/core-link/sign-in rows; no process or restricted grants."""
 
 PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail). Empty until B6."""

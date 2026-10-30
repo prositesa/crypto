@@ -1,3 +1,4 @@
+# ruff: noqa: INP001
 """The B10 brain-health wrapper is a bounded liveness entry, never readiness."""
 
 import subprocess

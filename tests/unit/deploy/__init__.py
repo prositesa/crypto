@@ -1,1 +1,0 @@
-"""Deployment component tests."""

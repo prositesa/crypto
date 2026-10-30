@@ -11,3 +11,5 @@ The long dated status log that was here is now at the end of project_ai-trader-d
 - [Lean agent use](feedback_lean-agent-use.md) — no agents for small things, no re-mapping, gates/merges by command, one review per real PR; pace the quota
 - [Arabic only](feedback_arabic-only.md) — every reply to the user in Arabic, short; he objected to English replies on 2026-10-30
 - [Status reports credit others](feedback_status-reports-credit-others.md) — check Codex/Kimi branches before saying 'not started'; report logic-written vs wired vs merged
+
+- 2026-10-30 latest priority: user transfers Kimi Phase6 to ROOTCodex01a187fc (Kimi usage-stopped, no message needed). Finish6 completely, then7 completely, then8 completely; Claude85437152 retains5. SAME existing branches/evidence/shared memory. Current HANDOFF and project_pr-workflow supersede earlier owner/order notes.

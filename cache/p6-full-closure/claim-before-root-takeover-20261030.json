@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "date": "2026-10-29",
+  "owner": "KimiCode session_bf64e024-0103-4fc4-8e5a-23450d8276af / win-naji",
+  "scope": "WHOLE Phase 6 through verified merge, release, CCR2116 deployment and actual router acceptance",
+  "supersedes": "Kimi Phase 17 assignment only; no Phase 5 or Phases 17-20 work",
+  "canonical_checkout": "C:/Users/NSDAA/CRYPTO (main left unchanged)",
+  "branches": {
+    "pr48": {
+      "name": "claude/p6-attestd-runkinds",
+      "handover_head": "ad63c48142ff507f06e2f5bc1036ebd3c0c11ce0",
+      "main_integrated_head_before_claim": "f89f92916"
+    },
+    "pr25": {
+      "name": "codex/p6-supervisor-runtime",
+      "handover_head": "de52b50aac405a4104b208e4f5675312779250fa"
+    }
+  },
+  "plan_sha256": {
+    "brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    "safebox": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "fv": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+    "p6_map": "9575ade2b28e9b88d086dd062bf8426c6116ba1a668c606bedea9abc89fba062",
+    "runtime_design": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
+  },
+  "external_dependencies": {
+    "PR20 / Claude": "E4 store schema producer required by L10 supported ranges",
+    "PR31 / Claude": "core brain.sock link server and remaining B7 integration",
+    "claude/router-test-runner": "coordinated direct-router ARM64, container and acceptance runs"
+  },
+  "not_owned": [
+    "Phase 5",
+    "PR20",
+    "PR41",
+    "SI5",
+    "scripts/linux_gate.py while Claude owns it",
+    "Phases 17-20"
+  ],
+  "phase17_preservation": {
+    "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p17-portal-view",
+    "head": "3bea2dceced77ff86fa5af2b2aa39b83be59baef",
+    "patch": ".cache/p17-full-closure/paused-20261029-worktree.patch",
+    "patch_sha256": "8c389ee62601cce6e685669bafdb3879077db24c6b3ec89d5403a0cf945f81d2",
+    "status_sha256": "52ede08bd9e6478d9d39fcbde1f71e423ce752a3841f2b23d53620938d62d417"
+  },
+  "gate_policy": "x86_64 original gates retained; ARM64/container/target acceptance directly on CCR2116 through coordinated runner; no emulated ARM64 and no concurrent full-gate assumption",
+  "sync": "lock held at takeover; respected without override; ordinary branch pushes allowed",
+  "prohibited": ["new schedules", "LIVE", "paid calls", "quota purchase", "secret access", "unqualified deployment"]
+}

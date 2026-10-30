@@ -91,7 +91,7 @@ async def _writable(descriptor: int) -> None:
         loop.remove_writer(descriptor)
 
 
-async def _write_owned(descriptor: int, data: bytes) -> None:
+async def _write_owned(descriptor: int, data: bytes) -> bool:
     try:
         os.set_blocking(descriptor, False)
         remaining = memoryview(data)
@@ -104,6 +104,13 @@ async def _write_owned(descriptor: int, data: bytes) -> None:
             if count <= 0:
                 raise HelperError("owned CLI stdin refused")
             remaining = remaining[count:]
+    except BrokenPipeError:
+        # A CLI may refuse arguments/authentication without reading its input.
+        # Keep draining its real failure; incomplete input can NEVER authorize
+        # a successful answer, even if that CLI reports exit zero.
+        return False
+    else:
+        return True
     finally:
         os.close(descriptor)
 
@@ -165,7 +172,7 @@ class HelperExecution:
 
     async def _collect(
         self, session: HelperSession, call: BoundCall, rendered: RenderedPrompt | None
-    ) -> tuple[Drained, TerminalReceipt]:
+    ) -> tuple[Drained, TerminalReceipt, bool]:
         limits = limits_for(self.profiles, call.profile)
         watch = watch_for(call.profile, call.request.kind.value)
         descriptors = session.take_descriptors()
@@ -196,14 +203,14 @@ class HelperExecution:
                         else await waiter
                     )
                     async with asyncio.timeout(self.helper.cleanup_timeout_ms / 1000):
-                        await writer
-                    return drained, receipt
+                        delivered = await writer
+                    return drained, receipt, delivered
                 if waiter in completed:
                     receipt = waiter.result()  # Actual receipt, never pipe EOF.
                     async with asyncio.timeout(self.helper.cleanup_timeout_ms / 1000):
                         drained = await reader
-                        await writer
-                    return drained, receipt
+                        delivered = await writer
+                    return drained, receipt, delivered
         finally:
             for task in tasks:
                 if not task.done():
@@ -232,8 +239,16 @@ class HelperExecution:
                 raise
             return PreSpawnRefusal(PreSpawnCode(error.code))
         try:
-            drained, receipt = await self._collect(session, call, rendered)
+            drained, receipt, delivered = await self._collect(session, call, rendered)
             stop = _stop(receipt, drained)
+            if (
+                not delivered
+                and receipt.exit_code == 0
+                and stop is None
+                and drained.stop is None
+                and not drained.lockdown
+            ):
+                raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
             return ExecutedCall(
                 rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
             )

@@ -3,7 +3,7 @@
   "archive_sha256": "f30765d384e1a7cf75be2f0f5866604f4f78cabaff1532becd891587ca2c189a",
   "file_count": 1632,
   "label": "P7-FOUNDATION-1afc",
-  "state": "RUNNING",
+  "state": "QUALIFIED_FOUNDATION_GATE_ONLY",
   "before": [],
   "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
   "command": [
@@ -15,5 +15,78 @@
     "P7-FOUNDATION-1afc"
   ],
   "original_timeout": "P7-FOUNDATION-497b retained INFRA",
-  "whole_phase7": "OPEN"
+  "whole_phase7": "OPEN",
+  "exit": 0,
+  "seconds": 6025.145738399995,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P7-FOUNDATION-1afc",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": []
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-29T22:03:32.343579+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 169692,
+        "durations": {
+          "snapshot": 17.0,
+          "install": 3.4,
+          "ruff-check": 0.3,
+          "ruff-format": 0.2,
+          "mypy": 1.1,
+          "lint-imports": 1.9,
+          "lock-verify": 0.4
+        }
+      },
+      "pytest-B": {
+        "started_utc": "2026-10-29T22:03:32.160299+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1119804,
+        "durations": {
+          "snapshot": 9.5,
+          "install": 2.3,
+          "pytest-B": 5976.4
+        }
+      },
+      "pytest-A": {
+        "started_utc": "2026-10-29T22:03:31.927915+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 1119104,
+        "durations": {
+          "snapshot": 9.7,
+          "install": 2.3,
+          "pytest-A": 5986.2
+        }
+      }
+    },
+    "counts": {
+      "pytest-B": {
+        "passed": 40919
+      },
+      "pytest-A": {
+        "passed": 40919
+      }
+    },
+    "verdict": "GREEN",
+    "findings": [],
+    "notes": []
+  },
+  "qualified": true,
+  "log_sha256": "9f13a06d2248be6f0486e2082ae18a962211431b2b2df86a8525c4b7ea7e36fb"
 }

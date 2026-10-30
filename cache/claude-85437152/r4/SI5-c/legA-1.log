@@ -1,0 +1,1291 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_venue_static.py -q -p no:randomly
+..................F..................................................... [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+.......................................FFFFFFFFFFFF..F.F................ [ 38%]
+............FF................................................F......... [ 48%]
+....................F................................................... [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 87%]
+........................................................................ [ 97%]
+.....................                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_unsupported_modes_are_refused_without_a_fallback[key] __________
+
+mode = 'key'
+
+    @pytest.mark.parametrize("mode", ["key", "tls", "PA-2", "PA-3", "", None, True])
+    def test_unsupported_modes_are_refused_without_a_fallback(mode: object) -> None:
+>       with pytest.raises(AdmissionError, match="unsupported peer authentication"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'unsupported peer authentication'
+E         Actual message: 'PA-2 needs the pin table and the socket path'
+
+tests/safebox/gate/test_admission.py:141: AssertionError
+_______ test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbox.sock] ________
+
+name = 'sbox.sock'
+tmp_path = PosixPath('/scratch/basetemp/test_the_peer_matrix_on_real_s0')
+
+    @LINUX
+    @pytest.mark.parametrize("name", ["sbox.sock", "root.sock", "attest.sock", "sbgk.sock", "web.sock"])
+    def test_the_peer_matrix_on_real_sockets_and_kernel_uids(name: str, tmp_path: Path) -> None:
+        policy = socket_policy(name)
+        listed = {uid: peer_row.role for uid, peer_row in policy.peers.items()}
+        watched = Watched(_null_handler(name))  # type: ignore[arg-type]
+        events = Events()
+        target = address()
+        listener = Listener(name, target, handler=watched, events=events, clock=CLOCK)
+        listener.start(protect(empty_journal(tmp_path / "j"), UnreachableVenues()))
+        try:
+            for uid in FIXTURE_UIDS:
+                before = len(watched.roles)
+>               with peer(uid, target, b"\x00"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+_______ test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock] ________
+
+name = 'root.sock'
+tmp_path = PosixPath('/scratch/basetemp/test_the_peer_matrix_on_real_s1')
+
+    @LINUX
+    @pytest.mark.parametrize("name", ["sbox.sock", "root.sock", "attest.sock", "sbgk.sock", "web.sock"])
+    def test_the_peer_matrix_on_real_sockets_and_kernel_uids(name: str, tmp_path: Path) -> None:
+        policy = socket_policy(name)
+        listed = {uid: peer_row.role for uid, peer_row in policy.peers.items()}
+        watched = Watched(_null_handler(name))  # type: ignore[arg-type]
+        events = Events()
+        target = address()
+        listener = Listener(name, target, handler=watched, events=events, clock=CLOCK)
+        listener.start(protect(empty_journal(tmp_path / "j"), UnreachableVenues()))
+        try:
+            for uid in FIXTURE_UIDS:
+                before = len(watched.roles)
+>               with peer(uid, target, b"\x00"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+______ test_the_peer_matrix_on_real_sockets_and_kernel_uids[attest.sock] _______
+
+name = 'attest.sock'
+tmp_path = PosixPath('/scratch/basetemp/test_the_peer_matrix_on_real_s2')
+
+    @LINUX
+    @pytest.mark.parametrize("name", ["sbox.sock", "root.sock", "attest.sock", "sbgk.sock", "web.sock"])
+    def test_the_peer_matrix_on_real_sockets_and_kernel_uids(name: str, tmp_path: Path) -> None:
+        policy = socket_policy(name)
+        listed = {uid: peer_row.role for uid, peer_row in policy.peers.items()}
+        watched = Watched(_null_handler(name))  # type: ignore[arg-type]
+        events = Events()
+        target = address()
+        listener = Listener(name, target, handler=watched, events=events, clock=CLOCK)
+        listener.start(protect(empty_journal(tmp_path / "j"), UnreachableVenues()))
+        try:
+            for uid in FIXTURE_UIDS:
+                before = len(watched.roles)
+>               with peer(uid, target, b"\x00"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+_______ test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock] ________
+
+name = 'sbgk.sock'
+tmp_path = PosixPath('/scratch/basetemp/test_the_peer_matrix_on_real_s3')
+
+    @LINUX
+    @pytest.mark.parametrize("name", ["sbox.sock", "root.sock", "attest.sock", "sbgk.sock", "web.sock"])
+    def test_the_peer_matrix_on_real_sockets_and_kernel_uids(name: str, tmp_path: Path) -> None:
+        policy = socket_policy(name)
+        listed = {uid: peer_row.role for uid, peer_row in policy.peers.items()}
+        watched = Watched(_null_handler(name))  # type: ignore[arg-type]
+        events = Events()
+        target = address()
+        listener = Listener(name, target, handler=watched, events=events, clock=CLOCK)
+        listener.start(protect(empty_journal(tmp_path / "j"), UnreachableVenues()))
+        try:
+            for uid in FIXTURE_UIDS:
+                before = len(watched.roles)
+>               with peer(uid, target, b"\x00"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+________ test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock] ________
+
+name = 'web.sock'
+tmp_path = PosixPath('/scratch/basetemp/test_the_peer_matrix_on_real_s4')
+
+    @LINUX
+    @pytest.mark.parametrize("name", ["sbox.sock", "root.sock", "attest.sock", "sbgk.sock", "web.sock"])
+    def test_the_peer_matrix_on_real_sockets_and_kernel_uids(name: str, tmp_path: Path) -> None:
+        policy = socket_policy(name)
+        listed = {uid: peer_row.role for uid, peer_row in policy.peers.items()}
+        watched = Watched(_null_handler(name))  # type: ignore[arg-type]
+        events = Events()
+        target = address()
+        listener = Listener(name, target, handler=watched, events=events, clock=CLOCK)
+        listener.start(protect(empty_journal(tmp_path / "j"), UnreachableVenues()))
+        try:
+            for uid in FIXTURE_UIDS:
+                before = len(watched.roles)
+>               with peer(uid, target, b"\x00"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+_________ test_halt_and_venue_stop_work_while_2000_connections_arrive __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_halt_and_venue_stop_work_0')
+
+    @LINUX
+    def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR0915
+        tmp_path: Path,
+    ) -> None:
+        clock = FakeClock()
+        ledger = Ledger(tmp_path / "sbox.db", clock=clock)
+        stops = Stops(ledger, clock)
+        gate = make_gate(
+            tmp_path / "j",
+            clock=clock,
+            guard=LatchGuard(RiskIncreasingRefused(), stops, UnstableLatch(None, clock)),
+        )
+        verbs: dict[str, VerbHandler] = {"halt": Halt(stops), "venue.stop": VenueStop(stops)}
+        sbox_at, web_at = address(), address()
+        sbox_listener = Listener(
+            "sbox.sock", sbox_at, handler=serve_sbox(gate.pipeline, Relay(), CLOCK, verbs),
+            events=ledger, clock=CLOCK,
+        )  # fmt: skip
+        devices = Devices(tmp_path / "sbox.db")
+        devices.add(COOKIE, "iphone", clock.now_utc_ns())
+        acts = WebActs(stops, UnstableLatch(None, clock), pass_freeze=lambda: None)
+        web_listener = Listener(
+            "web.sock", web_at, handler=serve_web(acts.handlers(), devices, ledger, CLOCK),
+            events=ledger, clock=CLOCK,
+        )  # fmt: skip
+        proof = protect(empty_journal(tmp_path / "e"), UnreachableVenues())
+        sbox_listener.start(proof)
+        web_listener.start(proof)
+        pool = SenderPool("flood", threads=12, per_host=3, reserved=2)
+        try:
+            # Core holds its whole quota of 6 connections, each streaming a partial frame.
+            holders = []
+            for _ in range(6):
+                core_end, gate_end = socket.socketpair()
+                policy = sbox_listener._admission.policy.peers[1001]
+                lease = sbox_listener._admission._reserve(gate_end, policy, os.getpid())
+                sbox_listener._spawn(lease)
+                core_end.sendall(b"\x00\x00")
+                holders.append(core_end)
+            threads_before = threading.active_count()
+            fds_before = len(list(Path("/proc/self/fd").iterdir()))
+            rss_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            stop_flood = threading.Event()
+            peaks = {"connections": 0, "threads": 0}
+    
+            def flood() -> None:
+                for _ in range(2_000):
+                    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                    try:
+                        client.connect(sbox_at)
+                        client.sendall(b"\x00\x00\x00\x10")
+                    except OSError:
+                        pass
+                    finally:
+                        client.close()
+                    peaks["connections"] = max(peaks["connections"], sbox_listener.connection_count)
+                    peaks["threads"] = max(peaks["threads"], threading.active_count())
+                stop_flood.set()
+    
+            flooder = threading.Thread(target=flood)
+            flooder.start()
+            halt_frame = request_frame("halt", {})
+            stop_frame = request_frame("venue.stop", {"args": {"v": "OKX"}, "cookie": COOKIE})
+            web_halt = request_frame("halt", {"args": {}, "cookie": COOKIE})
+>           with peer(1002, sbox_at, halt_frame), peer(1012, web_at, stop_frame + web_halt):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/safebox/gate/test_server.py:82: in peer
+    sender = start_sender(uid, target, data, later, 0, finish_write=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/linux_uid_peer_fixture.py:250: in start_sender
+    validate_plan(plan)
+scripts/linux_uid_peer_fixture.py:125: in validate_plan
+    _require(_TARGET.fullmatch(address) is not None)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = False
+
+    def _require(value: object) -> None:
+        if not value:
+>           raise FixtureError("native UID fixture refused")
+E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused
+
+scripts/linux_uid_peer_fixture.py:96: FixtureError
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[before_row-NEVER_SENT-UNKNOWN] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[before_row-NEVER_SENT-UNKNOWN]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cece70670>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[intent-UNKNOWN-UNKNOWN] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[intent-UNKNOWN-UNKNOWN]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cecdef950>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[hold-UNKNOWN-UNKNOWN] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[hold-UNKNOWN-UNKNOWN]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cecdec3b0>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[in_send-UNKNOWN-UNKNOWN] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[in_send-UNKNOWN-UNKNOWN]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cece71d20>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[answered-UNKNOWN-UNKNOWN] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[answered-UNKNOWN-UNKNOWN]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cece70460>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+_ test_kill_9_at_each_step_then_write_status_gives_the_right_class[closed-SENT-SENT] _
+
+pyfuncitem = <Function test_kill_9_at_each_step_then_write_status_gives_the_right_class[closed-SENT-SENT]>
+
+    @hookimpl(trylast=True)
+    def pytest_pyfunc_call(pyfuncitem: Function) -> object | None:
+        testfunction = pyfuncitem.obj
+        if is_async_function(testfunction):
+            async_fail(pyfuncitem.nodeid)
+        funcargs = pyfuncitem.funcargs
+        testargs = {arg: funcargs[arg] for arg in pyfuncitem._fixtureinfo.argnames}
+>       result = testfunction(**testargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+E       ResourceWarning: unclosed file <_io.BufferedReader name=11>
+
+/opt/venv/lib/python3.14/site-packages/_pytest/python.py:167: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x7f6cece70880>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/_pytest/runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/logging.py:865: in pytest_runtest_call
+    yield
+/opt/venv/lib/python3.14/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:53: in run_old_style_hookwrapper
+    return result.get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py:38: in run_old_style_hookwrapper
+    res = yield
+          ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:183: in pytest_runtest_call
+    collect_unraisable(item.config)
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x7f6cf20b8ec0>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None
+
+/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+________ test_kraken_reducing_requests_are_signed_at_once_during_a_1015 ________
+
+tmp_path = PosixPath('/scratch/basetemp/test_kraken_reducing_requests_0')
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5c-certs0/ca.pem'), chain=PosixPath('/scratch/basetemp/si5c-certs0/chain.pem'), key=PosixPath('/scratch/basetemp/si5c-certs0/leaf.key'))
+
+    def test_kraken_reducing_requests_are_signed_at_once_during_a_1015(  # noqa: PLR0915
+        tmp_path: Path, certs: Certs
+    ) -> None:
+        paths: list[str] = []
+        server = HttpsFake(certs, kraken_model(paths))
+        server.delay_s = 0.05
+        clock = SystemClock()
+        origins = rehearsal_origins({"futures.kraken.com": (LOOPBACK, server.port)})
+        connector = Connector(context=certs.client(), origins=origins, clock=clock)
+        reads, writes = read_pool(), write_pool()
+        weights = WeightBook()
+        events = Events()
+        probe = TimeProbe(
+            opener=connector,
+            pool=reads,
+            weights=weights,
+            events=events,
+            clock=clock,
+            spawn=lambda work: work(),
+        )
+        clocks = ExchangeClocks(clock, probe)
+        probe.attach(clocks)
+        keys = StaticKeys({Venue.KRAKEN: kraken_key()})
+        dispatcher = GateDispatcher(
+            keys=keys, opener=connector, spares=None, pool=writes, nonces=Nonces()
+        )
+        journal = Journal(tmp_path, boot_id=BOOT_A, clock=clock)
+    
+        def gate(guard: object) -> GateWrite:
+            return GateWrite(
+                journal=journal, clocks=clocks, weights=weights, rates=RateBook(), guard=guard,  # type: ignore[arg-type]
+                dispatcher=dispatcher, view=NoView(), events=events, clock=clock,
+            )  # fmt: skip
+    
+        try:
+            close_id = own_id("cls", 3)
+            close = write_request(
+                "KR-W1",
+                {"orderType": "mkt", "symbol": "PF_XBTUSD", "side": "sell", "size": "1",
+                 "cliOrdId": close_id, "reduceOnly": "true"},
+                client_id=close_id, venue=Venue.KRAKEN, segment="KRAKEN_PF",
+            )  # fmt: skip
+            started = CLOCK.monotonic_ns()
+            outcome = gate(RiskIncreasingRefused()).handle(close, role="core")
+>           assert outcome.outcome is GateOutcomeKind.SENT, outcome
+E           AssertionError: GateOutcome(request_id='REQ1', outcome=<GateOutcomeKind.REFUSED: 'REFUSED'>, sent=None, refusal=GateRefusal(code=<GuardCode.ALLOWLIST: 'GUARD.ALLOWLIST'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, retry_after_ms=None), not_ready=None, fault_phase=None)
+E           assert <GateOutcomeKind.REFUSED: 'REFUSED'> is <GateOutcomeKind.SENT: 'SENT'>
+E            +  where <GateOutcomeKind.REFUSED: 'REFUSED'> = GateOutcome(request_id='REQ1', outcome=<GateOutcomeKind.REFUSED: 'REFUSED'>, sent=None, refusal=GateRefusal(code=<GuardCode.ALLOWLIST: 'GUARD.ALLOWLIST'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, retry_after_ms=None), not_ready=None, fault_phase=None).outcome
+E            +  and   <GateOutcomeKind.SENT: 'SENT'> = GateOutcomeKind.SENT
+
+tests/safebox/gate/test_si5c_system.py:513: AssertionError
+______________ test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_gate_adds_at_most_3_m0')
+
+    @LINUX
+    def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999(tmp_path: Path) -> None:
+        sys.setswitchinterval(0.001)
+>       report = bench.run(tmp_path)
+                 ^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/gate/test_si5c_system.py:621: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_safebox/gate/bench.py:240: in run
+    journal = Journal(directory / "journal", boot_id=BENCH_BOOT, clock=the_clock)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/journal.py:493: in __init__
+    days = _scan(directory)
+           ^^^^^^^^^^^^^^^^
+src/trader_safebox/gate/journal.py:323: in _scan
+    _directory(directory)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+directory = PosixPath('/scratch/basetemp/test_the_gate_adds_at_most_3_m0/journal')
+
+    def _directory(directory: Path) -> None:
+        try:
+            info = directory.lstat()
+        except OSError:
+>           raise JournalError("journal directory unavailable") from None
+E           trader_safebox.gate.journal.JournalError: journal directory unavailable
+
+src/trader_safebox/gate/journal.py:307: JournalError
+__________ test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms ___________
+  + Exception Group Traceback (most recent call last):
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361, in from_call
+  |     result: TResult | None = func()
+  |                              ~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250, in <lambda>
+  |     lambda: runtest_hook(item=item, **kwds),
+  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+  |     raise exception
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/logging.py", line 865, in pytest_runtest_call
+  |     yield
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/capture.py", line 900, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 53, in run_old_style_hookwrapper
+  |     return result.get_result()
+  |            ~~~~~~~~~~~~~~~~~^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_result.py", line 103, in get_result
+  |     raise exc.with_traceback(tb)
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 38, in run_old_style_hookwrapper
+  |     res = yield
+  |           ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 139, in _multicall
+  |     teardown.throw(exception)
+  |     ~~~~~~~~~~~~~~^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py", line 268, in pytest_runtest_call
+  |     return (yield)
+  |             ^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+  |     res = hook_impl.function(*args)
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 183, in pytest_runtest_call
+  |     collect_unraisable(item.config)
+  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 81, in collect_unraisable
+  |     raise ExceptionGroup("multiple unraisable exception warnings", errors)
+  | ExceptionGroup: multiple unraisable exception warnings (5 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=113, family=1, type=1, proto=0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=113, family=1, type=1, proto=0>: None
+    | 
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=112, family=1, type=1, proto=0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=112, family=1, type=1, proto=0>: None
+    | 
+    +---------------- 3 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed <socket.socket fd=111, family=1, type=1, proto=0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=111, family=1, type=1, proto=0>: None
+    | 
+    +---------------- 4 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6cede98040>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7f6cede98040>: None
+    | 
+    +---------------- 5 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader_safebox/gate/decoder.py", line 72, in quiet_gc
+    |     gc.collect()
+    |     ~~~~~~~~~~^^
+    | ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f6cede986d0>
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Traceback (most recent call last):
+    |   File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing database connection <sqlite3.Connection object at 0x7f6cede986d0>: None
+    | 
+    +------------------------------------
+___ test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load ____
+
+    def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() -> None:
+        data = bench.exchange_info_document()
+        held: list[int] = []
+        last = [CLOCK.monotonic_ns()]
+    
+        def pause() -> None:
+            now = CLOCK.monotonic_ns()
+            held.append(now - last[0])
+            last[0] = now
+    
+        decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause)
+        assert held, "the decoder never yielded"
+>       assert max(held) < 5_000_000  # each GIL hold is bounded (PC2-12), far below a json.loads
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 52659392 < 5000000
+E        +  where 52659392 = max([52659392, 312883, 311534, 308312, 306316, 304292, 304486, 309443, 305554, 302812, 310568, 308443, 304087, 302194, 306776, 308365, 307652, 310333, 307039, 307896, 311733, 310722, 307511, 304378, 303708, 309941, 306710, 309602, 308644, 301471, 310216, 309507, 309589, 304623, 304212, 324314, 305887, 309507, 308491, 307484, 304868, 305433, 304763, 305553, 309087, 301115, 302697, 308145, 307655, 307381, 303592, 329118, 309193, 308570, 302873, 304626, 300771, 305804, 301528, 310494, 307982, 307496, 309461, 315598, 306402, 302613, 311753, 305540, 308565, 304233, 308880, 310397, 311195, 307848, 306517, 307796, 301902, 305025])
+
+tests/safebox/gate/test_web_pins_leaf.py:382: AssertionError
+________ test_a_refused_okx_login_ends_the_session_before_any_subscribe ________
+
+certs = Certs(ca=PosixPath('/scratch/basetemp/si5-certs3/ca.pem'), chain=PosixPath('/scratch/basetemp/si5-certs3/chain.pem'), key=PosixPath('/scratch/basetemp/si5-certs3/leaf.key'))
+relay = <trader_safebox.gate.relay.Relay object at 0x7f6ced5c3d10>
+
+    def test_a_refused_okx_login_ends_the_session_before_any_subscribe(
+        certs: Certs, relay: Relay
+    ) -> None:
+        ws = WsFake(certs, Venue.OKX)
+        wrong = HmacSigningKey(Secret(b"not-the-fake-secret"), okx_key().api_key_id, Secret(b"p"))
+        collected = Collected(relay.attach(Venue.OKX))
+        try:
+            target = session(certs, SPEC[Venue.OKX], ws, relay, source=StaticKeys({Venue.OKX: wrong}))
+            target.run(threading.Event())
+            assert collected.has(None)
+>           assert wait_until(ws.closed.is_set)
+E           assert False
+E            +  where False = wait_until(is_set)
+E            +    where is_set = <threading.Event at 0x7f6ced5c0950: unset>.is_set
+E            +      where <threading.Event at 0x7f6ced5c0950: unset> = <tests.safebox.gate.loopback.WsFake object at 0x7f6cede986e0>.closed
+
+tests/safebox/gate/test_websock.py:571: AssertionError
+__ test_importing_every_safe_box_module_loads_no_trader_and_no_other_package ___
+
+    def test_importing_every_safe_box_module_loads_no_trader_and_no_other_package() -> None:
+        # What the interpreter loads by itself (site, .pth hooks of the environment) is the baseline.
+        baseline = _loaded_top_level_names([])
+        loaded = _loaded_top_level_names(sorted(_module_name(path) for path in _package_modules()))
+        assert PACKAGE in loaded
+        assert loaded & TRADER_PACKAGES == set()
+        added = loaded - baseline - THIRD_PARTY - {PACKAGE}
+        # The standard library loads more of itself (dataclasses loads inspect, decimal loads
+        # numbers); the allow-list binds the safe box's own imports (the test above), not those.
+>       assert sorted(added - set(sys.stdlib_module_names)) == []
+E       AssertionError: assert ['_cffi_backend', '_openssl'] == []
+E         
+E         Left contains 2 more items, first extra item: '_cffi_backend'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     '_cffi_backend',
+E         +     '_openssl',
+E         + ]
+
+tests/safebox/frozen/test_boundary.py:157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[key]
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbox.sock]
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock]
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[attest.sock]
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock]
+FAILED tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[before_row-NEVER_SENT-UNKNOWN]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[intent-UNKNOWN-UNKNOWN]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[hold-UNKNOWN-UNKNOWN]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[in_send-UNKNOWN-UNKNOWN]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[answered-UNKNOWN-UNKNOWN]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[closed-SENT-SENT]
+FAILED tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms
+FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load
+FAILED tests/safebox/gate/test_websock.py::test_a_refused_okx_login_ends_the_session_before_any_subscribe
+FAILED tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-29T23:31:43.821172+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159636, "steps": {"snapshot": {"exit": 0, "seconds": 295.6, "tail": "{\"files\": 10122, \"directories\": 8505, \"skipped\": 0}", "files": 10122, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 305.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 19, "passed": 722}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[key]", "kind": "failed", "fingerprint": "90c4d5f8670ea2be680ff8fd7026b9833e0e65c9bff55ba8afad5efd68fc1d4f", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'unsupported peer authentication'", "E         Actual message: 'PA-2 needs the pin table and the socket path'"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbox.sock]", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock]", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[attest.sock]", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock]", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive", "kind": "failed", "fingerprint": "9a294e1dc1d4d85a284e9725c9fdf200fc99fc4f2baa163499f88f92f14263d7", "lines": ["E           scripts.linux_uid_peer_fixture.FixtureError: native UID fixture refused"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[before_row-NEVER_SENT-UNKNOWN]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[intent-UNKNOWN-UNKNOWN]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[hold-UNKNOWN-UNKNOWN]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[in_send-UNKNOWN-UNKNOWN]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[answered-UNKNOWN-UNKNOWN]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[closed-SENT-SENT]", "kind": "failed", "fingerprint": "75291dce050d115006e2b5f4d1d4668235797b4c835eaea242f4b971d3d73c1f", "lines": ["E       ResourceWarning: unclosed file <_io.BufferedReader name=11>", "E                   pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing file <_io.FileIO name=11 mode='rb' closefd=True>: None"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015", "kind": "failed", "fingerprint": "f45f70dc4e7e895ea59dea0b41dfc93018145c055d00fc8ffc7117f76ce994c3", "lines": ["E           AssertionError: GateOutcome(request_id='REQ1', outcome=<GateOutcomeKind.REFUSED: 'REFUSED'>, sent=None, refusal=GateRefusal(code=<GuardCode.ALLOWLIST: 'GUARD.ALLOWLIST'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, retry_after_ms=None), not_ready=None, fault_phase=None)", "E           assert <GateOutcomeKind.REFUSED: 'REFUSED'> is <GateOutcomeKind.SENT: 'SENT'>", "E            +  where <GateOutcomeKind.REFUSED: 'REFUSED'> = GateOutcome(request_id='REQ1', outcome=<GateOutcomeKind.REFUSED: 'REFUSED'>, sent=None, refusal=GateRefusal(code=<GuardCode.ALLOWLIST: 'GUARD.ALLOWLIST'>, kind=<RefusalKind.CATEGORICAL: 'CATEGORICAL'>, retry_after_ms=None), not_ready=None, fault_phase=None).outcome", "E            +  and   <GateOutcomeKind.SENT: 'SENT'> = GateOutcomeKind.SENT"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "failed", "fingerprint": "d7ea37db4affda9d73e64e4a78d61d817e4e509ff0ef6a68606c748efed2f1c0", "lines": ["E           trader_safebox.gate.journal.JournalError: journal directory unavailable"]}, {"id": "tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms", "kind": "failed", "fingerprint": "24a01951eae14657b702b05d013231620fb05bf6983fcf79164d87857e6f91d2", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in from_call", "  |     result: TResult | None = func()", "  |                              ~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/runner.py\", line N, in <lambda>", "  |     lambda: runtest_hook(item=item, **kwds),", "  |             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py\", line N, in __call__", "  |     return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py\", line N, in _hookexec", "  |     return self._inner_hookexec(hook_name, methods, kwargs, firstresult)", "  |            ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     raise exception", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/logging.py\", line N, in pytest_runtest_call", "  |     yield", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/capture.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     return result.get_result()", "  |            ~~~~~~~~~~~~~~~~~^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_result.py\", line N, in get_result", "  |     raise exc.with_traceback(tb)", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in run_old_style_hookwrapper", "  |     res = yield", "  |           ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     teardown.throw(exception)", "  |     ~~~~~~~~~~~~~~^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/skipping.py\", line N, in pytest_runtest_call", "  |     return (yield)", "  |             ^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py\", line N, in _multicall", "  |     res = hook_impl.function(*args)", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in pytest_runtest_call", "  |     collect_unraisable(item.config)", "  |     ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^", "  |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "  |     raise ExceptionGroup(\"multiple unraisable exception warnings\", errors)", "  | ExceptionGroup: multiple unraisable exception warnings (5 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/decoder.py\", line N, in quiet_gc", "    |     gc.collect()", "    |     ~~~~~~~~~~^^", "    | ResourceWarning: unclosed <socket.socket fd=113, family=1, type=1, proto=0>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=113, family=1, type=1, proto=0>: None", "    |", "    +---------------- 2 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/src/trader_safebox/gate/decoder.py\", line N, in quiet_gc", "    |     gc.collect()", "    |     ~~~~~~~~~~^^", "    | ResourceWarning: unclosed <socket.socket fd=112, family=1, type=1, proto=0>", "    |", "    | The above exception was the direct cause of the following exception:", "    |", "    | Traceback (most recent call last):", "    |   File \"/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py\", line N, in collect_unraisable", "    |     warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))", "    |     ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    | pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=112, family=1, type=1, proto=0>: None"]}, {"id": "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load", "kind": "failed", "fingerprint": "f716d317ae7839270895fd7fa33926c0f1810f2d6f0968ca25187763140c3d8a", "lines": ["E       assert 52659392 < 5000000", "E        +  where 52659392 = max([52659392, 312883, 311534, 308312, 306316, 304292, 304486, 309443, 305554, 302812, 310568, 308443, 304087, 302194, 306776, 308365, 307652, 310333, 307039, 307896, 311733, 310722, 307511, 304378, 303708, 309941, 306710, 309602, 308644, 301471, 310216, 309507, 309589, 304623, 304212, 324314, 305887, 309507, 308491, 307484, 304868, 305433, 304763, 305553, 309087, 3011"]}, {"id": "tests/safebox/gate/test_websock.py::test_a_refused_okx_login_ends_the_session_before_any_subscribe", "kind": "failed", "fingerprint": "5484e35a7198c93bbaaab883c2a279fb7420a8b489402b6b7f498e3471adae7b", "lines": ["E           assert False", "E            +  where False = wait_until(is_set)", "E            +    where is_set = <threading.Event at 0x?: unset>.is_set", "E            +      where <threading.Event at 0x?: unset> = <tests.safebox.gate.loopback.WsFake object at 0x?>.closed"]}, {"id": "tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package", "kind": "failed", "fingerprint": "c38dcec02e5bf9399ddc15007f5ba7eac02f2963b5913aaae3710d989e92997b", "lines": ["E       AssertionError: assert ['_cffi_backend', '_openssl'] == []", "E", "E         Left contains 2 more items, first extra item: '_cffi_backend'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     '_cffi_backend',", "E         +     '_openssl',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[key]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbox.sock]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[root.sock]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[attest.sock]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[sbgk.sock]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_peer_matrix_on_real_sockets_and_kernel_uids[web.sock]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[before_row-NEVER_SENT-UNKNOWN]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[intent-UNKNOWN-UNKNOWN]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[hold-UNKNOWN-UNKNOWN]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[in_send-UNKNOWN-UNKNOWN]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[answered-UNKNOWN-UNKNOWN]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kill_9_at_each_step_then_write_status_gives_the_right_class[closed-SENT-SENT]
+  - failed: tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+  - failed: tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms
+  - failed: tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load
+  - failed: tests/safebox/gate/test_websock.py::test_a_refused_okx_login_ends_the_session_before_any_subscribe
+  - failed: tests/safebox/frozen/test_boundary.py::test_importing_every_safe_box_module_loads_no_trader_and_no_other_package
+RED SI5c-A1: pytest-A: 20 finding(s)

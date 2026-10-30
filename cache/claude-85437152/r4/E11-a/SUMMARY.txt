@@ -1,0 +1,5 @@
+E11-a claude/p5-e11-engine PR #52 (draft, stacked on PR #20 90ab47820). Head 5c7910dcb934178ef3b4cebc2210a637593314b1.
+Linux final (x86_64, Py 3.14.8): leg A E11-a-A-final 1776 passed/0 failed (legA-final.log); leg B E11-a-B-final 1776 passed/0 failed (legB-final.log).
+Scope: tests/unit/execution/{test_engine,test_dispatch,test_dispatch_runtime,test_ejournal}.py tests/unit/adapters/binance tests/unit/service/test_trade_rates.py tests/unit/store/test_e4_journal.py tests/architecture
+Earlier RED kept: legA-1.log (17 findings), legA-2.log (1 finding); legA-3.log engine 17 GREEN.
+Windows ruff/format/mypy --strict clean on the 15 changed files. Not run: full gate, arm64, router.

@@ -1,0 +1,35 @@
+{
+  "ruff": {
+    "status": "fulfilled",
+    "value": {
+      "chunk_id": "ed21f2",
+      "wall_time_seconds": 0.4350793,
+      "exit_code": 0,
+      "original_token_count": 5,
+      "output": "All checks passed!\n"
+    }
+  },
+  "mypy": {
+    "initial": {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "937a7e",
+        "wall_time_seconds": 10.0062454,
+        "session_id": 40475,
+        "original_token_count": 0,
+        "output": ""
+      }
+    },
+    "completion": {
+      "chunk_id": "9c0988",
+      "exit_code": 0,
+      "output": "Success: no issues found in 1 source file\r\n",
+      "session_id_completed": 40475
+    }
+  },
+  "commands": {
+    "ruff": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe check tests/unit/service/test_brain_context_temporary.py",
+    "mypy": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -I -m mypy --strict --follow-imports=silent --cache-dir C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/account-custody-v1/core-startup-recovery/temporary-collision/mypy tests/unit/service/test_brain_context_temporary.py"
+  },
+  "new_source_sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+}

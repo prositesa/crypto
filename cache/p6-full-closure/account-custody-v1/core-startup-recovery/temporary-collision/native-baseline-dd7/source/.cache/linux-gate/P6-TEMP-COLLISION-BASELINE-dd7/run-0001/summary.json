@@ -1,0 +1,53 @@
+{
+ "label": "P6-TEMP-COLLISION-BASELINE-dd7",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary"
+ ],
+ "started_utc": "2026-10-30T17:48:28.082454+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.5,
+   "tail": "{\"files\": 2017, \"directories\": 175, \"skipped\": 0}",
+   "files": 2017,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary",
+      "kind": "failed",
+      "fingerprint": "186529e529a2152c792b8c8c7dc52c5809fb6633b59249804df82b5d800282ac",
+      "lines": [
+       "E           AssertionError: ACCOUNT_CONTEXT_UNAVAILABLE",
+       "E           assert 'ACCOUNT_CONTEXT_UNAVAILABLE' is None"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

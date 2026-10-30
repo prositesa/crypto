@@ -1,0 +1,125 @@
+{
+  "changed_node": "preflight/for selector/for part/if selected/closed parameter-id dispatch",
+  "legacy9_assertions_after_AST_sha256": "8c1c0dd3bc0d34a55cc1bb0e1527899192ed9250c08f538fe6bcf5a8c2b18e75",
+  "legacy9_assertions_before_AST_sha256": "8c1c0dd3bc0d34a55cc1bb0e1527899192ed9250c08f538fe6bcf5a8c2b18e75",
+  "new_else_branch_AST": "Module(\n  body=[\n    Assign(\n      targets=[\n        Name(id='permitted', ctx=Store())],\n      value=Dict(\n        keys=[\n          Tuple(\n            elts=[\n              Constant(value='tests/unit/brain/test_pack_store.py'),\n              Constant(value='test_production_factory_binds_single_real_pack_owner_and_releases_on_failure')],\n            ctx=Load()),\n          Tuple(\n            elts=[\n              Constant(value='tests/unit/service/test_brain_account_production.py'),\n              Constant(value='test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners')],\n            ctx=Load())],\n        values=[\n          Tuple(\n            elts=[\n              Constant(value='failure'),\n              List(\n                elts=[\n                  Constant(value=False),\n                  Constant(value=True)],\n                ctx=Load()),\n              Tuple(\n                elts=[\n                  Constant(value='False')],\n                ctx=Load())],\n            ctx=Load()),\n          Tuple(\n            elts=[\n              Constant(value='cut'),\n              List(\n                elts=[\n                  Constant(value='reader'),\n                  Constant(value='publisher'),\n                  Constant(value='settings'),\n                  Constant(value='admin'),\n                  Constant(value='server'),\n                  Constant(value='bind-login'),\n                  Constant(value='bind-call')],\n                ctx=Load()),\n              Tuple(\n                elts=[\n                  Constant(value='settings'),\n                  Constant(value='admin'),\n                  Constant(value='server'),\n                  Constant(value='bind-login'),\n                  Constant(value='bind-call')],\n                ctx=Load())],\n            ctx=Load())])),\n    Assign(\n      targets=[\n        Name(id='contract', ctx=Store())],\n      value=Call(\n        func=Attribute(\n          value=Name(id='permitted', ctx=Load()),\n          attr='get',\n          ctx=Load()),\n        args=[\n          Tuple(\n            elts=[\n              Subscript(\n                value=Call(\n                  func=Attribute(\n                    value=Name(id='selector', ctx=Load()),\n                    attr='split',\n                    ctx=Load()),\n                  args=[\n                    Constant(value='::'),\n                    Constant(value=1)]),\n                slice=Constant(value=0),\n                ctx=Load()),\n              Name(id='name', ctx=Load())],\n            ctx=Load())])),\n    Assert(\n      test=BoolOp(\n        op=And(),\n        values=[\n          Compare(\n            left=Name(id='contract', ctx=Load()),\n            ops=[\n              IsNot()],\n            comparators=[\n              Constant(value=None)]),\n          Compare(\n            left=Subscript(\n              value=Name(id='selected', ctx=Load()),\n              slice=Constant(value=2),\n              ctx=Load()),\n            ops=[\n              In()],\n            comparators=[\n              Subscript(\n                value=Name(id='contract', ctx=Load()),\n                slice=Constant(value=2),\n                ctx=Load())])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assign(\n      targets=[\n        Name(id='decorators', ctx=Store())],\n      value=ListComp(\n        elt=Name(id='d', ctx=Load()),\n        generators=[\n          comprehension(\n            target=Name(id='d', ctx=Store()),\n            iter=Attribute(\n              value=Subscript(\n                value=Name(id='matches', ctx=Load()),\n                slice=Constant(value=0),\n                ctx=Load()),\n              attr='decorator_list',\n              ctx=Load()),\n            ifs=[\n              BoolOp(\n                op=And(),\n                values=[\n                  Call(\n                    func=Name(id='isinstance', ctx=Load()),\n                    args=[\n                      Name(id='d', ctx=Load()),\n                      Attribute(\n                        value=Name(id='ast', ctx=Load()),\n                        attr='Call',\n                        ctx=Load())]),\n                  Call(\n                    func=Name(id='isinstance', ctx=Load()),\n                    args=[\n                      Attribute(\n                        value=Name(id='d', ctx=Load()),\n                        attr='func',\n                        ctx=Load()),\n                      Attribute(\n                        value=Name(id='ast', ctx=Load()),\n                        attr='Attribute',\n                        ctx=Load())]),\n                  Compare(\n                    left=Attribute(\n                      value=Attribute(\n                        value=Name(id='d', ctx=Load()),\n                        attr='func',\n                        ctx=Load()),\n                      attr='attr',\n                      ctx=Load()),\n                    ops=[\n                      Eq()],\n                    comparators=[\n                      Constant(value='parametrize')])])],\n            is_async=0)])),\n    Assert(\n      test=Compare(\n        left=Call(\n          func=Name(id='len', ctx=Load()),\n          args=[\n            Name(id='decorators', ctx=Load())]),\n        ops=[\n          Eq()],\n        comparators=[\n          Constant(value=1)]),\n      msg=Name(id='selector', ctx=Load())),\n    Assign(\n      targets=[\n        Name(id='decorator', ctx=Store())],\n      value=Subscript(\n        value=Name(id='decorators', ctx=Load()),\n        slice=Constant(value=0),\n        ctx=Load())),\n    Assert(\n      test=Compare(\n        left=Call(\n          func=Attribute(\n            value=Name(id='ast', ctx=Load()),\n            attr='unparse',\n            ctx=Load()),\n          args=[\n            Attribute(\n              value=Name(id='decorator', ctx=Load()),\n              attr='func',\n              ctx=Load())]),\n        ops=[\n          Eq()],\n        comparators=[\n          Constant(value='pytest.mark.parametrize')]),\n      msg=Name(id='selector', ctx=Load())),\n    Assert(\n      test=BoolOp(\n        op=And(),\n        values=[\n          Compare(\n            left=Call(\n              func=Name(id='len', ctx=Load()),\n              args=[\n                Attribute(\n                  value=Name(id='decorator', ctx=Load()),\n                  attr='args',\n                  ctx=Load())]),\n            ops=[\n              Eq()],\n            comparators=[\n              Constant(value=2)]),\n          UnaryOp(\n            op=Not(),\n            operand=Attribute(\n              value=Name(id='decorator', ctx=Load()),\n              attr='keywords',\n              ctx=Load()))]),\n      msg=Name(id='selector', ctx=Load())),\n    Assign(\n      targets=[\n        Name(id='argnames', ctx=Store())],\n      value=Call(\n        func=Attribute(\n          value=Name(id='ast', ctx=Load()),\n          attr='literal_eval',\n          ctx=Load()),\n        args=[\n          Subscript(\n            value=Attribute(\n              value=Name(id='decorator', ctx=Load()),\n              attr='args',\n              ctx=Load()),\n            slice=Constant(value=0),\n            ctx=Load())])),\n    Assign(\n      targets=[\n        Name(id='values', ctx=Store())],\n      value=Call(\n        func=Attribute(\n          value=Name(id='ast', ctx=Load()),\n          attr='literal_eval',\n          ctx=Load()),\n        args=[\n          Subscript(\n            value=Attribute(\n              value=Name(id='decorator', ctx=Load()),\n              attr='args',\n              ctx=Load()),\n            slice=Constant(value=1),\n            ctx=Load())])),\n    Assert(\n      test=BoolOp(\n        op=And(),\n        values=[\n          Compare(\n            left=Call(\n              func=Name(id='type', ctx=Load()),\n              args=[\n                Name(id='argnames', ctx=Load())]),\n            ops=[\n              Is()],\n            comparators=[\n              Name(id='str', ctx=Load())]),\n          Compare(\n            left=Name(id='argnames', ctx=Load()),\n            ops=[\n              Eq()],\n            comparators=[\n              Subscript(\n                value=Name(id='contract', ctx=Load()),\n                slice=Constant(value=0),\n                ctx=Load())])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assert(\n      test=BoolOp(\n        op=And(),\n        values=[\n          Compare(\n            left=Call(\n              func=Name(id='type', ctx=Load()),\n              args=[\n                Name(id='values', ctx=Load())]),\n            ops=[\n              Is()],\n            comparators=[\n              Name(id='list', ctx=Load())]),\n          Compare(\n            left=Call(\n              func=Name(id='len', ctx=Load()),\n              args=[\n                Name(id='values', ctx=Load())]),\n            ops=[\n              Eq()],\n            comparators=[\n              Call(\n                func=Name(id='len', ctx=Load()),\n                args=[\n                  Subscript(\n                    value=Name(id='contract', ctx=Load()),\n                    slice=Constant(value=1),\n                    ctx=Load())])])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assert(\n      test=Call(\n        func=Name(id='all', ctx=Load()),\n        args=[\n          GeneratorExp(\n            elt=BoolOp(\n              op=And(),\n              values=[\n                Compare(\n                  left=Call(\n                    func=Name(id='type', ctx=Load()),\n                    args=[\n                      Name(id='actual', ctx=Load())]),\n                  ops=[\n                    Is()],\n                  comparators=[\n                    Call(\n                      func=Name(id='type', ctx=Load()),\n                      args=[\n                        Name(id='expected', ctx=Load())])]),\n                Compare(\n                  left=Name(id='actual', ctx=Load()),\n                  ops=[\n                    Eq()],\n                  comparators=[\n                    Name(id='expected', ctx=Load())])]),\n            generators=[\n              comprehension(\n                target=Tuple(\n                  elts=[\n                    Name(id='actual', ctx=Store()),\n                    Name(id='expected', ctx=Store())],\n                  ctx=Store()),\n                iter=Call(\n                  func=Name(id='zip', ctx=Load()),\n                  args=[\n                    Name(id='values', ctx=Load()),\n                    Subscript(\n                      value=Name(id='contract', ctx=Load()),\n                      slice=Constant(value=1),\n                      ctx=Load())]),\n                is_async=0)])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assign(\n      targets=[\n        Name(id='identities', ctx=Store())],\n      value=ListComp(\n        elt=IfExp(\n          test=Compare(\n            left=Call(\n              func=Name(id='type', ctx=Load()),\n              args=[\n                Name(id='value', ctx=Load())]),\n            ops=[\n              Is()],\n            comparators=[\n              Name(id='bool', ctx=Load())]),\n          body=Call(\n            func=Name(id='str', ctx=Load()),\n            args=[\n              Name(id='value', ctx=Load())]),\n          orelse=Name(id='value', ctx=Load())),\n        generators=[\n          comprehension(\n            target=Name(id='value', ctx=Store()),\n            iter=Name(id='values', ctx=Load()),\n            is_async=0)])),\n    Assert(\n      test=Call(\n        func=Name(id='all', ctx=Load()),\n        args=[\n          GeneratorExp(\n            elt=Compare(\n              left=Call(\n                func=Name(id='type', ctx=Load()),\n                args=[\n                  Name(id='value', ctx=Load())]),\n              ops=[\n                Is()],\n              comparators=[\n                Name(id='str', ctx=Load())]),\n            generators=[\n              comprehension(\n                target=Name(id='value', ctx=Store()),\n                iter=Name(id='identities', ctx=Load()),\n                is_async=0)])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assert(\n      test=Compare(\n        left=Call(\n          func=Name(id='len', ctx=Load()),\n          args=[\n            Name(id='identities', ctx=Load())]),\n        ops=[\n          Eq()],\n        comparators=[\n          Call(\n            func=Name(id='len', ctx=Load()),\n            args=[\n              Call(\n                func=Name(id='set', ctx=Load()),\n                args=[\n                  Name(id='identities', ctx=Load())])])]),\n      msg=Name(id='selector', ctx=Load())),\n    Assert(\n      test=Compare(\n        left=Call(\n          func=Attribute(\n            value=Name(id='identities', ctx=Load()),\n            attr='count',\n            ctx=Load()),\n          args=[\n            Subscript(\n              value=Name(id='selected', ctx=Load()),\n              slice=Constant(value=2),\n              ctx=Load())]),\n        ops=[\n          Eq()],\n        comparators=[\n          Constant(value=1)]),\n      msg=Name(id='selector', ctx=Load()))])",
+  "only_preflight_changed": true,
+  "preflight_after_AST_sha256": "09d859cb0776e237c3ef9bea58d67333931e34b043d7376fe9e6a9cc2057a8d3",
+  "preflight_before_AST_sha256": "291d9ceb4fa14744f26ee8ae4abfd9b13ed86b97b146a4128c2169d69f5e5a93",
+  "top_level_AST_nodes": [
+    {
+      "after_AST_sha256": "59051b17634cdcb5a576ceb58fdc0a4e5652ed3b60d66667e92ddefd931abeca",
+      "before_AST_sha256": "59051b17634cdcb5a576ceb58fdc0a4e5652ed3b60d66667e92ddefd931abeca",
+      "node": "ImportFrom:0",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "bb134ca6c8f43358b0a04f3db40a8957242456961f7c0823aff7ae7a2647bf15",
+      "before_AST_sha256": "bb134ca6c8f43358b0a04f3db40a8957242456961f7c0823aff7ae7a2647bf15",
+      "node": "Import:1",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "092cb77ae0770f1627b29bf41b2732722fbcc3a0e1d77a79674801800a2721d1",
+      "before_AST_sha256": "092cb77ae0770f1627b29bf41b2732722fbcc3a0e1d77a79674801800a2721d1",
+      "node": "Import:2",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "211ee42757705c7e350e70e36b762987a737f5e9c268f2a343e2dbfcb8fbea75",
+      "before_AST_sha256": "211ee42757705c7e350e70e36b762987a737f5e9c268f2a343e2dbfcb8fbea75",
+      "node": "Import:3",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "6b81b4ca19c88ec507aad63f1f49291209368a9490113655a68e994c91d092c1",
+      "before_AST_sha256": "6b81b4ca19c88ec507aad63f1f49291209368a9490113655a68e994c91d092c1",
+      "node": "Import:4",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "9d97d469cf8d66465563e1e22c6dab3b6107819aba2d9956c7080016c1ab9c1b",
+      "before_AST_sha256": "9d97d469cf8d66465563e1e22c6dab3b6107819aba2d9956c7080016c1ab9c1b",
+      "node": "Import:5",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "f7252e3c1dbe1d5edf1f34c020a58a05b55f706b2c1d9479eae91f9a9d4be275",
+      "before_AST_sha256": "f7252e3c1dbe1d5edf1f34c020a58a05b55f706b2c1d9479eae91f9a9d4be275",
+      "node": "Import:6",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "ff05bad0fd9a7212d3cd85fd2726055168be21bc8f6e0d93b29965794b0675d4",
+      "before_AST_sha256": "ff05bad0fd9a7212d3cd85fd2726055168be21bc8f6e0d93b29965794b0675d4",
+      "node": "Import:7",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "4123c8e546e07497699149dda363dc8539207c3974a8a7d70400f73212c30178",
+      "before_AST_sha256": "4123c8e546e07497699149dda363dc8539207c3974a8a7d70400f73212c30178",
+      "node": "Import:8",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "7352163354233fdc4002e011e6979bc8a4590daf8c0eac0719b3dba24aa534fe",
+      "before_AST_sha256": "7352163354233fdc4002e011e6979bc8a4590daf8c0eac0719b3dba24aa534fe",
+      "node": "Assign:9",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "8b3c2de33d84f2e0cf17920952a4427d4ae1020b3db90a29c4ea44b8efc64ea5",
+      "before_AST_sha256": "8b3c2de33d84f2e0cf17920952a4427d4ae1020b3db90a29c4ea44b8efc64ea5",
+      "node": "Assign:10",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "dea095f888fc12e5f2187d68be78584a748cff0db26ee4e55397ba1469cd00bf",
+      "before_AST_sha256": "dea095f888fc12e5f2187d68be78584a748cff0db26ee4e55397ba1469cd00bf",
+      "node": "sha",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "93920748751d79f18a6c21351f2b02773af1cc2dc7ee8ce533e6fc7a6638dd7f",
+      "before_AST_sha256": "93920748751d79f18a6c21351f2b02773af1cc2dc7ee8ce533e6fc7a6638dd7f",
+      "node": "output",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "686a7fce46938393e521d6f890ef9c3a856481dece71a5211259e433cf0cccb0",
+      "before_AST_sha256": "686a7fce46938393e521d6f890ef9c3a856481dece71a5211259e433cf0cccb0",
+      "node": "freeze",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "09d859cb0776e237c3ef9bea58d67333931e34b043d7376fe9e6a9cc2057a8d3",
+      "before_AST_sha256": "291d9ceb4fa14744f26ee8ae4abfd9b13ed86b97b146a4128c2169d69f5e5a93",
+      "node": "preflight",
+      "unchanged": false
+    },
+    {
+      "after_AST_sha256": "b4eaa48b9f01db03be194cef724c68288ba4878f510db5a2d922e25b8df0f477",
+      "before_AST_sha256": "b4eaa48b9f01db03be194cef724c68288ba4878f510db5a2d922e25b8df0f477",
+      "node": "run",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "d3cca040a5e6f41a7051b054b29b0da900676ed68397057ce0859ab77afaa6e1",
+      "before_AST_sha256": "d3cca040a5e6f41a7051b054b29b0da900676ed68397057ce0859ab77afaa6e1",
+      "node": "Expr:16",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "d86ea5f2e7a783bdc8c9921c2f99eca54c28eabef71eab821932a583d07af0a6",
+      "before_AST_sha256": "d86ea5f2e7a783bdc8c9921c2f99eca54c28eabef71eab821932a583d07af0a6",
+      "node": "Assign:17",
+      "unchanged": true
+    },
+    {
+      "after_AST_sha256": "4e995f5cfe98110ed81d5e4f0f1d3514ea2e09b63b4601172851b056125b6c43",
+      "before_AST_sha256": "4e995f5cfe98110ed81d5e4f0f1d3514ea2e09b63b4601172851b056125b6c43",
+      "node": "If:18",
+      "unchanged": true
+    }
+  ]
+}

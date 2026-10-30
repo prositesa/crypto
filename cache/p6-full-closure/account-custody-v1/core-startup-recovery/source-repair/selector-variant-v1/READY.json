@@ -1,0 +1,188 @@
+{
+  "AST_diff_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\selector-variant-v1\\AST-diff.json",
+  "AST_diff_sha256": "cc0a4910042c883965f735dfe3a92054f5a6f1ed01cd80688aab228d598766e7",
+  "Git_commands": 0,
+  "IR15_baseline_sha256": "751d5ccf0a19a832436d9c5848be6fea52424bd523d5aac8164cef4e0f62db17",
+  "TEMP_baseline_sha256": "f3418bd6cc3a61078201db1bfffda80e1cd6e09db3950714d12fde3b62b44700",
+  "after_sha256": "e9bb8050eac39bd563a2186fdddfd2c62805a0c26838574d484e11f3a50fb084",
+  "all_30_actual_AST_selectors_pass": true,
+  "before_sha256": "367ed6085bece8d8a01c89fabc2280d7f437d56a7c3cc57e2dea4b0bf1d05f7b",
+  "bytes_outside_preflight_exact": true,
+  "diff_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\selector-variant-v1\\preflight-only.diff",
+  "exact_invocation_script": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\selector-variant-v1\\invoke-native-30.ps1",
+  "expected_cases": {
+    "IR15": 7,
+    "affected_old_factory": 22,
+    "failed_temporary": 1,
+    "total": 30
+  },
+  "freeze_output_run_and_module_dispatcher_AST_unchanged": true,
+  "module_AST_exact_after_restoring_preflight": true,
+  "native_runs": 0,
+  "negative_parameter_controls_refused": [
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[0]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings-extra]",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[7]"
+  ],
+  "only_selected_parameter_branch_AST_changed": true,
+  "original9_source_sha256": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+  "original_9_assertions_AST_exact": true,
+  "original_9_control_passes_both_preflights": true,
+  "original_failed_new_parameter_controls": [
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+  ],
+  "original_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\frozen_native.py",
+  "origins": [
+    {
+      "cases": 1,
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\temporary-collision\\native-baseline-dd7\\P6-TEMP-COLLISION-BASELINE-dd7-result.json",
+      "selector": "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary"
+    },
+    {
+      "cases": 2,
+      "function_AST_sha256": "9836a7311463e1ed085515c76ed113d4348e02dbb397589e1c66381972dc923c",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Original actual SIGKILL/fsync/nlink1 factory failure, both actual mint-tip rollover modes.",
+      "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start"
+    },
+    {
+      "cases": 5,
+      "function_AST_sha256": "ea715b7bce9ba457cbc6c3599306ef79379e5c882fd87e13f5859241fab9e519",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Original actual guard failure: wrong admin/add lineage, wrong SID, foreign hardlink alias, malformed schema. All payloads/assertions unchanged.",
+      "selector": "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "1b4f9e534897f484215f91e2ee2993d9afb4adee42ca68e5270b5eebf54db06a",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Includes actual second factory reopen.",
+      "selector": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "d6e4fc2995dbbd477060c89f523e5960170efc7edfe08424bdc070a1ff8ce477",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only failure=False reaches new recovery; failure=True raises in BrainRuntime before this path and is excluded.",
+      "selector": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "b692e2f842e279a1b48dfb4cef16efb77ba5c6a31b4bc7a3fb4e2fe44759db52",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence.",
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners"
+    },
+    {
+      "cases": 6,
+      "function_AST_sha256": "ce84e2b7edb607d85da1523c61c6ae3b87c1901d2436f166db06450f12bda59a",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Typed missing installation is distinct from mandatory context mount custody.",
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "56a9bcbd6fa37232a1f2c8442e253277f408dbdd291c10128a4985fc100bd8ff",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence.",
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "24a9b664841e51041f005f640e8dd1c9933dc5b623583632a9c4fcab83d466d1",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence.",
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "10740c948e1873f3fbd0919264767d2211543e732bb4ba35dc62ca65e11ec850",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Recovery intentionally makes no measurement call; original measured==[] remains valid when custody fixture is present.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only settings/admin/server/bind-login/bind-call cuts are after recover; reader/publisher cuts occur before and are excluded. Existing constructor cleanup body unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only settings/admin/server/bind-login/bind-call cuts are after recover; reader/publisher cuts occur before and are excluded. Existing constructor cleanup body unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only settings/admin/server/bind-login/bind-call cuts are after recover; reader/publisher cuts occur before and are excluded. Existing constructor cleanup body unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only settings/admin/server/bind-login/bind-call cuts are after recover; reader/publisher cuts occur before and are excluded. Existing constructor cleanup body unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Now reaches mandatory existing Root-provisioned login custody before admission; original positive factory fixture does not provide the actual synthetic context directory profile. Must qualify actual failure and claim fixture-only retarget; no product fallback or fake absence. Only settings/admin/server/bind-login/bind-call cuts are after recover; reader/publisher cuts occur before and are excluded. Existing constructor cleanup body unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+    },
+    {
+      "cases": 2,
+      "function_AST_sha256": "ec0190227b8710388385c0a28c8020116af4551783ea1c589c37d2c271dea819",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Has existing real-file DATA files fixture. Actual fresh factory now checks empty protected login directory before publication; rerun both existing fsync/rollover cases as affected producer path.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen"
+    },
+    {
+      "cases": 2,
+      "function_AST_sha256": "c7c2ccd74b82749b54005975cdaa6a1ebc28d0836b884ea00fb5339116f2f3de",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Has existing real-file DATA files fixture. Actual fresh factory recovery occurs before intentional identity/write publication failure; preserve no start/durable lineage controls.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage"
+    },
+    {
+      "cases": 1,
+      "function_AST_sha256": "9408876d87fc4f30370e35f377d2a86a9dfc7f906ced2911b3cf03eb2a96f77f",
+      "origin": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+      "reason": "Has existing real-file DATA files fixture. Actual factory now traverses guarded native login directory before the intentional later unlink debt; existing cleanup debt behavior unchanged.",
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+    }
+  ],
+  "pytest_test_imports": 0,
+  "reserved_request_absent": true,
+  "selector_arguments": 18,
+  "selector_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\selector-variant-v1\\selectors-30.json",
+  "selector_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\source-proof-selectors.json",
+  "selector_proof_sha256": "4738d47f7afa332b576c4412a0cf27a07dbb50002be4d498e76bb01b1d28e16e",
+  "source_ZIP_image_strict_run_logic_AST_unchanged": true,
+  "source_pins": {
+    "tests/unit/brain/test_admin.py": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4",
+    "tests/unit/brain/test_pack_store.py": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4",
+    "tests/unit/service/test_brain_account_production.py": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27",
+    "tests/unit/service/test_brain_context_startup_recovery.py": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+    "tests/unit/service/test_brain_context_temporary.py": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e",
+    "tests/unit/service/test_brain_installation_factory.py": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850"
+  },
+  "source_test_HANDOFF_MF_edits": 0,
+  "state": "CACHE_ONLY_AST_READY_NO_NATIVE_NO_GIT",
+  "successful_native_NOREPLACE_test_excluded": true,
+  "variant_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\selector-variant-v1\\frozen_native_ir15_selectors.py"
+}

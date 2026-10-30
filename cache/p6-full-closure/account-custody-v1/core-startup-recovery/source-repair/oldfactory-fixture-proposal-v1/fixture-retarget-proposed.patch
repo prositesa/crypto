@@ -1,0 +1,102 @@
+--- a/tests/unit/brain/test_admin.py
++++ b/tests/unit/brain/test_admin.py
+@@ -21,6 +21,9 @@
+ from tests.unit.config.support import HUMAN, row, valid_bootstrap
+ from tests.unit.marketdata.hubrig import make_hub
+ from tests.unit.service.test_app import make_ports, settings_at
++from tests.unit.service.test_brain_account_context import (
++    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
++)
+ from tests.unit.service.test_server import FakePublicHub, health
+ from trader.agent.brain.budget import BudgetRefusedError
+ from trader.agent.brain.journal import BrainJournal
+@@ -598,6 +601,7 @@
+ 
+ 
+ def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
++    account_context_files: Path,
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     async def run() -> None:
+--- a/tests/unit/brain/test_pack_store.py
++++ b/tests/unit/brain/test_pack_store.py
+@@ -12,6 +12,9 @@
+ from tests.unit.brain.test_pack_builder import COUNTS, CUT, Facts, built
+ from tests.unit.brain.test_runtime import owner
+ from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_brain_account_context import (
++    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
++)
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.pack import PackBuilder, PackPolicy
+ from trader.agent.brain.providers_state import provider_state_digest
+@@ -227,6 +230,7 @@
+ 
+ @pytest.mark.parametrize("failure", [False, True])
+ def test_production_factory_binds_single_real_pack_owner_and_releases_on_failure(
++    account_context_files: Path,
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, failure: bool
+ ) -> None:
+     settings = settings_at(tmp_path)
+--- a/tests/unit/service/test_brain_installation_factory.py
++++ b/tests/unit/service/test_brain_installation_factory.py
+@@ -18,6 +18,9 @@
+ from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
+ from tests.unit.config.support import row
+ from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_brain_account_context import (
++    files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
++)
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+@@ -95,6 +98,7 @@
+ 
+ 
+ def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
++    account_context_files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+@@ -163,6 +167,7 @@
+     ],
+ )
+ def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
++    account_context_files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+     code: str,
+@@ -198,6 +203,7 @@
+ 
+ 
+ def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation(
++    account_context_files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+@@ -230,6 +236,7 @@
+ 
+ 
+ def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
++    account_context_files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+--- a/tests/unit/service/test_brain_account_production.py
++++ b/tests/unit/service/test_brain_account_production.py
+@@ -135,6 +135,7 @@
+ 
+ 
+ def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
++    files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+@@ -172,6 +173,7 @@
+     "cut", ["reader", "publisher", "settings", "admin", "server", "bind-login", "bind-call"]
+ )
+ def test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners(
++    files: Path,
+     tmp_path: Path,
+     monkeypatch: pytest.MonkeyPatch,
+     cut: str,

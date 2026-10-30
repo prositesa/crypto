@@ -1,0 +1,81 @@
+{
+  "AST_proof": {
+    "all_O_EXCL_nofollow_guards_rename_cleanup_AST_exact": true,
+    "all_recovery_AST_exact_e1db": true,
+    "path": "nonce-ast-proof.json",
+    "sha256": "859fe96d598b64958226e50762f21d8cad697ab7a6aa5168fdcd61ce59f9469a",
+    "whole_module_AST_exact_except_one_new_constant_and_one_temporary_name_value": true
+  },
+  "acceptance": "Bounded nonce source repair/static only; no Phase6/native actual Root/P0/credential/HOME/official login completion claim.",
+  "before_sha256": "e1db1d5c04fb4f1e3914c109d250db1c9214f9b2ba32aa60fba0cd1294ab035d",
+  "brain_factory_unchanged": {
+    "path": "src/trader/sys/service/brain.py",
+    "sha256": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea"
+  },
+  "bytes": 32303,
+  "claim": "d4196dd81 / temporary-collision/nonce-source-ownership.json",
+  "failure_semantics": "Actual random-source failure or O_EXCL collision follows unchanged typed HELD/_failed/finally behavior. Unknown pre-existing file never becomes owned and is never removed. Custody, fd+path checks, atomic no-replace rename, fsync and all remaining finally logic unchanged.",
+  "format": "p6.core-context-temporary-nonce-ready.v1",
+  "not_run": [
+    "native/pytest",
+    "Git/sync/docs/HANDOFF/MF/grants",
+    "provider/CLI/router/Docker/network"
+  ],
+  "original_failure": "dd7/2017/ZIP2c5bfdd9 actual B1FAIL1PASS raw35f0cc3fd826edc9f2dea5b4a0285bae349171207e1ef6b6d38c77676a80fac4; deterministic O_EXCL collision against unknown current-pid/seq temporary; direct native no-replace pass retained",
+  "prior_recovery_static_receipt_held": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\ready-static.json",
+    "sha256": "cc0b13c2e0ba79c6bead76d03564a7e7b72a94d5d2bc0fb96847f5540ccf5b91",
+    "source_preimage": "e1db; historical valid static receipt, recovery implementation AST unchanged"
+  },
+  "repair": "Only _TEMP_NONCE_BYTES=16 plus temporary name suffix dot+os.urandom(_TEMP_NONCE_BYTES).hex(); existing pid+sequence prefix retained. No collision retry, randomness fallback, unknown-file read/unlink/adoption or protocol/schema/cap/budget/HUMAN change.",
+  "selectors": {
+    "IR15": [
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+      "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+    ],
+    "IR15_cases": 7,
+    "excluded_passed_native_noreplace": "test_native_noreplace_collision_preserves_existing_target_and_owned_source (1 prior PASS, unchanged) remains reused",
+    "new_failed_temporary": [
+      "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary"
+    ],
+    "old_affected_factory_nodeids": [
+      "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+      "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+      "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+    ],
+    "old_factory_cases": 22,
+    "reserved_request": "none; existing selector packet and tests byteheld",
+    "temporary_cases": 1,
+    "total_cases": 30
+  },
+  "sha256": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+  "source": "src/trader/sys/service/brain_account_context.py",
+  "static": {
+    "Ruff_no_cache": "PASS source2",
+    "UTF8LF_AST_stdin_format_idempotent": "PASS source2",
+    "strict_mypy": "PASS source2"
+  },
+  "status": "FROZEN_SOURCE_STATIC_READY; actual failedTEMP1 +IR15seven+affected22 ROOT qualification pending",
+  "tests_byteheld": [
+    {
+      "path": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5"
+    },
+    {
+      "path": "tests/unit/service/test_brain_context_temporary.py",
+      "sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+    }
+  ]
+}

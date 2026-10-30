@@ -1,0 +1,34 @@
+{
+  "UTF8LF": true,
+  "_publish_all_other_AST_including_O_EXCL_nofollow_custody_atomic_rename_finally_exact": true,
+  "all_recovery_helpers_method_AST_exact_e1db": true,
+  "before_recovery_sha256": "e1db1d5c04fb4f1e3914c109d250db1c9214f9b2ba32aa60fba0cd1294ab035d",
+  "bytes": 32303,
+  "format": "p6.core-context-temporary-nonce-proof.v1",
+  "module_AST_exact_after_removing_only_nonce_constant_and_reverting_only_temporary_assignment": true,
+  "name": "old pid/sequence prefix plus dot + os.urandom(16).hex() (128 native random bits)",
+  "native_noreplace_success_excluded": "test_native_noreplace_collision_preserves_existing_target_and_owned_source unchanged, prior actual pass retained; do not rerun",
+  "new_constant": {
+    "name": "_TEMP_NONCE_BYTES",
+    "value": 16
+  },
+  "new_failed_cases": 1,
+  "new_failed_selector": "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary",
+  "readonly_inputs_byteexact": [
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "sha256": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea"
+    },
+    {
+      "path": "tests/unit/service/test_brain_context_startup_recovery.py",
+      "sha256": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5"
+    },
+    {
+      "path": "tests/unit/service/test_brain_context_temporary.py",
+      "sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+    }
+  ],
+  "reserved_request_absent": true,
+  "sha256": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+  "source": "src/trader/sys/service/brain_account_context.py"
+}

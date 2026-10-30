@@ -1,0 +1,76 @@
+{
+  "causal_contract": {
+    "data_label": "LEGACY_TEMP_COLLISION_DATA",
+    "fixture_filename": "context-temporary-synthetic-proof.json",
+    "native_boundary": "direct actual _rename_new(directoryFD,ownedSource,existingTarget), no caller target precheck or ctypes replacement; typed ACCOUNT_CONTEXT_UNAVAILABLE, both actual names/inodes/bytes/metadata preserved",
+    "positive": "genuine journal ACCOUNT_ADD/SIGNIN_START + valid mint tip/SID/runner lineage; actual publisher sequence0; precreated private0600 unknown .account.<actualCurrentPID>.1 with real owned inode/bytes; typed publish succeeds using distinct owned staging and exact current LOGIN document",
+    "proof_claims_excluded": [
+      "actual PID reuse",
+      "past SIGKILL",
+      "production root/Core1001",
+      "RO/P0 mount acceptance",
+      "credentials",
+      "delivery or readiness"
+    ],
+    "publication_after": "only original unknown file and new canonical0444/nlink1 LOGIN remain; actual receipt hash matches current document and durable add/admin/mint/session lineage",
+    "raw_marker": "CONTEXT_TEMPORARY_PROOF",
+    "unknown_guard": "real open/read/write/unlink calls forwarded; actual fstat dev/ino correlation captures successful access of unknown inode; failed O_EXCL attempt is allowed; unknown bytes/full stable metadata/inode preserved and no adoption/deletion"
+  },
+  "claim": "44d5a7470",
+  "context_wholefile_drift": "Declared concurrent Core owner added recovery methods; _publish/_rename_new/publish_login AST unchanged. No entire-file lock or acceptance inferred.",
+  "current_input_pins": {
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/sys/service/brain_account_context.py": "53c846bf59a5d740605b0756b61531ea629e7f3b19af975fddbd92f5edad40ee",
+    "tests/unit/brain/record_builders.py": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+    "tests/unit/brain/test_invocation_runtime.py": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34",
+    "tests/unit/brain/test_runtime.py": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+    "tests/unit/service/test_brain_account_context.py": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707"
+  },
+  "existing_test_byte_drift": {},
+  "existing_test_edits": 0,
+  "git_commands": 0,
+  "held_publish_native_and_API_AST": {
+    "_publish": "61a53c04d0e8cfe25521e2dc55b984b2582b6f6c95ce24794b57e36319fa7fd2",
+    "_rename_new": "33d2622f8f04eda3222aebcea3b5ebc48ad5dc0051713408127a424ecc6b5faa",
+    "publish_login": "19981fb63259d400a6836c9a93666812cbb705496c1f7e85331a902ae60f5311"
+  },
+  "initial_input_pins": {
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+    "tests/unit/brain/record_builders.py": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+    "tests/unit/brain/test_invocation_runtime.py": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34",
+    "tests/unit/brain/test_runtime.py": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+    "tests/unit/service/test_brain_account_context.py": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707"
+  },
+  "native_runs": 0,
+  "new_source": {
+    "cases": 2,
+    "functions": 2,
+    "path": "tests/unit/service/test_brain_context_temporary.py",
+    "sha256": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+  },
+  "next": "ROOT freezes current source and runs ONLY the two new tests for causal baseline before any _publish staging-name repair",
+  "ownership_sha256": "f9adbc44f83e496cfcd6e9c02ad80bd8b8c2260ff29ea4ced143d70cdf8cfa8f",
+  "production_edits": 0,
+  "selectors": [
+    {
+      "cases": 1,
+      "line": 140,
+      "selector": "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary"
+    },
+    {
+      "cases": 1,
+      "line": 212,
+      "selector": "tests/unit/service/test_brain_context_temporary.py::test_native_noreplace_collision_preserves_existing_target_and_owned_source"
+    }
+  ],
+  "static": {
+    "UTF8_LF": "PASS",
+    "literal_AST_selectors": "PASS",
+    "reserved_request": "ABSENT",
+    "ruff": "PASS",
+    "strict_mypy": "PASS"
+  },
+  "status": "TEST_ONLY_STATIC_READY_NATIVE_BASELINE_UNRUN",
+  "validation_copy_newfile_exists": false
+}

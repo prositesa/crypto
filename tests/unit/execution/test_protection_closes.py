@@ -32,7 +32,7 @@ from tests.unit.execution.e12_support import (
     SuspendingReads,
     filled_rig,
 )
-from tests.unit.risk.test_protection_approval import _approval
+from tests.unit.risk.test_protection_approval import _approval, _fields
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.execution.engine import ExecEngineError
 from trader.execution.guard import Guard
@@ -418,8 +418,13 @@ def _sealed_rig(policy: LoosenPolicy) -> tuple[E12Rig, Any]:
     rig.binding = replace(rig.binding, trade=trade)
     asyncio.run(rig.desk.protect(rig.binding, rig.fills))
     stop = trade.stop.model_copy(update={"trigger_price": LOOSER})
+    provenance = _fields()["provenance"]
     approval = _approval(
-        trade_ref=SEALED_TRADE, book=trade.scope.book, family=trade.family, stop=stop
+        trade_ref=SEALED_TRADE,
+        book=trade.scope.book,
+        family=trade.family,
+        stop=stop,
+        provenance=provenance.model_copy(update={"declared_stop": LOOSER}),
     )
     approval.verify()
     return rig, approval

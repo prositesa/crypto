@@ -1,0 +1,212 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT] _
+
+latch = <GuardCode.HALT: 'GUARD.HALT'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73cbfaf48e90>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+>       assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')]
+E       assert 2 == 1
+E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')])
+
+tests/safebox/gate/test_ledger_sbx.py:254: AssertionError
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED] _
+
+latch = <GuardCode.VENUE_STOPPED: 'GUARD.VENUE_STOPPED'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73cbfaf48c30>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+>       assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')]
+E       assert 2 == 1
+E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')])
+
+tests/safebox/gate/test_ledger_sbx.py:254: AssertionError
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED] _
+
+latch = <GuardCode.LATCHED: 'GUARD.LATCHED'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73cbfaf61eb0>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+        assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        assert sent[0][0] is Venue.BINANCE
+>       assert sent[0][1].startswith("newClientOrderId=" + close.client_id)
+E       AssertionError: assert False
+E        +  where False = <built-in method startswith of str object at 0x73cbfaf2b4b0>(('newClientOrderId=' + 'clsL010123456789ABCDEFGHJKMNPQRS'))
+E        +    where <built-in method startswith of str object at 0x73cbfaf2b4b0> = 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'.startswith
+E        +    and   'clsL010123456789ABCDEFGHJKMNPQRS' = WriteRequest(request_id='REQ1', venue=<Venue.BINANCE: 'BINANCE'>, segment='USD_M', endpoint_id='BN-UM-ORDER-NEW', params={'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'MARKET', 'quantity': '1', 'reduceOnly': 'true', 'newClientOrderId': 'clsL010123456789ABCDEFGHJKMNPQRS', 'selfTradePreventionMode': 'EXPIRE_MAKER'}, client_id='clsL010123456789ABCDEFGHJKMNPQRS', intent_id=None, envelope=None).client_id
+
+tests/safebox/gate/test_ledger_sbx.py:256: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]
+3 failed in 2.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T01:33:52.529424+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78596, "steps": {"snapshot": {"exit": 0, "seconds": 17.6, "tail": "{\"files\": 1754, \"directories\": 168, \"skipped\": 0}", "files": 1754, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 3.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3}, "deselected": 0, "failures": [{"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]", "kind": "failed", "fingerprint": "4c1fc2013a0b65e5338e8c9f3e1494895a88b7b951dadb3caa25233e4de99655", "lines": ["E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL", "E       assert 2 == 1", "E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SE"]}, {"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]", "kind": "failed", "fingerprint": "4c1fc2013a0b65e5338e8c9f3e1494895a88b7b951dadb3caa25233e4de99655", "lines": ["E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL", "E       assert 2 == 1", "E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SE"]}, {"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]", "kind": "failed", "fingerprint": "37af2c577840ef30d80cc2f408ca96dc7d3ff02ee9ea545b0b015c61fce13ad6", "lines": ["E       AssertionError: assert False", "E        +  where False = <built-in method startswith of str object at 0x?>(('newClientOrderId=' + 'clsL010123456789ABCDEFGHJKMNPQRS'))", "E        +    where <built-in method startswith of str object at 0x?> = 'algoType=CONDITIONAL&clientAlgoId=stpL020123456789ABCDEFGHJKMNPQRS&closePosition=true&priceProtect=FALSE&side=SELL&symbol=BTCUSDT&triggerPrice=58000&type=STOP_MARKET&workingType=MARK_PRICE'.startswith", "E        +    and   'clsL010123456789ABCDEFGHJKMNPQRS' = WriteRequest(request_id='REQ1', venue=<Venue.BINANCE: 'BINANCE'>, segment='USD_M', endpoint_id='BN-UM-ORDER-NEW', params={'symbol': 'BTCUSDT', 'side': 'SELL', 'type': 'MARKET', 'quantity': '1', 'reduceOnly': 'true', 'newClientOrderId': 'clsL010123456789ABCDEFGHJKMNPQRS', 'selfTradePreventionMode': 'EXPIRE_MAKER'}, client_id='clsL010123456789"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]
+RED adhoc: pytest-A: 5 finding(s)

@@ -1,0 +1,59 @@
+E11 VERIFICATION-PLAN CLARIFICATION (ADOPTED REPLACEMENT, Claude 85437152 slice E11-c, 2026-10-30)
+For insertion after PLAN.md line 1504 ("Mutations: M5-01..M5-12, ..."; the isolated worktree agent
+may not edit the shared plan). Evidence: mutation-catalogue.json, mutants-legA.log, review/mut_driver.py.txt.
+
+The plan line stays verbatim. The test-strategy texts of these M5 rows, of DP-1..DP-9 and of
+CP-2a/CP-2b/CP-C are not in the retained plan; the rows below are NEW adopted definitions, not
+recovered originals, aliases or prior kills (M5-07 and M5-08 keep their E4 definitions).
+
+Crash points (the RC-FT02 table row leaves the mapping of v1-v4 to E11):
+- CP-1 TX1 committed (row CREATED), before the TX2 claim;
+- CP-2a TX2 committed (row SENT), before any byte leaves;
+- CP-2b the request reached the venue (executed there), its answer unread;
+- CP-3 the answer read, before the OMS/outcome commit;
+- CP-C the OMS/outcome commit done, before the report returns.
+In-process: SimulatedCrash (BaseException); restart = new ExecEngine, new boot id, same durable
+Store; the real SIGKILL form stays E19's.
+
+DP invariants (P-file 2, read from the venue request log and the sink spy):
+- DP-1 at most one venue write per dispatch key and per client id, across crashes and restarts;
+- DP-2 a venue write exists only for a row that left CREATED;
+- DP-3 per key the events are a prefix of TX1, TX2, WRITE (write-ahead by sink spy);
+- DP-4 a CREATED row has no venue write and the venue write.status says NEVER_SENT;
+- DP-5 the never-sent O2 runs only on a CREATED row that no byte left;
+- DP-6 reports carry verified state only (RECORDED with the committed state; UNKNOWN_OUTCOME with
+  the row's cid and no state; NOT_SENT only for an unsent row; RiskCodes only);
+- DP-7 a duplicate submit reaches neither the admission nor the venue;
+- DP-8 no venue write at or after the row's stored send cutoff;
+- DP-9 a boot never sends a row stored by another boot; resume publishes O2 only for a CREATED row
+  of an earlier boot.
+
+Mutations (designated oracle; all 21 KILLED by a named AssertionError; control GREEN 19/19 before
+and after; byte-exact restore):
+- M5-01 duplicate pre-check skipped -> test_rc_ft.py::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission
+- M5-02 write-ahead reversed (TX2 after the bytes) -> test_dispatch_properties.py::test_the_machine_reaches_writes_crashes_restarts_and_o2 (DP-3)
+- M5-03 restart never publishes O2 for an unsent earlier row -> test_rc_ft.py::test_rc_ft02_crash_before_the_venue_never_resends[before_tx2]
+- M5-04 restart touches a row of its own boot -> test_crash_points.py::test_resume_never_touches_a_row_of_its_own_boot
+- M5-05 never-sent handoff left UNKNOWN -> test_engine.py::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2
+- M5-06 duplicate pre-check counts only CREATED rows -> test_rc_ft.py::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission
+- M5-07 ORIGINAL (UNIQUE dispatch key dropped, E4): not re-run (mutated SQL and witness unchanged); E4 kill p5-r1/e45-mutants/results.json M01
+- M5-08 ORIGINAL "CAS replaced by a blind update", on the TX2 claim CAS -> test_dispatch_runtime.py::test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2
+- M5-09 send cutoff ignored before TX2 -> test_engine.py::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2
+- M5-10 post-claim cutoff re-check dropped -> test_engine.py::test_claim_that_crosses_the_cutoff_leaves_sent_for_recon_without_o2
+- M5-11 K3 uncertainty cap ignored -> test_engine.py::test_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]
+- M5-12 unclassified write failure classed NOT_SENT -> test_dispatch_runtime.py::test_lost_reply_never_retries_or_returns_verified_state
+- M5-16 RiskGate recheck skipped -> test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code
+- M5-17 one-way netting off for a second own-origin entry -> test_engine_preconditions.py::test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_conflicts
+- M5-19 rechecked approval binding ignored -> test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1
+- M5-20 unestablished ownership facts pass -> test_engine_preconditions.py::test_ownership_facts_that_cannot_be_established_refuse_state_not_restored
+- M5-68 REST ACK with E2 effects acknowledged (E11-b M05) -> test_engine.py::test_ack_that_carries_e2_effects_is_never_acknowledged_and_stays_unknown
+- M5-69 REST ACK routed to the outcome publisher (E11-b M06) -> test_engine.py::test_rest_ack_with_a_new_snapshot_is_committed_by_the_oms_not_the_outcome_publisher
+- M5-79 reply deadline is the handoff cutoff (E11-b M09) -> test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once
+- M5-80 an UNKNOWN commit reported as a verified RECORDED state -> test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid
+- M5-90 Timers fires a stale (re-armed or cancelled) entry -> tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire
+- the manual lock ignored -> test_engine_preconditions.py::test_ai_intent_on_a_manual_symbol_is_refused_symbol_locked_manual
+
+P-file 2 deviation: over SimExchange (E10; the same VenueWrites port and FakeBinance fault
+statuses) and the in-memory sink, not FakeBinance through BinanceTradeFace (the face path is
+pinned by test_engine's whole-chain tests). Rules recon tick, cancel entry, TWAP slice and
+foreign order join with E13/E12/E14. stateful_step_count 20 (inside 20-30), 2.55 s at dev.

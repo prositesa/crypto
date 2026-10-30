@@ -1,0 +1,180 @@
+{
+ "title": "E11 adopted mutation catalogue (replacement for the lost test-strategy rows)",
+ "status": "ADOPTED REPLACEMENT by Claude 85437152 (E11-c). The original M5 row texts stay UNRECOVERED except M5-07/M5-08 (PLAN E4 line); the NEW definitions are not recovered originals, aliases or prior kills.",
+ "source_commit_mutated": "1ba015341 sources; oracles of 28de63cdf before ruff format",
+ "runner": "linux_gate.py pytest --leg A --label E11-c-mut-A -- mutc/test_mut_e11c.py -s (x86_64, Py 3.14.8); driver review/mut_driver.py.txt",
+ "credit_rule": "KILLED only on exit 1 with FAILED lines whose message is an assertion and no ERROR; control GREEN before (19 passed) and after (19 passed); byte-exact restore asserted",
+ "M5-07": "ORIGINAL definition (UNIQUE dispatch key dropped, PLAN E4); not re-run here: its mutated SQL and witness are unchanged. E4 evidence p5-r1/e45-mutants/results.json M01 KILLED by tests/unit/store/test_e4_journal.py::test_native_dispatch_key_constraint_is_independent_and_rolls_back_sql_duplicate",
+ "M5-08": "ORIGINAL definition 'CAS replaced by a blind update', on the E11 TX2 claim CAS",
+ "M5-68/69/79": "E11-b review mutants M05/M06/M09 adopted under these ids, re-run here",
+ "rows": [
+  {
+   "mutant": "M5-01 duplicate pre-check skipped",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_rc_ft.py::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission - AssertionError: assert (<ExecStatus....IT_LEVERAGE'>) == (<ExecStatus....CATE_INTENT'>)"
+   ]
+  },
+  {
+   "mutant": "M5-02 write-ahead reversed (TX2 after the bytes)",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_dispatch_properties.py::test_the_machine_reaches_writes_crashes_restarts_and_o2 - AssertionError: assert ['TX1', 'WRITE', 'TX2'] == ['TX1', 'TX2', 'WRITE']"
+   ]
+  },
+  {
+   "mutant": "M5-03 restart never publishes O2 for an unsent earlier row",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_rc_ft.py::test_rc_ft02_crash_before_the_venue_never_resends[before_tx2] - AssertionError: assert [] == [(<ExecStatus... 'REJECTED'>)]"
+   ]
+  },
+  {
+   "mutant": "M5-04 restart touches a row of its own boot",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_crash_points.py::test_resume_never_touches_a_row_of_its_own_boot - AssertionError: assert (ExecutionRep..., code=None),) == ()"
+   ]
+  },
+  {
+   "mutant": "M5-05 never-sent handoff left UNKNOWN (no O2, reservation kept forever)",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2 - AssertionError: assert <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'> is <ExecStatus.NOT_SENT: 'NOT_SENT'>"
+   ]
+  },
+  {
+   "mutant": "M5-06 duplicate pre-check counts only CREATED rows",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_rc_ft.py::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission - AssertionError: assert (<ExecStatus....IT_LEVERAGE'>) == (<ExecStatus....CATE_INTENT'>)"
+   ]
+  },
+  {
+   "mutant": "M5-08 TX2 CAS blind (a handed row claims again)",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_dispatch_runtime.py::test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2 - AssertionError: assert True is False"
+   ]
+  },
+  {
+   "mutant": "M5-09 send cutoff ignored before TX2",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2 - AssertionError: assert <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'> is <ExecStatus.NOT_SENT: 'NOT_SENT'>"
+   ]
+  },
+  {
+   "mutant": "M5-10 post-claim cutoff re-check dropped",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_claim_that_crosses_the_cutoff_leaves_sent_for_recon_without_o2 - AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'>"
+   ]
+  },
+  {
+   "mutant": "M5-11 K3 uncertainty cap ignored",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_refusals_before_tx1_store_and_send_nothing[uncertainty_cap] - AssertionError: assert <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'> is <ExecStatus.REFUSED: 'REFUSED'>"
+   ]
+  },
+  {
+   "mutant": "M5-12 an unclassified write failure classed NOT_SENT",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_dispatch_runtime.py::test_lost_reply_never_retries_or_returns_verified_state - AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>"
+   ]
+  },
+  {
+   "mutant": "M5-16 RiskGate recheck skipped",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine_preconditions.py::test_a_recheck_that_refuses_ends_before_tx1_with_its_code - AssertionError: assert (<ExecStatus....TCOME'>, None) == (<ExecStatus....IT_LEVERAGE'>)"
+   ]
+  },
+  {
+   "mutant": "M5-17 one-way netting off for a second own-origin entry",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine_preconditions.py::test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_conflicts - AssertionError: assert (<ExecStatus....IT_LEVERAGE'>) == (<ExecStatus....ON_CONFLICT'>)"
+   ]
+  },
+  {
+   "mutant": "M5-19 rechecked approval binding ignored",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine_preconditions.py::test_only_the_rechecked_approval_may_reach_tx1 - AssertionError: assert (<ExecStatus....TCOME'>, None) == (<ExecStatus....ALC_FAILURE'>)"
+   ]
+  },
+  {
+   "mutant": "M5-20 unestablished ownership facts pass",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine_preconditions.py::test_ownership_facts_that_cannot_be_established_refuse_state_not_restored - AssertionError: assert (<ExecStatus....IT_LEVERAGE'>) == (<ExecStatus....OT_RESTORED'>)"
+   ]
+  },
+  {
+   "mutant": "M5-68 REST ACK with E2 effects acknowledged",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_ack_that_carries_e2_effects_is_never_acknowledged_and_stays_unknown - AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'>"
+   ]
+  },
+  {
+   "mutant": "M5-69 REST ACK routed to the outcome publisher",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_rest_ack_with_a_new_snapshot_is_committed_by_the_oms_not_the_outcome_publisher - AssertionError: assert [OrderEvidenc...mantics=None)] == []"
+   ]
+  },
+  {
+   "mutant": "M5-79 reply deadline is the handoff cutoff, not the last signing time",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once - assert [(12000000000, 12000000000)] == [(12000000000, 18000000000)]"
+   ]
+  },
+  {
+   "mutant": "M5-80 an UNKNOWN commit reported as a verified RECORDED state",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine.py::test_indeterminate_answer_stays_unknown_with_the_cid - AssertionError: assert <ExecStatus.RECORDED: 'RECORDED'> is <ExecStatus.UNKNOWN_OUTCOME: 'UNKNOWN_OUTCOME'>"
+   ]
+  },
+  {
+   "mutant": "M5-90 Timers fires a stale (re-armed or cancelled) entry",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/bus/test_timers.py::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire - AssertionError: assert (Due(name='re...ine_ns=5010),) == ()"
+   ]
+  },
+  {
+   "mutant": "MANUAL-LOCK-IGNORED the manual lock ignored",
+   "rc": 1,
+   "verdict": "KILLED",
+   "evidence": [
+    "FAILED tests/unit/execution/test_engine_preconditions.py::test_ai_intent_on_a_manual_symbol_is_refused_symbol_locked_manual - AssertionError: assert (<ExecStatus....IT_LEVERAGE'>) == (<ExecStatus....CKED_MANUAL'>)"
+   ]
+  }
+ ]
+}

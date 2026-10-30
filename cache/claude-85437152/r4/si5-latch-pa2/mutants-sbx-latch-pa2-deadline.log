@@ -1,0 +1,363 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop tests/safebox/gate/test_web_pins_leaf.py::test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline tests/safebox/gate/test_server.py::test_pa2_peers_trickling_their_hello_never_lock_core_out
+FFFFF                                                                    [100%]Traceback (most recent call last):
+  File "/usr/local/lib/python3.14/ast.py", line 46, in parse
+    return compile(source, filename, mode, flags,
+                   _feature_version=feature_version, optimize=optimize)
+ResourceWarning: unclosed <socket.socket fd=13, family=1, type=1, proto=0, laddr=b'\x00si5c-pa2-33b3348d0768'>
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9, in <module>
+    raise SystemExit(_console_main())
+                     ~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253, in _console_main
+    code = _main(prog=_get_prog_name(sys.argv))
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229, in _main
+    ret: ExitCode | int = config.hook.pytest_cmdline_main(config=config)
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377, in pytest_cmdline_main
+    return wrap_session(config, _main)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 372, in wrap_session
+    config._ensure_unconfigure()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 1212, in _ensure_unconfigure
+    self.hook.pytest_unconfigure(config=self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512, in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120, in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 167, in _multicall
+    raise exception
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121, in _multicall
+    res = hook_impl.function(*args)
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 173, in pytest_unconfigure
+    collect_unraisable(config)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 79, in collect_unraisable
+    raise errors[0]
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/unraisableexception.py", line 67, in collect_unraisable
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pytest.PytestUnraisableExceptionWarning: Exception ignored while finalizing socket <socket.socket fd=13, family=1, type=1, proto=0, laddr=b'\x00si5c-pa2-33b3348d0768'>: None
+
+
+=================================== FAILURES ===================================
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT] _
+
+latch = <GuardCode.HALT: 'GUARD.HALT'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e2a72ea4770>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+>       assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')]
+E       assert 2 == 1
+E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')])
+
+tests/safebox/gate/test_ledger_sbx.py:254: AssertionError
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED] _
+
+latch = <GuardCode.VENUE_STOPPED: 'GUARD.VENUE_STOPPED'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e2a72f596e0>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+>       assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')]
+E       assert 2 == 1
+E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')])
+
+tests/safebox/gate/test_ledger_sbx.py:254: AssertionError
+_ test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED] _
+
+latch = <GuardCode.LATCHED: 'GUARD.LATCHED'>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e2a72be83b0>
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+    @pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+    def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+        latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+        a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+        root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+        (root / "state").mkdir()
+        (root / "run").mkdir()
+        layout = sbx.Layout(
+            state=root / "state",
+            local_run=root / "run",
+            gate_address="\0si5-peer-" + uuid.uuid4().hex,
+            root_address="\0si5-peer-" + uuid.uuid4().hex,
+        )
+        clock = FakeClock()
+        ledger = Ledger(layout.state / "sbox.db", clock=clock)
+        ledger.record(*latch_row(latch, clock))
+        ledger.close()
+    
+        def synced(_clock: object, _probe: object) -> ExchangeClocks:
+            return known_clocks(clock)  # every offset known: only a latch can stop a send
+    
+        monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+        dispatcher = RecordingDispatcher()
+        seams = dataclasses.replace(
+            sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+        )
+        stop = threading.Event()
+        codes: list[int] = []
+        runner = threading.Thread(
+            target=lambda: codes.append(
+                sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+            )
+        )
+        runner.start()
+        close = reduce_close(own_id("cls", 1))
+        frames = (
+            write_frame(limit_entry())
+            + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+            + write_frame(close)
+        )
+        try:
+            assert wait_until((layout.local_run / "status.json").exists)
+            with peer(1001, layout.gate_address, frames):
+                assert wait_until(lambda: len(dispatcher.sent) > 0)
+        finally:
+            stop.set()
+            runner.join(10)
+        assert codes == [sbx.EXIT_OK]
+        sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+>       assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')]
+E       assert 2 == 1
+E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MARKET')])
+
+tests/safebox/gate/test_ledger_sbx.py:254: AssertionError
+_ test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline __
+
+    @pytest.mark.skipif(not hasattr(socket, "SO_PEERCRED"), reason="Linux sockets")
+    def test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline() -> None:
+        """One absolute deadline for the whole hello: a byte every 0.1 s (inside any per-read
+        timeout) is refused once the frame deadline is over, never admitted 8 s later."""
+        core = ed25519.Ed25519PrivateKey.generate()
+        table = peerauth.PinTable({"core": peerauth.Pin("trader-vps", public_hex(core))}, 1)
+        path = "/run/trader-sbox/sbox.sock"
+        admission = Admission("sbox.sock", peer_auth="key", pins=table, address=path, clock=CLOCK)
+        deadline_ns = socket_policy("sbox.sock").frame_deadline_ms * 1_000_000
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        address = "\0si5c-pa2-" + os.urandom(6).hex()
+        listener.bind(address)
+        listener.listen(1)
+        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        done = threading.Event()
+    
+        def trickle() -> None:
+            client.connect(address)
+            nonce = client.recv(peerauth.NONCE_BYTES)
+            for byte in peerauth.hello(core.private_bytes_raw(), nonce, path, "core"):
+                if done.wait(0.1):
+                    return
+                try:
+                    client.send(bytes([byte]))
+                except OSError:
+                    return
+    
+        thread = threading.Thread(target=trickle)
+        thread.start()
+        raw, _ = listener.accept()
+        started = CLOCK.monotonic_ns()
+        try:
+>           with pytest.raises(AdmissionError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE AdmissionError
+
+tests/safebox/gate/test_web_pins_leaf.py:378: Failed
+___________ test_pa2_peers_trickling_their_hello_never_lock_core_out ___________
+
+    def test_pa2_peers_trickling_their_hello_never_lock_core_out() -> None:
+        """HANDSHAKE_SLOTS + 1 peers trickle a hello a byte every 0.1 s (an unpinned key): each slot
+        is freed at one frame deadline, so core's hello is admitted within 3 deadlines, not 7 s on."""
+        core, stranger = ed25519.Ed25519PrivateKey.generate(), ed25519.Ed25519PrivateKey.generate()
+        public = core.public_key().public_bytes_raw().hex()
+        table = peerauth.PinTable({"core": peerauth.Pin("trader-vps", public)}, 1)
+        where = address()
+        admitted = threading.Event()
+        roles: list[str] = []
+    
+        def handler(lease: AcceptedConnection) -> None:
+            roles.append(lease.role)
+            admitted.set()
+    
+        listener = Listener(
+            "sbox.sock", where, handler=handler, events=Events(), clock=CLOCK,
+            peer_auth="key", pins=table,
+        )  # fmt: skip
+        listener.start(protect(_empty_journal(), UnreachableVenues()))
+        done = threading.Event()
+        lock = threading.Lock()
+        nonces: list[bool] = []  # one entry per slow peer: it holds a slot (True) or was closed
+    
+        def trickle() -> None:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+                try:
+                    client.connect(where)
+                    nonce = client.recv(peerauth.NONCE_BYTES)
+                    with lock:
+                        nonces.append(len(nonce) == peerauth.NONCE_BYTES)
+                    if len(nonce) != peerauth.NONCE_BYTES:
+                        return
+                    for byte in peerauth.hello(stranger.private_bytes_raw(), nonce, where, "core"):
+                        if done.wait(0.1):
+                            return
+                        client.send(bytes([byte]))
+                except OSError:
+                    return
+    
+        threads = [threading.Thread(target=trickle) for _ in range(HANDSHAKE_SLOTS + 1)]
+        deadline_s = socket_policy("sbox.sock").frame_deadline_ms / 1000
+        try:
+            for thread in threads:
+                thread.start()
+            assert wait_until(lambda: len(nonces) == HANDSHAKE_SLOTS + 1)
+            assert sorted(nonces) == [False] + [True] * HANDSHAKE_SLOTS  # every slot is taken
+>           assert wait_until(lambda: _core_hello(core, where, admitted), timeout_s=3 * deadline_s)
+E           assert False
+E            +  where False = wait_until(<function test_pa2_peers_trickling_their_hello_never_lock_core_out.<locals>.<lambda> at 0x7e2a72e303b0>, timeout_s=(3 * 1.0))
+
+tests/safebox/gate/test_server.py:268: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]
+FAILED tests/safebox/gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]
+FAILED tests/safebox/gate/test_web_pins_leaf.py::test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline
+FAILED tests/safebox/gate/test_server.py::test_pa2_peers_trickling_their_hello_never_lock_core_out
+5 failed in 12.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T01:32:48.886448+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84460, "steps": {"snapshot": {"exit": 0, "seconds": 19.1, "tail": "{\"files\": 1753, \"directories\": 168, \"skipped\": 0}", "files": 1753, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 13.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]", "kind": "failed", "fingerprint": "338564cf5222469eb10c41504f21225d73decb21c87735451fc5735140a4ebb5", "lines": ["E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MAR", "E       assert 2 == 1", "E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=M"]}, {"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]", "kind": "failed", "fingerprint": "338564cf5222469eb10c41504f21225d73decb21c87735451fc5735140a4ebb5", "lines": ["E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MAR", "E       assert 2 == 1", "E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=M"]}, {"id": "gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]", "kind": "failed", "fingerprint": "338564cf5222469eb10c41504f21225d73decb21c87735451fc5735140a4ebb5", "lines": ["E       AssertionError: [(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=MAR", "E       assert 2 == 1", "E        +  where 2 = len([(<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=entL010123456789ABCDEFGHJKMNPQRS&price=50000&quantity=0.001&selfTradePreventionMode=EXPIRE_MAKER&side=BUY&symbol=BTCUSDT&timeInForce=GTC&type=LIMIT'), (<Venue.BINANCE: 'BINANCE'>, 'newClientOrderId=clsL010123456789ABCDEFGHJKMNPQRS&quantity=1&reduceOnly=true&selfTradePreventionMode=EXPIRE_MAKER&side=SELL&symbol=BTCUSDT&type=M"]}, {"id": "gate/test_web_pins_leaf.py::test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline", "kind": "failed", "fingerprint": "0411923582a8e80a4e1130ac409ef49d83703baf5c651202d78e0d2acf77f183", "lines": ["E           Failed: DID NOT RAISE AdmissionError"]}, {"id": "gate/test_server.py::test_pa2_peers_trickling_their_hello_never_lock_core_out", "kind": "failed", "fingerprint": "2a1bd31bb3450ff19fcc2a1496b57d57759fcf6189f9da29972adb465f48aeed", "lines": ["E           assert False", "E            +  where False = wait_until(<function test_pa2_peers_trickling_their_hello_never_lock_core_out.<locals>.<lambda> at 0x?>, timeout_s=(3 * 1.0))"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.HALT]
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.VENUE_STOPPED]
+  - failed: gate/test_ledger_sbx.py::test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop[GUARD.LATCHED]
+  - failed: gate/test_web_pins_leaf.py::test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline
+  - failed: gate/test_server.py::test_pa2_peers_trickling_their_hello_never_lock_core_out
+RED adhoc: pytest-A: 7 finding(s)

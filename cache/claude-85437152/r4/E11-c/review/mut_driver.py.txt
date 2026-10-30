@@ -1,0 +1,348 @@
+"""Review-only mutation driver for the E11 catalogue (never committed).
+
+Runs inside the linux_gate container on its private snapshot. Control: every designated oracle
+GREEN on the unmutated tree. Each mutant rewrites its source anchor(s), runs ONLY its designated
+oracle node(s) in a fresh interpreter, restores the original bytes (checked byte-exact).
+Credit (E1 rules): KILLED only when pytest exits 1 with a FAILED line whose message is an
+assertion (assert ..., AssertionError, Failed: DID NOT RAISE) and no ERROR line; an exit 0 is
+SURVIVED; anything else (errors, other exceptions, collection) is NO_CREDIT. A final control
+re-runs the oracles on the restored tree.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+E = "tests/unit/execution/test_engine.py"
+P = "tests/unit/execution/test_engine_preconditions.py"
+R = "tests/unit/execution/test_rc_ft.py"
+C = "tests/unit/execution/test_crash_points.py"
+DP = "tests/unit/execution/test_dispatch_properties.py"
+DR = "tests/unit/execution/test_dispatch_runtime.py"
+T = "tests/unit/bus/test_timers.py"
+ENGINE = "src/trader/execution/engine.py"
+DISPATCH = "src/trader/execution/dispatch.py"
+INTAKE = "src/trader/execution/intake.py"
+JOURNAL = "src/trader/store/journal_db.py"
+TIMERS = "src/trader/bus/timers.py"
+
+Edit = tuple[str, str]
+MUTANTS: list[tuple[str, str, tuple[Edit, ...], tuple[str, ...]]] = [
+    (
+        "M5-01 duplicate pre-check skipped",
+        ENGINE,
+        (
+            (
+                "            if self._journal.dispatch_state(key) is not None:\n",
+                "            if False:  # mutant\n",
+            ),
+        ),
+        (f"{R}::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission",),
+    ),
+    (
+        "M5-02 write-ahead reversed (TX2 after the bytes)",
+        DISPATCH,
+        (
+            ("    claimed = journal.claim_sent(record)\n", "    claimed = True  # mutant\n"),
+            (
+                "        result = await _write(writes, operation, token, command, deadline)\n",
+                "        result = await _write(writes, operation, token, command, deadline)\n"
+                "        journal.claim_sent(record)  # mutant\n",
+            ),
+        ),
+        (f"{DP}::test_the_machine_reaches_writes_crashes_restarts_and_o2",),
+    ),
+    (
+        "M5-03 restart never publishes O2 for an unsent earlier row",
+        ENGINE,
+        (('                if state == "CREATED":\n', '                if state == "NEVER":\n'),),
+        (f"{R}::test_rc_ft02_crash_before_the_venue_never_resends[before_tx2]",),
+    ),
+    (
+        "M5-04 restart touches a row of its own boot",
+        ENGINE,
+        (
+            (
+                '                or record.journal_source != "DB"\n'
+                "                or record.tx2_boot_id == self._boot_id\n",
+                '                or record.journal_source != "DB"\n',
+            ),
+        ),
+        (f"{C}::test_resume_never_touches_a_row_of_its_own_boot",),
+    ),
+    (
+        "M5-05 never-sent handoff left UNKNOWN (no O2, reservation kept forever)",
+        ENGINE,
+        (
+            (
+                "        if observation.stage is DispatchStage.NOT_SENT:\n"
+                "            return self._never_sent(record)\n",
+                "        if observation.stage is DispatchStage.NOT_SENT:\n"
+                "            return self._unknown(record)\n",
+            ),
+        ),
+        (f"{E}::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2",),
+    ),
+    (
+        "M5-06 duplicate pre-check counts only CREATED rows",
+        ENGINE,
+        (
+            (
+                "            if self._journal.dispatch_state(key) is not None:\n",
+                '            if self._journal.dispatch_state(key) == "CREATED":\n',
+            ),
+        ),
+        (f"{R}::test_rc_ft20_a_repeat_of_one_ti_id_never_reaches_the_admission",),
+    ),
+    (
+        "M5-08 TX2 CAS blind (a handed row claims again)",
+        JOURNAL,
+        (
+            (
+                '                if old.state != "CREATED":\n'
+                "                    return False\n"
+                "                self.mark_sent_pending(writer, checked.key)\n",
+                "                self.mark_sent_pending(writer, checked.key)\n",
+            ),
+        ),
+        (f"{DR}::test_cancellation_and_actual_store_reopen_cannot_resend_old_tx2",),
+    ),
+    (
+        "M5-09 send cutoff ignored before TX2",
+        DISPATCH,
+        (
+            (
+                "    if started >= cutoff or deadline <= started:\n",
+                "    if deadline <= started:\n",
+            ),
+        ),
+        (f"{E}::test_handoff_at_the_deadline_is_never_sent_and_publishes_o2",),
+    ),
+    (
+        "M5-10 post-claim cutoff re-check dropped",
+        DISPATCH,
+        (
+            (
+                "    if after >= cutoff or after >= deadline:\n",
+                "    if after >= deadline:\n",
+            ),
+        ),
+        (f"{E}::test_claim_that_crosses_the_cutoff_leaves_sent_for_recon_without_o2",),
+    ),
+    (
+        "M5-11 K3 uncertainty cap ignored",
+        ENGINE,
+        (
+            (
+                "            or uncertainty < 0\n"
+                "            or uncertainty > bounds.clock_uncertainty_ns\n",
+                "            or uncertainty < 0\n",
+            ),
+        ),
+        (f"{E}::test_refusals_before_tx1_store_and_send_nothing[uncertainty_cap]",),
+    ),
+    (
+        "M5-12 an unclassified write failure classed NOT_SENT",
+        DISPATCH,
+        (
+            (
+                "                OutcomeClass.INDETERMINATE,\n"
+                '                "dispatch:unclassified_write_failure",\n',
+                "                OutcomeClass.NOT_SENT,\n"
+                '                "dispatch:unclassified_write_failure",\n',
+            ),
+        ),
+        (f"{DR}::test_lost_reply_never_retries_or_returns_verified_state",),
+    ),
+    (
+        "M5-16 RiskGate recheck skipped",
+        ENGINE,
+        (
+            (
+                "            prior = await self._intake.recheck(prior, occupancy)\n",
+                "            prior = prior  # mutant\n",
+            ),
+        ),
+        (f"{P}::test_a_recheck_that_refuses_ends_before_tx1_with_its_code",),
+    ),
+    (
+        "M5-17 one-way netting off for a second own-origin entry",
+        INTAKE,
+        (
+            (
+                "    if intent.action in NEW_TRADE_ACTIONS:\n"
+                "        return RiskCode.POSITION_CONFLICT\n",
+                "    if False:  # mutant\n        return RiskCode.POSITION_CONFLICT\n",
+            ),
+        ),
+        (
+            f"{P}::test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_conflicts",
+        ),
+    ),
+    (
+        "M5-19 rechecked approval binding ignored",
+        ENGINE,
+        (
+            (
+                "                if rechecked is not None and approved.approval_hash != "
+                "rechecked.approval_hash:\n",
+                "                if False:  # mutant\n",
+            ),
+        ),
+        (f"{P}::test_only_the_rechecked_approval_may_reach_tx1",),
+    ),
+    (
+        "M5-20 unestablished ownership facts pass",
+        ENGINE,
+        (("            return RiskCode.STATE_NOT_RESTORED\n", "            return None\n"),),
+        (f"{P}::test_ownership_facts_that_cannot_be_established_refuse_state_not_restored",),
+    ),
+    (
+        "M5-68 REST ACK with E2 effects acknowledged",
+        ENGINE,
+        (
+            (
+                "        if updated.state is OrderState.ACKED and not effects:\n",
+                "        if updated.state is OrderState.ACKED:\n",
+            ),
+        ),
+        (f"{E}::test_ack_that_carries_e2_effects_is_never_acknowledged_and_stays_unknown",),
+    ),
+    (
+        "M5-69 REST ACK routed to the outcome publisher",
+        ENGINE,
+        (
+            (
+                "            state = self._oms.acknowledge(record.key, order, evidence).order.state\n",
+                "            state = self._outcomes.outcome(record.key, order, evidence).order.state\n",
+            ),
+        ),
+        (
+            f"{E}::test_rest_ack_with_a_new_snapshot_is_committed_by_the_oms_not_the_outcome_publisher",
+        ),
+    ),
+    (
+        "M5-79 reply deadline is the handoff cutoff, not the last signing time",
+        ENGINE,
+        (
+            (
+                "        _, latest_sign = send_window(record, stored.bounds)\n",
+                "        latest_sign, _ = send_window(record, stored.bounds)\n",
+            ),
+        ),
+        (f"{E}::test_whole_chain_stores_the_face_frame_and_the_real_face_sends_it_once",),
+    ),
+    (
+        "M5-80 an UNKNOWN commit reported as a verified RECORDED state",
+        ENGINE,
+        (
+            (
+                "        if state is OrderState.UNKNOWN or state is None:\n"
+                "            return self._unknown(record)\n",
+                "        if state is None:\n            return self._unknown(record)\n",
+            ),
+        ),
+        (f"{E}::test_indeterminate_answer_stays_unknown_with_the_cid",),
+    ),
+    (
+        "M5-90 Timers fires a stale (re-armed or cancelled) entry",
+        TIMERS,
+        (
+            (
+                "            if self._live.get(name) == (deadline, sequence):\n",
+                "            if name in self._live:\n",
+            ),
+        ),
+        (f"{T}::test_rearm_replaces_and_cancel_disarms_without_an_early_or_stale_fire",),
+    ),
+    (
+        "MANUAL-LOCK-IGNORED the manual lock ignored",
+        INTAKE,
+        (
+            (
+                "    if intent.origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:\n"
+                "        return RiskCode.SYMBOL_LOCKED_MANUAL\n",
+                "    if intent.origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:\n"
+                "        return None\n",
+            ),
+        ),
+        (f"{P}::test_ai_intent_on_a_manual_symbol_is_refused_symbol_locked_manual",),
+    ),
+]
+
+_ASSERTION = re.compile(r"^FAILED \S+ - (assert |AssertionError|Failed: DID NOT RAISE)")
+
+
+def _run(tests: tuple[str, ...], basetemp: Path) -> tuple[int, list[str]]:
+    command = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "-rfE",
+        "--tb=short",
+        "-p",
+        "no:cacheprovider",
+        f"--basetemp={basetemp}",
+        *tests,
+    ]
+    done = subprocess.run(  # noqa: S603 - fixed local interpreter and test paths
+        command,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=1200,
+        check=False,
+        env={**os.environ, "COLUMNS": "2000"},  # the summary keeps each failure message
+    )
+    lines = [line for line in done.stdout.splitlines() if line.startswith(("FAILED", "ERROR"))]
+    if not lines:
+        lines = [line for line in done.stdout.splitlines() if line.strip()][-1:]
+    return done.returncode, lines
+
+
+def _verdict(code: int, lines: list[str]) -> str:
+    if code == 0:
+        return "SURVIVED"
+    failed = [line for line in lines if line.startswith("FAILED")]
+    errors = [line for line in lines if line.startswith("ERROR")]
+    if code == 1 and failed and not errors and all(_ASSERTION.match(line) for line in failed):
+        return "KILLED"
+    return "NO_CREDIT"
+
+
+def test_mutants(tmp_path: Path) -> None:
+    scratch = tmp_path
+    oracles = tuple(dict.fromkeys(node for *_, nodes in MUTANTS for node in nodes))
+    code, lines = _run(oracles, scratch / "cb")
+    print(f"CONTROL-BEFORE rc={code} :: {' | '.join(lines)}", flush=True)
+    assert code == 0
+    results = []
+    for index, (name, relative, edits, tests) in enumerate(MUTANTS):
+        path = ROOT / relative
+        original = path.read_bytes()
+        text = original.decode("utf-8")
+        for old, _ in edits:
+            assert text.count(old) == 1, f"{name}: anchor count {text.count(old)}"
+        mutated = text
+        for old, new in edits:
+            mutated = mutated.replace(old, new, 1)
+        try:
+            path.write_bytes(mutated.encode("utf-8"))
+            code, lines = _run(tests, scratch / f"m{index:02d}")
+        finally:
+            path.write_bytes(original)
+        assert path.read_bytes() == original
+        verdict = _verdict(code, lines)
+        results.append({"mutant": name, "rc": code, "verdict": verdict, "evidence": lines[:2]})
+        print(f"MUTANT {verdict} rc={code} {name} :: {' | '.join(lines[:2])}", flush=True)
+    code, lines = _run(oracles, scratch / "ca")
+    print(f"CONTROL-AFTER rc={code} :: {' | '.join(lines)}", flush=True)
+    killed = sum(item["verdict"] == "KILLED" for item in results)
+    print("MUTATION-SUMMARY " + json.dumps({"killed": killed, "total": len(results)}), flush=True)
+    print("MUTATION-RESULTS " + json.dumps(results), flush=True)
+    assert code == 0

@@ -1,9 +1,9 @@
 """Concrete SafeBox owned-pipe execution and IMAGE PTY adapters (SI4.7).
 
-Production composition must supply the genuine sbox charter.get producer and
-authenticated account-to-provider/HOME binding. Neither protocol is guessed
-here. Their absence holds the affected operation BEFORE any helper request.
-No account file is opened, no text is invented, and no approval flag is used.
+Production composition supplies the paired sbox charter.get producer and the
+protected Core account-operation reader. Their absence holds the affected
+operation BEFORE any helper request. Only root can establish actual selected
+HOME custody. No credential file is opened and no approval flag is used.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from trader_safebox.attestd.helper_client import (
     HelperSession,
     TerminalReceipt,
     now,
+    validate_account_binding,
 )
 from trader_safebox.attestd.live_watch import watch_for
 from trader_safebox.attestd.protocol import BoundCall, bind_call
@@ -49,8 +50,8 @@ _PIPE_COUNT: Final = 3
 class CharterPort(Protocol):
     """Trusted SI4.7 sbox charter.get adapter, with exact authenticated stored bytes.
 
-    No concrete sbox charter receiver/acknowledgement protocol exists in this
-    component; a production owner must provide that real implementation.
+    The paired SboxClient implements this port; production composition supplies
+    its actual installed-approval identity and authenticated transport.
     """
 
     async def charter_core(self) -> bytes: ...
@@ -58,22 +59,30 @@ class CharterPort(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class AccountBinding:
-    """A trusted account owner's result, not caller authority or a HOME override."""
+    """Core-bound prospective selection; root handoff must establish actual HOME custody.
+
+    The optional fields preserve old DATA construction only. Missing context
+    metadata never authorizes a credential-using helper request.
+    """
 
     account_id: str
     provider: str
     cli_uid: int
     home: str
+    context_ref: str | None = None
+    context_sha256: str | None = None
 
 
 class AccountBindingPort(Protocol):
-    """Resolve the SUPPLIED authenticated account label to its actual selected home.
+    """Bind protected Core intent to one prospective account operation.
 
-    Production composition must obtain this from its account owner. Merely
-    copying the requested label into a fixed-home object is not a producer.
+    The concrete owner independently checks the immutable Core export. It
+    cannot claim pre-provisioned HOME custody; root's leased handoff owns that.
     """
 
     async def bind(self, profile: LaunchProfile, account_id: str) -> AccountBinding: ...
+
+    async def for_call(self, call: BoundCall) -> AccountBinding: ...
 
 
 async def _writable(descriptor: int) -> None:
@@ -144,6 +153,7 @@ class HelperExecution:
         clock: Clock,
         *,
         charter: CharterPort | None,
+        accounts: AccountBindingPort | None = None,
     ) -> None:
         if (
             type(profiles) is not ProfileTable
@@ -153,6 +163,7 @@ class HelperExecution:
             raise HelperError("invalid trusted execution composition")
         profiles.__post_init__()
         self.profiles, self.helper, self.clock, self.charter = profiles, helper, clock, charter
+        self.accounts = accounts
 
     async def _render(self, call: BoundCall) -> RenderedPrompt | None:
         if call.request.kind.value in SCHEMALESS_KIND_NAMES:
@@ -223,13 +234,20 @@ class HelperExecution:
         rebound = bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
         if rebound != call:
             raise HelperError("execution profile differs from trusted source")
+        binding = None
+        if call.request.kind.value != "VERSION":
+            if self.accounts is None:
+                raise HelperHeldError("authenticated account context unavailable")
+            async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
+                binding = await self.accounts.for_call(call)
+            validate_account_binding(binding, call.profile, call=call)
         try:
             rendered = await self._render(call)
         except PromptTooLargeError:
             return PreSpawnRefusal(PreSpawnCode.PROMPT_TOO_LARGE)
         start = now(self.clock)
         try:
-            session = await self.helper.start_call(call, rendered)
+            session = await self.helper.start_call(call, rendered, binding, accounts=self.accounts)
         except HelperRefusalError as error:
             if error.cleanup != "COMPLETE" or error.code not in {
                 "NOT_SIGNED_IN",
@@ -282,21 +300,12 @@ class HelperSignInPort:
             raise HelperHeldError("authenticated account binding producer unavailable")
         async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
             binding = await self.accounts.bind(profile, account_id)
-        if (
-            type(binding) is not AccountBinding
-            or type(binding.account_id) is not str
-            or binding.account_id != account_id
-            or type(binding.provider) is not str
-            or binding.provider != profile.provider
-            or type(binding.cli_uid) is not int
-            or binding.cli_uid != profile.cli_uid
-            or type(binding.home) is not str
-            or binding.home != "/home/ai/" + profile.provider.removesuffix("_cli")
-        ):
+        validate_account_binding(binding, profile)
+        if binding.account_id != account_id:
             raise HelperHeldError("authenticated account binding refused")
-        # The binding is checked locally. Neither its label nor its HOME becomes
-        # a helper override; IMAGE selects its own approved fixed provider HOME.
-        session = await self.helper.start_login(profile)
+        # Only the opaque protected context identity crosses the private port.
+        # Root independently selects and proves the actual per-account HOME.
+        session = await self.helper.start_login(profile, binding, accounts=self.accounts)
         descriptors = session.take_descriptors()
         try:
             if len(descriptors) != 1:

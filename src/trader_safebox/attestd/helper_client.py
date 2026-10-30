@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import asyncio
 import fcntl
+import hashlib
 import json
 import os
+import re
 import socket
 import stat
 import struct
@@ -26,6 +28,9 @@ from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.spawn_profile import SCHEMALESS_KIND_NAMES, LaunchProfile
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
+    from trader_safebox.attestd.execution import AccountBinding, AccountBindingPort
     from trader_safebox.vault.clock import Clock
 
 HELPER_SOCKET: Final = Path("/run/brain/helper.sock")
@@ -45,6 +50,9 @@ _TIOCGPTN: Final = 0x80045430
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _INTEGER: Final = struct.Struct("i")
+_ACCOUNT: Final = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
+_CALL_ID: Final = re.compile(r"cal_[0-9A-HJKMNP-TV-Z]{26}")
+_CONTEXT_SHA: Final = re.compile(r"[0-9a-f]{64}")
 _REASONS: Final = frozenset(
     {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
 )
@@ -358,12 +366,67 @@ def authenticate_root(connection: socket.socket) -> None:
         raise HelperHeldError("IMAGE root peer required")
 
 
-def _request(call: BoundCall, rendered: RenderedPrompt | None) -> bytes:
+def validate_account_binding(
+    binding: AccountBinding | None, profile: LaunchProfile, *, call: BoundCall | None = None
+) -> dict[str, object]:
+    from trader_safebox.attestd.execution import AccountBinding  # noqa: PLC0415 -- independent adapter cycle; actual type checked at use.
+
+    if type(profile) is not LaunchProfile or type(binding) is not AccountBinding:
+        raise HelperHeldError("authenticated account context unavailable")
+    profile.require_ready()
+    if (
+        type(binding.account_id) is not str
+        or _ACCOUNT.fullmatch(binding.account_id) is None
+        or type(binding.provider) is not str
+        or binding.provider != profile.provider
+        or type(binding.cli_uid) is not int
+        or binding.cli_uid != profile.cli_uid
+        or type(binding.home) is not str
+        or binding.home
+        != f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/{binding.account_id}/home"
+        or type(binding.context_ref) is not str
+        or type(binding.context_sha256) is not str
+        or _CONTEXT_SHA.fullmatch(binding.context_sha256) is None
+    ):
+        raise HelperHeldError("authenticated account context refused")
+    expected = f"login/{profile.provider}.json"
+    if call is not None:
+        if (
+            type(call) is not BoundCall
+            or call.profile != profile
+            or _CALL_ID.fullmatch(call.request.call_id) is None
+            or call.request.kind.value in {"STATUS", "VERSION"}
+        ):
+            raise HelperHeldError("account call context refused")
+        digest = hashlib.sha256(encode_call(call.request)).hexdigest()
+        expected = f"calls/{call.request.call_id}.{digest}.json"
+    if binding.context_ref != expected:
+        raise HelperHeldError("account context reference refused")
+    return {
+        "helper_version": 2,
+        "account_id": binding.account_id,
+        "context_ref": binding.context_ref,
+        "context_sha256": binding.context_sha256,
+    }
+
+
+def _request(
+    call: BoundCall, rendered: RenderedPrompt | None, binding: AccountBinding | None = None
+) -> bytes:
     if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
         raise HelperError("invalid bound helper call")
     encode_call(call.request)
     profile, request = call.profile, call.request
     profile.check_model(request.model)
+    if request.kind.value == "STATUS":
+        raise HelperHeldError("uncorrelated account status unavailable")
+    context = (
+        {}
+        if request.kind.value == "VERSION"
+        else validate_account_binding(binding, profile, call=call)
+    )
+    if request.kind.value == "VERSION" and binding is not None:
+        raise HelperError("installation version cannot carry account context")
     system = prompt = schema = schema_id = ""
     if request.kind.value in SCHEMALESS_KIND_NAMES:
         profile.frozen_command(request.kind.value)
@@ -387,6 +450,7 @@ def _request(call: BoundCall, rendered: RenderedPrompt | None) -> bytes:
             "prompt": prompt,
             "schema_id": schema_id,
             "schema": schema,
+            **context,
         }
     )
 
@@ -511,12 +575,22 @@ class HelperClient:
         else:
             return connection
 
-    async def _grant(self, data: bytes, kind: HandoffKind, duration_ms: int) -> HelperSession:
+    async def _grant(
+        self,
+        data: bytes,
+        kind: HandoffKind,
+        duration_ms: int,
+        revalidate: Callable[[], Awaitable[None]] | None = None,
+    ) -> HelperSession:
         deadline = now(self.clock) + self.frame_timeout_ms * _MILLISECONDS
         connection = await self._connect(deadline)
         descriptors: tuple[int, ...] = ()
         try:
             async with asyncio.timeout(self.frame_timeout_ms / 1000):
+                if revalidate is not None:
+                    await revalidate()
+                if now(self.clock) >= deadline:
+                    raise HelperHeldError("IMAGE context validation deadline")  # noqa: TRY301 -- close owned connection.
                 await asyncio.get_running_loop().sock_sendall(
                     connection, _LENGTH.pack(len(data)) + data
                 )
@@ -535,10 +609,20 @@ class HelperClient:
             connection.close()  # root independently treats disconnect as cancel+cleanup.
             raise
 
-    async def _start(self, data: bytes, kind: HandoffKind, duration_ms: int) -> HelperSession:
+    async def _start(
+        self,
+        data: bytes,
+        kind: HandoffKind,
+        duration_ms: int,
+        revalidate: Callable[[], Awaitable[None]] | None = None,
+    ) -> HelperSession:
         if self._held:
             raise HelperHeldError("IMAGE transport held")
-        pending = asyncio.create_task(self._grant(data, kind, duration_ms))
+        pending = asyncio.create_task(
+            self._grant(data, kind, duration_ms)
+            if revalidate is None
+            else self._grant(data, kind, duration_ms, revalidate)
+        )
         try:
             return await asyncio.shield(pending)
         except asyncio.CancelledError:
@@ -566,14 +650,39 @@ class HelperClient:
             await asyncio.gather(pending, return_exceptions=True)
             raise
 
-    async def start_call(self, call: BoundCall, rendered: RenderedPrompt | None) -> HelperSession:
-        data = _request(call, rendered)
+    async def start_call(
+        self,
+        call: BoundCall,
+        rendered: RenderedPrompt | None,
+        binding: AccountBinding | None = None,
+        *,
+        accounts: AccountBindingPort | None = None,
+    ) -> HelperSession:
+        data = _request(call, rendered, binding)
         duration = call.profile.outer_timeout_ms
         if duration is None:
             raise HelperHeldError("CLI outer timeout absent")
-        return await self._start(data, HandoffKind.CALL, duration)
+        if call.request.kind.value == "VERSION":
+            return await self._start(data, HandoffKind.CALL, duration)
+        if accounts is None:
+            raise HelperHeldError("authenticated account owner unavailable")
 
-    async def start_login(self, profile: LaunchProfile) -> HelperSession:
+        async def revalidate() -> None:
+            if (
+                await accounts.for_call(call) != binding
+                or _request(call, rendered, binding) != data
+            ):
+                raise HelperHeldError("account call context changed before send")
+
+        return await self._start(data, HandoffKind.CALL, duration, revalidate)
+
+    async def start_login(
+        self,
+        profile: LaunchProfile,
+        binding: AccountBinding | None = None,
+        *,
+        accounts: AccountBindingPort | None = None,
+    ) -> HelperSession:
         if type(profile) is not LaunchProfile:
             raise HelperError("invalid login profile")
         profile.require_ready()
@@ -581,5 +690,16 @@ class HelperClient:
         if row is None or not row.url_hosts or not row.argv:
             raise HelperHeldError("captured frozen login command unavailable")
         row.__post_init__()
-        data = _encode({"helper_mode": "LOGIN", "provider": profile.provider})
-        return await self._start(data, HandoffKind.PTY, row.ttl_ms)
+        context = validate_account_binding(binding, profile)
+        if accounts is None or binding is None:
+            raise HelperHeldError("authenticated account owner unavailable")
+        data = _encode({"helper_mode": "LOGIN", "provider": profile.provider, **context})
+
+        async def revalidate() -> None:
+            current = await accounts.bind(profile, binding.account_id)
+            profile.require_ready()
+            row.__post_init__()
+            if current != binding or validate_account_binding(binding, profile) != context:
+                raise HelperHeldError("account login context changed before send")
+
+        return await self._start(data, HandoffKind.PTY, row.ttl_ms, revalidate)

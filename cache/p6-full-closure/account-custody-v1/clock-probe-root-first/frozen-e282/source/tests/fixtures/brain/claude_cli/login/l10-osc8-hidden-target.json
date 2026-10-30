@@ -1,0 +1,24 @@
+{
+ "scenario": "L10",
+ "provider": "claude_cli",
+ "title": "an OSC-8 link whose hidden target is off the list",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the visible text is the allowed URL; the target the link really opens is another host; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Use the url below to sign in:",
+   "\u001b]8;;https://evil.example/oauth\u001b\\https://claude.ai/oauth/authorize\u001b]8;;\u001b\\"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": "HOST",
+  "refused_host": "evil.example",
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

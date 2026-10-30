@@ -1,0 +1,87 @@
+{
+  "head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+  "archive_sha256": "cc6c15a7d2dfcc480b291fc01854b88445c1f4fa41ab40669d43f8aafd65484c",
+  "file_count": 2015,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IR14-ATOMIC-NEW-AFFECTED-e282",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_context_crash.py",
+    "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original",
+    "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused",
+    "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses",
+    "tests/unit/service/test_brain_account_context.py::test_login_real_journal_prefix_and_staging_permit_then_exact_retirement",
+    "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity",
+    "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-atomic-e282\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR14-ATOMIC-NEW-AFFECTED-e282",
+    "--",
+    "tests/unit/service/test_brain_context_crash.py",
+    "tests/unit/service/test_brain_account_context.py::test_call_publishes_closed_metadata_and_replay_preserves_original",
+    "tests/unit/service/test_brain_account_context.py::test_real_unsafe_existing_target_is_preserved_and_refused",
+    "tests/unit/service/test_brain_account_context.py::test_real_directory_replacement_between_write_and_publish_refuses",
+    "tests/unit/service/test_brain_account_context.py::test_login_real_journal_prefix_and_staging_permit_then_exact_retirement",
+    "tests/unit/service/test_brain_account_context.py::test_actual_context_fsync_failure_latches_without_replacing_durable_identity",
+    "tests/unit/service/test_brain_account_context.py::test_identity_change_during_actual_write_is_not_published"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 47.10043230000883,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR14-ATOMIC-NEW-AFFECTED-e282",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T17:07:02.040917+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 87752,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.1,
+        "tail": "{\"files\": 2015, \"directories\": 175, \"skipped\": 0}",
+        "files": 2015,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 5.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 16
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "a126f9c385a99b394056bdc331abfbe482303ab37e94701dc05e962e7fc0e4fd"
+}

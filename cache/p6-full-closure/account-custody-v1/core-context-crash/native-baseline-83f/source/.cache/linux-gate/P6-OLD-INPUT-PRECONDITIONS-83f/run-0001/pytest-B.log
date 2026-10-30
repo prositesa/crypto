@@ -1,0 +1,65 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________ test_missing_charter_producer_holds_before_any_helper_request _________
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7465f08f38c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7465f08288a0>
+
+    def test_missing_charter_producer_holds_before_any_helper_request(
+        pipes: Pipes, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=None)
+>       with pytest.raises(transport.HelperHeldError, match=r"charter\.get producer unavailable"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'charter\\.get producer unavailable'
+E         Actual message: 'authenticated account context unavailable'
+
+tests/safebox/attestd/test_execution.py:145: AssertionError
+_____ test_actual_composition_uses_one_shared_slot_pool_and_existing_ports _____
+
+    def test_actual_composition_uses_one_shared_slot_pool_and_existing_ports() -> None:
+>       policy, table = inputs(), profiles()
+                        ^^^^^^^^
+
+tests/safebox/attestd/test_runtime.py:132: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/safebox/attestd/test_runtime.py:52: in inputs
+    return owner.RuntimeInputs(frame_timeout_ms, cleanup_timeout_ms, absent, absent, absent)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RuntimeInputs(frame_timeout_ms=1000, helper_cleanup_timeout_ms=15000, charter=<tests.safebox.attestd.test_runtime.Miss...ers object at 0x7465f0cee7b0>, accounts=<tests.safebox.attestd.test_runtime.MissingProducers object at 0x7465f0cee7b0>)
+
+    def __post_init__(self) -> None:
+        if any(
+            type(value) is not int or value <= 0
+            for value in (self.frame_timeout_ms, self.helper_cleanup_timeout_ms)
+        ):
+            raise StartupHeldError(StartupCode.INPUTS)
+        if any(
+            not callable(getattr(owner, name, None))
+            for owner, name in (
+                (self.charter, "charter_core"),
+                (self.attestation, "submit"),
+                (self.accounts, "bind"),
+                (self.accounts, "for_call"),
+                (self.accounts, "revalidate"),
+            )
+        ):
+>           raise StartupHeldError(StartupCode.INPUTS)
+E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE
+
+src/trader_safebox/attestd/runtime.py:128: StartupHeldError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request
+FAILED tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports
+2 failed in 1.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T17:01:04.116992+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67108, "steps": {"snapshot": {"exit": 0, "seconds": 26.9, "tail": "{\"files\": 2014, \"directories\": 175, \"skipped\": 0}", "files": 2014, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request", "kind": "failed", "fingerprint": "5325ded424fe3558b531fcf3f169a892c1d3084f6c4bb2bc2871adb7f4474988", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'charter\\\\.get producer unavailable'", "E         Actual message: 'authenticated account context unavailable'"]}, {"id": "attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports", "kind": "failed", "fingerprint": "a6fba97ef65b143476c1b86dddb08d5c4a6697fd684a515e08c1f8853a2627ba", "lines": ["E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE"]}], "skips": {}}}}}

@@ -1,0 +1,198 @@
+{
+  "state": "RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+  "archive_sha256": "cc6c15a7d2dfcc480b291fc01854b88445c1f4fa41ab40669d43f8aafd65484c",
+  "file_count": 2015,
+  "manifest_sha256": "19c0aca5e852c1b5179bd091af1d534f49b3be321dc07e498502be0f4bbcadf1",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "eb8c38fdb96317266295fa069c9c6060ebbeacfcf67028facee6b370bf6620a8",
+  "label": "P6-ROOT-CLOCK3-FIRST-e282",
+  "cases": [
+    "peer",
+    "exit",
+    "wrong-uid"
+  ],
+  "docker_create_argv": [
+    "docker",
+    "create",
+    "--name",
+    "p6-clock-review-only",
+    "--rm",
+    "--init",
+    "--pull=never",
+    "--platform",
+    "linux/amd64",
+    "--network",
+    "none",
+    "--user",
+    "0:0",
+    "--memory",
+    "4g",
+    "--workdir",
+    "/work",
+    "--label",
+    "trader.linux-gate=1",
+    "--label",
+    "trader.linux-gate.label=P6-ROOT-CLOCK3-FIRST-e282",
+    "--label",
+    "trader.linux-gate.step=native-clock-probe",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\frozen-e282\\source,target=/src,readonly",
+    "--mount",
+    "type=volume,target=/scratch",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\frozen-e282\\manifest.json,target=/clock-frozen-manifest.json,readonly",
+    "trader-linux-test:c4c2f8cdce5c",
+    "/opt/venv/bin/python",
+    "-I",
+    "/src/scripts/linux_gate.py",
+    "inner",
+    "run",
+    "--",
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "\nfrom pathlib import Path\nimport hashlib,json,os,runpy,stat,sys,traceback\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nexpected_manifest,expected_head,expected_archive=sys.argv[1:]\nmanifest_path=Path('/clock-frozen-manifest.json')\nmanifest_raw=manifest_path.read_bytes()\nassert hashlib.sha256(manifest_raw).hexdigest()==expected_manifest\nmanifest=json.loads(manifest_raw.decode('utf-8'))\nassert manifest['head']==expected_head and manifest['archive_sha256']==expected_archive\nassert os.getresuid()==(0,0,0) and os.getresgid()==(0,0,0)\nassert sys.version.split()[0]=='3.14.8' and os.uname().machine=='x86_64'\nwork=Path('/work')\ndef digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()\ndef identity():\n    changed=[name for name,pin in manifest['files'].items() if digest(work/name)!=pin]\n    assert not changed,changed\n    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest()==expected_manifest\ndef children():\n    raw=Path(f'/proc/self/task/{os.getpid()}/children').read_text(encoding='ascii')\n    return tuple(int(value) for value in raw.split())\ndef unix_fixture_entries():\n    return tuple(line for line in Path('/proc/net/unix').read_text(encoding='ascii').splitlines()\n                 if '@brain-clock-probe-fixture-' in line)\ndef no_owned_waitable_children():\n    try:observed=os.waitpid(-1,os.WNOHANG)\n    except ChildProcessError:return\n    raise AssertionError(('owned child remained',observed))\nidentity()\ntarget=Path('/usr/local/lib/trader-vps/brain_startup_coordinator.py')\nsource=work/'deploy/router/brain_startup_coordinator.py'\npin='2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111'\nassert digest(source)==pin\nparent_created=[]\nfor path in reversed(target.parent.parents):\n    info=path.lstat()\n    assert stat.S_ISDIR(info.st_mode) and (info.st_uid,info.st_gid)==(0,0)\n    assert stat.S_IMODE(info.st_mode) in {0o711,0o755}\nif not os.path.lexists(target.parent):\n    target.parent.mkdir(mode=0o755)\n    os.chown(target.parent,0,0,follow_symlinks=False)\n    target.parent.chmod(0o755,follow_symlinks=False)\n    parent_created.append(str(target.parent))\nparent=target.parent.lstat()\nassert stat.S_ISDIR(parent.st_mode) and (parent.st_uid,parent.st_gid)==(0,0)\nassert stat.S_IMODE(parent.st_mode) in {0o711,0o755}\nexisting=os.path.lexists(target)\nif existing:\n    info=target.lstat()\n    assert stat.S_ISREG(info.st_mode) and (info.st_uid,info.st_gid)==(0,0)\n    assert stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1 and digest(target)==pin\nelse:\n    data=source.read_bytes()\n    fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o644)\n    try:\n        os.fchown(fd,0,0)\n        os.fchmod(fd,0o644)\n        remaining=memoryview(data)\n        while remaining:\n            count=os.write(fd,remaining)\n            assert count>0\n            remaining=remaining[count:]\n        os.fsync(fd)\n    finally:os.close(fd)\n    fd=os.open(target.parent,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)\n    try:os.fsync(fd)\n    finally:os.close(fd)\ndef protected_identity():\n    for path in (target.parent,*target.parent.parents):\n        info=path.lstat()\n        assert stat.S_ISDIR(info.st_mode) and (info.st_uid,info.st_gid)==(0,0)\n        assert stat.S_IMODE(info.st_mode) in {0o711,0o755}\n    info=target.lstat()\n    assert stat.S_ISREG(info.st_mode) and (info.st_uid,info.st_gid)==(0,0)\n    assert stat.S_IMODE(info.st_mode)==0o644 and info.st_nlink==1 and digest(target)==pin\n    assert target.resolve(strict=True)==target\n    original=source.lstat()\n    assert (info.st_dev,info.st_ino)!=(original.st_dev,original.st_ino)\n    return [info.st_dev,info.st_ino,info.st_uid,info.st_gid,info.st_mode,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns]\nprotected_before=protected_identity()\nstatus={line.split(':',1)[0]:line.split(':',1)[1].strip()\n        for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines() if ':' in line}\nprint(json.dumps({'status':'ROOT_CLOCK_PRECONDITIONS','uid':list(os.getresuid()),'gid':list(os.getresgid()),\n 'machine':os.uname().machine,'python':sys.version.split()[0],'protected_path':str(target),\n 'coordinator_sha256':pin,'protected_identity':protected_before,'preexisting_identical':existing,\n 'new_parents':parent_created,'source_alias':False,'cap_eff':status.get('CapEff'),\n 'cap_bnd':status.get('CapBnd'),'source_head':expected_head}),flush=True)\nassert children()==() and unix_fixture_entries()==()\nno_owned_waitable_children()\nfailed=[]\nmodule='tests.unit.deploy.test_brain_clock_probe'\nfor case in ('peer','exit','wrong-uid'):\n    case_ok=False\n    before_children=children()\n    before_unix=unix_fixture_entries()\n    assert before_children==() and before_unix==()\n    identity()\n    assert protected_identity()==protected_before\n    sys.argv=[module,'--root-native-clock',case]\n    try:\n        runpy.run_module(module,run_name='__main__')\n        case_ok=True\n    except BaseException:\n        failed.append(case)\n        traceback.print_exc()\n    after_children=children()\n    after_unix=unix_fixture_entries()\n    cleanup_ok=after_children==before_children and after_unix==before_unix\n    try:\n        no_owned_waitable_children()\n        identity()\n        assert protected_identity()==protected_before\n    except BaseException:\n        cleanup_ok=False\n        traceback.print_exc()\n    print(json.dumps({'status':'ROOT_CLOCK_CASE_DRIVER','case':case,'authored_case_returned':case_ok,\n     'children_before':list(before_children),'children_after':list(after_children),\n     'abstract_fixtures_before':list(before_unix),'abstract_fixtures_after':list(after_unix),\n     'actual_child_wait_complete':cleanup_ok,'protected_identity_held':protected_identity()==protected_before}),flush=True)\n    if not cleanup_ok:\n        if case not in failed:failed.append(case)\n        break\nidentity()\nassert protected_identity()==protected_before\nprint(json.dumps({'status':'ROOT_CLOCK_FAMILY_DRIVER','cases_requested':3,'failed':failed,\n 'no_owned_children':children()==(),'no_abstract_fixtures':unix_fixture_entries()==(),\n 'protected_path':str(target),'coordinator_sha256':digest(target),'source_alias':False,\n 'provider_calls':0,'target_or_P0_acceptance':False}),flush=True)\nraise SystemExit(1 if failed else 0)\n",
+    "19c0aca5e852c1b5179bd091af1d534f49b3be321dc07e498502be0f4bbcadf1",
+    "e282b282fb19cfe057b09b313e06303ef57eb27b",
+    "cc6c15a7d2dfcc480b291fc01854b88445c1f4fa41ab40669d43f8aafd65484c"
+  ],
+  "extra_capabilities": [],
+  "scope": "Actual x86 Root CLOCK three authored cases only; denied native crossUID rights remain actualRED/HELD. No router/ARM/P0/provider/phase acceptance.",
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "exit": 1,
+  "timed_out": false,
+  "native": {
+    "started_utc": "2026-10-30T17:09:05.153850+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52524,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 30.6,
+        "tail": "{\"files\": 2015, \"directories\": 175, \"skipped\": 0}",
+        "files": 2015,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 1.0,
+        "tail": ""
+      }
+    }
+  },
+  "authored_reports": [
+    {
+      "case": "exit",
+      "status": "ROOT_CLOCK_NATIVE_PASS"
+    },
+    {
+      "case": "wrong-uid",
+      "status": "ROOT_CLOCK_NATIVE_PASS"
+    }
+  ],
+  "case_driver_reports": [
+    {
+      "status": "ROOT_CLOCK_CASE_DRIVER",
+      "case": "peer",
+      "authored_case_returned": false,
+      "children_before": [],
+      "children_after": [],
+      "abstract_fixtures_before": [],
+      "abstract_fixtures_after": [],
+      "actual_child_wait_complete": true,
+      "protected_identity_held": true
+    },
+    {
+      "status": "ROOT_CLOCK_CASE_DRIVER",
+      "case": "exit",
+      "authored_case_returned": true,
+      "children_before": [],
+      "children_after": [],
+      "abstract_fixtures_before": [],
+      "abstract_fixtures_after": [],
+      "actual_child_wait_complete": true,
+      "protected_identity_held": true
+    },
+    {
+      "status": "ROOT_CLOCK_CASE_DRIVER",
+      "case": "wrong-uid",
+      "authored_case_returned": true,
+      "children_before": [],
+      "children_after": [],
+      "abstract_fixtures_before": [],
+      "abstract_fixtures_after": [],
+      "actual_child_wait_complete": true,
+      "protected_identity_held": true
+    }
+  ],
+  "family_reports": [
+    {
+      "status": "ROOT_CLOCK_FAMILY_DRIVER",
+      "cases_requested": 3,
+      "failed": [
+        "peer"
+      ],
+      "no_owned_children": true,
+      "no_abstract_fixtures": true,
+      "protected_path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+      "coordinator_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "source_alias": false,
+      "provider_calls": 0,
+      "target_or_P0_acceptance": false
+    }
+  ],
+  "preconditions": [
+    {
+      "status": "ROOT_CLOCK_PRECONDITIONS",
+      "uid": [
+        0,
+        0,
+        0
+      ],
+      "gid": [
+        0,
+        0,
+        0
+      ],
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "protected_path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+      "coordinator_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "protected_identity": [
+        94,
+        374150,
+        0,
+        0,
+        33188,
+        1,
+        38411,
+        1793380177807986703,
+        1793380177807986703
+      ],
+      "preexisting_identical": false,
+      "new_parents": [
+        "/usr/local/lib/trader-vps"
+      ],
+      "source_alias": false,
+      "cap_eff": "00000000a80425fb",
+      "cap_bnd": "00000000a80425fb",
+      "source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b"
+    }
+  ],
+  "container_auto_remove_requested": true,
+  "matching_container_ids_after": [],
+  "container_postcheck_completed": true,
+  "log_sha256": "b55768bd13fd5260dcda4de8f01e9e0219db23c03fa22953af271e25ca65dbed",
+  "phase_ready": false
+}

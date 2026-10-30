@@ -1,0 +1,101 @@
+{
+  "head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+  "archive_sha256": "6d5c5b4838036dc8101d46d13baac86a6fa13153dadf7dfa9c3b44402c70a263",
+  "file_count": 2014,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-OLD-INPUT-PRECONDITIONS-83f",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+    "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-baseline-83f\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-OLD-INPUT-PRECONDITIONS-83f",
+    "--",
+    "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+    "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 81.74642949999543,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-OLD-INPUT-PRECONDITIONS-83f",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+      "failed: attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+    ],
+    "started_utc": "2026-10-30T17:01:04.116992+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 67108,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.9,
+        "tail": "{\"files\": 2014, \"directories\": 175, \"skipped\": 0}",
+        "files": 2014,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request",
+              "kind": "failed",
+              "fingerprint": "5325ded424fe3558b531fcf3f169a892c1d3084f6c4bb2bc2871adb7f4474988",
+              "lines": [
+                "E       AssertionError: Regex pattern did not match.",
+                "E         Expected regex: 'charter\\\\.get producer unavailable'",
+                "E         Actual message: 'authenticated account context unavailable'"
+              ]
+            },
+            {
+              "id": "attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports",
+              "kind": "failed",
+              "fingerprint": "a6fba97ef65b143476c1b86dddb08d5c4a6697fd684a515e08c1f8853a2627ba",
+              "lines": [
+                "E           trader_safebox.attestd.runtime.StartupHeldError: HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "7355f0f5665060add1bbdb757a289a68b025a9c00c1f1068d395385ff5d50fb0"
+}

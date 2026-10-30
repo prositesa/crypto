@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+{"status": "ROOT_CLOCK_PRECONDITIONS", "uid": [0, 0, 0], "gid": [0, 0, 0], "machine": "x86_64", "python": "3.14.8", "protected_path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py", "coordinator_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111", "protected_identity": [94, 374150, 0, 0, 33188, 1, 38411, 1793380177807986703, 1793380177807986703], "preexisting_identical": false, "new_parents": ["/usr/local/lib/trader-vps"], "source_alias": false, "cap_eff": "00000000a80425fb", "cap_bnd": "00000000a80425fb", "source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b"}
+Traceback (most recent call last):
+  File "<string>", line 102, in <module>
+    runpy.run_module(module,run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/unit/deploy/test_brain_clock_probe.py", line 338, in <module>
+    _native(sys.argv[2])
+    ~~~~~~~^^^^^^^^^^^^^
+  File "/work/tests/unit/deploy/test_brain_clock_probe.py", line 319, in _native
+    _inspect_native_peer(owner, connection, peer, baseline, case)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/unit/deploy/test_brain_clock_probe.py", line 262, in _inspect_native_peer
+    observed = owner.observe_peer(*peer)
+  File "/work/deploy/router/brain_clock_probe.py", line 394, in observe_peer
+    raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE") from None
+deploy.router.brain_clock_probe.ClockProbeHeldError: CLOCK_NATIVE_OBSERVATION_UNAVAILABLE
+{"status": "ROOT_CLOCK_CASE_DRIVER", "case": "peer", "authored_case_returned": false, "children_before": [], "children_after": [], "abstract_fixtures_before": [], "abstract_fixtures_after": [], "actual_child_wait_complete": true, "protected_identity_held": true}
+{"case": "exit", "status": "ROOT_CLOCK_NATIVE_PASS"}
+{"status": "ROOT_CLOCK_CASE_DRIVER", "case": "exit", "authored_case_returned": true, "children_before": [], "children_after": [], "abstract_fixtures_before": [], "abstract_fixtures_after": [], "actual_child_wait_complete": true, "protected_identity_held": true}
+{"case": "wrong-uid", "status": "ROOT_CLOCK_NATIVE_PASS"}
+{"status": "ROOT_CLOCK_CASE_DRIVER", "case": "wrong-uid", "authored_case_returned": true, "children_before": [], "children_after": [], "abstract_fixtures_before": [], "abstract_fixtures_after": [], "actual_child_wait_complete": true, "protected_identity_held": true}
+{"status": "ROOT_CLOCK_FAMILY_DRIVER", "cases_requested": 3, "failed": ["peer"], "no_owned_children": true, "no_abstract_fixtures": true, "protected_path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py", "coordinator_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111", "source_alias": false, "provider_calls": 0, "target_or_P0_acceptance": false}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T17:09:05.153850+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52524, "steps": {"snapshot": {"exit": 0, "seconds": 30.6, "tail": "{\"files\": 2015, \"directories\": 175, \"skipped\": 0}", "files": 2015, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 1.0, "tail": ""}}}

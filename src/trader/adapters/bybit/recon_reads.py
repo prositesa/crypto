@@ -148,10 +148,8 @@ class BybitReconReads:
     """The signed reads of one Bybit linear account; the service composes the reader."""
 
     def __init__(self, scope: VenueScope, reader: GateReader | None) -> None:
-        if scope.venue_id is not VenueId.BYBIT or scope.segment is not SEGMENT:
-            raise ValueError("a Bybit linear scope is required")
-        if scope.book is not RiskBook.LIVE:
-            raise ValueError("signed reads belong to the LIVE book")
+        if scope != VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BYBIT, segment=SEGMENT):
+            raise ValueError("the LIVE Bybit linear scope is required (signed reads)")
         self._scope = scope
         self._reads = SignedReads(
             reader, venue=VenueId.BYBIT, segment=SEGMENT.value, classify=classify_bybit_answer
@@ -165,7 +163,7 @@ class BybitReconReads:
         return InstrumentKey(SEGMENT, symbol)
 
     def _base(self, key: InstrumentKey | None) -> dict[str, str]:
-        if key is not None and key.segment is not SEGMENT:
+        if key is not None and key != InstrumentKey(SEGMENT, key.symbol):
             raise ReadShapeError("segment")
         params = {"category": CATEGORY}
         params |= {"symbol": key.symbol} if key is not None else {"settleCoin": SETTLE_COIN}

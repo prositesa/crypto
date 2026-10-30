@@ -131,10 +131,8 @@ class OkxReconReads:
     """The signed reads of one OKX swap account; the service composes the reader."""
 
     def __init__(self, scope: VenueScope, reader: GateReader | None) -> None:
-        if scope.venue_id is not VenueId.OKX or scope.segment is not SEGMENT:
-            raise ValueError("an OKX swap scope is required")
-        if scope.book is not RiskBook.LIVE:
-            raise ValueError("signed reads belong to the LIVE book")
+        if scope != VenueScope(book=RiskBook.LIVE, venue_id=VenueId.OKX, segment=SEGMENT):
+            raise ValueError("the LIVE OKX swap scope is required (signed reads)")
         self._scope = scope
         self._reads = SignedReads(
             reader, venue=VenueId.OKX, segment=SEGMENT.value, classify=classify_okx_answer
@@ -145,7 +143,7 @@ class OkxReconReads:
         return self._scope
 
     def _base(self, key: InstrumentKey | None) -> dict[str, str]:
-        if key is not None and key.segment is not SEGMENT:
+        if key is not None and key != InstrumentKey(SEGMENT, key.symbol):
             raise ReadShapeError("segment")
         params = {"instType": INST_TYPE}
         return params | ({"instId": key.symbol} if key is not None else {})

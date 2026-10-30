@@ -1,0 +1,53 @@
+{
+  "format": "p6.observed-install-cold-start-and-live-core-refresh-ownership.v1",
+  "owner": "ROOT01a187fc / win-naji; SAME PR48 branch+sharedmemory",
+  "basis": {
+    "model-independent-cold-caller-preflight/report.json": "ce5d11d526a8d953810f8b248dabc6717a2196d33d3ceac14e805785acbae313",
+    "model-independent-version-preflight/core-refresh-lease-review.json": "ee8891dcc12d98dc84f4c4bb81278e6e2f15da14491ab431b3aad770d7217ae4"
+  },
+  "classification": [
+    "IMAGE SI924",
+    "CORE SI932",
+    "PERMISSION_WIDENING SI925/948"
+  ],
+  "normative": "Brain AMEND6 + SI6A + Linux AMEND6; no new locked invariant/peer/verb/UID/cap/HUMAN default or public CallRun6/R7/table/grant. No HUMAN model metadata export; installation is actual code facts only.",
+  "bounded_complete_goal": "Real signed-installed-profile model-free VERSION producer + actual nonblocking owned after-helper cold/renewal caller + live same-Core protected-reader refresh/session retirement. APIs alone do not complete goal.",
+  "staged_leases": {
+    "helperworker": [
+      "deploy/router/brain_startup_coordinator.py",
+      "deploy/router/supervisor.py",
+      "NEW tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "ROOT_IMAGE_glue": [
+      "deploy/router/supervisor_image.py",
+      "deploy/router/brain_startup.py",
+      "NEW tests/unit/deploy/test_brain_installation_owner.py"
+    ],
+    "ROOT_literal_closure_only": [
+      "deploy/router/brain_clock_probe.py::_COORDINATOR_SHA",
+      "deploy/router/brain_root_policy.py::_PRODUCTION_PROBE_SHA",
+      "deploy/router/supervisor_image.py::KERNEL_SHA"
+    ],
+    "coreworker_after_Root2_driver_ready": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/server.py::BrainServer only",
+      "NEW tests/unit/service/test_brain_installation_refresh.py"
+    ]
+  },
+  "release_order": "SOURCE5 ec703/frozen2019 c072 is immutable Native46/Root2 basis. No SOURCE6 source edits until individual explicit ROOT release. Helper may implement kernel/coordinator/newtest after claim; ROOT owns IMAGE owner/private completion receipt and literal closure. Coreworker first finishes cache-only Root2 driver then explicit Core3 lease; no oldtests edits without actual failure + later claim.",
+  "technical_timing_choice": {
+    "existing_age_ms": 300000,
+    "renewal_lead_ms": "max(1,min(actual protected observation_max_age_ms//2, version_timeout_ms+version_frame_timeout_ms+version_cleanup_timeout_ms)); current135000, no newpolicyfield",
+    "retry_ms": "min(existing CONFIG_RETRY*1000, protected version_frame_timeout_ms); current5000, no spin/newHUMANtimer",
+    "whole_operation_deadline": "start+protected observation_max_age_ms; only narrows existing perprobe limits, no stale completion; cleanup separately bounded by protected helper_cleanup and existing remaining stop budget; timeout notcleanup proof",
+    "Core_poll_ms": 1000,
+    "Core_poll_meaning": "Explicit engineering periodic wake only; real freshness-at-admission remains mandatory before HELLO/newdispatch/debit/signin, no lease-time rewrite or cadence asauthority"
+  },
+  "native_mechanism": "One Root-owned coordinator child per actual helpergeneration operation, Kernel sole P_ALL reaper explicitlyroutes native rawstatus to exactownedpidfd. Never secondwaiter/ECHILD success/exitstatus asprojection proof. Independent parent retainedprojection-byte parse/release/boot/domain/source/currenthelper identity +perrow genuine sincehelper-ready provenance and measured-age before admission. No permanentreadyflag.",
+  "renewal_provenance": "Only Root-held retained genuine rows from SAME current ownedhelper generation+unchangedrelease/nativeboot/domain may survive renewal while each ownmeasured time remainsfresh. No old-file arbitraryadoption/time rewrite; freshrows measured>=probeStart. Helpergenerationloss discardsallleases, invalidatesadmission beforeboundedcancel/reap. SSHresponsive.",
+  "failure_scope": "Old coordinate(selections) and alltests unchanged. New coordinate_installed emits explicit nonempty genuinely qualifying subset; unsupported/failed rows omitted UNKNOWN, no allproviders-ready claim. Operationalrowfail requires actual terminal+COMPLETE preserved through closed private Rootmediator receipt; current generic VERSION_MEDIATOR_FAILED remains globalunknown. Commonrelease/table/custody/clock/helper/unknowncleanup error=>whole HELD. No killingpaidcall/login to getVERSION; busy boundedretry.",
+  "Core_contract": "Use ee889 reviewed threephase hold/prevalidate->real ownedchannel/task retirement->reread+quiescentcommit. Actual sameBrainService source installed_specs(sameClock,maxAge300000), Runtime internal boundCore owner; preserve journal/book/budget/settings/models/invocation/probe/pending/queue identity, existing pending drain and CANCEL/HUMANadmin/market. Onlyinstallationhold transient; neverclear_broken/contextdebt or makeavailable globalbroken. ExactBrainServer close/abort/joinfinally releasesUID beforefreshHELLO; no detach-only/Mappingsetter/service replacement.",
+  "literal_closure": "After helper coordinator/kernel stable hash only: coorSHA->probe literal->probeSHA->RootPolicy literal, KernelSHA->Image literal. No clockpredicate logic change. test_image_context fixturedigest notpreleased; keep oldtests until actualcausalfailure. RootMF/build/25context/currentartifacts and scopedarchitecture finalinputs qualified separately.",
+  "acceptance": "Static+AST literalselectors/reservedrequest, first meaningful frozen native botharchitectures, actualRoot controls separate; ONE integrated batchreview; originalRED andSource4/5 qualifiedunchangedinputs preserved. Fullphase gates/mutations/target/P0/SI7baseline/SI9/mainmerge/release/deploy remainOPEN."
+}

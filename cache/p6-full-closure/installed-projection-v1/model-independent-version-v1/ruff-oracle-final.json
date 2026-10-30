@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "tests/unit/deploy/test_brain_version_startup.py"
+  ],
+  "returncode": 1,
+  "source_after": "3c72e008b020dd3ecff08daa89e9d3a59603197c9958dc12d3c18c7c732f74cb",
+  "source_before": "3c72e008b020dd3ecff08daa89e9d3a59603197c9958dc12d3c18c7c732f74cb",
+  "source_identity": true,
+  "stderr": "",
+  "stdout": "explicit-string-concatenation: [*] Explicitly concatenated string should be implicitly concatenated\n   --> tests\\unit\\deploy\\test_brain_version_startup.py:243:13\n    |\n241 |       binary.write_bytes(\n242 |           (\n243 | /             '#!/bin/sh\\n[ \"$#\" -eq 1 ] && [ \"$1\" = \"--version\" ] || exit 64\\n'\n244 | |             + \"printf '%s\\\\n' '\"\n    | |________________________________^\n245 |               + version\n246 |               + \" (Claude Code)'\\n\"\n    |\nhelp: Remove redundant '+' operator to implicitly concatenate\n    |\n243 |             '#!/bin/sh\\n[ \"$#\" -eq 1 ] && [ \"$1\" = \"--version\" ] || exit 64\\n'\n    -             + \"printf '%s\\\\n' '\"\n244 +              \"printf '%s\\\\n' '\"\n245 |             + version\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n"
+}

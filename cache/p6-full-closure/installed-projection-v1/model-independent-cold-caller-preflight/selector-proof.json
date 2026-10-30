@@ -1,0 +1,184 @@
+[
+  {
+    "affected_reason_or_reuse": "Retain legacy all-selected invariant; affected only if shared publication/current-validation code changes.",
+    "ast_sha256": "76a60c1b62a8a5e72bb2c1755d72956981b28ee6c861e88367c36ab9fb9827a4",
+    "line": 179,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_all_requested_actual_observation_calls_precede_one_projection_publication"
+  },
+  {
+    "affected_reason_or_reuse": "Retain all4 legacy failure cases; new subset API cannot change this function/payload/assertions.",
+    "ast_sha256": "a4e7251a9bdcad55ca39748ac34428b8cd71fe37c2f798a76cb174b4e8368fa9",
+    "line": 205,
+    "parametrize": [
+      {
+        "literal_count": 4,
+        "names": [
+          "failure"
+        ]
+      }
+    ],
+    "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_partial_old_mismatched_or_changed_release_never_publishes_success"
+  },
+  {
+    "affected_reason_or_reuse": "Retain model-required coordinate API; model-free new API has a distinct test.",
+    "ast_sha256": "6516856a38e04caf9e83f9a2e9a57ddb6cabb975e031811a054d542958a15d30",
+    "line": 220,
+    "parametrize": [
+      {
+        "literal_count": 4,
+        "names": [
+          "selections"
+        ]
+      }
+    ],
+    "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_human_model_selection_is_required_without_default_or_unknown_provider"
+  },
+  {
+    "affected_reason_or_reuse": "Helper barrier remains necessary; fresh installation becomes additional production consumer gate.",
+    "ast_sha256": "2635ba4676b1d83b8b9954c87aece31b07565864242ed0148bd682f89b8bdfcc",
+    "line": 409,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready"
+  },
+  {
+    "affected_reason_or_reuse": "Observation owner must also retire/reap; new controls add this actual process without replaying full52.",
+    "ast_sha256": "fd18474780839fb9540a3c3b025d1ccaead1ba28dbf04685edbc15e7d27b5615",
+    "line": 524,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation"
+  },
+  {
+    "affected_reason_or_reuse": "New operation/debt must join the existing finite cleanup fence.",
+    "ast_sha256": "1d515420fccc3bf139732cfade7323a35c229e49c55396f64eaad0891c40cfd7",
+    "line": 572,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap"
+  },
+  {
+    "affected_reason_or_reuse": "Nonblocking observation changes poll input; new slow-child control qualifies responsiveness.",
+    "ast_sha256": "92ee7fae5a65b7c45fb38a18ef84bd8274f021c35d4edbe5f021a605bd84b21d",
+    "line": 613,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout"
+  },
+  {
+    "affected_reason_or_reuse": "New fixed observation owner setup failure must retain exact SSH-only semantics.",
+    "ast_sha256": "f6f86690653901b208e7232c89a923491e8cba0b852a0593084a4858100540bf",
+    "line": 984,
+    "parametrize": [
+      {
+        "literal_count": 4,
+        "names": [
+          "case"
+        ]
+      }
+    ],
+    "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_typed_setup_refusal_keeps_exact_ssh_only_without_default_budget"
+  },
+  {
+    "affected_reason_or_reuse": "Concrete unavoidable fixture dependency if actual start adds installation gate: genuine helper readiness alone no longer suffices. No edit until Root lease/actual cause; provide actual protected projection/owned operation mechanics, never True bypass.",
+    "ast_sha256": "a7de6642e2f2a3c9104b3eb1ca695bf78cc3aa68b3ed98f5a673d903f65f5be8",
+    "line": 213,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+  },
+  {
+    "affected_reason_or_reuse": "Existing consumer age semantics reused; no weakened freshness.",
+    "ast_sha256": "7560496cdd124fc7ea2099779c1e468e1ca704ce7f1527648c42e6388e91c554",
+    "line": 157,
+    "parametrize": [],
+    "selector": "tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published"
+  },
+  {
+    "affected_reason_or_reuse": "Subset output already preserves absent provider and all non-tree spec fields.",
+    "ast_sha256": "c77f680510283a1c1d9c8ca8c02462d3056734b0be3770362ef912b6377b694e",
+    "line": 72,
+    "parametrize": [],
+    "selector": "tests/unit/service/test_brain_installation.py::test_only_actual_projection_tree_changes_existing_spec_fields_and_absent_stays_absent"
+  },
+  {
+    "affected_reason_or_reuse": "Current synthetic reader asserts brain directory absent on every invocation. A genuine repeated reader used during attach will require a separately claimed repeat-safe actual-file fixture; do not disable refresh to satisfy it.",
+    "ast_sha256": "ed9b3dce2a404f406ac48fb9dbf80f55621e53b8df1624952db36df66deec968",
+    "line": 101,
+    "parametrize": [],
+    "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners"
+  },
+  {
+    "affected_reason_or_reuse": "Missing/stale refresh must keep admin/runtime owner health and typed log safety; deduplicate unchanged UNVERIFIED state.",
+    "ast_sha256": "dc7c12b3f8fa0c0fd6867fc0fabfccd8be83b4cbfe31350e882d9ebf198440ad",
+    "line": 170,
+    "parametrize": [
+      {
+        "literal_count": 6,
+        "names": [
+          "code"
+        ]
+      }
+    ],
+    "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration"
+  },
+  {
+    "affected_reason_or_reuse": "Late refresh cannot create a default model or block ordinary admin edits.",
+    "ast_sha256": "b72d3046a018b30f78dfb814d7a6a85255a82edfd9652b3b1e0dcb577832d9e6",
+    "line": 239,
+    "parametrize": [],
+    "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+  },
+  {
+    "affected_reason_or_reuse": "Unexpected reader defect still propagates; no broad catch makes it a normal missing projection.",
+    "ast_sha256": "301710faa7559be5502f946a1fb387dd6916bf780f0eaca538e76d72621f119c",
+    "line": 296,
+    "parametrize": [],
+    "selector": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners"
+  },
+  {
+    "affected_reason_or_reuse": "Actual refresh cannot weaken missing pin/duplicate native UID gate.",
+    "ast_sha256": "4cfbfa697631fec7f9743499c0005082df3a8e628a0798f005c24b10ab98acb3",
+    "line": 190,
+    "parametrize": [],
+    "selector": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner"
+  },
+  {
+    "affected_reason_or_reuse": "Changed installation admission cannot refund/forget uncertain in-flight ownership.",
+    "ast_sha256": "8c8f60d5d08ae1aa9649574f5bf194a55d7e9e2f1c5346a5865a39a331e22759",
+    "line": 279,
+    "parametrize": [],
+    "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot"
+  },
+  {
+    "affected_reason_or_reuse": "New pre-HELLO/channel retirement changes actual listener input; exact HELLO ACK/native owner path remains.",
+    "ast_sha256": "ccefbcb06f80587439a9e42eade01a66c008f63ad0b35e4c85392fed034d4b50",
+    "line": 88,
+    "parametrize": [],
+    "selector": "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket"
+  },
+  {
+    "affected_reason_or_reuse": "Server lease limited to BrainServer refresh/retirement; keep first-byte frame-deadline semantics.",
+    "ast_sha256": "98704f0203efb71aad1f1c9077cfc7d2cf4514b21d3afe983c3609985ce3baac",
+    "line": 215,
+    "parametrize": [],
+    "selector": "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused"
+  },
+  {
+    "affected_reason_or_reuse": "Coordinator full-byte digest companion makes this exact source-closure check affected without clock predicate changes.",
+    "ast_sha256": "13b659d390fe74477a7742fe9c335683c47fdbc069af7b961bc677582c1c32f8",
+    "line": 221,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_clock_probe.py::test_fixed_guard_digest_is_checked_before_any_module_exec"
+  },
+  {
+    "affected_reason_or_reuse": "Probe literal change requires transitive exact RootPolicy source pin; same-loaded home identity held.",
+    "ast_sha256": "b287661a82438dfb9713f1ac42ba93ad615345c8dc4505a3f80623d937e055ef",
+    "line": 105,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home"
+  },
+  {
+    "affected_reason_or_reuse": "Probe literal hash fixture must follow real source, all file/mode/count/wheel assertions held.",
+    "ast_sha256": "3f52a51a7f93ee2bebd8170f12784b3add08025ca59f1b982d234f3435431ae0",
+    "line": 151,
+    "parametrize": [],
+    "selector": "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+  }
+]

@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_version_startup.py tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection
+...........................................F..                           [100%]
+=================================== FAILURES ===================================
+____ test_model_free_apis_require_real_root_before_any_release_read[image] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_model_free_apis_require_r1')
+api = 'image'
+
+    @pytest.mark.parametrize("api", ["observer", "image"])
+    def test_model_free_apis_require_real_root_before_any_release_read(
+        tmp_path: Path, api: str
+    ) -> None:
+        # Ordinary native legs run unprivileged; no fabricated UID positive.
+        assert os.getuid() != 0
+        assert os.geteuid() != 0
+        missing = tmp_path / "does-not-exist"
+        if api == "observer":
+            with pytest.raises(startup.StartupHeldError, match="IMAGE_ROOT_REQUIRED"):
+                startup.observe_version(
+                    missing, "claude_cli", timeout_ms=1, frame_timeout_ms=1, cleanup_timeout_ms=1
+                )
+        else:
+>           release = image.BrainRelease(missing, "fixture", 1, "a" * 64, "b" * 64)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_version_startup.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/scratch/basetemp/test_model_free_apis_require_r1/does-not-exist'), sv='fixture', sequenc...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', table_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:718: ImageError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]
+1 failed, 45 passed in 1.13s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T20:48:55.738327+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82120, "steps": {"snapshot": {"exit": 0, "seconds": 21.5, "tail": "{\"files\": 2019, \"directories\": 175, \"skipped\": 0}", "files": 2019, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}], "skips": {}}}}}

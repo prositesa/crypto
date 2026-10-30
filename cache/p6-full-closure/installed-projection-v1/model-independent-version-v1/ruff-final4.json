@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_brain_version_startup.py"
+  ],
+  "returncode": 0,
+  "source_after": {
+    "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+    "tests/unit/deploy/test_brain_version_startup.py": "54b44ed80db3e515d09cf67f9ca41d7141bd27f23225a2543de56c8040ff34ea"
+  },
+  "source_before": {
+    "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+    "tests/unit/deploy/test_brain_version_startup.py": "54b44ed80db3e515d09cf67f9ca41d7141bd27f23225a2543de56c8040ff34ea"
+  },
+  "source_identity": true,
+  "stderr": "",
+  "stdout": "All checks passed!\n"
+}

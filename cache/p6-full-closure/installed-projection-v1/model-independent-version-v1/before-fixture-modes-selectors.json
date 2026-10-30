@@ -1,0 +1,203 @@
+{
+  "all_reserved_request_absent": true,
+  "minimum_affected_legacy": [
+    {
+      "cause": "Existing supplied-model VERSION path now adds explicit no-model-substitution check; original blank-data guards must remain.",
+      "literal_cases": 1,
+      "selector": "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema"
+    },
+    {
+      "cause": "Legacy observe now forwards into common _observe; actual nonroot refusal before filesystem/socket access must stay.",
+      "literal_cases": 1,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection"
+    }
+  ],
+  "minimum_affected_legacy_case_count": 2,
+  "native_standalone": {
+    "actual_unrun": true,
+    "case_count": 2,
+    "data": "Synthetic local CLI/table/receipt fixtures only, actual Root0/helper peer1120/spawn ai1101/pidfd/wait/cleanup; no vendor artifact approval, login, account or production canary claim.",
+    "function": "_native_model_free_version_control",
+    "internal_cases": [
+      "observed",
+      "mismatch-held"
+    ],
+    "marker": "BRAIN_MODEL_FREE_VERSION_PROOF",
+    "not_pytest": "Explicit actual LinuxRoot standalone function; ordinary tests do not run or qualify it.",
+    "path": "tests/unit/deploy/test_brain_version_startup.py",
+    "status": "NATIVE_ROOT_VERSION_PASS"
+  },
+  "new_literal_case_count": 44,
+  "new_literal_function_count": 8,
+  "new_ordinary": [
+    {
+      "AST_sha256": "87407b7498043b386019f32343151a33845455a49849f49ccc056c542a17d436",
+      "end": 68,
+      "line": 52,
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_model_absent_private_version_resolves_frozen_command"
+    },
+    {
+      "AST_sha256": "d8975934f699079b9bccda327e07f6bb83b4cef110c8c95778f104c439664df4",
+      "end": 94,
+      "line": 89,
+      "literal_cases": 13,
+      "parameters": [
+        {
+          "literal_count": 13,
+          "names": [
+            "kind"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_model_absence_never_weakens_other_private_calls"
+    },
+    {
+      "AST_sha256": "eca77d73c74dfd6525a08ed6bbbb2f51b0c66e37f3d69572ed576ac4bea9d6ba",
+      "end": 103,
+      "line": 98,
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "literal_count": 6,
+          "names": [
+            "model"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_explicit_bad_model_still_refused_for_version"
+    },
+    {
+      "AST_sha256": "c1eb24a1b66ffaffdae6fc0d3c009a19350fca35ea087e9b01b85dc19245b615",
+      "end": 132,
+      "line": 127,
+      "literal_cases": 16,
+      "parameters": [
+        {
+          "literal_count": 16,
+          "names": [
+            "changes"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_version_payload_and_account_or_authority_overrides_are_refused"
+    },
+    {
+      "AST_sha256": "c6ca5cf9b6f06f8e02695d902dc21fc109d22f57ed9fcbede9efdff6693b684b",
+      "end": 159,
+      "line": 137,
+      "literal_cases": 4,
+      "parameters": [
+        {
+          "literal_count": 2,
+          "names": [
+            "location"
+          ]
+        },
+        {
+          "literal_count": 2,
+          "names": [
+            "supplied_model"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_version_model_substitution_is_refused_even_with_a_valid_supplied_model"
+    },
+    {
+      "AST_sha256": "9bae34a0bebe4f2c1e57e4cec9cee4cdc6ab3a1516b6b039d20cb08da06c52b7",
+      "end": 188,
+      "line": 162,
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_legacy_model_bound_version_and_public_callrun_stay_closed"
+    },
+    {
+      "AST_sha256": "9001d72a2d427d12b7160a04af2d91420336948d7dea08b618c764308f8408be",
+      "end": 212,
+      "line": 191,
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_model_free_and_legacy_apis_pass_distinct_exact_model_fields"
+    },
+    {
+      "AST_sha256": "913eef0b1cdfd5efa1059c237686521d8daf8341430c578b0547a76988c8dadc",
+      "end": 232,
+      "line": 216,
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "literal_count": 2,
+          "names": [
+            "api"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read"
+    }
+  ],
+  "old_preflight_functions_AST_held": [
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_root_policy.py::test_render_uses_frozen_rows_and_literal_json_braces"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_version_is_extracted_from_actual_bytes_and_patterns_match_l0"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_no_desired_version_is_invented_for_missing_wrong_or_extra_output"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_eof_failure_or_missing_cleanup_is_not_a_version_observation"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_forged_mediator_payload_does_not_substitute_for_measured_output"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup.py::test_unconfirmed_owned_child_is_retained_as_held_cleanup_debt"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_all_requested_actual_observation_calls_precede_one_projection_publication"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_partial_old_mismatched_or_changed_release_never_publishes_success"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_human_model_selection_is_required_without_default_or_unknown_provider"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_image_declares_fixed_fd4_without_changing_fd3_or_models"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/safebox/attestd/test_protocol.py::test_the_six_plan_fields_round_trip_without_reinterpreting_text"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/safebox/attestd/test_protocol.py::test_frozen_command_kinds_carry_no_schema_and_need_their_pinned_row"
+    },
+    {
+      "old_function_AST_held": true,
+      "selector": "tests/safebox/attestd/test_protocol.py::test_unknown_release_pins_stay_held_and_models_stay_inside_the_profile"
+    }
+  ],
+  "ordinary_total_proposed": 46,
+  "reuse": "Do not replay Source4 Root6/new52/old39 successes or parser/completion/cleanup controls whose functions remain exact. Root chooses exact new/affected meaningful cases and qualification."
+}

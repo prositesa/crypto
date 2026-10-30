@@ -1,0 +1,158 @@
+{
+  "actual_API": [
+    "brain_startup.observe_version(trusted_release:Path,provider:str,*,timeout_ms:int,frame_timeout_ms:int,cleanup_timeout_ms:int)->Path",
+    "supervisor_image.observe_brain_version(release:BrainRelease,provider:str)->Path, protected IMAGE loader and current RuntimePolicy.version_arguments() only"
+  ],
+  "claim": "b7221629f",
+  "classification": {
+    "IMAGE": "SI924",
+    "LOCKED_or_new_HUMAN_decision": "Not assumed; no new peer, verb, UID, SafeBox table/technical ceiling/public schema.",
+    "PERMISSION_WIDENING": "SI925 additive private exact CALL/VERSION model omission, reviewer classification communicated by ROOT; not minimized to ordinary data-only work."
+  },
+  "contract_sha256": "c4e6ca98c077b2dbd9e4c546d614ac0a6549803e68e7e143e7559725341ff0bd",
+  "created_utc": "2026-10-30T20:46:06.904254+00:00",
+  "evidence_pins": {
+    "baseline-static-causal-reject.json": {
+      "bytes": 633,
+      "sha256": "777b1257a75c3c46149f376ccf87d50b4aea3fdaf11e8001885ae409e588b3b0"
+    },
+    "exact-argv-oracle-correction.json": {
+      "bytes": 565,
+      "sha256": "6aa48c60e23818cabf021251053b31eadc25f14f2f3ecaa7a0668440fdf4808d"
+    },
+    "format-ast-proof.json": {
+      "bytes": 2377,
+      "sha256": "5f17ba144951fc3ca9466c8d7b08eeddc670e6fe0a63fdc9d60464c99504455e"
+    },
+    "mypy-final4.json": {
+      "bytes": 1456,
+      "sha256": "0176648f5cbe459bbe8da824a0b65288a7142da88b037ac1731ac38458409505"
+    },
+    "mypy-oracle-final2.json": {
+      "bytes": 562,
+      "sha256": "4738c235ef250248fc3a838a51a34b8ff8e6efa3fff141d19fa2155d663fbb31"
+    },
+    "ruff-final4.json": {
+      "bytes": 1281,
+      "sha256": "92e4fffc078eed344abbb132344ab0835221d53954b4b3b6e6535db9b9883da8"
+    },
+    "ruff-oracle-final2.json": {
+      "bytes": 388,
+      "sha256": "36caa8150d9ff3516b76cae366883eebd41f5ddc3caab0d38cc90f07b3ebc8ed"
+    },
+    "selectors.json": {
+      "bytes": 7930,
+      "sha256": "72532afd4a8937770ead568a04b922979094b6fc44160111893ab73904e804ec"
+    },
+    "source-after.json": {
+      "bytes": 1660,
+      "sha256": "0e6c7ed5f1bbb9b73d08c5feb720b06b901cbf7685a71276dd051b297b3456ba"
+    },
+    "source-before.json": {
+      "bytes": 642,
+      "sha256": "4f8fb5ff17ca334e6bdab412a2115b30c68c155dfa5b9ad881dd04c20f63ad7a"
+    }
+  },
+  "exact_functions": {
+    "changed": [
+      "brain_root_policy.RootPolicy._call",
+      "brain_startup.observe (compatibility wrapper; body preserved in _observe)"
+    ],
+    "new": [
+      "brain_startup._observe",
+      "brain_startup.observe_version",
+      "supervisor_image.BrainStartupModule.observe_version",
+      "supervisor_image.observe_brain_version"
+    ],
+    "outside_needed_seams": "All other old module AST exact; old supplied-model call branch exact; old observation body exact after signature/name + one model dictionary-entry normalization. SupImage old AST complete exact."
+  },
+  "format": "p6.model-independent-version-ready.v1",
+  "no_public_or_authority_changes": [
+    "CallRun6",
+    "R7",
+    "AttestFrame",
+    "MATRIX",
+    "UIDs/peer/kind/helper verb",
+    "budgets",
+    "accounts/contexts/HOME",
+    "model/default/selection/enable/canary",
+    "installed projection schema"
+  ],
+  "private_ABI": "Exact CALL/VERSION may omit model. Old supplied model still token+profile regex; explicit empty/null/bool/bad refuses. All nonVERSION including STATUS require model; VERSION argv/ENV may not substitute model. No fallback or selected/dummy model. Existing UID1120 mediator, tree/receipt/output/parser/terminal/cleanup guards unchanged.",
+  "remaining": [
+    "Actual coordinate_installed + bounded helper-generation cold caller not implemented/claimed here.",
+    "Actual Core quiescent specs refresh/restart owner still needed for projection published after early catalog/tree=None. Core Admin already constructs without projection; HELLO stays refused until real pins.",
+    "No HUMAN selection metadata producer category required for independent VERSION data; no models/current file/mount category added.",
+    "Root CLOCK8759 errno13 HELD, real credential/HOME/signin/official CLI observation/P0/target/gates/merge/release/deploy/fullPhase6 remain open."
+  ],
+  "root_next": "Adopt exact source4, claim required hashes/grants/MANIFEST glue, freeze and run new44+affected2 ordinary cases and separately qualify the explicit realRoot synthetic-CLI2 control. Native metadata/publication/helper source identity must be qualified, no native positive credited before execution.",
+  "source_after": {
+    "deploy/router/brain_root_policy.py": {
+      "bytes": 50638,
+      "sha256": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79"
+    },
+    "deploy/router/brain_startup.py": {
+      "bytes": 18989,
+      "sha256": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1"
+    },
+    "deploy/router/supervisor_image.py": {
+      "bytes": 46464,
+      "sha256": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c"
+    },
+    "tests/unit/deploy/test_brain_version_startup.py": {
+      "bytes": 16777,
+      "sha256": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+    }
+  },
+  "source_before": [
+    {
+      "bytes": 49909,
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "8a0bc7e7732fbe1d87be0cab821c9bd7d8af6e0e010b33876a074d2817cffa45"
+    },
+    {
+      "bytes": 18043,
+      "path": "deploy/router/brain_startup.py",
+      "sha256": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679"
+    },
+    {
+      "bytes": 45852,
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f"
+    }
+  ],
+  "source_frozen_to_ROOT": true,
+  "status": "READY_FOR_ROOT_ADOPTION_STATIC_ONLY",
+  "supersedes_unexecuted_fixture_static_ready": {
+    "cause": "Two explicit fixture chmod calls remove inherited-umask dependence; all prior assertions/payloads AST held, no native result claimed.",
+    "path": "READY-before-explicit-fixture-modes.json",
+    "sha256": "efdf0ee1491b6f41cc16c94d53a045e61ffe1dd336118a84829f39dfa8273492"
+  },
+  "supersedes_unexecuted_permissive_oracle_packet": {
+    "cause": "Synthetic CLI previously printed regardless of argv; now exact single--version or exit64. HistoricalUNRUN retained, production3 unchanged.",
+    "path": "READY-before-exact-argv-oracle.json",
+    "sha256": "65b81eb6489a3cd67ff6d831f812ea25c787d417da2867e88c4c66bad8fb9f0e",
+    "source_snapshot": "returned-source-final",
+    "test_sha256": "54b44ed80db3e515d09cf67f9ca41d7141bd27f23225a2543de56c8040ff34ea"
+  },
+  "validation": {
+    "AST": "format-ast-proof.json proof unchanged old paths/guards",
+    "Docker_Git_router_provider_credential_actions": false,
+    "baseline_causal": "baseline-static-causal-reject.json, original _mapping requires missing model before execution; STATIC only, no nativeRED invented.",
+    "minimal_affected_old_cases": 2,
+    "mypy": "Frozen production3 held from strict4 mypy-final4.json; final NEW test mypy-oracle-final2.json return0 --strict --follow-imports=silent1file",
+    "native_test_runs": 0,
+    "new_function_count": 8,
+    "new_literal_cases": 44,
+    "old_selected_AST_functions": 15,
+    "preserved_failures": [
+      "static-first.json Ruff14 errors in new test, strictmypy pass retained",
+      "ruff-final2.json one new-test statement-count failure; mypy-final2 pass retained",
+      "ruff-oracle-final.json new synthetic-script literal concatenation lint failure; corrected without changing oracle semantics"
+    ],
+    "returned_source": "returned-source-exact-argv exact final4 files",
+    "ruff": "Frozen production3 held from ruff-final4.json; final NEW test ruff-oracle-final2.json return0 --no-cache",
+    "stdin_format_UTF8_LF_AST": "format-ast-proof.json4 exact bytes"
+  },
+  "workspace": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

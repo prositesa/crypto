@@ -25,6 +25,12 @@
       "rest_module_AST_exact": true
     }
   },
+  "exact_argv_oracle": {
+    "native_execution": false,
+    "only_change_since_explicit_modes_packet": "_native_fixture binary.write_bytes payload now requires argc1 and argv1--version elseexit64",
+    "remaining_whole_test_AST_exact": true,
+    "script_requirements_AST_checked": true
+  },
   "format": [
     {
       "ast": true,
@@ -52,11 +58,15 @@
     },
     {
       "ast": true,
-      "bytes": 16630,
+      "bytes": 16777,
       "path": "tests/unit/deploy/test_brain_version_startup.py",
-      "sha256": "85a2b4b48c4dc075fa9a414837dfaf02ae79a5945268f5ad78351740fc159d4a",
+      "sha256": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a",
       "stdin_format_exact": true,
       "utf8_no_bom_lf": true
     }
-  ]
+  ],
+  "new_test_fixture_modes": {
+    "all_prior_test_payloads_assertions_functions_AST_held_after_removing_these_two_calls": true,
+    "two_explicit_chmods_only": true
+  }
 }

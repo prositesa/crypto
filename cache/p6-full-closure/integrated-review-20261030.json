@@ -1,6 +1,6 @@
 {
-  "status": "IR01_IR15_CLOSED_IR16_SOURCE_REVIEWED_ROOT_NATIVE_PENDING_ROOTCLOCK_RED_PHASE_OPEN",
-  "at_utc": "2026-10-30T20:09:47.697149+00:00",
+  "status": "IR01_IR16_CLOSED_BOUNDED_RUNTIME_COMPONENTS_REVIEW_OPEN_PHASE6_ROOTCLOCK_RED",
+  "at_utc": "2026-10-30T20:41:34.114568+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME independent continuing Phase6 integrated batch. IR01-15 causal source findings individually CLOSED on exact boundedproof. IR15 currentA27fixture-only source/input qualification complete with freshx86affected25, actualARM20+retained5 and original934causal8 retained. AllRED/staticfailures preserved. SeparateIMAGEbarrierWIP/rootstatebaseline-only guard unreviewed, RootCLOCKpositive actualRED and genuine runtime/fullphase obligations remainOPEN. No self-independent authoredcleanup898a approval, merge/release/fullphase acceptance.",
@@ -805,7 +805,7 @@
     {
       "id": "P6-IR-16",
       "severity": "MAJOR",
-      "status": "OPEN_REPAIRED_SOURCE_AWAITING_NATIVE",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "deploy/router/supervisor.py",
       "lines": [
         1085,
@@ -870,7 +870,17 @@
         "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
         "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f"
       },
-      "source_review": "Closed0 boundedsource review at e524, no additionalfindings; exactclosedIMAGEgraph+nativeSafeDirectory checks. ActualrepairedRoot4+affectednative stillrequired; originalsource/causalRED/cleanupbridge preserved."
+      "source_review": "Closed0 boundedsource review at e524, no additionalfindings; exactclosedIMAGEgraph+nativeSafeDirectory checks. ActualrepairedRoot4+affectednative stillrequired; originalsource/causalRED/cleanupbridge preserved.",
+      "closure_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+      "closure_source_pins": {
+        "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+        "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+        "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+        "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+      },
+      "closure": "CLOSED_IN_REVIEWED_SOURCE_AND_BOUNDED_NATIVE: exactnarrowstateownerrepair reviewedSource4, originalRoot4same6functions retained, actual4afterfix confirmsbrainRoot0+SSHRoot0admit andVPS/CoreRoot0refuse withactualCoreheartbeat1001. Oldinput4repaircurrentnativePASS4 andcurrentARM98qualifyintegratedaffectedinputscope. OriginalcausalRED/UNQUALparser/bridge keptbyteexact. No newMajor finding inboundedSource4+testrepair.",
+      "closure_evidence_field": "helper_generation_bounded_final_74f",
+      "scope_note": "IndividualIR16stateownercompositionclosed withactualRoot4; notwholePhase6/Root1120/P0/merged/deployed."
     }
   ],
   "new_confirmed_source_findings": [
@@ -1179,7 +1189,7 @@
     {
       "id": "P6-IR-16",
       "severity": "MAJOR",
-      "status": "OPEN_REPAIRED_SOURCE_AWAITING_NATIVE",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "deploy/router/supervisor.py",
       "lines": [
         1085,
@@ -1244,7 +1254,17 @@
         "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
         "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f"
       },
-      "source_review": "Closed0 boundedsource review at e524, no additionalfindings; exactclosedIMAGEgraph+nativeSafeDirectory checks. ActualrepairedRoot4+affectednative stillrequired; originalsource/causalRED/cleanupbridge preserved."
+      "source_review": "Closed0 boundedsource review at e524, no additionalfindings; exactclosedIMAGEgraph+nativeSafeDirectory checks. ActualrepairedRoot4+affectednative stillrequired; originalsource/causalRED/cleanupbridge preserved.",
+      "closure_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+      "closure_source_pins": {
+        "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+        "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+        "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+        "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+      },
+      "closure": "CLOSED_IN_REVIEWED_SOURCE_AND_BOUNDED_NATIVE: exactnarrowstateownerrepair reviewedSource4, originalRoot4same6functions retained, actual4afterfix confirmsbrainRoot0+SSHRoot0admit andVPS/CoreRoot0refuse withactualCoreheartbeat1001. Oldinput4repaircurrentnativePASS4 andcurrentARM98qualifyintegratedaffectedinputscope. OriginalcausalRED/UNQUALparser/bridge keptbyteexact. No newMajor finding inboundedSource4+testrepair.",
+      "closure_evidence_field": "helper_generation_bounded_final_74f",
+      "scope_note": "IndividualIR16stateownercompositionclosed withactualRoot4; notwholePhase6/Root1120/P0/merged/deployed."
     }
   ],
   "input_qualification": {
@@ -2096,6 +2116,136 @@
         "native_runs": 0,
         "new_reviewers": 0
       }
+    },
+    "helper_generation_final_bounded74f": {
+      "at_utc": "2026-10-30T20:41:34.114568+00:00",
+      "status": "BOUNDED_HELPER_GENERATION_SOURCE4_INPUT_REPAIR_REVIEW_CLOSED0_IR16_CLOSED",
+      "reviewed_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+      "production_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+      "source4_product_and_newtest_pins_unchanged": {
+        "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+        "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+        "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+        "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+      },
+      "latest_frozen": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-old-input-repair",
+        "head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+        "files": 2018,
+        "ZIP": "fe1ba5c64c14ee942a81c0f301eb3f9932839137ab693652eeeb42dfef61c5a4",
+        "manifest_sha256": "a0c8c66548595c3dd650d40f4ae82533f326bf07face32206a0a1fe6edd12754",
+        "tracked_source_and_ZIP_all2018_exact": true
+      },
+      "only_74f_delta_from_e524": [
+        "docs/HANDOFF.md",
+        "tests/unit/deploy/test_brain_image.py",
+        "tests/unit/deploy/test_brain_runtime_policy.py"
+      ],
+      "old4_input_repair_AST": {
+        "tests/unit/deploy/test_brain_image.py": {
+          "before_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+          "after_sha256": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b",
+          "changed_bodies_only": [
+            "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+            "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains"
+          ],
+          "signatures_decorators_parameter_cases_held": true,
+          "whole_module_AST_outside_lease_exact": true
+        },
+        "tests/unit/deploy/test_brain_runtime_policy.py": {
+          "before_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+          "after_sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+          "changed_bodies_only": [
+            "test_root_composer_publication_fences_listener_and_any_service_construction"
+          ],
+          "signatures_decorators_parameter_cases_held": true,
+          "whole_module_AST_outside_lease_exact": true
+        }
+      },
+      "old4_source_review": "CLOSED0: helperargv assertion adds exactly--ready-fd4; old__new__fakePID fixture replaced by realinitialized owner/ownedlivepidfd+markerEOF, realconsumerexec/FD3SO_ACCEPTCONN/selector and preserved forbiddenkeytrap+alloldassertions. Real nativeunitUID captured for endpointDATA; onlyconsumer launch privilege shim remains explicitlynotRootproof. PolicyFalse/True spies now publish/load/errorclass and assert exactSSH-only/Nonebudget/noheartbeat/nopoll/built0 plus ordering and cleanup. Original3test signatures/decorators/counts unchanged; alloutsidefunctionmoduleAST exact; no sourcegrant/mode/ceilings relaxation.",
+      "Root6": {
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root6-native-driver\\P6-ROOT6-SOURCE4-e524\\result.json",
+        "receipt_sha256": "b727d9e41c68447f8da8d1bf9edee2f2c6e2c01be99e47d110e4b5eab856b888",
+        "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root6-native-driver\\P6-ROOT6-SOURCE4-e524\\raw.log",
+        "raw_sha256": "0d4ac62923e742355e3cea5e2a327a44982c6e4ae6c3d57b5122f5395e16aeb7",
+        "ownership_sha256": "cc297107196a9fd4a2d899afae785fd793cf38c9e25c0a90b34db734040f3956",
+        "driver_sha256": "8531271933c6fcb8893efa6c8bb35ebcfe62570d407a3521a4555dca57f140af",
+        "inner_driver_sha256": "c81ad2d99d808b761ba158c8200cdb2a3319ad12a6ee211455f05234431c32f9",
+        "qualified": true,
+        "bounded_only": true,
+        "Root4_actual": 4,
+        "helper_startup_actual": 2,
+        "default_caps": "00000000a80425fb",
+        "Root4_admitted": [
+          "brain",
+          "brain-ssh"
+        ],
+        "Root4_denied": [
+          "vps Root0",
+          "core Root0/heartbeat1001"
+        ],
+        "all2018_pure_source_ZIP_image_beforeafter_FD_children_fixture_ownIDcleanup": true,
+        "limits": "DirectactualRoot6controls, syntheticrelease/pathDATA/stopcutpoints; no actualservice/provider/paid/model/clock/login/Root1120/crosscontainerRO/P0/deployment/phase acceptance. Source4new52RootRequired4 remainordinarymetadata, notincludedasRootproof."
+      },
+      "old43_original_RED_preserved": {
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-source4-e524\\P6-HELPER-GENERATION-OLD43-E524-result.json",
+        "receipt_sha256": "cfb1d8bbe076148442abd61ee3af63637377054fe5255a28e6b65fc08866db11",
+        "raw_sha256": "229798291653fd2e71e36031bf68681e3754a0b4fceccc24aa92eee11b8a3696",
+        "outcomes": {
+          "passed": 39,
+          "failed": 4
+        },
+        "verdict_upgraded": false
+      },
+      "old4_actual_repair": {
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-old-input-repair\\P6-HELPER-OLD4-REPAIR-74F-result.json",
+        "receipt_sha256": "428667ce5a1cf2c890a964abd05d65500ba3ed28b7f564528cb64306a9785ced",
+        "raw_sha256": "caf50d43516d51876b9815d40b0f0aa67d3b6a271430fec075e3419c7887e6cd",
+        "passed": 4,
+        "focused_only": true,
+        "old39_new52_ARCH3_no_x86_replay": true
+      },
+      "ARM98": {
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\official-arm-current\\result.json",
+        "receipt_sha256": "285e50dee056d5e70eb118a6676141b67c0ea7ff935f65a1f72f29813f3833f3",
+        "raw_sha256": "a68a8c674b0fa5185bf1d320bb447b6913a24608b0dcce3574e3fae2436c7b3d",
+        "qualified_focused_target": true,
+        "actual": "trader-test/aarch64/Python3.14.8/B98passed0other/removedtrue",
+        "expected_pack_sha256": "10421780bd9b55cd40ab311125255d4f73f3a25e804c3d889cb3a7674d1f40bb",
+        "expected_pack_all2017_file_members_byte_exact": true,
+        "refused_only": "deploy/router/bootstrap.toml secret name",
+        "job_args_venv_count_match_actual_summary": true,
+        "unchanged_official_runner_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+        "external_identity_driver": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\run_official_helper_generation_current.py",
+          "sha256": "b583cd64557636f6d3938afc3648ed785425fd0bd7f715c68e83fef595ce88f5"
+        },
+        "summary_head_unknown_unchanged": true,
+        "qualification_basis": "Read originaldriver: exactcleanexternalHEAD+all2018 sourceSHA/ZIP beforeandafter, byteheldunmodifiedofficialsnapshot/pack/router command+expectedjob/venv identity and actualstrict98summary. Independently checked expectedpackall2017 and copiedsummary exact. Sameboundedmethod417a, notfakehead or inferredfromemptyCI.",
+        "caveat": "ExpectedpackSHA is not retainedactualuploadedarchiveSHA. Sourcebinding usesunchangedofficialpackimplementation and actualsource/job/venv beforeafter proof; originalsummary.head unknown remains.",
+        "limits": "Focusedtarget98 only; RootRequired4 ordinary branches notRootproof; nowholeARMphase/P0/Root1120/crossmountacceptance."
+      },
+      "IR16_disposition": "CLOSED_IN_REVIEWED_SOURCE_AND_BOUNDED_NATIVE: exactnarrowstateownerrepair reviewedSource4, originalRoot4same6functions retained, actual4afterfix confirmsbrainRoot0+SSHRoot0admit andVPS/CoreRoot0refuse withactualCoreheartbeat1001. Oldinput4repaircurrentnativePASS4 andcurrentARM98qualifyintegratedaffectedinputscope. OriginalcausalRED/UNQUALparser/bridge keptbyteexact. No newMajor finding inboundedSource4+testrepair.",
+      "component_vs_phase": "This closes bounded helpergeneration/source4+IR16/inputrepair review. WholePhase6 remainsOPEN: actualmodel-freeRootVERSIONcaller/observedinstallation/Corequiescentrefresh, RootCLOCKpeerreadlinkerrno13, genuineports/target/P0/fullauthoritativegates/mutations/release/merge/deploy remainexplicit. NotreadytomergedeploywholePR/phase.",
+      "new_contracts_not_implementation": {
+        "conditional_unsigned_request_SF1_review": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\human-selection-producer-preflight\\SF1-contract-review.json",
+          "sha256": "7a59966e1aa42cc177b7f7ca394080e4c3404c2431c129db76c06bfaa926061e"
+        },
+        "preferred_model_independent_goal": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-preflight\\independent-contract-review.json",
+          "sha256": "d848118ff5acc7ae40e3e2593e18eaeb3c9018a1634b24bfbd99f9ad1a0ecf03"
+        },
+        "Core_refresh_preflight": "InprogressREADONLY; no implementationaccepted."
+      },
+      "reviewer_actions": {
+        "native_runs": 0,
+        "source_docs_edits": 0,
+        "Git_actions": 0,
+        "new_reviewers": 0
+      },
+      "merge_ready": false,
+      "whole_phase6": "OPEN"
     }
   },
   "composition_review": [
@@ -2134,7 +2284,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "READY528/sourceproof2cf6; exactSource4e524 product3/newtest+source2018/ZIPb5ea and changedcallgraphs, originalRoot4sixAST, actualARCH3/NEW52 raw+receipts and pinnedgate pruningsemanticsonly. No mutableworkerreads/source/docs/Git/native actions.",
+    "source_reads": "Frozen74f/e524/pureRoot6 manifests and blobs/ZIP; exactly3repairedoldtestbodies; originalRED andactualrepair4/Root6/ARM98 receipts, native/raw/owned/expectedpack/job/venv andunchangedexternalidentitydriver. No tests/native/source/docs/Git actions. NewVersion/CoreRefresh sourcesnotreviewedoraccepted.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -2169,7 +2319,9 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-helper-generation-source4-7dd0bd06.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
-      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-source4-wording-c1141aae.json"
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-source4-wording-c1141aae.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-helper-generation-bounded-closure-b934f7e7.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
   },
@@ -2889,16 +3041,6 @@
         "reviewer_native_runs": 0,
         "live_helper_barrier_or_IR16_WIP_reviewed": false
       }
-    },
-    {
-      "id": "P6-IR-16",
-      "status": "OPEN_REPAIRED_SOURCE_AWAITING_NATIVE",
-      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
-      "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
-      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
-      "original_wrapper_and_ownership_UNQUALIFIED_preserved": true,
-      "outcome": "brain+brain-ssh desired admission failed beforetick; VPS+Core Root0 state intended denials pass. Direct nativeRoot controls only; no pytest/GREEN/P0.",
-      "candidate_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02"
     }
   ],
   "resolved_actual_failures": [
@@ -3068,6 +3210,17 @@
       "current_X86_affected25_raw_sha256": "b637d8354efc891d1f276441feca8770e897f7d4ac20a105cc7c97763c0dde6e",
       "current_ARM20_raw_sha256": "210e16f77ce4a22aa1936eaafd0b29a94a292062cf5978acf5680e1e86204b08",
       "no_phase_acceptance": true
+    },
+    {
+      "id": "P6-IR-16",
+      "status": "RESOLVED_BOUNDED_SOURCE_NATIVE",
+      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+      "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "original_wrapper_and_ownership_UNQUALIFIED_preserved": true,
+      "outcome": "brain+brain-ssh desired admission failed beforetick; VPS+Core Root0 state intended denials pass. Direct nativeRoot controls only; no pytest/GREEN/P0.",
+      "candidate_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+      "closure_evidence_field": "helper_generation_bounded_final_74f"
     }
   ],
   "review_history": [
@@ -3226,6 +3379,16 @@
       "actualfocused": "ARCH3/NEW52 only;4ROOT_REQUIREDnotRootproof",
       "IR16_closed": false,
       "whole_phase6_closed": false
+    },
+    {
+      "at_utc": "2026-10-30T20:41:34.114568+00:00",
+      "prior_sha256": "b934f7e7885c90bcf28fdf67ea2e83862b31e74250f4a3c98e56c53f6a81c4a8",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-helper-generation-bounded-closure-b934f7e7.json",
+      "source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+      "IR16_closed_bounded": true,
+      "scope": "Source4+old4repair+actualRoot6+focusedARM98",
+      "whole_phase6_closed": false,
+      "merge_ready": false
     }
   ],
   "current_continuation_evidence": {
@@ -5504,7 +5667,7 @@
     },
     "scope": "IR15 and actualfixture/profile repairs only. Livebarrier source3+newtest WIP/rootstate3386baseline-only not read or accepted. No Root/P0/wholephase inference."
   },
-  "current_reviewed_scope_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+  "current_reviewed_scope_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
   "IR16_Root_state_causal_review_244": {
     "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
     "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
@@ -6096,5 +6259,135 @@
       "native_runs": 0,
       "new_reviewers": 0
     }
+  },
+  "helper_generation_bounded_final_74f": {
+    "at_utc": "2026-10-30T20:41:34.114568+00:00",
+    "status": "BOUNDED_HELPER_GENERATION_SOURCE4_INPUT_REPAIR_REVIEW_CLOSED0_IR16_CLOSED",
+    "reviewed_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+    "production_source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+    "source4_product_and_newtest_pins_unchanged": {
+      "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+      "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+    },
+    "latest_frozen": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-old-input-repair",
+      "head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+      "files": 2018,
+      "ZIP": "fe1ba5c64c14ee942a81c0f301eb3f9932839137ab693652eeeb42dfef61c5a4",
+      "manifest_sha256": "a0c8c66548595c3dd650d40f4ae82533f326bf07face32206a0a1fe6edd12754",
+      "tracked_source_and_ZIP_all2018_exact": true
+    },
+    "only_74f_delta_from_e524": [
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_brain_image.py",
+      "tests/unit/deploy/test_brain_runtime_policy.py"
+    ],
+    "old4_input_repair_AST": {
+      "tests/unit/deploy/test_brain_image.py": {
+        "before_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+        "after_sha256": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b",
+        "changed_bodies_only": [
+          "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+          "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains"
+        ],
+        "signatures_decorators_parameter_cases_held": true,
+        "whole_module_AST_outside_lease_exact": true
+      },
+      "tests/unit/deploy/test_brain_runtime_policy.py": {
+        "before_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+        "after_sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+        "changed_bodies_only": [
+          "test_root_composer_publication_fences_listener_and_any_service_construction"
+        ],
+        "signatures_decorators_parameter_cases_held": true,
+        "whole_module_AST_outside_lease_exact": true
+      }
+    },
+    "old4_source_review": "CLOSED0: helperargv assertion adds exactly--ready-fd4; old__new__fakePID fixture replaced by realinitialized owner/ownedlivepidfd+markerEOF, realconsumerexec/FD3SO_ACCEPTCONN/selector and preserved forbiddenkeytrap+alloldassertions. Real nativeunitUID captured for endpointDATA; onlyconsumer launch privilege shim remains explicitlynotRootproof. PolicyFalse/True spies now publish/load/errorclass and assert exactSSH-only/Nonebudget/noheartbeat/nopoll/built0 plus ordering and cleanup. Original3test signatures/decorators/counts unchanged; alloutsidefunctionmoduleAST exact; no sourcegrant/mode/ceilings relaxation.",
+    "Root6": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root6-native-driver\\P6-ROOT6-SOURCE4-e524\\result.json",
+      "receipt_sha256": "b727d9e41c68447f8da8d1bf9edee2f2c6e2c01be99e47d110e4b5eab856b888",
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root6-native-driver\\P6-ROOT6-SOURCE4-e524\\raw.log",
+      "raw_sha256": "0d4ac62923e742355e3cea5e2a327a44982c6e4ae6c3d57b5122f5395e16aeb7",
+      "ownership_sha256": "cc297107196a9fd4a2d899afae785fd793cf38c9e25c0a90b34db734040f3956",
+      "driver_sha256": "8531271933c6fcb8893efa6c8bb35ebcfe62570d407a3521a4555dca57f140af",
+      "inner_driver_sha256": "c81ad2d99d808b761ba158c8200cdb2a3319ad12a6ee211455f05234431c32f9",
+      "qualified": true,
+      "bounded_only": true,
+      "Root4_actual": 4,
+      "helper_startup_actual": 2,
+      "default_caps": "00000000a80425fb",
+      "Root4_admitted": [
+        "brain",
+        "brain-ssh"
+      ],
+      "Root4_denied": [
+        "vps Root0",
+        "core Root0/heartbeat1001"
+      ],
+      "all2018_pure_source_ZIP_image_beforeafter_FD_children_fixture_ownIDcleanup": true,
+      "limits": "DirectactualRoot6controls, syntheticrelease/pathDATA/stopcutpoints; no actualservice/provider/paid/model/clock/login/Root1120/crosscontainerRO/P0/deployment/phase acceptance. Source4new52RootRequired4 remainordinarymetadata, notincludedasRootproof."
+    },
+    "old43_original_RED_preserved": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-source4-e524\\P6-HELPER-GENERATION-OLD43-E524-result.json",
+      "receipt_sha256": "cfb1d8bbe076148442abd61ee3af63637377054fe5255a28e6b65fc08866db11",
+      "raw_sha256": "229798291653fd2e71e36031bf68681e3754a0b4fceccc24aa92eee11b8a3696",
+      "outcomes": {
+        "passed": 39,
+        "failed": 4
+      },
+      "verdict_upgraded": false
+    },
+    "old4_actual_repair": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\native-old-input-repair\\P6-HELPER-OLD4-REPAIR-74F-result.json",
+      "receipt_sha256": "428667ce5a1cf2c890a964abd05d65500ba3ed28b7f564528cb64306a9785ced",
+      "raw_sha256": "caf50d43516d51876b9815d40b0f0aa67d3b6a271430fec075e3419c7887e6cd",
+      "passed": 4,
+      "focused_only": true,
+      "old39_new52_ARCH3_no_x86_replay": true
+    },
+    "ARM98": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\official-arm-current\\result.json",
+      "receipt_sha256": "285e50dee056d5e70eb118a6676141b67c0ea7ff935f65a1f72f29813f3833f3",
+      "raw_sha256": "a68a8c674b0fa5185bf1d320bb447b6913a24608b0dcce3574e3fae2436c7b3d",
+      "qualified_focused_target": true,
+      "actual": "trader-test/aarch64/Python3.14.8/B98passed0other/removedtrue",
+      "expected_pack_sha256": "10421780bd9b55cd40ab311125255d4f73f3a25e804c3d889cb3a7674d1f40bb",
+      "expected_pack_all2017_file_members_byte_exact": true,
+      "refused_only": "deploy/router/bootstrap.toml secret name",
+      "job_args_venv_count_match_actual_summary": true,
+      "unchanged_official_runner_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "external_identity_driver": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\run_official_helper_generation_current.py",
+        "sha256": "b583cd64557636f6d3938afc3648ed785425fd0bd7f715c68e83fef595ce88f5"
+      },
+      "summary_head_unknown_unchanged": true,
+      "qualification_basis": "Read originaldriver: exactcleanexternalHEAD+all2018 sourceSHA/ZIP beforeandafter, byteheldunmodifiedofficialsnapshot/pack/router command+expectedjob/venv identity and actualstrict98summary. Independently checked expectedpackall2017 and copiedsummary exact. Sameboundedmethod417a, notfakehead or inferredfromemptyCI.",
+      "caveat": "ExpectedpackSHA is not retainedactualuploadedarchiveSHA. Sourcebinding usesunchangedofficialpackimplementation and actualsource/job/venv beforeafter proof; originalsummary.head unknown remains.",
+      "limits": "Focusedtarget98 only; RootRequired4 ordinary branches notRootproof; nowholeARMphase/P0/Root1120/crossmountacceptance."
+    },
+    "IR16_disposition": "CLOSED_IN_REVIEWED_SOURCE_AND_BOUNDED_NATIVE: exactnarrowstateownerrepair reviewedSource4, originalRoot4same6functions retained, actual4afterfix confirmsbrainRoot0+SSHRoot0admit andVPS/CoreRoot0refuse withactualCoreheartbeat1001. Oldinput4repaircurrentnativePASS4 andcurrentARM98qualifyintegratedaffectedinputscope. OriginalcausalRED/UNQUALparser/bridge keptbyteexact. No newMajor finding inboundedSource4+testrepair.",
+    "component_vs_phase": "This closes bounded helpergeneration/source4+IR16/inputrepair review. WholePhase6 remainsOPEN: actualmodel-freeRootVERSIONcaller/observedinstallation/Corequiescentrefresh, RootCLOCKpeerreadlinkerrno13, genuineports/target/P0/fullauthoritativegates/mutations/release/merge/deploy remainexplicit. NotreadytomergedeploywholePR/phase.",
+    "new_contracts_not_implementation": {
+      "conditional_unsigned_request_SF1_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\human-selection-producer-preflight\\SF1-contract-review.json",
+        "sha256": "7a59966e1aa42cc177b7f7ca394080e4c3404c2431c129db76c06bfaa926061e"
+      },
+      "preferred_model_independent_goal": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-preflight\\independent-contract-review.json",
+        "sha256": "d848118ff5acc7ae40e3e2593e18eaeb3c9018a1634b24bfbd99f9ad1a0ecf03"
+      },
+      "Core_refresh_preflight": "InprogressREADONLY; no implementationaccepted."
+    },
+    "reviewer_actions": {
+      "native_runs": 0,
+      "source_docs_edits": 0,
+      "Git_actions": 0,
+      "new_reviewers": 0
+    },
+    "merge_ready": false,
+    "whole_phase6": "OPEN"
   }
 }

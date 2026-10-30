@@ -1,0 +1,276 @@
+{
+  "format": "p6.core-installed-spec-refresh-lease-review.v1",
+  "at_utc": "2026-10-30T20:45:30.361364+00:00",
+  "status": "READONLY_NARROW_CORE_PORT_CONTRACT_READY_FOR_ROOT_CLAIM_NOT_IMPLEMENTED",
+  "source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
+    "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+    "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
+    "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+    "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201"
+  },
+  "preferred_goal_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-preflight\\independent-contract-review.json",
+    "sha256": "d848118ff5acc7ae40e3e2593e18eaeb3c9018a1634b24bfbd99f9ad1a0ecf03"
+  },
+  "actual_source_facts": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        431,
+        467,
+        575,
+        629
+      ],
+      "fact": "Constructor captures specs once. configure updates settings/models/budget and clearscanaries, never specs. available means notclosed/notbroken/journalnotbroken; transientinstallationmustnotpoison this globalauthority/cleanup latch."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        650,
+        685,
+        900,
+        911,
+        1063,
+        1156
+      ],
+      "fact": "attach validates currentcompiledversion/observedtree and uniqueprovider. detach retireslogins/removesreports/outbox/canaries but does not close channel. Existing in-flight uncertain debit/slot survives detach until realresult/deadline. _one reserves before pending/send; _flush has an await after popping outboundframe, so dequeempty alone is not quiescence."
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "lines": [
+        121,
+        127,
+        322,
+        355,
+        546,
+        589,
+        665,
+        713
+      ],
+      "fact": "BrainServer inherits task/writerownership; _serve owns UID in_peers from beforeHELLO until finally. _BrainChannel stores exactserver/writer/nativepeerstamp. Runtime.detach alone cannot release real socket/UID or let freshHELLO through. Existing bounded_close_writer closes/waits1s/aborts; owner must also join exact_servetask/finally before releasingchangedUIDhold."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "lines": [
+        145,
+        167,
+        222,
+        262,
+        265,
+        325
+      ],
+      "fact": "One BrainService owns sameRuntime/BrainServer/Journal/Admin/SettingsFile. start/close can own refresh task. Missing initialprojection alreadykeepscatalogtreeNone andliveAdmin; no wholesale factory/service replacement is needed."
+    }
+  ],
+  "smallest_claimed_source_lease_PROPOSAL": {
+    "src/trader/agent/brain/runtime.py": "Narrow bound-Core-owner installationadmission/refresh state, perprovider freshness/changedpin gate, quiescentbegin/commit with exactsame stateowners, attach/_prepare/_one gating beforedebit, retainqueue/pending and existingcleanup/control paths. NoHumanconfigure/budget/journal/matrix/CallRun/R7 semantic change.",
+    "src/trader/sys/service/brain.py": "Actual production factory binds concrete installed_specs reader+sameClock into sameBrainService, not callerMapping. Own serialized bounded refresh operation atstartup/periodic+admission-trigger if needed, shutdown cancellation/join beforeRuntime/Journalclose. Preserve existingIR15 recovery/Admin/Packs/marketowner composition.",
+    "src/trader/sys/service/server.py": "BrainServer-specific exactsession->ownedwriter/task retirement port and optional actualCore-owner beforeattach refresh/wakeup hook. KeepCoreServer health/admin socket/UIDs/verbs, _brain_peer and frame/time/HELLO limits exact; no newImage-access/adminRPC or app.py replacement. Only shared helperchange if an actual failure proves necessary underseparatelease.",
+    "NEW tests/unit/service/test_brain_installation_refresh.py": "Concrete real-owner/source/asyncchannel lifecycle tests for the newport; no oldtest modifications until actualcausal failure and explicitownerclaim."
+  },
+  "readonly_dependencies": [
+    "src/trader/sys/service/brain_installation.py strict actualreader/codec/mount/Clock (reuse as-is unless separately justified)",
+    "src/trader/sys/service/brain_admin.py actualHUMANowner",
+    "app.py / CoreServer.bind_brain_admin / publicbrain.* peers/verbs",
+    "existing invocation/account publishers, journal/ledger/budget/pack/probe/clock owners",
+    "Claude5/PR49/56/66/SI7/SI9 and linux_gate.py"
+  ],
+  "reviewed_minimal_API_contract": {
+    "real_owner": "Actual productionBrainService alone binds authoritative installed_specs(clock,max_age=existing300000) source beforestart; Runtime internal privateAPI consumed only by that owner. No publicMapping setter/callerverified bool or independent fakeclock. ExistingCorepackage can pass typedcandidate privately, but fullgoal includes concreteprotectedreader+actualscheduler+sessionretirementcaller.",
+    "phase1_hold_and_prevalidate": "Read wholeactual protectedprojection/compiledcatalog and validatecandidate before effects. Identify actual changed/removed/newproviderpins and commoninvalidity. Set ephemeral installationadmissionhold immediately for affectedproviders (all on commonstale/absent/error), independentof_broken/available. Do not mutateHUMANsettings, ProviderBook enabled/state, budgets or actualongoingcalls to manufacture readiness/unavailability.",
+    "pending_and_queue": "Alreadyreserved _pending calls drain under capturedoldSession/OutputCheck, originaldurabledebit/slot/deadline; receive/status/existingterminal/CANCEL/detach/cleanup remainpermitted. Pause newdispatch/reservation/newsignin/attach on heldproviders; queuedjobs retain samefuture/priority/deadline and no newdebit. _one/pump must retain transientheld queue ratherthan treating temporaryabsence as permanentbroken or eagerlydiscarding the queue. Normal deadlines/cancel/refusal continue; no refund/slot reset.",
+    "real_quiescence": "Before swapping changedprovider specs, require no affectedprovider activepending or in-flight dispatch/outbound write; an emptyoutbox alone isinsufficient because_flush pops beforeawait. Stop newaffecteddispatch first. Busy returns/deferretry without longblockingCoreloop; keep other unaffected qualifiedproviders running whereindependent. Oldpendingdrain is not proof of unknownchildcleanup.",
+    "phase2_server_retirement": "For changed/lostpins retire exactoldSession through BrainServer owner, not rawRuntime.detach. Validate exactcurrentSession/channel.server/nativewriterownership; rejectforeign/stalereferences withoutclosinganotherclient. Boundedclose/abort and join/cancel owned_servetask so realfinally retiresCorelogincontext/reports/canaries/outbox and releases_peers. Do not clearuid early: oldfinally must not discard a newlyaccepted sameUID. Keep admissionhold until actualretirementconfirmed; Runtime.check_context_retirement keeps genuinebroken/retirementdebt.",
+    "phase3_recheck_commit": "After asyncwait/retirement reread/revalidateactualSource+Clock and comparecandidate identities. Changed/disappearedsource cannot becommitted by oldMapping. Commit only observedtree foractualknowncatalog spec; no modelregex/roles/schema/versionpin change from sharedbytes. Keep samejournal/book/budget/settings/models/invocation/probe objects and pending/queue identities. Clear only thisephemeral hold whenvalidcurrentpublication+quiescence+retirement; neverclear_broken/login_context_failed/debt. Wakeexistingpump; require freshHELLO for changedcode, never synthesizeone.",
+    "freshness_at_admission": "A periodicpoll byitself leaves anexpirywindow. Check realvalidatedsource freshness at newHELLO/dispatch (actualprotectedreader callback or retainednative-reader proofwith realClock deadline) before budgetreserve/echo. Sourcelease maxage unchanged; never extendmeasurement timestamp. BeforeHELLO refresh/wakeup may bebound by realBrainService to avoid coldfirstHELLO racing periodicarrival; it is internalCoreownership, no newnetworkverb/peer.",
+    "failure_recovery": "Missing/stale/unavailable/typedreadererror ->installationhold+boundedperiodicretry, actualdiagnostic preserved, no forever_broken latch and no disablingordinaryAdminmodel edits/market. Unexpectedimplementationexception remains visible and closes newadmission without masquerading as validempty. Realjournal/contextcleanup corruption keeps existing_broken/helddebt and cannot be healed by a laterfile. NoSourcequiescent completion reported whilecleanup/taskownership uncertain.",
+    "task_lifetime": "One serialized Core-owned refresh lock/operation shared byperiodic andbeforeattach triggers; Busy returnsquickly. Freeze an explicitengineeringcadence withinexistingage (suggest1000ms, not newHUMANpolicy). startbinds/starts once, close firstmarksownerclosed, cancels/joins refresher and preventsnewhooks before closingRuntime/server/packs/admin/journal inexistingorder. No source operation afterJournalclose; do not replace CoreService/listener to refresh."
+  },
+  "existing_affected_selector_basis": [
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "line": 158,
+      "end": 187,
+      "cases": 1,
+      "AST_sha256": "af040be9a5a7fef8829fc8a8f978e40fc2c2f7211d6f4f29662f34d982700892",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+      "line": 190,
+      "end": 214,
+      "cases": 1,
+      "AST_sha256": "4cfbfa697631fec7f9743499c0005082df3a8e628a0798f005c24b10ab98acb3",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+      "line": 220,
+      "end": 276,
+      "cases": 4,
+      "AST_sha256": "1a6150332e8613e9bdb669bcb26f5aa99c3931a8163aebc19e1dadcdffab77d1",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "line": 279,
+      "end": 307,
+      "cases": 1,
+      "AST_sha256": "8c8f60d5d08ae1aa9649574f5bf194a55d7e9e2f1c5346a5865a39a331e22759",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+      "line": 313,
+      "end": 351,
+      "cases": 5,
+      "AST_sha256": "c9a7627e0d2bd822bf0c0b9ead923b63f02597a2032b202920c812862d127792",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "line": 354,
+      "end": 404,
+      "cases": 1,
+      "AST_sha256": "9898a3230f6a302e48f414376992547dd17fec13944b5ed7b36587144f157cc3",
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537"
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_native_wrong_uid_is_refused_before_hello_and_cleanup_is_owned",
+      "line": 59,
+      "end": 85,
+      "cases": 1,
+      "AST_sha256": "f50760862229f6b2028683d6853cd5070c8d66562c7cd78c421f4fc3010e158b",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket",
+      "line": 88,
+      "end": 142,
+      "cases": 1,
+      "AST_sha256": "ccefbcb06f80587439a9e42eade01a66c008f63ad0b35e4c85392fed034d4b50",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_partial_handshake_times_out_and_rate_boundary_is_monotonic",
+      "line": 160,
+      "end": 193,
+      "cases": 1,
+      "AST_sha256": "40239aeeade37f05503bdd5cacef35136bd2deffa0ebe073429d3f24a67a9e24",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused",
+      "line": 215,
+      "end": 235,
+      "cases": 1,
+      "AST_sha256": "98704f0203efb71aad1f1c9077cfc7d2cf4514b21d3afe983c3609985ce3baac",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener",
+      "line": 238,
+      "end": 290,
+      "cases": 1,
+      "AST_sha256": "1a28229a11b689edd6096e1916a9e4140a8eceeafaa08e8d118ce7064f5e9d7f",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "line": 101,
+      "end": 155,
+      "cases": 1,
+      "AST_sha256": "ed9b3dce2a404f406ac48fb9dbf80f55621e53b8df1624952db36df66deec968",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+      "line": 170,
+      "end": 202,
+      "cases": 6,
+      "AST_sha256": "dc7c12b3f8fa0c0fd6867fc0fabfccd8be83b4cbfe31350e882d9ebf198440ad",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "line": 206,
+      "end": 235,
+      "cases": 1,
+      "AST_sha256": "b64908b7b0b027323f0dbc9371d0c684b17933755f7a7ae90b07c4c231eee810",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "line": 239,
+      "end": 293,
+      "cases": 1,
+      "AST_sha256": "b72d3046a018b30f78dfb814d7a6a85255a82edfd9652b3b1e0dcb577832d9e6",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+      "line": 296,
+      "end": 313,
+      "cases": 1,
+      "AST_sha256": "301710faa7559be5502f946a1fb387dd6916bf780f0eaca538e76d72621f119c",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+      "line": 316,
+      "end": 333,
+      "cases": 1,
+      "AST_sha256": "ebe9d8b09c660cda3e1f705ad6d84728e61404795e83e456dd7da437c78ca59a",
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b"
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "line": 604,
+      "end": 671,
+      "cases": 1,
+      "AST_sha256": "54cdea28306586d230fff2d462a8b980ade48f976b9abf05406c271825016a10",
+      "file_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd"
+    },
+    {
+      "selector": "tests/unit/brain/test_admin.py::test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies",
+      "line": 766,
+      "end": 788,
+      "cases": 4,
+      "AST_sha256": "d51042e88af9b2a7bf332b99f49e10b8a4b0de129536cc7df5463bd6e267d642",
+      "file_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd"
+    },
+    {
+      "selector": "tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store",
+      "line": 170,
+      "end": 203,
+      "cases": 1,
+      "AST_sha256": "128971ba9fefb543f8bef3123f6af5f3b7f379f68c6a0e3e341e5f08f579b672",
+      "file_sha256": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729"
+    }
+  ],
+  "literal_functions": 20,
+  "literal_cases": 35,
+  "selector_limits": "Baselineexistingselectors only, not blanketmodule rerun. Reuse unchangedpassed inputs whenfinaldiffdoesnotaffectthem; ROOT validatesfinalfrozenAST/paramnames before actualrun. No nativeRoot/UID proof from ordinaryfixtures.",
+  "new_controls_to_author_after_claim_NOT_EXISTING": [
+    "Cold realBrainService starts with treeNone+actualAdminmodel edits, later realprotectedprojection refreshes sameRuntime and accepts genuineHELLO withoutnewHUMAN/defaultmodel.",
+    "Expired/absent/corrupt projection holds newdispatch/reserve while actualpendingresult/cancel drains; samejournal/budget/models/settings/probe owners and queuedfutures/debits stay.",
+    "Transientfailure thenvalidsource recovers onlyinstallationhold; preexisting_broken/contextretirementdebt neverclears.",
+    "Changedpin closes exactserverwriter/task, releasesuid onlyafteroldfinally andrequiresfreshHELLO; foreign/stalesessioncannotcloseunrelatedprovider.",
+    "Candidate changes during asynchronous retirement; no stalecommit. Inflight_flush/send cannotbe mistaken forquiescence.",
+    "Shutdown cancels watcher/admissionhook beforejournalclose, closesallownedchannels/tasks; repeatedstart/close respectexistingownercontract.",
+    "Commoninvalidprojection affectsallnewadmission; validnonemptyprovider subset gatesonlyabsent/changedproviders without inventinginstalled/modelavailability."
+  ],
+  "current_defect_status": "Missing newrefreshport is explicitunfinishedcomposition debt. No source repair/test written or productacceptance claimed by thiscachecontract.",
+  "classification": "CORE+PERMISSION_WIDENING for internalownership/refreshcontract asapplicable, normalarchitecture/gates+ONEintegratedreview; no newHUMAN/SafeBoxpeer/verb/Rootoperatorgrant.",
+  "phase6": "OPEN",
+  "merge_ready": false,
+  "actions": {
+    "source_edits": 0,
+    "oldtests_edits": 0,
+    "native_tests": 0,
+    "Git": 0,
+    "actualuser_settings_or_secrets": 0
+  }
+}

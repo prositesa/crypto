@@ -1,0 +1,128 @@
+{
+  "format": "p6.model-free-installed-subset-failure-contract-review.v1",
+  "at_utc": "2026-10-30T20:50:32.697385+00:00",
+  "reviewer": "Same integrated independent batch",
+  "status": "CONTRACT_REVIEWED_TYPED_OPERATIONAL_RECEIPT_REQUIRED_BEFORE_ROW_ISOLATION",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-cold-caller-preflight\\report.json",
+    "sha256": "ce5d11d526a8d953810f8b248dabc6717a2196d33d3ceac14e805785acbae313"
+  },
+  "source_basis": "Contract-only against frozene524 preimage. Proposal may observe unreleased Source3 WIP; none of that WIP source is read/reviewed/accepted here.",
+  "source_pins": {
+    "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+    "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+    "deploy/router/brain_root_policy.py": "8a0bc7e7732fbe1d87be0cab821c9bd7d8af6e0e010b33876a074d2817cffa45",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84"
+  },
+  "decision": "Separate coordinate_installed may publish a genuine current NONEMPTY observed subset. Missing/failed/unsupported provider rows remain explicitly UNKNOWN/unpinned, so one proven provider-local observation failure need not disable unrelated genuinely qualified providers. This is not allproviders/fullreadiness success and does not change legacy coordinate(selections) all-requested atomic behavior.",
+  "existing_schema_proof": [
+    {
+      "path": "src/trader/sys/service/brain_installation.py",
+      "lines": [
+        168,
+        223
+      ],
+      "fact": "decode_specs requires nonempty rows, rejects duplicates/stale/mismatched facts, accepts subset <=len(SPECS). _observation returns only measuredtree overlay on fixedcatalog. Missingproviders naturallyretaincatalogtreeNone."
+    },
+    {
+      "path": "deploy/router/brain_startup_coordinator.py",
+      "lines": [
+        808,
+        840,
+        980,
+        1057
+      ],
+      "fact": "Projectionstructure accepts1..4 actual rows. Legacycoordinate requires explicitselection and completesallrequested beforeonepublication; retain its source/tests unchanged."
+    }
+  ],
+  "classification_matrix": [
+    {
+      "case": "Authenticated exited0, actualrawterminal+cleanupCOMPLETE, boundedstreamsEOF, version/tree/receipt/commonchecks allvalid",
+      "scope": "GENUINE_ROW",
+      "effect": "Publishactualrow; validuntil bounded by actualmeasuredtimestamp+trustedage, not publicationtime."
+    },
+    {
+      "case": "Signedprofile has explicitly unsupported parse/probe capability, or genuinely notinstalled/missingpin identified by closed native/profile evidence beforelaunch",
+      "scope": "PROVIDER_UNKNOWN_NO_PROBE",
+      "effect": "No row/probe/guessedpin; othercurrentrowsmayremain. Do not treatpermission/stat/custody error as absence or turn an expectedpin mismatch into unsupportedcapability."
+    },
+    {
+      "case": "Authentic completed VERSION with recordednonzero rawCLIstatus and cleanupCOMPLETE, while commonrelease/tree/custody/helper/clock unchanged",
+      "scope": "PROVIDER_OPERATIONAL_UNKNOWN",
+      "effect": "Omit onlythisprovider; preserveboundedcloseddiagnostic. Requires newtypedreceipt below; genericmediator exit1 is NOT sufficient."
+    },
+    {
+      "case": "Authentic exited0/cleanupCOMPLETE and boundedEOF, but outputmissing/unrecognized/wrongparsedversion againstexpectedprofile",
+      "scope": "PROVIDER_OUTPUT_UNKNOWN",
+      "effect": "No invented version,row or desiredpin. Other genuinecurrentrowsusable; retainclosedreason. Parsingfailure does not establish completecleanup byitself."
+    },
+    {
+      "case": "Signedrelease/table/receipt/current/custody/treeintegrity changed, unsafeforeignprojection/mount, boot/domain/helpergeneration change, invalidcommonpolicy",
+      "scope": "COMMON_WHOLE_OPERATION_HELD",
+      "effect": "No successfulnewpublication/lease. Invalidatecommonlease asrequired, preserveoldbytesasevidence notsuccessfornewattempt."
+    },
+    {
+      "case": "Unknownauthentication/transport/sourcefailure, genericVERSION_MEDIATOR_FAILED, lostownedrawstatus, unconfirmedhelper/mediator/observercleanup, unexpectedimplementationexception",
+      "scope": "COMMON_WHOLE_OPERATION_HELD",
+      "effect": "No rowisolation, no booleanCOMPLETE guessedfromexit/timeout/socketclosure. Retainownedprocess/FD debt untilactualreapedcleanup; no unrelatedproviderkill/sweep merelyforordinaryrowerror."
+    }
+  ],
+  "actual_preimage_gap": {
+    "path": "deploy/router/brain_startup.py",
+    "lines": [
+      178,
+      185,
+      223,
+      244,
+      247,
+      287,
+      326,
+      335
+    ],
+    "fact": "_completed currently combinesCLIstatus!=0 and cleanup!=COMPLETE. _mediator_child collapsesallOSError/RuntimeError/helper/auth failures to its ownexit1 withoutclosedcause; _decode_mediator exposesonlystdout/stderr ifmediatorstatus0. Thus currentgenericexception cannot distinguish harmlessperproviderCLIexit from authentication/unknowncleanup. Old source mustcontinuewholeHELD untilthetypedboundaryexists.",
+    "not_a_current_product_finding": "This is a declared prerequisite of newpartial-mode design; existingstrictobserve/coordinate remainfailclosed."
+  },
+  "minimal_typed_operational_receipt_contract": {
+    "producer": "Actual existingUID1120 mediator authenticatesRoothelperbeforebytes, receivesexistingv1hand-off/completion, drainsboundedstdout/stderr toEOF, and owns/reaps itsactualprocess/FDs. Add onlyclosedIMAGE internal outcome preserving realterminal reason/rawwaitstatus/cleanupCOMPLETE and boundedoutputs. Never parseforeignexception/stdout/stderrtext to classifycleanup/auth.",
+    "separate_statuses": "Distinguish mediator ownrawexit from officialCLIrawexit. A protocol-complete mediator mayreturn0 with typedCLI-nonzero result; that is not CLI success. Missing/malformed/truncated/extra/duplicate receipt, nonzero/unknownmediatorstatus, failedpeer/nativeidentity or unknowncleanup stayswholeHELD.",
+    "accepted_local_failure": "Whitelist only authentic EXITED+numericrawstatus+COMPLETE (and actualownedcleanup/EOF) for ordinaryCLI-nonzero isolation. Additionaltimeout/outputlimit/earlyrefusal reasons remainwholeHELD unless an explicit laterclosedreceipt provesbothcauseandcompletecleanup; do not broaden with catch-all StartupHeldError.",
+    "legacy": "Keep original validselectedobserve/_completed strict behavior and old coordinate allrequested tests. A newnamedtyped observer/helper is acceptable; do not weaken publicCallRun6, R7, AttestFrame, peers, modes, defaults or frozencommand/profile/UID/tree/lease/outputlimits.",
+    "consumer": "Newcoordinate_installed catches only theclosedprovenprovider-operational/output types and doesallcommonverification before/afterpublication. Emptyqualifiedsubset hasnosuccesspublication. Returntype/path/childexit0alone neverdeclaresallinstalled or releasesallrunners."
+  },
+  "per_provider_and_common_admission": {
+    "attestd": "Actualhelperready plus validcommoncontext and >=1currentrow mayadmitattestd; it doesnotproclaimallprovidersready.",
+    "runner": "runner@provider requires itsowncurrentverifiedrow/lease; missing/expired/failedprovider remainsheldwhileotherqualifiedrunnerscontinue. No HUMANmodelavailability/enable/canary from eitherlease.",
+    "Core": "Existingdecode_specs overlaysactualsubset; newCoreRefresherholdsnewadmissiononlyaffectedmissing/changedproviders whencommoncontextstillvalid. Commonstale/unsafeprojection holdsallnewadmission whileexistingpendingdrain. Do not persistfalseREADY/NOT_INSTALLED/HUMANrecords orclearbroken/debt."
+  },
+  "retention_and_renewal_contract": {
+    "fresh_vs_retained": "Proposal has a wording tension: parentfreshrowproof says eachrow.measured>=operationstart while renewal allowsolderheldrows. Freeze two explicit provenance classes beforecode: newlyobservedrow.measured>=itsprobe/opstart; retainedrow comes ONLY from exactsameactiveRoot-heldhelpergeneration/release/boot/domain/custody lease, measured>=actualhelper-readyfence and stillwithin itsoriginalactualexpiry. Never rewrite measuredtimestamp oradopt arbitraryoldsharedfile asheldprovenance.",
+    "publication_merge": "If retention is selected, publishunion of freshrows and stillvalidgenuinelyheldrows underatomiccommonrecheck; otherwise Corewouldlosestillvalidprovider whenonebusyrenewalfails. Root-only heldlease-transfer/merge ABI mustbeexplicitlyfrozen; no callerverified flag. Initialnewhelpergeneration discardsalloldleases regardlessoffileage.",
+    "bounds": "Oneownedobservation operation, serialperprovider, existingfiniteversion/frame/cleanup/observationage bounds. A wholework ceiling mayonlynarrow existingperprobe limits; four255000ms worstcleanup paths cannot beassertedfresh under300000ms window. Stop remains C9 25s+3s/outer35s withboundedcleanup; nohidden120s shutdown extension.",
+    "busy": "Legitimatebusy/UIDlease refusal is not completedobservation. Do not cancel/sweep a healthy activeCLI to refreshVERSION ormakeoneordinaryfailure restartallhealthyproviders. Retainonlysamegenerationgenuineunexpiredrows andretrywithoutspin underexplicitfrozenengineeringbudget.",
+    "sole_reaper": "KernelP_ALL soleparentreaper mustretainrealrawstatus for exactownedobserver/adopteddescendants; no secondparentwaitpid race/ECHILD-success. Parentindependentlyvalidatesactualprotectedprojection, currenthelper/liveness/endpoint and rowexpiry beforeeachconsumeradmission."
+  },
+  "literal_pin_dependency_closure": "Coordinatorchange changeswholemodule hash readbybrain_clock_probe._COORDINATOR_SHA. ROOT mustexplicitlyclaim literal-only probe pin then RootPolicy._PRODUCTION_PROBE_SHA and existingcontexttest fixture companion afterSource3ownerfreeze; allclockfunction/classAST, sourceguardflags/caps/pathchecks held. KERNEL_SHA alsofinalexact. No SourceCLOCK8759 rerun/positiveinference merelyforliteralpins; actualchangedloader/architecture inputs stillneedmeaningfulqualification. NewcoordinatorCLIbranch mustremainunder__main__, withnoIO/provider/subprocess actionatmoduleimport becauseCoreclockloaderexecutesfullmodule.",
+  "required_new_controls_NOT_RUN": [
+    "One realcompletednonzeroCLI+COMPLETE alongsideoneactualvalidprovider ->nonemptytruthfulsubset; missingproviderhasnoHELLO/modelready.",
+    "Genericmediatorfailure/authfailure/truncatedreceipt/unknowncleanup cannot beclassifiedlocal; no newprojection/lease or lostprocessdebt.",
+    "Wrongversion/missingoutput onlylocal AFTER independentlyprovedterminal+COMPLETE; desiredpin neverusedasactual.",
+    "Legacyselectedcoordinate oldpartial/allrequested failure remainsatomicunchanged.",
+    "Fresh+Rootheldretainedrows withoriginaltimestamps; oldhelpergeneration/path/inode/helperdeath/commoncontextchange rejectsallleaseadoption.",
+    "ActualKernel sole-reaper stop/helperloss/timeout reapsobserver+mediators; SSH/control responsive, no busyUIDcancel.",
+    "Core quiescentrefresh withvalidsubset/commondenial closesonlychangedownedchannels and preservesdurablepending/HUMANmodels/budget."
+  ],
+  "supersedes_in_prior_route_review": "d848 blanket wording that any unsupportedinstalledprofile necessarilyholdsallrelatedobservation. Preferrednewmode permits truthfulnonnullsubsetonlyunderthisclassification; legacyselectedAPI unchanged.",
+  "prior_route_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-preflight\\independent-contract-review.json",
+    "sha256": "d848118ff5acc7ae40e3e2593e18eaeb3c9018a1634b24bfbd99f9ad1a0ecf03"
+  },
+  "CORE_IMAGE_classification": "ExplicitprivateABI refinement/CORE-PERMISSION_WIDENING+IMAGE and usualgates/review; no newSafeBox/publicpeer/verb/kind/grant oruser/RootSF1exceptionauthorized.",
+  "source_implemented_or_accepted": false,
+  "source_or_docs_edits": 0,
+  "native_runs": 0,
+  "Git_actions": 0,
+  "operator_actions": 0,
+  "whole_phase6": "OPEN",
+  "merge_ready": false
+}

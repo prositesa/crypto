@@ -1,0 +1,52 @@
+{
+ "label": "P6-MODEL-FREE-VERSION-46-EC703",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]"
+ ],
+ "started_utc": "2026-10-30T20:48:55.738327+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82120,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.5,
+   "tail": "{\"files\": 2019, \"directories\": 175, \"skipped\": 0}",
+   "files": 2019,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]",
+      "kind": "failed",
+      "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+      "lines": [
+       "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,92 @@
+{
+  "head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+  "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+  "file_count": 2019,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-MODEL-FREE-VERSION-46-EC703",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_startup.py",
+    "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema",
+    "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\native-source5-ec703\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MODEL-FREE-VERSION-46-EC703",
+    "--",
+    "tests/unit/deploy/test_brain_version_startup.py",
+    "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema",
+    "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 33.41770099999849,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MODEL-FREE-VERSION-46-EC703",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]"
+    ],
+    "started_utc": "2026-10-30T20:48:55.738327+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 82120,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.5,
+        "tail": "{\"files\": 2019, \"directories\": 175, \"skipped\": 0}",
+        "files": 2019,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 45
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]",
+              "kind": "failed",
+              "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+              "lines": [
+                "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "23ac7004503c20979a6926e0758c88a9f1bd2a31d07d30fe08e567f674dc92ef"
+}

@@ -1,0 +1,28 @@
+{
+  "owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+  "source": "e5247d739e9b16b92200a5e96c5d2d9a105ced02 /2018/ZIPb5ea02f8",
+  "actual_old": "4FAIL39PASS raw22979829; all source/ZIP/image held; no skips or collection errors",
+  "actual_new": "52PASS rawa2a36e09; fourROOT_REQUIRED metadata branches notnativeRootproof",
+  "test_files_only": [
+    "tests/unit/deploy/test_brain_image.py",
+    "tests/unit/deploy/test_brain_runtime_policy.py"
+  ],
+  "exact_functions": [
+    "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+    "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+    "test_root_composer_publication_fences_listener_and_any_service_construction"
+  ],
+  "changes": [
+    "Exact closed helper argv assertion gains only --ready-fd4; keep all roles/UID/groups/cwd/FD3/pins assertions.",
+    "Replace uninitialized __new__ test setup with actual constructed supervisor and genuine owned child/pidfd/pipe marker+EOF admission for FD3 wiring; no fake readiness flag/bypass. Mock only consumer spawn if necessary to measure FD3 wiring; explicitly DATA, no Root proof.",
+    "Composer spy provides actual typed RuntimePolicyError and load/settings interface; publish failure exercises expected exactSSH-only fallback/no helper/attestd/runners/default budget. Success still proves publication before listener/brain construction. Required changed behavior may refine former global no-services assertion to forbid all brain services while checking onlySSH allowed; keep every applicable safety/ordering/FD close assertion."
+  ],
+  "exclusions": "No production/MF/grants/caps/budget/ready bypass/old39 edits. Report any further needed function scope before edit. Original failures retained; run repaired4 and genuinely affected input scope only, not old39/new52 replay.",
+  "failed_ids": [
+    "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+    "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]",
+    "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]"
+  ],
+  "next": "Worker test2 only static+AST scopeREADY; ROOT firstnative qualified frozen source; Root6 postrepair separate actual controls required."
+}

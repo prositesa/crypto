@@ -1,0 +1,96 @@
+{
+ "label": "P6-HELPER-GENERATION-OLD43-E524",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+  "failed: tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+  "failed: tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]",
+  "failed: tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]"
+ ],
+ "started_utc": "2026-10-30T20:06:03.125994+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87116,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.3,
+   "tail": "{\"files\": 2018, \"directories\": 175, \"skipped\": 0}",
+   "files": 2018,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 39
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+      "kind": "failed",
+      "fingerprint": "2bba7eca1cdb29d5479fd394413bfa21d373270dd7cefb8ee438701a121e5754",
+      "lines": [
+       "E       AssertionError: assert ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3', '--ready-fd', '4') == ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3')",
+       "E",
+       "E         Left contains 2 more items, first extra item: '--ready-fd'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               '/usr/local/bin/python3',",
+       "E               '-I',",
+       "E               '-B',",
+       "E               '/usr/local/lib/trader-vps/brain_spawn_helper.py',",
+       "E               '--serve',",
+       "E               '--trusted-release',",
+       "E               '/opt/brain-sb/1.2.3',",
+       "E         +     '--ready-fd',",
+       "E         +     '4',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "kind": "failed",
+      "fingerprint": "2f1a53fe4191490e2e36adc1fb8462d3cbbee0a385ceb7faaa1694b84fcc6c65",
+      "lines": [
+       "E           deploy.router.supervisor.SupervisorError: initialized supervisor required"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]",
+      "kind": "failed",
+      "fingerprint": "950e4bd35e85d632abe621c2c2b3ad2bb732d6d24dac6f06d65fac518410793e",
+      "lines": [
+       "E       AttributeError: 'types.SimpleNamespace' object has no attribute 'load'",
+       "E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]",
+      "kind": "failed",
+      "fingerprint": "4f1d714225081db9cadb59aa9291e986cb8d93dca7080d7375e916ece0752cae",
+      "lines": [
+       "E           deploy.router.brain_runtime_policy.RuntimePolicyError: RUNTIME_POLICY_EXISTING_MISMATCH",
+       "E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

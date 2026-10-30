@@ -1,0 +1,8 @@
+{
+  "cause": "ast.literal_eval on parametrization payload containing bytes repetition BinOp; no source/test execution",
+  "correction": "Count literal List/Tuple AST elements without evaluating test payloads; still literal_eval parameter names only",
+  "native_run": false,
+  "operation": "static selector parametrization counting",
+  "source_edits": false,
+  "status": "PREPARE_FAILED_BEFORE_REPORT_WRITE"
+}

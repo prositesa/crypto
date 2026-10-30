@@ -1,0 +1,374 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_supervisor.py::test_fixed_environment_and_exact_drop_privileges_command tests/unit/deploy/test_supervisor.py::test_service_refuses_invalid_supplementary_groups tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs tests/unit/deploy/test_supervisor.py::test_stop_order_and_budgets_are_idempotent tests/unit/deploy/test_supervisor.py::test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects tests/unit/deploy/test_supervisor.py::test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking tests/unit/deploy/test_brain_image.py::test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains tests/unit/deploy/test_brain_image.py::test_unknown_or_duplicate_provider_selection_is_closed tests/unit/deploy/test_brain_image.py::test_extra_descriptor_cannot_be_granted_to_any_other_service tests/unit/deploy/test_brain_image.py::test_attestd_inherited_descriptor_must_be_explicit_native_fd tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe tests/unit/deploy/test_brain_runtime_policy.py::test_fixed_policy_has_exact_finite_schema_and_canonical_bytes tests/unit/deploy/test_brain_runtime_policy.py::test_concrete_helper_budgets_keep_existing_300_second_ceiling tests/unit/deploy/test_brain_runtime_policy.py::test_actual_brain_service_argv_uses_exact_existing_five_required_flags tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction tests/unit/deploy/test_brain_runtime_policy.py::test_ssh_only_held_composition_never_publishes_policy_or_opens_attestd_listener tests/unit/deploy/test_brain_spawn_helper.py::test_official_nonroot_entry_refuses_before_policy_or_input tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener
+.............F.............F.......FF......                              [100%]
+=================================== FAILURES ===================================
+___ test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains ____
+
+    def test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains() -> None:
+        trusted = image.BrainRelease(Path("/opt/brain-sb/1.2.3"), "1.2.3", 4, "a" * 64, "b" * 64)
+        program = image.ActiveRelease(Path("/data/releases/9.8.7"), 1700000000 * image.NS)
+        table = image.brain_services(cast("image.Kernel", kernel), program, trusted, ("codex_cli",))
+        assert tuple(spec.name for spec in table.specs) == (
+            "sshd",
+            "brain-helper",
+            "attestd",
+            "runner@codex_cli",
+        )
+        ssh, helper, attestd, runner = table.specs
+        assert ssh.argv == ("/usr/sbin/sshd", "-D", "-e", "-o", "AllowUsers=deploy")
+>       assert helper.argv == (
+            "/usr/local/bin/python3",
+            "-I",
+            "-B",
+            str(image.SPAWN_HELPER),
+            "--serve",
+            "--trusted-release",
+            str(trusted.path),
+        )
+E       AssertionError: assert ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3', '--ready-fd', '4') == ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3')
+E         
+E         Left contains 2 more items, first extra item: '--ready-fd'
+E         
+E         Full diff:
+E           (
+E               '/usr/local/bin/python3',
+E               '-I',
+E               '-B',
+E               '/usr/local/lib/trader-vps/brain_spawn_helper.py',
+E               '--serve',
+E               '--trusted-release',
+E               '/opt/brain-sb/1.2.3',
+E         +     '--ready-fd',
+E         +     '4',
+E           )
+
+tests/unit/deploy/test_brain_image.py:137: AssertionError
+____ test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7417bcd51480>
+
+    def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        reader, writer = os.pipe()
+        observed = []
+    
+        def spawn(argv: tuple[str, ...], cwd: Path, env: object, incoming: int | None) -> kernel.Child:
+            observed.append((argv, cwd, env, incoming))
+            return kernel.Child(12345, reader)
+    
+        def forbidden_key(*, uid: int) -> int:
+            del uid
+            raise AssertionError("attestd must never consume a vault pipe")
+    
+        monkeypatch.setattr(kernel, "_fork_exec", spawn)
+        monkeypatch.setattr(os, "geteuid", lambda: 0)
+        instance = object.__new__(kernel.Supervisor)
+        instance.keys = cast("kernel.KeyPayload", SimpleNamespace(pipe=forbidden_key))
+        instance.selector = cast("selectors.DefaultSelector", SimpleNamespace(register=lambda *_: None))
+        instance.logs = cast("kernel.LogSink", SimpleNamespace(emit=lambda *_args, **_kwargs: None))
+        runtime = kernel.Runtime(
+            kernel.ServiceSpec(
+                "attestd",
+                ("/trusted/python",),
+                Path("/"),
+                (1110,),
+                listener_fd=listener.fileno(),
+            )
+        )
+        try:
+>           instance.start(runtime, 0)
+
+tests/unit/deploy/test_brain_image.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <deploy.router.supervisor.Supervisor object at 0x7417bcce08a0>
+runtime = Runtime(spec=ServiceSpec(name='attestd', argv=('/trusted/python',), cwd=PosixPath('/'), supplementary_groups=(1110,), ...hes=deque([])), child=None, state=<State.WAITING: 'WAITING'>, started=0, retry_at=0, kill_at=None, dropping_line=False)
+now = 0
+
+    def start(self, runtime: Runtime, now: int) -> None:
+        if os.geteuid() != 0:
+            raise SupervisorError("service launch root required")
+        if not hasattr(self, "services") or not hasattr(self, "helper_timeout_ns"):
+>           raise SupervisorError("initialized supervisor required")
+E           deploy.router.supervisor.SupervisorError: initialized supervisor required
+
+deploy/router/supervisor.py:1173: SupervisorError
+_ test_root_composer_publication_fences_listener_and_any_service_construction[False] _
+
+k = namespace(KeyPayload=<function test_root_composer_publication_fences_listener_and_any_service_construction.<locals>.<l...oot_composer_publication_fences_listener_and_any_service_construction.<locals>.forbidden_supervisor at 0x7417bcc99430>)
+declarations = Services(specs=(ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e', '-o', 'AllowUsers=deploy'), cwd=PosixPath...('/opt/brain-sb/1'), supplementary_groups=(1110,), nproc=128, listener_fd=None)), built_utc_ns=0, watchdog_poll_s=None)
+
+    def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+        """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+        require_root()
+        keys = k.KeyPayload(bytearray())
+        handles: list[kernel_types.SafeDirectory] = []
+        instance: kernel_types.Supervisor | None = None
+        listener: socket.socket | None = None
+        listener_identity: tuple[int, int] | None = None
+        try:
+            handles.extend(k.SafeDirectory(path, 0) for path in (RUN, BRAIN_LOGS, BRAIN_STATE))
+            run, logs, state = handles
+            specs: tuple[kernel_types.ServiceSpec, ...] = (
+                k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
+            )
+            build = 0
+            helper_cleanup_timeout_ms = None
+            if declarations is not None:
+                specs, build = declarations.specs, declarations.built_utc_ns
+                if (
+                    specs[0].name != "sshd"
+                    or specs[0].argv != _brain_ssh_argv()
+                    or declarations.watchdog_poll_s is not None
+                    or any(spec.name in {"core", "portal"} for spec in specs)
+                ):
+                    raise ImageError("IMAGE brain services refused")
+                if (
+                    sum(spec.name == "attestd" for spec in specs) != 1
+                    or sum(spec.name == "brain-helper" for spec in specs) != 1
+                ):
+                    raise ImageError("IMAGE attestd declaration required")
+                # Missing/unsafe protected inputs keep the exact SSH-only brain role.
+                # No default budget, helper or consumer is admitted by this fallback.
+                try:
+>                   specs, listener, listener_identity, helper_cleanup_timeout_ms = _brain_transport(
+                        specs
+                    )
+
+deploy/router/supervisor_image.py:1007: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+specs = (ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e', '-o', 'AllowUsers=deploy'), cwd=PosixPath('/'), suppleme.../1', '--listen-fd', '3'), cwd=PosixPath('/opt/brain-sb/1'), supplementary_groups=(1110,), nproc=128, listener_fd=None))
+
+    def _brain_transport(
+        specs: tuple[kernel_types.ServiceSpec, ...],
+    ) -> tuple[tuple[kernel_types.ServiceSpec, ...], socket.socket, tuple[int, int], int]:
+        helper = next(spec for spec in specs if spec.name == "brain-helper")
+        if helper.argv[-2:] != ("--ready-fd", "4"):
+            raise ImageError("IMAGE private helper channel required")
+        _RUNTIME_POLICY.publish()
+>       budget = getattr(_RUNTIME_POLICY.load(), "helper_cleanup_timeout_ms", None)
+                         ^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'types.SimpleNamespace' object has no attribute 'load'
+
+deploy/router/supervisor_image.py:956: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7417bccc4450>
+publication_refused = False
+
+    @pytest.mark.parametrize("publication_refused", [False, True])
+    def test_root_composer_publication_fences_listener_and_any_service_construction(
+        monkeypatch: pytest.MonkeyPatch,
+        publication_refused: bool,
+    ) -> None:
+        # Composition spies only: these make no native UID/custody/readiness assertion.
+        events: list[str] = []
+        trusted = image.BrainRelease(Path("/opt/brain-sb/1"), "1", 1, "a" * 64, "b" * 64)
+        declared = image.brain_services(
+            cast("image.Kernel", kernel),
+            image.ActiveRelease(Path("/release"), 0),
+            trusted,
+            (),
+        )
+    
+        def publish() -> Path:
+            events.append("publish")
+            if publication_refused:
+                raise policy.RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
+            return policy.PUBLIC_PATH
+    
+        def listener() -> None:
+            events.append("listener")
+            raise image.ImageError("synthetic post-publication fixture boundary")
+    
+        def forbidden_supervisor(*_args: object, **_kwargs: object) -> None:
+            raise AssertionError("fixture must stop before service construction")
+    
+        def directory(_path: Path, _uid: int) -> object:
+            return SimpleNamespace(close=lambda: events.append("directory close"))
+    
+        composition = SimpleNamespace(
+            KeyPayload=lambda _data: SimpleNamespace(close=lambda: events.append("keys close")),
+            SafeDirectory=directory,
+            ServiceSpec=kernel.ServiceSpec,
+            Supervisor=forbidden_supervisor,
+        )
+        monkeypatch.setattr(image, "require_root", lambda: events.append("root fence"))
+        monkeypatch.setattr(image, "_RUNTIME_POLICY", SimpleNamespace(publish=publish))
+        monkeypatch.setattr(image, "brain_listener", listener)
+        expected = policy.RuntimePolicyError if publication_refused else image.ImageError
+        with pytest.raises(expected):
+>           image.run_brain_services(cast("image.Kernel", composition), declared)
+
+tests/unit/deploy/test_brain_runtime_policy.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = namespace(KeyPayload=<function test_root_composer_publication_fences_listener_and_any_service_construction.<locals>.<l...oot_composer_publication_fences_listener_and_any_service_construction.<locals>.forbidden_supervisor at 0x7417bcc99430>)
+declarations = Services(specs=(ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e', '-o', 'AllowUsers=deploy'), cwd=PosixPath...('/opt/brain-sb/1'), supplementary_groups=(1110,), nproc=128, listener_fd=None)), built_utc_ns=0, watchdog_poll_s=None)
+
+    def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+        """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+        require_root()
+        keys = k.KeyPayload(bytearray())
+        handles: list[kernel_types.SafeDirectory] = []
+        instance: kernel_types.Supervisor | None = None
+        listener: socket.socket | None = None
+        listener_identity: tuple[int, int] | None = None
+        try:
+            handles.extend(k.SafeDirectory(path, 0) for path in (RUN, BRAIN_LOGS, BRAIN_STATE))
+            run, logs, state = handles
+            specs: tuple[kernel_types.ServiceSpec, ...] = (
+                k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
+            )
+            build = 0
+            helper_cleanup_timeout_ms = None
+            if declarations is not None:
+                specs, build = declarations.specs, declarations.built_utc_ns
+                if (
+                    specs[0].name != "sshd"
+                    or specs[0].argv != _brain_ssh_argv()
+                    or declarations.watchdog_poll_s is not None
+                    or any(spec.name in {"core", "portal"} for spec in specs)
+                ):
+                    raise ImageError("IMAGE brain services refused")
+                if (
+                    sum(spec.name == "attestd" for spec in specs) != 1
+                    or sum(spec.name == "brain-helper" for spec in specs) != 1
+                ):
+                    raise ImageError("IMAGE attestd declaration required")
+                # Missing/unsafe protected inputs keep the exact SSH-only brain role.
+                # No default budget, helper or consumer is admitted by this fallback.
+                try:
+                    specs, listener, listener_identity, helper_cleanup_timeout_ms = _brain_transport(
+                        specs
+                    )
+>               except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'
+
+deploy/router/supervisor_image.py:1010: AttributeError
+_ test_root_composer_publication_fences_listener_and_any_service_construction[True] _
+
+    def publish() -> Path:
+        events.append("publish")
+        if publication_refused:
+>           raise policy.RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
+E           deploy.router.brain_runtime_policy.RuntimePolicyError: RUNTIME_POLICY_EXISTING_MISMATCH
+
+tests/unit/deploy/test_brain_runtime_policy.py:245: RuntimePolicyError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7417bccc4e50>
+publication_refused = True
+
+    @pytest.mark.parametrize("publication_refused", [False, True])
+    def test_root_composer_publication_fences_listener_and_any_service_construction(
+        monkeypatch: pytest.MonkeyPatch,
+        publication_refused: bool,
+    ) -> None:
+        # Composition spies only: these make no native UID/custody/readiness assertion.
+        events: list[str] = []
+        trusted = image.BrainRelease(Path("/opt/brain-sb/1"), "1", 1, "a" * 64, "b" * 64)
+        declared = image.brain_services(
+            cast("image.Kernel", kernel),
+            image.ActiveRelease(Path("/release"), 0),
+            trusted,
+            (),
+        )
+    
+        def publish() -> Path:
+            events.append("publish")
+            if publication_refused:
+                raise policy.RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
+            return policy.PUBLIC_PATH
+    
+        def listener() -> None:
+            events.append("listener")
+            raise image.ImageError("synthetic post-publication fixture boundary")
+    
+        def forbidden_supervisor(*_args: object, **_kwargs: object) -> None:
+            raise AssertionError("fixture must stop before service construction")
+    
+        def directory(_path: Path, _uid: int) -> object:
+            return SimpleNamespace(close=lambda: events.append("directory close"))
+    
+        composition = SimpleNamespace(
+            KeyPayload=lambda _data: SimpleNamespace(close=lambda: events.append("keys close")),
+            SafeDirectory=directory,
+            ServiceSpec=kernel.ServiceSpec,
+            Supervisor=forbidden_supervisor,
+        )
+        monkeypatch.setattr(image, "require_root", lambda: events.append("root fence"))
+        monkeypatch.setattr(image, "_RUNTIME_POLICY", SimpleNamespace(publish=publish))
+        monkeypatch.setattr(image, "brain_listener", listener)
+        expected = policy.RuntimePolicyError if publication_refused else image.ImageError
+        with pytest.raises(expected):
+>           image.run_brain_services(cast("image.Kernel", composition), declared)
+
+tests/unit/deploy/test_brain_runtime_policy.py:269: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+k = namespace(KeyPayload=<function test_root_composer_publication_fences_listener_and_any_service_construction.<locals>.<l...oot_composer_publication_fences_listener_and_any_service_construction.<locals>.forbidden_supervisor at 0x7417bcbf6f00>)
+declarations = Services(specs=(ServiceSpec(name='sshd', argv=('/usr/sbin/sshd', '-D', '-e', '-o', 'AllowUsers=deploy'), cwd=PosixPath...('/opt/brain-sb/1'), supplementary_groups=(1110,), nproc=128, listener_fd=None)), built_utc_ns=0, watchdog_poll_s=None)
+
+    def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+        """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+        require_root()
+        keys = k.KeyPayload(bytearray())
+        handles: list[kernel_types.SafeDirectory] = []
+        instance: kernel_types.Supervisor | None = None
+        listener: socket.socket | None = None
+        listener_identity: tuple[int, int] | None = None
+        try:
+            handles.extend(k.SafeDirectory(path, 0) for path in (RUN, BRAIN_LOGS, BRAIN_STATE))
+            run, logs, state = handles
+            specs: tuple[kernel_types.ServiceSpec, ...] = (
+                k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
+            )
+            build = 0
+            helper_cleanup_timeout_ms = None
+            if declarations is not None:
+                specs, build = declarations.specs, declarations.built_utc_ns
+                if (
+                    specs[0].name != "sshd"
+                    or specs[0].argv != _brain_ssh_argv()
+                    or declarations.watchdog_poll_s is not None
+                    or any(spec.name in {"core", "portal"} for spec in specs)
+                ):
+                    raise ImageError("IMAGE brain services refused")
+                if (
+                    sum(spec.name == "attestd" for spec in specs) != 1
+                    or sum(spec.name == "brain-helper" for spec in specs) != 1
+                ):
+                    raise ImageError("IMAGE attestd declaration required")
+                # Missing/unsafe protected inputs keep the exact SSH-only brain role.
+                # No default budget, helper or consumer is admitted by this fallback.
+                try:
+                    specs, listener, listener_identity, helper_cleanup_timeout_ms = _brain_transport(
+                        specs
+                    )
+>               except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'
+
+deploy/router/supervisor_image.py:1010: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains
+FAILED tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe
+FAILED tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]
+FAILED tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]
+4 failed, 39 passed in 1.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T20:06:03.125994+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87116, "steps": {"snapshot": {"exit": 0, "seconds": 24.3, "tail": "{\"files\": 2018, \"directories\": 175, \"skipped\": 0}", "files": 2018, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 39}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains", "kind": "failed", "fingerprint": "2bba7eca1cdb29d5479fd394413bfa21d373270dd7cefb8ee438701a121e5754", "lines": ["E       AssertionError: assert ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3', '--ready-fd', '4') == ('/usr/local/bin/python3', '-I', '-B', '/usr/local/lib/trader-vps/brain_spawn_helper.py', '--serve', '--trusted-release', '/opt/brain-sb/1.2.3')", "E", "E         Left contains 2 more items, first extra item: '--ready-fd'", "E", "E         Full diff:", "E           (", "E               '/usr/local/bin/python3',", "E               '-I',", "E               '-B',", "E               '/usr/local/lib/trader-vps/brain_spawn_helper.py',", "E               '--serve',", "E               '--trusted-release',", "E               '/opt/brain-sb/1.2.3',", "E         +     '--ready-fd',", "E         +     '4',", "E           )"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe", "kind": "failed", "fingerprint": "2f1a53fe4191490e2e36adc1fb8462d3cbbee0a385ceb7faaa1694b84fcc6c65", "lines": ["E           deploy.router.supervisor.SupervisorError: initialized supervisor required"]}, {"id": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]", "kind": "failed", "fingerprint": "950e4bd35e85d632abe621c2c2b3ad2bb732d6d24dac6f06d65fac518410793e", "lines": ["E       AttributeError: 'types.SimpleNamespace' object has no attribute 'load'", "E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'"]}, {"id": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]", "kind": "failed", "fingerprint": "4f1d714225081db9cadb59aa9291e986cb8d93dca7080d7375e916ece0752cae", "lines": ["E           deploy.router.brain_runtime_policy.RuntimePolicyError: RUNTIME_POLICY_EXISTING_MISMATCH", "E               AttributeError: 'types.SimpleNamespace' object has no attribute 'RuntimePolicyError'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains
+  - failed: tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe
+  - failed: tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]
+  - failed: tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]
+RED P6-HELPER-GENERATION-OLD43-E524: pytest-B: 5 finding(s)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 from dataclasses import fields
 from typing import TYPE_CHECKING, cast
 
@@ -10,6 +11,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 import pytest
+from deploy.router import brain_release as release_producer
 
 from trader.sys.service import brain_installation as installation
 from trader_domain.brain_catalog import UID_OF, ProviderId
@@ -212,3 +214,54 @@ def test_missing_readonly_mount_refuses_before_any_projection_read(
     monkeypatch.setattr(installation, "_protected_projection", forbidden)
     with pytest.raises(installation.InstallationUnavailableError, match="SHARED_RO_MOUNT_REQUIRED"):
         installation.installed_specs(ManualClock(0), max_age_ms=300_000)
+
+
+def _projection_for_producer_slot(sv: str) -> dict[str, object]:
+    """Synthetic producer-shaped receipt DATA, never a signature/approval claim."""
+    value = _projection()
+    receipt = release_producer._canonical(
+        {
+            "format": 1,
+            "sv": sv,
+            "seq": 7,
+            "bundle_sha256": "a" * 64,
+            "table_sha256": "b" * 64,
+        }
+    )
+    digest = hashlib.sha256(receipt).hexdigest()
+    release = cast("dict[str, object]", value["release"])
+    release.update({"sv": sv, "receipt_sha256": digest})
+    for row in cast("list[dict[str, object]]", value["observations"]):
+        row.update({"sv": sv, "receipt_sha256": digest})
+    return value
+
+
+@pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "s" * 64, "1" + "v" * 63])
+def test_core_accepts_actual_release_producer_slot_grammar(sv: str) -> None:
+    # This exercises the real producer's closed statement codec, not a copied regex.
+    statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+    assert release_producer._statement(statement) == (sv, "a" * 64, 7)
+    result = installation.decode_specs(
+        canonical_bytes(_projection_for_producer_slot(sv)) + b"\n",
+        now_mono_ns=_NOW,
+        boot_id=_BOOT,
+        time_namespace=_TIME,
+        max_age_ms=300_000,
+    )
+    assert set(result) == {ProviderId.CLAUDE_CLI, ProviderId.CODEX_CLI}
+    assert all(spec.tree_sha256 == "d" * 64 for spec in result.values())
+
+
+@pytest.mark.parametrize("sv", ["../sv-1", "sv/1", "sv\\1", "/sv-1", "1" + "v" * 64])
+def test_core_rejects_slots_refused_by_actual_release_producer(sv: str) -> None:
+    statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+    with pytest.raises(release_producer.ReleaseError):
+        release_producer._statement(statement)
+    with pytest.raises(installation.InstallationUnavailableError):
+        installation.decode_specs(
+            canonical_bytes(_projection_for_producer_slot(sv)) + b"\n",
+            now_mono_ns=_NOW,
+            boot_id=_BOOT,
+            time_namespace=_TIME,
+            max_age_ms=300_000,
+        )

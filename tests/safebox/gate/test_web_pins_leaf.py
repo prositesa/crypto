@@ -454,6 +454,68 @@ def test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load() ->
     assert max(held[1:]) < 5_000_000
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="sbox runs on Linux; the yield waits there")
+@pytest.mark.usefixtures("earlier_garbage_collected")
+def test_a_reload_hands_the_gil_to_a_waiting_writer_at_its_yields() -> None:
+    """PC2-12: a write thread runs DURING a reload, not after it. The writer stands in for a
+    gate.write: each turn is a system call that releases the GIL and then needs it back. A yield
+    that does not block (os.sched_yield) let the decoder take the GIL back every time, so a write
+    waited out the whole exchangeInfo reload (SI5 Perf, 23-36 ms)."""
+    data = bench.exchange_info_document()
+    decoding = threading.Event()
+    finished = threading.Event()
+    turns: list[int] = []
+    yields: list[int] = []
+    read_end, write_end = os.pipe()
+
+    def writer() -> None:
+        while not finished.is_set():
+            os.write(write_end, b"x")
+            os.read(read_end, 1)
+            if decoding.is_set():
+                turns.append(1)
+
+    def pause() -> None:
+        yields.append(1)
+        decoder.yield_gil()
+
+    thread = threading.Thread(target=writer, name="writer")
+    previous = sys.getswitchinterval()
+    sys.setswitchinterval(0.001)  # as sbx sets it
+    thread.start()
+    try:
+        decoding.set()
+        decoder.decode_array(data, ("symbols",), frozenset({"symbol"}), pause=pause, reload=True)
+        decoding.clear()
+    finally:
+        finished.set()
+        thread.join(10)
+        sys.setswitchinterval(previous)
+        os.close(read_end)
+        os.close(write_end)
+    assert len(yields) > 20
+    assert len(turns) >= len(yields) // 4, (len(turns), len(yields))
+
+
+@pytest.mark.usefixtures("earlier_garbage_collected")
+def test_a_reload_freezes_its_new_table_before_collection_resumes() -> None:
+    """PC2-12 gc.freeze during a reload: the new table is frozen while collection is still off,
+    so the first collection after the reload does not scan it with the GIL held."""
+    data = bench.exchange_info_document(300)
+    gc.collect()
+    gc.freeze()
+    try:
+        before = gc.get_freeze_count()
+        rows = decoder.decode_array(
+            data, ("symbols",), frozenset({"symbol", "filters"}), pause=lambda: None, reload=True
+        )
+        assert len(rows) == 300
+        # every kept row holds a filters list, a tracked object: all of them are frozen now
+        assert gc.get_freeze_count() - before >= len(rows)
+    finally:
+        gc.unfreeze()
+
+
 @pytest.mark.parametrize(
     "data",
     [b'{"symbols":[{"a":1,"a":2}]}', b'{"symbols":[NaN]}', b'{"symbols":[1]}', b'{"x":[]}'],

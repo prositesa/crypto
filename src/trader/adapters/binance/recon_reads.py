@@ -4,22 +4,27 @@ Owner document: .cache/p5-design/PLAN.md 4.5 (the new signed reads, USD-M and th
     7.1 (authoritative reads per venue; push events are hints), 7.3 (UNKNOWN: a failed read is
     never "missing" or "flat"), E8, and AMENDMENT 5 section 2 ("Signed reads: gate.read, one
     call") and section 5 E8 ("signed reads go through gate.read by read_id or path, never naming
-    a WRITE row"). Shapes: research/binance.md BX-ORD-05, BX-ALG-07, BX-ACC-01..11 (the same
-    fields the Phase 2 parsers read; ``parse_account`` is reused for the account and
-    apiRestrictions answers).
+    a WRITE row"). Shapes: research/binance.md BX-ORD-05, BX-ALG-07, BX-ACC-01..11.
 
 Core never signs, never builds a URL, a query or a header and holds no key: each read is a
 ``GateReadRequest`` naming an allow-list READ row id (``SEGMENT_PROFILES``) with plain string
 parameters. sbox builds the GET, signs it and answers a ``GateOutcome``; this module classifies
-that evidence with the existing read classifier and parses an ACCEPTED body into the existing
-L0 native records. Nothing here can write: the class holds no gate.write client, needs no
-LiveLockOpen and never names a WRITE row.
+that evidence with the existing read classifier. An ACCEPTED body is parsed by the Phase 2
+parsers (``parse_orders``, ``parse_account``: one set of field rules for both the adapter and
+reconciliation) and the native model is then mapped to the L0 records (VenueOrder, VenueAlgo,
+VenuePosition, VenueBalance, VenueConfig). What is this module's own: the gate.read routing,
+the windows, the fills-to-orders join and the segment profile. Nothing here can write: the class
+holds no gate.write client, needs no LiveLockOpen and never names a WRITE row.
 
 A read the allow-list has no row for on a segment (the COIN-M algo-by-id, allAlgoOrders and the
 USD-M-only configuration reads) answers NOT_SENT ``read:no_row_on_segment`` with zero bytes; a
 window wider than the venue serves, or an answer of exactly ``limit`` rows (a partial page),
 answers NOT_SENT or INDETERMINATE so the caller splits the window: never a truncated "complete"
-result.
+result. sbox answers FAULT READ for any venue body over its gate.read cap
+(``READ_BODY_CAP_BYTES``), which core cannot tell from a transport fault, so every page limit is
+sized so that a FULL page of the largest documented row still fits under the cap: a window with
+more rows than one page then answers a full page, which is ``read:partial_page``, and the caller
+splits it, instead of the same window failing forever.
 """
 
 import itertools
@@ -39,8 +44,21 @@ from trader.adapters.base.sbox_verbs import (
 )
 from trader.adapters.binance.parse_account import (
     parse_account,
+    parse_account_config,
     parse_api_restrictions,
     parse_api_trading_status,
+    parse_balances,
+    parse_commission_rate,
+    parse_multi_assets_mode,
+    parse_position_mode,
+    parse_positions,
+    parse_symbol_configs,
+)
+from trader.adapters.binance.parse_orders import (
+    parse_algo_order,
+    parse_algo_orders,
+    parse_order,
+    parse_orders,
 )
 from trader.adapters.binance.parsing import (
     JsonError,
@@ -57,14 +75,14 @@ from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
 from trader_domain.exchange_models import (
     AccountSnapshot,
-    AlgoStatus,
+    AlgoOrder,
     ApiRestrictions,
     MarginType,
-    OrderStatus,
+    Order,
+    Position,
+    PositionSide,
 )
-from trader_domain.exchange_models import OrderType as AlgoType
 from trader_domain.exchange_models import Side as OrderSide
-from trader_domain.exchange_models import TimeInForce as Tif
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
 from trader_domain.exec_ids import Ownership, classify_client_id
 from trader_domain.guard_wire import (
@@ -105,6 +123,26 @@ SEVEN_DAYS_MS: Final = 7 * _DAY_MS
 JOIN_LOOKUPS_MAX: Final = 20
 """Fills whose order is outside the allOrders window are joined by single order reads, at most
 this many per call; more fails the read (fail closed, never an unowned fill)."""
+READ_BODY_CAP_BYTES: Final = 32_768
+"""sbox's cap on a gate.read venue body (trader_safebox.gate.server.RESPONSE_BODY_CAP_BYTES,
+pinned equal by a test): a longer answer comes back FAULT READ, never as data."""
+ORDER_ROW_BYTES: Final = 800
+"""The largest documented order row (allOrders, forceOrders; BX-ORD-05 with every field, a
+36-character client id and long numbers), with room for new fields."""
+ALGO_ROW_BYTES: Final = 1_000
+"""The largest documented algo row (allAlgoOrders; BX-ALG-07 with every field)."""
+TRADE_ROW_BYTES: Final = 450
+"""The largest documented userTrades row (USD-M and COIN-M fields)."""
+INCOME_ROW_BYTES: Final = 300
+"""The largest documented income row."""
+ORDER_PAGE: Final = 40
+"""allOrders and forceOrders page (both segments; COIN-M serves at most 100)."""
+ALGO_PAGE: Final = 30
+"""allAlgoOrders page (USD-M only)."""
+TRADE_PAGE: Final = 70
+"""userTrades page (both segments)."""
+INCOME_PAGE: Final = 100
+"""income page (both segments)."""
 _DECIMAL_TEXT: Final = re.compile(r"-?[0-9]{1,40}(?:\.[0-9]{1,40})?", re.ASCII)
 _LIQUIDATION_PREFIX: Final = "autoclose-"
 _ADL_PREFIX: Final = "adl_autoclose"
@@ -182,25 +220,22 @@ class SegmentProfile:
     """What differs between the two Binance segments for the signed reads (PLAN 4.5).
 
     ``coin`` marks COIN-M: contract quantities, positionRisk by marginAsset or pair (never by
-    symbol, so the reader filters), quantity-capped brackets (qtyCap, qtylFloor), no account
-    totals and no symbolConfig (leverage and margin type come from the positionRisk row)."""
+    symbol: the reader asks for the key's pair and filters), the notional named
+    ``notionalValue``, quantity-capped brackets (qtyCap, qtylFloor), no account totals and no
+    symbolConfig (leverage and margin type come from the positionRisk row)."""
 
     rows: Mapping[ReadName, str]
-    history_limit: int
     coin: bool
 
 
 SEGMENT_PROFILES: Final = MappingProxyType(
     {
-        ContractVenue.USD_M: SegmentProfile(MappingProxyType(_UM), 1000, coin=False),
-        ContractVenue.COIN_M: SegmentProfile(MappingProxyType(_CM), 100, coin=True),
+        ContractVenue.USD_M: SegmentProfile(MappingProxyType(_UM), coin=False),
+        ContractVenue.COIN_M: SegmentProfile(MappingProxyType(_CM), coin=True),
     }
 )
 """The allow-list READ row of every signed read per segment (trader_safebox allowlist
 binance.json); a pinned test checks each id is a READ row there and none is a WRITE row."""
-_TRADES_LIMIT: Final = 1000
-_INCOME_LIMIT: Final = 1000
-_FORCE_LIMIT: Final = 100
 
 
 class GateReader(Protocol):
@@ -299,22 +334,6 @@ def _req_text(obj: Mapping[str, object], key: str, where: str) -> str:
     return value
 
 
-def _opt_flag(obj: Mapping[str, object], key: str, where: str) -> bool | None:
-    value = obj.get(key)
-    if value is None:
-        return None
-    if not isinstance(value, bool):
-        raise ParseFailure(f"{where}.{key}", "not_a_boolean")
-    return value
-
-
-def _opt_time(obj: Mapping[str, object], key: str, where: str) -> int | None:
-    value = obj.get(key)
-    if value is None or (type(value) is int and value == 0):
-        return None
-    return integer_value(value, f"{where}.{key}")
-
-
 def _enum[E: StrEnum](kind: type[E], value: object, where: str) -> E:
     """A native enum member; unknown text is UNKNOWN (BX-DC-18), a non-text value fails."""
     if not isinstance(value, str) or not value:
@@ -325,18 +344,10 @@ def _enum[E: StrEnum](kind: type[E], value: object, where: str) -> E:
         return kind("UNKNOWN")
 
 
-def _opt_enum[E: StrEnum](kind: type[E], obj: Mapping[str, object], key: str) -> E | None:
-    value = optional(obj, key)
-    return None if value is None else _enum(kind, value, key)
-
-
-def _margin_type(value: object, where: str) -> MarginType:
-    if not isinstance(value, str):
-        raise ParseFailure(where, "not_text")
-    folded = value.strip().upper()
-    if folded == "CROSS":
-        return MarginType.CROSSED
-    return _enum(MarginType, folded, where)
+def _coin_pair(symbol: str) -> str | None:
+    """The COIN-M pair of a symbol (BTCUSD_PERP and BTCUSD_251226 are pair BTCUSD), or None."""
+    pair, separator, _ = symbol.partition("_")
+    return pair if separator and pair else None
 
 
 def native_ownership(client_id: str | None) -> Ownership:
@@ -451,88 +462,100 @@ class BinanceReconReads:
         if key is not None and (type(key) is not InstrumentKey or key.segment is not self._segment):
             raise ValueError("instrument key must belong to this reader's segment")
 
-    # -- row parsers ---------------------------------------------------------------------------
+    # -- the native models (Phase 2 parsers) mapped to the L0 records -------------------------
 
-    def _order(self, obj: Mapping[str, object], where: str) -> VenueOrder:
-        key = self._key(required(obj, "symbol"), f"{where}.symbol")
-        client_id = _opt_text(obj, "clientOrderId")
+    def _ctx(self) -> ParseContext:
+        return ParseContext(self._now_ns())
+
+    def _venue_order(self, order: Order) -> VenueOrder:
+        key = self._key(order.symbol, "order.symbol")
         return VenueOrder(
             scope=self._scope,
             key=key,
             family=self._family(key),
-            order_id=_id(obj, "orderId", where),
-            client_id=client_id,
-            side=_enum(OrderSide, required(obj, "side"), f"{where}.side"),
-            order_type=_enum(AlgoType, required(obj, "type"), f"{where}.type"),
-            status=_enum(OrderStatus, required(obj, "status"), f"{where}.status"),
-            quantity=_req_dec(obj, "origQty", where),
-            executed_quantity=_req_dec(obj, "executedQty", where),
-            price=_positive_or_none(_opt_dec(obj, "price", where)),
-            average_price=_positive_or_none(_opt_dec(obj, "avgPrice", where)),
-            tif=_opt_enum(Tif, obj, "timeInForce"),
-            good_till_date_ms=_opt_time(obj, "goodTillDate", where),
-            reduce_only=_opt_flag(obj, "reduceOnly", where),
-            update_time_ms=_opt_time(obj, "updateTime", where),
-            ownership=native_ownership(client_id),
+            order_id=str(order.order_id),
+            client_id=order.client_order_id,
+            side=order.side,
+            order_type=order.order_type,
+            status=order.status,
+            quantity=order.original_quantity,
+            executed_quantity=order.executed_quantity,
+            price=_positive_or_none(order.price),
+            average_price=_positive_or_none(order.average_price),
+            tif=order.time_in_force,
+            good_till_date_ms=order.good_till_date_ms,
+            reduce_only=order.reduce_only,
+            update_time_ms=order.update_time_ms or None,
+            ownership=native_ownership(order.client_order_id),
         )
 
-    def _algo(self, obj: Mapping[str, object], where: str) -> VenueAlgo:
-        key = self._key(required(obj, "symbol"), f"{where}.symbol")
-        client_id = _opt_text(obj, "clientAlgoId")
-        child = optional(obj, "actualOrderId")
-        child_id = None if child in (None, 0, "0") else str(integer_value(child, "actualOrderId"))
-        working = _opt_enum(ObservedWorkingType, obj, "workingType")
+    def _orders(self, raw: object, label: str) -> tuple[VenueOrder, ...]:
+        return tuple(
+            self._venue_order(order) for order in parse_orders(raw, self._ctx(), label=label)
+        )
+
+    def _venue_algo(self, algo: AlgoOrder) -> VenueAlgo:
+        """A closePosition order has no quantity (BX-ALG-06) and a trailing stop no trigger
+        price (BX-ALG-03): the parser's documented zero stays absent here, never a size."""
+        key = self._key(algo.symbol, "algo.symbol")
         return VenueAlgo(
             scope=self._scope,
             key=key,
             family=self._family(key),
-            algo_id=_id(obj, "algoId", where),
-            client_id=client_id,
-            child_order_id=child_id,
-            side=_enum(OrderSide, required(obj, "side"), f"{where}.side"),
-            algo_type=_enum(AlgoType, required(obj, "orderType"), f"{where}.orderType"),
-            status=_enum(AlgoStatus, required(obj, "algoStatus"), f"{where}.algoStatus"),
-            quantity=_opt_dec(obj, "quantity", where),
-            trigger_price=_positive_or_none(_opt_dec(obj, "triggerPrice", where)),
-            limit_price=_positive_or_none(_opt_dec(obj, "price", where)),
-            tif=_opt_enum(Tif, obj, "timeInForce"),
-            good_till_date_ms=_opt_time(obj, "goodTillDate", where),
-            working_type=ObservedWorkingType.UNKNOWN if working is None else working,
-            reduce_only=_opt_flag(obj, "reduceOnly", where),
-            close_position=_opt_flag(obj, "closePosition", where),
-            update_time_ms=_opt_time(obj, "updateTime", where),
-            ownership=native_ownership(client_id),
+            algo_id=str(algo.algo_id),
+            client_id=algo.client_algo_id,
+            child_order_id=None if algo.actual_order_id is None else str(algo.actual_order_id),
+            side=algo.side,
+            algo_type=algo.order_type,
+            status=algo.status,
+            quantity=None if algo.close_position and algo.quantity == 0 else algo.quantity,
+            trigger_price=_positive_or_none(algo.trigger_price),
+            limit_price=_positive_or_none(algo.price),
+            tif=algo.time_in_force,
+            good_till_date_ms=algo.good_till_date_ms,
+            working_type=algo.working_type or ObservedWorkingType.UNKNOWN,
+            reduce_only=algo.reduce_only,
+            close_position=algo.close_position,
+            update_time_ms=algo.update_time_ms or None,
+            ownership=native_ownership(algo.client_algo_id),
         )
 
-    def _position(self, obj: Mapping[str, object], where: str) -> VenuePosition:
-        key = self._key(required(obj, "symbol"), f"{where}.symbol")
+    def _algos(self, raw: object, label: str) -> tuple[VenueAlgo, ...]:
+        return tuple(
+            self._venue_algo(algo) for algo in parse_algo_orders(raw, self._ctx(), label=label)
+        )
+
+    def _venue_position(self, position: Position, where: str) -> VenuePosition:
+        key = self._key(position.symbol, f"{where}.symbol")
         listed = self._listing.get(key)
-        asset = _opt_text(obj, "marginAsset")
+        asset = position.margin_asset
         if asset is None and listed is not None:
             asset = listed.margin_asset
         if asset is None:
             raise ParseFailure(f"{where}.marginAsset", "missing")
-        side = _opt_text(obj, "positionSide")
-        if side not in (None, "BOTH"):
+        if position.position_side is not PositionSide.BOTH:
             raise ParseFailure(f"{where}.positionSide", "not_one_way")
-        raw_type = optional(obj, "marginType")
-        leverage = optional(obj, "leverage")
         return VenuePosition(
             scope=self._scope,
             key=key,
             family=self._family(key),
-            signed_quantity=_req_dec(obj, "positionAmt", where),
+            signed_quantity=position.position_amount,
             qty_unit=quantity_unit_of(self._segment),
-            entry_price=_opt_dec(obj, "entryPrice", where),
-            mark_price=_positive_or_none(_opt_dec(obj, "markPrice", where)),
-            liquidation_price=_opt_dec(obj, "liquidationPrice", where),
-            leverage=None if leverage is None else integer_value(leverage, f"{where}.leverage"),
-            margin_type=MarginType.UNKNOWN
-            if raw_type is None
-            else _margin_type(raw_type, f"{where}.marginType"),
+            entry_price=position.entry_price,
+            mark_price=_positive_or_none(position.mark_price),
+            liquidation_price=position.liquidation_price,
+            leverage=position.leverage,
+            margin_type=position.margin_type or MarginType.UNKNOWN,
             margin_asset=asset,
-            unrealized_pnl=_opt_dec(obj, "unRealizedProfit", where),
-            update_time_ms=_opt_time(obj, "updateTime", where),
+            unrealized_pnl=position.unrealized_pnl,
+            update_time_ms=position.update_time_ms or None,
+        )
+
+    def _positions(self, raw: object) -> tuple[VenuePosition, ...]:
+        notional_key = "notionalValue" if self._profile.coin else "notional"
+        found = parse_positions(raw, self._ctx(), notional_key=notional_key)
+        return tuple(
+            self._venue_position(row, f"positionRisk[{index}]") for index, row in enumerate(found)
         )
 
     def _fill(
@@ -559,32 +582,30 @@ class BinanceReconReads:
             ownership=native_ownership(client_id),
         )
 
-    def _forced_fill(self, obj: Mapping[str, object], where: str) -> VenueFill | None:
-        """A forceOrders row as the liquidation's own execution; an unexecuted row is none."""
-        executed = _req_dec(obj, "executedQty", where)
-        if executed <= 0:
+    def _forced_fill(self, order: Order) -> VenueFill | None:
+        """A forceOrders row (the same order object, BX-ORD-05) as the liquidation's own
+        execution; an unexecuted row is none."""
+        if order.executed_quantity <= 0:
             return None
-        client_id = _opt_text(obj, "clientOrderId")
-        ownership = native_ownership(client_id)
+        ownership = native_ownership(order.client_order_id)
         if ownership not in {
             Ownership.EXCHANGE_LIQUIDATION,
             Ownership.EXCHANGE_ADL,
             Ownership.EXCHANGE_SETTLEMENT,
         }:
             ownership = Ownership.EXCHANGE_LIQUIDATION  # every forceOrders row is the venue's
-        order_id = _id(obj, "orderId", where)
-        when = _opt_time(obj, "updateTime", where) or _opt_time(obj, "time", where)
-        if when is None:
-            raise ParseFailure(f"{where}.time", "missing")
+        when = order.update_time_ms or order.created_time_ms
+        if not when:
+            raise ParseFailure("forceOrders.time", "missing")
         return VenueFill(
             scope=self._scope,
-            key=self._key(required(obj, "symbol"), f"{where}.symbol"),
-            trade_id="force-" + order_id,
-            order_id=order_id,
-            client_id=client_id,
-            side=_enum(OrderSide, required(obj, "side"), f"{where}.side"),
-            quantity=executed,
-            price=_req_dec(obj, "avgPrice", where),
+            key=self._key(order.symbol, "forceOrders.symbol"),
+            trade_id=f"force-{order.order_id}",
+            order_id=str(order.order_id),
+            client_id=order.client_order_id,
+            side=order.side,
+            quantity=order.executed_quantity,
+            price=order.average_price,
             commission=None,
             commission_asset=None,
             realized_pnl=None,
@@ -657,7 +678,7 @@ class BinanceReconReads:
             ReadName.ORDER,
             params,
             deadline_ns,
-            lambda raw: self._order(as_object(raw, "order"), "order"),
+            lambda raw: self._venue_order(parse_order(raw, self._ctx())),
         )
         return VenueResult(outcome, order)
 
@@ -671,7 +692,7 @@ class BinanceReconReads:
             ReadName.ORDER,
             params,
             deadline_ns,
-            lambda raw: self._order(as_object(raw, "order"), "order"),
+            lambda raw: self._venue_order(parse_order(raw, self._ctx())),
         )
         return VenueResult(outcome, order)
 
@@ -684,22 +705,21 @@ class BinanceReconReads:
             ReadName.ALGO_ORDER,
             params,
             deadline_ns,
-            lambda raw: self._algo(as_object(raw, "algo"), "algo"),
+            lambda raw: self._venue_algo(parse_algo_order(raw, self._ctx())),
         )
         return VenueResult(outcome, algo)
 
     async def working_orders(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenueOrder, ...]]:
+        """openOrders; no page exists, so a key keeps the answer small (without one, an answer
+        over the gate.read cap is a read fault: read per key then)."""
         self._own_key(key)
         outcome, rows = await self._parsed(
             ReadName.OPEN_ORDERS,
             self._symbol_params(key),
             deadline_ns,
-            lambda raw: tuple(
-                self._order(row, f"openOrders[{i}]")
-                for i, row in enumerate(_rows(raw, "openOrders"))
-            ),
+            lambda raw: self._orders(raw, "openOrders"),
         )
         return _result(outcome, rows, "order_id")
 
@@ -711,27 +731,24 @@ class BinanceReconReads:
             ReadName.OPEN_ALGO_ORDERS,
             self._symbol_params(key),
             deadline_ns,
-            lambda raw: tuple(
-                self._algo(row, f"openAlgoOrders[{i}]")
-                for i, row in enumerate(_rows(raw, "openAlgoOrders"))
-            ),
+            lambda raw: self._algos(raw, "openAlgoOrders"),
         )
         return _result(outcome, rows, "algo_id")
+
+    def _position_params(self, key: InstrumentKey | None) -> dict[str, str]:
+        """USD-M by symbol; dapi positionRisk takes marginAsset or pair, never symbol, so a COIN-M
+        key asks for its pair (a few rows, not the whole listing) and the reader filters."""
+        if not self._profile.coin:
+            return self._symbol_params(key)
+        pair = None if key is None else _coin_pair(key.symbol)
+        return {} if pair is None else {"pair": pair}
 
     async def positions(
         self, key: InstrumentKey | None, *, deadline_ns: int
     ) -> VenueResult[tuple[VenuePosition, ...]]:
         self._own_key(key)
-        # dapi positionRisk takes marginAsset or pair, never symbol: read all, keep the key's row.
-        params = {} if self._profile.coin else self._symbol_params(key)
         outcome, rows = await self._parsed(
-            ReadName.POSITION_RISK,
-            params,
-            deadline_ns,
-            lambda raw: tuple(
-                self._position(row, f"positionRisk[{i}]")
-                for i, row in enumerate(_rows(raw, "positionRisk"))
-            ),
+            ReadName.POSITION_RISK, self._position_params(key), deadline_ns, self._positions
         )
         if rows is not None:
             if key is not None:
@@ -744,22 +761,17 @@ class BinanceReconReads:
 
     async def balances(self, *, deadline_ns: int) -> VenueResult[tuple[VenueBalance, ...]]:
         def parse(raw: object) -> tuple[VenueBalance, ...]:
-            result = []
-            for index, row in enumerate(_rows(raw, "balance")):
-                where = f"balance[{index}]"
-                result.append(
-                    VenueBalance(
-                        scope=self._scope,
-                        asset=_req_text(row, "asset", where),
-                        wallet_balance=_req_dec(row, "balance", where),
-                        available_balance=_opt_dec(row, "availableBalance", where),
-                        unrealized_pnl=_opt_dec(row, "crossUnPnl", where),
-                        update_time_ms=_opt_time(row, "updateTime", where),
-                    )
+            return tuple(
+                VenueBalance(
+                    scope=self._scope,
+                    asset=row.asset,
+                    wallet_balance=row.wallet_balance,
+                    available_balance=row.available_balance,
+                    unrealized_pnl=row.cross_unrealized_pnl,
+                    update_time_ms=row.update_time_ms or None,
                 )
-            if len({row.asset for row in result}) != len(result):
-                raise ParseFailure("balance", "duplicate_asset")
-            return tuple(result)
+                for row in parse_balances(raw)
+            )
 
         outcome, rows = await self._parsed(ReadName.BALANCE, {}, deadline_ns, parse)
         return VenueResult(outcome, rows)
@@ -777,22 +789,16 @@ class BinanceReconReads:
     async def _history_orders(
         self, key: InstrumentKey, since_ms: int, end_ms: int, deadline_ns: int
     ) -> tuple[ClassifiedOutcome, tuple[VenueOrder, ...] | None]:
-        limit = self._profile.history_limit
         params = {
             "symbol": key.symbol,
             "startTime": str(since_ms),
             "endTime": str(end_ms),
-            "limit": str(limit),
+            "limit": str(ORDER_PAGE),
         }
         outcome, rows = await self._parsed(
-            ReadName.ALL_ORDERS,
-            params,
-            deadline_ns,
-            lambda raw: tuple(
-                self._order(row, f"allOrders[{i}]") for i, row in enumerate(_rows(raw, "allOrders"))
-            ),
+            ReadName.ALL_ORDERS, params, deadline_ns, lambda raw: self._orders(raw, "allOrders")
         )
-        if rows is not None and len(rows) >= limit:
+        if rows is not None and len(rows) >= ORDER_PAGE:
             return _partial(), None
         return outcome, rows
 
@@ -823,23 +829,19 @@ class BinanceReconReads:
         end = self._window(since_ms, until_ms, SEVEN_DAYS_MS)
         if end is None:
             return VenueResult(_window_refused(), None)
-        limit = self._profile.history_limit
         params = {
             "symbol": key.symbol,
             "startTime": str(since_ms),
             "endTime": str(end),
-            "limit": str(limit),
+            "limit": str(ALGO_PAGE),
         }
         outcome, rows = await self._parsed(
             ReadName.ALL_ALGO_ORDERS,
             params,
             deadline_ns,
-            lambda raw: tuple(
-                self._algo(row, f"allAlgoOrders[{i}]")
-                for i, row in enumerate(_rows(raw, "allAlgoOrders"))
-            ),
+            lambda raw: self._algos(raw, "allAlgoOrders"),
         )
-        if rows is not None and len(rows) >= limit:
+        if rows is not None and len(rows) >= ALGO_PAGE:
             return VenueResult(_partial(), None)
         return _result(outcome, rows, "algo_id")
 
@@ -860,7 +862,7 @@ class BinanceReconReads:
             "symbol": key.symbol,
             "startTime": str(since_ms),
             "endTime": str(end),
-            "limit": str(_TRADES_LIMIT),
+            "limit": str(TRADE_PAGE),
         }
         outcome, raw = await self._get(ReadName.USER_TRADES, params, deadline_ns)
         if not outcome.data_trustworthy:
@@ -870,7 +872,7 @@ class BinanceReconReads:
             wanted = {_id(row, "orderId", f"userTrades[{i}]") for i, row in enumerate(rows)}
         except ParseFailure as error:
             return VenueResult(_parse_failed(error.location), None)
-        if len(rows) >= _TRADES_LIMIT:
+        if len(rows) >= TRADE_PAGE:
             return VenueResult(_partial(), None)
         owners: dict[str, str | None] = {}
         if wanted:
@@ -906,17 +908,24 @@ class BinanceReconReads:
         if end is None:
             return VenueResult(_window_refused(), None)
         params = {**self._symbol_params(key), "startTime": str(since_ms), "endTime": str(end)}
-        params["limit"] = str(_FORCE_LIMIT)
-
-        def parse(raw: object) -> tuple[VenueFill, ...]:
-            rows = _rows(raw, "forceOrders")
-            if len(rows) >= _FORCE_LIMIT:
-                raise ParseFailure("forceOrders", "partial_page")
-            found = (self._forced_fill(row, f"forceOrders[{i}]") for i, row in enumerate(rows))
-            return tuple(fill for fill in found if fill is not None)
-
-        outcome, rows = await self._parsed(ReadName.FORCE_ORDERS, params, deadline_ns, parse)
-        return _result(outcome, rows, "trade_id")
+        params["limit"] = str(ORDER_PAGE)
+        outcome, orders = await self._parsed(
+            ReadName.FORCE_ORDERS,
+            params,
+            deadline_ns,
+            lambda raw: parse_orders(raw, self._ctx(), label="forceOrders"),
+        )
+        if orders is None:
+            return VenueResult(outcome, None)
+        if len(orders) >= ORDER_PAGE:
+            return VenueResult(_partial(), None)
+        try:
+            found = (self._forced_fill(order) for order in orders)
+            fills = tuple(fill for fill in found if fill is not None)
+        except (ParseFailure, ValueError) as error:
+            location = error.location if isinstance(error, ParseFailure) else "model"
+            return VenueResult(_parse_failed(location), None)
+        return _result(outcome, fills, "trade_id")
 
     async def income_window(
         self, start_ms: int, end_ms: int, *, deadline_ns: int
@@ -927,13 +936,11 @@ class BinanceReconReads:
         params = {
             "startTime": str(start_ms),
             "endTime": str(end_ms),
-            "limit": str(_INCOME_LIMIT),
+            "limit": str(INCOME_PAGE),
         }
 
         def parse(raw: object) -> tuple[VenueIncome, ...]:
             rows = _rows(raw, "income")
-            if len(rows) >= _INCOME_LIMIT:
-                raise ParseFailure("income", "partial_page")
             result = []
             for index, row in enumerate(rows):
                 where = f"income[{index}]"
@@ -954,6 +961,8 @@ class BinanceReconReads:
             return tuple(result)
 
         outcome, rows = await self._parsed(ReadName.INCOME, params, deadline_ns, parse)
+        if rows is not None and len(rows) >= INCOME_PAGE:
+            return VenueResult(_partial(), None)
         if rows is not None and len({(r.transaction_id, r.income_type) for r in rows}) != len(rows):
             return VenueResult(_parse_failed("income.duplicate"), None)
         return VenueResult(outcome, rows)
@@ -978,15 +987,14 @@ class BinanceReconReads:
             return VenueResult(positions.outcome, config)
 
         def parse(raw: object) -> VenueConfig:
-            rows = [row for row in _rows(raw, "symbolConfig") if row.get("symbol") == key.symbol]
+            rows = [
+                row for row in parse_symbol_configs(raw, self._ctx()) if row.symbol == key.symbol
+            ]
             if len(rows) != 1:
                 raise ParseFailure("symbolConfig", "symbol_not_answered")
             (row,) = rows
             return self._config(
-                ConfigKind.SYMBOL_CONFIG,
-                key,
-                leverage=integer_value(required(row, "leverage"), "symbolConfig.leverage"),
-                margin_type=_margin_type(required(row, "marginType"), "symbolConfig.marginType"),
+                ConfigKind.SYMBOL_CONFIG, key, leverage=row.leverage, margin_type=row.margin_type
             )
 
         outcome, answered = await self._parsed(
@@ -994,51 +1002,37 @@ class BinanceReconReads:
         )
         return VenueResult(outcome, answered)
 
-    def _flag_config(
-        self, kind: ConfigKind, names: tuple[str, ...]
-    ) -> Callable[[object], VenueConfig]:
-        fields = {
-            "dualSidePosition": "dual_side_position",
-            "multiAssetsMargin": "multi_assets_margin",
-        }
-
-        def parse(raw: object) -> VenueConfig:
-            obj = as_object(raw, kind.value)
-            facts: dict[str, object] = {}
-            for name in names:
-                value = required(obj, name)
-                if not isinstance(value, bool):
-                    raise ParseFailure(name, "not_a_boolean")
-                facts[fields[name]] = value
-            return self._config(kind, None, **facts)
-
-        return parse
-
     async def account_config(self, *, deadline_ns: int) -> VenueResult[VenueConfig]:
-        outcome, config = await self._parsed(
-            ReadName.ACCOUNT_CONFIG,
-            {},
-            deadline_ns,
-            self._flag_config(ConfigKind.ACCOUNT_CONFIG, ("dualSidePosition", "multiAssetsMargin")),
-        )
+        def parse(raw: object) -> VenueConfig:
+            account = parse_account_config(raw)
+            return self._config(
+                ConfigKind.ACCOUNT_CONFIG,
+                None,
+                dual_side_position=account.dual_side_position,
+                multi_assets_margin=account.multi_assets_margin,
+            )
+
+        outcome, config = await self._parsed(ReadName.ACCOUNT_CONFIG, {}, deadline_ns, parse)
         return VenueResult(outcome, config)
 
     async def position_mode(self, *, deadline_ns: int) -> VenueResult[VenueConfig]:
-        outcome, config = await self._parsed(
-            ReadName.POSITION_SIDE_DUAL,
-            {},
-            deadline_ns,
-            self._flag_config(ConfigKind.POSITION_MODE, ("dualSidePosition",)),
-        )
+        def parse(raw: object) -> VenueConfig:
+            mode = parse_position_mode(raw)
+            return self._config(
+                ConfigKind.POSITION_MODE, None, dual_side_position=mode.dual_side_position
+            )
+
+        outcome, config = await self._parsed(ReadName.POSITION_SIDE_DUAL, {}, deadline_ns, parse)
         return VenueResult(outcome, config)
 
     async def asset_mode(self, *, deadline_ns: int) -> VenueResult[VenueConfig]:
-        outcome, config = await self._parsed(
-            ReadName.MULTI_ASSETS_MARGIN,
-            {},
-            deadline_ns,
-            self._flag_config(ConfigKind.ASSET_MODE, ("multiAssetsMargin",)),
-        )
+        def parse(raw: object) -> VenueConfig:
+            mode = parse_multi_assets_mode(raw)
+            return self._config(
+                ConfigKind.ASSET_MODE, None, multi_assets_margin=mode.multi_assets_margin
+            )
+
+        outcome, config = await self._parsed(ReadName.MULTI_ASSETS_MARGIN, {}, deadline_ns, parse)
         return VenueResult(outcome, config)
 
     async def trading_status(
@@ -1071,14 +1065,14 @@ class BinanceReconReads:
         self._own_key(key)
 
         def parse(raw: object) -> VenueConfig:
-            obj = as_object(raw, "commissionRate")
-            if obj.get("symbol") != key.symbol:
+            rate = parse_commission_rate(raw)
+            if rate.symbol != key.symbol:
                 raise ParseFailure("commissionRate.symbol", "symbol_not_answered")
             return self._config(
                 ConfigKind.COMMISSION,
                 key,
-                maker_commission=_req_dec(obj, "makerCommissionRate", "commissionRate"),
-                taker_commission=_req_dec(obj, "takerCommissionRate", "commissionRate"),
+                maker_commission=rate.maker_commission_rate,
+                taker_commission=rate.taker_commission_rate,
             )
 
         outcome, config = await self._parsed(

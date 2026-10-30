@@ -53,6 +53,10 @@ LISTEN_METHODS: Final = frozenset({"POST", "PUT"})
 KEEPALIVE_S: Final = 1_800
 """A Binance listenKey lapses after 60 minutes without a keepalive; sbox renews it every 30."""
 LISTEN_BODY_CAP: Final = 4_096
+USD_M_STREAM_PREFIX: Final = "/private/ws/"
+"""wss://fstream.binance.com/private/ws/<listenKey> (p5 PLAN E9, DOC)."""
+COIN_M_STREAM_PREFIX: Final = "/ws/"
+"""wss://dstream.binance.com/ws/<listenKey> (p5 PLAN E9, DOC)."""
 _LISTEN_KEY_RE: Final = re.compile(r"[A-Za-z0-9_-]{1,128}", re.ASCII)
 _API_KEY_HEADER: Final = "X-MBX-APIKEY"
 _OK: Final = 200
@@ -101,8 +105,12 @@ class ListenKey:
         return self._segment
 
     def stream_path(self) -> str:
-        """The user-stream path of the private session (websock.py) and nothing else."""
-        return "/ws/" + self._value
+        """The user-stream path of the private session (websock.py) and nothing else.
+
+        USD-M is ``/private/ws/<listenKey>`` (p5 PLAN E9, DOC: the old ``/ws`` path stopped
+        after 2026-04-23); COIN-M keeps ``/ws/<listenKey>`` (no ``/private`` route documented)."""
+        prefix = USD_M_STREAM_PREFIX if self._segment == "USD_M" else COIN_M_STREAM_PREFIX
+        return prefix + self._value
 
     def found_in(self, text: str) -> bool:
         """True when ``text`` holds this key (websock.py never relays such a frame)."""

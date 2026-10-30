@@ -26,6 +26,7 @@ from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public pytest fixture re-export requested by ownership contract.
 from tests.unit.service.test_brain_installation_factory import Log, _hello, _settings
+from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import provider_state_digest
@@ -295,6 +296,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
         journal = service.runtime.journal
         witness = FsyncWitness(service, files)
         monkeypatch.setattr(os, "fsync", witness.sync)
+        monkeypatch.setattr(journal_module, "_sync", witness.sync)
         monkeypatch.setattr(context, "_write_all", witness.write)
         try:
             assert type(service.admin) is BrainAdmin

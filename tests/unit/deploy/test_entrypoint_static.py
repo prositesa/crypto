@@ -112,6 +112,7 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "brain_root_policy.py",
         "brain_release.py",
         "brain_startup.py",
+        "brain_runtime_policy.py",
         "safe-box-wheels/",
         "safe-box-wheels/*.whl",
         "safe-box-wheels/safebox.lock",

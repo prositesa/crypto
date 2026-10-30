@@ -44,6 +44,7 @@ ROUTER_FILES: Final = (
     "bootstrap.toml",
     "brain_release.py",
     "brain_root_policy.py",
+    "brain_runtime_policy.py",
     "brain_spawn_helper.py",
     "brain_startup.py",
     "entrypoint.sh",

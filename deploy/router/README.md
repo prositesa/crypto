@@ -316,3 +316,27 @@ The log of every start prints the host key fingerprint: compare it on the first 
 No root login, no password, no sudo, no forwarding (see `sshd_config`); the protocol banner
 names the OpenSSH version only (`DebianBanner no`). `python3` is 3.14 (`/usr/local/bin`);
 Debian's own `python3.13` in `/usr/bin` is only there because npm needs it.
+
+## IMAGE transport policy (implementation waits)
+
+The root IMAGE publishes `brain.runtime-policy.v1` at the fixed
+`/run/brain/runtime-policy.json` before the attestd listener or children start.
+It is root:root 0444, single-link, under root:root 0711. SSH-only HELD startup
+does not publish it. Existing different or unsafe DATA is refused and preserved.
+The runner receives its five required flags from the same immutable policy;
+the VERSION wrapper forwards its three explicit budgets. SafeBox reads only the
+fixed protected file and projects its two attestd budgets, without importing
+IMAGE code or accepting a path, environment value or RPC policy.
+
+These are ROOT engineering implementation choices, not new user decisions:
+core frame 5000ms (existing source value), whole attest exchange 300000ms,
+cancel wait 30000ms, control queue 32, startup observation age 300000ms,
+attestd frame 5000ms, helper cleanup wait 120000ms, VERSION result 10000ms,
+VERSION handoff frame 5000ms and VERSION cleanup wait 120000ms. Wait expiry
+does not certify completed cleanup; missing real evidence stays HELD.
+
+HUMAN call counts, model selection, cadence, C9 role limits, UID/sandbox policy
+and sign-in TTL are unchanged. The local 600s plan versus current CALL path
+ceiling of 300s remains explicit unqualified scope debt. Policy DATA alone
+supplies no charter, account binding, attestation ACK or READY. Actual model
+selection/helper readiness and RuntimeInputs composition remain required.

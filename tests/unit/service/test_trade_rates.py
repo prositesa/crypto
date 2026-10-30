@@ -11,9 +11,14 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from trader.adapters.binance.budget import WeightBudget
-from trader.adapters.binance.trade_endpoints import WRITE_TABLE, WRITE_WEIGHTS, row_for
+from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
 from trader.execution.rate import RateGovernor, VenueRatePolicy
-from trader.sys.service.trade_rates import GovernorRateSource, RatePermit, TradeRateError
+from trader.sys.service.trade_rates import (
+    WRITE_WEIGHTS,
+    GovernorRateSource,
+    RatePermit,
+    TradeRateError,
+)
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import (

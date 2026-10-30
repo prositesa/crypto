@@ -1008,7 +1008,11 @@ class Skip:
 
 
 def name_reason(name: str, *, memory: bool = False) -> str | None:
-    """Why a file name is not taken (secret name, suffix, transcript), or None."""
+    """Why a file name is not taken (unsafe, secret name, suffix, transcript), or None."""
+    # A copied worktree holds a regular FILE named ".git" (its gitdir pointer). Taken, its state
+    # path would fail ``Folder.local`` and stop the whole state round, so it is skipped here.
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     lower = name.lower()
     if any(fnmatch.fnmatchcase(lower, pattern) for pattern in SECRET_NAMES):
         return "secret name"
@@ -1046,12 +1050,15 @@ def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
 
 
 def dir_reason(name: str, *, top_of_cache: bool) -> str | None:
-    """Why a directory is never mirrored (a secret directory, an excluded one), or None."""
+    """Why a directory is never mirrored (a secret directory, an excluded one, an unsafe name), or
+    None."""
     lower = name.lower()
     if lower in SECRET_DIRS:
         return "secret directory"
     if lower in EXCLUDED_DIRS or (top_of_cache and CACHE_TOP_EXCLUDED.match(lower) is not None):
         return "excluded directory"
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     return None
 
 
@@ -2263,7 +2270,13 @@ def scan_state(ctx: Context, base: Base, *, store: bool) -> Scan:
         if io_path(folder.root, windows=ctx.windows).is_dir():
             walk_folder(folder, walk, windows=ctx.windows)
     remote_versions = remote.versions(lambda path: owned(path) and path not in blocked)
-    unblocked = {key: value for key, value in base.entries.items() if key not in blocked}
+    # An unsafe base path (an older filter took a copied worktree's ".git" file; git never
+    # stored it in the state) is in neither side: it is dropped, so the next base forgets it.
+    unblocked = {
+        key: value
+        for key, value in base.entries.items()
+        if key not in blocked and not unsafe_path(key)
+    }
     # A base the remote history no longer holds is not a common ancestor: without one, a
     # difference is a conflict (both kept), never an overwrite or a trash move.
     in_history, extra_parent = base_in_history(ctx, base, remote)

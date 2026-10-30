@@ -34,12 +34,25 @@ One submit (P5 section 2 steps 3-7):
    answer the E2 machine cannot settle, stays SENT for reconciliation (UNKNOWN_OUTCOME with the
    cid); a REST answer that the E2 machine settles is committed by the OMS (ACKED) or by the
    native outcome publisher (REJECTED/CANCELED/EXPIRED/UNKNOWN). Nothing is retried here.
+
+TWAP (P5 E14, books in exec.twap.books only, composed through the optional ``twap`` port,
+trader.execution.tools.TwapRunner): inside the admission, step 3 asks the port for a schedule
+of the planned entry. With slices, the stored request is slice 0's (the same key, an
+exec_plan.slice_request of the planned request) and the admission's TX1 commits it: the
+admission reserves the whole approval once and slice 0's row is committed under it. The port's
+SliceReservation then commits every later slice row under that reservation, never above the
+approval. Each later slice runs through ``dispatch_slice``: the SAME stored-request helper,
+per-instrument lock, dispatcher, O2 and OMS steps and the SAME in-flight flag that refuses
+``resume``. A stored slice-0 row makes the intent a DUPLICATE, so a restart never re-slices.
 """
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
+from functools import partial
 from typing import Final, Protocol
 
 from trader.execution.dispatch import (
@@ -73,7 +86,7 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
-from trader_domain.exec_plan import PlanFacts, Refusal, plan_dispatch
+from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice, plan_dispatch
 from trader_domain.guard_wire import GateOrigin, encode
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -238,11 +251,87 @@ class OutcomePublisher(Protocol):
     ) -> OrderOutcomeTransition: ...
 
 
+class SliceAdmission(Protocol):
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        """TX1 of one later slice row under its intent's reservation; None once committed."""
+        ...
+
+
+class SliceSender(Protocol):
+    async def dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport: ...
+
+
+class TwapResult(Protocol):
+    @property
+    def report(self) -> ExecutionReport:
+        """The whole schedule's verified report (the intent's answer to the caller)."""
+        ...
+
+
+class TwapPort(Protocol):
+    """P5 E14 TWAP (trader.execution.tools.TwapRunner); the engine branches to it inside its
+    admission and sends every slice itself."""
+
+    def applies(self, approved: ApprovedOrderIntent) -> bool:
+        """True only for a book in exec.twap.books (never LIVE)."""
+        ...
+
+    async def schedule(
+        self,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        *,
+        deadline_ns: int,
+    ) -> tuple[TwapSlice, ...] | Refusal | None:
+        """The slices of this approval, None when it is sent whole, or the refusal."""
+        ...
+
+    def shape(
+        self,
+        approved: ApprovedOrderIntent,
+        planned: OrderRequest,
+        quantity: Decimal,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> OrderRequest | Refusal:
+        """One slice of a planned request, capped and never above the planned quantity."""
+        ...
+
+    def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceAdmission:
+        """The later slices' TX1 under the reservation the admission made with ``first``."""
+        ...
+
+    async def run(
+        self,
+        sender: SliceSender,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        *,
+        first: ExecutionReport,
+        handoff_ns: int,
+    ) -> TwapResult:
+        """Settle slice 0 (``first``) and send the rest through ``sender``."""
+        ...
+
+
+_Shaped = tuple[OrderRequest, tuple[TwapSlice, ...]] | RiskCode
+_Shape = Callable[[OrderRequest, InstrumentRiskSpec, PlanFacts], Awaitable[_Shaped]]
+
+
 @dataclass(frozen=True, slots=True)
 class _Stored:
     request: OrderRequest
     record: DispatchRecord
     bounds: AcceptanceBounds
+    slices: tuple[TwapSlice, ...] = ()
 
 
 class ExecEngine:
@@ -265,6 +354,7 @@ class ExecEngine:
         intake: IntentIntake,
         timing: ExecTiming,
         boot_id: str,
+        twap: TwapPort | None = None,
     ) -> None:
         if (
             type(intake) is not IntentIntake
@@ -295,6 +385,9 @@ class ExecEngine:
         # core keeps it), so it never decides which rows resume may settle.
         self._submitted = False
         self._locks: dict[InstrumentKey, asyncio.Lock] = {}
+        self._twap = twap
+        # The SliceAdmission of each schedule this instance admitted, while its run lasts.
+        self._reservations: dict[str, SliceAdmission] = {}
 
     @property
     def bounds(self) -> AcceptanceBounds:
@@ -322,10 +415,12 @@ class ExecEngine:
             raise ExecEngineError("EXEC_ENTRY_INTENT_REQUIRED")
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        handoff_ns = deadline_ns - self._now()
         key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         lock = self._locks.setdefault(InstrumentKey(intent.venue, intent.symbol), asyncio.Lock())
         async with lock:
             if self._journal.dispatch_state(key) is not None:
+                # A stored slice-0 row included: a TWAP is never re-sliced after a restart.
                 return ExecutionReport(
                     key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
                 )
@@ -354,12 +449,107 @@ class ExecEngine:
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
                     )
-                stored = await self._stored(intent, approved, key, deadline_ns)
+                stored = await self._stored(
+                    GateOrigin(intent.origin.value),
+                    approved,
+                    key,
+                    deadline_ns,
+                    partial(self._entry_request, approved, deadline_ns),
+                )
                 if isinstance(stored, RiskCode):
                     return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
                 code = admitted.commit(stored.record)
                 if code is not None:
                     return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
+                if stored.slices:
+                    # The admission reserved the whole approval with slice 0's row; every later
+                    # slice row is committed under that reservation, never above it.
+                    self._reservations[key.intent_id] = self._twap_port().reservation(
+                        approved, stored.record
+                    )
+            first = await self._handoff(stored)
+        if not stored.slices:
+            return first
+        return await self._schedule(approved, stored.slices, first, handoff_ns)
+
+    def _twap_port(self) -> TwapPort:
+        twap = self._twap
+        if twap is None:
+            raise ExecEngineError("EXEC_TWAP_NOT_COMPOSED")
+        return twap
+
+    async def _schedule(
+        self,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        first: ExecutionReport,
+        handoff_ns: int,
+    ) -> ExecutionReport:
+        """The admitted schedule's later slices, each through ``dispatch_slice``; slice 0 is
+        ``first``. The reservation ends with the run: no slice is committed after it."""
+        try:
+            result = await self._twap_port().run(
+                self, approved, slices, first=first, handoff_ns=max(handoff_ns, 1)
+            )
+        finally:
+            self._reservations.pop(approved.intent_id, None)
+        report = result.report
+        if type(report) is not ExecutionReport or report.intent_id != approved.intent_id:
+            raise ExecEngineError("EXEC_TWAP_REPORT_REFUSED")
+        return report
+
+    async def dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport:
+        """One later slice of a schedule this instance admitted (the TwapPort's SliceSender).
+
+        The same steps as ``submit`` after its admission: the per-instrument lock, the duplicate
+        check, the stored request (the slice of a fresh plan), TX1 under the admitted
+        reservation, one dispatch and the OMS outcome. It sets the in-flight flag, so
+        ``resume`` is refused while a slice may be in flight. Nothing is retried.
+        """
+        self._submitted = True
+        twap = self._twap
+        if (
+            twap is None
+            or type(approved) is not ApprovedOrderIntent
+            or type(key) is not DispatchKey
+            or key.intent_id != approved.intent_id
+            or key.purpose is not DispatchPurpose.PRIMARY
+            or key.attempt != 0
+            or key.slice < 1
+            or approved.provenance is None
+            or not twap.applies(approved)
+        ):
+            raise ExecEngineError("EXEC_SLICE_BINDING_REFUSED")
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        origin = GateOrigin(approved.provenance.origin.value)
+        lock = self._locks.setdefault(
+            InstrumentKey(approved.venue, approved.symbol), asyncio.Lock()
+        )
+        async with lock:
+            if self._journal.dispatch_state(key) is not None:
+                return ExecutionReport(
+                    key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
+                )
+            reservation = self._reservations.get(key.intent_id)
+            if reservation is None:
+                # Only a run this instance admitted sends a slice: a restart never re-slices.
+                raise ExecEngineError("EXEC_SLICE_NOT_ADMITTED")
+            stored = await self._stored(
+                origin, approved, key, deadline_ns, partial(self._slice, twap, approved, quantity)
+            )
+            if isinstance(stored, RiskCode):
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+            code = reservation.commit(stored.record)
+            if code is not None:
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
             return await self._handoff(stored)
 
     async def _preconditions(self, intent: TradeIntent) -> ApprovedOrderIntent | RiskCode:
@@ -383,13 +573,58 @@ class ExecEngine:
             prior = await self._intake.recheck(prior, occupancy)
         return _answered(prior)
 
+    async def _entry_request(
+        self,
+        approved: ApprovedOrderIntent,
+        deadline_ns: int,
+        planned: OrderRequest,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> _Shaped:
+        """The whole entry's request (identity), or slice 0 of the TWAP port's schedule."""
+        twap = self._twap
+        if twap is None or not twap.applies(approved):
+            return planned, ()
+        slices = await twap.schedule(approved, spec, facts, deadline_ns=deadline_ns)
+        if slices is None:
+            return planned, ()
+        if isinstance(slices, Refusal):
+            return slices.code
+        if (
+            type(slices) is not tuple
+            or not slices
+            or any(type(item) is not TwapSlice for item in slices)
+            or slices[0].key != planned.dispatch_key
+        ):
+            raise ExecEngineError("EXEC_TWAP_SCHEDULE_REFUSED")
+        shaped = twap.shape(approved, planned, slices[0].quantity, spec, facts)
+        if isinstance(shaped, Refusal):
+            return shaped.code
+        return shaped, slices
+
+    async def _slice(
+        self,
+        twap: TwapPort,
+        approved: ApprovedOrderIntent,
+        quantity: Decimal,
+        planned: OrderRequest,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> _Shaped:
+        shaped = twap.shape(approved, planned, quantity, spec, facts)
+        return shaped.code if isinstance(shaped, Refusal) else (shaped, ())
+
     async def _stored(
         self,
-        intent: TradeIntent,
+        origin: GateOrigin,
         approved: ApprovedOrderIntent,
         key: DispatchKey,
         deadline_ns: int,
+        shape: _Shape,
     ) -> _Stored | RiskCode:
+        """The ONE stored-request step of a whole entry and of every TWAP slice: K3, the fresh
+        plan of ``key``, the request ``shape`` gives (identity, or a slice), its wire build and
+        its dispatch row."""
         bounds = self._bounds
         uncertainty = self._uncertainty.uncertainty_ns()
         # K3: no entry is stored while the clock is untrusted or beyond the bounded cap.
@@ -408,7 +643,12 @@ class ExecEngine:
         planned = plan_dispatch(approved, spec, facts)
         if isinstance(planned, Refusal):
             return planned.code
-        request = planned.request
+        shaped = await shape(planned.request, spec, facts)
+        if isinstance(shaped, RiskCode):
+            return shaped
+        request, slices = shaped
+        if type(request) is not OrderRequest or request.dispatch_key != key:
+            raise ExecEngineError("EXEC_SHAPE_KEY_REFUSED")
         row = self._row(WriteOperation.ORDER_NEW, request.scope.segment)
         try:
             wire = build_write_request(
@@ -435,7 +675,7 @@ class ExecEngine:
             side=request.side,
             quantity=request.quantity,
             reduce_only=request.reduce_only,
-            origin=GateOrigin(intent.origin.value),
+            origin=origin,
             trade_id=None,
             safety_exit=False,
             journal_source="DB",
@@ -445,7 +685,7 @@ class ExecEngine:
             tx2_boot_id=self._boot_id,
             sign_ts_ms=None,
         )
-        return _Stored(request, record, bounds)
+        return _Stored(request, record, bounds, slices)
 
     async def _handoff(self, stored: _Stored) -> ExecutionReport:
         record = stored.record
@@ -483,8 +723,8 @@ class ExecEngine:
     async def resume(self) -> tuple[ExecutionReport, ...]:
         """Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2
         "restart finds no tx2"). It runs at start, before this instance's first submit, and is
-        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit began, because a row of THIS instance
-        may then be in flight.
+        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit or a TWAP slice began, because a row of
+        THIS instance may then be in flight.
 
         Before the first submit no row is in flight: the instance that stored it is gone (the
         Store has one writer process), whether the kernel boot changed (a host reboot) or not

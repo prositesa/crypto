@@ -99,7 +99,7 @@ class WriterInstanceLock:
             return False
         if not self._lock.verify_still_held():
             self._lock.release()
-            return False
+            raise OSError("the instance lock is not provably held")
         return True
 
     def release(self) -> None:

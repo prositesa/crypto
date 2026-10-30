@@ -144,6 +144,20 @@ def test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_so
     assert not [line for line in lines if line.get("event") == "emergency_note"]
 
 
+def test_a_lock_that_is_not_provably_held_is_lock_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bootstrap, core_db = _setup(tmp_path, with_ec=True)
+    monkeypatch.setattr(WriterLock, "verify_still_held", lambda _self: False)
+    code, lines = _run(bootstrap)
+    final = _final(lines)
+    assert final["result"] == "LOCK_UNAVAILABLE"
+    assert final["exit_state"] == "HALTED"
+    assert code == EXIT_TEMPORARY
+    assert not [line for line in lines if line.get("event") == "emergency_note"]
+    assert not core_db.exists()
+
+
 def test_while_emergency_mode_holds_the_flock_core_cannot_start(tmp_path: Path) -> None:
     _bootstrap, core_db = _setup(tmp_path, with_ec=False)
     emergency = WriterInstanceLock(core_db, ManualClock(NOW), Immediate())

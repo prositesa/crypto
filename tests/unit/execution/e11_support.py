@@ -373,8 +373,10 @@ class SimAdmission:
     @asynccontextmanager
     async def admit(self, intent: TradeIntent) -> AsyncIterator["SimAdmitted"]:
         self.admits.append(intent.intent_id)
-        approved = self.override.get(intent.intent_id, _APPROVALS[intent.intent_id])
-        yield SimAdmitted(self, None if self.refusal is not None else approved)
+        approved = None
+        if self.refusal is None:
+            approved = self.override.get(intent.intent_id) or _APPROVALS[intent.intent_id]
+        yield SimAdmitted(self, approved)
 
 
 @dataclass

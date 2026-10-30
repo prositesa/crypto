@@ -245,32 +245,65 @@ def test_root_composer_publication_fences_listener_and_any_service_construction(
             raise policy.RuntimePolicyError("RUNTIME_POLICY_EXISTING_MISMATCH")
         return policy.PUBLIC_PATH
 
+    def load() -> policy.RuntimePolicy:
+        events.append("load")
+        return policy.defaults()
+
     def listener() -> None:
         events.append("listener")
         raise image.ImageError("synthetic post-publication fixture boundary")
 
-    def forbidden_supervisor(*_args: object, **_kwargs: object) -> None:
-        raise AssertionError("fixture must stop before service construction")
+    def ssh_control(group: int) -> None:
+        assert group == image.SUPCTL_GID
+        events.append("SSH control")
+
+    def ssh_only(specs: tuple[kernel.ServiceSpec, ...], **kwargs: object) -> object:
+        # Expected protected-policy/listener refusal now preserves only the
+        # exact Deploy SSH service. No brain consumer or default budget is used.
+        assert specs == (kernel.ServiceSpec("sshd", image._brain_ssh_argv(), Path("/")),)
+        assert specs[0].listener_fd is None
+        assert kwargs["helper_cleanup_timeout_ms"] is None
+        assert kwargs["heartbeat"] is None
+        assert kwargs["build_utc_ns"] == 0
+        assert kwargs["watchdog_poll_s"] is None
+        events.append("SSH construction")
+        return SimpleNamespace(
+            listen=ssh_control,
+            serve=lambda: events.append("SSH serve"),
+            close=lambda: events.append("supervisor close"),
+        )
 
     def directory(_path: Path, _uid: int) -> object:
-        return SimpleNamespace(close=lambda: events.append("directory close"))
+        return SimpleNamespace(
+            close=lambda: events.append("directory close"),
+            write=lambda *_args: events.append("pid record"),
+        )
 
     composition = SimpleNamespace(
         KeyPayload=lambda _data: SimpleNamespace(close=lambda: events.append("keys close")),
         SafeDirectory=directory,
         ServiceSpec=kernel.ServiceSpec,
-        Supervisor=forbidden_supervisor,
+        NativeClock=lambda: None,
+        LogSink=lambda *_args: None,
+        Supervisor=ssh_only,
     )
     monkeypatch.setattr(image, "require_root", lambda: events.append("root fence"))
-    monkeypatch.setattr(image, "_RUNTIME_POLICY", SimpleNamespace(publish=publish))
+    monkeypatch.setattr(
+        image,
+        "_RUNTIME_POLICY",
+        SimpleNamespace(publish=publish, load=load, RuntimePolicyError=policy.RuntimePolicyError),
+    )
     monkeypatch.setattr(image, "brain_listener", listener)
-    expected = policy.RuntimePolicyError if publication_refused else image.ImageError
-    with pytest.raises(expected):
-        image.run_brain_services(cast("image.Kernel", composition), declared)
+    image.run_brain_services(cast("image.Kernel", composition), declared)
     assert events == [
         "root fence",
         "publish",
-        *([] if publication_refused else ["listener"]),
+        *([] if publication_refused else ["load", "listener"]),
+        "pid record",
+        "SSH construction",
+        "SSH control",
+        "SSH serve",
+        "supervisor close",
         "keys close",
         "directory close",
         "directory close",

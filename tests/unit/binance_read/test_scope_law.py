@@ -229,8 +229,9 @@ E8_ALLOWED_FINDINGS = MappingProxyType(
                 for finding in (f"method {method}", f"path {path}")
             )
         ),
-        # PLAN E8: the face's own client ids and newOrderRespType RESULT for MARKET/IOC/FOK.
-        "trade_face.py": ("text newClientOrderId", "text newOrderRespType"),
+        # PLAN E8 / E11 M1: the request parameters (client ids, newOrderRespType) are built by the one
+        # shared builder trader_domain.binance_write (PR #52), so the face itself names none of them.
+        "trade_face.py": (),
     }
 )
 
@@ -597,11 +598,11 @@ E8_FACE_PATH = PACKAGE_DIRECTORY / "trade_face.py"
 E8_FACE_IMPORT_USES = frozenset(
     {
         ("asyncio", "timeout"),  # the deadline of the face's pre-RPC preparation, no connection
-        ("fractions", "Fraction"),  # the integer test of a COIN-M contract quantity
-        ("hashlib", "sha256"),  # the digest binding the wire to its durable row; not a signature
+        # fractions and hashlib left the face with PR #52: the quantity test and the wire digest live
+        # in the shared builder trader_domain.binance_write, which every caller uses.
     }
 )
-"""The one name the E8 trade face (PLAN task E8) takes from each root beyond the global list."""
+"""The one name the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
 E8_FACE_EXTRA_ROOTS = frozenset(root for root, _ in E8_FACE_IMPORT_USES)
 
 
@@ -764,7 +765,7 @@ def test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root() -
 # --- the E8 face grant is exact: three names, one file, nothing hidden beside it -----------------
 
 
-def test_the_actual_face_takes_exactly_the_three_named_names_and_gets_the_grant() -> None:
+def test_the_actual_face_takes_exactly_its_named_names_and_gets_the_grant() -> None:
     source = E8_FACE_PATH.read_text(encoding="utf-8")
     assert not E8_FACE_EXTRA_ROOTS & ALLOWED_IMPORT_ROOTS
     assert imported_roots(source) - ALLOWED_IMPORT_ROOTS == E8_FACE_EXTRA_ROOTS

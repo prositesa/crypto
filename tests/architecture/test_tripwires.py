@@ -55,7 +55,13 @@ from tests.architecture.rules.scope_kr import (
     PINNED_KR_STREAM,
     pinned_kraken_stream_grants,
 )
-from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
+from tests.architecture.rules.scope_mv import (
+    MV_GRANTS,
+    MV_PACKAGES,
+    MV_PLAN,
+    PINNED_MV_RESTRICTED,
+    pinned_mv_stream_grants,
+)
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_GATE_STREAM,
     PINNED_SB_RESTRICTED,
@@ -356,6 +362,7 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
+        + pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -1089,6 +1096,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
     safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+    safe_box += pinned_mv_stream_grants()  # MV17/MV18: the write tables' identity-pinned rows
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)

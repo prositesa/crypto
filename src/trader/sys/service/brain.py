@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING, Protocol
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
-from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.agent.brain.runtime import BrainRuntime, CoreInvocationProducer, RuntimeRefusedError
 from trader.config.brain_keys import PACK_BAR_KEYS
 from trader.config.secret_scan import looks_like_secret
 from trader.marketdata.events import MarketEventKind
@@ -257,8 +257,15 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
     try:
         packs = PackStore(_private_child(brain_directory, "packs"))
         runtime = BrainRuntime(
-            journal, clock, policy, SPECS, models, prompt_guard=looks_like_secret, charter_hash=None
+            journal,
+            clock,
+            policy,
+            SPECS,
+            models,
+            prompt_guard=looks_like_secret,
+            charter_hash=None,
         )
+        runtime.bind_invocations(CoreInvocationProducer(journal, clock))
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)

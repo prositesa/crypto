@@ -31,12 +31,14 @@ from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_an
 from trader_domain.brain_catalog import Role, TermsStatus
 from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
 from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_invocation import InvocationKind, invocation_id_of
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
 from trader_domain.brain_records import (
     AbortReason,
     AdminVerb,
     AiCallRecord,
     AiDispatchRecord,
+    AiInvocationRecord,
     BrainAdminRecord,
     CalibrationSnapshotRecord,
     CandidateRecord,
@@ -64,7 +66,13 @@ from trader_domain.brain_records import (
     WeightSnapshotRecord,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
-from trader_domain.brain_wire import BrainCallResult, CallOutcome, CallPurpose, CallUsage
+from trader_domain.brain_wire import (
+    BrainCallResult,
+    CallOutcome,
+    CallPurpose,
+    CallUsage,
+    InvocationMetadataV1,
+)
 from trader_domain.market_quality import VerdictStatus
 
 AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
@@ -306,6 +314,29 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
             state=CycleFinishState.INCOMPLETE,
             requests=(),
             prediction_ids=(),
+        )
+    )
+    records.append(
+        AiInvocationRecord(
+            at_utc_ns=AT_NS,
+            request_id=FORECAST_REQUEST,
+            context=InvocationMetadataV1(
+                v=1,
+                provider_id=P.CLAUDE_CLI,
+                runner_uid=1131,
+                start_nonce="0" * 32,
+                call_id=invocation_id_of(EMPTY_SHA, OTHER_SHA, InvocationKind.FORECASTER),
+                episode_id=None,
+                kind=InvocationKind.FORECASTER,
+                probe_only=False,
+                request_sha256=OTHER_SHA,
+                dispatch_record_hash=EMPTY_SHA,
+                scope_record_hash=OTHER_SHA,
+                issued_utc_ns=AT_NS,
+                deadline_utc_ns=AT_NS + 100_000_000_000,
+                output_schema_id="brain.forecast.v1",
+                schema_sha256=OTHER_SHA,
+            ),
         )
     )
     return {record.kind: record for record in records}

@@ -26,28 +26,49 @@ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import ForecastRoute
 from trader.agent.brain.settings import BrainSettings
+from trader_domain.brain_canary import canary_schema_bytes
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
-from trader_domain.brain_outputs import Abstain, Parsed
+from trader_domain.brain_invocation import (
+    INVOCATION_ROLES,
+    INVOCATION_SCHEMAS,
+    PROBE_INVOCATION_KINDS,
+    InvocationIntent,
+    InvocationKind,
+    invocation_id_of,
+)
+from trader_domain.brain_outputs import Abstain, Parsed, schema_bytes
 from trader_domain.brain_records import (
     AiCallRecord,
     AiDispatchRecord,
+    AiInvocationRecord,
+    CandidateRecord,
     CheckStatus,
+    CycleAbortedRecord,
+    CycleFinishedRecord,
+    CycleStartedRecord,
+    CycleStartedRecordV2,
+    DecisionRecord,
     DisabledReason,
+    GateVerdict,
+    JournalEntry,
     ProviderBookState,
     ProviderStateRecord,
     SecurityEventKind,
     SecurityEventRecord,
+    read_entry,
 )
 from trader_domain.brain_specs import ProviderSpec, model_accepted, paste_code_accepted
 from trader_domain.brain_wire import (
     SIGNIN_FINAL_STATES,
     BrainCallRequest,
     BrainCallResult,
+    BrainInvocationV1,
     BrainReason,
     CallCancel,
     CallOutcome,
     CallPurpose,
+    InvocationMetadataV1,
     LinkFrame,
     LinkVerb,
     ProviderStatusReport,
@@ -59,6 +80,7 @@ from trader_domain.brain_wire import (
     SignInState,
     SignOut,
     StateEffect,
+    request_sha256,
 )
 from trader_domain.brain_work import DispatchBindingV2, WorkGraphV1, validate_dispatch_binding
 from trader_domain.canonical_json import canonical_sha256, loads_strict
@@ -108,6 +130,7 @@ class BrainJob:
     attempt: int
     pack: EvidencePack | None
     probe_echo: str | None
+    invocation: InvocationIntent | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -167,6 +190,212 @@ def _request(value: object) -> BrainCallRequest:
     )
 
 
+class CoreInvocationProducer:
+    """Core-owned durable invocation producer over the existing native journal.
+
+    Production composition supplies this concrete owner, not a readiness flag.
+    It adds no account/retry/budget authority and cannot manufacture a candidate,
+    cycle or completed call. Its journal context is not proof of transport auth.
+    """
+
+    def __init__(self, journal: BrainJournal, clock: Clock) -> None:
+        if type(journal) is not BrainJournal:
+            raise RuntimeRefusedError("CORE_INVOCATION_OWNER_REQUIRED")
+        self.journal, self.clock = journal, clock
+
+    def _entries(self) -> tuple[JournalEntry, ...]:
+        return tuple(read_entry(entry.line()) for entry in self.journal.replay())
+
+    @staticmethod
+    def _intent(job: BrainJob) -> InvocationIntent:
+        intent = job.invocation
+        if type(intent) is not InvocationIntent:
+            raise RuntimeRefusedError("EXPLICIT_INVOCATION_REQUIRED")
+        intent.__post_init__()
+        request = _request(job.request)
+        if (
+            request.role not in INVOCATION_ROLES[intent.kind]
+            or request.output_schema_id != INVOCATION_SCHEMAS[intent.kind]
+            or (request.purpose is CallPurpose.PROBE) != intent.probe_only
+        ):
+            raise RuntimeRefusedError("INVOCATION_INTENT_REFUSED")
+        # STATUS/VERSION are local startup probes, never budgeted canary jobs.
+        # Their actual producer belongs to the runner's startup owner.
+        if intent.kind in {InvocationKind.STATUS, InvocationKind.VERSION}:
+            raise RuntimeRefusedError("STARTUP_PROBE_OWNER_REQUIRED")
+        return intent
+
+    def _scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str | None:
+        intent, request = self._intent(job), job.request
+        if intent.kind in PROBE_INVOCATION_KINDS:
+            if job.episode_id is not None or job.symbol is not None or job.round_no:
+                raise RuntimeRefusedError("PROBE_SCOPE_REFUSED")
+            return None
+        if any(
+            type(entry.record) is CycleAbortedRecord and entry.record.cycle_id == request.cycle_id
+            for entry in entries
+        ):
+            raise RuntimeRefusedError("INVOCATION_SCOPE_CLOSED")
+        if intent.kind is InvocationKind.FORECASTER:
+            return self._cycle_scope(job, entries)
+        candidates = [
+            entry
+            for entry in entries
+            if type(entry.record) is CandidateRecord
+            and entry.record.episode_id == job.episode_id
+            and entry.record.verdict is GateVerdict.CANDIDATE
+        ]
+        if job.episode_id is None or len(candidates) != 1:
+            raise RuntimeRefusedError("DURABLE_CANDIDATE_REQUIRED")
+        candidate = candidates[0].record
+        if type(candidate) is not CandidateRecord:
+            raise RuntimeRefusedError("DURABLE_CANDIDATE_REQUIRED")
+        if (
+            (candidate.cycle_id, candidate.symbol, candidate.pack_ref)
+            != (request.cycle_id, job.symbol, request.pack_ref)
+            or candidate.at_utc_ns > self.clock.now_utc_ns()
+            or any(
+                type(entry.record) is DecisionRecord and entry.record.episode_id == job.episode_id
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("INVOCATION_EPISODE_REFUSED")
+        return candidates[0].record_hash
+
+    def _cycle_scope(self, job: BrainJob, entries: tuple[JournalEntry, ...]) -> str:
+        request = job.request
+        starts = [
+            entry
+            for entry in entries
+            if type(entry.record) in {CycleStartedRecord, CycleStartedRecordV2}
+            and getattr(entry.record, "cycle_id", None) == request.cycle_id
+        ]
+        if len(starts) != 1:
+            raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
+        start = starts[0].record
+        if not isinstance(start, (CycleStartedRecord, CycleStartedRecordV2)):
+            raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
+        if (
+            job.episode_id is not None
+            or job.symbol is not None
+            or job.round_no
+            or start.pack_sha256 != request.pack_sha256
+            or job.provider_id not in start.providers
+            or start.at_utc_ns > self.clock.now_utc_ns()
+            or any(
+                type(entry.record) is CycleFinishedRecord
+                and entry.record.cycle_id == request.cycle_id
+                for entry in entries
+            )
+        ):
+            raise RuntimeRefusedError("INVOCATION_CYCLE_REFUSED")
+        return starts[0].record_hash
+
+    def check(self, job: BrainJob) -> None:
+        """Validate explicit intent and real lifecycle BEFORE the unchanged debit."""
+        self._scope(job, self._entries())
+
+    @staticmethod
+    def _debit_holds(job: BrainJob, session: Session, debit: AiDispatchRecord) -> None:
+        request = _request(job.request)
+        expected = (
+            request.request_id,
+            request.cycle_id,
+            job.episode_id,
+            job.symbol,
+            job.provider_id,
+            request.account_id,
+            request.model_id,
+            request.role,
+            request.purpose,
+            job.round_no,
+            job.attempt,
+            request.output_schema_id,
+            request.pack_sha256,
+            request.pack_ref,
+            canonical_sha256((request.system_text, request.user_text)),
+            request.deadline_utc_ns,
+        )
+        actual = (
+            debit.request_id,
+            debit.cycle_id,
+            debit.episode_id,
+            debit.symbol,
+            debit.provider_id,
+            debit.account_id,
+            debit.model_id,
+            debit.role,
+            debit.purpose,
+            debit.round_no,
+            debit.attempt,
+            debit.output_schema_id,
+            debit.pack_sha256,
+            debit.pack_ref,
+            debit.prompt_sha256,
+            debit.deadline_utc_ns,
+        )
+        if (
+            type(session) is not Session
+            or session.provider_id is not job.provider_id
+            or session.peer_uid != RUNNER_UID_OF[job.provider_id]
+            or session.hello.provider_id is not job.provider_id
+            or actual != expected
+        ):
+            raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
+
+    def produce(
+        self, job: BrainJob, session: Session, debit: AiDispatchRecord
+    ) -> BrainInvocationV1:
+        """Fsync context after its debit; an uncertain delivery never mints a second id."""
+        self._debit_holds(job, session, debit)
+        entries = self._entries()
+        scope = self._scope(job, entries)
+        matches = [
+            entry
+            for entry in entries
+            if type(entry.record) is AiDispatchRecord and entry.record == debit
+        ]
+        if len(matches) != 1 or any(
+            type(entry.record) is AiInvocationRecord and entry.record.request_id == debit.request_id
+            for entry in entries
+        ):
+            raise RuntimeRefusedError("DURABLE_INVOCATION_DEBIT_REQUIRED")
+        intent = self._intent(job)
+        request = _request(job.request)
+        digest, debit_hash = request_sha256(request), matches[0].record_hash
+        schema = (
+            canary_schema_bytes()
+            if intent.kind is InvocationKind.PROBE
+            else schema_bytes(request.output_schema_id)
+        )
+        context = InvocationMetadataV1(
+            v=1,
+            provider_id=job.provider_id,
+            runner_uid=session.peer_uid,
+            start_nonce=session.hello.start_nonce,
+            call_id=invocation_id_of(debit_hash, digest, intent.kind),
+            episode_id=job.episode_id,
+            kind=intent.kind,
+            probe_only=intent.probe_only,
+            request_sha256=digest,
+            dispatch_record_hash=debit_hash,
+            scope_record_hash=scope,
+            issued_utc_ns=self.clock.now_utc_ns(),
+            deadline_utc_ns=request.deadline_utc_ns,
+            output_schema_id=request.output_schema_id,
+            schema_sha256=canonical_sha256(loads_strict(schema)),
+        )
+        frame = BrainInvocationV1(
+            context=context, request=request, output_schema_json=schema.decode("ascii")
+        )
+        self.journal.append(
+            AiInvocationRecord(
+                at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
+            )
+        )
+        return frame
+
+
 class BrainRuntime:
     def __init__(
         self,
@@ -186,6 +415,7 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
         self.journal, self.clock, self.settings = journal, clock, settings
+        self._invocations: CoreInvocationProducer | None = None
         self.book = ProviderBook(journal)
         self.budget = CallBudget(journal, clock, settings)
         self._specs, self._models = dict(specs), dict(models)
@@ -202,6 +432,21 @@ class BrainRuntime:
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._broken = False
+
+    def bind_invocations(self, producer: CoreInvocationProducer) -> None:
+        """One concrete production owner, before any session, queue or runtime starts."""
+        if (
+            type(producer) is not CoreInvocationProducer
+            or producer.journal is not self.journal
+            or producer.clock is not self.clock
+            or self._invocations is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CORE_INVOCATION_OWNER_REQUIRED")
+        self._invocations = producer
 
     @property
     def available(self) -> bool:
@@ -613,6 +858,7 @@ class BrainRuntime:
             job.attempt,
             job.pack,
             job.probe_echo,
+            job.invocation,
         )
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
         queued = _Queued(held, future)
@@ -714,6 +960,8 @@ class BrainRuntime:
             context_sha256=context,
             deadline_utc_ns=request.deadline_utc_ns,
         )
+        if self._invocations is not None:
+            self._invocations.check(job)
         return session, debit, check
 
     def _eligible_state(self, provider: ProviderId, account_id: str) -> None:
@@ -787,7 +1035,15 @@ class BrainRuntime:
                 if request.purpose is CallPurpose.PROBE
                 else LinkVerb.CALL_REQUEST
             )
-            await session.channel.send(LinkFrame(verb, request))
+            frame = (
+                LinkFrame(verb, request)
+                if self._invocations is None
+                else LinkFrame(
+                    LinkVerb.CALL_INVOKE,
+                    self._invocations.produce(queued.job, session, debit),
+                )
+            )
+            await session.channel.send(frame)
         except (OSError, RuntimeError, TimeoutError):
             # No fabricated result/refund: keep uncertain debit and slot through its deadline.
             self._refuse(queued, "DELIVERY_UNCERTAIN")

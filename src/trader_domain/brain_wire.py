@@ -58,7 +58,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Final, Self
+from typing import Annotated, Final, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import (
@@ -71,15 +71,17 @@ from pydantic import (
     StrictInt,
     StrictStr,
     ValidationError,
+    field_validator,
     model_validator,
 )
 from pydantic_core import PydanticCustomError
 
-from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_catalog import UID_OF, ProviderId, Role
 from trader_domain.brain_ids import (
     MAX_INT64,
     AccountId,
     CycleId,
+    EpisodeId,
     ModelId,
     PackRef,
     RequestId,
@@ -87,7 +89,19 @@ from trader_domain.brain_ids import (
     SignInSessionId,
     pack_ref_of,
 )
-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_domain.brain_invocation import (
+    INVOCATION_ROLES,
+    INVOCATION_SCHEMAS,
+    PROBE_INVOCATION_KINDS,
+    InvocationKind,
+    invocation_id_of,
+)
+from trader_domain.canonical_json import (
+    CanonicalJsonError,
+    canonical_bytes,
+    canonical_sha256,
+    loads_strict,
+)
 from trader_domain.exchange_models import to_decimal
 
 WIRE_VERSION: Final = 1
@@ -300,6 +314,7 @@ class LinkVerb(StrEnum):
     SIGNOUT = "signout"
     ACCOUNT_CHECK = "account.check"
     PROBE_CANARY = "probe.canary"
+    CALL_INVOKE = "call.invoke.v1"
 
 
 LINK_VERBS_TO_CORE: Final = frozenset(
@@ -322,6 +337,7 @@ LINK_VERBS_TO_RUNNER: Final = frozenset(
         LinkVerb.SIGNOUT,
         LinkVerb.ACCOUNT_CHECK,
         LinkVerb.PROBE_CANARY,
+        LinkVerb.CALL_INVOKE,
     }
 )
 """The verbs core sends and a runner accepts."""
@@ -591,6 +607,153 @@ class BrainCallRequest(WireModel):
         return self
 
 
+InvocationCallId = Annotated[StrictStr, Field(pattern=r"^cal_[0-9A-HJKMNP-TV-Z]{26}$")]
+
+
+def request_sha256(request: BrainCallRequest) -> str:
+    """Digest the exact native request, revalidating unsafe/mutated frozen models."""
+    if type(request) is not BrainCallRequest:
+        raise ValueError("native request required")
+    fields = {name: getattr(request, name) for name in BrainCallRequest.model_fields}
+    native = BrainCallRequest.model_validate(fields, strict=True)
+    return canonical_sha256(native.model_dump(mode="python", warnings="error"))
+
+
+class InvocationMetadataV1(WireModel):
+    """Durable dispatch identity, with no prompt or credential bytes.
+
+    These are data checks. Only the existing authenticated Core connection may
+    deliver this context; neither this model nor its probe flag proves a peer.
+    """
+
+    v: Literal[1]
+    provider_id: ProviderId
+    runner_uid: Annotated[StrictInt, Field(ge=0, le=2**32 - 1)]
+    start_nonce: StartNonce
+    call_id: InvocationCallId
+    episode_id: EpisodeId | None
+    kind: InvocationKind
+    probe_only: StrictBool
+    request_sha256: Sha256Hex
+    dispatch_record_hash: Sha256Hex
+    scope_record_hash: Sha256Hex | None
+    issued_utc_ns: UtcNs
+    deadline_utc_ns: UtcNs
+    output_schema_id: SchemaId
+    schema_sha256: Sha256Hex | None
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native invocation version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.runner_uid != UID_OF[self.provider_id] + 30:
+            raise ValueError("invocation runner binding differs")
+        if self.call_id != invocation_id_of(
+            self.dispatch_record_hash, self.request_sha256, self.kind
+        ):
+            raise ValueError("invocation call identity differs")
+        probe = self.kind in PROBE_INVOCATION_KINDS
+        if self.probe_only != probe or (probe and self.episode_id is not None):
+            raise ValueError("probe scope differs")
+        discussion = self.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER}
+        if discussion != (self.episode_id is not None):
+            raise ValueError("discussion episode required exactly for a discussion")
+        if not probe and self.scope_record_hash is None:
+            raise ValueError("durable decision scope required")
+        if probe and self.scope_record_hash is not None:
+            raise ValueError("a probe has no decision scope")
+        if self.output_schema_id != INVOCATION_SCHEMAS[self.kind]:
+            raise ValueError("invocation schema id differs")
+        without_schema = self.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
+        if without_schema != (self.schema_sha256 is None):
+            raise ValueError("invocation schema presence differs")
+        if self.deadline_utc_ns < self.issued_utc_ns:
+            raise ValueError("invocation deadline elapsed")
+        return self
+
+
+class BrainInvocationV1(WireModel):
+    """One composite, versioned request/context frame; no pairing by arrival order.
+
+    Old readers refuse the new verb. Legacy request/result bodies keep exactly
+    their original fields. Schema bytes and every request field are digest-bound.
+    """
+
+    context: InvocationMetadataV1
+    request: BrainCallRequest = Field(repr=False)
+    output_schema_json: (
+        Annotated[StrictStr, AfterValidator(_utf8_capped(32 * 1024, non_empty=True))] | None
+    ) = Field(repr=False)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        context, request = self.context, self.request
+        if request_sha256(request) != context.request_sha256:
+            raise ValueError("invocation request digest differs")
+        if (
+            request.deadline_utc_ns != context.deadline_utc_ns
+            or request.output_schema_id != context.output_schema_id
+            or request.role not in INVOCATION_ROLES[context.kind]
+            or (request.purpose is CallPurpose.PROBE) != context.probe_only
+        ):
+            raise ValueError("invocation request context differs")
+        if (self.output_schema_json is None) != (context.schema_sha256 is None):
+            raise ValueError("invocation schema presence differs")
+        if self.output_schema_json is not None:
+            data = self.output_schema_json.encode("ascii")
+            parsed = loads_strict(data)
+            if type(parsed) is not dict or canonical_bytes(parsed) != data:
+                raise ValueError("invocation schema must be a canonical object")
+            if hashlib.sha256(data).hexdigest() != context.schema_sha256:
+                raise ValueError("invocation schema digest differs")
+        return self
+
+
+class InvocationReplayGuard:
+    """Deny-only pairing/replay checks AFTER native Core-link authentication.
+
+    A fresh guard belongs to one HELLO nonce. It grants no authentication and
+    cannot be used to bypass BrainLinkClient's kernel/connection/ACK checks.
+    """
+
+    def __init__(self, hello: RunnerHello, runner_uid: int) -> None:
+        if type(hello) is not RunnerHello or type(runner_uid) is not int:
+            raise ValueError("native runner context required")
+        self._hello = RunnerHello.model_validate(
+            {name: getattr(hello, name) for name in RunnerHello.model_fields}, strict=True
+        )
+        if runner_uid != UID_OF[hello.provider_id] + 30:
+            raise ValueError("runner uid differs")
+        self._uid = runner_uid
+        self._seen_calls: set[str] = set()
+        self._seen_requests: set[str] = set()
+        self._last: int | None = None
+
+    def take(self, invocation: BrainInvocationV1, now_utc_ns: int) -> BrainInvocationV1:
+        if type(invocation) is not BrainInvocationV1 or type(now_utc_ns) is not int:
+            raise ValueError("native invocation and clock required")
+        native = BrainInvocationV1.model_validate_json(invocation.model_dump_json(warnings="error"))
+        context = native.context
+        if (
+            (context.provider_id, context.runner_uid, context.start_nonce)
+            != (self._hello.provider_id, self._uid, self._hello.start_nonce)
+            or not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns
+            or (self._last is not None and now_utc_ns < self._last)
+            or context.call_id in self._seen_calls
+            or native.request.request_id in self._seen_requests
+        ):
+            raise ValueError("invocation binding, time or replay refused")
+        self._seen_calls.add(context.call_id)
+        self._seen_requests.add(native.request.request_id)
+        self._last = now_utc_ns
+        return native
+
+
 class CallCancel(WireModel):
     """``call.cancel``: stop that call; its result, if any, ends CANCELLED."""
 
@@ -647,6 +810,7 @@ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
         LinkVerb.SIGNOUT: SignOut,
         LinkVerb.ACCOUNT_CHECK: AccountCheck,
         LinkVerb.PROBE_CANARY: BrainCallRequest,
+        LinkVerb.CALL_INVOKE: BrainInvocationV1,
     }
 )
 """The body model of every verb."""

@@ -1,0 +1,52 @@
+{
+ "label": "P6-B10-BRAIN-HEALTH-STATIC-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit"
+ ],
+ "started_utc": "2026-10-30T20:56:12.889169+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62292,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.9,
+   "tail": "{\"files\": 2021, \"directories\": 175, \"skipped\": 0}",
+   "files": 2021,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 2.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+      "kind": "failed",
+      "fingerprint": "bdbe85d83345f6b46da811aaab705ebfebab6e563415a911196a05ae2b231cca",
+      "lines": [
+       "E           assert 'No new image build' in '# L9/B10 image source0.2.1 (not built or accepted)\\n\\nThis local source integrates the frozen stdlib supervisor while retaining the0.1.2\\nPID1 shell, strict SSH validation, base digest, packages and Node/npm environment.\\nBuild context is the new directory produced by `scripts/deploy/build_image_context.py`\\nfrom a frozen tracked snapshot and the four ex"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

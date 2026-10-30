@@ -1,0 +1,75 @@
+{
+  "head": "72010256aef5d9f3f2f0e8cdbf851e1fed4c3708",
+  "archive_sha256": "29930087108883cf2c65074bb2eb114edc6d99c97422ee0244af13a520d48019",
+  "file_count": 2019,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-MODEL-FREE-FENCE-IMAGE1-720",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\native-fence-fixture-720\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-MODEL-FREE-FENCE-IMAGE1-720",
+    "--",
+    "tests/unit/deploy/test_brain_version_startup.py::test_model_free_apis_require_real_root_before_any_release_read[image]"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 35.582940399996005,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-MODEL-FREE-FENCE-IMAGE1-720",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T21:02:06.589815+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 66356,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.7,
+        "tail": "{\"files\": 2019, \"directories\": 175, \"skipped\": 0}",
+        "files": 2019,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "f2b713d50a8d1b9a7a9f7c3524506c344b23f061a9dcaa20dedd04693aa744f3"
+}

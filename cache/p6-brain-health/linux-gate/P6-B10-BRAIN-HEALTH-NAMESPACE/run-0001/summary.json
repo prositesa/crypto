@@ -1,0 +1,32 @@
+{
+ "label": "P6-B10-BRAIN-HEALTH-NAMESPACE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T20:53:28.821246+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55664,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.4,
+   "tail": "{\"files\": 2021, \"directories\": 175, \"skipped\": 0}",
+   "files": 2021,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.0,
+   "tail": "shebang-not-executable: Shebang is present but file is not executable\n --> deploy/router/supervisor_image.py:1:1\n  |\n1 | #!/usr/local/bin/python3 -I\n  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2 | # Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.\n3 | \"\"\"L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.\n  |\n\nFound 1 error."
+  }
+ }
+}

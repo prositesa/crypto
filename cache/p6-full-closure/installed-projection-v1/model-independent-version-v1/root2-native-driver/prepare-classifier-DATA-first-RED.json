@@ -1,0 +1,6 @@
+{
+  "cause": "Isolated eval generator resolves names in globals; first test supplied DATA as locals and raised NameError before any runner/native/Docker execution.",
+  "classification": "CACHE_DATA_HARNESS_FAILURE_NOT_NATIVE",
+  "native": false,
+  "repair": "Supply same closed synthetic DATA in isolated eval globals. Actual main function generator closure unchanged."
+}

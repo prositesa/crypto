@@ -1,0 +1,32 @@
+{
+ "label": "P6-B10-BRAIN-HEALTH-STATIC",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T20:50:51.168378+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 55672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.2,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.0,
+   "tail": "   |\nhelp: Organize imports\n   |\n24 | from scripts.deploy import build_bundle as build\n25 +\n26 | from tests.unit.deploy.test_bundle import TARGET, bundle, inputs\n   |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `INP001`)\n --> tests/unit/deploy/test_supervisor.py:2:1\n  |\n1 | # Existing deploy tests use namespace imports without a package initializer.\n2 | # ruff: noqa: INP001\n  | ^^^^^^^^^^^^^^^^^^^^\n3 | \"\"\"L9 policy and real local process/FD witnesses; no IMAGE/UID/C1-C7 acceptance.\n  |\nhelp: Remove unused `noqa` directive\n  |\n1 | # Existing deploy tests use namespace imports without a package initializer.\n  - # ruff: noqa: INP001\n2 | \"\"\"L9 policy and real local process/FD witnesses; no IMAGE/UID/C1-C7 acceptance.\n  |\n\nunused-noqa: [*] Unused `noqa` directive (unused: `INP001`)\n --> tests/unit/deploy/test_wrappers_static.py:2:1\n  |\n1 | # Standalone deploy tests use the existing namespace convention.\n2 | # ruff: noqa: INP001\n  | ^^^^^^^^^^^^^^^^^^^^\n3 | \"\"\"Wrappers/health/bootstrap static security contracts; no actual credentials.\"\"\"\n  |\nhelp: Remove unused `noqa` directive\n  |\n1 | # Standalone deploy tests use the existing namespace convention.\n  - # ruff: noqa: INP001\n2 | \"\"\"Wrappers/health/bootstrap static security contracts; no actual credentials.\"\"\"\n  |\n\nFound 29 errors.\n[*] 28 fixable with the `--fix` option."
+  }
+ }
+}

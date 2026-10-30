@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "task": "P6 B10 brain liveness wrapper",
+  "owner": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p6-brain-health",
+  "claim_commit": "aa8324736",
+  "source_commit": "616417fe84f739483c1de1d811defa98f81b6f56",
+  "plan": {
+    "path": ".cache/brain-design/PLAN.md",
+    "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "scope": "B10 lines 1094-1130, only health-brain.sh and its new test"
+  },
+  "owned_new_paths": [
+    "deploy/router/health-brain.sh",
+    "tests/unit/deploy/test_health_brain.py"
+  ],
+  "qualified_checks": [
+    {
+      "label": "P6-B10-BRAIN-HEALTH-SYNTAX-A",
+      "result": "corrected syntax A1PASS on 7257902c2",
+      "summary": ".cache/p6-brain-health/linux-gate/P6-B10-BRAIN-HEALTH-SYNTAX-A/run-0001/summary.json",
+      "sha256": "8d8c3286ff763e57efbffcf775a452b9493d7ecfb11a63ce3643fc87edad1699"
+    },
+    {
+      "label": "P6-B10-BRAIN-HEALTH-B",
+      "result": "first B3PASS on 7257902c2, zero other outcomes",
+      "summary": ".cache/p6-brain-health/linux-gate/P6-B10-BRAIN-HEALTH-B/run-0001/summary.json",
+      "sha256": "b6fbc98afcdde10a482f9ed2da1df07fa047169c712be3ebe145712a526c24cc"
+    },
+    {
+      "label": "P6-B10-BRAIN-HEALTH-ARM-A/B",
+      "result": "native aarch64 trader-test A3+B3 PASS, zero fail/error/skip/deselected",
+      "summary_a": ".cache/p6-brain-health/linux-gate/P6-B10-BRAIN-HEALTH-ARM-A/run-0001/summary.json",
+      "sha256_a": "2f23244797dcf924cdab7ad8642e69b483d1ffed9b862eb75dacc272d4b89199",
+      "summary_b": ".cache/p6-brain-health/linux-gate/P6-B10-BRAIN-HEALTH-ARM-B/run-0001/summary.json",
+      "sha256_b": "69e04f38c4498c2f35f0d78add63980f5e18456f537a3cd9ac976d6a0779fcf5"
+    }
+  ],
+  "preserved_failures_and_unowned_debt": [
+    "Initial native A on d15d5ba9e: 2PASS+1FAIL because the executable mode was absent. Retry also failed because scripts/linux_gate.py:1112-1131 deliberately forces snapshot files to0644. Only the environment-invalid assertion was removed; wrapper is100755 in Git.",
+    "First ruff reported3 findings (test init and quote owned, plus pre-existing supervisor_image shebang). The owned style findings were repaired.",
+    "The added initializer exposed28 unused-INP001 suppressions and4 import-order findings in other deploy tests. It was removed and our test now follows the existing INP001 convention. No other file changed.",
+    "Final ruff-check remains RED only for pre-existing supervisor_image.py shebang-not-executable.",
+    "ruff-format is RED for pre-existing tests/unit/service/test_brain_context_startup_recovery.py layout.",
+    "mypy is RED for 7 pre-existing errors in tests/unit/deploy/test_brain_spawn_helper.py, tests/safebox/attestd/test_server.py and test_server_output.py.",
+    "Affected static A is 27PASS+1FAIL for the pre-existing README phrase 'No new image build'; B was not run. No unowned file was modified to hide these debts."
+  ],
+  "status": "Bounded wrapper and focused A/B/ARM tests qualified; full static suite and B10/P6 remain OPEN, not merge-ready or accepted",
+  "next": "Open draft PR, then integration owner handles unowned static debts and the remaining B10 image/service wiring, full gates, review, release and deployment. No LIVE/paid/RouterOS action."
+}

@@ -1,6 +1,6 @@
 {
-  "status": "IR01_IR16_CLOSED_BOUNDED_RUNTIME_COMPONENTS_REVIEW_OPEN_PHASE6_ROOTCLOCK_RED",
-  "at_utc": "2026-10-30T20:41:34.114568+00:00",
+  "status": "IR01_IR16_CLOSED_SOURCE5_REVIEWED_FIXTURE1_ROOT2_PENDING_PHASE6_OPEN_ROOTCLOCK_RED",
+  "at_utc": "2026-10-30T20:57:09.145767+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME independent continuing Phase6 integrated batch. IR01-15 causal source findings individually CLOSED on exact boundedproof. IR15 currentA27fixture-only source/input qualification complete with freshx86affected25, actualARM20+retained5 and original934causal8 retained. AllRED/staticfailures preserved. SeparateIMAGEbarrierWIP/rootstatebaseline-only guard unreviewed, RootCLOCKpositive actualRED and genuine runtime/fullphase obligations remainOPEN. No self-independent authoredcleanup898a approval, merge/release/fullphase acceptance.",
@@ -2246,6 +2246,193 @@
       },
       "merge_ready": false,
       "whole_phase6": "OPEN"
+    },
+    "Source5_api_source_and_original_partial_native": {
+      "at_utc": "2026-10-30T20:57:09.145767+00:00",
+      "status": "SOURCE5_BOUNDED_SOURCE_REVIEW_CLOSED0_FIXTURE1_AND_ROOT2_PENDING",
+      "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+      "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+      "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+      "all2019_tracked_source_and_ZIP_file_members_exact": true,
+      "READY_sha256": "aff23ec8047e92acd264b7ff3292b99085383fda8cec52bef8a131c8ea578937",
+      "contract_sha256_ROOT_claim": "c4e6ca98c077b2dbd9e4c546d614ac0a6549803e68e7e143e7559725341ff0bd",
+      "source_pins": {
+        "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+        "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+        "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+        "tests/unit/deploy/test_brain_version_startup.py": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+      },
+      "delta_from74f": [
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_startup.py",
+        "deploy/router/supervisor_image.py",
+        "docs/HANDOFF.md",
+        "tests/unit/deploy/test_brain_version_startup.py"
+      ],
+      "independent_AST": {
+        "deploy/router/brain_root_policy.py": {
+          "changed_existing_functions": [
+            "RootPolicy._call"
+          ],
+          "added_functions": [],
+          "removed_functions": []
+        },
+        "deploy/router/brain_startup.py": {
+          "changed_existing_functions": [
+            "observe"
+          ],
+          "added_functions": [
+            "_observe",
+            "observe_version"
+          ],
+          "removed_functions": []
+        },
+        "deploy/router/supervisor_image.py": {
+          "changed_existing_functions": [],
+          "added_functions": [
+            "BrainStartupModule.observe_version",
+            "observe_brain_version"
+          ],
+          "removed_functions": []
+        }
+      },
+      "old_observe_body_exact_after_declared_name_args_and_model_field_normalization": true,
+      "old_IMAGE_module_AST_exact_after_only_new_protocol_method_and_facade_removed": true,
+      "all_other_tests_public_SafeBox_protocols_grants_configs_account_clock_helper_lifecycle_inputs_unchanged": true,
+      "source_review": [
+        {
+          "location": "deploy/router/brain_root_policy.py:972-1001",
+          "assessment": "Absent model accepted only exact private CALL/VERSION. Required fields/canonicaldecoder/blankpayload/schema/frozencommand checks stay; explicitempty/null/bool/badmodel and every nonVERSION stilltoken/profilevalidated, accountselectors stillrejected atresolve. VERSIONmodeltemplate rejection uses sameactual_SUBSTITUTION overargv+ENV, includinglegacy validmodel branch. No dummy/default/HUMANchoice or publicCallRun6/R7/AttestFrame/MATRIX/UID/verb/kind change.",
+          "finding": null
+        },
+        {
+          "location": "deploy/router/brain_startup.py:428-535",
+          "assessment": "Private_observe retains actualRoot guard, protectedRootPolicy/tree/receipt beforeafter, realUID1120 mediator/authenticatedRoothelper, boundedstreams/parser/version equality, complete rawterminal+cleanup and actualobservation publication body. Legacyobserve passesexact{model:model}; observe_version passes{} only. No newlocalfailure swallowing, partialmode, fakeactualversion or modelreadiness.",
+          "finding": null
+        },
+        {
+          "location": "deploy/router/supervisor_image.py:179-199,830-835",
+          "assessment": "Facade requiresactualRoot beforeprotectedpolicy/loader read and forwards sameversionbudgets to namedactualmodel-freeobserver. OldIMAGE entireAST unchanged outside additiveprotocol/facade. This islibraryAPI, not genuinecoldcaller/helpergeneration proof; Source6stillrequired andunreviewed.",
+          "finding": null
+        },
+        {
+          "location": "tests/unit/deploy/test_brain_version_startup.py:38-449",
+          "assessment": "New44ordinary controls cover exactomission+nonVERSION/explicitbadmodels/authorityoverrides/template/publicprotocol/legacywire guards andRootnegativefence. NativeRoot2 separateleaf uses genuineUID1120->Root0peer and actualsyntheticpinnedCLIexactsingle--version-or-exit64, actualEXITEDraw0/COMPLETE; mismatchnegative requiresCLI_VERSION_MISMATCH andnopublication. SyntheticRootreceipt/profilepaths+directhelperleaf doNOTproveproductionSignedRelease/fulldaemon/UIDlease/P0/provideracceptance.",
+          "finding": null
+        }
+      ],
+      "ordinary_literal_functions": 8,
+      "ordinary_literal_cases": 44,
+      "ordinary_selectors": [
+        {
+          "name": "test_model_absent_private_version_resolves_frozen_command",
+          "cases": 1,
+          "lines": [
+            52,
+            68
+          ]
+        },
+        {
+          "name": "test_model_absence_never_weakens_other_private_calls",
+          "cases": 13,
+          "lines": [
+            89,
+            94
+          ]
+        },
+        {
+          "name": "test_explicit_bad_model_still_refused_for_version",
+          "cases": 6,
+          "lines": [
+            98,
+            103
+          ]
+        },
+        {
+          "name": "test_version_payload_and_account_or_authority_overrides_are_refused",
+          "cases": 16,
+          "lines": [
+            127,
+            132
+          ]
+        },
+        {
+          "name": "test_version_model_substitution_is_refused_even_with_a_valid_supplied_model",
+          "cases": 4,
+          "lines": [
+            137,
+            159
+          ]
+        },
+        {
+          "name": "test_legacy_model_bound_version_and_public_callrun_stay_closed",
+          "cases": 1,
+          "lines": [
+            162,
+            188
+          ]
+        },
+        {
+          "name": "test_model_free_and_legacy_apis_pass_distinct_exact_model_fields",
+          "cases": 1,
+          "lines": [
+            191,
+            212
+          ]
+        },
+        {
+          "name": "test_model_free_apis_require_real_root_before_any_release_read",
+          "cases": 2,
+          "lines": [
+            216,
+            232
+          ]
+        }
+      ],
+      "native_function_AST_pins": {
+        "_native_fixture": "9326c512b7f72087b8d82e0e34cf49a2034b17a4f6a127c3d3e1f9b62d9af288",
+        "_native_serve": "f8f52a28c81f206f71969de06aa78d7cfee32135291ac456be80f2b92bb81c8b",
+        "_native_observe": "a7489d8271c6486e0aa964981d866795943b9576f8607762285cce74fdc13298",
+        "_native_proof": "845b3f6cd4241271f6d880c31dda35e313af0a35bb9e9246696db7894ffa650c",
+        "_native_case": "5d917147be01a023e7f8ffe09cb21092feb38fdc1c4dc941a99225fb364454f4",
+        "_native_model_free_version_control": "680de60ae1bee1e6fa92f53390fcc11414cafb0a041d03a2661796e01ab60eeb"
+      },
+      "native_results": {
+        "ordinary46_original": {
+          "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\native-source5-ec703\\P6-MODEL-FREE-VERSION-46-EC703-result.json",
+          "receipt_sha256": "6f9cb84a2705764bd172b88b05ab75f15e42c27f644ec843bd5a83f39f78dda6",
+          "raw_sha256": "23ac7004503c20979a6926e0758c88a9f1bd2a31d07d30fe08e567f674dc92ef",
+          "outcomes": {
+            "passed": 45,
+            "failed": 1
+          },
+          "original_verdict": "RED",
+          "qualified": false,
+          "input_identity_held": true,
+          "reclassified_GREEN": false,
+          "diagnosis": "Onlynewtestimagefixture constructs BrainRelease(missing,fixture) invalidbasename/version beforeRootfence. NotcausalRootfence/productfailure; ROOTclaimedonefunctionelsebranch fixturecorrection. Preserve45passes/no blanketreplay."
+        },
+        "repair1": "PendingROOTactualonlypreviouslyunreachedimagecase; no outcomeinferred.",
+        "Root2": "Pending actualRootdriver onimmutableec703/testc208; do notcountordinaryRootnegativebranchesasRootpositive."
+      },
+      "new_findings": [],
+      "source_only_disposition": "CLOSED0_NO_NEW_SOURCE_FINDINGS; bounded API acceptance remainsOPENuntilactualfixture1repair+Root2evidence. Do notclosecoldstartup/helpercaller/CoreRefresh/fullPhase6.",
+      "retained_Source4_IR16": "9454 boundedhelpergeneration/IR16closure preserved; no reopenedoldfinding. NewAPInotgenuinecoordinate_installed/coldcaller/partialclassification/renewal/Corequiescentrefresh. Source6WIPnotreadorapproved.",
+      "historical_static_packets": "READYefdf and65b8/test54b4 retainedUNRUN; no nativepassesclaimed. StaticRuff failures and baselinecausalstaticmissingmodel reject remainhistorical; never relabel asnativeRED/GREEN.",
+      "remaining": [
+        "Actual onefailedimagefixturecase thenRoot2 withallsource/ZIP/image/defaultcaps/ownedprocess/FD/cleanup proof.",
+        "Actual Source6controlledcaller/soleP_ALLtypedoperationalreceipt/perproviderlease/renewal and CoreRefreshthreefileownership stillOPEN; noHumanmetadataexport needed.",
+        "RootCLOCKerrno13positive/P0/target/fullgates/mutations/merge/release/deploy/fullPhase6 remainOPEN."
+      ],
+      "reviewer_actions": {
+        "source_or_docs_edits": 0,
+        "tests_native_runs": 0,
+        "Git_actions": 0,
+        "Source6_WIP_reads": 0,
+        "new_reviewers": 0
+      },
+      "merge_ready": false,
+      "whole_phase6": "OPEN"
     }
   },
   "composition_review": [
@@ -2284,7 +2471,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "Frozen74f/e524/pureRoot6 manifests and blobs/ZIP; exactly3repairedoldtestbodies; originalRED andactualrepair4/Root6/ARM98 receipts, native/raw/owned/expectedpack/job/venv andunchangedexternalidentitydriver. No tests/native/source/docs/Git actions. NewVersion/CoreRefresh sourcesnotreviewedoraccepted.",
+    "source_reads": "FrozenSource5ec703 claimedproduction3/newtest +2019tracked/ZIP; independentASTandtestbody/nativecontrolreview, actual45PASS1FAILreceipt. Source6WIPexcluded. No source/docs/Git/nativeactions.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -2321,6 +2508,8 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-source4-wording-c1141aae.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-helper-generation-bounded-closure-b934f7e7.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-source5-9454ed66.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
@@ -3389,6 +3578,16 @@
       "scope": "Source4+old4repair+actualRoot6+focusedARM98",
       "whole_phase6_closed": false,
       "merge_ready": false
+    },
+    {
+      "at_utc": "2026-10-30T20:57:09.145767+00:00",
+      "prior_sha256": "9454ed668451b364c2a296c3564be6cb45397cc6b22e0917f56b47f284f048f9",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-source5-9454ed66.json",
+      "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+      "source_review": "CLOSED0_SOURCE_ONLY",
+      "ordinary_original": "45PASS1FAIL fixtureprecondition",
+      "nativeRoot2": "PENDING",
+      "whole_phase6_closed": false
     }
   ],
   "current_continuation_evidence": {
@@ -5667,7 +5866,7 @@
     },
     "scope": "IR15 and actualfixture/profile repairs only. Livebarrier source3+newtest WIP/rootstate3386baseline-only not read or accepted. No Root/P0/wholephase inference."
   },
-  "current_reviewed_scope_source_head": "74f7f5b481feb044f97bd41d0f2d442cf27da844",
+  "current_reviewed_scope_source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
   "IR16_Root_state_causal_review_244": {
     "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
     "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
@@ -6385,6 +6584,193 @@
       "native_runs": 0,
       "source_docs_edits": 0,
       "Git_actions": 0,
+      "new_reviewers": 0
+    },
+    "merge_ready": false,
+    "whole_phase6": "OPEN"
+  },
+  "model_independent_VERSION_Source5_review_ec703": {
+    "at_utc": "2026-10-30T20:57:09.145767+00:00",
+    "status": "SOURCE5_BOUNDED_SOURCE_REVIEW_CLOSED0_FIXTURE1_AND_ROOT2_PENDING",
+    "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "all2019_tracked_source_and_ZIP_file_members_exact": true,
+    "READY_sha256": "aff23ec8047e92acd264b7ff3292b99085383fda8cec52bef8a131c8ea578937",
+    "contract_sha256_ROOT_claim": "c4e6ca98c077b2dbd9e4c546d614ac0a6549803e68e7e143e7559725341ff0bd",
+    "source_pins": {
+      "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+      "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+      "tests/unit/deploy/test_brain_version_startup.py": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+    },
+    "delta_from74f": [
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_startup.py",
+      "deploy/router/supervisor_image.py",
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_brain_version_startup.py"
+    ],
+    "independent_AST": {
+      "deploy/router/brain_root_policy.py": {
+        "changed_existing_functions": [
+          "RootPolicy._call"
+        ],
+        "added_functions": [],
+        "removed_functions": []
+      },
+      "deploy/router/brain_startup.py": {
+        "changed_existing_functions": [
+          "observe"
+        ],
+        "added_functions": [
+          "_observe",
+          "observe_version"
+        ],
+        "removed_functions": []
+      },
+      "deploy/router/supervisor_image.py": {
+        "changed_existing_functions": [],
+        "added_functions": [
+          "BrainStartupModule.observe_version",
+          "observe_brain_version"
+        ],
+        "removed_functions": []
+      }
+    },
+    "old_observe_body_exact_after_declared_name_args_and_model_field_normalization": true,
+    "old_IMAGE_module_AST_exact_after_only_new_protocol_method_and_facade_removed": true,
+    "all_other_tests_public_SafeBox_protocols_grants_configs_account_clock_helper_lifecycle_inputs_unchanged": true,
+    "source_review": [
+      {
+        "location": "deploy/router/brain_root_policy.py:972-1001",
+        "assessment": "Absent model accepted only exact private CALL/VERSION. Required fields/canonicaldecoder/blankpayload/schema/frozencommand checks stay; explicitempty/null/bool/badmodel and every nonVERSION stilltoken/profilevalidated, accountselectors stillrejected atresolve. VERSIONmodeltemplate rejection uses sameactual_SUBSTITUTION overargv+ENV, includinglegacy validmodel branch. No dummy/default/HUMANchoice or publicCallRun6/R7/AttestFrame/MATRIX/UID/verb/kind change.",
+        "finding": null
+      },
+      {
+        "location": "deploy/router/brain_startup.py:428-535",
+        "assessment": "Private_observe retains actualRoot guard, protectedRootPolicy/tree/receipt beforeafter, realUID1120 mediator/authenticatedRoothelper, boundedstreams/parser/version equality, complete rawterminal+cleanup and actualobservation publication body. Legacyobserve passesexact{model:model}; observe_version passes{} only. No newlocalfailure swallowing, partialmode, fakeactualversion or modelreadiness.",
+        "finding": null
+      },
+      {
+        "location": "deploy/router/supervisor_image.py:179-199,830-835",
+        "assessment": "Facade requiresactualRoot beforeprotectedpolicy/loader read and forwards sameversionbudgets to namedactualmodel-freeobserver. OldIMAGE entireAST unchanged outside additiveprotocol/facade. This islibraryAPI, not genuinecoldcaller/helpergeneration proof; Source6stillrequired andunreviewed.",
+        "finding": null
+      },
+      {
+        "location": "tests/unit/deploy/test_brain_version_startup.py:38-449",
+        "assessment": "New44ordinary controls cover exactomission+nonVERSION/explicitbadmodels/authorityoverrides/template/publicprotocol/legacywire guards andRootnegativefence. NativeRoot2 separateleaf uses genuineUID1120->Root0peer and actualsyntheticpinnedCLIexactsingle--version-or-exit64, actualEXITEDraw0/COMPLETE; mismatchnegative requiresCLI_VERSION_MISMATCH andnopublication. SyntheticRootreceipt/profilepaths+directhelperleaf doNOTproveproductionSignedRelease/fulldaemon/UIDlease/P0/provideracceptance.",
+        "finding": null
+      }
+    ],
+    "ordinary_literal_functions": 8,
+    "ordinary_literal_cases": 44,
+    "ordinary_selectors": [
+      {
+        "name": "test_model_absent_private_version_resolves_frozen_command",
+        "cases": 1,
+        "lines": [
+          52,
+          68
+        ]
+      },
+      {
+        "name": "test_model_absence_never_weakens_other_private_calls",
+        "cases": 13,
+        "lines": [
+          89,
+          94
+        ]
+      },
+      {
+        "name": "test_explicit_bad_model_still_refused_for_version",
+        "cases": 6,
+        "lines": [
+          98,
+          103
+        ]
+      },
+      {
+        "name": "test_version_payload_and_account_or_authority_overrides_are_refused",
+        "cases": 16,
+        "lines": [
+          127,
+          132
+        ]
+      },
+      {
+        "name": "test_version_model_substitution_is_refused_even_with_a_valid_supplied_model",
+        "cases": 4,
+        "lines": [
+          137,
+          159
+        ]
+      },
+      {
+        "name": "test_legacy_model_bound_version_and_public_callrun_stay_closed",
+        "cases": 1,
+        "lines": [
+          162,
+          188
+        ]
+      },
+      {
+        "name": "test_model_free_and_legacy_apis_pass_distinct_exact_model_fields",
+        "cases": 1,
+        "lines": [
+          191,
+          212
+        ]
+      },
+      {
+        "name": "test_model_free_apis_require_real_root_before_any_release_read",
+        "cases": 2,
+        "lines": [
+          216,
+          232
+        ]
+      }
+    ],
+    "native_function_AST_pins": {
+      "_native_fixture": "9326c512b7f72087b8d82e0e34cf49a2034b17a4f6a127c3d3e1f9b62d9af288",
+      "_native_serve": "f8f52a28c81f206f71969de06aa78d7cfee32135291ac456be80f2b92bb81c8b",
+      "_native_observe": "a7489d8271c6486e0aa964981d866795943b9576f8607762285cce74fdc13298",
+      "_native_proof": "845b3f6cd4241271f6d880c31dda35e313af0a35bb9e9246696db7894ffa650c",
+      "_native_case": "5d917147be01a023e7f8ffe09cb21092feb38fdc1c4dc941a99225fb364454f4",
+      "_native_model_free_version_control": "680de60ae1bee1e6fa92f53390fcc11414cafb0a041d03a2661796e01ab60eeb"
+    },
+    "native_results": {
+      "ordinary46_original": {
+        "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\native-source5-ec703\\P6-MODEL-FREE-VERSION-46-EC703-result.json",
+        "receipt_sha256": "6f9cb84a2705764bd172b88b05ab75f15e42c27f644ec843bd5a83f39f78dda6",
+        "raw_sha256": "23ac7004503c20979a6926e0758c88a9f1bd2a31d07d30fe08e567f674dc92ef",
+        "outcomes": {
+          "passed": 45,
+          "failed": 1
+        },
+        "original_verdict": "RED",
+        "qualified": false,
+        "input_identity_held": true,
+        "reclassified_GREEN": false,
+        "diagnosis": "Onlynewtestimagefixture constructs BrainRelease(missing,fixture) invalidbasename/version beforeRootfence. NotcausalRootfence/productfailure; ROOTclaimedonefunctionelsebranch fixturecorrection. Preserve45passes/no blanketreplay."
+      },
+      "repair1": "PendingROOTactualonlypreviouslyunreachedimagecase; no outcomeinferred.",
+      "Root2": "Pending actualRootdriver onimmutableec703/testc208; do notcountordinaryRootnegativebranchesasRootpositive."
+    },
+    "new_findings": [],
+    "source_only_disposition": "CLOSED0_NO_NEW_SOURCE_FINDINGS; bounded API acceptance remainsOPENuntilactualfixture1repair+Root2evidence. Do notclosecoldstartup/helpercaller/CoreRefresh/fullPhase6.",
+    "retained_Source4_IR16": "9454 boundedhelpergeneration/IR16closure preserved; no reopenedoldfinding. NewAPInotgenuinecoordinate_installed/coldcaller/partialclassification/renewal/Corequiescentrefresh. Source6WIPnotreadorapproved.",
+    "historical_static_packets": "READYefdf and65b8/test54b4 retainedUNRUN; no nativepassesclaimed. StaticRuff failures and baselinecausalstaticmissingmodel reject remainhistorical; never relabel asnativeRED/GREEN.",
+    "remaining": [
+      "Actual onefailedimagefixturecase thenRoot2 withallsource/ZIP/image/defaultcaps/ownedprocess/FD/cleanup proof.",
+      "Actual Source6controlledcaller/soleP_ALLtypedoperationalreceipt/perproviderlease/renewal and CoreRefreshthreefileownership stillOPEN; noHumanmetadataexport needed.",
+      "RootCLOCKerrno13positive/P0/target/fullgates/mutations/merge/release/deploy/fullPhase6 remainOPEN."
+    ],
+    "reviewer_actions": {
+      "source_or_docs_edits": 0,
+      "tests_native_runs": 0,
+      "Git_actions": 0,
+      "Source6_WIP_reads": 0,
       "new_reviewers": 0
     },
     "merge_ready": false,

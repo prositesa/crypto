@@ -1,0 +1,185 @@
+{
+  "format": "p6.PROFILE_HELD-closed-source-classification-audit.v1",
+  "at_utc": "2026-10-30T21:02:03.636488+00:00",
+  "status": "GLOBAL_UNKNOWN_REFUSAL_NOT_PROVIDER_LOCAL",
+  "reviewer": "Same continuing independent integrated reviewer",
+  "source_head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428"
+  },
+  "actual_method_AST": {
+    "deploy/router/brain_spawn_helper.py:_serve_connection:1478": {
+      "line": 1478,
+      "end": 1550,
+      "AST_sha256": "c0ba7ff390ee0889b26dabaaa094baafde45a93230acf20817878087604ba996"
+    },
+    "deploy/router/brain_spawn_helper.py:_refusal_code:1686": {
+      "line": 1686,
+      "end": 1695,
+      "AST_sha256": "89cc34f75819b0acd6018fedaa14102bace9a68e833b2a9f71d222e3470dd363"
+    },
+    "deploy/router/brain_spawn_helper.py:_send_error:1698": {
+      "line": 1698,
+      "end": 1733,
+      "AST_sha256": "a8c5a3ea61a89a19315e4a9baf03fa0fa8d74ed6e75728c088cae24cdc84ff3e"
+    },
+    "deploy/router/brain_spawn_helper.py:_refused:1765": {
+      "line": 1765,
+      "end": 1775,
+      "AST_sha256": "c48c1a648d02a7ea3207163e3af8adef04016ff0d892506aa6cc2e744421fea0"
+    },
+    "deploy/router/brain_spawn_helper.py:serve_connection:1941": {
+      "line": 1941,
+      "end": 1987,
+      "AST_sha256": "98ed15d56330e87b0494199c46045f1074470447bd26a4dd9ea2b955a704f544"
+    },
+    "deploy/router/brain_spawn_helper.py:_announce_uid:2210": {
+      "line": 2210,
+      "end": 2226,
+      "AST_sha256": "1d5e5c6d0f74c1a46eaf4691303a3429748a8bd923a039f04282b79eb4a8fc49"
+    },
+    "deploy/router/brain_spawn_helper.py:resolve:232": {
+      "line": 232,
+      "end": 232,
+      "AST_sha256": "2eaa9a3b8ead3834b54e7df292e5617f35e644f9ec78010404fbb8eb4cbf4bbb"
+    },
+    "deploy/router/brain_spawn_helper.py:resolve:2091": {
+      "line": 2091,
+      "end": 2112,
+      "AST_sha256": "825a03e7a9f163b683a7ab6022f5d7e5b71c7fcc55d3d54a09832e1674287e11"
+    },
+    "deploy/router/brain_root_policy.py:_selected:826": {
+      "line": 826,
+      "end": 832,
+      "AST_sha256": "d6bf4e999ed245bd72a10b8b53eadfaa40c9b6a270ffbcb65d78774f47570bd5"
+    },
+    "deploy/router/brain_root_policy.py:installed_providers:834": {
+      "line": 834,
+      "end": 854,
+      "AST_sha256": "cbf718a5a9faad73d1dca5286adee0b0004a28021bcd256e28882cc4972455c8"
+    },
+    "deploy/router/brain_root_policy.py:resolve:856": {
+      "line": 856,
+      "end": 896,
+      "AST_sha256": "5dbb87594fea144e114f297ff8659da2632a817f962eb9e514207b92c4215134"
+    }
+  },
+  "answer": "PROFILE_HELD+cleanupCOMPLETE and EOF must remain globally HELD for the new observation attempt. It proves an authenticated typed admission/handoff refusal with the existing cleanup semantics, not a uniquely diagnosed provider-busy/operational cause. Independent common Root checks do not reveal which helper-local HeldError branch fired. Do not classify it provider-local merely because those checks pass.",
+  "exact_producers_and_mapping": [
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        1686,
+        1695
+      ],
+      "quote": "if isinstance(error, HeldError): return RefusalCode.PROFILE_HELD",
+      "fact": "This broad exception family is many-to-one. No causal subcode for busy, profileabsence, workercontrol, clock or composition is carried."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        1698,
+        1733
+      ],
+      "fact": "Refusal emits onlyif authenticated v1/nonmetadata/no priorreceipt and notexchange.granted; packet hascode+cleanup but norawCLIstatus or cause. CleanupFAILED forcesFAILED via _contains_cleanup_failure and _refusal_code. Grantederrors use helper.failure instead."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        1765,
+        1775
+      ],
+      "fact": "Receiver validatesknownenum/exactheader; FAILEDcleanup cannot masquerade as PROFILE_HELD. This validateswiresemantics, not originalcause."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        1490,
+        1492
+      ],
+      "quote": "if exchange is None:",
+      "scope": "COMMON_COMPOSITION",
+      "fact": "Actualpolicy/clock/runroot/deadline composition missing canraiseHeldError beforeCLI. Commonoutside signedrelease/profilechecks cannot certify this worker-localcomposition field."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        611,
+        624
+      ],
+      "scope": "AMBIGUOUS_PREREQUISITE",
+      "fact": "Missing trustedpin/timeout or missing approvedbinary raisesHeldError; a safeinventory can detectexplicitabsence but thisgenericreplydoesnotprove which oftheseconditions versusotherHeldError paths occurred."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        2102,
+        2107,
+        2210,
+        2226
+      ],
+      "scope": "COMMON_WORKER_CONTROL_OR_OTHER",
+      "quote_BUSY": "raise HelperError(\"provider already active\") from None",
+      "fact": "Concrete UIDbusy flock path raises plain HelperError(provider alreadyactive), so mapsFAILED, notPROFILE_HELD. MissingUIDackclock, UIDnotice/ackdeadline/badack raiseHeldError and canmapPROFILE_HELD. Do not treat eitherPROFILE_HELD or FAILED+COMPLETE as a busyreceipt."
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "lines": [
+        826,
+        832
+      ],
+      "quote": "raise helper.HeldError(\"approved CLI tree or timeout remains unknown\")",
+      "scope": "PROFILE_PREREQUISITE",
+      "fact": "_selected raisesHeldError forunknownpin/timeout. installed_providers834-854skips suchrows, thenverifiesactualtree/home of remainingprofiles; thisinventory doesnotturn a latergenerichelperreply into proof of profile-onlycause."
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "lines": [
+        898,
+        931,
+        1031,
+        1070
+      ],
+      "scope": "OTHER_MODES_BROAD_FAMILY",
+      "fact": "Accountowner/context availability also usesHeldError; exactVERSION bypassesboundaccountpath, but thewireenumitself isnotVERSION-specific and carriesnooperation/cause. Never inferaccount/clockhealth from it."
+    }
+  ],
+  "clock_distinction": {
+    "path": "deploy/router/brain_spawn_helper.py",
+    "lines": [
+      1417,
+      1445,
+      1468,
+      1698,
+      1705
+    ],
+    "fact": "CLOCKmetadata routing sets exchange.metadata; _send_error suppressesnormal refusal for thismetadata path. CurrentRootCLOCKpeererrno13EACCES isseparateobservedRED, not evidence for a VERSIONPROFILE_HELD cause. Authenticationfailure/metadataEOF/clockownererror remains unknowncommonfailure if encountered; nohealthyotherproviders inference and no cap/dumpable/LSM cause claim."
+  },
+  "what_may_be_provider_local_without_new_wire": [
+    "Authentichelper EXITED terminal preserves realnumericrawCLIstatus and cleanupCOMPLETE, withboundedstreamEOF+actualownedmediatorreap/FD proof; nonzero CLI canbe explicitprovider-operationalunavailable after all commonchecks.",
+    "ActualEXITEDraw0/COMPLETE+EOF followed by boundedoutputmissing/unrecognized/wrongversion maybeexplicitprovider-outputunavailable.",
+    "Explicitunsignedprofile capability/uninstalled inventory facts canomitrowsbeforeattempt onlyif their native/profileabsence isindependently and closedlyestablished; genericremotePROFILE_HELD/FAILED isnot that evidence."
+  ],
+  "not_authorized": [
+    "No new enum/refusalcode/helperwire/publicRPC/MATRIX/peer/verb/default/grant is needed orauthorized by thisreview.",
+    "No parsingforeignexception/message/stdout/stderr to recoverlostcause.",
+    "No catch-all StartupHeldError/ProfileHeld asrowfailure, no no-startedCLI/cause assertion inferredsolely fromnotexchange.granted. Current concreteVERSION Heldsites maybeprelaunch, but packetalone identifiesno site.",
+    "No ignoringnativecleanupdebt or upgradingtimeout/EOF/childexit1 toCOMPLETE; existingRawstatus/terminalproof required."
+  ],
+  "safe_minimal_choice_for_ROOT": "Leave PROFILE_HELD and FAILED refusal globalunknown for theattempt, evenifCOMPLETE. Implementlocalisolationscope onlywith the alreadyrequested closedIMAGE operational receipt carrying actualEXITEDrawstatus+COMPLETE+EOF and appropriatepostparsefacts. Preservelegacyselectedcoordinateallrequested behavior and oldfield-validatingtests. No wire expansion to distinguishUIDbusy is assumed.",
+  "retention_limit": "No newpublication/renewalleasesuccess fromthisrefusal. Any handling of earlier genuineunexpiredheldrows must follow separatelyfrozenactualsamegenerationretention/commontrustcontract, never labelthisfailedattempt success orrewritemeasurementtime. A proven commontrust/helpergeneration/cleanupfailure holdsallnewadmission.",
+  "relationship_to_Source5": "Source5strictAPI stillfailsclosed; this is a classification constraint for unreleasednewSource6caller, not a newSource5 productbug/finding. Source6WIPreadcount0.",
+  "actions": {
+    "source_docs_edits": 0,
+    "native_tests": 0,
+    "Git": 0,
+    "protocol_grant_expansion": 0,
+    "Source6_WIP_reads": 0,
+    "actualsettings_credentials": 0
+  },
+  "whole_phase6": "OPEN",
+  "merge_ready": false
+}

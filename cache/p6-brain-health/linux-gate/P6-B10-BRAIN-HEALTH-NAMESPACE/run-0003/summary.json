@@ -1,0 +1,76 @@
+{
+ "label": "P6-B10-BRAIN-HEALTH-NAMESPACE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step mypy failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T20:55:12.781930+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 388004,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.1,
+   "tail": "{\"files\": 2021, \"directories\": 175, \"skipped\": 0}",
+   "files": 2021,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "mypy": {
+   "exit": 1,
+   "seconds": 15.6,
+   "tail": "tests/unit/deploy/test_brain_spawn_helper.py:649: error: Incompatible return value type (got \"tuple[Exit | ClockObservation | None, _Report]\", expected \"tuple[Exit | None, _Report]\")  [return-value]\ntests/unit/deploy/test_brain_spawn_helper.py:1552: error: Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"reason\"  [union-attr]\ntests/unit/deploy/test_brain_spawn_helper.py:1553: error: Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"wait_status\"  [union-attr]\ntests/unit/deploy/test_brain_spawn_helper.py:2062: error: Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"wait_status\"  [union-attr]\ntests/unit/deploy/test_brain_spawn_helper.py:2063: error: Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"protocol_version\"  [union-attr]\ntests/safebox/attestd/test_server.py:84: error: Argument \"episode_id\" to \"AttestFrame\" has incompatible type \"str | None\"; expected \"str\"  [arg-type]\ntests/safebox/attestd/test_server_output.py:375: error: Module \"trader_safebox.attestd.server\" does not explicitly export attribute \"PeerIdentity\"  [attr-defined]\nFound 7 errors in 3 files (checked 1534 source files)",
+   "errors": [
+    {
+     "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+     "line": 649,
+     "code": "return-value",
+     "message": "Incompatible return value type (got \"tuple[Exit | ClockObservation | None, _Report]\", expected \"tuple[Exit | None, _Report]\")"
+    },
+    {
+     "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+     "line": 1552,
+     "code": "union-attr",
+     "message": "Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"reason\""
+    },
+    {
+     "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+     "line": 1553,
+     "code": "union-attr",
+     "message": "Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"wait_status\""
+    },
+    {
+     "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+     "line": 2062,
+     "code": "union-attr",
+     "message": "Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"wait_status\""
+    },
+    {
+     "file": "tests/unit/deploy/test_brain_spawn_helper.py",
+     "line": 2063,
+     "code": "union-attr",
+     "message": "Item \"ClockObservation\" of \"Exit | ClockObservation\" has no attribute \"protocol_version\""
+    },
+    {
+     "file": "tests/safebox/attestd/test_server.py",
+     "line": 84,
+     "code": "arg-type",
+     "message": "Argument \"episode_id\" to \"AttestFrame\" has incompatible type \"str | None\"; expected \"str\""
+    },
+    {
+     "file": "tests/safebox/attestd/test_server_output.py",
+     "line": 375,
+     "code": "attr-defined",
+     "message": "Module \"trader_safebox.attestd.server\" does not explicitly export attribute \"PeerIdentity\""
+    }
+   ]
+  }
+ }
+}

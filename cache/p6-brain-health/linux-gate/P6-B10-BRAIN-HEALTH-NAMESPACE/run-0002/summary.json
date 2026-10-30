@@ -1,0 +1,32 @@
+{
+ "label": "P6-B10-BRAIN-HEALTH-NAMESPACE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-format failed with exit 1"
+ ],
+ "started_utc": "2026-10-30T20:54:23.343102+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96212,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.2,
+   "tail": "{\"files\": 2021, \"directories\": 175, \"skipped\": 0}",
+   "files": 2021,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.2,
+   "tail": "unformatted: File would be reformatted\n   --> tests/unit/service/test_brain_context_startup_recovery.py:291:51\n    |\n290 |         and not any(\n    -             type(entry.record) is BrainAdminRecord\n    -             and entry.record.verb is AdminVerb.SIGNIN_CANCEL\n291 +             type(entry.record) is BrainAdminRecord and entry.record.verb is AdminVerb.SIGNIN_CANCEL\n292 |             for entry in journal.replay()\n    |\n\n1 file would be reformatted, 1572 files already formatted"
+  }
+ }
+}

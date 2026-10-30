@@ -1,0 +1,44 @@
+{
+  "before": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a",
+  "after": "fd362bc61dab4cd38a0881eec18543f3083d4e36d593d22cc8c3066318f2c68c",
+  "only_change": "One pytest image-branch BrainRelease sv argument literal fixture -> actual missing.name; full module AST exact after only that argument normalization, including all assertions/decorators/nativeRoot2 helpers.",
+  "cause_correction": "Actual _SAFEBOX_SLOT permits fixture string; failure was basename != sv, NOT semantic-version requirement.",
+  "commands": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_version_startup.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_version_startup.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_version_startup.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "first_verifier_failure_preserved": "first-verifier-RED.json, hardcoded count2 vs actual3 before any source edit; corrected wholeAST transformation",
+  "old45_retained": true,
+  "native_repair_unrun": true
+}

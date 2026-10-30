@@ -9,12 +9,16 @@ read credentials, execute a provider or accept a production release.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import select
 import shutil
+import signal
 import stat
 import sys
 import tempfile
+from contextlib import suppress
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 from types import SimpleNamespace
@@ -24,6 +28,8 @@ import pytest
 from deploy.router import brain_runtime_policy as policy
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+
+from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -565,7 +571,268 @@ def _native_main(case: str) -> None:
             )
 
 
+_CRASH_TEMP_PREFIX = ".runtime-policy-"
+_CRASH_FIXTURE_PREFIX = "brain-runtime-policy-crash-fixture-"
+_CRASH_PARENT_MODE = 0o711
+_CRASH_PASS = "ROOT_RUNTIME_POLICY_CRASH_PASS"
+_CRASH_FAIL = "ROOT_RUNTIME_POLICY_CRASH_FAILED"
+_CRASH_REFUSALS = (policy.RuntimePolicyError,)
+
+
+def _crash_fixture(root: Path, patch: pytest.MonkeyPatch) -> tuple[Path, object]:
+    target = root / "runtime-policy.json"
+    patch.setattr(policy, "PUBLIC_PATH", target)
+    return target, policy.defaults().encode()
+
+
+def _crash_publish(payload: object) -> None:
+    del payload
+    policy.publish()
+
+
+def _crash_load(target: Path, payload: object) -> None:
+    assert policy.load() == policy.defaults()
+    assert target.read_bytes() == payload
+    info = target.lstat()
+    assert info.st_uid == info.st_gid == 0
+    assert stat.S_IMODE(info.st_mode) == 0o444
+    assert info.st_nlink == 1
+
+
+_CRASH_CASES = ("recover", "unknown-alias", "corrupt")
+_CRASH_TIMEOUT_NS = 5_000_000_000
+_CRASH_PIPE_CAP = 4096
+
+
+def _crash_wait(pid: int) -> int:
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + _CRASH_TIMEOUT_NS
+    while True:
+        waited, status = os.waitpid(pid, os.WNOHANG)
+        if waited:
+            assert waited == pid
+            return status
+        remaining = deadline - clock.monotonic_ns()
+        if remaining <= 0:
+            raise RuntimeError("owned crash fixture child reap deadline")
+        select.select([], [], [], min(0.01, remaining / 1_000_000_000))
+
+
+def _crash_snapshot(target: Path) -> dict[str, object]:
+    info = target.lstat()
+    data = target.read_bytes()
+    return {
+        "name": target.name,
+        "dev": info.st_dev,
+        "ino": info.st_ino,
+        "uid": info.st_uid,
+        "gid": info.st_gid,
+        "mode": info.st_mode,
+        "nlink": info.st_nlink,
+        "size": info.st_size,
+        "mtime_ns": info.st_mtime_ns,
+        "ctime_ns": info.st_ctime_ns,
+        "bytes_hex": data.hex(),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def _crash_aliases(target: Path) -> list[Path]:
+    return sorted(path for path in target.parent.iterdir() if path != target)
+
+
+def _crash_child_publish(notice_write: int, gate_read: int, payload: object) -> None:
+    real_link = os.link
+
+    def link_and_pause(src: object, dst: object, **kwargs: object) -> None:
+        real_link(src, dst, **kwargs)  # type: ignore[arg-type]  # Actual kernel hard link.
+        directory = kwargs["dst_dir_fd"]
+        assert type(directory) is int
+        os.fsync(directory)
+        assert os.write(notice_write, b"L") == 1
+        os.read(gate_read, 1)  # Parent kills this live process before any unlink/finally.
+        os._exit(91)
+
+    try:
+        patch = pytest.MonkeyPatch()
+        patch.setattr(os, "link", link_and_pause)
+        _crash_publish(payload)
+        # A future atomic no-replace implementation may expose no link window.
+        assert os.write(notice_write, b"S") == 1
+        os.read(gate_read, 1)
+        os._exit(92)
+    except BaseException:  # noqa: BLE001 -- Child must never unwind parent fixture cleanup.
+        os._exit(93)
+
+
+def _crash_kill_publisher(target: Path, payload: object, evidence: dict[str, object]) -> None:
+    notice_read, notice_write = os.pipe()
+    gate_read, gate_write = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(notice_read)
+        os.close(gate_write)
+        _crash_child_publish(notice_write, gate_read, payload)
+        os._exit(94)
+    os.close(notice_write)
+    os.close(gate_read)
+    reaped = False
+    try:
+        ready, _, _ = select.select([notice_read], [], [], _CRASH_TIMEOUT_NS / 1_000_000_000)
+        assert ready == [notice_read]
+        event = os.read(notice_read, 1)
+        assert event in {b"L", b"S"}
+        os.kill(pid, signal.SIGKILL)
+        status = _crash_wait(pid)
+        reaped = True
+        assert os.WIFSIGNALED(status)
+        assert os.WTERMSIG(status) == int(signal.SIGKILL)
+        evidence.update(
+            {"fault_event": event.decode("ascii"), "killed_pid": pid, "kill_wait_status": status}
+        )
+    finally:
+        try:
+            if not reaped:
+                with suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                _crash_wait(pid)
+        finally:
+            os.close(notice_read)
+            os.close(gate_write)
+    aliases = _crash_aliases(target)
+    target_info = target.lstat()
+    assert target_info.st_uid == target_info.st_gid == 0
+    assert stat.S_IMODE(target_info.st_mode) == 0o444
+    if evidence["fault_event"] == "L":
+        assert len(aliases) == 1
+        temporary_info = aliases[0].lstat()
+        assert (target_info.st_dev, target_info.st_ino) == (
+            temporary_info.st_dev,
+            temporary_info.st_ino,
+        )
+        assert target_info.st_nlink == temporary_info.st_nlink == 2
+        assert aliases[0].name.startswith(_CRASH_TEMP_PREFIX)
+        evidence["linked_temporary"] = _crash_snapshot(aliases[0])
+    else:
+        assert not aliases
+        assert target_info.st_nlink == 1
+    evidence["after_kill_target"] = _crash_snapshot(target)
+
+
+def _crash_restart(
+    target: Path, payload: object, evidence: dict[str, object]
+) -> tuple[int, dict[str, object]]:
+    reader, writer = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(reader)
+        result: dict[str, object]
+        try:
+            _crash_publish(payload)
+            _crash_load(target, payload)
+            result = {"outcome": "COMPLETE"}
+            code = 0
+        except _CRASH_REFUSALS as exc:
+            result = {"outcome": "HELD", "code": str(exc)}
+            code = 78
+        except BaseException:  # noqa: BLE001 -- Fixed child failure, no native/foreign error leak.
+            result = {"outcome": "FAILED", "code": "UNEXPECTED_CHILD_FAILURE"}
+            code = 79
+        raw = json.dumps(result, sort_keys=True).encode("ascii")
+        if os.write(writer, raw) != len(raw):
+            os._exit(80)
+        os._exit(code)
+    os.close(writer)
+    reaped = False
+    try:
+        status = _crash_wait(pid)
+        reaped = True
+        raw = os.read(reader, _CRASH_PIPE_CAP + 1)
+        assert 0 < len(raw) <= _CRASH_PIPE_CAP
+        result = json.loads(raw)
+        assert type(result) is dict
+        evidence.update(
+            {"restart_pid": pid, "restart_wait_status": status, "restart_result": result}
+        )
+        return status, result
+    finally:
+        try:
+            if not reaped:
+                with suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+                _crash_wait(pid)
+        finally:
+            os.close(reader)
+
+
+def _crash_control(target: Path, payload: object, case: str, evidence: dict[str, object]) -> None:
+    _crash_kill_publisher(target, payload, evidence)
+    if case == "unknown-alias":
+        os.link(target, target.parent / "unknown-owner-alias")
+    elif case == "corrupt":
+        target.chmod(0o644)
+        target.write_bytes(b"synthetic corrupt publication\n")
+        target.chmod(0o444)
+    before = [_crash_snapshot(path) for path in sorted(target.parent.iterdir())]
+    evidence["before_restart"] = before
+    status, result = _crash_restart(target, payload, evidence)
+    after = [_crash_snapshot(path) for path in sorted(target.parent.iterdir())]
+    evidence["after_restart"] = after
+    assert os.WIFEXITED(status)
+    if case == "recover":
+        # Positive restart oracle; the old publisher's refusal is an actual RED.
+        assert os.WEXITSTATUS(status) == 0
+        assert result == {"outcome": "COMPLETE"}
+        assert target.lstat().st_nlink == 1
+        assert not _crash_aliases(target)
+        _crash_load(target, payload)
+    else:
+        assert os.WEXITSTATUS(status) == 78
+        assert result["outcome"] == "HELD"
+        assert after == before  # Unknown aliases/corrupt bytes must never be silently deleted.
+
+
+def _crash_main(case: str) -> None:
+    if sys.platform != "linux" or os.getuid() != 0 or os.geteuid() != 0:
+        raise RuntimeError("actual Linux root required for publication crash fixture")
+    if case not in _CRASH_CASES:
+        raise RuntimeError("explicit publication crash fixture case required")
+    root = Path(tempfile.mkdtemp(prefix=_CRASH_FIXTURE_PREFIX, dir="/run"))
+    root.chmod(_CRASH_PARENT_MODE)
+    evidence: dict[str, object] = {}
+    passed = removed = False
+    try:
+        with pytest.MonkeyPatch.context() as patch:
+            target, payload = _crash_fixture(root, patch)
+            _crash_control(target, payload, case, evidence)
+        passed = True
+    finally:
+        try:
+            shutil.rmtree(root)
+            removed = True
+        finally:
+            print(  # noqa: T201 -- Actual killed publisher/restart fixture result.
+                json.dumps(
+                    {
+                        "status": _CRASH_PASS if passed and removed else _CRASH_FAIL,
+                        "case": case,
+                        "controls": ["actual_kill_after_publish_" + case],
+                        "evidence": evidence,
+                        "fixture_removed": removed,
+                        "provider_executed": False,
+                        "production_release_accepted": False,
+                        "readonly_shared_mount_proven": False,
+                        "P0_proven": False,
+                    }
+                ),
+                flush=True,
+            )
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "--root-native-runtime-policy":
-        raise RuntimeError("explicit --root-native-runtime-policy <case> required")
-    _native_main(sys.argv[2])
+    if len(sys.argv) == 3 and sys.argv[1] == "--root-native-runtime-policy-crash":
+        _crash_main(sys.argv[2])
+    else:
+        if len(sys.argv) != 3 or sys.argv[1] != "--root-native-runtime-policy":
+            raise RuntimeError("explicit --root-native-runtime-policy <case> required")
+        _native_main(sys.argv[2])

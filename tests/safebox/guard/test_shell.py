@@ -354,7 +354,8 @@ def test_b1s_stop_winning_the_race_is_adopted_and_no_market_close_is_sent(tmp_pa
 def test_a_replacement_failing_with_2021_sends_the_gfl_close(tmp_path: Path) -> None:
     w = world(two_close_position_stops=True)
     old = _held(w, stops=True)
-    answer = _replace(w, tmp_path, "100.5", old)  # above the mark: would trigger at once
+    w.exchange.mark = D("99.4")  # the venue's mark moved past the guard's own (100) meanwhile
+    answer = _replace(w, tmp_path, "99.5", old)  # tighter by the guard; -2021 at the venue
     assert answer["result"] == "NOT_MOVED"
     orders = [p for m, path, p in w.exchange.seen if path == "/fapi/v1/order"]
     assert len(orders) == 1

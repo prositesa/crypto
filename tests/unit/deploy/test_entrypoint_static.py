@@ -111,7 +111,19 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "brain_spawn_helper.py",
         "brain_root_policy.py",
         "brain_release.py",
+        "brain_startup.py",
+        "safe-box-wheels/",
+        "safe-box-wheels/*.whl",
+        "safe-box-wheels/safebox.lock",
     }
+    wheel_copies = [
+        shlex.split(line)
+        for line in docker.splitlines()
+        if line.startswith("COPY ") and "safe-box-wheels/" in line
+    ]
+    assert wheel_copies == [
+        ["COPY", "--chmod=0444", "safe-box-wheels/*.whl", "/opt/wheels/safebox/"]
+    ]
     assert (
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"

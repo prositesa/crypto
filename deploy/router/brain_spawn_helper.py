@@ -35,7 +35,10 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Final, Protocol
+from typing import TYPE_CHECKING, Final, NoReturn, Protocol
+
+if TYPE_CHECKING:
+    from types import FrameType
 
 ATTESTD_UID: Final = 1120
 MAX_ACCOUNT_ENTRIES: Final = 4
@@ -67,11 +70,14 @@ _SOCKET_MODE: Final = 0o660
 _WAIT_STATUS_MAX: Final = 65535
 _STATUS_LOW_MASK: Final = 0xFF
 _STATUS_SIGNAL_MASK: Final = 0x7F
+_WORKER_GRACE_NS: Final = 3 * TERM_GRACE_NS + RSS_INTERVAL_NS
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
+_UID_NOTICE: Final = struct.Struct("=I")
 _READY: Final = b"R"
 _PTY_READY: Final = b"P"
 _REFUSAL: Final = b"F"
+_ACK_UID: Final = b"A"
 _FAILED: Final = b"E"
 _CANCEL: Final = b"C"
 _NANOSECONDS: Final = 1_000_000_000
@@ -110,6 +116,10 @@ class AccountMetadataRefusedError(HelperError):
 
 class CleanupFailedError(HelperError):
     """Typed marker whose cause preserves an actual owned cleanup failure."""
+
+
+class WorkerShutdownError(HelperError):
+    """A root daemon stop asks the worker to unwind its owned cleanup."""
 
 
 class RefusalCode(StrEnum):
@@ -244,6 +254,19 @@ class _Exchange:
     child: _Child | None = None
 
 
+class _WorkerPhase(StrEnum):
+    WAITING_UID = "WAITING_UID"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    NO_LAUNCH = "NO_LAUNCH"
+
+
+@dataclass(slots=True)
+class _WorkerLease:
+    control: socket.socket
+    uid: int | None = None
+    phase: _WorkerPhase = _WorkerPhase.WAITING_UID
+
+
 def _policy_version(policy: RootPolicy | None) -> int:
     value = getattr(policy, "protocol_version", 0)
     if type(value) is not int or value not in {0, 1}:
@@ -360,10 +383,14 @@ def _entry_refusal(
         reason = "not_file"
     else:
         owner = 0 if ancestor else uid
-        if details.st_uid != owner:
+        # The pinned ancestor union rejects a foreign owner first. Private account
+        # entries follow the provider oracle: kind, then mode, then ownership.
+        if ancestor and details.st_uid != owner:
             reason = "owner"
         elif stat.S_IMODE(details.st_mode) not in entry.modes:
             reason = "mode"
+        elif details.st_uid != owner:
+            reason = "owner"
         else:
             return None
     return f"{kind}_{reason}"
@@ -376,6 +403,8 @@ def _ancestor_refusal(path: Path) -> str | None:
             details = parent.lstat()
         except FileNotFoundError:
             details = None
+        except OSError:
+            return "ancestor_read_error"
         refusal = _entry_refusal(details, entry, 0, ancestor=True)
         if refusal is not None:
             return refusal
@@ -399,6 +428,8 @@ def _home_refusal(home: Path, uid: int) -> str | None:
         details = home.lstat()
     except FileNotFoundError:
         details = None
+    except OSError:
+        return "account_dir_read_error"
     return _entry_refusal(details, directory, uid)
 
 
@@ -425,6 +456,8 @@ def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) ->
             details = (home / entry.path).lstat()
         except FileNotFoundError:
             details = None
+        except OSError:
+            return "auth_read_error" if last else "account_dir_read_error"
         refusal = _entry_refusal(details, entry, uid)
         if refusal is not None:
             return refusal
@@ -1163,21 +1196,29 @@ def _sweep_orphans(uid: int, clock: ClockPort) -> None:
     try:
         for pid, started in _orphans(uid):
             _signal_orphan(pid, uid, started, signal.SIGTERM)
-        deadline = _now(clock) + TERM_GRACE_NS
-        while _orphans(uid) and _now(clock) < deadline:
-            _reap_uid(uid)
-            if _orphans(uid):
-                select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+        _wait_uid(uid, clock)
     finally:
         # Even a clock/proc observation fault cannot bypass owned KILL/reap.
         _kill_uid(uid)
+    if not _wait_uid(uid, clock):
+        raise CleanupFailedError("uid orphan sweep incomplete")
+
+
+def _wait_uid(uid: int, clock: ClockPort) -> bool:
+    _reap_uid(uid)
+    if not _orphans(uid):
+        return True
     deadline = _now(clock) + TERM_GRACE_NS
-    while _orphans(uid) and _now(clock) < deadline:
+    for _ in range(TERM_GRACE_NS // RSS_INTERVAL_NS):
         _reap_uid(uid)
-        if _orphans(uid):
-            select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
-    if _orphans(uid):
-        raise HelperError("uid orphan sweep incomplete")
+        if not _orphans(uid):
+            return True
+        remaining = deadline - _now(clock)
+        if remaining <= 0:
+            break
+        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, remaining)))
+    _reap_uid(uid)
+    return not _orphans(uid)
 
 
 def _reap_uid(uid: int) -> None:
@@ -1194,7 +1235,9 @@ def _kill_uid(uid: int) -> None:
     ]
     for pid in killed:
         try:
-            os.waitpid(pid, 0)
+            # KILL can remain pending in the kernel. The caller's bounded poll confirms
+            # reaping; never hang this root process in an unbounded waitpid.
+            os.waitpid(pid, os.WNOHANG)
         except ChildProcessError:
             # A previous helper's process may be owned by PID1; only that parent can reap it.
             continue
@@ -1627,6 +1670,7 @@ def _finish_stage(
     completed: bool,
     handed_off: bool,
 ) -> None:
+    errors: list[BaseException] = []
     try:
         if child is not None:
             _close((child.ready,))
@@ -1634,10 +1678,21 @@ def _finish_stage(
                 _close(child.stdio)
             if not completed:
                 _terminate(child, clock)
-    finally:
-        # Stage cleanup is independent of resource/clock observations and reap errors.
-        shutil.rmtree(paths.run)
+    except BaseException as error:  # noqa: BLE001 - every owned cleanup step must still run.
+        errors.append(error)
+    try:
+        # Stop/reap every process of this dedicated uid before deleting its writable tree.
         _sweep_orphans(uid, clock)
+    except BaseException as error:  # noqa: BLE001 - preserve sweep failure; still attempt stage cleanup.
+        errors.append(error)
+    try:
+        shutil.rmtree(paths.run)
+    except BaseException as error:  # noqa: BLE001 - retain removal failure alongside sweep/reap failures.
+        errors.append(error)
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("IMAGE owned cleanup failed", errors)
 
 
 def serve_connection(
@@ -1709,15 +1764,23 @@ def _main() -> None:
 class _LeasedPolicy:
     """Root per-provider lock; attestd's own slot admission remains independently required."""
 
-    def __init__(self, policy: RootPolicy, root: Path) -> None:
+    def __init__(
+        self,
+        policy: RootPolicy,
+        root: Path,
+        control: socket.socket | None = None,
+        clock: ClockPort | None = None,
+    ) -> None:
         self.policy = policy
         self.protocol_version = _policy_version(policy)
         self.root = root
         self.descriptor: int | None = None
+        self.control = control
+        self.clock = clock
 
     def resolve(self, request: bytes) -> Launch:
         launch = self.policy.resolve(request)
-        if launch.provider not in _UIDS or self.descriptor is not None:
+        if _UIDS.get(launch.provider) != launch.cli_uid or self.descriptor is not None:
             raise HelperError("invalid provider lease")
         path = self.root / (launch.provider + ".lock")
         descriptor = os.open(
@@ -1729,6 +1792,12 @@ class _LeasedPolicy:
             fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise HelperError("provider already active") from None
+        if self.control is not None:
+            if self.clock is None:
+                raise HeldError("worker UID acknowledgement clock missing")
+            _announce_uid(self.control, launch.cli_uid, self.clock)
+            self.control.close()
+            self.control = None
         return launch
 
     def verify_tree(self, launch: Launch) -> None:
@@ -1738,15 +1807,24 @@ class _LeasedPolicy:
         return self.policy.render(launch, paths)
 
     def close(self) -> None:
+        if self.control is not None:
+            self.control.close()
+            self.control = None
         if self.descriptor is not None:
             os.close(self.descriptor)
             self.descriptor = None
 
 
 def _worker(
-    connection: socket.socket, policy: RootPolicy, clock: ClockPort, runs: Path, parent: int
-) -> None:
-    lease = _LeasedPolicy(policy, runs)
+    connection: socket.socket,
+    policy: RootPolicy,
+    clock: ClockPort,
+    runs: Path,
+    parent: int,
+    control: socket.socket,
+) -> NoReturn:
+    _close_except({0, 1, 2, connection.fileno(), control.fileno()})
+    lease = _LeasedPolicy(policy, runs, control, clock)
     try:
         _worker_identity(parent)
         serve_connection(
@@ -1769,6 +1847,7 @@ def _worker(
 
 def _worker_identity(parent: int) -> None:
     os.setpgid(0, 0)
+    signal.signal(signal.SIGTERM, _worker_shutdown)
     library = ctypes.CDLL(None, use_errno=True)
     if library.prctl(1, signal.SIGKILL, 0, 0, 0) != 0 or os.getppid() != parent:
         raise HelperError("helper parent changed")
@@ -1776,10 +1855,81 @@ def _worker_identity(parent: int) -> None:
         raise HelperError("helper subreaper unavailable")
 
 
-def _reap_workers(workers: set[int]) -> None:
-    for pid in tuple(workers):
-        if os.waitpid(pid, os.WNOHANG)[0]:
-            workers.remove(pid)
+def _worker_shutdown(_number: int, _frame: FrameType | None) -> NoReturn:
+    raise WorkerShutdownError("IMAGE worker shutdown requested")
+
+
+def _daemon_shutdown(_number: int, _frame: FrameType | None) -> NoReturn:
+    raise SystemExit(0)
+
+
+def _announce_uid(control: socket.socket, uid: int, clock: ClockPort) -> None:
+    if type(uid) is not int or uid not in _UIDS.values():
+        raise HeldError("invalid dedicated worker uid")
+    if control.send(_UID_NOTICE.pack(uid)) != _UID_NOTICE.size:
+        raise HeldError("worker UID notice failed")
+    # A parent may be reaping another dedicated uid. This fixed control-only budget
+    # does not alter any CLI/cloud deadline or the five-second TERM grace.
+    deadline = _now(clock) + _WORKER_GRACE_NS
+    remaining = deadline - _now(clock)
+    if remaining <= 0 or not select.select([control], [], [], _seconds(remaining))[0]:
+        raise HeldError("worker UID acknowledgement deadline")
+    payload, ancillary, flags, _ = control.recvmsg(
+        2, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    _close(_extract_rights(ancillary))
+    if payload != _ACK_UID or ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        raise HeldError("invalid worker UID acknowledgement")
+
+
+def _record_worker_uid(worker: _WorkerLease, *, acknowledge: bool) -> None:
+    payload, ancillary, flags, _ = worker.control.recvmsg(
+        _UID_NOTICE.size + 1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    _close(_extract_rights(ancillary))
+    if not payload and not ancillary and not flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        # The sole root worker closed its private channel before any ACK. Its IMAGE
+        # launch path cannot fork a CLI until that ACK, so this is explicit NO_LAUNCH.
+        worker.phase = _WorkerPhase.NO_LAUNCH
+        return
+    if (
+        len(payload) != _UID_NOTICE.size
+        or ancillary
+        or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+    ):
+        raise HeldError("unconfirmed worker UID")
+    uid = _UID_NOTICE.unpack(payload)[0]
+    if uid not in _UIDS.values():
+        raise HeldError("worker UID outside IMAGE table")
+    worker.uid = uid
+    worker.phase = _WorkerPhase.ACKNOWLEDGED
+    if acknowledge:
+        try:
+            sent = worker.control.send(_ACK_UID)
+        except (BrokenPipeError, ConnectionResetError):
+            # Identity is already recorded. Reap/sweep only this dead worker's uid.
+            return
+        if sent != len(_ACK_UID):
+            raise HeldError("worker UID acknowledgement failed")
+
+
+def _reap_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
+    for pid, worker in tuple(workers.items()):
+        reaped, status = os.waitpid(pid, os.WNOHANG)
+        if not reaped:
+            continue
+        del workers[pid]
+        try:
+            if worker.phase is _WorkerPhase.WAITING_UID:
+                _record_worker_uid(worker, acknowledge=False)
+            if worker.phase is _WorkerPhase.NO_LAUNCH:
+                continue
+            if worker.uid is None:
+                raise HeldError("worker cleanup identity missing")
+            if status != 0:
+                _sweep_orphans(worker.uid, clock)
+        finally:
+            worker.control.close()
 
 
 def _daemon_lock(root: Path) -> int:
@@ -1821,14 +1971,84 @@ def _stale_endpoint(endpoint: Path) -> None:
     endpoint.unlink()
 
 
-def _stop_workers(workers: set[int]) -> None:
-    for pid in workers:
+def _signal_workers(workers: dict[int, _WorkerLease], kind: signal.Signals) -> None:
+    for pid in tuple(workers):
         try:
-            os.kill(pid, signal.SIGKILL)
+            os.kill(pid, kind)
         except ProcessLookupError:
             continue
-    for pid in workers:
-        os.waitpid(pid, 0)
+
+
+def _wait_workers(workers: dict[int, _WorkerLease], clock: ClockPort, budget: int) -> bool:
+    if not workers:
+        return True
+    deadline = _now(clock) + budget
+    for _ in range(budget // RSS_INTERVAL_NS + 1):
+        _reap_workers(workers, clock)
+        if not workers:
+            return True
+        remaining = deadline - _now(clock)
+        if remaining <= 0:
+            break
+        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, remaining)))
+    return not workers
+
+
+def _stop_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
+    errors: list[BaseException] = []
+    _signal_workers(workers, signal.SIGTERM)
+    try:
+        _wait_workers(workers, clock, _WORKER_GRACE_NS)
+    except BaseException as error:  # noqa: BLE001 - force cleanup after an observation failure.
+        errors.append(error)
+    finally:
+        _signal_workers(workers, signal.SIGKILL)
+    try:
+        if not _wait_workers(workers, clock, TERM_GRACE_NS):
+            errors.append(HeldError("worker stop not confirmed"))
+    except BaseException as error:  # noqa: BLE001 - retain unknown reaping, never block indefinitely.
+        errors.append(error)
+    if errors:
+        raise HeldError("IMAGE workers cleanup not confirmed") from BaseExceptionGroup(
+            "worker cleanup failures", errors
+        )
+
+
+def _sweep_all_cli(clock: ClockPort) -> None:
+    errors: list[BaseException] = []
+    for uid in sorted(_UIDS.values()):
+        try:
+            _sweep_orphans(uid, clock)
+        except BaseException as error:  # noqa: BLE001 - still attempt the other fixed dedicated uids.
+            errors.append(error)
+    if errors:
+        raise HeldError("dedicated CLI cleanup not confirmed") from BaseExceptionGroup(
+            "CLI cleanup failures", errors
+        )
+
+
+def _daemon_startup(clock: ClockPort) -> None:
+    # Called only while holding the exclusive root helper.lock, before bind/listen.
+    library = ctypes.CDLL(None, use_errno=True)
+    if library.prctl(36, 1, 0, 0, 0) != 0:
+        raise HeldError("daemon subreaper unavailable")
+    _sweep_all_cli(clock)
+
+
+def _daemon_cleanup(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
+    errors: list[BaseException] = []
+    try:
+        _stop_workers(workers, clock)
+    except BaseException as error:  # noqa: BLE001 - full uid cleanup must run even after worker errors.
+        errors.append(error)
+    try:
+        _sweep_all_cli(clock)
+    except BaseException as error:  # noqa: BLE001 - preserve both independent cleanup failures.
+        errors.append(error)
+    if errors:
+        raise HeldError("daemon cleanup not confirmed") from BaseExceptionGroup(
+            "daemon cleanup failures", errors
+        )
 
 
 def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
@@ -1842,9 +2062,11 @@ def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
     _directory(runs, 0, _RUN_MODE)
     endpoint = root / "helper.sock"
     lock = _daemon_lock(root)
+    previous = signal.signal(signal.SIGTERM, _daemon_shutdown)
     try:
         _accept_loop(endpoint, runs, lock, policy, clock)
     finally:
+        signal.signal(signal.SIGTERM, previous)
         os.close(lock)
 
 
@@ -1852,6 +2074,7 @@ def _accept_loop(
     endpoint: Path, runs: Path, lock: int, policy: RootPolicy, clock: ClockPort
 ) -> None:
     # Exclusive root daemon lock proves no conforming live helper owns this protected socket.
+    _daemon_startup(clock)
     _stale_endpoint(endpoint)
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
         listener.bind(str(endpoint))
@@ -1859,33 +2082,68 @@ def _accept_loop(
         os.chown(endpoint, 0, ATTESTD_UID)
         endpoint.chmod(_SOCKET_MODE)
         listener.listen(_MAX_WORKERS)
-        workers: set[int] = set()
+        workers: dict[int, _WorkerLease] = {}
         try:
             while True:
-                _reap_workers(workers)
-                if not select.select([listener], [], [], 1.0)[0]:
+                _reap_workers(workers, clock)
+                pending = {
+                    worker.control: worker
+                    for worker in workers.values()
+                    if worker.phase is _WorkerPhase.WAITING_UID
+                }
+                ready = select.select([listener, *pending], [], [], 1.0)[0]
+                for control in ready:
+                    if control is not listener:
+                        _record_worker_uid(pending[control], acknowledge=True)
+                if listener not in ready:
                     continue
                 connection, _ = listener.accept()
                 try:
                     _peer(connection)
                     if len(workers) >= _MAX_WORKERS:
                         continue
-                    parent = os.getpid()
-                    pid = os.fork()
-                    if pid == 0:
-                        listener.close()
-                        os.close(lock)
-                        _worker(connection, policy, clock, runs, parent)
-                    workers.add(pid)
+                    _fork_worker(connection, listener, lock, policy, clock, runs, workers)
                 except HelperError:
                     continue
                 finally:
                     connection.close()
         finally:
-            _stop_workers(workers)
-            current = endpoint.lstat()
-            if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
-                endpoint.unlink()
+            listener.close()
+            try:
+                current = endpoint.lstat()
+                if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
+                    endpoint.unlink()
+            finally:
+                _daemon_cleanup(workers, clock)
+
+
+def _fork_worker(
+    connection: socket.socket,
+    listener: socket.socket,
+    lock: int,
+    policy: RootPolicy,
+    clock: ClockPort,
+    runs: Path,
+    workers: dict[int, _WorkerLease],
+) -> None:
+    parent_control, child_control = socket.socketpair(
+        socket.AF_UNIX, socket.SOCK_SEQPACKET | socket.SOCK_CLOEXEC
+    )
+    try:
+        parent = os.getpid()
+        pid = os.fork()
+        if pid == 0:
+            parent_control.close()
+            listener.close()
+            os.close(lock)
+            _worker(connection, policy, clock, runs, parent, child_control)
+        parent_control.setblocking(False)  # noqa: FBT003 - native socket flag API.
+        workers[pid] = _WorkerLease(parent_control)
+    except BaseException:
+        parent_control.close()
+        raise
+    finally:
+        child_control.close()
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ is even possible from this class).
 """
 
 import asyncio
+import inspect
 import json
 from collections.abc import Callable, Coroutine, Mapping
 from decimal import Decimal
@@ -31,8 +32,18 @@ from trader.adapters.base.sbox_verbs import (
     decode_read_answer,
     read_request_body,
 )
+from trader.adapters.binance import recon_reads as recon_reads_module
 from trader.adapters.binance.recon_reads import (
+    ALGO_PAGE,
+    ALGO_ROW_BYTES,
+    INCOME_PAGE,
+    INCOME_ROW_BYTES,
+    ORDER_PAGE,
+    ORDER_ROW_BYTES,
+    READ_BODY_CAP_BYTES,
     SEGMENT_PROFILES,
+    TRADE_PAGE,
+    TRADE_ROW_BYTES,
     BinanceReconReads,
     ListedInstrument,
     ReadName,
@@ -59,6 +70,7 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import ConfigKind, VenueScope
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 from trader_safebox import venues
+from trader_safebox.gate.server import RESPONSE_BODY_CAP_BYTES
 from trader_safebox.venues.common import Kind
 from trader_safebox.wire import Venue
 
@@ -185,8 +197,132 @@ def test_the_profiles_cover_plan_4_5_and_the_coin_m_twins_only() -> None:
         ReadName.BALANCE, ReadName.ACCOUNT, ReadName.LEVERAGE_BRACKET, ReadName.COMMISSION_RATE,
         ReadName.API_RESTRICTIONS,
     }  # fmt: skip
-    assert (um.history_limit, cm.history_limit) == (1000, 100)
     assert (um.coin, cm.coin) == (False, True)
+
+
+# --- pages under sbox's gate.read body cap -------------------------------------------------------
+
+LONG_ID = "x" * 36
+
+
+def compact(value: object) -> str:
+    """JSON as Binance sends it: no spaces after separators."""
+    return json.dumps(value, separators=(",", ":"))
+
+
+BIG = "123456789012.12345678"
+
+
+def max_order_row(n: int, symbol: str = "BTCUSDT") -> dict[str, object]:
+    """The largest documented order row (BX-ORD-05, every field, a 36-char client id)."""
+    return {
+        "avgPrice": BIG, "clientOrderId": f"{LONG_ID[:-6]}{n:06d}", "cumQuote": BIG,
+        "executedQty": "0", "orderId": 9_000_000_000_000 + n, "origQty": BIG,
+        "origType": "TRAILING_STOP_MARKET", "price": BIG, "reduceOnly": False, "side": "BUY",
+        "positionSide": "BOTH", "status": "NEW", "stopPrice": BIG, "closePosition": False,
+        "symbol": symbol, "time": 1_790_000_000_000, "timeInForce": "GTC",
+        "type": "TRAILING_STOP_MARKET", "activatePrice": BIG, "priceRate": "0.3",
+        "updateTime": 1_790_000_000_000, "workingType": "CONTRACT_PRICE", "priceProtect": False,
+        "priceMatch": "NONE", "selfTradePreventionMode": "EXPIRE_MAKER",
+        "goodTillDate": 1_790_000_000_000, "pair": symbol, "cumBase": BIG,
+    }  # fmt: skip
+
+
+def max_algo_row(n: int) -> dict[str, object]:
+    """The largest documented algo row (BX-ALG-07, every field)."""
+    return {
+        "algoId": 9_000_000_000_000 + n, "clientAlgoId": f"{LONG_ID[:-6]}{n:06d}",
+        "algoType": "CONDITIONAL", "orderType": "TAKE_PROFIT", "symbol": "BTCUSDT",
+        "side": "SELL", "positionSide": "BOTH", "timeInForce": "GTC", "quantity": BIG,
+        "algoStatus": "NEW", "actualOrderId": "", "actualPrice": BIG, "actualQty": BIG,
+        "triggerPrice": BIG, "price": BIG, "icebergQuantity": BIG, "tpTriggerPrice": BIG,
+        "tpPrice": BIG, "slTriggerPrice": BIG, "slPrice": BIG, "tpOrderType": "",
+        "selfTradePreventionMode": "EXPIRE_MAKER", "workingType": "CONTRACT_PRICE",
+        "priceMatch": "NONE", "closePosition": False, "priceProtect": False,
+        "reduceOnly": False, "activatePrice": BIG, "callbackRate": "0.3",
+        "createTime": 1_790_000_000_000, "updateTime": 1_790_000_000_000,
+        "triggerTime": 1_790_000_000_000, "goodTillDate": 1_790_000_000_000,
+    }  # fmt: skip
+
+
+def max_trade_row(n: int) -> dict[str, object]:
+    return {
+        "buyer": False, "commission": "-" + BIG, "commissionAsset": "USDT",
+        "id": 9_000_000_000_000 + n, "maker": False, "orderId": 9_000_000_000_000 + n,
+        "price": BIG, "qty": BIG, "quoteQty": BIG, "realizedPnl": "-" + BIG, "side": "SELL",
+        "positionSide": "BOTH", "symbol": "BTCUSD_PERP", "time": 1_790_000_000_000,
+        "pair": "BTCUSD", "marginAsset": "BTC", "baseQty": BIG,
+    }  # fmt: skip
+
+
+def max_income_row(n: int) -> dict[str, object]:
+    return {
+        "symbol": "BTCUSD_PERP", "incomeType": "INSURANCE_CLEAR", "income": "-" + BIG,
+        "asset": "USDT", "info": "AUTO_EXCHANGE", "time": 1_790_000_000_000,
+        "tranId": 9_000_000_000_000 + n, "tradeId": str(9_000_000_000_000 + n),
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("row", "budget", "page", "venue_max"),
+    [
+        (max_order_row, ORDER_ROW_BYTES, ORDER_PAGE, 100),  # COIN-M allOrders/forceOrders: 100
+        (max_algo_row, ALGO_ROW_BYTES, ALGO_PAGE, 1000),
+        (max_trade_row, TRADE_ROW_BYTES, TRADE_PAGE, 1000),
+        (max_income_row, INCOME_ROW_BYTES, INCOME_PAGE, 1000),
+    ],
+)
+def test_a_full_page_of_the_largest_documented_rows_fits_under_the_gate_read_cap(
+    row: Callable[[int], dict[str, object]], budget: int, page: int, venue_max: int
+) -> None:
+    assert READ_BODY_CAP_BYTES == RESPONSE_BODY_CAP_BYTES  # sbox's cap, mirrored in core
+    assert len(compact(row(1))) <= budget
+    assert page * (budget + 1) + 2 <= READ_BODY_CAP_BYTES
+    assert len(compact([row(n) for n in range(page)])) <= READ_BODY_CAP_BYTES
+    assert 1 <= page <= venue_max
+
+
+async def _windowed(reader: BinanceReconReads, name: str) -> Any:
+    since, until = 1_790_000_000_000, 1_790_000_001_000
+    if name == "orders":
+        return await reader.orders_since(BTC_UM, since, until_ms=until, deadline_ns=DEADLINE)
+    if name == "algos":
+        return await reader.algos_since(BTC_UM, since, until_ms=until, deadline_ns=DEADLINE)
+    if name == "forced":
+        return await reader.liquidations_since(None, since, until_ms=until, deadline_ns=DEADLINE)
+    if name == "income":
+        return await reader.income_window(1, 2, deadline_ns=DEADLINE)
+    return await reader.fills_since(BTC_UM, since, until_ms=until, deadline_ns=DEADLINE)
+
+
+def test_a_full_page_of_every_windowed_read_is_partial_and_one_less_is_complete() -> None:
+    def trade(n: int) -> dict[str, object]:
+        return {**max_trade_row(n), "symbol": "BTCUSDT", "orderId": 11}
+
+    def income(n: int) -> dict[str, object]:
+        return {**max_income_row(n), "symbol": "BTCUSDT"}
+
+    cases: list[tuple[str, Callable[[int], dict[str, object]], int, str]] = [
+        ("BN-UM-R-ALL-ORDERS", max_order_row, ORDER_PAGE, "orders"),
+        ("BN-UM-R-ALL-ALGO-ORDERS", max_algo_row, ALGO_PAGE, "algos"),
+        ("BN-UM-R-FORCE-ORDERS", max_order_row, ORDER_PAGE, "forced"),
+        ("BN-UM-R-INCOME", income, INCOME_PAGE, "income"),
+        ("BN-UM-R-USER-TRADES", trade, TRADE_PAGE, "fills"),
+    ]
+    for row_id, row, page, name in cases:
+        for count, partial in ((page, True), (page - 1, False)):
+            bodies: dict[str, object] = {row_id: [row(n) for n in range(1, count + 1)]}
+            bodies["BN-UM-R-ALL-ORDERS"] = bodies.get(
+                "BN-UM-R-ALL-ORDERS", [{**max_order_row(11), "orderId": 11}]
+            )
+            gate = GoldenGate(bodies)
+            answer = run(_windowed(reads(UM, gate), name))
+            if partial:
+                assert answer.outcome.rule == "read:partial_page", (name, count)
+                assert answer.snapshot is None
+            else:
+                assert answer.outcome.outcome_class is OutcomeClass.ACCEPTED, (name, answer)
+            assert dict(gate.requests[0].params)["limit"] == str(page)
 
 
 # --- FakeBinance through the allow-list gate ----------------------------------------------------
@@ -198,6 +334,7 @@ def test_order_algo_working_and_positions_through_the_gate_from_fakebinance() ->
     assert placed.status == 200
     assert venue.handle(algo_request(client_id="fixture-algo-one")).status == 200
     venue.seed_position("fapi", "BTCUSDT", "0.010", entry_price="60000")
+    venue.set_prices("fapi", "BTCUSDT", mark="60100", contract="60100")
     gate = AllowListGate(venue)
     reader = reads(UM, gate, clock)
 
@@ -229,6 +366,7 @@ def test_order_algo_working_and_positions_through_the_gate_from_fakebinance() ->
     assert row.signed_quantity == Decimal("0.01")
     assert row.margin_asset == "USDT"  # from the listing: the fake row has no marginAsset
     assert row.margin_type is MarginType.UNKNOWN  # v3 positionRisk carries none: never guessed
+    assert (row.mark_price, row.unrealized_pnl) == (Decimal(60100), Decimal(1))
     assert {request.read_id for request in gate.requests} == {
         "BN-UM-R-ORDER", "BN-UM-R-ALGO-ORDER", "BN-UM-R-OPEN-ORDERS",
         "BN-UM-R-OPEN-ALGO-ORDERS", "BN-UM-R-POSITION-RISK",
@@ -238,18 +376,23 @@ def test_order_algo_working_and_positions_through_the_gate_from_fakebinance() ->
     assert len({request.request_id for request in gate.requests}) == len(gate.requests)
 
 
-def test_coin_m_positions_filter_locally_and_never_send_a_symbol() -> None:
+def test_coin_m_positions_ask_for_the_pair_never_a_symbol_and_filter_locally() -> None:
     venue, clock = world()
     venue.seed_position("dapi", "BTCUSD_PERP", "3", entry_price="60000")
+    venue.set_prices("dapi", "BTCUSD_PERP", mark="60000", contract="60000")
     gate = AllowListGate(venue)
     reader = reads(CM, gate, clock)
     positions = run(reader.positions(BTC_CM, deadline_ns=DEADLINE))
-    assert positions.snapshot is not None
+    assert positions.snapshot is not None, positions.outcome
     (row,) = positions.snapshot
     assert row.signed_quantity == Decimal(3)
     assert row.margin_asset == "BTC"
-    assert dict(gate.requests[0].params) == {}
+    assert (row.leverage, row.margin_type) == (20, MarginType.ISOLATED)  # dapi rows carry both
+    assert dict(gate.requests[0].params) == {"pair": "BTCUSD"}  # a few rows, not the listing
     assert gate.built[0].path == "/dapi/v1/positionRisk"
+    everything = run(reader.positions(None, deadline_ns=DEADLINE))
+    assert everything.snapshot is not None
+    assert dict(gate.requests[1].params) == {}
 
 
 def test_a_read_the_venue_refuses_is_never_an_empty_result() -> None:
@@ -295,12 +438,14 @@ TRADES = [
 ALL_ORDERS = [
     {"orderId": 11, "symbol": "BTCUSDT", "clientOrderId": OWN, "side": "BUY", "type": "LIMIT",
      "status": "FILLED", "origQty": "0.010", "executedQty": "0.010", "price": "60000",
-     "avgPrice": "60000", "timeInForce": "GTC", "reduceOnly": False, "updateTime": 5},
+     "avgPrice": "60000", "timeInForce": "GTC", "reduceOnly": False, "closePosition": False,
+     "positionSide": "BOTH", "updateTime": 5},
 ]  # fmt: skip
 ORDER_12 = {
     "orderId": 12, "symbol": "BTCUSDT", "clientOrderId": "autoclose-1790000000", "side": "SELL",
     "type": "LIQUIDATION", "status": "FILLED", "origQty": "0.010", "executedQty": "0.010",
     "price": "0", "avgPrice": "61000", "timeInForce": "IOC", "reduceOnly": True,
+    "closePosition": False, "positionSide": "BOTH",
 }  # fmt: skip
 
 
@@ -342,7 +487,7 @@ def test_history_windows_over_seven_days_and_full_pages_are_never_short_results(
     assert wide.outcome.rule == "read:window_refused"
     backwards = run(reader.orders_since(BTC_UM, 10, until_ms=5, deadline_ns=DEADLINE))
     assert backwards.snapshot is None
-    page = [dict(ALL_ORDERS[0], orderId=n) for n in range(100)]
+    page = [dict(ALL_ORDERS[0], orderId=n) for n in range(1, ORDER_PAGE + 1)]
     coin = reads(CM, GoldenGate({"BN-CM-R-ALL-ORDERS": [
         dict(row, symbol="BTCUSD_PERP") for row in page
     ]}))  # fmt: skip
@@ -393,10 +538,12 @@ def test_config_brackets_commission_income_balances_and_forced_orders() -> None:
             {"orderId": 77, "symbol": "BTCUSDT", "status": "FILLED",
              "clientOrderId": "adl_autoclose", "price": "0", "avgPrice": "58000",
              "origQty": "0.010", "executedQty": "0.010", "side": "SELL", "type": "LIMIT",
-             "time": 1_790_000_000_000, "updateTime": 1_790_000_000_050},
+             "reduceOnly": False, "closePosition": False, "positionSide": "BOTH",
+             "timeInForce": "IOC", "time": 1_790_000_000_000, "updateTime": 1_790_000_000_050},
             {"orderId": 78, "symbol": "BTCUSDT", "status": "EXPIRED",
              "clientOrderId": "autoclose-x", "price": "0", "avgPrice": "0", "origQty": "0.010",
-             "executedQty": "0", "side": "SELL", "type": "LIMIT", "time": 1, "updateTime": 2},
+             "executedQty": "0", "side": "SELL", "type": "LIMIT", "reduceOnly": False,
+             "closePosition": False, "positionSide": "BOTH", "time": 1, "updateTime": 2},
         ],
         "BN-UM-R-API-TRADING-STATUS": {"indicators": {}, "updateTime": 1},
     }  # fmt: skip
@@ -445,8 +592,10 @@ def test_coin_m_symbol_config_and_quantity_brackets() -> None:
              "maxQty": "100", "marginType": "isolated", "isolatedMargin": "0",
              "isAutoAddMargin": "false", "positionSide": "BOTH", "notionalValue": "0",
              "isolatedWallet": "0", "updateTime": 0, "marginAsset": "BTC"},
-            {"symbol": "ETHUSD_PERP", "positionAmt": "0", "leverage": "10", "marginType": "cross",
-             "positionSide": "BOTH", "marginAsset": "ETH"},
+            {"symbol": "ETHUSD_PERP", "positionAmt": "0", "entryPrice": "0", "markPrice": "3000",
+             "unRealizedProfit": "0", "liquidationPrice": "0", "leverage": "10",
+             "marginType": "cross", "positionSide": "BOTH", "notionalValue": "0",
+             "updateTime": 0, "marginAsset": "ETH"},
         ],
         "BN-CM-R-LEVERAGE-BRACKET": [{"symbol": "BTCUSD_PERP", "brackets": [
             {"bracket": 1, "initialLeverage": 125, "qtyCap": 50, "qtylFloor": 0,
@@ -711,3 +860,74 @@ def test_the_read_codec_refuses_bad_requests_and_foreign_answers() -> None:
         decode_read_answer(framed.replace(b'"gate.read"', b'"gate.write"'), "rr.USD_M.1")
     with pytest.raises(VerbRefusedError):
         decode_read_answer(framed + b" ", "rr.USD_M.1")
+
+
+# --- one set of field rules: the Phase 2 parsers ------------------------------------------------
+
+
+def test_the_reader_has_no_parsing_rules_of_its_own_for_rows_phase_2_parses() -> None:
+    """Review finding: orders, algos, positions, balances and configuration are parsed by
+    parse_orders / parse_account, then mapped; recon_reads keeps no second copy of their rules."""
+    source = inspect.getsource(recon_reads_module)
+    for gone in ("_opt_flag", "_opt_time", "_opt_enum", "def _margin_type", "def _order(",
+                 "def _algo(", "def _position(", "_flag_config"):  # fmt: skip
+        assert gone not in source, gone
+    for used in ("parse_orders(", "parse_order(", "parse_algo_orders(", "parse_algo_order(",
+                 "parse_positions(", "parse_balances(", "parse_symbol_configs(",
+                 "parse_account_config(", "parse_position_mode(", "parse_multi_assets_mode(",
+                 "parse_commission_rate("):  # fmt: skip
+        assert used in source, used
+
+
+@pytest.mark.parametrize(
+    ("row_id", "body", "call"),
+    [
+        # parse_orders: closePosition and positionSide are required (BX-ORD-05).
+        ("BN-UM-R-OPEN-ORDERS", [{k: v for k, v in ALL_ORDERS[0].items() if k != "closePosition"}],
+         "working_orders"),
+        # parse_account._position_row: markPrice, notional and updateTime are required.
+        ("BN-UM-R-POSITION-RISK", [{"symbol": "BTCUSDT", "positionAmt": "1",
+                                    "positionSide": "BOTH"}], "positions"),
+        # parse_balances: availableBalance is required.
+        ("BN-UM-R-BALANCE", [{"asset": "USDT", "balance": "1"}], "balances"),
+        # parse_account_config: canTrade and the other documented keys are required.
+        ("BN-UM-R-ACCOUNT-CONFIG", {"dualSidePosition": False, "multiAssetsMargin": False},
+         "account_config"),
+    ],
+)  # fmt: skip
+def test_rows_the_phase_2_parser_refuses_are_unknown_here_too(
+    row_id: str, body: object, call: str
+) -> None:
+    reader = reads(UM, GoldenGate({row_id: body}))
+    method = getattr(reader, call)
+    keyless = call in {"balances", "account_config"}
+    answer = run(method(deadline_ns=DEADLINE) if keyless else method(None, deadline_ns=DEADLINE))
+    assert answer.outcome.outcome_class is OutcomeClass.INDETERMINATE
+    assert answer.outcome.rule.startswith("parse:")
+    assert answer.snapshot is None
+
+
+def test_a_hedge_mode_row_is_refused_and_algo_specials_follow_parse_orders() -> None:
+    hedge = {"symbol": "BTCUSDT", "positionAmt": "1", "positionSide": "LONG", "entryPrice": "1",
+             "markPrice": "1", "unRealizedProfit": "0", "liquidationPrice": "0",
+             "notional": "1", "updateTime": 1}  # fmt: skip
+    hedged = reads(UM, GoldenGate({"BN-UM-R-POSITION-RISK": [hedge]}))
+    answer = run(hedged.positions(None, deadline_ns=DEADLINE))
+    assert answer.outcome.rule == "parse:positionRisk[0].positionSide"
+    close_all = {**max_algo_row(1), "orderType": "STOP_MARKET", "closePosition": True}
+    del close_all["quantity"]  # BX-ALG-06: a closePosition order carries no quantity
+    trailing = {**max_algo_row(2), "orderType": "TRAILING_STOP_MARKET", "goodTillDate": 0}
+    del trailing["triggerPrice"]  # BX-ALG-03: a trailing stop has none
+    reader = reads(UM, GoldenGate({"BN-UM-R-OPEN-ALGO-ORDERS": [close_all, trailing]}))
+    algos = run(reader.working_algos(None, deadline_ns=DEADLINE)).snapshot
+    assert algos is not None
+    first, second = algos
+    assert (first.quantity, first.close_position) == (None, True)  # absent, never a size
+    assert first.good_till_date_ms == 1_790_000_000_000
+    assert (second.trigger_price, second.good_till_date_ms) == (None, None)
+    plain = {**max_algo_row(3), "orderType": "STOP_MARKET"}
+    del plain["triggerPrice"]  # any other algo without a trigger price fails the read
+    refusing = reads(UM, GoldenGate({"BN-UM-R-OPEN-ALGO-ORDERS": [plain]}))
+    refused = run(refusing.working_algos(None, deadline_ns=DEADLINE))
+    assert refused.snapshot is None
+    assert refused.outcome.rule.startswith("parse:")

@@ -13,6 +13,7 @@ import os
 import socket
 import sys
 import threading
+import tomllib
 from collections import deque
 from collections.abc import AsyncIterator, Iterator
 from decimal import Decimal
@@ -25,14 +26,27 @@ from tests.contract.venue.binance_venue import FakeBinance
 from tests.contract.venue.fixtures import algo_request, order_request, world
 from tests.contract.venue.wire_facts import WireRequest
 from trader.adapters.base.sbox_verbs import (
+    CORE_SBOX_CONNECTIONS,
+    READ_CONNECTIONS_MAX,
     STREAM_VERB,
+    WRITE_CONNECTIONS_RESERVED,
+    GateReadRequest,
+    LinkFailureError,
+    LinkPhase,
     SboxGateReader,
+    StreamHub,
     StreamLink,
     attach_body,
+    decode_relay_item,
     decode_stream_item,
 )
-from trader.adapters.binance.recon_reads import BinanceReconReads, ListedInstrument
+from trader.adapters.binance.recon_reads import (
+    ORDER_PAGE,
+    BinanceReconReads,
+    ListedInstrument,
+)
 from trader.adapters.binance.user_stream import (
+    BALANCE_ONLY,
     DEDUPE_WINDOW,
     Attribution,
     BinanceUserStream,
@@ -65,9 +79,7 @@ UM = ContractVenue.USD_M
 CM = ContractVenue.COIN_M
 BTC_UM = InstrumentKey(UM, "BTCUSDT")
 BTC_CM = InstrumentKey(CM, "BTCUSD_PERP")
-ATTRIBUTION = Attribution.from_listing(
-    {BTC_UM: "USDT", InstrumentKey(UM, "ETHUSDT"): "USDT", BTC_CM: "BTC"}
-)
+ATTRIBUTION = Attribution.from_listing((BTC_UM, InstrumentKey(UM, "ETHUSDT"), BTC_CM))
 linux_only = pytest.mark.skipif(sys.platform != "linux", reason="Linux SO_PEERCRED prerequisite")
 
 
@@ -146,21 +158,44 @@ def test_a_coin_m_frame_belongs_to_the_coin_m_stream_only() -> None:
     assert other.event is None
 
 
-def test_a_balance_only_update_is_attributed_by_its_asset_or_is_a_gap() -> None:
-    usdt = json.dumps(
+def balance_only(asset: str, reason: str = "DEPOSIT") -> str:
+    return json.dumps(
         {"e": "ACCOUNT_UPDATE", "E": 1, "T": 1,
-         "a": {"m": "FUNDING_FEE", "B": [{"a": "USDT", "wb": "10", "cw": "10", "bc": "-0.1"}]}}
+         "a": {"m": reason, "B": [{"a": asset, "wb": "10", "cw": "10", "bc": "-0.1"}], "P": []}}
     )  # fmt: skip
-    event = decode(usdt)
+
+
+@pytest.mark.parametrize("asset", ["USDT", "BNB", "BTC", "USDC"])
+@pytest.mark.parametrize("segment", [UM, CM])
+def test_a_balance_only_update_is_a_gap_on_both_segments_never_a_guess(
+    asset: str, segment: ContractVenue
+) -> None:
+    """sbox relays both sessions on one subscription and names neither: a USD-M BNB or BTC
+    wallet movement must not become a COIN-M balance (nor a USDT one a USD-M balance)."""
+    decoded = decode_user_frame(
+        balance_only(asset), scope=scope(segment), attribution=ATTRIBUTION,
+        received_mono_ns=1, received_utc_ns=1,
+    )  # fmt: skip
+    assert decoded.kind is DecodedKind.UNATTRIBUTED
+    assert decoded.reason == BALANCE_ONLY
+    assert decoded.event is None
+
+
+def test_an_account_update_with_positions_carries_its_balances_on_that_segment() -> None:
+    frame = json.dumps(
+        {"e": "ACCOUNT_UPDATE", "E": 1, "T": 1,
+         "a": {"m": "ORDER", "B": [{"a": "USDT", "wb": "10", "cw": "10", "bc": "-0.1"}],
+               "P": [{"s": "BTCUSDT", "pa": "0.1", "ep": "60000", "cr": "0", "up": "0",
+                      "mt": "isolated", "iw": "5", "ps": "BOTH"}]}}
+    )  # fmt: skip
+    event = decode(frame)
     assert isinstance(event, AccountEvent)
     assert event.balances is not None
     assert event.balances[0].balance_change == Decimal("-0.1")
-    assert event.positions is None  # omitted positions are neither empty nor flat
-    unknown = usdt.replace('"USDT"', '"BNB"')
-    decoded = decode_user_frame(
-        unknown, scope=scope(UM), attribution=ATTRIBUTION, received_mono_ns=1, received_utc_ns=1
+    other = decode_user_frame(
+        frame, scope=scope(CM), attribution=ATTRIBUTION, received_mono_ns=1, received_utc_ns=1
     )
-    assert decoded.kind is DecodedKind.UNATTRIBUTED
+    assert other.kind is DecodedKind.OTHER_SEGMENT
 
 
 def test_config_margin_call_trade_lite_unknown_and_malformed_frames() -> None:
@@ -200,10 +235,10 @@ def test_config_margin_call_trade_lite_unknown_and_malformed_frames() -> None:
         assert decoded.kind is DecodedKind.MALFORMED, bad
 
 
-def test_attribution_refuses_assets_listed_on_both_segments() -> None:
-    both = Attribution.from_listing({BTC_UM: "BTC", BTC_CM: "BTC"})
-    assert "BTC" not in both.assets
-    assert both.symbols == {"BTCUSDT": UM, "BTCUSD_PERP": CM}
+def test_attribution_is_by_symbol_only_and_refuses_a_symbol_on_both_segments() -> None:
+    both = Attribution.from_listing((BTC_UM, BTC_CM, InstrumentKey(CM, "BTCUSDT")))
+    assert both.symbols == {"BTCUSD_PERP": CM}  # BTCUSDT is listed twice: neither
+    assert not hasattr(both, "assets")
 
 
 # --- the stream lifecycle on an in-memory link -----------------------------------------
@@ -266,18 +301,25 @@ async def no_sleep(_: float) -> None:
     await asyncio.sleep(0)
 
 
-def stream(
-    opener: MemoryOpener, *, silence_s: float = 5.0, ping_s: float = 1.0
-) -> BinanceUserStream:
-    return BinanceUserStream(
-        scope(UM),
-        opener=opener,
-        clock=ManualClock(1_790_000_000_000_000_000),
-        attribution=ATTRIBUTION,
+CLOCK = ManualClock(1_790_000_000_000_000_000)
+
+
+def hub_of(opener: object, *, silence_s: float = 5.0, ping_s: float = 1.0) -> StreamHub:
+    return StreamHub(
+        opener,  # type: ignore[arg-type]
+        CLOCK,
         silence_s=silence_s,
         ping_s=ping_s,
         sleep=no_sleep,
     )
+
+
+def consumer(hub: StreamHub, segment: ContractVenue = UM) -> BinanceUserStream:
+    return BinanceUserStream(scope(segment), hub=hub, clock=CLOCK, attribution=ATTRIBUTION)
+
+
+def stream(opener: object, *, silence_s: float = 5.0, ping_s: float = 1.0) -> BinanceUserStream:
+    return consumer(hub_of(opener, silence_s=silence_s, ping_s=ping_s))
 
 
 async def next_event(events: AsyncIterator[UserEvent], wait_s: float = 2.0) -> UserEvent:
@@ -321,6 +363,58 @@ def test_events_are_buffered_until_the_full_run_releases_their_epoch_in_order() 
         user.close()
 
     asyncio.run(scenario())
+
+
+def test_a_frame_queued_while_release_runs_never_overtakes_the_buffer() -> None:
+    """Review repro (r6 e9-e8-review test_order_race.py): 1 and 2 are buffered, 3 arrives and is
+    queued in the same tick as release(); the wake comes behind 3, yet 1 and 2 go first."""
+
+    async def scenario() -> list[str]:
+        link = MemoryLink()
+        user = stream(MemoryOpener(link))
+        events = user.events()
+        await next_event(events)  # OPENED: buffering starts, the consumer keeps iterating
+        epoch = user.epoch
+        link.frame(order_frame(1))
+        link.frame(order_frame(2))
+        pending = asyncio.ensure_future(next_event(events))
+        await asyncio.sleep(0.2)
+        assert not pending.done()  # 1 and 2 are held in the buffer
+        link.frame(order_frame(3))  # arrives while the FULL run finishes
+        await asyncio.sleep(0)  # the hub queues it; the waiting consumer is woken
+        assert user.release(epoch)  # the FULL run completes in the same tick
+        got = [await pending] + [await next_event(events) for _ in range(2)]
+        user.close()
+        return order_ids(got)
+
+    assert asyncio.run(scenario()) == ["1", "2", "3"]
+
+
+def test_events_released_before_a_gap_are_delivered_before_it() -> None:
+    async def scenario() -> list[str]:
+        link = MemoryLink()
+        user = stream(MemoryOpener(link))
+        events = user.events()
+        await next_event(events)
+        epoch = user.epoch
+        link.frame(order_frame(1))
+        pending = asyncio.ensure_future(next_event(events))
+        await asyncio.sleep(0.2)
+        link.gap()
+        await asyncio.sleep(0)
+        assert user.release(epoch)
+        got = [await pending] + [await next_event(events) for _ in range(2)]
+        user.close()
+        labels = []
+        for event in got:
+            if isinstance(event, OrderEvent):
+                labels.append(event.order_id)
+            else:
+                assert isinstance(event, StreamState)
+                labels.append(str(event.connected))
+        return labels
+
+    assert asyncio.run(scenario()) == ["1", "False", "True"]
 
 
 def test_a_relay_gap_makes_the_venue_stale_and_starts_a_new_buffered_epoch() -> None:
@@ -461,11 +555,184 @@ def test_an_unusable_frame_is_a_gap_and_a_lost_connection_reconnects() -> None:
 
 def test_construction_refuses_unsafe_timing() -> None:
     with pytest.raises(ValueError, match="silence_s"):
-        stream(MemoryOpener(), silence_s=0, ping_s=0.1)
+        hub_of(MemoryOpener(), silence_s=0, ping_s=0.1)
     with pytest.raises(ValueError, match="silence_s"):
-        stream(MemoryOpener(), silence_s=1, ping_s=1)
+        hub_of(MemoryOpener(), silence_s=1, ping_s=1)
     with pytest.raises(ValueError, match="silence_s"):
-        stream(MemoryOpener(), silence_s=3600, ping_s=60)
+        hub_of(MemoryOpener(), silence_s=3600, ping_s=60)
+    with pytest.raises(TypeError, match="StreamHub"):
+        BinanceUserStream(scope(UM), hub=object(), clock=CLOCK, attribution=ATTRIBUTION)  # type: ignore[arg-type]
+
+
+# --- PC2-21: one stream connection, a bounded gate.read pool -------------------------------
+
+
+def test_both_segments_share_one_stream_connection_and_their_frames() -> None:
+    async def scenario() -> tuple[list[UserEvent], list[UserEvent], MemoryOpener, StreamHub]:
+        link = MemoryLink()
+        opener = MemoryOpener(link)
+        hub = hub_of(opener)
+        usd, coin = consumer(hub, UM), consumer(hub, CM)
+        usd_events, coin_events = usd.events(), coin.events()
+        assert isinstance(await next_event(usd_events), StreamState)
+        assert isinstance(await next_event(coin_events), StreamState)  # joined: OPENED at once
+        usd.release(usd.epoch)
+        coin.release(coin.epoch)
+        venue, _clock = world()
+        assert venue.handle(order_request(client_id="cm-one", segment="dapi")).status == 200
+        (coin_text,) = fake_events(venue, "dapi")
+        link.frame(order_frame(1))  # BTCUSDT: USD-M
+        link.frame(coin_text)  # BTCUSD_PERP: COIN-M
+        link.frame(balance_only("BNB"))  # no symbol: a gap on both
+        got_usd = [await next_event(usd_events) for _ in range(3)]
+        got_coin = [await next_event(coin_events) for _ in range(3)]
+        usd.close()
+        coin.close()
+        hub.close()
+        return got_usd, got_coin, opener, hub
+
+    got_usd, got_coin, opener, hub = asyncio.run(scenario())
+    assert len(opener.opened) == 1  # one sbox.sock connection for both segments
+    assert hub.connections_opened == 1
+    sent = opener.opened[0].sent
+    assert sent[0] == attach_body(VenueId.BINANCE)  # one subscription for the venue
+    assert order_ids(got_usd) == ["1"]
+    assert [type(event).__name__ for event in got_coin] == [
+        "OrderEvent", "StreamState", "StreamState",
+    ]  # fmt: skip
+    for got in (got_usd, got_coin):
+        lost, reopened = got[-2:]
+        assert isinstance(lost, StreamState)
+        assert lost.connected is False  # the balance-only frame: STALE, then FULL
+        assert isinstance(reopened, StreamState)
+        assert reopened.connected is True
+
+
+def test_one_hub_attaches_each_venue_once_on_its_single_connection() -> None:
+    async def scenario() -> MemoryLink:
+        link = MemoryLink()
+        hub = hub_of(MemoryOpener(link))
+        binance = hub.subscribe(VenueId.BINANCE)
+        hub.start()
+        signal = await asyncio.wait_for(binance.get(), 2)
+        assert signal is not None
+        bybit = hub.subscribe(VenueId.BYBIT)  # a later venue: attached on the same connection
+        await asyncio.sleep(0.05)
+        link.push({"attached": "BYBIT"})
+        assert await asyncio.wait_for(bybit.get(), 2) is not None
+        link.seq += 1
+        link.push({"frame": "{}", "seq": link.seq, "venue": "BYBIT"})
+        got = await asyncio.wait_for(bybit.get(), 2)
+        assert getattr(got, "text", None) == "{}"
+        assert binance._queue.empty()
+        hub.close()
+        return link
+
+    link = asyncio.run(scenario())
+    venues_attached = [loads_strict(frame) for frame in link.sent[:2]]
+    assert venues_attached == [
+        {"payload": {"venue": "BINANCE"}, "v": 1, "verb": STREAM_VERB},
+        {"payload": {"venue": "BYBIT"}, "v": 1, "verb": STREAM_VERB},
+    ]
+    assert decode_relay_item(item({"ping": 1}))[0] is None
+
+
+class GatedLink:
+    """A gate.read link whose answer waits until the test lets it go."""
+
+    def __init__(self, owner: "GatedOpener") -> None:
+        self.owner = owner
+        self.request_id = ""
+
+    async def send(self, body: bytes) -> None:
+        outer = loads_strict(body)
+        assert isinstance(outer, dict)
+        payload = outer["payload"]
+        assert isinstance(payload, dict)
+        self.request_id = str(payload["request_id"])
+
+    async def receive(self) -> bytes:
+        await self.owner.go.wait()
+        plain = {
+            "fault_phase": None, "not_ready": None, "outcome": "SENT", "refusal": None,
+            "request_id": self.request_id,
+            "sent": {"body": "[]", "rate_headers": {}, "sign_ts": 1, "status": 200},
+        }  # fmt: skip
+        return canonical_bytes({"payload": plain, "v": 1, "verb": "gate.read"})
+
+    async def close(self) -> None:
+        self.owner.live -= 1
+
+
+class GatedOpener:
+    def __init__(self) -> None:
+        self.go = asyncio.Event()
+        self.live = 0
+        self.peak = 0
+
+    async def open(self, *, deadline_ns: int) -> GatedLink:
+        del deadline_ns
+        self.live += 1
+        self.peak = max(self.peak, self.live)
+        return GatedLink(self)
+
+
+def test_reads_never_hold_more_than_three_connections_so_writes_keep_room() -> None:
+    peers = Path(__file__).parents[4] / "src/trader_safebox/data/peers.toml"
+    core = tomllib.loads(peers.read_text(encoding="utf-8"))["sockets"]["sbox.sock"]["peers"]["core"]
+    assert core["max_connections"] == CORE_SBOX_CONNECTIONS
+    assert (READ_CONNECTIONS_MAX, WRITE_CONNECTIONS_RESERVED) == (3, 2)
+
+    async def scenario() -> tuple[int, int, int]:
+        opener = GatedOpener()
+        reader = SboxGateReader(opener, CLOCK)
+        deadline = CLOCK.monotonic_ns() + 10**12
+
+        def request(n: int) -> GateReadRequest:
+            return GateReadRequest(f"r.{n}", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {})
+
+        reads = [
+            asyncio.ensure_future(reader.read(request(n), deadline_ns=deadline)) for n in range(7)
+        ]
+        await asyncio.sleep(0.05)
+        held = reader.connections
+        opener.go.set()
+        done = await asyncio.gather(*reads)
+        assert all(outcome.sent is not None for outcome in done)
+        return opener.peak, held, reader.connections
+
+    peak, held, after = asyncio.run(scenario())
+    assert peak == held == READ_CONNECTIONS_MAX
+    assert after == 0
+    with pytest.raises(ValueError, match="connections"):
+        SboxGateReader(GatedOpener(), CLOCK, max_connections=4)
+
+
+def test_a_read_that_waits_for_a_slot_past_its_deadline_sends_nothing() -> None:
+    async def scenario() -> LinkFailureError:
+        opener = GatedOpener()
+        reader = SboxGateReader(opener, CLOCK, max_connections=1)
+        first = asyncio.ensure_future(
+            reader.read(
+                GateReadRequest("r.1", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}),
+                deadline_ns=CLOCK.monotonic_ns() + 10**12,
+            )
+        )
+        await asyncio.sleep(0.01)
+        try:
+            async with asyncio.timeout(0.2):
+                await reader.read(
+                    GateReadRequest("r.2", VenueId.BINANCE, "USD_M", "BN-UM-R-OPEN-ORDERS", {}),
+                    deadline_ns=CLOCK.monotonic_ns() + 50_000_000,
+                )
+        except LinkFailureError as error:
+            opener.go.set()
+            await first
+            return error
+        raise AssertionError("the second read must not get a connection")
+
+    error = asyncio.run(scenario())
+    assert (error.phase, error.reason) == (LinkPhase.CONNECT, "DEADLINE")
 
 
 def test_stream_items_outside_the_relay_grammar_are_refused() -> None:
@@ -530,34 +797,47 @@ def served_relay(tmp_path: Path) -> Iterator[tuple[object, PairOpener]]:
 def test_si5_relay_loopback_delivers_fakebinance_frames_and_gaps(
     served_relay: tuple[object, PairOpener],
 ) -> None:
-    relay, opener = served_relay
+    relay, opener = served_relay  # PairOpener: a second connection would fail the test
     venue = filled_world()
+    assert venue.handle(order_request(client_id="cm-one", segment="dapi")).status == 200
     frames = fake_events(venue, "fapi")
+    (coin_frame,) = fake_events(venue, "dapi")
 
-    async def scenario() -> list[UserEvent]:
-        user = stream(opener)  # type: ignore[arg-type]
-        events = user.events()
-        opened = await next_event(events, 5.0)
-        assert isinstance(opened, StreamState)
-        user.release(user.epoch)
-        for text in frames:
+    async def scenario() -> tuple[list[UserEvent], list[UserEvent]]:
+        hub = hub_of(opener)
+        usd, coin = consumer(hub, UM), consumer(hub, CM)
+        usd_events, coin_events = usd.events(), coin.events()
+        assert isinstance(await next_event(usd_events, 5.0), StreamState)
+        assert isinstance(await next_event(coin_events, 5.0), StreamState)
+        assert relay.subscribers(Venue.BINANCE) == 1  # type: ignore[attr-defined]
+        usd.release(usd.epoch)
+        coin.release(coin.epoch)
+        for text in (*frames, coin_frame):
             relay.publish(Venue.BINANCE, text)  # type: ignore[attr-defined]
-        got = [await next_event(events, 5.0) for _ in frames]
+        got_usd = [await next_event(usd_events, 5.0) for _ in frames]
+        got_coin = [await next_event(coin_events, 5.0)]
         relay.gap(Venue.BINANCE)  # type: ignore[attr-defined]
-        got.append(await next_event(events, 5.0))
-        got.append(await next_event(events, 5.0))
-        user.close()
-        return got
+        for events, got in ((usd_events, got_usd), (coin_events, got_coin)):
+            got.append(await next_event(events, 5.0))
+            got.append(await next_event(events, 5.0))
+        usd.close()
+        coin.close()
+        hub.close()
+        return got_usd, got_coin
 
-    got = asyncio.run(scenario())
-    kinds = [type(event).__name__ for event in got]
+    got_usd, got_coin = asyncio.run(scenario())
+    kinds = [type(event).__name__ for event in got_usd]
     assert kinds[: len(frames)].count("OrderEvent") >= 2
     assert "AlgoEvent" in kinds
-    lost, reopened = got[-2:]
-    assert isinstance(lost, StreamState)
-    assert lost.connected is False
-    assert isinstance(reopened, StreamState)
-    assert reopened.connected is True
+    coin_order = got_coin[0]
+    assert isinstance(coin_order, OrderEvent)
+    assert coin_order.key == BTC_CM
+    for got in (got_usd, got_coin):
+        lost, reopened = got[-2:]
+        assert isinstance(lost, StreamState)
+        assert lost.connected is False
+        assert isinstance(reopened, StreamState)
+        assert reopened.connected is True
 
 
 class FakeBinanceReader:
@@ -620,3 +900,87 @@ def test_si5_gate_read_loopback_serves_recon_reads_from_fakebinance(tmp_path: Pa
     assert result.snapshot is not None, result.outcome
     assert [order.client_id for order in result.snapshot] == ["fixture-order-one"]
     assert fake_reader.paths == ["/fapi/v1/openOrders"]
+
+
+class BodyReader:
+    """sbox's read pool answering one fixed venue body (200)."""
+
+    def __init__(self, body: bytes) -> None:
+        self.body = body
+
+    def ready(self, venue: Venue) -> bool:
+        del venue
+        return True
+
+    def read(
+        self, venue: Venue, request: CanonicalRequest, *, sign_basis_ms: int
+    ) -> Delivered | Undelivered:
+        del venue, request, sign_basis_ms
+        return Delivered(200, {}, self.body)
+
+
+def _served_orders_since(tmp_path: Path, body: bytes) -> object:
+    """orders_since through the REAL SI5 GateRead (its body cap) on a kernel socket pair."""
+    from tests.safebox.gate.fakes import FakeClock, make_gate  # noqa: PLC0415
+    from tests.safebox.gate.test_verbs import Increasing  # noqa: PLC0415
+    from trader_safebox.gate.relay import Relay, serve_sbox  # noqa: PLC0415
+    from trader_safebox.gate.verbs import GateRead  # noqa: PLC0415
+    from trader_safebox.ledger import Ledger  # noqa: PLC0415
+
+    _venue, clock = world()
+    sbox_clock = FakeClock()
+    ledger = Ledger(tmp_path / "sbox.db", clock=sbox_clock)
+    gate = make_gate(tmp_path / "j", clock=sbox_clock, guard=Increasing())
+    reads_verb = GateRead(
+        clocks=gate.clocks, weights=gate.weights, reader=BodyReader(body), events=ledger,
+        clock=sbox_clock,
+    )  # fmt: skip
+    handler = serve_sbox(gate.pipeline, Relay(), sbox_clock, {"gate.read": reads_verb})
+    sbox_end, core_end = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+    thread = threading.Thread(target=handler, args=(_lease(sbox_end),), daemon=True)
+    thread.start()
+    try:
+        recon = BinanceReconReads(
+            scope(UM),
+            reader=SboxGateReader(PairOpener(core_end), clock),
+            clock=clock,
+            listing={BTC_UM: ListedInstrument(ContractFamily.CRYPTO_PERPETUAL, "USDT")},
+        )
+        return asyncio.run(
+            recon.orders_since(
+                BTC_UM,
+                1_790_000_000_000,
+                until_ms=1_790_000_060_000,
+                deadline_ns=clock.monotonic_ns() + 10**10,
+            )
+        )
+    finally:
+        core_end.close()
+        thread.join(5)
+        ledger.close()
+
+
+@linux_only
+@pytest.mark.parametrize("over_cap", [False, True])
+def test_si5_gate_read_loopback_a_full_page_splits_and_an_over_cap_body_fails_closed(
+    tmp_path: Path, over_cap: bool
+) -> None:
+    """Review finding: a full page must arrive under sbox's gate.read body cap, so the
+    partial-page split really fires; a body over the cap is a read fault (UNKNOWN), never data."""
+    from tests.unit.adapters.binance.test_recon_reads import (  # noqa: PLC0415
+        compact,
+        max_order_row,
+    )
+    from trader_safebox.gate.server import RESPONSE_BODY_CAP_BYTES  # noqa: PLC0415
+
+    page = compact([max_order_row(n) for n in range(1, ORDER_PAGE + 1)]).encode("ascii")
+    assert len(page) <= RESPONSE_BODY_CAP_BYTES
+    body = b"[" + b" " * RESPONSE_BODY_CAP_BYTES + b"]" if over_cap else page
+    result = _served_orders_since(tmp_path, body)
+    outcome = result.outcome  # type: ignore[attr-defined]
+    assert result.snapshot is None  # type: ignore[attr-defined]
+    if over_cap:
+        assert outcome.outcome_class.value == "INDETERMINATE"
+        assert outcome.rule == "transport:after_write"
+    else:
+        assert outcome.rule == "read:partial_page"  # the caller splits the window

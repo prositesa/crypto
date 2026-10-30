@@ -112,7 +112,7 @@ class StreamSpec:
 
 
 STREAMS: Final = (
-    StreamSpec(Venue.BINANCE, "USD_M", "fstream.binance.com", "/ws/"),
+    StreamSpec(Venue.BINANCE, "USD_M", "fstream.binance.com", "/private/ws/"),
     StreamSpec(Venue.BINANCE, "COIN_M", "dstream.binance.com", "/ws/"),
     StreamSpec(Venue.BYBIT, "BYBIT_LINEAR", "stream.bybit.com", "/v5/private"),
     StreamSpec(Venue.OKX, "OKX_SWAP", "ws.okx.com", "/ws/v5/private"),

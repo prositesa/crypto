@@ -10,32 +10,35 @@ Owner document: .cache/p5-design/PLAN.md E9 (keepalive, expiry, 24 h, rotation o
     Field shapes: the retained P2 UM/CM ORDER_TRADE_UPDATE and UM ALGO_UPDATE examples that
     trader_domain.user_events cites (BX-STR-06, BX-LIF-09, BX-ALG-09).
 
-What sbox does (SI5 websock.py, listenkey.py): it creates the key, opens the stream, renews the
-key every keepalive period, never deletes it, withholds the venue's expiry frame (it carries the
-key) and ends the session, then opens a new one; the relay tells core of every such break as a
-GAP. What core does here:
+What sbox does (SI5 websock.py, listenkey.py): it creates the key, opens the stream (USD-M on
+``/private/ws/<listenKey>``, COIN-M on ``/ws/<listenKey>``, PLAN E9 DOC; pinned in SI5's
+test_listenkey), renews the key every keepalive period, never deletes it, withholds the venue's
+expiry frame (it carries the key) and ends the session, then opens a new one; the relay tells
+core of every such break as a GAP. What core does here:
 
-* attach: the only frame core ever sends is ``stream.attach {"venue": "BINANCE"}``; the same
-  frame again every ``ping_s`` keeps sbox's idle close away (a PONG answers it);
-* silence: nothing at all from sbox (no frame, ping, pong or gap) for ``silence_s``
-  (stream.user.silence_s, 200 s; sbox pings a quiet subscription every 30 s) ends the
-  connection; liveness is judged on every message, never on data frames alone;
+* connection: core holds ONE stream connection for every venue (``sbox_verbs.StreamHub``,
+  PC2-21); this stream is one consumer of its Binance subscription. The hub sends the only
+  frames core ever sends on it (``stream.attach {"venue": ...}``, again every ``ping_s`` as the
+  ping of each subscription) and judges silence on every message (stream.user.silence_s);
 * gap: a GAP, a lost connection or silence emits ``StreamState(connected=False)``, starts a new
   epoch and BUFFERS every later event until the consumer has run its FULL reconciliation and
-  calls ``release(epoch)``; the buffer then drains in arrival order before live events. A frame
-  that cannot be decoded or attributed is treated as a gap (fail closed: never guessed);
+  calls ``release(epoch)``; the buffer then drains in arrival order before any later event,
+  including one that arrived while ``release`` ran. A frame that cannot be decoded or
+  attributed is treated as a gap (fail closed: never guessed);
 * dedupe: a frame whose exact text was delivered within the last ``DEDUPE_WINDOW`` frames (the
   overlap of two sessions) is dropped; frames are never reordered or filtered by time;
-* attribution: sbox relays the USD-M and the COIN-M streams on one venue subscription, so each
-  frame is attributed to a segment by the listing's symbols (and, for a balance-only account
-  update, by margin assets that belong to one segment only); a frame of the other segment is
-  that segment's stream's, and one that matches neither or both is a gap.
+* attribution: sbox relays the USD-M and the COIN-M streams on one venue subscription and does
+  not say which session a frame came from, so each frame is attributed to a segment by the
+  listing's symbols; a frame of the other segment is that segment's stream's, and one that
+  matches neither or both is a gap. A balance-only ACCOUNT_UPDATE names no symbol, and its
+  asset does not tell the segment either (a USD-M wallet can hold BNB or BTC as well as the
+  COIN-M one), so it is a gap on BOTH streams: each goes STALE and runs FULL (which reads the
+  wallet, the income and the transfers), never a guess at one segment's wallet balance.
 """
 
-import asyncio
 import hashlib
 from collections import deque
-from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from collections.abc import AsyncIterator, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
@@ -45,14 +48,12 @@ from typing import Final
 from pydantic import ValidationError
 
 from trader.adapters.base.sbox_verbs import (
-    FrameLink,
-    LinkFailureError,
-    LinkOpener,
+    HubSignal,
+    HubSubscription,
+    LinkEnd,
+    StreamHub,
     StreamItem,
     StreamItemKind,
-    VerbRefusedError,
-    attach_body,
-    decode_stream_item,
 )
 from trader.adapters.binance.parsing import JsonError, decode_json
 from trader_domain.clock import Clock
@@ -97,10 +98,8 @@ __all__ = (
 DEDUPE_WINDOW: Final = 4_096
 BUFFER_CAP: Final = 10_000
 """Events held while a FULL run is pending; beyond it the buffer is dropped as a new gap."""
-RECONNECT_S: Final = (1.0, 2.0, 5.0, 10.0, 30.0)
-OPEN_TIMEOUT_S: Final = 10.0
-SILENCE_S_MAX: Final = 3_599
-_NS_PER_S: Final = 1_000_000_000
+BALANCE_ONLY: Final = "ACCOUNT_UPDATE:balance_only"
+"""The UNATTRIBUTED reason of a balance-only ACCOUNT_UPDATE (a gap on both segments)."""
 
 
 class DecodedKind(StrEnum):
@@ -120,33 +119,31 @@ class Decoded:
 
 @dataclass(frozen=True, slots=True)
 class Attribution:
-    """Which segment a symbol or a margin asset belongs to, from the listing (both segments)."""
+    """Which segment a symbol belongs to, from the listing of both segments.
+
+    No asset is attributed: a wallet asset does not tell the segment (a USD-M wallet holds BNB
+    or BTC as collateral or after a transfer as well as the COIN-M one), so a frame that names
+    no symbol is never placed on one segment by its asset."""
 
     symbols: Mapping[str, ContractVenue]
-    assets: Mapping[str, ContractVenue]
 
     def __post_init__(self) -> None:
-        for table in (self.symbols, self.assets):
-            if any(
-                type(name) is not str or type(segment) is not ContractVenue
-                for name, segment in table.items()
-            ):
-                raise TypeError("attribution maps text to a native listing segment")
-            for segment in table.values():
-                require_binance_segment(segment)
+        if any(
+            type(name) is not str or type(segment) is not ContractVenue
+            for name, segment in self.symbols.items()
+        ):
+            raise TypeError("attribution maps text to a native listing segment")
+        for segment in self.symbols.values():
+            require_binance_segment(segment)
         object.__setattr__(self, "symbols", MappingProxyType(dict(self.symbols)))
-        object.__setattr__(self, "assets", MappingProxyType(dict(self.assets)))
 
     @classmethod
-    def from_listing(cls, margin_assets: Mapping[InstrumentKey, str]) -> "Attribution":
-        """Symbols from the listed keys; an asset only when every listing of it is one segment."""
-        symbols: dict[str, ContractVenue] = {}
+    def from_listing(cls, keys: Iterable[InstrumentKey]) -> "Attribution":
+        """The listed keys of both segments; a symbol listed on both is attributed to neither."""
         seen: dict[str, set[ContractVenue]] = {}
-        for key, asset in margin_assets.items():
-            symbols[key.symbol] = key.segment
-            seen.setdefault(asset, set()).add(key.segment)
-        assets = {asset: next(iter(found)) for asset, found in seen.items() if len(found) == 1}
-        return cls(symbols, assets)
+        for key in keys:
+            seen.setdefault(key.symbol, set()).add(key.segment)
+        return cls({symbol: found.pop() for symbol, found in seen.items() if len(found) == 1})
 
 
 # ---------------------------------------------------------------------------------------------
@@ -291,12 +288,6 @@ class _Decoder:
 
     def segment_of_symbols(self, symbols: list[str]) -> ContractVenue | None:
         found = {self.attribution.symbols.get(symbol) for symbol in symbols}
-        if len(found) != 1 or None in found:
-            return None
-        return found.pop()
-
-    def segment_of_assets(self, assets: list[str]) -> ContractVenue | None:
-        found = {self.attribution.assets.get(asset) for asset in assets}
         if len(found) != 1 or None in found:
             return None
         return found.pop()
@@ -493,14 +484,11 @@ _DECODERS: Final[Mapping[str, Callable[[_Decoder, Mapping[str, object]], UserEve
 
 
 def _segment(decoder: _Decoder, kind: str, frame: Mapping[str, object]) -> ContractVenue | None:
+    """The segment a frame belongs to, or None (a gap). A balance-only ACCOUNT_UPDATE is None
+    on purpose: its asset does not tell which segment's wallet moved."""
     symbols = _symbols_of(kind, frame)
     if symbols is not None:
         return decoder.segment_of_symbols(symbols)
-    if kind == "ACCOUNT_UPDATE":
-        balances = _obj(_get(frame, "a"), "a").get("B")
-        if isinstance(balances, list) and balances:
-            return decoder.segment_of_assets([_req_text(_obj(row, "B[]"), "a") for row in balances])
-        return None
     if kind == "ACCOUNT_CONFIG_UPDATE" and frame.get("ai") is not None:
         return ContractVenue.USD_M  # multi-assets mode exists on USD-M only (DOC)
     return None
@@ -535,6 +523,8 @@ def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
             return Decoded(DecodedKind.IGNORED, reason="kind")
         segment = _segment(decoder, kind, frame)
         if segment is None:
+            if kind == "ACCOUNT_UPDATE" and _symbols_of(kind, frame) is None:
+                return Decoded(DecodedKind.UNATTRIBUTED, reason=BALANCE_ONLY)
             return Decoded(DecodedKind.UNATTRIBUTED, reason=kind)
         if segment is not scope.segment:
             return Decoded(DecodedKind.OTHER_SEGMENT)
@@ -552,25 +542,6 @@ def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
 # ---------------------------------------------------------------------------------------------
 
 
-async def _attach(link: FrameLink) -> None:
-    """Subscribe to the Binance relay; the first answer must be ATTACHED."""
-    await link.send(attach_body(VenueId.BINANCE))
-    first = decode_stream_item(await link.receive(), VenueId.BINANCE)
-    if first.kind is not StreamItemKind.ATTACHED:
-        raise VerbRefusedError("SBOX_STREAM_NOT_ATTACHED")
-
-
-class _Ended(Exception):  # noqa: N818 - a control-flow signal, not a failure report
-    def __init__(self, cause: StreamStateCause) -> None:
-        super().__init__(cause.value)
-        self.cause = cause
-
-
-_WAKE: Final = object()
-"""Queued by ``release`` so a waiting serve loop drains the buffer at once."""
-type _Queued = StreamItem | _Ended | object
-
-
 @dataclass(frozen=True, slots=True)
 class StreamCounters:
     frames: int
@@ -581,44 +552,39 @@ class StreamCounters:
     gaps: int
 
 
-class BinanceUserStream:
-    """VenueEvents of one Binance segment over sbox's stream.attach relay (core holds no key)."""
+_CAUSES: Final = MappingProxyType(
+    {LinkEnd.DISCONNECTED: StreamStateCause.DISCONNECTED, LinkEnd.SILENCE: StreamStateCause.SILENCE}
+)
 
-    def __init__(  # noqa: PLR0913 - every seam explicit
+
+class BinanceUserStream:
+    """VenueEvents of one Binance segment, a consumer of the service's one ``StreamHub``
+    connection (sbox's stream.attach relay; core holds no key)."""
+
+    def __init__(
         self,
         scope: VenueScope,
         *,
-        opener: LinkOpener,
+        hub: StreamHub,
         clock: Clock,
         attribution: Attribution,
-        silence_s: float = 200,
-        ping_s: float = 60,
-        reconnect_s: tuple[float, ...] = RECONNECT_S,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         if type(scope) is not VenueScope:
             raise TypeError("BinanceUserStream needs a native VenueScope")
         require_binance_segment(scope.segment)
-        if not 0 < silence_s <= SILENCE_S_MAX or not 0 < ping_s < silence_s:
-            raise ValueError("silence_s in (0, 3599] and 0 < ping_s < silence_s")
-        if not reconnect_s or any(pause < 0 for pause in reconnect_s):
-            raise ValueError("reconnect pauses are nonnegative")
+        if not isinstance(hub, StreamHub):
+            raise TypeError("BinanceUserStream consumes the service's StreamHub")
         self._scope = scope
-        self._opener = opener
+        self._hub = hub
         self._clock = clock
         self._attribution = attribution
-        self._silence_s = float(silence_s)
-        self._ping_s = float(ping_s)
-        self._pauses = tuple(float(pause) for pause in reconnect_s)
-        self._sleep = sleep
         self._epoch = 0
         self._held = True
         self._buffer: deque[UserEvent] = deque()
         self._seen: deque[bytes] = deque()
         self._seen_set: set[bytes] = set()
         self._closed = False
-        self._queue: asyncio.Queue[_Queued] | None = None
-        self._last_in = 0.0
+        self._subscription: HubSubscription | None = None
         self._counts = dict.fromkeys(
             ("frames", "duplicates", "other_segment", "ignored", "refused", "gaps"), 0
         )
@@ -643,12 +609,14 @@ class BinanceUserStream:
         if type(epoch) is not int or epoch != self._epoch:
             return False
         self._held = False
-        if self._queue is not None:
-            self._queue.put_nowait(_WAKE)
+        if self._subscription is not None:
+            self._subscription.wake()
         return True
 
     def close(self) -> None:
         self._closed = True
+        if self._subscription is not None:
+            self._subscription.wake()
 
     @property
     def closed(self) -> bool:
@@ -687,6 +655,7 @@ class BinanceUserStream:
         return False
 
     def _drain(self) -> list[UserEvent]:
+        """The released buffer, in arrival order (nothing while held)."""
         if self._held or not self._buffer:
             return []
         items = list(self._buffer)
@@ -699,123 +668,63 @@ class BinanceUserStream:
         Protocol for the consumer (L-F, L-G): ``connected=False`` makes the venue STALE;
         ``connected=True`` (OPENED) means buffering has started, so the FULL run may begin; after
         it completes, ``release(stream.epoch)`` read at that OPENED lets the buffered events flow,
-        in arrival order, before live ones. Receiving, pinging and the silence clock run in their
+        in arrival order, before any later one. The hub receives, pings and judges silence in its
         own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
-        ``close``; a lost connection is reopened after the next reconnect pause."""
-        attempt = 0
-        while not self._closed:
-            link: FrameLink | None = None
-            queue: asyncio.Queue[_Queued] = asyncio.Queue()
-            tasks: list[asyncio.Task[None]] = []
-            cause = StreamStateCause.DISCONNECTED
-            try:
-                async with asyncio.timeout(OPEN_TIMEOUT_S):
-                    link = await self._opener.open(
-                        deadline_ns=self._clock.monotonic_ns() + int(OPEN_TIMEOUT_S * _NS_PER_S)
-                    )
-                    await _attach(link)
-                attempt = 0
-                self._new_epoch()
-                self._queue = queue
-                self._last_in = asyncio.get_running_loop().time()
-                tasks = [
-                    asyncio.create_task(self._read(link, queue)),
-                    asyncio.create_task(self._keep(link, queue)),
-                ]
-                yield self._state(connected=True, cause=StreamStateCause.OPENED)
-                async for event in self._serve(queue):
+        ``close``; a lost connection is reopened by the hub after its next reconnect pause."""
+        subscription = self._hub.subscribe(VenueId.BINANCE)
+        self._subscription = subscription
+        self._hub.start()
+        try:
+            while not self._closed:
+                for event in self._drain():
                     yield event
-            except _Ended as ended:
-                cause = ended.cause
-            except (LinkFailureError, VerbRefusedError, OSError, EOFError, TimeoutError):
-                cause = StreamStateCause.DISCONNECTED
-            finally:
-                self._queue = None
-                for task in tasks:
-                    task.cancel()
-                if link is not None:
-                    await link.close()
-            if self.closed:
-                return
-            self._counts["gaps"] += 1
-            self._held = True
-            yield self._state(connected=False, cause=cause)
-            await self._sleep(self._pauses[min(attempt, len(self._pauses) - 1)])
-            attempt += 1
+                got = await subscription.get()
+                if got is None:
+                    continue  # a release or a close: drain at the top, or end
+                for event in self._on_item(got):
+                    yield event
+        finally:
+            self._subscription = None
+            subscription.close()
 
-    async def _read(self, link: FrameLink, queue: asyncio.Queue[_Queued]) -> None:
-        """One task owns the receive side, so no timeout ever cuts a frame in half. Every item
-        is liveness; a backlog over ``BUFFER_CAP`` becomes one gap (as the relay's own queue)."""
-        loop = asyncio.get_running_loop()
-        try:
-            while True:
-                got = decode_stream_item(await link.receive(), VenueId.BINANCE)
-                self._last_in = loop.time()
-                if queue.qsize() >= BUFFER_CAP:
-                    while not queue.empty():
-                        queue.get_nowait()
-                    got = StreamItem(StreamItemKind.GAP)
-                queue.put_nowait(got)
-        except asyncio.CancelledError:
-            raise
-        except BaseException:  # noqa: BLE001 - the serving loop ends the connection
-            queue.put_nowait(_Ended(StreamStateCause.DISCONNECTED))
-
-    async def _keep(self, link: FrameLink, queue: asyncio.Queue[_Queued]) -> None:
-        """Ping core's own subscription every ``ping_s``; nothing at all for ``silence_s``
-        (no frame, ping, pong or gap) ends the connection."""
-        loop = asyncio.get_running_loop()
-        next_ping = loop.time() + self._ping_s
-        try:
-            while True:
-                now = loop.time()
-                if now - self._last_in >= self._silence_s:
-                    queue.put_nowait(_Ended(StreamStateCause.SILENCE))
-                    return
-                if now >= next_ping:
-                    await link.send(attach_body(VenueId.BINANCE))
-                    next_ping = now + self._ping_s
-                await asyncio.sleep(max(0.0, min(next_ping, self._last_in + self._silence_s) - now))
-        except asyncio.CancelledError:
-            raise
-        except BaseException:  # noqa: BLE001 - the serving loop ends the connection
-            queue.put_nowait(_Ended(StreamStateCause.DISCONNECTED))
-
-    def _inline_gap(self) -> tuple[StreamState, StreamState]:
-        """A relay GAP (sbox's session ended, the key expired or rotated) or a frame that cannot
-        be used: the subscription stays, the venue goes STALE and a new epoch buffers."""
+    def _on_signal(self, signal: HubSignal) -> tuple[UserEvent, ...]:
+        """The connection opened (a new epoch buffers) or was lost (the venue goes STALE)."""
+        released = self._drain()
+        if signal.opened:
+            self._new_epoch()
+            return (*released, self._state(connected=True, cause=StreamStateCause.OPENED))
         self._counts["gaps"] += 1
-        lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
-        self._new_epoch()
-        return lost, self._state(connected=True, cause=StreamStateCause.OPENED)
+        self._held = True
+        cause = _CAUSES.get(signal.end or LinkEnd.DISCONNECTED, StreamStateCause.DISCONNECTED)
+        return (*released, self._state(connected=False, cause=cause))
 
-    async def _serve(self, queue: asyncio.Queue[_Queued]) -> AsyncIterator[UserEvent]:
-        while not self._closed:
-            for event in self._drain():
-                yield event
-            got = await queue.get()
-            if isinstance(got, _Ended):
-                raise got
-            if not isinstance(got, StreamItem):
-                continue  # _WAKE: drain the released buffer at the top
-            for event in self._on_item(got):
-                yield event
-
-    def _on_item(self, item: StreamItem) -> tuple[UserEvent, ...]:
-        """What one relay item delivers now (buffered events are delivered by ``_drain``)."""
+    def _on_item(self, item: StreamItem | HubSignal) -> tuple[UserEvent, ...]:
+        """What one hub item delivers now. A released buffer always goes first: an item taken
+        from the queue before the wake that ``release`` queued must not overtake it."""
+        if isinstance(item, HubSignal):
+            return self._on_signal(item)
         if item.kind is StreamItemKind.GAP:
             return self._inline_gap()
         if item.kind is not StreamItemKind.FRAME or item.text is None:
-            return ()  # PING, PONG: liveness only
+            return ()  # the hub keeps PING, PONG and ATTACHED for itself
         usable, event = self._frame(item.text)
         if not usable or (event is not None and self._held and len(self._buffer) >= BUFFER_CAP):
             return self._inline_gap()
-        if event is None:
-            return ()
-        if self._held:
+        if event is not None and self._held:
             self._buffer.append(event)
+        if event is None or self._held:
             return ()
-        return (event,)
+        return (*self._drain(), event)
+
+    def _inline_gap(self) -> tuple[UserEvent, ...]:
+        """A relay GAP (sbox's session ended, the key expired or rotated) or a frame that cannot
+        be used: the subscription stays, the venue goes STALE and a new epoch buffers. Events
+        released before the gap are delivered first."""
+        released = self._drain()
+        self._counts["gaps"] += 1
+        lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
+        self._new_epoch()
+        return (*released, lost, self._state(connected=True, cause=StreamStateCause.OPENED))
 
     def _frame(self, text: str) -> tuple[bool, UserEvent | None]:
         """(usable, event): an unusable frame is a gap, never a guess."""

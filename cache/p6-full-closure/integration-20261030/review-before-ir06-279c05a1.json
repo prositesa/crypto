@@ -1,0 +1,445 @@
+{
+  "status": "SOURCE_BATCH_REVIEW_CLOSED0_ACCEPTANCE_OPEN",
+  "at_utc": "2026-10-30T05:55:52.177397+00:00",
+  "reviewer": "/root/p7_integrated_review (independent P6 batch)",
+  "owner": "ROOT01a187fc / win-naji",
+  "scope": "Same independent integrated review of the delivered Phase6 Core invocation/runner receiver/SafeBox execution-protocol/release/helper/IMAGE source batch and five recorded findings. This closes this named source review, not delivery, merge readiness or whole Phase6 acceptance.",
+  "reviewed_source_head": "82b951c86319dd184736a8b8fae02234af3dd079",
+  "observed_tip": "465ef1f3ab6b5acdc2fa766c6ab8c114a98d745d",
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "deploy/router/brain_root_policy.py": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "deploy/router/supervisor_image.py": "3f1b70d68b0d4a22666be92e0faa6b8d9f6734dddbe4b2dcdd0f5ff1943170de",
+    "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "src/trader_safebox/attestd/execution.py": "92362cc0b37296ad2f24ec0df9f5e2183e3b76ab40ad0d3e899c5b0f629838b1",
+    "src/trader_safebox/attestd/helper_client.py": "a4dea2e55b7a0f076c39a69dad0b7dbfe2d3eea9920d689479e3df64935c7864",
+    "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94",
+    "src/trader_safebox/attestd/reply.py": "813a98405c335309272dd3e2617eb35059bc0ed171209ca39761f1ff09ab6e08",
+    "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809",
+    "src/trader_safebox/attestd/export.py": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/data/MANIFEST.toml": "a32aea68611c8734efa2daaac4543f77e83b69029341cc3a2436e393541c121c",
+    "src/trader_harness/supervisor/invocation.py": "e6fe66912a5822cb8259c787ac113e2af7c5047e293ce45eac229eeae69376ff",
+    "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+    "src/trader_harness/supervisor/attest_output.py": "31e1d3bcceb24c70b6a4272d0db5dd5236c653723244ff43f8713103189b3640",
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+    "tests/unit/deploy/test_brain_release.py": "c23821c5b7b4f0d7d4a1e3265164c695d7e9c43c69c4685523ddae66e02b9b19",
+    "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7"
+  },
+  "issues": [
+    {
+      "id": "P6-IR-01",
+      "severity": "BLOCKER",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "finding": "deletion error skips UID sweep",
+      "owner": "p6_helper_runtime",
+      "reviewed_source_sha256": "f05e086eef5b19b471205bc1581003962fd5758b7149489afb3b8b79896633a7",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+      "repaired_lines": [
+        1664,
+        1695
+      ],
+      "reason": "Independent terminate, dedicated-UID sweep/reap BEFORE removal, then removal are each attempted; all failures preserved, no COMPLETE on cleanup failure. Real setsid-grandchild and injected deletion-fault controls prove the causal invariant.",
+      "evidence": [
+        "helper_B29",
+        "helper_cleanup_root2"
+      ]
+    },
+    {
+      "id": "P6-IR-02",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_release.py",
+      "finding": "fixed pending/staging residue blocks same signed generation restart",
+      "owner": "p6_signed_release",
+      "reviewed_source_sha256": "4e0bd24fa5572db0027a9196c370488fe1795f05bb244d4fd2da3a3b7a695f84",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "repaired_lines": [
+        634,
+        782,
+        796,
+        818,
+        1081,
+        1106,
+        1201,
+        1316,
+        1436,
+        1514
+      ],
+      "reason": "All five legacy pending/staging artifacts covered: exact protected regular pending reuse with nofollow/inode fences; final pin/high-water verified first; no repin/decrease; protected current requires actual signed slot/source/projection/receipt; partial staging retained under unique root0700 quarantine and rebuilt from fresh verified snapshot, never imported. Malformed/mismatched canonical pending remains HELD. Future unique incomplete temps remain retained non-authoritative evidence.",
+      "evidence": [
+        "release_B3",
+        "release_root26"
+      ]
+    },
+    {
+      "id": "P6-IR-03",
+      "severity": "MAJOR",
+      "path": "src/trader_safebox/attestd/execution.py",
+      "finding": "early closed stdin loses real failure outputs/receipt",
+      "owner": "ROOT01a187fc",
+      "reviewed_source_sha256": "622ec67cc9b68b979ddfa2fdd11075864daf875c10efbf83cd7b28b00af14cb5",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "92362cc0b37296ad2f24ec0df9f5e2183e3b76ab40ad0d3e899c5b0f629838b1",
+      "repaired_lines": [
+        94,
+        115,
+        173,
+        218,
+        242,
+        254
+      ],
+      "reason": "EPIPE becomes explicit incomplete-delivery outcome, preserving actual drained nonzero/signal/owner-stop result and terminal receipt. Exit0 with no failure/stop and incomplete input remains HELD. Real pipe fixture: original4FAIL+1PASS retained; repaired full execution cohort plus SafeBox manifest boundary B23PASS.",
+      "evidence": [
+        "stdin_original_RED",
+        "stdin_fixed_B23"
+      ]
+    },
+    {
+      "id": "P6-IR-04",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "finding": "worker/daemon restart leaves escaped dedicated UID descendants until next call",
+      "owner": "p6_helper_runtime",
+      "reviewed_source_sha256": "f05e086eef5b19b471205bc1581003962fd5758b7149489afb3b8b79896633a7",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+      "repaired_lines": [
+        1764,
+        1815,
+        1866,
+        1934,
+        1999,
+        2053,
+        2075,
+        2119
+      ],
+      "reason": "Exclusive-lock startup sweeps every fixed dedicated CLI UID before bind/listen; graceful bounded worker stop followed by forced stop and independent daemon UID cleanup. Per-worker authenticated UID notice/ACK prevents CLI launch until parent custody is recorded. Clean private-channel EOF before ACK is explicit NO_LAUNCH and cannot stop daemon or sweep another active provider; malformed/nonempty/unapproved control remains HELD. Real refusal/disconnect/held-then-success, UID1101 worker death while UID1102 survives, and daemon death plus startup sweep of escaped1102 controls passed.",
+      "evidence": [
+        "helper_B29",
+        "helper_lifecycle_root3"
+      ]
+    },
+    {
+      "id": "P6-IR-05",
+      "severity": "BLOCKER",
+      "path": "deploy/router/brain_release.py",
+      "finding": "loader rejects actual protected root0700 IMAGE trust ancestry",
+      "owner": "p6_signed_release",
+      "reviewed_source_sha256": "4e0bd24fa5572db0027a9196c370488fe1795f05bb244d4fd2da3a3b7a695f84",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+      "repaired_lines": [
+        200,
+        214,
+        1517,
+        1528
+      ],
+      "reason": "Only private TRUST_ROOT ancestry admits intended root0700 IMAGE layout; public root-directory checker remains unchanged. Actual protected0700 layout reaches loader export boundary under real root lock. No claim of full venv/loader/router acceptance.",
+      "evidence": [
+        "release_B3",
+        "release_root26"
+      ]
+    }
+  ],
+  "new_confirmed_source_findings": [],
+  "input_qualification": {
+    "integrated_frozen_archive_sha256": "bbd5e7dc1cca032edb67b9bc6d422d9e7a8668064604690be9f00b93af4acc87",
+    "integrated_frozen_file_count": 1726,
+    "integrated_manifest_sha256": "19f6cb8e900f5b66804069e875e58226ff3b1e1b6b89ae3db022399beafa50e9",
+    "frozen_zip_hash_verified": true,
+    "post_freeze_differences": [
+      {
+        "path": "docs/HANDOFF.md",
+        "frozen_sha256": "0c48efdc6ea68a909cc32a28a79056bda6c37b13d432165d945dd34dff5bb897",
+        "current_sha256": "5799155d4ab9d4986af91962f4ac5b7287315735072612236a50a182766d7b31"
+      },
+      {
+        "path": "scripts/linux_gate.py",
+        "frozen_sha256": "bccf34dc9faf6aa9f2b8425fccdd4931074eb1aec4dbbb744fdd0acb93d9a81f",
+        "current_sha256": "6fc6f6052e5700e91d9678a329ca9095fc4c730ee4dce68893fb979b316364bf"
+      }
+    ],
+    "all_other_1724_frozen_files_exact": true,
+    "helper_c809": {
+      "actual_inputs_compared": 16,
+      "changes": [],
+      "includes": "helper/root-policy/tests, matrix fixture, domain Clock, conftest/config/locks; focused/root fixtures do not import the deployed decider table or brain_specs"
+    },
+    "stdin_9b124ff": {
+      "actual_inputs_compared": 174,
+      "changes": [],
+      "includes": "all SafeBox source/tests plus config/conftest/locks"
+    },
+    "release_1cb2b675": {
+      "actual_inputs_compared": 176,
+      "changes": [],
+      "includes": "loader/recovery test plus all SafeBox source/tests/config/conftest/locks"
+    },
+    "qualified_native_zip_hashes_verified": true,
+    "receiver_delta": "Earlier static 7d634cfc attest_client changed only by30aaa013 two-line stamp check before semantic checks; current f95e1007 independently reviewed, preserves immutable mutation refusal and all existing validation. Other four receiver files and four retained test inputs exact.",
+    "decider_delta": "From helper test snapshot: actual deciders adds exact agy B6 settings row; root policy already requires exact path/override types and applies it. brain_specs changes only synchronized table digest. These changes do not enter the focused lifecycle/cleanup test fixtures; actual deployed policy/startup acceptance remains OPEN.",
+    "linux_gate_change": "Separate ROOT adoption outside this review; source review does not grant it tools/full-gate acceptance."
+  },
+  "evidence": {
+    "helper_B29": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\P6-HELPER-REPAIR-c809-result.json",
+      "sha256": "f129575c6141e6db53b6b82e3ed8410960db67cedfa98af3add6840eadae3936",
+      "source_head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+      "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "9fbda43152681006aa4256a93b8c97dda9900427fc098eb44ad1167a64b72880",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 29
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    },
+    "helper_cleanup_root2": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\P6-ROOT-CLEANUP-c809\\result.json",
+      "sha256": "9362fa8ab80459dffa2b0b9b9a67b18f12bef32d59932092e3d55cef27747f7e",
+      "source_head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+      "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+      "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "5cd926b9f4fd93abd74a1557a37d03ceccdfdf7c013881a74923821d84a8b350",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "report": {
+        "status": "ROOT_CLEANUP_FIXTURE_PASS",
+        "controls": [
+          "actual_UID1101_setsid_grandchild_KILL_reaped_before_stage_removal_fault",
+          "actual_v1_CLEANUP_FAILED_never_COMPLETE_after_removal_fault"
+        ],
+        "production_release_accepted": false
+      }
+    },
+    "helper_lifecycle_root3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\P6-ROOT-LIFECYCLE-c809\\result.json",
+      "sha256": "7d6bae512ceb99743407eaa6cc311064fff6769229519a05b7ee12811d971ee6",
+      "source_head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+      "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+      "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "7ab41858d418ac9575e7d5c81dac30e7fac1031026a740d258fcf9561f7e89e1",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "report": {
+        "status": "ROOT_LIFECYCLE_FIXTURE_PASS",
+        "controls": [
+          "actual_prelaunch_malformed_disconnect_held_then_successful_connection",
+          "actual_failed_worker_UID1101_cleaned_other_active_UID1102_untouched",
+          "actual_killed_daemon_restart_lock_startup_sweeps_escaped_UID1102_without_next_model_call"
+        ],
+        "production_release_accepted": false
+      }
+    },
+    "stdin_original_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir03-stdin\\native-before-fix\\P6-IR03-REPRO-6e3-result.json",
+      "sha256": "cc95dd827cc9d5ffea66990753603523171e56adabceb6af4299bc87ff177ad4",
+      "source_head": "6e3d65f86f39e4f6852812ff13c052061cf6c115",
+      "archive_sha256": "20b1abb30ca8357ff5f32bcf54881573ff1ea1c432796d77057eb57f9ab88599",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "raw_log_sha256": "bd8f92ee921ad6f8948dc998ae1fe06d58a2453bf054b9cacce6ad8bbd8e39cf",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "exit_status": 1,
+        "outcomes": {
+          "failed": 4,
+          "passed": 1
+        },
+        "deselected": 0,
+        "failures": [
+          {
+            "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]",
+            "kind": "failed",
+            "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+            "lines": [
+              "E                   BrokenPipeError: [Errno 32] Broken pipe"
+            ]
+          },
+          {
+            "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]",
+            "kind": "failed",
+            "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+            "lines": [
+              "E                   BrokenPipeError: [Errno 32] Broken pipe"
+            ]
+          },
+          {
+            "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]",
+            "kind": "failed",
+            "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+            "lines": [
+              "E                   BrokenPipeError: [Errno 32] Broken pipe"
+            ]
+          },
+          {
+            "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]",
+            "kind": "failed",
+            "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+            "lines": [
+              "E                   BrokenPipeError: [Errno 32] Broken pipe"
+            ]
+          }
+        ],
+        "skips": {}
+      }
+    },
+    "stdin_fixed_B23": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir03-stdin\\native-after-fix\\P6-IR03-FIX-9b12-result.json",
+      "sha256": "13a7382496e3227460870a65fd4a48026eec1ef41a1f6ca37c762583ffd63c3c",
+      "source_head": "9b124ff4d5933bb19a66cb7a746d3c4b2d0458b3",
+      "archive_sha256": "4b3dd56675b348ae26816f753b121991bc988c56cb7d7de6063b78199d1a4688",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "3c0fe37b964142dc8ab89a610409e823b41b51840507bfeef65adf070ee76caa",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 23
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    },
+    "release_B3": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\signed-release-recovery-v1\\native-first\\P6-RECOVERY-FIRST-1cb-result.json",
+      "sha256": "27970f0a584f3cb1ebcda4d55c9776f10dbac616ec8eddd325d3d0f8a13e4ef1",
+      "source_head": "1cb2b6756fc45ad2e16e589c9200be32519fcbec",
+      "archive_sha256": "5da7af8ea390fab5b15a94eb0caf3116c386687b0c17a529d8296a4a485e6c81",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "dfc445edca04dfbd779551e3e4a58d1b7cced8fe56f93ac0f6e2465280652ec6",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "pytest_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 3
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      }
+    },
+    "release_root26": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\signed-release-recovery-v1\\native-first\\P6-ROOT-RECOVERY-1cb\\result.json",
+      "sha256": "4261d6bb4b370734649739f99d00847bd5983603408c9e4400c1f347ccc5c56e",
+      "source_head": "1cb2b6756fc45ad2e16e589c9200be32519fcbec",
+      "archive_sha256": "5da7af8ea390fab5b15a94eb0caf3116c386687b0c17a529d8296a4a485e6c81",
+      "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+      "qualified": true,
+      "exit": 0,
+      "raw_log_sha256": "d1266341f6533e5d8a67e3c5d9364580a32d51ccaaf5b14477297fc0d6e5c40d",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "report": {
+        "controls": [
+          "legacy-pin-complete-400",
+          "legacy-pin-complete-600",
+          "IR05-actual-root0700-private-layout-public-policy-held",
+          "future-unique-partial-retained-new-verified-write",
+          "legacy-pin-mismatch-HELD-retained",
+          "legacy-pin-partial-HELD-retained",
+          "legacy-pin-symlink-HELD-retained",
+          "legacy-pin-hardlink-HELD-retained",
+          "legacy-pin-writable-HELD-retained",
+          "legacy-pin-nonroot-HELD-retained",
+          "legacy-highwater-resume-idempotent",
+          "legacy-current-resume-idempotent",
+          "after-highwater-before-current-resume-no-downgrade",
+          "current-file-HELD-retained",
+          "current-dangling-HELD-retained",
+          "pending-other-HELD-retained",
+          "pending-file-HELD-retained",
+          "highwater-partial-HELD-retained",
+          "receipt-refresh-complete",
+          "receipt-refresh-partial",
+          "partial-stage-custody-quarantine-original-bytes-no-runtime-reuse",
+          "stage-wrong-signed-file-HELD-retained",
+          "stage-unlisted-HELD-retained",
+          "stage-symlink-HELD-retained",
+          "stage-hardlink-HELD-retained",
+          "stage-writable-HELD-retained"
+        ],
+        "count": 26,
+        "retained_fixture": "/run/trader-brain-release-recovery-7441445d5a7febb3044b76d52991f5e5",
+        "runtime_build": "UNRUN",
+        "scope": "IR02_IR05_RECOVERY_ONLY",
+        "status": "PASS"
+      }
+    },
+    "new_root_policy_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\P6-ROOT-POLICY-c809\\result.json",
+      "sha256": "2ffa432f817df83b90b1ff4266bbb4bbe266a388ca2e2f78115503fa40d5557d",
+      "source_head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+      "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+      "state": "RED_OR_UNQUALIFIED",
+      "qualified": false,
+      "exit": 1,
+      "raw_log_sha256": "ff67e731a90a9657e717e28105e000dbc38a2aad5db3d0527b654dea33a00aa7",
+      "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "report": {}
+    }
+  },
+  "composition_review": [
+    "No tarfile added to SafeBox export; STRICT USTAR allowlist unchanged. IMAGE loader separately checks real signature, pin/high-water, accepted source/projection, offline dedicated venv and root custody.",
+    "Nonattested episode None remains limited to FORECASTER/PROBE/STATUS/VERSION; ADVISOR and every attested call strict. Core/runner use actual bound context/schema/request hashes, deny-only replay, exact native peers and bounded cancellation; no invented authority producer.",
+    "R7 VERIFYING remains a legitimate final relay state; actual active-account/status/canary producers are separate and OPEN. No focused pass proves real account or SI9 publish authority.",
+    "Inherited listener: IMAGE prebinds as root; attestd command drops UID1120. UID1120 must listen/relisten/start server before READY/HELLO acceptance; initial uid0 window must fail closed under unchanged client1120 peer check. Native x86 kernel probe only establishes relisten credential behavior; no final daemon or target acceptance."
+  ],
+  "listener_probe": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\listener-kernel-probe\\result.json",
+    "result_sha256": "125a007da975e34d0fb14b031ccb893c0b6e758f71be6a2cd7d316508646a0fe",
+    "raw_sha256": "a785aac4f51c8b54c9cc07f7c1ed5422f06cb1f6b022330a6d80830e4d3696c0"
+  },
+  "acceptance_status": "HELD_OPEN",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "remaining_mandatory_work": [
+    "Preserve and diagnose newly executed root-policy RED: tests/unit/deploy/test_brain_root_policy.py:371 expected CLI tree entry refused, observed CLI tree mutable/foreign-owned; no cause or waiver inferred. Same helper owner lease; separate from closed five repairs.",
+    "Actual attestd/runner __main__ composition and authenticated charter/attestation-ack/active-account/canary producers; SI9 confirmed export publisher and monotonic reservation remain OPEN, no authority fallback.",
+    "Actual offline wheels/dedicated venv/full signed loader, root-read-only/capability/mount/startup and required native ARM/router target controls remain OPEN.",
+    "Affected integrated architecture checks, authoritative whole gate, final integrated review for future production changes, verified merges and required release/deployment remain OPEN."
+  ],
+  "historical_failures_preserved": {
+    "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
+    "prior_status": "OPEN",
+    "original_issue_sources_and_severities_retained": true,
+    "IR03_original_RED": "4FAIL1PASS remains RED, not upgraded",
+    "other_original_failures": "Existing helper matrix/SIGKILL, signed export, restricted grant and IMAGE LD_PRELOAD results retained at original evidence paths; not overwritten by this report"
+  },
+  "review_operations": {
+    "source_edits": 0,
+    "git_mutations": 0,
+    "tests_launched": 0,
+    "new_reviewers": 0,
+    "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
+  }
+}

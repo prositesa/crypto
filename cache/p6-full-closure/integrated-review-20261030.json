@@ -1,5 +1,5 @@
 {
-  "status": "SOURCE_BATCH_REVIEW_CLOSED0_ACCEPTANCE_OPEN",
+  "status": "OPEN_NEW_RUNTIME_SOURCE_AND_IR06",
   "at_utc": "2026-10-30T05:55:52.177397+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
@@ -146,6 +146,18 @@
         "release_B3",
         "release_root26"
       ]
+    },
+    {
+      "id": "P6-IR-06",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_root_policy.py",
+      "finding": "unchanged real immutable file falsely refuses after own read updates access time; whole-stat comparisons in tree/protected/settings reads",
+      "discovered_by": "ROOT native Linux first1FAIL2PASS on94c, not an invented independent-review verdict",
+      "reviewed_source_sha256": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
+      "owner": "p6_helper_runtime; claima1932d58f ONLYpolicy/testpolicy",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_SAME_BATCH_REVIEW_PENDING",
+      "actual_failure": "root-policy-selfread-v1/native-before/P6-SELFREAD-BEFORE-94c-result.json",
+      "raw_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c"
     }
   ],
   "new_confirmed_source_findings": [],
@@ -441,5 +453,7 @@
     "tests_launched": 0,
     "new_reviewers": 0,
     "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
-  }
+  },
+  "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
+  "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN"
 }

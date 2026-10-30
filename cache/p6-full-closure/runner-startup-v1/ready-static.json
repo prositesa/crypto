@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "at_utc": "2026-10-30T06:34:41.067570+00:00",
+  "status": "STATIC_GREEN_NATIVE_UNRUN",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "owned_files": {
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
+    "src/trader_harness/supervisor/__main__.py": "2e1ceffe2bd3ed44fa337d6d44531f844507457ba4371e67b29bc9b963758f41",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "deploy/router/brain_startup.py": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "tests/unit/brain/test_runner_startup.py": "a4a9e9ee2e93465da85ad0368826b9d5b57ca49f56a04c4e9de1480596b34ada",
+    "tests/unit/deploy/test_brain_startup.py": "a8db1915a3da5147709f408019cd3391c82a036913f6f21832992e974aa2dd45"
+  },
+  "inputs": {
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_harness/supervisor/runner.py": "08139c6fcbbeb505e4f7902fc2c37f42bb52b1f6a389df5a12085e0519515016",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877"
+  },
+  "identity_before_equals_after": true,
+  "preimage_invocation_sha256": "e6fe66912a5822cb8259c787ac113e2af7c5047e293ce45eac229eeae69376ff",
+  "original_unchanged_methods": [
+    "_positive",
+    "_absolute",
+    "InvocationTransport.__post_init__",
+    "context_of",
+    "refusal_result",
+    "_WorkPort.__init__",
+    "_WorkPort.execute",
+    "InvocationSession.connect",
+    "InvocationSession.next_control",
+    "InvocationSession.send_control",
+    "InvocationSession.run",
+    "InvocationSession._frame",
+    "InvocationSession._refuse",
+    "InvocationSession._mark_reply",
+    "InvocationSession._cancel",
+    "InvocationSession._stop",
+    "InvocationSession.aclose"
+  ],
+  "work_guard_ast_normalized_matches_preimage": true,
+  "original_receiver_test_sha256": "c4bd86da4db17072df82daef80fe95472937180fa298ca3e6d6887d5cb2fc5d9",
+  "original_receiver_tests_byte_exact": true,
+  "selectors": {
+    "tests/unit/brain/test_runner_startup.py": [
+      "tests/unit/brain/test_runner_startup.py::test_process_guard_observes_actual_child_kernel_and_resource_state",
+      "tests/unit/brain/test_runner_startup.py::test_failed_kernel_protection_is_held_with_no_foreign_detail",
+      "tests/unit/brain/test_runner_startup.py::test_provider_flag_cannot_replace_the_actual_kernel_runner_uid",
+      "tests/unit/brain/test_runner_startup.py::test_hello_nonce_has_128_native_random_bits_and_no_caller_seed_parameter",
+      "tests/unit/brain/test_runner_startup.py::test_finite_configuration_is_explicit_and_no_account_version_tree_or_nonce_flag_exists",
+      "tests/unit/brain/test_runner_startup.py::test_configuration_never_invents_a_finite_timeout",
+      "tests/unit/brain/test_runner_startup.py::test_observed_tree_and_version_are_distinct_from_the_desired_installation_pin",
+      "tests/unit/brain/test_runner_startup.py::test_wrong_unmeasured_or_foreign_observation_never_becomes_ready",
+      "tests/unit/brain/test_runner_startup.py::test_stale_or_noncanonical_observation_is_refused",
+      "tests/unit/brain/test_runner_startup.py::test_absent_real_producer_does_not_promote_none_to_a_pass",
+      "tests/unit/brain/test_runner_startup.py::test_provider_only_installation_defers_account_data_and_keeps_fixed_scope_semantics",
+      "tests/unit/brain/test_runner_startup.py::test_read_identity_allows_only_atime_change_and_retains_nanosecond_writes"
+    ],
+    "tests/unit/deploy/test_brain_startup.py": [
+      "tests/unit/deploy/test_brain_startup.py::test_version_is_extracted_from_actual_bytes_and_patterns_match_l0",
+      "tests/unit/deploy/test_brain_startup.py::test_no_desired_version_is_invented_for_missing_wrong_or_extra_output",
+      "tests/unit/deploy/test_brain_startup.py::test_an_actual_different_version_stays_different_until_policy_rejects_it",
+      "tests/unit/deploy/test_brain_startup.py::test_native_nonroot_peer_cannot_impersonate_the_helper_and_receives_no_request",
+      "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection",
+      "tests/unit/deploy/test_brain_startup.py::test_missing_or_unbounded_native_probe_limits_stay_held",
+      "tests/unit/deploy/test_brain_startup.py::test_eof_failure_or_missing_cleanup_is_not_a_version_observation",
+      "tests/unit/deploy/test_brain_startup.py::test_actual_clean_raw_status_is_the_only_completion_shape_admitted",
+      "tests/unit/deploy/test_brain_startup.py::test_forged_mediator_payload_does_not_substitute_for_measured_output",
+      "tests/unit/deploy/test_brain_startup.py::test_termination_reaps_the_actual_owned_child_instead_of_one_wnohang_probe",
+      "tests/unit/deploy/test_brain_startup.py::test_unconfirmed_owned_child_is_retained_as_held_cleanup_debt"
+    ]
+  },
+  "checks": [
+    {
+      "name": "final-ruff",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-startup-v1\\final-ruff.log"
+    },
+    {
+      "name": "final-mypy",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-startup-v1\\final-mypy.log"
+    },
+    {
+      "name": "diff-check",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-startup-v1\\diff-check.log"
+    }
+  ],
+  "format": "Ruff via stdin only --no-cache, AST preserving",
+  "native_runs": 0,
+  "provider_calls": 0,
+  "git_mutations": 0,
+  "selfcheck_findings": {
+    "reader_atime": "SOURCE_REPAIRED_NATIVE_UNRUN",
+    "mediator_reap": "SOURCE_REPAIRED_NATIVE_UNRUN"
+  },
+  "remaining": [
+    "ROOT native/version/rootUID/handshake and target gates/review",
+    "Core installed pin projection + shared publication from local /run/brain/startup remains OPEN",
+    "IMAGE finite CLI settings/glue/MANIFEST/grants remain ROOT-owned",
+    "Official credential/HOME binding, control/signin/canary producers remain OPEN",
+    "RootPolicy atime input repair advancing under its existing owner; use exact frozen input hash",
+    "Whole Phase6 acceptance/release/deployment OPEN"
+  ]
+}

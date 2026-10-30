@@ -1,0 +1,18 @@
+{
+  "status": "INITIAL_STATIC_RED_FIXED_BEFORE_NATIVE",
+  "format_check": {
+    "tool_chunk": "0d9fe2",
+    "exit": 1,
+    "finding": "one production if-expression needs Ruff wrapping; test file already formatted"
+  },
+  "ruff_check": {
+    "tool_chunk": "6c8d87",
+    "exit": 1,
+    "findings": [
+      "Callable and Iterator type-only imports",
+      "two nested with statements",
+      "one unbound loop callback variable"
+    ]
+  },
+  "repair": "Type-only import block, combined context statements, callback default binds real mutation label, scoped Ruff format. All original ordinary test/function AST preserved. Final exact-source checks in ready-static receipt are GREEN."
+}

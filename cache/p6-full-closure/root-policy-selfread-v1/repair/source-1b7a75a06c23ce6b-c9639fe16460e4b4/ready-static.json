@@ -1,0 +1,151 @@
+{
+  "status": "IR06_REPAIR_STATIC_GREEN_NATIVE_NOTRUN",
+  "claim": "a1932d58f",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "pins": {
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "tests/unit/deploy/test_brain_root_policy.py": "c9639fe16460e4b471828efb288ae120d36790d9665d3dd3778ad887f7aa94af"
+  },
+  "before_pins": {
+    "deploy/router/brain_root_policy.py": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
+    "tests/unit/deploy/test_brain_root_policy.py": "d49fc9ab82bd14a3a9a6cf2e5adb6c5aba9cd41624f26fead9f7ae37ed0d7786"
+  },
+  "original_native_RED": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\native-before\\P6-SELFREAD-BEFORE-94c-result.json",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\native-before\\P6-SELFREAD-BEFORE-94c.log",
+    "raw_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c",
+    "retained": true
+  },
+  "production_changed_functions": [
+    "_protected_bytes",
+    "_settings_read",
+    "_tree_file"
+  ],
+  "production_new_helpers": [
+    "_file_identity",
+    "_settings_path_matches"
+  ],
+  "stable_identity": [
+    "st_dev",
+    "st_ino",
+    "st_uid",
+    "st_gid",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "atime_only_excluded": true,
+  "nanosecond_mtime_ctime_retained": true,
+  "full_mode_includes_type_and_permissions": true,
+  "settings_new_path_fd_correlation": "actual no-follow dirfd stat before and after real read; new path-stat OSError refuses SETTINGS_REFUSED; initial open missing and ELOOP behavior unchanged",
+  "all_existing_ordinary_test_and_fixture_functions_AST_exact": true,
+  "changed_native_helpers_keep_all_original_assertions": [
+    "_native_installed_policy",
+    "_native_policy_main",
+    "_native_settings"
+  ],
+  "all_other_production_classes_constants_imports_functions_AST_exact": true,
+  "diagnostic_before_cases_exact": [
+    "tree old-atime positive",
+    "tree actual content mutation",
+    "tree actual mode mutation"
+  ],
+  "new_test_functions": [
+    "test_settings_file_mutation_during_actual_read_still_refuses",
+    "test_settings_reader_correlates_path_after_actual_open"
+  ],
+  "read_instrumentation": "Only real open/fdopen callback seams; no fake stat/fstat/identity/hash/clock or credentials. Real same-owner mode0600 path substitution must refuse before any fdopen read; actual content/mode/replacement changes refuse after read.",
+  "selectors": [
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_mutation_during_actual_read_still_refuses",
+    "tests/unit/deploy/test_brain_root_policy.py::test_settings_file_mutation_during_actual_read_still_refuses",
+    "tests/unit/deploy/test_brain_root_policy.py::test_settings_reader_correlates_path_after_actual_open",
+    "tests/unit/deploy/test_brain_root_policy.py::test_settings_reader_refuses_malformed_or_oversized_object",
+    "tests/unit/deploy/test_brain_root_policy.py::test_settings_read_preserves_unicode_user_keys_and_finite_numbers",
+    "tests/unit/deploy/test_brain_root_policy.py::test_settings_reader_never_follows_a_symlink_or_accepts_a_hardlink"
+  ],
+  "expected_pytest_case_count": 13,
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "root_native_argv": [
+    "python",
+    "-m",
+    "tests.unit.deploy.test_brain_root_policy",
+    "--root-native-policy"
+  ],
+  "root_native_expected": {
+    "status": "ROOT_POLICY_FIXTURE_PASS",
+    "controls": [
+      "actual_root_tree_positive",
+      "actual_symlink_hardlink_foreign_uid_refused",
+      "actual_tree_and_table_mutation_refused",
+      "actual_agy_settings_private_chain_owner_mode_unicode_merge",
+      "actual_rename_failure_keeps_previous_and_cleans_temp",
+      "actual_settings_symlink_does_not_read_auth",
+      "actual_protected_receipt_table_old_atime_positive",
+      "actual_settings_old_atime_positive",
+      "actual_protected_read_content_mutation_refused",
+      "actual_protected_read_metadata_mutation_refused"
+    ],
+    "control_count": 10,
+    "production_release_accepted": false,
+    "fixture_prefix": "/run/brain-policy-fixture-"
+  },
+  "root_positive_metadata": "real Linux root-owned 0444 table/receipt and real UID/GID1102 settings0600 have atime reset to0 with unchanged mtime_ns; actual readers must return validated policy/settings",
+  "root_negative_metadata": "real root-owned protected0444 file appended valid JSON whitespace with mode restored, or chmod0400 during real read; fixed approved file changed refusal required",
+  "input_pins": {
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/data/MANIFEST.toml": "a32aea68611c8734efa2daaac4543f77e83b69029341cc3a2436e393541c121c",
+    "pyproject.toml": "42b38d43c5fb27aa3b44c15ef1751af4c59ec9743c5262a271602b38ae771b83"
+  },
+  "static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\ruff-cache",
+        "deploy/router/brain_root_policy.py",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\source-1b7a75a06c23ce6b-c9639fe16460e4b4\\0.txt",
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\ruff-cache",
+        "deploy/router/brain_root_policy.py",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\source-1b7a75a06c23ce6b-c9639fe16460e4b4\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\mypy-cache",
+        "deploy/router/brain_root_policy.py",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\repair\\source-1b7a75a06c23ce6b-c9639fe16460e4b4\\2.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "native": "NOTRUN_BY_WORKER",
+  "phase6_accepted": false,
+  "remaining": "ROOT freeze/failed+changed native scope/root supplemental10/reviewer then full phase prerequisites; no Git/HANDOFF/gate/deploy by worker"
+}

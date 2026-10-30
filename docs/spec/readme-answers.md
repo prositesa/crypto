@@ -1460,24 +1460,49 @@ closure"). Who continues phases 7 to 10 after that is asked when Phase 5 closes.
 Claude phases 5-20 stay in force for every phase not named here.
 
 
-## 2026-10-29 — Kimi Code completes and deploys Phase 6
+## 2026-10-29 — Codex takes Phase 7; independent work may start before Phases 5 and 6 finish
 
-The user directly assigned Kimi Code session_bf64e024-0103-4fc4-8e5a-23450d8276af on win-naji:
-«تحكم بجهازي وعلم كيمي يكمل السادسه للنهايه والنشر». This replaces Kimi's earlier Phase 17
-assignment and is a specific exception to stopping and to the usual Phase 5-before-Phase 6 order.
-Claude retains Phase 5 and his other active work. Kimi does not resume Phase 5 or Phases 17-20.
+The user asked Codex (session 01a187fc): «والمرحله ٧ مين يستلمها لين ينهيها كامل انت ؟؟ تقدر الان ثبل نهايه ٥ و ٦».
+Codex takes responsibility for Phase 7 (Claude provider) through complete closure, including qualified release and
+required router deployment. Independent Phase 7 work starts now; this narrowly supersedes the earlier stop and
+sequential-work instruction for Phase 7. Claude continues Phase 5, Kimi Code Phase 6. Existing P7 work, PR42/PR46,
+qualified evidence, reviews and failures are preserved. This does not transfer Phase 8 or other phases, nor permit
+concurrent edits to another owner's files. The shared P7/P8 payload is reused under an explicit file lease.
 
-Kimi continues the existing PR25 and PR48 branches and the effective brain AMENDMENT 6 scope:
-real runner/transport, attestd, the root run helper and policies, the brain image/container,
-official ChatGPT-core integration, auth/quota/failure states, end-to-end recovery, pinned tool
-packages, release and actual router acceptance. Shared producers and file ownership are coordinated
-in HANDOFF; Claude's PR20/PR41, SI5 and scripts/linux_gate.py are not taken over. Missing upstream
-producers remain named dependencies, not reasons to invent readiness or edit another phase.
+Starting early does not establish independence of final acceptance. The actual P6 runner/attestd/helper/B10 runtime,
+PR31 B7/B8/B9 integration and L12/B11 portal pieces required by B12 remain named dependencies. Full scope,
+authoritative gates and target-hardware acceptance on the router, mutations, integrated independent review,
+verified merges, required deployment, current HANDOFF/shared memory and the existing user acceptance requirements
+remain in force. No new LIVE, payment, secret access or user-only sign-in/RouterOS authorization is added.
 
-The original x86_64 gates, required mutations, integrated independent review and verified GitHub
-merges remain mandatory. ARM64, container and target acceptance checks run directly on the CCR2116,
-never emulated on the laptop, using the coordinated router test runner. Deployment is exclusively
-through scripts/sync_state.py deploy with its verification and rollback. Product data and services
-are not touched outside the qualified procedure. User sign-in, credential entry and remaining
-RouterOS commands are requested only when reached. No new scheduler, LIVE, paid call, quota
-purchase, secret access, gate waiver or unqualified deployment is authorized by this assignment.
+
+### 2026-10-29 — Start the assigned Phase 7 continuation now
+
+The user confirmed «ابدا» after Codex explained the Phase 7 ownership and named runtime/integration dependencies.
+Continue the assigned Phase 7 work now within those recorded boundaries and the existing closure contract.
+
+
+### 2026-10-30 — Exact RouterOS trader-test setup delegated
+
+The user explicitly asked Codex to execute the supplied eight RouterOS commands and return
+the actual result: the dedicated veth-test172.31.0.3/24 and br-vps port, test mounts, the supplied
+public SSH authorized key, trader-test from the existing0.1.2 arm64 tar with the stated resources
+and no automatic start/restart, and the existing forwardSSH destination range172.31.0.2-172.31.0.3.
+This specific request supersedes the earlier user-only RouterOS action restriction for these
+commands only. It adds no general admin/credential access, LIVE, paid request, service enabling
+or container-start authority. Existing router file deployment rules remain.
+No configuration command could be executed: no authenticated host administration channel was
+available. The user cannot open WinBox now. Preserve the exact script and read-only access
+evidence in.cache/sync-router, and resume the already authorized request when access is available.
+
+
+### 2026-10-30 — Continue Phase 6 to actual acceptance and deployment
+
+The user confirmed the current ownership and continuation: Kimi Code owns the whole Phase 6 through
+actual acceptance and CCR2116 deployment; Claude owns Phase 5 and Codex owns Phase 7. The qualified
+PR46 foundation and the PR36 history fixture are on main. Preserve every prior source and check
+result and never repeat a GREEN check without changed inputs or an actual failure. Repair RED at its
+owner, then complete the real runner/CallPort/helper/attestd/B10, UID path and router acceptance;
+PR51 CallOutput alone is not Phase 6 closure. Record completed work, remaining work and the exact
+next step in HANDOFF and existing shared memory and continue without routine hand-over questions.
+No LIVE, paid calls, gate waiver or ownership collision with Phase 5 is authorized.

@@ -243,7 +243,7 @@ class ProtectionKeys:
         if kinds != (bool, LoosenPolicy, TakeProfitKind, CloseMethod):
             raise ProtectionError("PROTECTION_KEYS_REFUSED")
         fraction = self.liq_reduce_fraction
-        if type(fraction) is not Decimal or not fraction.is_finite() or not 0 < fraction < 1:
+        if type(fraction) is not Decimal or not fraction.is_finite() or not 0 < fraction <= 1:
             raise ProtectionError("PROTECTION_KEYS_REFUSED")
 
 
@@ -1083,7 +1083,7 @@ class ProtectionDesk:
         held = now - cover.breach_since_mono_ns
         progress = cover.last_algo_progress_mono_ns
         if held >= self._keys.breach_hold_s * 1_000_000_000 and (
-            progress is None or progress < cover.breach_since_mono_ns
+            progress is None or progress <= cover.breach_since_mono_ns
         ):
             return await self.emergency(trade_id, CloseRole.BACKSTOP)
         return cover.status

@@ -469,7 +469,7 @@ def test_liq_reduce_reduces_by_the_fraction_rounded_down() -> None:
 def test_protection_keys_refuse_out_of_range_values() -> None:
     for name, value in (
         ("verify_deadline_ms", 0),
-        ("liq_reduce_fraction", D(1)),
+        ("liq_reduce_fraction", D("1.5")),
         ("liq_reduce_fraction", D(0)),
         ("backstop_enabled", 1),
         ("loosen_policy", "REFUSE"),

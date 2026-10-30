@@ -73,8 +73,8 @@ KEYS = ProtectionKeys(
     handoff_ms=1000,
 )
 TRADE_ID = "trd_e12_sim_0001"
-COLLATERAL = D(300)
-"""Isolated collateral just above the entry's initial margin (0.030 x 82760 / 10), so the
+COLLATERAL = D(600)
+"""Isolated collateral for two entry legs' initial margin (2 x 0.030 x 82760 / 10), so the
 position has a real liquidation price below the stop (the plan refuses a stop without one)."""
 
 

@@ -17,7 +17,6 @@ from trader.store.audit_db import AuditLog as Audit
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.migrate import require_full
 from trader.store.repos.base import (
-    Repository,
     RepositoryConflictError,
     effect_hash,
     insert_pending,
@@ -305,7 +304,7 @@ def _ownership_history(
     order_sequences: tuple[tuple[str, int], ...],
 ) -> tuple[tuple[OwnershipPositionObservation, ...], tuple[tuple[str, int], ...]]:
     audit = Audit(writer, clock)
-    verified = audit.verify()
+    verified = audit.verify_new()
     observations = []
     projections: dict[str, tuple[OrderRow, int, int]] = {}
     for values in writer.query(
@@ -356,10 +355,15 @@ class IntentRepository:
         self.journal = DbJournal(owner, timeout_ms=timeout_ms)
 
     def receive(self, intent: TradeIntent) -> TradeIntentRow:
-        row = intent_row(intent, now(self.owner.clock))
-        return Repository(self.owner, AuditContext(row.origin, "intent.receive", row.book)).insert(
-            row, event_kind="TRADE_INTENT_CREATED"
-        )
+        # Refuse non-native content before queueing; trade_intent has its own writer
+        # (never the generic Repository), the same one recovery uses in its transaction.
+        intent_row(intent, now(self.owner.clock))
+
+        def write(writer: WriterConnection) -> TradeIntentRow:
+            with writer.transaction():
+                return self.receive_pending(writer, intent)
+
+        return self.owner.call(write)
 
     def record_verdict(self, proposed: RiskCheckRecord) -> TradeIntentRow:
         checked = checked_record(proposed)

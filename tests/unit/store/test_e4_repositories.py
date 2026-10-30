@@ -7,15 +7,31 @@ from decimal import Decimal
 
 import pytest
 
+from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_venue_models import scope
 from tests.unit.recon.test_compare import fill, local, read
+from tests.unit.risk.support import make_intent
 from tests.unit.store.e4_support import job, repository
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError
 from trader.store import ReadOnlyViolationError, Store
-from trader.store.repos.base import Repository, RepositoryConflictError
+from trader.store.journal_db import DbJournal
+from trader.store.repos.base import (
+    GENERIC_WRITE_TABLES,
+    Repository,
+    RepositoryConflictError,
+    RepositoryError,
+)
 from trader.store.repos.events import Outbox
-from trader.store.repos.models import ConfigRow, GuardJobRow
+from trader.store.repos.execution import intent_row
+from trader.store.repos.models import (
+    ROW_TABLES,
+    ConfigRow,
+    GuardJobRow,
+    LiveAuthorizationRow,
+    PhaseGateRow,
+    Record,
+)
 from trader.store.repos.portfolio import PortfolioRepository
 from trader.store.repos.reader import ReaderRepository
 from trader.store.repos.reconciliation import ReconciliationRepository
@@ -154,25 +170,89 @@ def test_cursor_ack_is_gap_bounded_cas_and_never_regresses(owner: WriterThread) 
         outbox.acknowledge("consumer", through=3, expected_revision=2)
 
 
-def test_h_config_is_history_only_and_requires_human_actor(owner: WriterThread) -> None:
-    row = ConfigRow(
-        key="risk.test",
-        version=1,
-        class_tag="H",
-        value_json='"0.1"',
-        value_hash=content_hash("0.1"),
-        actor="HUMAN",
-        ts_utc_ns=1,
-    )
-    with pytest.raises(ValueError, match="HUMAN"):
-        Repository(owner, AuditContext("AI", "config")).insert(row, event_kind="CONFIG_CHANGED")
-    human = Repository(owner, AuditContext("HUMAN", "config"))
-    human.insert(row, event_kind="CONFIG_CHANGED")
-    with pytest.raises(ValueError, match="ROW_NOT_MUTABLE"):
-        human.replace(row, expected_revision=1, event_kind="CONFIG_CHANGED")
-    assert owner.call(
-        lambda writer: writer.query("SELECT value_json FROM config_current WHERE key='risk.test'")
-    ) == [('"0.1"',)]
+def owned_row(owner: WriterThread, kind: str) -> Record:
+    """Valid native rows of tables that keep their own (state-machine or authority) writer."""
+    journal = DbJournal(owner, timeout_ms=500)
+    record = make_record()
+    rows: dict[str, Record] = {
+        "config": ConfigRow(
+            key="risk.test",
+            version=1,
+            class_tag="H",
+            value_json='"0.1"',
+            value_hash=content_hash("0.1"),
+            actor="HUMAN",
+            ts_utc_ns=1,
+        ),
+        "phase_gate": PhaseGateRow(
+            gate_id="phase-19",
+            phase=19,
+            name="synthetic forged pass",
+            passed=True,
+            source_commit="0" * 40,
+            evidence_hash="0" * 64,
+            ts_utc_ns=1,
+        ),
+        "live_authorization": LiveAuthorizationRow(
+            authorization_id="forged-authorization",
+            actor="HUMAN",
+            boot_id="boot-a",
+            limit_set_hash="0" * 64,
+            scope_json="{}",
+            expires_utc_ns=2,
+            history_state="GRANTED",
+            evidence_ref="synthetic",
+            ts_utc_ns=1,
+        ),
+        "dispatch": journal._row(record),
+        "order": journal.initial_order(record),
+        "trade_intent": intent_row(make_intent(book="LIVE"), 1),
+    }
+    return rows[kind]
+
+
+@pytest.mark.parametrize(
+    "kind", ["config", "phase_gate", "live_authorization", "dispatch", "order", "trade_intent"]
+)
+@pytest.mark.parametrize("actor", ["HUMAN", "SYSTEM"])
+def test_generic_repository_refuses_every_owned_state_or_authority_table(
+    owner: WriterThread, kind: str, actor: str
+) -> None:
+    """An AuditContext actor string is not authority: these tables keep their own writers."""
+    row = owned_row(owner, kind)
+    generic = Repository(owner, AuditContext(actor, "synthetic.generic", RiskBook.LIVE))
+    with pytest.raises(RepositoryError, match=r"^OWNED_WRITER_REQUIRED$"):
+        generic.insert(row, event_kind=None)
+    if "revision" in type(row).model_fields:
+        successor = type(row).model_validate({**vars(row), "revision": 2}, strict=True)
+        with pytest.raises(RepositoryError, match=r"^OWNED_WRITER_REQUIRED$"):
+            generic.replace(successor, expected_revision=1, event_kind=None)
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]
+
+
+def test_generic_repository_allow_list_names_only_unowned_tables() -> None:
+    owned = {
+        "trade_intent",
+        "dispatch",
+        "order",
+        "order_event",
+        "protection_check",
+        "phase_gate",
+        "live_authorization",
+        "config",
+        "ntc_window",
+        "security_event",
+        "system_state_log",
+        "risk_limit_set",
+        "risk_check",
+        "risk_event",
+        "risk_state",
+        "risk_reservation",
+        "scenario_set",
+    }
+    tables = {definition[0] for definition in ROW_TABLES.values()}
+    assert tables >= GENERIC_WRITE_TABLES
+    assert tables - GENERIC_WRITE_TABLES == owned
 
 
 def test_closed_writer_refuses_queued_work(owner: WriterThread) -> None:

@@ -19,7 +19,7 @@ import pytest
 from tests.unit.adapters.binance.test_trade_face import Rig, declared, expected_order, rig
 from tests.unit.execution.test_venue_models import algo, dispatch_key, order, scope
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.adapters.binance.trade_face import TradeFaceRefusedError, _params
+from trader_domain.binance_write import WriteBuildError, _params
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import MarginType
 from trader_domain.exec_ids import BookLetter, ClientIdRole, client_id
@@ -512,7 +512,7 @@ def test_shapes_the_gate_refuses_are_refused_by_the_face_before_rpc(
     code: str,
 ) -> None:
     env = envelope_of(proposed, envelope)
-    with pytest.raises(TradeFaceRefusedError, match=f"^{code}$"):
+    with pytest.raises(WriteBuildError, match=f"^{code}$"):
         _params(operation, proposed, env)
     # Sealed over the naive vector, so a missing check cannot hide behind a hash mismatch.
     data = rig(proposed, naive, operation, envelope)

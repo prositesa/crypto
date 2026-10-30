@@ -45,7 +45,7 @@ from trader_domain.brain_catalog import ProviderId
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
     from tests.unit.deploy.test_supervisor import Clock
 
@@ -57,6 +57,7 @@ _WAIT_SECONDS = 5
 _CONTROL_LINE_CAP = 64
 _PR_SET_CHILD_SUBREAPER = 36
 _PR_GET_CHILD_SUBREAPER = 37
+_PUBLICATION_WRITER = coor._publish
 
 
 class RowFailureError(RuntimeError):
@@ -565,7 +566,13 @@ def test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability
         data = native_read(descriptor)
         before = os.fstat(descriptor)
         if mutation == "post-read-ctime" and before.st_nlink == 0:
-            os.utime(descriptor, ns=(0, before.st_mtime_ns))
+            clock = sup.NativeClock()
+            deadline = clock.mono_ns() + _WAIT_SECONDS * sup.NS
+            while clock.mono_ns() < deadline:
+                os.utime(descriptor, ns=(0, before.st_mtime_ns))
+                if os.fstat(descriptor).st_ctime_ns != before.st_ctime_ns:
+                    break
+                select.select([], [], [], 0.001)  # Yield a real native clock tick, not a fake stat.
             assert os.fstat(descriptor).st_ctime_ns != before.st_ctime_ns
             mutated.append(descriptor)
         return data
@@ -839,6 +846,341 @@ def _complete(owner: sup.Supervisor, source: DataOwner) -> None:
     owner._reap(owner.clock.mono_ns())
     for _ in range(2):
         owner._installation_tick(owner.clock.mono_ns())
+
+
+def _projection_child(action: Callable[[], tuple[int, bytes]]) -> sup.Child:
+    """Real child/pipe/pidfd transfer; the Kernel alone reaps after return."""
+    reader, writer = os.pipe2(os.O_CLOEXEC | os.O_NONBLOCK)
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.close(reader)
+            os.setsid()
+            for entry in tuple(Path("/proc/self/fd").iterdir()):
+                descriptor = int(entry.name)
+                if descriptor not in {0, 1, 2, writer}:
+                    with suppress(OSError):
+                        os.close(descriptor)
+
+            def complete(_number: int, _frame: object) -> None:
+                status, receipt = action()
+                assert 0 <= status <= 255
+                assert len(receipt) <= sup.CONTROL_LIMIT
+                if receipt:
+                    assert os.write(writer, receipt) == len(receipt)
+                os.close(writer)
+                os._exit(status)
+
+            signal.signal(signal.SIGUSR1, complete)
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            assert os.write(writer, b"ARMED\n") == 6
+            while True:
+                signal.pause()
+        finally:
+            os._exit(79)  # Fixture failure is a real nonzero outcome, never success.
+    os.close(writer)
+    pid_fd: int | None = None
+    try:
+        pid_fd = sup._owned_pidfd(pid)
+        assert _control_line(reader) == b"ARMED\n"
+        return sup.Child(pid, reader, pid_fd=pid_fd)
+    except BaseException:
+        # Native ownership has not yet transferred to the Kernel.
+        with suppress(ProcessLookupError):
+            os.kill(pid, signal.SIGKILL)
+        os.waitpid(pid, 0)
+        os.close(reader)
+        if pid_fd is not None:
+            os.close(pid_fd)
+        raise
+
+
+class ProjectionOwner(DataOwner):
+    """Actual Kernel/coordinator/reader mechanics over explicit unit DATA ports."""
+
+    def __init__(
+        self, owner: sup.Supervisor, public: Path, state: SimpleNamespace, failure_status: int
+    ) -> None:
+        super().__init__(owner, public)
+        self.state = state
+        self.failure_status = failure_status
+        self.inputs: list[sup.InstallationLease | None] = []
+        self.anchor = public.with_name("common-anchor-" + os.urandom(8).hex() + "-DATA")
+        self.anchor.write_bytes(b"native tester-owned immutable source DATA\n")
+        self.anchor.chmod(0o444)
+        self.anchor_identity = coor._file_identity(self.anchor.lstat())
+
+    def start(
+        self,
+        generation: sup.HelperGeneration,
+        retained: sup.InstallationLease | None,
+        now: int,
+    ) -> sup.Child:
+        self.check(generation, retained or sup.InstallationLease(b"", ()), now)
+        self.inputs.append(retained)
+        self.state.now = now
+        mode = self.mode
+
+        def action() -> tuple[int, bytes]:
+            if mode == "unknown-prepublication":
+                return 1, b""  # Real raw nonzero/EOF, with NO publication side effect.
+            if mode == "confirmed-failure":
+
+                def failed(_trusted: coor.BrainRelease, provider: str) -> Path:
+                    assert provider == _P
+                    raise RowFailureError("CLI_EXIT_NONZERO", self.failure_status)
+
+                coor._image().observe_brain_version = failed
+            try:
+                coor.coordinate_installed(
+                    _release(),
+                    generation_mono_ns=generation.ready_mono_ns,
+                    retained=None if retained is None or not retained.data else retained.data,
+                    due=(_P,),
+                    deadline_mono_ns=now + self.observation_max_age_ms * 1_000_000,
+                )
+            except coor.NoQualifiedProviderError:
+                return 0, b"brain-installed-empty-v1\n"
+            except coor.InstallationHeldError:
+                return 78, b""
+            return 0, _MARKER + hashlib.sha256(self.path.read_bytes()).hexdigest().encode() + b"\n"
+
+        child = _projection_child(action)
+        self.started.append(child)
+        return child
+
+    def accept(
+        self,
+        generation: sup.HelperGeneration,
+        retained: sup.InstallationLease | None,
+        started: int,
+        receipt: bytes,
+        now: int,
+    ) -> sup.InstallationLease:
+        self.accepts += 1
+        try:
+            if receipt == b"brain-installed-empty-v1\n":
+                coor.verify_installed_projection_absence()
+                lease = sup.InstallationLease(b"", ())
+            else:
+                data, providers = coor.read_installed_projection(
+                    _release(),
+                    generation_mono_ns=generation.ready_mono_ns,
+                    started_mono_ns=started,
+                    retained=None if retained is None or not retained.data else retained.data,
+                )
+                if receipt != _MARKER + hashlib.sha256(data).hexdigest().encode() + b"\n":
+                    raise sup.SupervisorError("unit protected receipt refused")
+                lease = sup.InstallationLease(data, providers)
+        except (OSError, coor.InstallationHeldError):
+            raise sup.SupervisorError("unit projection refused") from None
+        self.check(generation, lease, now)
+        return lease
+
+    def check(
+        self, generation: sup.HelperGeneration, lease: sup.InstallationLease, now: int
+    ) -> None:
+        super().check(generation, lease, now)
+        if coor._file_identity(self.anchor.lstat()) != self.anchor_identity:
+            raise sup.SupervisorError("unit actual common-source metadata changed")
+
+
+@pytest.fixture
+def projection_owner(
+    coordinated: tuple[list[str], Path, SimpleNamespace],
+    native_owner: tuple[sup.Supervisor, DataOwner],
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[sup.Supervisor, ProjectionOwner]:
+    _events, public, state = coordinated
+    state.policy.profiles = tuple(row for row in state.policy.profiles if row.provider == _P)
+    monkeypatch.setattr(state.policy, "installed_providers", lambda: (_P,))
+    monkeypatch.setattr(coor, "_publish", _PUBLICATION_WRITER)
+    owner, _old_source = native_owner
+    source = ProjectionOwner(owner, public, state, _completed_status(7))
+    owner._installation_owner = source
+    return owner, source
+
+
+def _prime_projection(owner: sup.Supervisor, source: ProjectionOwner) -> bytes:
+    _ready(owner)
+    owner._installation_tick(owner.clock.mono_ns())
+    _complete(owner, source)
+    owner._require_installation("attestd", owner.clock.mono_ns())
+    snapshot = installation.installed_snapshot(
+        ManualClock(0, owner.clock.mono_ns()), max_age_ms=source.observation_max_age_ms
+    )
+    assert list(snapshot.specs) == [ProviderId.CODEX_CLI]
+    assert snapshot.data == source.path.read_bytes()
+    return snapshot.data
+
+
+@pytest.mark.parametrize("newer", [False, True])
+def test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance(
+    projection_owner: tuple[sup.Supervisor, ProjectionOwner], newer: bool
+) -> None:
+    owner, source = projection_owner
+    retained = _prime_projection(owner, source)
+    before = coor._file_identity(source.path.lstat())
+    source.mode = "unknown-prepublication"
+    cast("Clock", owner.clock).advance(165)
+    owner._installation_tick(owner.clock.mono_ns())
+    run = owner._installation_run
+    assert run is not None
+    _complete(owner, source)
+    assert run.wait_status == 1 << 8
+    assert run.eof
+    assert source.path.read_bytes() == retained
+    assert coor._file_identity(source.path.lstat()) == before
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    if newer:
+        replacement = source.path.with_suffix(".newer")
+        value = json.loads(retained)
+        value["published_mono_ns"] += 1
+        replacement.write_bytes(coor._canonical(value) + b"\n")
+        replacement.chmod(0o444)
+        replacement.replace(source.path)
+    preserved = source.path.read_bytes()
+    preserved_identity = coor._file_identity(source.path.lstat())
+    source.mode = "confirmed-failure"
+    cast("Clock", owner.clock).advance(5)
+    owner._installation_tick(owner.clock.mono_ns())
+    _complete(owner, source)
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    if newer:
+        assert source.path.read_bytes() == preserved
+        assert coor._file_identity(source.path.lstat()) == preserved_identity
+    else:
+        with pytest.raises(
+            installation.InstallationUnavailableError, match=r"^BRAIN_INSTALLATION_UNAVAILABLE$"
+        ):
+            installation.installed_snapshot(
+                ManualClock(0, owner.clock.mono_ns()), max_age_ms=source.observation_max_age_ms
+            )
+        assert not source.path.exists()
+
+
+def _fresh_projection_generation(owner: sup.Supervisor, source: ProjectionOwner) -> ProjectionOwner:
+    """Reap actual invalidated helper, then construct a fresh DATA source owner."""
+    helper = owner.services["brain-helper"].child
+    if helper is not None:
+        assert helper.pid_fd is not None
+        with suppress(ProcessLookupError):
+            os.kill(helper.pid, signal.SIGKILL)
+        assert select.select([helper.pid_fd], [], [], _WAIT_SECONDS)[0]
+    owner._reap(owner.clock.mono_ns())
+    cast("Clock", owner.clock).advance(source.helper_cleanup_timeout_ms // 1000)
+    owner._helper_tick(owner.clock.mono_ns())
+    replacement = ProjectionOwner(owner, source.path, source.state, source.failure_status)
+    replacement.mode = "unknown-prepublication"
+    owner._installation_owner = replacement
+    _ready(owner)
+    owner._installation_tick(owner.clock.mono_ns())
+    assert replacement.inputs == [None]
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    _complete(owner, replacement)
+    return replacement
+
+
+@pytest.mark.parametrize("loss", ["helper", "common"])
+def test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership(
+    projection_owner: tuple[sup.Supervisor, ProjectionOwner], loss: str
+) -> None:
+    owner, source = projection_owner
+    _prime_projection(owner, source)
+    cast("Clock", owner.clock).advance(165)
+    owner._installation_tick(owner.clock.mono_ns())
+    run = owner._installation_run
+    assert run is not None
+    assert run.child.pid_fd is not None
+    os.kill(run.child.pid, signal.SIGUSR1)
+    assert select.select([run.child.pid_fd], [], [], _WAIT_SECONDS)[0]
+    if loss == "helper":
+        helper = owner.services["brain-helper"].child
+        assert helper is not None
+        assert helper.pid_fd is not None
+        os.kill(helper.pid, signal.SIGKILL)
+        assert select.select([helper.pid_fd], [], [], _WAIT_SECONDS)[0]
+        owner._reap(owner.clock.mono_ns())
+    else:
+        source.anchor.chmod(0o600)  # Real common-source metadata, not a refusal boolean.
+        generation, lease = owner._generation(owner.clock.mono_ns()), owner._installation_lease
+        assert generation is not None
+        assert lease is not None
+        with pytest.raises(sup.SupervisorError, match="common-source metadata changed"):
+            owner._installation_check(generation, lease, owner.clock.mono_ns())
+        owner._reap(owner.clock.mono_ns())
+    assert run.cancelled_at is not None
+    for _ in range(2):
+        owner._installation_tick(owner.clock.mono_ns())
+    assert run.wait_status == 0  # Actual late successful child, already cancelled.
+    assert run.eof
+    assert source.accepts == 1  # No late owner.accept/lease promotion.
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    _fresh_projection_generation(owner, source)
+
+
+def test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers(
+    projection_owner: tuple[sup.Supervisor, ProjectionOwner],
+) -> None:
+    owner, source = projection_owner
+    _prime_projection(owner, source)
+    source.mode = "confirmed-failure"
+    cast("Clock", owner.clock).advance(165)
+    owner._installation_tick(owner.clock.mono_ns())
+    _complete(owner, source)
+    assert not source.path.exists()
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    source.mode = "unknown-prepublication"
+    cast("Clock", owner.clock).advance(5)
+    owner._installation_tick(owner.clock.mono_ns())
+    remaining = source.inputs[-1]
+    assert remaining is None or remaining.data == b""
+    _complete(owner, source)
+    assert not source.path.exists()
+
+
+@pytest.mark.parametrize("refusal", ["accept", "final-common-check"])
+def test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts(
+    projection_owner: tuple[sup.Supervisor, ProjectionOwner],
+    monkeypatch: pytest.MonkeyPatch,
+    refusal: str,
+) -> None:
+    owner, source = projection_owner
+    original = source.accept
+
+    def refuse(
+        generation: sup.HelperGeneration,
+        retained: sup.InstallationLease | None,
+        started: int,
+        receipt: bytes,
+        now: int,
+    ) -> sup.InstallationLease:
+        candidate = original(generation, retained, started, receipt, now)
+        if refusal == "accept":
+            raise sup.SupervisorError("explicit DATA accept refusal after actual reader")
+        source.anchor.chmod(0o600)
+        return candidate
+
+    monkeypatch.setattr(source, "accept", refuse)
+    _ready(owner)
+    owner._installation_tick(owner.clock.mono_ns())
+    _complete(owner, source)
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    assert source.path.exists()  # Publication alone did not grant/promote the candidate.
+    if refusal == "final-common-check":
+        _fresh_projection_generation(owner, source)
+    else:
+        source.mode = "unknown-prepublication"
+        cast("Clock", owner.clock).advance(5)
+        owner._installation_tick(owner.clock.mono_ns())
+        assert source.inputs[-1] is None
+        _complete(owner, source)
 
 
 def test_no_observation_or_consumer_before_owned_helper_ready(

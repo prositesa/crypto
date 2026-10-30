@@ -1,0 +1,62 @@
+{
+  "AST_preservation": {
+    "image": {
+      "added_functions": [
+        "BrainStartupModule.observe_version",
+        "observe_brain_version"
+      ],
+      "all_old_module_AST_exact_after_removing_new_protocol_method_and_new_wrapper": true
+    },
+    "policy": {
+      "old_supplied_branch_and_all_other_old_guards_AST_exact_after_removing_two_additions": true,
+      "only_changed_function": "RootPolicy._call",
+      "rest_module_AST_exact": true
+    },
+    "startup": {
+      "added_functions": [
+        "observe_version",
+        "_observe"
+      ],
+      "all_old_root_release_tree_mediator_parser_completion_publication_guards_held": true,
+      "changed_function": [
+        "observe"
+      ],
+      "old_observe_body_AST_exact_in_common_observe_after_signature_name_and_single_model_dict_entry_normalization": true,
+      "rest_module_AST_exact": true
+    }
+  },
+  "format": [
+    {
+      "ast": true,
+      "bytes": 50638,
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "stdin_format_exact": true,
+      "utf8_no_bom_lf": true
+    },
+    {
+      "ast": true,
+      "bytes": 18989,
+      "path": "deploy/router/brain_startup.py",
+      "sha256": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+      "stdin_format_exact": true,
+      "utf8_no_bom_lf": true
+    },
+    {
+      "ast": true,
+      "bytes": 46464,
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+      "stdin_format_exact": true,
+      "utf8_no_bom_lf": true
+    },
+    {
+      "ast": true,
+      "bytes": 16630,
+      "path": "tests/unit/deploy/test_brain_version_startup.py",
+      "sha256": "85a2b4b48c4dc075fa9a414837dfaf02ae79a5945268f5ad78351740fc159d4a",
+      "stdin_format_exact": true,
+      "utf8_no_bom_lf": true
+    }
+  ]
+}

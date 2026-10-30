@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "review": "P6 SI5 sender pools independent bounded review",
+  "reviewer": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p6-si5-transport-review",
+  "claim_commit": "68a4b0501",
+  "source": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+  "current_pr48_head_checked": "b7221629fc531b134cea282cb8c353808bc03f12",
+  "scope": [
+    "src/trader_safebox/gate/senders.py",
+    "tests/safebox/gate/test_senders.py"
+  ],
+  "source_sha256": {
+    "src/trader_safebox/gate/senders.py": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+    "tests/safebox/gate/test_senders.py": "bfde4b711ce109a14182ac74965b7472b094c9f127c3d5ebcf694ace3e3d4563"
+  },
+  "current_head_senders_sha256": "bcfae2136e702f20fd36cde35555a6d2aae1cdbd50c8145c0e5216e2600d20af",
+  "reused_not_replayed": [
+    "published SI5 architecture B9",
+    "affected SI6A 54 checks",
+    "existing native sender checks"
+  ],
+  "prior_findings": "KIMI-SI5-WS-01, STOP-01, PIN-01 and HTTP-01 remain open and are not duplicated",
+  "findings": [
+    {
+      "id": "KIMI-SI5-POOL-01",
+      "severity": "major",
+      "title": "SenderPool.stop returns while signed writes are still running",
+      "evidence": [
+        "senders.py:213-224 makes each caller wait on its job, while :238-260 runs job.work to completion without checking _stopping.",
+        "senders.py:262-271 only sets _stopping, clears pending jobs and marks those pending jobs done; it tracks no running jobs and does not join workers or wait for running job.done events.",
+        "venueio.py:108-121 calls writes.stop last without any subsequent join or drain, so VenueIo.stop can return with pool work still executing.",
+        "SI PLAN :1317 requires a SafeBox release restart under UPDATE_HOLD with no write in flight; :3013 requires the old container to stop before the new one starts.",
+        "test_senders.py:357-410 covers capacity and ordinary completion, and :754-775 covers only stop-before-run; there is no stop-during-running-write case."
+      ],
+      "consequence": "A signed request already running when stop begins can continue and complete after the pool/VenueIo stop returns. A release or container transition can therefore proceed with a write in flight, violating the explicit no-write-in-flight boundary and leaving its outcome unobserved by the caller.",
+      "required_disposition": "Track running jobs and make stop wait for them to finish (or explicitly cancel them with an honest UNKNOWN outcome) before returning, while refusing new work and preserving pending-job refusals. Add a test that blocks a running job, calls stop, and proves no running write or caller result remains after stop returns; include the release ownership path, not only pool.run before stop.",
+      "status": "OPEN; reported for owner disposition, no source or test edited by the reviewer"
+    }
+  ],
+  "bounded_result": "1 major finding; no additional finding asserted for keys/signing/spares in this bounded pass",
+  "not_claimed": "No whole-PR48, whole-SI5, integrated-review, gate, merge, release, deployment or Phase6 closure claim",
+  "safety": "Read-only review; no credentials, network calls, LIVE, paid requests, RouterOS or repeated green checks"
+}

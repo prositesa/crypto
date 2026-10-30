@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/supervisor_image.py",
+    "tests/unit/deploy/test_brain_version_startup.py"
+  ],
+  "returncode": 1,
+  "source_after": {
+    "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+    "tests/unit/deploy/test_brain_version_startup.py": "cbba6881dc6d7c3e2043fc2dfb5d2f4d07a1ee9e52884b1dc3f40a04a2747214"
+  },
+  "source_before": {
+    "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+    "tests/unit/deploy/test_brain_version_startup.py": "cbba6881dc6d7c3e2043fc2dfb5d2f4d07a1ee9e52884b1dc3f40a04a2747214"
+  },
+  "source_identity": true,
+  "stderr": "",
+  "stdout": "too-many-statements: Too many statements (55 > 50)\n   --> tests\\unit\\deploy\\test_brain_version_startup.py:347:5\n    |\n347 | def _native_case(root: Path, version: str) -> dict[str, object]:\n    |     ^^^^^^^^^^^^\n348 |     with pytest.MonkeyPatch.context() as patch:\n349 |         release = _native_fixture(root, patch, version)\n    |\n\nFound 1 error.\n"
+}

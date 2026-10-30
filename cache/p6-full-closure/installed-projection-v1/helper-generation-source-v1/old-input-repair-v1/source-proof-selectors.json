@@ -1,0 +1,146 @@
+{
+  "ast": {
+    "tests/unit/deploy/test_brain_image.py": {
+      "after_sha256": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b",
+      "before_sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "changed_functions": [
+        "test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+        "test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains"
+      ],
+      "literal_parameter_names_no_reserved_request": [
+        "name",
+        "name",
+        "groups",
+        "providers",
+        "flags",
+        "name",
+        "descriptor",
+        "architecture",
+        "sv",
+        "sv"
+      ],
+      "same_signatures_decorators_parameters": true,
+      "unchanged_top_level_functions_and_classes": [
+        "InfoDocker",
+        "test_attestd_inherited_descriptor_must_be_explicit_native_fd",
+        "test_brain_refuses_exported_forbidden_name_even_with_empty_value",
+        "test_brain_release_data_preserves_actual_loader_slot_grammar",
+        "test_brain_release_data_refuses_slots_the_actual_loader_refuses",
+        "test_core_gets_brain_group_only_for_valid_existing_link",
+        "test_core_refuses_a_symlink_in_place_of_its_shared_brain_link",
+        "test_exact_mount_required_and_duplicate_mounts_refused",
+        "test_extra_descriptor_cannot_be_granted_to_any_other_service",
+        "test_fixed_uid_split_keeps_removed_provider_hole_and_no_ai_service",
+        "test_kernel_source_identity_pin_tracks_final_image_bytes",
+        "test_local_arm_control_runner_refuses_emulation_before_creating_any_resource",
+        "test_native_architecture_alias_is_measured_without_running_an_image",
+        "test_pid1_builtin_gate_refuses_before_copy_or_external_command",
+        "test_public_deploy_key_allowed_but_no_environment_inheritance",
+        "test_receipt_never_substitutes_for_actual_signed_export_installer",
+        "test_runner_cannot_acquire_core_or_privileged_groups",
+        "test_unknown_or_duplicate_provider_selection_is_closed",
+        "test_unmeasured_brain_checks_remain_unqualified_and_cannot_alias_old_c1",
+        "test_writable_or_ambiguous_mount_is_not_read_only"
+      ],
+      "utf8_lf": true,
+      "whole_module_ast_unchanged_outside_exact_leased_functions": true
+    },
+    "tests/unit/deploy/test_brain_runtime_policy.py": {
+      "after_sha256": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+      "before_sha256": "b5493529708b03cd0fae4f3e23595804ccea089dbebb2c48814b585d9c586b6e",
+      "changed_functions": [
+        "test_root_composer_publication_fences_listener_and_any_service_construction"
+      ],
+      "literal_parameter_names_no_reserved_request": [
+        "value",
+        "name",
+        "payload",
+        "publication_refused"
+      ],
+      "same_signatures_decorators_parameters": true,
+      "unchanged_top_level_functions_and_classes": [
+        "_canonical",
+        "_crash_aliases",
+        "_crash_child_publish",
+        "_crash_control",
+        "_crash_fixture",
+        "_crash_kill_publisher",
+        "_crash_load",
+        "_crash_main",
+        "_crash_publish",
+        "_crash_restart",
+        "_crash_snapshot",
+        "_crash_wait",
+        "_fixture_target",
+        "_mutate",
+        "_native_atomic",
+        "_native_custody",
+        "_native_existing",
+        "_native_file_custody",
+        "_native_main",
+        "_native_mutation",
+        "_native_nonroot",
+        "_native_publish",
+        "_put",
+        "test_actual_brain_service_argv_uses_exact_existing_five_required_flags",
+        "test_actual_nonregular_metadata_is_refused_before_read",
+        "test_actual_wrong_directory_mode_is_refused_without_metadata_fabrication",
+        "test_concrete_helper_budgets_keep_existing_300_second_ceiling",
+        "test_fixed_policy_has_exact_finite_schema_and_canonical_bytes",
+        "test_missing_protected_policy_never_falls_back_or_starts_version_probe",
+        "test_non_native_or_unbounded_values_refuse_before_projection",
+        "test_ssh_only_held_composition_never_publishes_policy_or_opens_attestd_listener",
+        "test_unknown_duplicate_noncanonical_or_oversized_data_is_closed",
+        "test_version_wrapper_forwards_only_same_protected_policy_budgets_and_explicit_selection"
+      ],
+      "utf8_lf": true,
+      "whole_module_ast_unchanged_outside_exact_leased_functions": true
+    }
+  },
+  "composer_delta": "Expected typed policy/listener refusal preserves exact Deploy-only SSH with helper_cleanup_timeout_ms=None. All brain services forbidden; publish/load/listener ordering and keys/three directories cleanup retained. No exception masking or budget fallback in test.",
+  "fd3_original_assertions_and_forbidden_key_trap_preserved": true,
+  "inputs": {
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667",
+    "tests/unit/deploy/test_brain_image.py": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b",
+    "tests/unit/deploy/test_brain_runtime_policy.py": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23"
+  },
+  "native_case_count": 4,
+  "not_replayed": "old39/new52/ARCH3; no native test or import executed",
+  "ownership_sha256": "5d26a5238c40e37902a9bf7032026f13b28aeaeea4296198669d77be7ada72a2",
+  "readonly_dependency_pins_unchanged": {
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667"
+  },
+  "role_test_exact_only_delta": [
+    "--ready-fd",
+    "4"
+  ],
+  "selectors": [
+    {
+      "line": 125,
+      "origin": "actual e524 firstnative failure",
+      "selector": "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains"
+    },
+    {
+      "line": 213,
+      "origin": "actual e524 firstnative failure",
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+    },
+    {
+      "line": 228,
+      "origin": "actual e524 firstnative failure",
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[False]"
+    },
+    {
+      "line": 228,
+      "origin": "actual e524 firstnative failure",
+      "selector": "tests/unit/deploy/test_brain_runtime_policy.py::test_root_composer_publication_fences_listener_and_any_service_construction[True]"
+    }
+  ],
+  "state": "STATIC_SOURCE_PROOF"
+}

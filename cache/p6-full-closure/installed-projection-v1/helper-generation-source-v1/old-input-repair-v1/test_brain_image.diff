@@ -1,0 +1,138 @@
+--- preimage/tests/unit/deploy/test_brain_image.py
++++ repaired/tests/unit/deploy/test_brain_image.py
+@@ -142,6 +142,8 @@
+         "--serve",
+         "--trusted-release",
+         str(trusted.path),
++        "--ready-fd",
++        "4",
+     )
+     assert helper.command()[:4] == ("/usr/bin/prlimit", "--core=0", "--nproc=128", "--")
+     assert attestd.argv[0] == "/opt/brain-sb/1.2.3/venv/bin/python"
+@@ -211,43 +213,97 @@
+ def test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+-    reader, writer = os.pipe()
+-    observed = []
++    from contextlib import contextmanager  # noqa: PLC0415 -- Reuse the sealed native-files fixture locally.
++    from inspect import unwrap  # noqa: PLC0415 -- Standard wrapper unwrapping, no fixture mock.
++    from tempfile import TemporaryDirectory  # noqa: PLC0415 -- Short owned Unix socket paths.
++
++    from tests.unit.deploy.test_brain_helper_barrier import (  # noqa: PLC0415 -- Same sealed DATA mechanics as new52; no source change there.
++        _acknowledge,
++        _fixture_child,
++        _fixture_line,
++        barrier_owner,
++    )
++
++    unit_profile = SimpleNamespace(uid=os.geteuid(), gid=os.getegid())
++    real_spawn = kernel._fork_exec
++    observed: list[tuple[tuple[str, ...], Path, object, int | None]] = []
+ 
+     def spawn(argv: tuple[str, ...], cwd: Path, env: object, incoming: int | None) -> kernel.Child:
+         observed.append((argv, cwd, env, incoming))
+-        return kernel.Child(12345, reader)
++        # Only the consumer command is DATA. Fork/exec/FD3 transfer and child
++        # lifetime are real; no dummy PID or readiness predicate is supplied.
++        import sys  # noqa: PLC0415 -- Local synthetic child interpreter only.
++
++        program = (
++            "import os,socket; s=socket.socket(fileno=os.dup(3)); "
++            "print(s.family==socket.AF_UNIX and s.type==socket.SOCK_STREAM "
++            "and s.getsockopt(socket.SOL_SOCKET,socket.SO_ACCEPTCONN)==1,flush=True)"
++        )
++        return real_spawn(
++            (sys.executable, "-I", "-c", program),
++            cwd,
++            kernel.ServiceSpec("sshd", (sys.executable,), cwd).environment(),
++            incoming,
++        )
+ 
+     def forbidden_key(*, uid: int) -> int:
+         del uid
+         raise AssertionError("attestd must never consume a vault pipe")
+ 
+-    monkeypatch.setattr(kernel, "_fork_exec", spawn)
+-    monkeypatch.setattr(os, "geteuid", lambda: 0)
+-    instance = object.__new__(kernel.Supervisor)
+-    instance.keys = cast("kernel.KeyPayload", SimpleNamespace(pipe=forbidden_key))
+-    instance.selector = cast("selectors.DefaultSelector", SimpleNamespace(register=lambda *_: None))
+-    instance.logs = cast("kernel.LogSink", SimpleNamespace(emit=lambda *_args, **_kwargs: None))
+-    runtime = kernel.Runtime(
+-        kernel.ServiceSpec(
+-            "attestd",
+-            ("/trusted/python",),
+-            Path("/"),
+-            (1110,),
+-            listener_fd=listener.fileno(),
+-        )
+-    )
+-    try:
+-        instance.start(runtime, 0)
+-        assert len(observed) == 1
+-        assert observed[0][3] == listener.fileno()
+-        assert listener.fileno() >= 0
+-        os.fstat(listener.fileno())
+-    finally:
+-        listener.close()
+-        os.close(reader)
+-        os.close(writer)
++    # Invoke the actual non-autouse fixture generator with real native files;
++    # its real finally kills/reaps every owned child and closes all pipe/pidfds.
++    # This remains ordinary-UID DATA, not native Root/UID1120/P0 acceptance.
++    with (
++        TemporaryDirectory(prefix="brain-fd3-") as name,
++        contextmanager(unwrap(barrier_owner))(Path(name), monkeypatch) as resource,
++    ):
++        instance = cast("kernel.Supervisor", resource)
++        child = _fixture_child(instance, "brain-helper")
++        _acknowledge(instance, child)
++        assert child.pid_fd is not None
++        assert child.ready_fd is None
++        assert instance._helper_allows("attestd", 0)
++
++        def native_endpoint() -> tuple[int, tuple[int, ...]]:
++            # Capture native unit UID before the existing launch-privilege
++            # shim. Neither stat/fstat nor the helper admission is faked.
++            import stat  # noqa: PLC0415 -- Local actual socket custody oracle.
++
++            endpoint = Path(name) / "helper.sock"
++            info = endpoint.lstat()
++            assert (info.st_uid, info.st_gid) == (unit_profile.uid, unit_profile.gid)
++            assert stat.S_ISSOCK(info.st_mode)
++            assert stat.S_IMODE(info.st_mode) == 0o660
++            descriptor = os.open(endpoint, os.O_PATH | os.O_NOFOLLOW | os.O_CLOEXEC)
++            stamp = kernel._helper_file_identity(info)
++            assert kernel._helper_file_identity(os.fstat(descriptor)) == stamp
++            return descriptor, stamp
++
++        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
++            listener.bind(str(Path(name) / "attestd.sock"))
++            listener.listen(1)
++            runtime = instance.services["attestd"]
++            runtime.spec = kernel.ServiceSpec(
++                "attestd",
++                ("/trusted/python",),
++                Path("/"),
++                (1110,),
++                listener_fd=listener.fileno(),
++            )
++            with monkeypatch.context() as launch:
++                launch.setattr(instance.keys, "pipe", forbidden_key)
++                launch.setattr(kernel, "_fork_exec", spawn)
++                launch.setattr(kernel, "_helper_endpoint", native_endpoint)
++                launch.setattr(os, "geteuid", lambda: 0)  # Launch plumbing DATA only.
++                instance.start(runtime, 0)
++                assert len(observed) == 1
++                assert observed[0][3] == listener.fileno()
++                assert listener.fileno() >= 0
++                os.fstat(listener.fileno())
++                assert runtime.child is not None
++                selector: selectors.DefaultSelector = instance.selector
++                assert selector.get_key(runtime.child.log_fd).data is runtime
++                assert _fixture_line(runtime.child.log_fd) == b"True\n"
+ 
+ 
+ def test_unmeasured_brain_checks_remain_unqualified_and_cannot_alias_old_c1() -> None:

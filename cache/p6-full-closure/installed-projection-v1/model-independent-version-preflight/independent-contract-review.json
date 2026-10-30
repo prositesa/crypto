@@ -1,0 +1,148 @@
+{
+  "format": "p6.model-independent-observed-install-contract-review.v1",
+  "at_utc": "2026-10-30T20:30:13.067077+00:00",
+  "status": "PREFERRED_COMPLETE_STARTUP_GOAL_NO_HUMAN_EXPORT_DEPENDENCY",
+  "reviewer": "Same independent integrated batch reviewer",
+  "basis": {
+    "proposal": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-preflight\\report.json",
+    "sha256": "bfa50a5833ecaea2b87120b23f09fce96c8e8ef8c37393b6250e42cb54205074",
+    "source_head": "e5247d739e9b16b92200a5e96c5d2d9a105ced02",
+    "source_pins": {
+      "deploy/router/brain_root_policy.py": "8a0bc7e7732fbe1d87be0cab821c9bd7d8af6e0e010b33876a074d2817cffa45",
+      "deploy/router/brain_startup.py": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+      "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "deploy/router/supervisor_image.py": "110af082072e1a619bc0cd35f75b4d109b08413490b7b39bf14deea1e397d25f",
+      "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+      "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+      "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
+      "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+      "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94"
+    }
+  },
+  "verified_existing_installed_schema_fields": {
+    "_FIELDS": [
+      "boot_id",
+      "format",
+      "observation_max_age_ms",
+      "observations",
+      "published_mono_ns",
+      "release",
+      "time_namespace"
+    ],
+    "_RELEASE_FIELDS": [
+      "bundle_sha256",
+      "receipt_sha256",
+      "seq",
+      "sv",
+      "table_sha256"
+    ],
+    "_OBS_FIELDS": [
+      "bundle_sha256",
+      "cli_uid",
+      "cli_version",
+      "format",
+      "measured_mono_ns",
+      "provider_id",
+      "receipt_sha256",
+      "runner_uid",
+      "seq",
+      "stderr_sha256",
+      "stdout_sha256",
+      "sv",
+      "table_sha256",
+      "tree_pin_sha256",
+      "tree_sha256"
+    ]
+  },
+  "conclusion": "Root should implement model-free actual observed-install startup and real Core refresh, preserving HUMAN settings solely in Core. Cross-container HUMAN selection snapshot/category is not a necessary dependency for this goal: current installed schema measures actual code/release/UID/tree/version/time only. Preserve0334/SF1 review as conditional historical alternative, do not implement an optional metadata export merely because earlier audit assumed coordinate needed models.",
+  "source_facts": [
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "lines": [
+        272,
+        279,
+        455,
+        459,
+        972,
+        986,
+        1083,
+        1096
+      ],
+      "fact": "VERSION argv is explicitly frozen against template substitution. Generic _call first demands/pattern-checks model, then admits blank VERSION payload; model is not a VERSION argv argument. Render environment is shared, so new absent-model VERSION must independently reject actual model-dependent ENV rather than substituting empty/default."
+    },
+    {
+      "path": "deploy/router/brain_startup.py",
+      "lines": [
+        428,
+        496
+      ],
+      "fact": "Current observe passes model to generic privateCALL/VERSION but publishes only measuredrelease/provider/uid/tree/version/stdoutstderrhash/time. Real1120 mediator authenticatesRoothelper; unchanged pinnedtree/receipt/versionbeforeafter+cleanup remain required."
+    },
+    {
+      "path": "deploy/router/brain_startup_coordinator.py",
+      "lines": [
+        980,
+        1057
+      ],
+      "fact": "Current coordinate(selections) validates a provider-model mapping then performs VERSION and publishes unchanged installation.v1. No models/roles are output. Add coordinate_installed(actual verified signed profiles) alongside unchanged coordinate; do not weaken old model-selected API or tests."
+    },
+    {
+      "path": "src/trader/sys/service/brain_installation.py",
+      "lines": [
+        48,
+        85,
+        120,
+        165,
+        168,
+        223
+      ],
+      "fact": "No HUMAN/model/role fields exist. _observation binds actualprovider/UID/release/version/tree/hash/time then returns replace(catalogspec,tree_sha256=actualtree). Model regex remains catalog metadata, not model availability/canary."
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "lines": [
+        265,
+        275,
+        285,
+        325
+      ],
+      "fact": "Missing installation retains catalogwithtreeNone; Core journal/Admin/server can construct. Specs are read onlyonce before restoredSettingsFile, so late observation needs actual refresh; model choice is not necessary merely to bringup Coreadmin."
+    }
+  ],
+  "smallest_complete_contract": {
+    "Root_model_free_private_shape": "Closed additive absent-model variant only for existing helper_mode=CALL/kind=VERSION; exactempty system/prompt/schema_id/schema and existingbounded timeout. Omit model rather than sending guessed/empty/null/default model. Explicit bad model stillrefuses; existing valid supplied-model VERSION and every nonVERSION/publicCallRun6/R7/AttestFrame modelrequirement unchanged. VERSION refuses accountselectors, callerargv/env/UID/HOME/probes/paidfields and actual model-dependent frozenENV. No newpeer/verb/kind/table/modeldefault.",
+    "Root_producer": "Enumerate onlyactualsignedpolicy installed_providers+actualinstalledprofiles, neverdesiredCoremodels, actorflags/catalogasactualinstall or fakeproviderlists. Independently validate UID/profile/pinnedfrozenVERSION/knownoutputparser; unsupported/empty/inconsistent installedprofile stays explicitHELD, not guessed/partialsuccess. Existing profile/default budgets and rawcompletion/lease/orphan/output/pin/receipt guards remain.",
+    "Root_actual_caller": "After SOURCE4 realhelpermarkerEOF/livepidfd/endpoint for exactownedgeneration, startone bounded owned observation operation before newconsumers. No blocking observe callback in supervisortick. Recheck release/helpergeneration+boot/domain/source and independently decode exact protectedprojection before consumeradmission; processsuccess/status/pathalone notproof. Loss/stop invalidates first, cancels/reaps ownedoperation+children/FDs and prevents oldgeneration publication/admission. Keep SSH/control responsive.",
+    "single_reaper_contract": "Supervisor._reap currently waitsP_ALL and reaps unknown children. New observation owner must explicitly cooperate with this soleKernel reaper and retain actualwaitstatus/pidfd/cleanup facts, ratherthan racing a second waitpid owner and losing its status. This is an implementation requirement for the newport, not a currentSource4 defect.",
+    "freshness": "Reuse current observation_max_age_ms, actualClock/boot/domain, immutablecurrentrelease checks and atomic knownprojection publication. A startup-only permanentReady bool is insufficient after expiry. Own bounded renewal/reobservation/coalescing policy and helper UID busy/refusal without killing/refunding activeoperation or creating newauthority; absent/stale projection holds newCoreadmission while existingpendingdrain. No silent extension ofmeasuredtimestamp without genuine observation.",
+    "Core_refresh": "Use same productionBrainService+Runtime+journal/budget/settings/models/invocation/probe owner. Real periodic/event-driven installed_specs source read validates actualprojection afterlatearrival, then narrowquiescent update. Changedobservedpins retireactualoldrunner/session through actual server/channelcleanup and requirefreshHELLO; preservependingdurablebook/slots/queues, no clearingbroken/debt or autoenable/canary. No wholesale BrainService replacement or unwiredMapping setter claimedcomplete. Exactlease/failure API reviewed next.",
+    "HUMAN_boundary": "All actualforecaster/advisor/final modelchoices remain realSettingsFile/Admin classH; none copiedtoIMAGE. CorrectHELLO/codeidentity permits existing sign-in route; no modelavailability, B7ACK/canary, enable, paidcall orGO LIVE inferred from VERSION/installation."
+  },
+  "normative_disposition": {
+    "SF0_SF1": "No new CoreRW->Rootmetadata category/file, no newsharedtrustanchor. ExistingRoot->Core observation-reader/nativeRO/custody/signature/hash/trustedprofile/source requirements remain unchanged; noSF1exception granted. The earlier7a599 conditionalmetadata interpretation remains valid if a different actual futuregoal needs it, but is not required here.",
+    "CORE_PERMISSION_WIDENING": "New accepted private absent-model VERSION shape is a widenedcontract underSI925/948 evenif runtimeauthority unchanged; recordflag plus IMAGE924 sourceclassification and normalgates/review. No newSafeBoxpeer/verb/frozenINVARIANT or technicalceiling/default change is proposed, so no922LOCKED/newuserdecision follows merely from this local observation refinement.",
+    "public_protocol": "No SafeBoxsource/protocol change is authorized by thisreview; publicsixfields/nonemptymodel must remain exact. If actualimplementation expands those or a922item, returntoexplicitdecisionboundary."
+  },
+  "ownership_and_next": "ROOT should claim oneconcrete coupled observedinstallstartup+Corelate-refresh goal with disjoint stagedleases: IMAGE rootpolicy/startup/coordinator/actualKernelcaller afterhelperownershiprelease, and Core runtime/BrainService/servercleanup port plus tests. Keepalloriginaltests read-only untilactualfailurejustifies ownerclaimedrepair. Existing selectedcoordinate/tests and conditionalHUMANexport proposals retained; do not create models/current.json for thisgoal.",
+  "acceptance_NOT_RUN": [
+    "Absentmodel acceptedexactVERSION only; explicitbadmodel/nonVERSION/accountselector/payload/envtemplate rejects; existingpublicCallRun and oldvalid VERSION testsheld.",
+    "Actualsame signedrelease/policy/profile/frozenVERSION/tree/outputversion/uid1120mediator/lease/rawstatus/completecleanup; no guessedmodel/desiredpin/projection.",
+    "Actualafterhelper-ready caller, sole-reaper ownership, stop/helperloss/restart/staleprojection cancels/reaps andSSHresponsive; no subprocessmarker-onlyreadiness.",
+    "Cold Core treeNone Adminreachable ->actualRootobservation ->Corequiescentinstalled_specsrefresh ->fresh genuineHELLO andsigninwithoutmodel; actualHUMANmodels/B7canary stillguardlaterenable/calls.",
+    "Applicableexactsource/architecture/meaningfulnative/target/fullgates/review; RootCLOCK8759/P0/whole6/merge remainOPEN."
+  ],
+  "supersedes_only": "Earlier assertion that a cross-container HUMAN selection producer is necessarily blocking installation VERSION/bootstrap. Does not supersede actualHumanownership rules or existingSF1signedanchor protection.",
+  "historical_conditional_metadata_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\human-selection-producer-preflight\\SF1-contract-review.json",
+    "sha256": "7a59966e1aa42cc177b7f7ca394080e4c3404c2431c129db76c06bfaa926061e",
+    "selected_for_this_goal": false
+  },
+  "source_edits": 0,
+  "native_runs": 0,
+  "Git_actions": 0,
+  "settings_or_credentials_reads": 0,
+  "implementation_accepted": false,
+  "whole_phase6": "OPEN",
+  "merge_ready": false
+}

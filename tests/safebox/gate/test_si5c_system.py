@@ -650,6 +650,7 @@ def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999() -> None:
         [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
         cwd=ROOT,
         timeout=600,
         check=False,

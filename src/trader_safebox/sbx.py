@@ -31,6 +31,7 @@ from typing import Final
 
 from trader_safebox import selftest
 from trader_safebox.gate.clock import ExchangeClocks
+from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
 from trader_safebox.gate.journal import BOOT_ID, Journal
 from trader_safebox.gate.peerauth import PEER_AUTH, load_pins
@@ -295,6 +296,7 @@ def _run(
         clock=clock,
     )
     io.start()
+    settle_heap()  # the long-lived heap is never scanned again (PC2-12)
     listeners: list[Listener] = []
     try:
         protected = protect(journal, seams.steps)

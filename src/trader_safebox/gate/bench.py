@@ -36,7 +36,7 @@ from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
 from trader_safebox.gate.admission import Admission
 from trader_safebox.gate.clock import ExchangeClocks
-from trader_safebox.gate.decoder import decode_array
+from trader_safebox.gate.decoder import decode_array, settle_heap
 from trader_safebox.gate.journal import Journal
 from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.gate.senders import Nonces, sign_request
@@ -294,6 +294,7 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
     times: list[float] = []
     core_end.settimeout(10)
     try:
+        settle_heap()  # as sbx does once its composition is done
         with _Load(directory / "sbox.db") as load:
             for number in range(writes):
                 frame = _frame(_close(number))

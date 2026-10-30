@@ -69,7 +69,12 @@ _DECODER: Final = json.JSONDecoder(
 def quiet_gc(*, reload: bool) -> Iterator[None]:
     """No collection runs while a document is decoded (gc.disable). A table RELOAD (exchangeInfo,
     brackets, risk limits, tiers, instruments) also runs gc.collect before it and gc.freeze
-    during it (PC2-12); the 1 Hz arrays (markPrice) are not reloads and never collect."""
+    (PC2-12); the 1 Hz arrays (markPrice) are not reloads and never collect.
+
+    What a reload freezes stays frozen: the collector never scans it again, so no later
+    collection holds the GIL over the long-lived tables (``settle_heap`` does the same once after
+    sbox's composition). The cost: a reference cycle among objects alive at a reload is not
+    reclaimed by the cyclic collector; reference counting still frees everything else."""
     was_enabled = gc.isenabled()
     if reload:
         gc.collect()
@@ -78,10 +83,14 @@ def quiet_gc(*, reload: bool) -> Iterator[None]:
     try:
         yield
     finally:
-        if reload:
-            gc.unfreeze()
         if was_enabled:
             gc.enable()
+
+
+def settle_heap() -> None:
+    """Once, after sbox's composition: collect, then freeze the long-lived heap (PC2-12)."""
+    gc.collect()
+    gc.freeze()
 
 
 class _Cursor:

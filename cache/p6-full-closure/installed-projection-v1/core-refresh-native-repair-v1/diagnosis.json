@@ -1,0 +1,45 @@
+{
+  "at_utc": "2026-10-30T22:30:19.090356+00:00",
+  "cold_failure": {
+    "authorized_fixture_repair": "ROOT2987e6bf1 permits test helper rejoin/recheck with finite test-only bound, all existing assertions/payloads held, no productionBusy change.",
+    "not_proven": "Trace does not establish actual installed source rejection or inability to accept later HELLO. Do not claim production failure cause without additional real evidence.",
+    "observed": "Only assert await _refresh(service) is True fails; later HELLO/spec/owner-state checks not reached. No actual error/native guard cause captured.",
+    "selector": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "source_identified_coordination_race": "Synthetic fixture waits only one captured active _operation; awakened actual watcher may own next operation before fixture calls refresh. Production correctly returns Busy=False. One captured join is not stable coordination."
+  },
+  "counts": {
+    "failed": 10,
+    "passed_preserved": 63
+  },
+  "format": "p6.core-refresh-native-red-diagnosis.v1",
+  "frozen_head": "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+  "frozen_zip_sha256": "f882aa6083c7079fc0cc666687a37b65b8e97b6dab3cd30f717e7306d40925fc",
+  "inputs": [
+    {
+      "bytes": 22276,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-b10\\P6-SOURCE6-CORE-B10-result.json",
+      "sha256": "0c817d72031547eb8e987b8e212a73b69636c4674bfb60e6ef9fd09349c6bca6"
+    },
+    {
+      "bytes": 43262,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-b10\\P6-SOURCE6-CORE-B10.log",
+      "sha256": "966c84199f83eb7b9287fa46c211e22115f35b59b6e89aea89666febef45b514"
+    }
+  ],
+  "legacy9": {
+    "cases": 9,
+    "functions": 4,
+    "intentional_public_classification": "INSTALLATION_UNAVAILABLE is typed transient current installation precondition before HELLO/dispatch/debit/signin. Initial cached specs cannot substitute for actual fresh source. Valid current provider + mismatched HELLO pin still PINNED_RELEASE_REQUIRED; absent provider/current source INSTALLATION_UNAVAILABLE. Fixed public error discloses no private native diagnostics.",
+    "observed": "Every failure stops on regex PINNED_RELEASE_REQUIRED vs actual INSTALLATION_UNAVAILABLE.",
+    "positive_fixture_gap": "Initial-only installed_specs DATA stub does not supply live installed_snapshot; replacing all regexes would lose wrong-tree+valid-HELLO coverage. Retarget actual current snapshot DATA seam instead.",
+    "proposed_old_test_changes_need_explicit_claim": [
+      "positive factory: stable declared snapshot DATA; preserve wrong-tree PINNED, success A attach and all ownership assertions; absent CODEX expects INSTALLATION_UNAVAILABLE",
+      "typed6: same explicit failure also at live snapshot seam, exact INSTALLATION_UNAVAILABLE; exact expected sanitized diagnostic event adds error_type=InstallationUnavailableError; retain code not in repr and all book/journal/model assertions",
+      "unobserved desired: explicit live absence; only attach reason changes, no desired pin admitted",
+      "live Admin model: explicit live absence; only attach reason changes, HUMAN/journal/available/dispatch-capability payloads unchanged"
+    ]
+  },
+  "native_run_by": "ROOT; no execution by this agent",
+  "passed63_replay_authorized": false,
+  "production_source_edit_proposed": false
+}

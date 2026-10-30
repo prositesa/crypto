@@ -17,7 +17,7 @@ lines = original.decode("utf-8").splitlines()
 values = {
     "- **Phase 6 CURRENT FULL CLOSURE": current.replace("- **P6 integrated startup CURRENT CLAIM", "- **Phase 6 CURRENT FULL CLOSURE", 1)
         + f" Canonicalcoordinationpointeronly; sourcecommit{head}; PR48sourceisnotmainaccepted.",
-    "- 2026-10-30 (ROOT الحالي):": next(line for line in source if line.startswith("- 2026-10-30 (ROOT الحالي):")),
+    "- 2026-10-30 (ROOT الحالي": next(line for line in source if line.startswith("- 2026-10-30 (ROOT الحالي")),
 }
 for prefix in (
     "| P6 IR15 actual Core startup orphan recovery |",
@@ -27,6 +27,7 @@ for prefix in (
     "| P6 IMAGE helper generation readiness barrier |",
     "| P6 helper-generation old input fixtures |",
     "| P6 model-independent local VERSION observer |",
+    "| P6 observed-install cold startup and Core live refresh |",
 ):
     values[prefix] = next(line for line in source if line.startswith(prefix))
 for prefix, value in values.items():

@@ -1,0 +1,12 @@
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\deploy\test_brain_installation_owner.py:278:101
+    |
+276 |     try:
+277 |         with pytest.raises(RuntimeError, match="synthetic owner constructor failure"):
+278 |             image._brain_configuration(cast("image.Kernel", composition), image.Services(specs, 0, None))
+    |                                                                                                     ^^^^^
+279 |         assert listener.fileno() == -1
+280 |         assert not endpoint.exists()
+    |
+
+Found 2 errors (1 fixed, 1 remaining).

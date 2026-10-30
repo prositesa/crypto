@@ -1,0 +1,139 @@
+{
+  "format": "p6.future-source6.directory-contract.DATA.v1",
+  "status": "PURE_DATA_CONTROLS_PASS",
+  "cases": [
+    {
+      "case": "unchanged",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "dir_nlink_allowed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "dir_size_allowed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "dir_mtime_allowed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "dir_ctime_allowed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "dir_device_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_inode_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_mode_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_uid_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_gid_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_rdev_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "dir_type_to_regular_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_device_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_inode_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_mode_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_uid_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_gid_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_nlink_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_size_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_mtime_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_ctime_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_rdev_strict_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "file_type_to_dir_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "path_substitution_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "bool_not_uid_rejected",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "missing_ancestor_rejected",
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "count": 26,
+  "no_project_import_or_native_or_Docker": true,
+  "contract_sha256": "8adb56d824d49077643311abc32594e86850318559f878e2fde84e5a250efeb3"
+}

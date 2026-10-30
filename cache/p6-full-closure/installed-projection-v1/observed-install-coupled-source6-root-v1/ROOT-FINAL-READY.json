@@ -1,0 +1,103 @@
+{
+  "state": "SOURCE6_ROOT_STATIC_READY_NATIVE_UNRUN",
+  "files": {
+    "deploy/router/brain_startup.py": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+    "deploy/router/supervisor_image.py": "568090c3641cca80238d87661238363fd82358c3580187655e48b3e9ca877396",
+    "deploy/router/brain_clock_probe.py": "2d6ea58a91e03fb6a45d9b0b7eefd9885876b53f640680d5c32cb3200bd829cc",
+    "deploy/router/brain_root_policy.py": "529876db8b24548e957274ad4b2cf1de73110e0ad2c7cbcd06b9713b75f07ca3",
+    "tests/unit/deploy/test_brain_installation_owner.py": "95de1d02960af9d131bdfcee7fe2619809550b4f177956646649226f17aa2585"
+  },
+  "new_selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_private_observed_receipt_requires_exact_canonical_completed_shape",
+      "cases": 1,
+      "AST_sha256": "79ff275d436540aa30968c619ab48d902c0764c249efe9e475f8bd108b21971c"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_private_receipt_never_reinterprets_unknown_or_failed_state",
+      "cases": 8,
+      "AST_sha256": "3370a4cf9b31cf77a1aded9cd6e49027983011ed471777442438e147c2209cb5"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_nonzero_or_empty_mediator_never_becomes_local_completed_failure",
+      "cases": 1,
+      "AST_sha256": "6825d5a554f5c477378f3ba611ccdb031082a902486fcfa8f62779429c00bf9e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_duplicate_private_result_key_is_not_last_value_wins",
+      "cases": 1,
+      "AST_sha256": "44b01f87ecfee3cc7a3919b2e832ccf9a97739163085fc407266711d389183d1"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_only_proven_completed_nonzero_version_is_provider_local",
+      "cases": 1,
+      "AST_sha256": "9edabf91cc4db2aa0f7889e931840b1e0b920dd86fd56b1cc9fa83ecb5c85d45"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_generic_helper_refusal_is_never_a_local_version_result",
+      "cases": 4,
+      "AST_sha256": "2ff57a19144be4e9fee805577c7116d474e8ba21c2b734f446c93801255ea171"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_actual_native_terminal_eof_is_required_before_success",
+      "cases": 1,
+      "AST_sha256": "c025dac887cc60548c7f46c616c025cdf3f460215b07c5055efa5c8430db62c4"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_real_trailing_rights_are_refused_and_received_descriptors_closed",
+      "cases": 1,
+      "AST_sha256": "97c6ab791b1272dc5d0efe3a58b369e1510bf2a214df033968d7e63e1b40c16b"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_non_exit_terminal_never_certifies_provider_local_cleanup",
+      "cases": 4,
+      "AST_sha256": "0a3b63314b86a145310f007d2a389bcf6b10572fb816e01b314fb689d99c06a4"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_native_root_owned_source_anchor_keeps_exact_bytes_and_closes_its_fds",
+      "cases": 1,
+      "AST_sha256": "c04df6c6c357a64d3ff0ccad483d878a3bbb562ef93c253f46eb9cb4aad6be4a"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_anchor_mode_and_symlink_refusals_preserve_real_source",
+      "cases": 1,
+      "AST_sha256": "96a8ff52012c2222cf814323671b5449b4140c4fc78cdfad2256bf5ef1d6c999"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_nonroot_writable_context_cannot_supply_an_immutable_root_anchor",
+      "cases": 1,
+      "AST_sha256": "2ee8841d2e0ec6579dacc89c6dcb9b9339db3cc8c1b57961874d0d2374225c5d"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_installation_receipt_never_accepts_partial_or_trailing_bytes",
+      "cases": 3,
+      "AST_sha256": "a2862481e4f16375ca15e53521c4a61902a8b8f09d6840919ddeba78ceb76ab7"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_closed_empty_receipt_is_no_admission_not_a_projection",
+      "cases": 1,
+      "AST_sha256": "56c6a9741772fcd8d289d6ca756e0dc3e6166a33075d95f46533ef52c443ed60"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_context_clock_and_capacity_cannot_be_widened_by_retained_data",
+      "cases": 1,
+      "AST_sha256": "a94fd5d12ce579e33031084fe88b379c790cbcc9ba2cb539720e96dec656dd81"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_stable_image_failure_rejects_unproven_or_nonterminal_raw_status",
+      "cases": 4,
+      "AST_sha256": "b7ed6db636309795eca33159a2323ef1c0e44fa613d03e1121429ef9b1236a46"
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_installation_owner.py::test_owned_listener_is_closed_and_unlinked_on_unexpected_owner_constructor_failure",
+      "cases": 1,
+      "AST_sha256": "96329a4fe1eeb7571244fcf853e58a6296ee9a7e59aee09ba5d0c7bcad3687f7"
+    }
+  ],
+  "new_functions": 17,
+  "new_cases": 35,
+  "static": "coupled13-static0/1/2 ALLGREEN",
+  "compatibility": "d5bec53e ABIinspection only; unexpectedresourcecleanup+newattestdgroups corrected beforefirstnative",
+  "integration_debt": "ActualBrainInstallationOwner ctor/start/check/accept success needs nativeproof; no Root/P0proof fromordinaryhelpers",
+  "prior_static_failures": "All firstlint22, format, keywordcall, testPTH andconstructorfixture/selectorcount preflight failures preserved, no prodguard relaxation"
+}

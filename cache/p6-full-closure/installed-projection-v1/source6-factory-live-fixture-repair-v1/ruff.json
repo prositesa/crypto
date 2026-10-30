@@ -1,0 +1,21 @@
+{
+  "after": {
+    "tests/unit/service/test_brain_installation_factory.py": "6014d365c5098a4293486b19a4a1e6decbab89b5d00610fef0d2620536f8da9b",
+    "tests/unit/service/test_brain_installation_refresh.py": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "before": {
+    "tests/unit/service/test_brain_installation_factory.py": "6014d365c5098a4293486b19a4a1e6decbab89b5d00610fef0d2620536f8da9b",
+    "tests/unit/service/test_brain_installation_refresh.py": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "identity_held": true,
+  "returncode": 1,
+  "stderr": "",
+  "stdout": "too-many-statements: Too many statements (51 > 50)\n   --> tests\\unit\\service\\test_brain_installation_factory.py:101:5\n    |\n100 | @pytest.mark.usefixtures(\"account_context_files\")\n101 | def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n102 |     tmp_path: Path,\n103 |     monkeypatch: pytest.MonkeyPatch,\n    |\n\nFound 1 error.\n"
+}

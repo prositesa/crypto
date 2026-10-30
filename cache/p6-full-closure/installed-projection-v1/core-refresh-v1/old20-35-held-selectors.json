@@ -1,0 +1,259 @@
+{
+  "functions": 20,
+  "literal_cases": 35,
+  "native": false,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "AST_sha256": "af040be9a5a7fef8829fc8a8f978e40fc2c2f7211d6f4f29662f34d982700892",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 187,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 158,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once"
+    },
+    {
+      "AST_sha256": "4cfbfa697631fec7f9743499c0005082df3a8e628a0798f005c24b10ab98acb3",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 214,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 190,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner"
+    },
+    {
+      "AST_sha256": "1a6150332e8613e9bdb669bcb26f5aa99c3931a8163aebc19e1dadcdffab77d1",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 4,
+      "end": 276,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 220,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 4,
+          "names": [
+            "changed"
+          ]
+        }
+      ],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends"
+    },
+    {
+      "AST_sha256": "8c8f60d5d08ae1aa9649574f5bf194a55d7e9e2f1c5346a5865a39a331e22759",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 307,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 279,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot"
+    },
+    {
+      "AST_sha256": "c9a7627e0d2bd822bf0c0b9ead923b63f02597a2032b202920c812862d127792",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 5,
+      "end": 351,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 313,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 5,
+          "names": [
+            "tamper"
+          ]
+        }
+      ],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed"
+    },
+    {
+      "AST_sha256": "9898a3230f6a302e48f414376992547dd17fec13944b5ed7b36587144f157cc3",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 404,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "line": 354,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result"
+    },
+    {
+      "AST_sha256": "f50760862229f6b2028683d6853cd5070c8d66562c7cd78c421f4fc3010e158b",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 85,
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 59,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_link_server.py::test_native_wrong_uid_is_refused_before_hello_and_cleanup_is_owned"
+    },
+    {
+      "AST_sha256": "ccefbcb06f80587439a9e42eade01a66c008f63ad0b35e4c85392fed034d4b50",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 142,
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 88,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket"
+    },
+    {
+      "AST_sha256": "40239aeeade37f05503bdd5cacef35136bd2deffa0ebe073429d3f24a67a9e24",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 193,
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 160,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_link_server.py::test_partial_handshake_times_out_and_rate_boundary_is_monotonic"
+    },
+    {
+      "AST_sha256": "98704f0203efb71aad1f1c9077cfc7d2cf4514b21d3afe983c3609985ce3baac",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 235,
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 215,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused"
+    },
+    {
+      "AST_sha256": "1a28229a11b689edd6096e1916a9e4140a8eceeafaa08e8d118ce7064f5e9d7f",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 290,
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 238,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener"
+    },
+    {
+      "AST_sha256": "ed9b3dce2a404f406ac48fb9dbf80f55621e53b8df1624952db36df66deec968",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 155,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 101,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners"
+    },
+    {
+      "AST_sha256": "dc7c12b3f8fa0c0fd6867fc0fabfccd8be83b4cbfe31350e882d9ebf198440ad",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 6,
+      "end": 202,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 170,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 6,
+          "names": [
+            "code"
+          ]
+        }
+      ],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration"
+    },
+    {
+      "AST_sha256": "b64908b7b0b027323f0dbc9371d0c684b17933755f7a7ae90b07c4c231eee810",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 235,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 206,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+    },
+    {
+      "AST_sha256": "b72d3046a018b30f78dfb814d7a6a85255a82edfd9652b3b1e0dcb577832d9e6",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 293,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 239,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+    },
+    {
+      "AST_sha256": "301710faa7559be5502f946a1fb387dd6916bf780f0eaca538e76d72621f119c",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 313,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 296,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners"
+    },
+    {
+      "AST_sha256": "ebe9d8b09c660cda3e1f705ad6d84728e61404795e83e456dd7da437c78ca59a",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 333,
+      "file_sha256": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "line": 316,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation"
+    },
+    {
+      "AST_sha256": "54cdea28306586d230fff2d462a8b980ade48f976b9abf05406c271825016a10",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 671,
+      "file_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "line": 604,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners"
+    },
+    {
+      "AST_sha256": "d51042e88af9b2a7bf332b99f49e10b8a4b0de129536cc7df5463bd6e267d642",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 4,
+      "end": 788,
+      "file_sha256": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "line": 766,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 4,
+          "names": [
+            "verb",
+            "provider",
+            "change"
+          ]
+        }
+      ],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_admin.py::test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies"
+    },
+    {
+      "AST_sha256": "128971ba9fefb543f8bef3123f6af5f3b7f379f68c6a0e3e341e5f08f579b672",
+      "basis": "Reviewed actual dependency path in ee889 contract; no passed unrelated scope replay.",
+      "cases": 1,
+      "end": 203,
+      "file_sha256": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729",
+      "line": 170,
+      "literal_parametrizations": [],
+      "reviewed_function_AST_held": true,
+      "selector": "tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store"
+    }
+  ],
+  "test_imported_or_executed": false
+}

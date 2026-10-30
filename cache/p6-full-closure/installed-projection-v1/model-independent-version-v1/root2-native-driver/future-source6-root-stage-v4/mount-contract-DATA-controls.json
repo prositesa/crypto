@@ -1,0 +1,68 @@
+{
+  "format": "p6.source6.owned-mount-contract.DATA.v1",
+  "status": "PURE_DATA_CONTROLS_PASS",
+  "count": 12,
+  "cases": [
+    {
+      "case": "no-mounts-private-rootfs",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "source-RO-scratch-volume-manifest-RO",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "bind-cover-run-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "volume-cover-run-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "tmpfs-cover-run-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "bind-cover-root-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "mount-inside-stage-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "unrelated-run-child-allowed",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "case": "tmpfs-run-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "configured-volume-run-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "readonly-rootfs-refused",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "case": "missing-inspected-mounts-refused",
+      "expected": false,
+      "actual": false
+    }
+  ],
+  "no_native_Docker_or_project_import": true
+}

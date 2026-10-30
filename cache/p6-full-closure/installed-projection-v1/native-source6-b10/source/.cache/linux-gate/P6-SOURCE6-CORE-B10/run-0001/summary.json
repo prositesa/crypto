@@ -1,0 +1,151 @@
+{
+ "label": "P6-SOURCE6-CORE-B10",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+  "failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+ ],
+ "started_utc": "2026-10-30T22:22:13.681309+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 163632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.3,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 10,
+     "passed": 63
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "kind": "failed",
+      "fingerprint": "f7d9211c416166b6c336d1839f5784a3933ba1b3d704c54371440140faba5513",
+      "lines": [
+       "E           assert False is True"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "kind": "failed",
+      "fingerprint": "646ca85e1396a7745bb73a89a170360f932f25e598a6ab0b57024133ceb5aa78",
+      "lines": [
+       "E               AssertionError: Regex pattern did not match.",
+       "E                 Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E                 Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "kind": "failed",
+      "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+       "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "label": "P6-SOURCE6-IMAGE_HELPER-B10",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"
+ ],
+ "started_utc": "2026-10-30T22:22:13.681297+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86612,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 10.3,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 59
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+      "kind": "failed",
+      "fingerprint": "5a35e835b5483257825d15f2f6d5f5e249ee74bcbff2045bf34cde3866df72c5",
+      "lines": [
+       "E       AssertionError: assert 190000000000 is None",
+       "E        +  where 190000000000 = Runtime(spec=ServiceSpec(name='attestd', argv=('/fixture/attestd',), cwd=PosixPath('/'), supplementary_groups=(1110,), nproc=512, listener_fd=None), policy=RestartPolicy(failures=0, crashes=deque([])), child=Child(pid=N, log_fd=18, ready_fd=None, pid_fd=None), state=<State.STOPPING: 'STOPPING'>, started=0, retry_at=0, kill_at=190000000000, dropping_line=False).kill"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner",
+      "kind": "failed",
+      "fingerprint": "8bcfd82c97567f30cf1be4b3bfeb7a6d0d974f98861251ac3c7e6a4d8f44a91f",
+      "lines": [
+       "E           ValueError: invalid literal for int() with base 10: b'70\\nARMED\\n'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

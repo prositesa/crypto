@@ -1,0 +1,61 @@
+{
+  "format": "p6.source5.ARM46.independent-external-identity.v1",
+  "at_utc": "2026-10-30T22:08:42.052164+00:00",
+  "status": "QUALIFIED_BOUNDED_ORDINARY_ARM46_EXTERNAL_IDENTITY",
+  "qualified": true,
+  "bounded_only": true,
+  "native_executed_by_reviewer": false,
+  "source_head": "72010256aef5d9f3f2f0e8cdbf851e1fed4c3708",
+  "archive_sha256": "29930087108883cf2c65074bb2eb114edc6d99c97422ee0244af13a520d48019",
+  "tracked_source_files": 2019,
+  "all2019_frozen_source_and_ZIP_members_byte_exact": true,
+  "actual_official_result_sha256": "865ee99a22ac25cc2b9eb93460f4b72272d6cecce4089176e8663ac5340da01f",
+  "actual_raw_sha256": "6abf07b8096553ec20c3919b65e7ac6132212a70a30be6847978b321e1edde81",
+  "expected_pack_sha256": "ece0afaabcd8fc1528e7d2b66a35d51c4183d9a3cb04429a9861f5521d037207",
+  "all2018_expected_payload_members_exact": true,
+  "refused_exactly": {
+    "deploy/router/bootstrap.toml": "secret name"
+  },
+  "job_payload": {
+    "schema": "linux-gate-router-job-v1",
+    "label": "P6-ARM-MODEL-FREE-VERSION-720",
+    "mode": "pytest",
+    "leg": "B",
+    "args": [
+      "tests/unit/deploy/test_brain_version_startup.py",
+      "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema",
+      "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection"
+    ],
+    "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+    "files": 2018
+  },
+  "actual_summary_sha256": "c089ee16caa6b07c803aab7cde2fc1d6e20d158f3961cfb77e7be2152244004e",
+  "actual_target": "trader-test aarch64/Python3.14.8 native ordinary UID1000",
+  "actual_outcomes": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 46
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "actual_router_removed": true,
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_startup.py",
+    "tests/unit/deploy/test_brain_root_policy.py::test_version_never_receives_prompt_or_schema",
+    "tests/unit/deploy/test_brain_startup.py::test_actual_root_and_uid1120_are_required_before_any_production_connection"
+  ],
+  "literal_selector_AST_and_reserved_param_preflight": true,
+  "official_runner_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+  "external_identity_driver_sha256": "210ecff83f8d9c7f998ce2f936e6f524be1814f8849c66f2f1d1790c752d8f70",
+  "identity_basis": "Read exact external driver: clean HEAD/all2019 source SHA/ZIP assertions immediately before official runner and after CLIexit. Official unmodified snapshot/pack implementation hash-bound; expected2018 payload/job/venv independently matched to actual strict native report/count/cleanup. Same retained417a method; no source replay.",
+  "metadata_caveat": "Original summary.head unknown staysunchanged. Expected pack hash is not a retained actual uploaded archive hash. Execution source binding uses external beforeafter checks plus byteheld official implementation and exact job/venv/payload counts.",
+  "source5_ROOT2_not_accepted": "Ordinary ARM46 is not actualRoot. V3 twoactualRootcontrolsPASS but original wrapper/resource false flags and missing mount externalqualification remainOPEN.",
+  "whole_phase6": "OPEN",
+  "merge_ready": false,
+  "production_acceptance": false,
+  "original_independent_review_pending_field_unchanged": true,
+  "initial_static_qualifier_schema_failure_sha256": "5aa2af05d8ec6977f502cd7b823226160c109193b09e4b668539a158005c970a",
+  "reviewer_actions": "Read/AST/hash/TAR+ZIP only; no native/Docker/Git/source/docs/provider/network/credential actions. Source6WIP excluded."
+}

@@ -1,0 +1,48 @@
+{
+  "state": "SOURCE6_FIRST_NATIVE_RED_REPAIR_CLAIMED",
+  "head": "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+  "archive_sha256": "f882aa6083c7079fc0cc666687a37b65b8e97b6dab3cd30f717e7306d40925fc",
+  "count": 2022,
+  "results": [
+    {
+      "label": "P6-SOURCE6-IMAGE_HELPER-B10",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-b10\\P6-SOURCE6-IMAGE_HELPER-B10-result.json",
+      "sha256": "772c2192a1c215b2666de596f932e8edd00a8751cdb265038c0be07a008df727",
+      "passed": 59,
+      "failed": 2,
+      "qualified": false,
+      "failed_ids": [
+        "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+        "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"
+      ]
+    },
+    {
+      "label": "P6-SOURCE6-CORE-B10",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-b10\\P6-SOURCE6-CORE-B10-result.json",
+      "sha256": "0c817d72031547eb8e987b8e212a73b69636c4674bfb60e6ef9fd09349c6bca6",
+      "passed": 63,
+      "failed": 10,
+      "qualified": false,
+      "failed_ids": [
+        "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+        "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+        "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+        "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+      ]
+    }
+  ],
+  "no_replay": "Retain122passing cases, run only actual changed/failed/concretely affected scope after claimed repair. No old-test edits before causal diagnosis and explicit claim.",
+  "owners": {
+    "helper": "p6_helper_runtime: existing coordinator, supervisor and new cold-start test",
+    "Core": "p6_core_invocation: existing runtime, service, BrainServer only, single-copy reader and new refresh test",
+    "ROOT": "image/startup/newowner test and literal pins; HANDOFF; queue",
+    "review": "p7_integrated_review: immutableb10 integrated review and future Source6-only Root wrapper"
+  },
+  "whole6": "OPEN; no main merge/release/deployment/acceptance"
+}

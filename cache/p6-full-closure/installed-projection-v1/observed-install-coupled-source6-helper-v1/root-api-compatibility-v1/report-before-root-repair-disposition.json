@@ -1,0 +1,47 @@
+{
+  "blocking_normal_path_abi_incompatibility_found": false,
+  "findings": [
+    {
+      "function": "_brain_configuration",
+      "id": "API-COMPAT-01",
+      "issue": "A live listener/identity has been acquired from _brain_transport before BrainInstallationOwner construction. Only expected exceptions explicitly close/unlink it. If constructor raises an unexpected exception, outer run_brain_services has not received those handles. Socket refcount/exception-frame destruction is not explicit owned endpoint/path cleanup.",
+      "kind": "owned_setup_cleanup_on_unexpected_exception",
+      "line": 1487,
+      "normal_success_abi_blocker": false,
+      "path": "deploy/router/supervisor_image.py",
+      "severity": "MEDIUM",
+      "small_fix": "Outer cleanup-and-reraise around complete setup, e.g except BaseException: _brain_listener_close(owned_listener,identity); raise. Keep only existing typed expected refusals choosing exact SSH-only fallback; never swallow implementation defects."
+    },
+    {
+      "id": "API-COMPAT-02",
+      "issue": "New ordinary test module covers result codec/EOF/anchor/receipt/context helpers but does not construct BrainInstallationOwner or invoke its start/check/accept or actual run_brain_services owner composition.",
+      "kind": "concrete_owner_coverage_gap",
+      "line": 1,
+      "path": "tests/unit/deploy/test_brain_installation_owner.py",
+      "severity": "QUALIFICATION_DEBT",
+      "small_fix": "Qualify concrete actual owner construction/current release binding/sealedFD3/native Child+pidfd/accept retained-row behavior in first meaningful native controls under ROOT ownership; no fake UID/stat/Ready callbacks and no upgrade of Source5 Root2 proof."
+    }
+  ],
+  "format": "p6.root-source6-api-compatibility-readonly.v1",
+  "limits": "Read-only code/AST only. No source/test/docs/MF edits, imports or tests/native/Docker/Git/provider/credential operations. No normative remap, no acceptance or whole-phase closure.",
+  "source": {
+    "deploy/router/brain_startup.py": "7e031c05610546e5cdf60039a04887d46a4248d0bf8aace80aa4fc1d633abe68",
+    "deploy/router/brain_startup_coordinator.py": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "deploy/router/supervisor_image.py": "e421ef3ab8b45c855de87a4966bfec499a1bd4a5856257bb507c97e8211c17a9",
+    "tests/unit/deploy/test_brain_installation_owner.py": "3442b20c2506791047ac0807c76872e56ed4caa7a0ae4ec5ee10a686a0c9f95e",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "6614ed899a53b4c4084d98e2c5ad59659d66eac5f51fc966d32dd29b289385ac"
+  },
+  "state": "READ_ONLY_API_INSPECTION_NOT_INDEPENDENT_BATCH_REVIEW",
+  "verified_by_reading": [
+    "Supervisor installation_owner exact keyword and positive timing attributes",
+    "HelperGeneration/InstallationLease same-loaded Kernel types; no waiter in Image owner",
+    "Actual verifier once and exact helper argv same installed release path",
+    "Native retained immutable source/table/receipt/current selector anchors and common-only check semantics",
+    "Fixed Root argv/private sealed memfdFD3 !QQQI, lseek0 and track_pidfd=True",
+    "Empty marker only no-admission; nonempty exact marker/SHA plus independent protected coor read/generation/retained provenance",
+    "Fresh startup module error translated to stable Image VersionOperationalError",
+    "Only actual EXITED/plain raw status/COMPLETE/helper EOF or parse/mismatch after completed0 is local; PROFILE/FAILED remain global"
+  ],
+  "worker_b9288_frozen3_held": true
+}

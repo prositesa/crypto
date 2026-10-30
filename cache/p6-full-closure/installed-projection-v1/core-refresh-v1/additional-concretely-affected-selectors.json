@@ -1,0 +1,133 @@
+{
+  "functions": 11,
+  "literal_cases": 14,
+  "native": false,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "AST_sha256": "216efa3e1e48f17753f667607616f49c0c1e9d57b5357bede223246527d681b9",
+      "basis": "_retire_signin now releases conservative delivery marker; genuine retirement failure and cross-provider cleanup must remain latched/independent.",
+      "cases": 1,
+      "end": 198,
+      "file_sha256": "898a64df84519cdd4312f8c139adbccd5353da1c8d35327b61f60af1f938cbe9",
+      "line": 195,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+    },
+    {
+      "AST_sha256": "c00cd1862d5c5da19e0fd5c7ceafaf35581c4ee7598a930a107b3a03bd03d5e9",
+      "basis": "Changed _flush/_send path and sent-START marker; preserve actual code relay and journal exclusion.",
+      "cases": 1,
+      "end": 603,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "line": 543,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length"
+    },
+    {
+      "AST_sha256": "531a1d489ef60d3917ed9d6274f5fc3062f8cb3c3dcf074c9040b1a9666fbab3",
+      "basis": "Changed _retire_signin marker and outbound cancel drain; existing 3 URL refusal payloads unchanged.",
+      "cases": 3,
+      "end": 665,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "line": 631,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 3,
+          "names": [
+            "url"
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown"
+    },
+    {
+      "AST_sha256": "567a7d065bc57dd533eda50c0c46fd77ba9bc14ec6d767bf9a2333ec1715d293",
+      "basis": "Changed outbound send accounting covers cleanup controls without installation gate.",
+      "cases": 1,
+      "end": 704,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "line": 668,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in"
+    },
+    {
+      "AST_sha256": "018f6896033eb82867a2937c0cd6dd70e2c1e245ce1996a5d26d4a727ea76d43",
+      "basis": "Sent marker removed by actual retirement/detach; old native reconnect semantics survive.",
+      "cases": 1,
+      "end": 364,
+      "file_sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c",
+      "line": 354,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in"
+    },
+    {
+      "AST_sha256": "590c4c695c3cc118a25981870150ecd1d4662663dd7ddce27d025a8d51523d7c",
+      "basis": "Actual attempted-START accounting and _flush failure still take original failure/retirement path.",
+      "cases": 1,
+      "end": 389,
+      "file_sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c",
+      "line": 367,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session"
+    },
+    {
+      "AST_sha256": "3714bbaa4faaa9a6f25464d87155edd061a87d1bb162fcce2475e3b8c0929c17",
+      "basis": "Original STARTING/VERIFYING refusal and cancel control drain through changed send path.",
+      "cases": 2,
+      "end": 409,
+      "file_sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c",
+      "line": 393,
+      "literal_parametrizations": [
+        {
+          "literal_values_count": 2,
+          "names": [
+            "phase"
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state"
+    },
+    {
+      "AST_sha256": "89577b7e62557d5c11eebe927f88a58c032f2618b26c28bba770cd5d23d2507c",
+      "basis": "New installation accounting must not relax original exact account correlation.",
+      "cases": 1,
+      "end": 423,
+      "file_sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c",
+      "line": 412,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused"
+    },
+    {
+      "AST_sha256": "771656b7fdc30ee57d6a5a86b9005825b8b80ec41b56e4db96283b97d8ecf211",
+      "basis": "New sent-START/VERIFYING quiescence must not alter original code-state guard.",
+      "cases": 1,
+      "end": 437,
+      "file_sha256": "dd2254eb45d013be8d44ba369501a7768e1d102d22d429aad478fc741a88c15c",
+      "line": 426,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt"
+    },
+    {
+      "AST_sha256": "0ebf2f4ccea6f2fd406ade1ac4c95f03905af13b09fb92428df908476d03868d",
+      "basis": "Actual guarded producer moved to installed_snapshot with legacy wrapper; strict pre-read custody fence remains.",
+      "cases": 1,
+      "end": 216,
+      "file_sha256": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90",
+      "line": 200,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/service/test_brain_installation.py::test_missing_readonly_mount_refuses_before_any_projection_read"
+    },
+    {
+      "AST_sha256": "7560496cdd124fc7ea2099779c1e468e1ca704ce7f1527648c42e6388e91c554",
+      "basis": "Legacy wrapper delegates to exact same guarded snapshot producer; no freshness extension.",
+      "cases": 1,
+      "end": 162,
+      "file_sha256": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90",
+      "line": 157,
+      "literal_parametrizations": [],
+      "selector": "tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published"
+    }
+  ],
+  "test_imported_or_executed": false
+}

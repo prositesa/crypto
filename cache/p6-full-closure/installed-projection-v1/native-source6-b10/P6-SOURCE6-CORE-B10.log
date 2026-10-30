@@ -1,0 +1,636 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_installation_refresh.py::test_snapshot_retains_and_decodes_one_exact_copy_under_aba tests/unit/service/test_brain_installation_refresh.py::test_legacy_specs_api_delegates_once_to_the_same_snapshot_producer tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result tests/unit/brain/test_link_server.py::test_native_wrong_uid_is_refused_before_hello_and_cleanup_is_owned tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket tests/unit/brain/test_link_server.py::test_partial_handshake_times_out_and_rate_boundary_is_monotonic tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners tests/unit/brain/test_admin.py::test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt tests/unit/service/test_brain_installation.py::test_missing_readonly_mount_refuses_before_any_projection_read tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published
+..F.......................................FFFFFFFFF..................... [ 98%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection _
+
+tmp_path = PosixPath('/tmp/br-o05rpbj5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cc404d0>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        async def run() -> None:
+            clock = _clock()
+            source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+            settings = factory_data._settings(tmp_path, monkeypatch)
+            _peer_data(monkeypatch)
+            service = brain.production_brain(settings, clock, factory_data.Log())
+            try:
+                await service.start()
+                assert service.runtime.available is True
+                assert service.runtime._specs[_P].tree_sha256 is None
+                current = factory_data._status(service)
+                assert service.admin is not None
+                reply = service.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2,
+                        request_id="refresh-human-model-DATA",
+                        verb=AdminVerb.ROLES_SET,
+                        device_id="fixture-device",
+                        provider_id=_P,
+                        if_settings_sha256=current.settings_sha256,
+                        changes=(
+                            aw.SettingChangeV2(
+                                key="provider.claude_cli.models.forecaster", value="opus"
+                            ),
+                        ),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+                assert reply.state == "APPLIED"
+                assert service.runtime._models[_P, "forecaster"] == "opus"
+                held = _state_owners(service.runtime)
+                source.publish()
+                assert await _refresh(service) is True
+                stream, writer = await _connect(service, _hello())
+                assert stream.at_eof() is False
+                assert service.runtime.runner_session(_P).hello.tree_sha256 == _A
+                assert all(
+                    left is right
+                    for left, right in zip(held, _state_owners(service.runtime), strict=True)
+                )
+                assert service.runtime._canaries == set()
+                await _client_close(writer)
+            finally:
+                await service.close()
+            assert _owner(service)._closed is True
+            assert _owner(service)._task is None
+            assert _owner(service)._operation is None
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_refresh.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        clock = _clock()
+        source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+        settings = factory_data._settings(tmp_path, monkeypatch)
+        _peer_data(monkeypatch)
+        service = brain.production_brain(settings, clock, factory_data.Log())
+        try:
+            await service.start()
+            assert service.runtime.available is True
+            assert service.runtime._specs[_P].tree_sha256 is None
+            current = factory_data._status(service)
+            assert service.admin is not None
+            reply = service.admin.handle(
+                aw.AdminWriteV2(
+                    v=2,
+                    request_id="refresh-human-model-DATA",
+                    verb=AdminVerb.ROLES_SET,
+                    device_id="fixture-device",
+                    provider_id=_P,
+                    if_settings_sha256=current.settings_sha256,
+                    changes=(
+                        aw.SettingChangeV2(
+                            key="provider.claude_cli.models.forecaster", value="opus"
+                        ),
+                    ),
+                )
+            )
+            assert type(reply) is aw.AdminStateV2
+            assert reply.state == "APPLIED"
+            assert service.runtime._models[_P, "forecaster"] == "opus"
+            held = _state_owners(service.runtime)
+            source.publish()
+>           assert await _refresh(service) is True
+E           assert False is True
+
+tests/unit/service/test_brain_installation_refresh.py:252: AssertionError
+_ test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners _
+
+tmp_path = PosixPath('/tmp/br-yl3p1hlr')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cf92e40>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC, 1_000_000_000), Log()
+        calls: list[tuple[Clock, int]] = []
+    
+        def observed(owner_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            calls.append((owner_clock, max_age_ms))
+            assert not (settings.bootstrap.data_path() / "brain").exists()
+            return {_P: replace(SPECS[_P], tree_sha256=_OBSERVED_TREE)}
+    
+        monkeypatch.setattr(brain, "installed_specs", observed)
+        service = brain.production_brain(settings, clock, log)
+        directory = settings.bootstrap.data_path() / "brain"
+        try:
+            assert len(calls) == 1
+            assert calls[0][0] is clock
+            assert calls[0][1] == 300_000
+            assert type(service.runtime) is BrainRuntime
+            assert type(service.runtime.journal) is BrainJournal
+            assert service.runtime.clock is clock
+            assert service.runtime.journal._clock is clock
+            component_healthy = service.runtime.available
+            assert component_healthy is True  # Owner health, not provider readiness.
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert _status(service).state == "CURRENT"
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:130: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE] _
+
+tmp_path = PosixPath('/tmp/br-id8c6e8j')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a6169f7e0>
+code = 'BRAIN_INSTALLATION_UNAVAILABLE'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED] _
+
+tmp_path = PosixPath('/tmp/br-47w4708z')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cf357f0>
+code = 'BRAIN_INSTALLATION_CUSTODY_REFUSED'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE] _
+
+tmp_path = PosixPath('/tmp/br-d4kjuzz5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cf934d0>
+code = 'BRAIN_INSTALLATION_STALE_OR_FUTURE'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS] _
+
+tmp_path = PosixPath('/tmp/br-29ezy5lh')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cf119b0>
+code = 'BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS] _
+
+tmp_path = PosixPath('/tmp/br-emy_jt9o')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5cf935b0>
+code = 'BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail] _
+
+tmp_path = PosixPath('/tmp/br-r98e2ayr')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a6169f850>
+code = 'synthetic-private-native-detail'
+
+    @pytest.mark.parametrize(
+        "code",
+        [
+            "BRAIN_INSTALLATION_UNAVAILABLE",
+            "BRAIN_INSTALLATION_CUSTODY_REFUSED",
+            "BRAIN_INSTALLATION_STALE_OR_FUTURE",
+            "BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS",
+            "BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS",
+            "synthetic-private-native-detail",
+        ],
+    )
+    @pytest.mark.usefixtures("account_context_files")
+    def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        code: str,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        clock, log = ManualClock(_UTC), Log()
+    
+        def refused(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError(code)
+    
+        monkeypatch.setattr(brain, "installed_specs", refused)
+        service = brain.production_brain(settings, clock, log)
+        try:
+            status = _status(service)
+            assert status.state == "CURRENT"
+            assert {row.key: row.value for row in status.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == _MODEL
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            assert service.runtime.journal.replay() == ()
+            assert all(spec.tree_sha256 is None for spec in service.runtime._specs.values())
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:195: AssertionError
+_ test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation _
+
+tmp_path = PosixPath('/tmp/br-qfq7tee4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a5d6f4830>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+        monkeypatch.setattr(
+            brain,
+            "SPECS",
+            {provider: replace(spec, tree_sha256=_DESIRED_TREE) for provider, spec in SPECS.items()},
+        )
+    
+        def absent(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
+    
+        monkeypatch.setattr(brain, "installed_specs", absent)
+        service = brain.production_brain(settings, ManualClock(_UTC), Log())
+        try:
+            assert _status(service).dispatch_capability == "UNVERIFIED"
+            assert set(service.runtime._specs) == set(SPECS)
+            for provider, spec in service.runtime._specs.items():
+                assert spec.tree_sha256 is None
+                assert SPECS[provider].tree_sha256 is None
+>               with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: Regex pattern did not match.
+E                 Expected regex: 'PINNED_RELEASE_REQUIRED'
+E                 Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:229: AssertionError
+_ test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness _
+
+tmp_path = PosixPath('/tmp/br-jvkd7v33')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x734a616a1080>
+
+    @pytest.mark.usefixtures("account_context_files")
+    def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        settings = _settings(tmp_path, monkeypatch)
+    
+        def absent(_clock: Clock, *, max_age_ms: int) -> Mapping[ProviderId, ProviderSpec]:
+            assert max_age_ms == 300_000
+            raise InstallationUnavailableError("BRAIN_INSTALLATION_UNAVAILABLE")
+    
+        monkeypatch.setattr(brain, "installed_specs", absent)
+    
+        async def run() -> None:
+            service = brain.production_brain(settings, ManualClock(_UTC), Log())
+            try:
+                await service.start()
+                assert brain._BRAIN_SOCKET.is_socket()
+                current = _status(service)
+                assert type(service.admin) is BrainAdmin
+                reply = service.admin.handle(
+                    aw.AdminWriteV2(
+                        v=2,
+                        request_id="fixture-model-edit",
+                        verb=AdminVerb.ROLES_SET,
+                        device_id="synthetic-unit-portal",
+                        provider_id=_P,
+                        if_settings_sha256=current.settings_sha256,
+                        changes=(
+                            aw.SettingChangeV2(key=MODEL_KEYS[_P, "forecaster"].name, value="opus"),
+                        ),
+                    )
+                )
+                assert type(reply) is aw.AdminStateV2
+                assert reply.state == "APPLIED"
+                assert reply.dispatch_capability == "UNVERIFIED"
+                assert {row.key: row.value for row in reply.values}[
+                    MODEL_KEYS[_P, "forecaster"].name
+                ] == "opus"
+                assert service.runtime._models[_P, "forecaster"] == "opus"
+                assert service.runtime._charter is None
+                assert service.runtime.available is True
+                assert service.runtime.forecast_routes() == ()
+                assert service.runtime.book.snapshot() == ()
+                records = service.runtime.journal.replay()
+                assert len(records) == 2
+                assert type(records[0].record) is DayAnchorRecord
+                assert type(records[1].record) is BrainAdminRecord
+                assert records[1].record.verb is AdminVerb.ROLES_SET
+                with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                    service.runtime.attach(UID_OF[_P] + 30, _hello(), NoSendChannel())
+            finally:
+                await service.close()
+            assert not brain._BRAIN_SOCKET.exists()
+    
+>       asyncio.run(run())
+
+tests/unit/service/test_brain_installation_factory.py:293: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def run() -> None:
+        service = brain.production_brain(settings, ManualClock(_UTC), Log())
+        try:
+            await service.start()
+            assert brain._BRAIN_SOCKET.is_socket()
+            current = _status(service)
+            assert type(service.admin) is BrainAdmin
+            reply = service.admin.handle(
+                aw.AdminWriteV2(
+                    v=2,
+                    request_id="fixture-model-edit",
+                    verb=AdminVerb.ROLES_SET,
+                    device_id="synthetic-unit-portal",
+                    provider_id=_P,
+                    if_settings_sha256=current.settings_sha256,
+                    changes=(
+                        aw.SettingChangeV2(key=MODEL_KEYS[_P, "forecaster"].name, value="opus"),
+                    ),
+                )
+            )
+            assert type(reply) is aw.AdminStateV2
+            assert reply.state == "APPLIED"
+            assert reply.dispatch_capability == "UNVERIFIED"
+            assert {row.key: row.value for row in reply.values}[
+                MODEL_KEYS[_P, "forecaster"].name
+            ] == "opus"
+            assert service.runtime._models[_P, "forecaster"] == "opus"
+            assert service.runtime._charter is None
+            assert service.runtime.available is True
+            assert service.runtime.forecast_routes() == ()
+            assert service.runtime.book.snapshot() == ()
+            records = service.runtime.journal.replay()
+            assert len(records) == 2
+            assert type(records[0].record) is DayAnchorRecord
+            assert type(records[1].record) is BrainAdminRecord
+            assert records[1].record.verb is AdminVerb.ROLES_SET
+>           with pytest.raises(RuntimeRefusedError, match="PINNED_RELEASE_REQUIRED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: Regex pattern did not match.
+E             Expected regex: 'PINNED_RELEASE_REQUIRED'
+E             Actual message: 'INSTALLATION_UNAVAILABLE'
+
+tests/unit/service/test_brain_installation_factory.py:287: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
+FAILED tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]
+FAILED tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation
+FAILED tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness
+10 failed, 63 passed in 19.31s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T22:22:13.681309+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 163632, "steps": {"snapshot": {"exit": 0, "seconds": 10.3, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection", "kind": "failed", "fingerprint": "f7d9211c416166b6c336d1839f5784a3933ba1b3d704c54371440140faba5513", "lines": ["E           assert False is True"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation", "kind": "failed", "fingerprint": "646ca85e1396a7745bb73a89a170360f932f25e598a6ab0b57024133ceb5aa78", "lines": ["E               AssertionError: Regex pattern did not match.", "E                 Expected regex: 'PINNED_RELEASE_REQUIRED'", "E                 Actual message: 'INSTALLATION_UNAVAILABLE'"]}, {"id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness", "kind": "failed", "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd", "lines": ["E           AssertionError: Regex pattern did not match.", "E             Expected regex: 'PINNED_RELEASE_REQUIRED'", "E             Actual message: 'INSTALLATION_UNAVAILABLE'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation
+  - failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness
+RED P6-SOURCE6-CORE-B10: pytest-B: 11 finding(s)

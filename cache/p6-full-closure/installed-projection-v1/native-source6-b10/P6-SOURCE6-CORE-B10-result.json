@@ -1,0 +1,283 @@
+{
+  "head": "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+  "archive_sha256": "f882aa6083c7079fc0cc666687a37b65b8e97b6dab3cd30f717e7306d40925fc",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-SOURCE6-CORE-B10",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_installation_refresh.py::test_snapshot_retains_and_decodes_one_exact_copy_under_aba",
+    "tests/unit/service/test_brain_installation_refresh.py::test_legacy_specs_api_delegates_once_to_the_same_snapshot_producer",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+    "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold",
+    "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+    "tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability",
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_link_server.py::test_native_wrong_uid_is_refused_before_hello_and_cleanup_is_owned",
+    "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket",
+    "tests/unit/brain/test_link_server.py::test_partial_handshake_times_out_and_rate_boundary_is_monotonic",
+    "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused",
+    "tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_admin.py::test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies",
+    "tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store",
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in",
+    "tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt",
+    "tests/unit/service/test_brain_installation.py::test_missing_readonly_mount_refuses_before_any_projection_read",
+    "tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-b10\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SOURCE6-CORE-B10",
+    "--",
+    "tests/unit/service/test_brain_installation_refresh.py::test_snapshot_retains_and_decodes_one_exact_copy_under_aba",
+    "tests/unit/service/test_brain_installation_refresh.py::test_legacy_specs_api_delegates_once_to_the_same_snapshot_producer",
+    "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_retires_exact_real_writer_and_task_before_fresh_hello",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_change_during_actual_session_retirement_never_commits_old_candidate",
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_hold_preserves_queue_debit_pending_result_and_cancel",
+    "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+    "tests/unit/service/test_brain_installation_refresh.py::test_foreign_and_stale_session_cannot_close_the_current_owned_socket",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_periodic_watcher_uses_same_clock_and_ceiling_without_replacement",
+    "tests/unit/service/test_brain_installation_refresh.py::test_real_admission_rechecks_source_before_periodic_wake_and_recovers_only_hold",
+    "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt",
+    "tests/unit/service/test_brain_installation_refresh.py::test_source_lost_after_real_durable_reserve_never_sends_or_refunds",
+    "tests/unit/service/test_brain_installation_refresh.py::test_held_queued_signin_start_cannot_block_its_real_cancel_relay",
+    "tests/unit/service/test_brain_installation_refresh.py::test_close_joins_owned_refresh_and_native_channels_before_journal_close",
+    "tests/unit/service/test_brain_installation_refresh.py::test_unbound_none_is_never_an_installation_owner_capability",
+    "tests/unit/service/test_brain_installation_refresh.py::test_transient_absence_and_same_pin_restoration_keep_sent_signin_owned",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_revokes_only_unsent_held_start_after_exact_channel_close",
+    "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_production_missing_tree_refuses_hello_and_duplicate_uid_is_not_a_second_runner",
+    "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+    "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/unit/brain/test_link_server.py::test_native_wrong_uid_is_refused_before_hello_and_cleanup_is_owned",
+    "tests/unit/brain/test_link_server.py::test_exact_hello_echo_duplicate_uid_and_application_status_on_separate_socket",
+    "tests/unit/brain/test_link_server.py::test_partial_handshake_times_out_and_rate_boundary_is_monotonic",
+    "tests/unit/brain/test_link_server.py::test_clean_close_between_frames_is_a_detach_but_a_torn_frame_is_refused",
+    "tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_admin.py::test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies",
+    "tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store",
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_url_outside_the_spec_hosts_is_a_security_event_and_never_shown",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_reconnected_runner_can_start_a_new_sign_in",
+    "tests/unit/brain/test_admin_account_rules.py::test_an_undeliverable_sign_in_start_fails_the_session",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_foreign_url_is_refused_in_every_open_sign_in_state",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_sign_in_event_naming_another_account_is_refused",
+    "tests/unit/brain/test_admin_account_rules.py::test_a_code_is_accepted_only_at_the_waiting_paste_prompt",
+    "tests/unit/service/test_brain_installation.py::test_missing_readonly_mount_refuses_before_any_projection_read",
+    "tests/unit/service/test_brain_installation.py::test_stale_observation_refuses_even_when_projection_was_just_published"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 43.987988999986555,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SOURCE6-CORE-B10",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "failed: tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+    ],
+    "started_utc": "2026-10-30T22:22:13.681309+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 163632,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 10.3,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 21.8,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 10,
+            "passed": 63
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_installation_refresh.py::test_cold_same_factory_owner_keeps_human_admin_then_accepts_later_projection",
+              "kind": "failed",
+              "fingerprint": "f7d9211c416166b6c336d1839f5784a3933ba1b3d704c54371440140faba5513",
+              "lines": [
+                "E           assert False is True"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+              "kind": "failed",
+              "fingerprint": "646ca85e1396a7745bb73a89a170360f932f25e598a6ab0b57024133ceb5aa78",
+              "lines": [
+                "E               AssertionError: Regex pattern did not match.",
+                "E                 Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E                 Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+              "kind": "failed",
+              "fingerprint": "f5f9ac2a2b18c3e0e925c385b268bb9fd609ec91a89a19dcb85823e26bf1ebbd",
+              "lines": [
+                "E           AssertionError: Regex pattern did not match.",
+                "E             Expected regex: 'PINNED_RELEASE_REQUIRED'",
+                "E             Actual message: 'INSTALLATION_UNAVAILABLE'"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "966c84199f83eb7b9287fa46c211e22115f35b59b6e89aea89666febef45b514"
+}

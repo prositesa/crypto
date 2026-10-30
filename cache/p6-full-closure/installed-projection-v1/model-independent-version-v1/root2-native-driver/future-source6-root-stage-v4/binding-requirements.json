@@ -1,0 +1,41 @@
+{
+  "format": "p6.source6.future-root2.requirements.v1",
+  "required_changed_source_paths": {
+    "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+    "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+    "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111"
+  },
+  "critical_pin_paths": [
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_startup.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "scripts/linux_gate.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "tests/unit/deploy/test_brain_version_startup.py"
+  ],
+  "required_unchanged_source_paths": {
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf"
+  },
+  "old_heads_rejected": [
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "72010256aef5d9f3f2f0e8cdbf851e1fed4c3708"
+  ],
+  "old_archives_rejected": [
+    "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "29930087108883cf2c65074bb2eb114edc6d99c97422ee0244af13a520d48019"
+  ],
+  "native_control_ast_proof_sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897",
+  "baseline_helper_guard_AST": {
+    "_ancestor_refusal": "aa6c29bb2146a8efaa8ad8c4597e371d4a85cb10939a274d2670994e56e5902d",
+    "_root_parents": "c3a27838d425c8fb92de5da05a1e20559184f8e5c4c4df1d0c9f84761b027beb",
+    "_root_file": "637fcc773e104c1c34471209e49059c6c72b3dff735b8c65bc03af3811ac76fa"
+  }
+}

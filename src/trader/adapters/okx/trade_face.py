@@ -6,22 +6,27 @@ Owner document: .cache/mv-design/PLAN.md task MV18 (trade face, write table, out
 Filled in: multi-venue task MV18.
 
 The shared keyless core (trader/adapters/base/gate_face.py) with the OKX half: the ONE frame
-builder ``trader_domain.okx_write`` (with the durable context's not_after as the expTime header),
-the write table ``trade_endpoints``, the E1 table ``outcomes.classify_okx_write`` (per-item sCode)
-and the HALT latch. The order's px is checked against [sellLmt, buyLmt] before RPC (M18-4).
+builder ``trader_domain.okx_write`` (the expTime header is the one TX1 stored in the hashed frame
+the durable context carries), the write table ``trade_endpoints``, the E1 table
+``outcomes.classify_okx_write`` (per-item sCode) and the HALT latch. The order's px is checked
+against [sellLmt, buyLmt] before RPC (M18-4).
 
 Amend and margin type are refused locally (NOT_SENT). Nothing here holds a key or signs.
 """
 
+import re
 from typing import Final
 
-from trader.adapters.base.gate_face import (
+from trader.adapters.base.face_context import (
     DispatchContext,
     DispatchContextSource,
-    GateFaceCore,
     GateWriter,
-    PriceBandSource,
     RegistryInput,
+)
+from trader.adapters.base.gate_face import (
+    GateFaceCore,
+    GateFaceRefusedError,
+    PriceBandSource,
     VenueCodec,
     WriteLaneSource,
     build_frame,
@@ -55,6 +60,26 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import VenueId
 
+_EXPIRY_PARAM: Final = "expTime"
+_EXPIRY_TEXT: Final = re.compile(r"[1-9][0-9]{0,18}")
+
+
+def stored_expiry_ms(context: DispatchContext) -> int | None:
+    """The expTime TX1 stored in the hashed frame (None when the frame has none).
+
+    It is read from the stored canonical frame, never a separate field: the rebuilt frame must
+    still hash to gate_request_sha256, so a wrong value is refused before RPC.
+    """
+    stored = context.stored_request
+    if stored is None:
+        return None
+    value = stored.params.get(_EXPIRY_PARAM)
+    if value is None:
+        return None
+    if type(value) is not str or _EXPIRY_TEXT.fullmatch(value) is None:
+        raise GateFaceRefusedError("TRADE_STORED_EXPIRY_REFUSED")
+    return int(value)
+
 
 def _build(
     operation: WriteOperation, request: NativeRequest, context: DispatchContext
@@ -64,7 +89,7 @@ def _build(
         operation,
         request,
         context,
-        not_after_ms=context.not_after_ms,
+        not_after_ms=stored_expiry_ms(context),
     )
 
 

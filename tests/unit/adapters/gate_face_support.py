@@ -15,12 +15,8 @@ from decimal import Decimal
 from typing import Final
 
 from tests.unit.execution.test_venue_models import dispatch_key
-from trader.adapters.base.gate_face import (
-    DispatchContext,
-    PriceBand,
-    RegistryBinding,
-    RegistryInput,
-)
+from trader.adapters.base.face_context import DispatchContext, RegistryBinding, RegistryInput
+from trader.adapters.base.gate_face import PriceBand
 from trader.adapters.base.license import VENUE_VERIFIER_ROWS, VenueLicensing
 from trader_domain import bybit_write, okx_write
 from trader_domain.clock import ManualClock
@@ -391,7 +387,7 @@ def context_for(
         client_id=wire.client_id,
         envelope=wire.envelope,
         gate_request_sha256=frame_sha256(wire),
-        not_after_ms=NOT_AFTER_MS if segment is OKX else None,
+        stored_request=wire,
     )
 
 

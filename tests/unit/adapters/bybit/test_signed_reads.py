@@ -9,20 +9,30 @@ from collections.abc import Mapping
 from decimal import Decimal
 from typing import Final
 
-from tests.unit.adapters.gate_face_support import BYBIT, cid, key, scope
+import pytest
+
+from tests.unit.adapters.cover_support import engine_cover, recon_kind, venue_long
+from tests.unit.adapters.gate_face_support import BYBIT, cid, key, protect, rig, scope
 from tests.unit.adapters.read_support import LoopbackReader, bybit_list, fixed
 from trader.adapters.bybit.key_reads import BybitKeyReads
 from trader.adapters.bybit.recon_reads import BybitReconReads
+from trader.adapters.bybit.trade_endpoints import WRITE_TABLE
+from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
 from trader_domain.exec_ids import ClientIdRole, Ownership
+from trader_domain.exec_machine import ProtectionReadState
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.recon_model import ProtectionKind
 from trader_domain.venue_keys import KeyVerdict, ModeSetting
-from trader_domain.venue_models import AlgoType, OrderSide, Tif
+from trader_domain.venue_models import AlgoType, OrderSide, Tif, VenueAlgo
+from trader_domain.venue_write_binding import WriteOperation
 
 DEADLINE: Final = 10**15
 ENT: Final = cid(ClientIdRole.ENT, BYBIT)
 STP: Final = cid(ClientIdRole.STP, BYBIT)
+TKP: Final = cid(ClientIdRole.TKP, BYBIT)
+TRL: Final = cid(ClientIdRole.TRL, BYBIT)
 
 
 def order_row(**changes: object) -> dict[str, object]:
@@ -43,6 +53,8 @@ def order_row(**changes: object) -> dict[str, object]:
         "triggerDirection": 0,
         "reduceOnly": False,
         "closeOnTrigger": False,
+        "stopOrderType": "",
+        "tpslMode": "",
         "updatedTime": "1790000000000",
     }
     return row | changes
@@ -63,6 +75,8 @@ def stop_row(**changes: object) -> dict[str, object]:
             triggerDirection=2,
             reduceOnly=True,
             closeOnTrigger=True,
+            qty="0.001",
+            stopOrderType="Stop",
         )
         | changes
     )
@@ -356,3 +370,209 @@ def test_mv9_account_modes_come_from_account_info_and_position_indices() -> None
     assert mixed is not None
     assert ModeSetting.ONE_WAY_POSITIONS in mixed.setup
     assert reader.refused == []
+
+
+# --- MV17 review: cover facts of the conditional store --------------------------------------
+
+
+def parsed_stop(**changes: object) -> VenueAlgo:
+    reads = recon(book([], bybit_list([stop_row(**changes)])))
+    result = asyncio.run(reads.working_algos(None, deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    (row,) = result.snapshot
+    return row
+
+
+def test_our_stop_with_close_on_trigger_is_quantity_cover_never_whole_position() -> None:
+    """closeOnTrigger is a reduce flag: our 0.001 stop covers 0.001, not the position."""
+    row = parsed_stop()
+    assert (row.algo_type, row.quantity) == (AlgoType.STOP_MARKET, Decimal("0.001"))
+    assert row.close_position is False
+    assert row.reduce_only is True
+
+
+def test_a_stop_smaller_than_the_position_is_not_cover_for_the_engine_or_recon() -> None:
+    row = parsed_stop()
+    long = venue_long(BYBIT, "BTCUSDT", Decimal("0.5"))
+    assert engine_cover(row, long) == (ProtectionReadState.UNPROTECTED, Decimal("0.001"))
+    assert recon_kind(row, Decimal("0.5")) is ProtectionKind.INVALID
+    # the same row read as whole-position cover (the defect) would pass recon: the guard bites
+    assert recon_kind(row.model_copy(update={"close_position": True}), Decimal("0.5")) is (
+        ProtectionKind.VERIFIED
+    )
+
+
+def test_a_stop_covering_the_position_is_cover_for_the_engine_and_recon() -> None:
+    row = parsed_stop(qty="0.5")
+    long = venue_long(BYBIT, "BTCUSDT", Decimal("0.5"))
+    assert engine_cover(row, long) == (ProtectionReadState.PROTECTED, Decimal("0.5"))
+    assert recon_kind(row, Decimal("0.5")) is ProtectionKind.VERIFIED
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"stopOrderType": "Stop", "tpslMode": ""}, (False, Decimal("0.001"))),
+        ({"stopOrderType": "PartialStopLoss", "tpslMode": "Partial"}, (False, Decimal("0.001"))),
+        ({"stopOrderType": "StopLoss", "tpslMode": "Partial"}, (False, Decimal("0.001"))),
+        ({"stopOrderType": "StopLoss", "tpslMode": "Full", "qty": "0"}, (True, None)),
+        ({"stopOrderType": "StopLoss", "tpslMode": ""}, (None, Decimal("0.001"))),
+        ({"stopOrderType": "Stop", "tpslMode": "Full"}, (None, Decimal("0.001"))),
+        ({"stopOrderType": ""}, (None, Decimal("0.001"))),
+        ({"stopOrderType": "tpslOrder"}, (None, Decimal("0.001"))),
+    ],
+)
+def test_cover_follows_stop_order_type_and_tpsl_mode(
+    changes: dict[str, object], expected: tuple[bool | None, Decimal | None]
+) -> None:
+    row = parsed_stop(**changes)
+    assert (row.close_position, row.quantity) == expected
+    if row.close_position is None:
+        long = venue_long(BYBIT, "BTCUSDT", Decimal("0.001"))
+        assert engine_cover(row, long)[0] is ProtectionReadState.UNPROTECTED
+
+
+def test_our_take_profit_is_quantity_cover_so_recon_can_match_it() -> None:
+    row = parsed_stop(orderLinkId=TKP, triggerPrice="120", triggerDirection=1)
+    assert row.algo_type is AlgoType.TAKE_PROFIT_MARKET
+    assert (row.close_position, row.reduce_only) == (False, True)
+
+
+# --- MV17 review: the position-level trailing stop is confirmed from position/list ---------
+
+
+def position_row(**changes: object) -> dict[str, object]:
+    row: dict[str, object] = {
+        "symbol": "BTCUSDT",
+        "side": "Buy",
+        "size": "0.125",
+        "avgPrice": "100",
+        "markPrice": "101",
+        "liqPrice": "50",
+        "leverage": "5",
+        "tradeMode": 1,
+        "positionIdx": 0,
+        "unrealisedPnl": "0",
+        "trailingStop": "0",
+        "updatedTime": "1790000000000",
+    }
+    return row | changes
+
+
+def test_a_sent_trailing_stop_is_confirmed_by_its_client_id_from_position_list() -> None:
+    request = protect(BYBIT, AlgoType.TRAILING_STOP_MARKET)
+    assert request.client_id == TRL
+    data = rig(BybitTradeFace, WRITE_TABLE, BYBIT, WriteOperation.ALGO_NEW, request)
+    face = data.face
+    assert isinstance(face, BybitTradeFace)
+    sent = asyncio.run(face.submit_algo(data.token, request, deadline_ns=DEADLINE))
+    assert sent.outcome.outcome_class is OutcomeClass.ACCEPTED
+    params = data.gate.calls[0].params
+    assert "orderLinkId" not in params
+
+    def venue(target: str, query: Mapping[str, str]) -> tuple[int, object]:
+        assert target == "/v5/position/list"
+        assert query["symbol"] == "BTCUSDT"
+        return 200, bybit_list(
+            [position_row(trailingStop=params["trailingStop"], activePrice=params["activePrice"])]
+        )
+
+    reader = LoopbackReader(venue)
+    found = asyncio.run(recon(reader).algo_by_client_id(key(BYBIT), TRL, deadline_ns=DEADLINE))
+    assert reader.refused == []
+    assert found.outcome.outcome_class is OutcomeClass.ACCEPTED
+    algo = found.snapshot
+    assert algo is not None
+    assert (algo.client_id, algo.algo_id, algo.algo_type, algo.status) == (
+        TRL,
+        TRL,
+        AlgoType.TRAILING_STOP_MARKET,
+        AlgoStatus.NEW,
+    )
+    assert algo.side is OrderSide.SELL
+    assert algo.trigger_price == Decimal("110.25")
+    assert algo.ownership is Ownership.OWN
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [position_row()],
+        [position_row(trailingStop="1.65", size="0", side="")],
+        [],
+    ],
+)
+def test_no_trailing_distance_on_the_position_is_not_found(rows: list[dict[str, object]]) -> None:
+    reads = recon(LoopbackReader(lambda _t, _p: (200, bybit_list(rows))))
+    found = asyncio.run(reads.algo_by_client_id(key(BYBIT), TRL, deadline_ns=DEADLINE))
+    assert found.snapshot is None
+    assert found.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+    assert found.outcome.rule == "read:not_found"
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [position_row(trailingStop="1.65", positionIdx=1)],
+        [position_row(trailingStop="-1")],
+        [position_row(trailingStop="1.65"), position_row(trailingStop="1.65")],
+        [position_row(trailingStop="1.65", symbol="ETHUSDT")],
+    ],
+)
+def test_a_malformed_position_never_confirms_a_trailing_stop(rows: list[dict[str, object]]) -> None:
+    reads = recon(LoopbackReader(lambda _t, _p: (200, bybit_list(rows))))
+    found = asyncio.run(reads.algo_by_client_id(key(BYBIT), TRL, deadline_ns=DEADLINE))
+    assert found.snapshot is None
+    assert found.outcome.outcome_class is OutcomeClass.INDETERMINATE
+
+
+def test_a_fixed_stop_query_still_reads_the_conditional_store() -> None:
+    reader = LoopbackReader(lambda _t, _p: (200, bybit_list([stop_row()])))
+    found = asyncio.run(recon(reader).algo_by_client_id(key(BYBIT), STP, deadline_ns=DEADLINE))
+    assert found.snapshot is not None
+    assert reader.calls[0].target == "/v5/order/realtime"
+    assert reader.calls[0].params["orderFilter"] == "StopOrder"
+
+
+# --- MV17 review: order/history in 7-day windows (orders_since / algos_since) -------------
+
+
+def test_history_reads_each_store_in_one_window_of_at_most_seven_days() -> None:
+    def venue(target: str, query: Mapping[str, str]) -> tuple[int, object]:
+        assert target == "/v5/order/history"
+        if query["orderFilter"] == "StopOrder":
+            return 200, bybit_list([stop_row(orderStatus="Cancelled")])
+        return 200, bybit_list([order_row(orderStatus="Filled", cumExecQty="0.125")])
+
+    reader = LoopbackReader(venue)
+    reads = recon(reader)
+    orders = asyncio.run(reads.orders_since(key(BYBIT), 10, until_ms=20, deadline_ns=DEADLINE))
+    algos = asyncio.run(reads.algos_since(key(BYBIT), 10, until_ms=20, deadline_ns=DEADLINE))
+    assert reader.refused == []
+    assert orders.snapshot is not None
+    assert orders.snapshot[0].status is OrderStatus.FILLED
+    assert algos.snapshot is not None
+    assert algos.snapshot[0].status is AlgoStatus.CANCELED
+    assert [call.params["orderFilter"] for call in reader.calls] == ["Order", "StopOrder"]
+    assert reader.calls[0].params["startTime"] == "10"
+    assert reader.calls[0].params["endTime"] == "20"
+    before = len(reader.calls)
+    for since, until in ((0, 7 * 86_400_000 + 1), (5, 5), (5, None)):
+        refused = asyncio.run(
+            reads.orders_since(key(BYBIT), since, until_ms=until, deadline_ns=DEADLINE)
+        )
+        assert refused.outcome.outcome_class is OutcomeClass.NOT_SENT
+        assert refused.outcome.rule == "read:window_refused"
+    assert len(reader.calls) == before
+
+
+def test_a_failed_or_foreign_history_page_is_never_data() -> None:
+    failed = {"retCode": 10016, "retMsg": "server", "result": {}}
+    reads = recon(LoopbackReader(lambda _t, _p: (200, failed)))
+    result = asyncio.run(reads.algos_since(key(BYBIT), 10, until_ms=20, deadline_ns=DEADLINE))
+    assert result.snapshot is None
+    assert result.outcome.outcome_class is OutcomeClass.RETRYABLE_FAILURE
+    other = recon(LoopbackReader(lambda _t, _p: (200, bybit_list([order_row(symbol="ETHUSDT")]))))
+    shaped = asyncio.run(other.orders_since(key(BYBIT), 10, until_ms=20, deadline_ns=DEADLINE))
+    assert shaped.snapshot is None
+    assert shaped.outcome.outcome_class is OutcomeClass.INDETERMINATE

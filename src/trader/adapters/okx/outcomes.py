@@ -76,23 +76,27 @@ def _code(value: object) -> int | None:
 
 
 def _answer_code(body: str) -> tuple[int, tuple[int | None, ...] | None] | None:
-    """(top code, the item sCodes or None when the items carry none), or None when malformed."""
+    """(top code, the item sCodes or None when the items carry none), or None when malformed.
+
+    OKX sends some error answers without ``data`` (``{"code":"50113","msg":"Invalid Sign"}``;
+    LIVE fixture error_books_unknown_instid.json): a failed top code then decides alone. A
+    success always needs its ``data`` list.
+    """
     try:
         payload = loads_strict(body.encode("utf-8"))
     except (CanonicalJsonError, UnicodeEncodeError):
         return None
-    if not isinstance(payload, dict):
+    if not isinstance(payload, dict) or (top := _code(payload.get("code"))) is None:
         return None
-    top = _code(payload.get("code"))
+    if top != _SUCCESS and "data" not in payload:
+        return top, None
     data = payload.get("data")
-    if top is None or not isinstance(data, list) or any(not isinstance(i, dict) for i in data):
+    if not isinstance(data, list) or any(not isinstance(i, dict) for i in data):
         return None
     with_codes = [item for item in data if "sCode" in item]
-    if not with_codes:
-        return top, None
-    if len(with_codes) != len(data):
+    if with_codes and len(with_codes) != len(data):
         return None
-    return top, tuple(_code(item.get("sCode")) for item in data)
+    return top, tuple(_code(item.get("sCode")) for item in data) if with_codes else None
 
 
 def _by_code(status: int, code: int) -> ClassifiedWriteOutcome:
@@ -121,11 +125,12 @@ def classify_okx_write(  # noqa: PLR0911 - one return per row of the MV18 decisi
 ) -> ClassifiedWriteOutcome:
     """Classify one SENT OKX write answer (the MV18 table, per-item sCode for orders).
 
-    HTTP 429 is RATE_LIMITED and 5XX INDETERMINATE; ACCEPTED needs HTTP 200, top code 0 and, when
-    the items carry one, exactly one item with sCode 0; a top code 1 or 2 is decided by the one
-    item's sCode; a code decides only on HTTP 200 or 4XX; everything unnamed is INDETERMINATE.
+    HTTP 429 is RATE_LIMITED and 5XX INDETERMINATE; ACCEPTED needs HTTP 200, top code 0 and
+    exactly one item with sCode 0 for an order or algo write (DOC: place, cancel, order-algo and
+    cancel-algos answer per item) or, for set-leverage, items without sCode; a top code 1 or 2 is
+    decided by the one item's sCode; any other code decides alone, with or without ``data``, on
+    HTTP 200 or 4XX; everything unnamed is INDETERMINATE.
     """
-    del operation
     if type(http_status) is not int or not HTTP_STATUS_FIRST <= http_status <= HTTP_SERVER_LAST:
         return unknown_write(_SEGMENT)
     if http_status == HTTP_THROTTLED:
@@ -140,7 +145,8 @@ def classify_okx_write(  # noqa: PLR0911 - one return per row of the MV18 decisi
     if top == _SUCCESS:
         if http_status != HTTP_OK:
             return unknown_write(_SEGMENT, http_status)
-        if items is None or items == (_SUCCESS,):
+        per_item = operation is not WriteOperation.LEVERAGE
+        if items == (_SUCCESS,) or (items is None and not per_item):
             return write_result(OutcomeClass.ACCEPTED, "write:accepted", _SEGMENT, http_status, 0)
         return unknown_write(_SEGMENT, http_status)
     if top in _ITEM_FAILED:

@@ -19,13 +19,15 @@ margin mode is account setup (MV22). Nothing here holds a key, signs, or opens a
 from fractions import Fraction
 from typing import Final
 
-from trader.adapters.base.gate_face import (
+from trader.adapters.base.face_context import (
     DispatchContext,
     DispatchContextSource,
-    GateFaceCore,
     GateWriter,
-    PriceBandSource,
     RegistryInput,
+)
+from trader.adapters.base.gate_face import (
+    GateFaceCore,
+    PriceBandSource,
     VenueCodec,
     WriteLaneSource,
     build_frame,

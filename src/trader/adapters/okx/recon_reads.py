@@ -8,7 +8,21 @@ Filled in: multi-venue task MV18 (the core side; the service composes the actual
 OKX keeps conditional orders in their own store and lists them per ``ordType``: the working algos
 are the four pending reads, and if ANY of them fails none is returned (M18-2: no ordType is ever
 skipped). Pages are followed (``after`` = the last id) to their end; a malformed row makes the
-whole read INDETERMINATE. Bills, fills-history and the configuration reads are not built here.
+whole read INDETERMINATE.
+
+Cover (MV18 review): our protective stop carries ``sz`` (QUANTITY cover), so an algo covers its
+quantity (``close_position`` False) unless ``closeFraction`` is "1" (the whole position, no
+quantity); any other closeFraction is unknown (None) and never counts as cover.
+
+A query by our client id is the GET form of the order rows (``trade/order?clOrdId=`` and
+``trade/order-algo?algoClOrdId=``, the paths of the OK-ORDER and OK-ALGO rows, under the SafeBox's
+``/api/v5/trade/`` read prefix). OKX answers 51603 for an id it does not hold: that is
+STATE_CONFLICT ``read:not_found`` (exchange code 51603), never an absence by itself; the engine's
+ABSENT rule (fills, the 2-hour retention of unfilled cancelled orders) decides absence.
+
+Not built here (NOT_SENT ``read:not_built``): bills, fills-history and the configuration reads;
+each needs an exact read row in the scope rule (``tests/architecture/rules/scope.py``
+VENUE_READS) that this task has not added.
 """
 
 from collections.abc import Mapping
@@ -28,7 +42,8 @@ from trader.adapters.base.read_parse import (
     text,
     whole,
 )
-from trader.adapters.okx.outcomes import classify_okx_read
+from trader.adapters.okx.outcomes import HTTP_OK, classify_okx_read
+from trader.adapters.okx.trade_endpoints import WRITE_TABLE
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
@@ -64,6 +79,14 @@ PAGE_LIMIT: Final = "100"
 MAX_PAGES: Final = 20
 RULE_SHAPE: Final = "read:shape"
 RULE_PAGES: Final = "read:too_many_pages"
+RULE_NOT_FOUND: Final = "read:not_found"
+NOT_FOUND_CODE: Final = 51603
+"""OKX "Order does not exist" (DOC error table): the queried id is not held (or no longer)."""
+ORDER: Final = next(row.path for row in WRITE_TABLE if row.endpoint_id == "OK-ORDER")
+"""GET of the OK-ORDER path: one order's details by clOrdId (DOC "Get order details")."""
+ALGO: Final = next(row.path for row in WRITE_TABLE if row.endpoint_id == "OK-ALGO")
+"""GET of the OK-ALGO path: one algo order's details by algoClOrdId (DOC "Get algo order
+details")."""
 _CODE_DIGITS: Final = 6
 _SIDE: Final = {"buy": OrderSide.BUY, "sell": OrderSide.SELL}
 _ORDER_STATUS: Final = {
@@ -107,11 +130,20 @@ def classify_okx_answer(http_status: int, body: str) -> ClassifiedOutcome:
         value = payload.get("code")
         if type(value) is str and value.isdigit() and len(value) <= _CODE_DIGITS:
             code = int(value)
+    if code == NOT_FOUND_CODE and http_status == HTTP_OK:
+        return ClassifiedOutcome(OutcomeClass.STATE_CONFLICT, RULE_NOT_FOUND, http_status, code)
     return classify_okx_read(http_status=http_status, code=code)
 
 
 def _shape() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_SHAPE)
+
+
+def _whole_cover(row: Mapping[str, object]) -> bool | None:
+    fraction = optional_text(row, "closeFraction")
+    if fraction is None:
+        return False
+    return True if fraction == "1" else None
 
 
 def _settle_ccy(value: str) -> str:
@@ -215,6 +247,7 @@ class OkxReconReads:
             # oco, trigger and any other shape: kept, never read as our protective stop.
             algo_type, trigger, basis = AlgoType.UNKNOWN, stop, None
         client = optional_text(row, "algoClOrdId")
+        close_position = _whole_cover(row)
         return VenueAlgo(
             scope=self._scope,
             key=self._key(row, key),
@@ -225,17 +258,63 @@ class OkxReconReads:
             side=_side(row),
             algo_type=algo_type,
             status=_ALGO_STATUS.get(text(row, "state"), AlgoStatus.UNKNOWN),
-            quantity=decimal(row, "sz"),
+            quantity=None if close_position else decimal(row, "sz"),
             trigger_price=trigger,
             limit_price=None,
             tif=None,
             good_till_date_ms=None,
             working_type=_TRIGGER_TYPE.get(basis or "", ObservedWorkingType.UNKNOWN),
             reduce_only=flag(row, "reduceOnly"),
-            close_position=None,
+            close_position=close_position,
             update_time_ms=millis(row, "uTime"),
             ownership=classify_client_id(client),
         )
+
+    async def _by_id(
+        self, path: str, key: InstrumentKey, id_field: str, client_id: str, deadline_ns: int
+    ) -> tuple[ClassifiedOutcome, Mapping[str, object] | None]:
+        """One GET by our client id: exactly our one swap row, or 51603 not found, or not data."""
+        try:
+            base = self._base(key) | {id_field: client_id}
+        except ReadShapeError:
+            return _shape(), None
+        del base["instType"]
+        answer = await self._reads.get(path, base, deadline_ns=deadline_ns)
+        if answer.payload is None:
+            return answer.outcome, None
+        try:
+            found = rows(answer.payload.get("data"))
+        except ReadShapeError:
+            return _shape(), None
+        if (
+            len(found) != 1
+            or found[0].get(id_field) != client_id
+            or found[0].get("instType", INST_TYPE) != INST_TYPE
+        ):
+            return _shape(), None
+        return answer.outcome, found[0]
+
+    async def order_by_client_id(
+        self, key: InstrumentKey, client_id: str, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        outcome, row = await self._by_id(ORDER, key, "clOrdId", client_id, deadline_ns)
+        if row is None:
+            return VenueResult(outcome, None)
+        try:
+            return VenueResult(outcome, self._order(row, key))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    async def algo_by_client_id(
+        self, key: InstrumentKey, client_id: str, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]:
+        outcome, row = await self._by_id(ALGO, key, "algoClOrdId", client_id, deadline_ns)
+        if row is None:
+            return VenueResult(outcome, None)
+        try:
+            return VenueResult(outcome, self._algo(row, key))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
 
     async def working_orders(
         self, key: InstrumentKey | None, *, deadline_ns: int

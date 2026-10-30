@@ -11,16 +11,20 @@ from typing import Final
 
 import pytest
 
+from tests.unit.adapters.cover_support import engine_cover, recon_kind, venue_long
 from tests.unit.adapters.gate_face_support import OKX, cid, key, scope
 from tests.unit.adapters.read_support import LoopbackReader, fixed, okx_data
 from trader.adapters.okx.key_reads import OkxKeyReads
 from trader.adapters.okx.recon_reads import ALGO_ORD_TYPES, OkxReconReads
+from trader.adapters.okx.trade_face import capabilities
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
 from trader_domain.exec_ids import ClientIdRole
+from trader_domain.exec_machine import ProtectionReadState
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.recon_model import ProtectionKind
 from trader_domain.venue_keys import KeyVerdict
-from trader_domain.venue_models import AlgoType, Tif
+from trader_domain.venue_models import AlgoType, Tif, VenueAlgo
 
 DEADLINE: Final = 10**15
 ENT: Final = cid(ClientIdRole.ENT, OKX)
@@ -224,3 +228,129 @@ def test_a_withdraw_key_never_passes_and_a_failed_read_has_no_verdict() -> None:
     )
     assert (none, modes) == (None, None)
     assert outcome.outcome_class is OutcomeClass.AUTH_OR_CLOCK
+
+
+# --- MV18 review: our stop is QUANTITY cover (it always carries sz) ---------------------------
+
+
+def parsed_algo(**changes: object) -> VenueAlgo:
+    row = algo_row("conditional", slTriggerPx="90", slTriggerPxType="mark") | changes
+    reader = LoopbackReader(
+        lambda _t, params: (200, okx_data([row] if params["ordType"] == "conditional" else []))
+    )
+    result = asyncio.run(recon(reader).working_algos(key(OKX), deadline_ns=DEADLINE))
+    assert result.snapshot is not None
+    (algo,) = result.snapshot
+    return algo
+
+
+@pytest.mark.parametrize("fraction", [None, ""])
+def test_our_stop_counts_as_quantity_cover_for_the_engine(fraction: str | None) -> None:
+    changes = {} if fraction is None else {"closeFraction": fraction}
+    algo = parsed_algo(**changes)
+    assert (algo.close_position, algo.reduce_only, algo.quantity) == (False, True, Decimal(3))
+    covered = venue_long(OKX, "BTC-USDT-SWAP", Decimal(3))
+    assert engine_cover(algo, covered) == (ProtectionReadState.PROTECTED, Decimal(3))
+    larger = venue_long(OKX, "BTC-USDT-SWAP", Decimal(5))
+    assert engine_cover(algo, larger) == (ProtectionReadState.UNPROTECTED, Decimal(3))
+    assert recon_kind(algo, Decimal(3)) is ProtectionKind.VERIFIED
+    assert recon_kind(algo, Decimal(5)) is ProtectionKind.INVALID
+
+
+def test_close_fraction_one_is_whole_position_and_any_other_value_is_unknown() -> None:
+    whole = parsed_algo(closeFraction="1", sz="")
+    assert (whole.close_position, whole.quantity) == (True, None)
+    odd = parsed_algo(closeFraction="0.5")
+    assert odd.close_position is None
+    long = venue_long(OKX, "BTC-USDT-SWAP", Decimal(3))
+    assert engine_cover(odd, long)[0] is ProtectionReadState.UNPROTECTED
+
+
+# --- MV18 review: queries by our client id (51016 / async accept are confirmed by id) --------
+
+
+def order_detail(**changes: object) -> dict[str, object]:
+    row: dict[str, object] = {
+        "instType": "SWAP",
+        "instId": "BTC-USDT-SWAP",
+        "ordId": "777",
+        "clOrdId": ENT,
+        "px": "100",
+        "sz": "3",
+        "ordType": "ioc",
+        "side": "buy",
+        "state": "filled",
+        "accFillSz": "3",
+        "avgPx": "100",
+        "reduceOnly": "false",
+        "uTime": "1790000000000",
+    }
+    return row | changes
+
+
+def test_an_order_is_read_by_its_client_id_with_the_get_order_details_read() -> None:
+    reader = LoopbackReader(lambda _t, _p: (200, okx_data([order_detail()])))
+    found = asyncio.run(recon(reader).order_by_client_id(key(OKX), ENT, deadline_ns=DEADLINE))
+    assert reader.refused == []
+    assert reader.calls[0].target == "/api/v5/trade/order"
+    assert dict(reader.calls[0].params) == {"instId": "BTC-USDT-SWAP", "clOrdId": ENT}
+    assert found.outcome.outcome_class is OutcomeClass.ACCEPTED
+    order = found.snapshot
+    assert order is not None
+    assert (order.client_id, order.order_id, order.status) == (ENT, "777", OrderStatus.FILLED)
+
+
+def test_an_algo_is_read_by_its_client_id_with_the_get_algo_details_read() -> None:
+    row = algo_row("conditional", instType="SWAP", slTriggerPx="90", slTriggerPxType="mark")
+    reader = LoopbackReader(lambda _t, _p: (200, okx_data([row])))
+    found = asyncio.run(recon(reader).algo_by_client_id(key(OKX), STP, deadline_ns=DEADLINE))
+    assert reader.refused == []
+    assert reader.calls[0].target == "/api/v5/trade/order-algo"
+    assert dict(reader.calls[0].params) == {"instId": "BTC-USDT-SWAP", "algoClOrdId": STP}
+    algo = found.snapshot
+    assert algo is not None
+    assert (algo.client_id, algo.algo_type, algo.close_position) == (
+        STP,
+        AlgoType.STOP_MARKET,
+        False,
+    )
+
+
+def test_an_id_okx_does_not_hold_is_a_state_conflict_with_its_code() -> None:
+    reader = LoopbackReader(
+        lambda _t, _p: (200, {"code": "51603", "msg": "Order does not exist", "data": []})
+    )
+    reads = recon(reader)
+    for found in (
+        asyncio.run(reads.order_by_client_id(key(OKX), ENT, deadline_ns=DEADLINE)),
+        asyncio.run(reads.algo_by_client_id(key(OKX), STP, deadline_ns=DEADLINE)),
+    ):
+        assert found.snapshot is None
+        assert found.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+        assert found.outcome.rule == "read:not_found"
+        assert found.outcome.exchange_code == 51603
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        [],
+        [order_detail(), order_detail(ordId="778")],
+        [order_detail(clOrdId=cid(ClientIdRole.RED, OKX))],
+        [order_detail(instId="ETH-USDT-SWAP")],
+        [order_detail(instType="FUTURES")],
+    ],
+)
+def test_a_by_id_answer_that_is_not_exactly_our_order_is_never_data(
+    rows: list[dict[str, object]],
+) -> None:
+    reader = LoopbackReader(lambda _t, _p: (200, okx_data(rows)))
+    found = asyncio.run(recon(reader).order_by_client_id(key(OKX), ENT, deadline_ns=DEADLINE))
+    assert found.snapshot is None
+    assert found.outcome.outcome_class is OutcomeClass.INDETERMINATE
+
+
+def test_the_face_declares_the_algo_query_by_id_it_now_has() -> None:
+    assert capabilities(scope(OKX)).algo_query_by_id is True
+    assert callable(OkxReconReads.order_by_client_id)
+    assert callable(OkxReconReads.algo_by_client_id)

@@ -37,11 +37,11 @@ from trader.adapters.okx.outcomes import (
     classify_okx_write,
 )
 from trader.adapters.okx.trade_endpoints import WRITE_TABLE
-from trader.adapters.okx.trade_face import OkxTradeFace, capabilities
+from trader.adapters.okx.trade_face import OkxTradeFace, capabilities, stored_expiry_ms
 from trader_domain.contract_family import QuantityUnit
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.guard_wire import GateEnvelope
-from trader_domain.linear_write import WriteBuildError
+from trader_domain.linear_write import WriteBuildError, frame_sha256
 from trader_domain.okx_write import contracts_from_base
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.venue_models import (
@@ -350,7 +350,8 @@ def test_the_okx_groups_are_disjoint() -> None:
     ("status", "body", "expected"),
     [
         (200, '{"code":"0","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.ACCEPTED),
-        (200, '{"code":"0","msg":"","data":[{"lever":"5"}]}', OutcomeClass.ACCEPTED),
+        # an order answer without its sCode item is never ACCEPTED (set-leverage below)
+        (200, '{"code":"0","msg":"","data":[{"lever":"5"}]}', OutcomeClass.INDETERMINATE),
         (200, '{"code":"0","msg":"","data":[{"sCode":"51000"}]}', OutcomeClass.INDETERMINATE),
         (
             200,
@@ -374,12 +375,105 @@ def test_an_unnamed_or_malformed_answer_is_never_a_success(
     assert classify_okx_write(WriteOperation.ORDER_NEW, status, body).outcome_class is expected
 
 
-def test_the_context_binds_the_exp_time_into_the_hash() -> None:
+def test_the_exp_time_comes_from_the_stored_frame_and_is_bound_into_the_hash() -> None:
+    """The expTime is read from the frame TX1 stored (its hashed params), never a side field."""
     request = entry(OKX)
     data = make(WriteOperation.ORDER_NEW, request)
-    assert data.contexts.value is not None
-    data.contexts.value = replace(data.contexts.value, not_after_ms=NOT_AFTER_MS + 1)
+    context = data.contexts.value
+    assert context is not None
+    assert context.stored_request is not None
+    assert stored_expiry_ms(context) == NOT_AFTER_MS
     assert send(data, WriteOperation.ORDER_NEW, request).outcome.outcome_class is (
-        OutcomeClass.NOT_SENT
+        OutcomeClass.ACCEPTED
     )
-    assert data.gate.calls == []
+    assert data.gate.calls[0].params["expTime"] == str(NOT_AFTER_MS)
+    other = frame_for(OKX, WriteOperation.ORDER_NEW, request, not_after_ms=NOT_AFTER_MS + 1)
+    for changed in (
+        replace(context, stored_request=other),
+        replace(context, stored_request=None),
+        replace(context, stored_request=replace(other, params={**other.params, "expTime": "01"})),
+    ):
+        data = make(WriteOperation.ORDER_NEW, request)
+        data.contexts.value = changed
+        assert send(data, WriteOperation.ORDER_NEW, request).outcome.outcome_class is (
+            OutcomeClass.NOT_SENT
+        )
+        assert data.gate.calls == []
+
+
+def test_a_reduce_without_a_stored_exp_time_is_still_sent() -> None:
+    request = reduce(OKX)
+    data = make(WriteOperation.ORDER_NEW, request)
+    context = data.contexts.value
+    assert context is not None
+    bare = frame_for(OKX, WriteOperation.ORDER_NEW, request, not_after_ms=None)
+    data.contexts.value = replace(
+        context, stored_request=bare, gate_request_sha256=frame_sha256(bare)
+    )
+    assert send(data, WriteOperation.ORDER_NEW, request).outcome.outcome_class is (
+        OutcomeClass.ACCEPTED
+    )
+    assert "expTime" not in data.gate.calls[0].params
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected", "code"),
+    [
+        # LIVE shape (fixture error_books_unknown_instid.json): an error answer without data.
+        (401, '{"code":"50113","msg":"Invalid Sign"}', OutcomeClass.AUTH_OR_CLOCK, 50113),
+        (401, '{"code":"50113","msg":"Invalid Sign","data":[]}', OutcomeClass.AUTH_OR_CLOCK, 50113),
+        (200, '{"code":"50111","msg":"Invalid OK-ACCESS-KEY"}', OutcomeClass.AUTH_OR_CLOCK, 50111),
+        (
+            200,
+            '{"code":"51001","msg":"Instrument ID does not exist."}',
+            OutcomeClass.REJECTED,
+            51001,
+        ),
+        (200, '{"code":"51016","msg":"Duplicated clOrdId"}', OutcomeClass.STATE_CONFLICT, 51016),
+        (200, '{"code":"1","msg":"failed"}', OutcomeClass.INDETERMINATE, None),
+        (200, '{"code":"0","msg":""}', OutcomeClass.INDETERMINATE, None),
+    ],
+)
+def test_an_error_answer_without_data_is_classified_by_its_top_code(
+    status: int, body: str, expected: OutcomeClass, code: int | None
+) -> None:
+    outcome = classify_okx_write(WriteOperation.ORDER_NEW, status, body)
+    assert outcome.outcome_class is expected
+    assert outcome.exchange_code == code
+
+
+def test_a_halt_code_without_data_latches_the_face() -> None:
+    request = reduce(OKX)
+
+    def answer(_request: object) -> tuple[int, str]:
+        return 401, '{"code":"50113","msg":"Invalid Sign"}'
+
+    data = make(WriteOperation.ORDER_NEW, request, answer=answer)
+    first = send(data, WriteOperation.ORDER_NEW, request)
+    assert first.outcome.outcome_class is OutcomeClass.AUTH_OR_CLOCK
+    face = data.face
+    assert isinstance(face, OkxTradeFace)
+    assert face.halted is True
+    assert send(data, WriteOperation.ORDER_NEW, request).outcome.rule == "write:venue_halted"
+    assert len(data.gate.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        WriteOperation.ORDER_NEW,
+        WriteOperation.ALGO_NEW,
+        WriteOperation.ORDER_CANCEL,
+        WriteOperation.ALGO_CANCEL,
+    ],
+)
+def test_an_order_write_is_accepted_only_with_its_s_code_item(operation: WriteOperation) -> None:
+    with_item = '{"code":"0","msg":"","data":[{"sCode":"0","sMsg":""}]}'
+    without = '{"code":"0","msg":"","data":[{"ordId":"1"}]}'
+    assert classify_okx_write(operation, 200, with_item).outcome_class is OutcomeClass.ACCEPTED
+    assert classify_okx_write(operation, 200, without).outcome_class is OutcomeClass.INDETERMINATE
+    leverage_answer = '{"code":"0","msg":"","data":[{"lever":"5","mgnMode":"isolated"}]}'
+    assert (
+        classify_okx_write(WriteOperation.LEVERAGE, 200, leverage_answer).outcome_class
+        is OutcomeClass.ACCEPTED
+    )

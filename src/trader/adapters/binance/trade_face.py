@@ -15,13 +15,19 @@ refused here before RPC instead.
 import asyncio
 import hashlib
 import re
-from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from typing import Protocol
 
 from pydantic import BaseModel
 
+from trader.adapters.base.face_context import (
+    DispatchContext,
+    DispatchContextSource,
+    GateWriter,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
     ChannelPhase,
@@ -79,50 +85,14 @@ class TradeFaceRefusedError(ValueError):
     """Local builder/admission refusal before RPC; it is no remote gate outcome."""
 
 
-@dataclass(frozen=True, slots=True)
-class RegistryBinding:
-    row: WriteRow
-    registry_sha256: str
-
-
-@dataclass(frozen=True, slots=True)
-class DispatchContext:
-    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts."""
-
-    key: DispatchKey
-    scope: VenueScope
-    instrument: InstrumentKey
-    request_id: str
-    client_id: str
-    envelope: GateEnvelope | None
-    gate_request_sha256: str
-    amendment: DurableAmendContext | None = None
-
-
-class RegistrySource(Protocol):
-    async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None: ...
-
-
-@dataclass(frozen=True, slots=True)
-class RegistryInput:
-    """Explicit composition input, never an approval or runtime registry proof."""
-
-    source: RegistrySource | None
-    pin: str | None
-
-
-class DispatchContextSource(Protocol):
-    async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None: ...
+# RegistryBinding, RegistryInput, DispatchContext and their sources live in
+# trader/adapters/base/face_context.py: every face shares them (MV17/MV18 review).
 
 
 class RateSource(Protocol):
     async def acquire(self, row: WriteRow, *, deadline_ns: int) -> bool:
         """The shared Core rate governor, not a second pool or a trade-authority flag."""
         ...
-
-
-class GateWriter(Protocol):
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome: ...
 
 
 def _native[T: BaseModel](value: object, kind: type[T]) -> T:

@@ -13,8 +13,11 @@ One write runs, in this order, and stops at the first refusal with NOT_SENT and 
    face mints VenueLicence(v) for EVERY write from the actual software lock and the venue's
    verifier row; a missing producer is closed;
 2. the native request, the scope and the dispatch token bind; the venue builder selects the row;
-3. the pinned registry binding of that row and the durable dispatch context (TX2) bind;
-4. the frame is rebuilt by the ONE venue builder and must hash to the stored gate_request_sha256;
+3. the pinned registry binding of that row and the durable dispatch context (TX2) bind; the
+   context is the SHARED record of trader/adapters/base/face_context.py, so the service's one
+   durable producer (StoreDispatchContexts) feeds this core as it feeds the Binance face;
+4. the frame is rebuilt by the ONE venue builder and must hash to the stored gate_request_sha256
+   (and so must the stored frame, when the producer passes it: OKX reads its expTime from it);
 5. an order's price must sit inside the venue's price-limit band (entries are capped there);
 6. the write lanes admit it (reduce-only and cancels have their reserved share);
 7. one gate.write; its answer is classified by the venue's own E1 table, never a fill.
@@ -31,6 +34,13 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Final, Protocol
 
+from trader.adapters.base.face_context import (
+    DispatchContext,
+    DispatchContextSource,
+    GateWriter,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.license import VenueLicence, VenueLicensing
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
@@ -43,7 +53,6 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.guard_wire import (
     GateEffect,
-    GateEnvelope,
     GateOutcome,
     GateOutcomeKind,
     WireError,
@@ -107,49 +116,12 @@ class Latch:
 
 
 @dataclass(frozen=True, slots=True)
-class RegistryBinding:
-    row: WriteRow
-    registry_sha256: str
-
-
-@dataclass(frozen=True, slots=True)
-class RegistryInput:
-    """Explicit composition input, never an approval or runtime registry proof."""
-
-    source: "RegistrySource | None"
-    pin: str | None
-
-
-@dataclass(frozen=True, slots=True)
-class DispatchContext:
-    """Durable TX2 DATA; ``not_after_ms`` is the plan's horizon in exchange milliseconds (OKX
-    expTime). The owner must supply actual durable facts."""
-
-    key: DispatchKey
-    scope: VenueScope
-    instrument: InstrumentKey
-    request_id: str
-    client_id: str
-    envelope: GateEnvelope | None
-    gate_request_sha256: str
-    not_after_ms: int | None = None
-
-
-@dataclass(frozen=True, slots=True)
 class PriceBand:
     """The venue's price-limit band of one instrument: a sell below ``sell_floor`` or a buy above
     ``buy_ceiling`` is refused (OKX sellLmt / buyLmt; Bybit the price-limit band)."""
 
     sell_floor: Decimal
     buy_ceiling: Decimal
-
-
-class RegistrySource(Protocol):
-    async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None: ...
-
-
-class DispatchContextSource(Protocol):
-    async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None: ...
 
 
 class WriteLaneSource(Protocol):
@@ -160,10 +132,6 @@ class WriteLaneSource(Protocol):
 
 class PriceBandSource(Protocol):
     async def band(self, key: InstrumentKey, *, deadline_ns: int) -> PriceBand | None: ...
-
-
-class GateWriter(Protocol):
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome: ...
 
 
 type FrameBuilder = Callable[[WriteOperation, NativeRequest, DispatchContext], WriteRequest]
@@ -390,7 +358,10 @@ class GateFaceCore:
             or REQUEST_ID.fullmatch(context.request_id) is None
             or type(context.gate_request_sha256) is not str
             or _HASH.fullmatch(context.gate_request_sha256) is None
-            or (context.not_after_ms is not None and type(context.not_after_ms) is not int)
+            or (
+                context.stored_request is not None
+                and type(context.stored_request) is not WriteRequest
+            )
         ):
             raise GateFaceRefusedError("TRADE_DURABLE_ID_REFUSED")
         if (
@@ -447,10 +418,12 @@ class GateFaceCore:
             await self._contexts.context(key, deadline_ns=deadline_ns), key, request
         )
         wire = self._codec.build(operation, request, context)
+        stored = context.stored_request
         if (
             type(wire) is not WriteRequest
             or wire.endpoint_id != row.endpoint_id
             or frame_sha256(wire) != context.gate_request_sha256
+            or (stored is not None and frame_sha256(stored) != context.gate_request_sha256)
         ):
             raise GateFaceRefusedError("TRADE_DURABLE_HASH_REFUSED")
         await self._band(request, deadline_ns)

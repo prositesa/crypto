@@ -11,7 +11,7 @@ import asyncio
 import hashlib
 from typing import TYPE_CHECKING, Final
 
-from trader.adapters.binance.trade_face import DispatchContext
+from trader.adapters.base.face_context import DispatchContext
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.repos.base import load_row
 from trader.store.repos.models import DispatchRow
@@ -137,6 +137,7 @@ class StoreDispatchContexts:
                     client_id=wire.client_id,
                     envelope=wire.envelope,
                     gate_request_sha256=record.gate_request_sha256,
+                    stored_request=wire,
                 ),
                 record.horizon_local_ns,
             )

@@ -10,8 +10,20 @@ Bybit keeps conditional orders in the SAME store as normal orders, filtered by `
 the working book is read twice (``Order`` and ``StopOrder``) and BOTH reads must succeed, or
 neither half is returned (M17-1: the conditional store is never skipped). Every page is followed
 to its end; a malformed row makes the whole read INDETERMINATE. A snapshot is native facts, never
-local adoption. The transaction log (funding), the configuration reads and the liquidation and
-algo history are not built here (NOT_SENT ``read:not_built``).
+local adoption.
+
+Cover (MV17 review): ``closeOnTrigger`` is a reduce flag, never whole-position cover. A conditional
+order (``stopOrderType`` Stop) and a Partial TP/SL cover their ``qty`` (``close_position`` False);
+only a Full-mode position TP/SL (``tpslMode`` Full with StopLoss, TakeProfit or TrailingStop)
+covers the whole position (``close_position`` True, no quantity), as in
+``trader_domain.venue_protection``; any other shape is unknown (None) and never counts as cover.
+The trailing stop is position-level (``position/trading-stop`` carries no orderLinkId), so a query
+by our TRL client id is answered from ``position/list`` (``trailingStop`` set on the one-way
+position). ``orders_since``/``algos_since`` read ``order/history`` in windows of at most 7 days.
+
+Not built here (NOT_SENT ``read:not_built``): the transaction log (funding, type SETTLEMENT), the
+configuration reads and the liquidation history; each needs an exact read row in the scope rule
+(``tests/architecture/rules/scope.py`` VENUE_READS) that this task has not added.
 """
 
 from collections.abc import Mapping
@@ -37,7 +49,7 @@ from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.contract_family import ContractFamily, ContractVenue, QuantityUnit
 from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
 from trader_domain.exchange_models import WorkingType as ObservedWorkingType
-from trader_domain.exec_ids import classify_client_id
+from trader_domain.exec_ids import ClientIdRole, classify_client_id
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import (
@@ -102,6 +114,16 @@ _TRADE_MODE: Final = {0: MarginType.CROSSED, 1: MarginType.ISOLATED}
 _RISES: Final = 1
 _FALLS: Final = 2
 """triggerDirection: 1 triggers when the price rises, 2 when it falls (DOC order/create)."""
+_CONDITIONAL: Final = "Stop"
+"""stopOrderType of a conditional order from order/create with triggerPrice (our stop and TP)."""
+_PARTIAL_TPSL: Final = frozenset({"PartialStopLoss", "PartialTakeProfit"})
+_FULL_TPSL: Final = frozenset({"StopLoss", "TakeProfit", "TrailingStop"})
+_STOP_TYPES: Final = frozenset({"StopLoss", "PartialStopLoss"})
+_PROFIT_TYPES: Final = frozenset({"TakeProfit", "PartialTakeProfit"})
+_TRAILING: Final = "TrailingStop"
+_ONE_WAY: Final = 0
+_ROLE_LENGTH: Final = 3
+_TRAILING_ROLE: Final = ClientIdRole.TRL.value
 
 
 def classify_bybit_answer(http_status: int, body: str) -> ClassifiedOutcome:
@@ -121,6 +143,15 @@ def _shape() -> ClassifiedOutcome:
     return ClassifiedOutcome(OutcomeClass.INDETERMINATE, RULE_SHAPE)
 
 
+def _window(since_ms: object, until_ms: object) -> bool:
+    """A [since, until] window of at most 7 days (order/history and execution/list)."""
+    return (
+        type(since_ms) is int
+        and type(until_ms) is int
+        and 0 <= since_ms < until_ms <= since_ms + WINDOW_MS
+    )
+
+
 def _settle_coin(value: str) -> str:
     if value != SETTLE_COIN:
         raise ReadShapeError("coin")
@@ -135,13 +166,44 @@ def _side(row: Mapping[str, object]) -> OrderSide:
 
 
 def _conditional_type(row: Mapping[str, object], side: OrderSide) -> AlgoType:
+    stop_type = optional_text(row, "stopOrderType")
+    if stop_type == _TRAILING:
+        return AlgoType.TRAILING_STOP_MARKET
+    if text(row, "orderType") != "Market":
+        return AlgoType.UNKNOWN
+    if stop_type in _STOP_TYPES:
+        return AlgoType.STOP_MARKET
+    if stop_type in _PROFIT_TYPES:
+        return AlgoType.TAKE_PROFIT_MARKET
     direction = row.get("triggerDirection")
-    if text(row, "orderType") != "Market" or type(direction) is not int:
+    if stop_type != _CONDITIONAL or type(direction) is not int:
         return AlgoType.UNKNOWN
     stop = (side is OrderSide.SELL and direction == _FALLS) or (
         side is OrderSide.BUY and direction == _RISES
     )
     return AlgoType.STOP_MARKET if stop else AlgoType.TAKE_PROFIT_MARKET
+
+
+def _cover(row: Mapping[str, object]) -> tuple[bool | None, Decimal | None]:
+    """(close_position, quantity) of one conditional row; ``closeOnTrigger`` never decides it.
+
+    A conditional order or a Partial TP/SL covers its qty; a Full-mode position TP/SL covers the
+    whole position (no quantity); any other shape is unknown and never counts as cover.
+    """
+    stop_type = optional_text(row, "stopOrderType")
+    mode = optional_text(row, "tpslMode")
+    quantity = decimal(row, "qty")
+    if (stop_type == _CONDITIONAL and mode is None) or (
+        stop_type in _PARTIAL_TPSL or (stop_type in _FULL_TPSL and mode == "Partial")
+    ):
+        return False, quantity
+    if stop_type in _FULL_TPSL and mode == "Full":
+        return True, None
+    return None, quantity
+
+
+def _not_found() -> ClassifiedOutcome:
+    return ClassifiedOutcome(OutcomeClass.STATE_CONFLICT, RULE_NOT_FOUND)
 
 
 class BybitReconReads:
@@ -222,6 +284,7 @@ class BybitReconReads:
         side = _side(row)
         client = optional_text(row, "orderLinkId")
         limit = text(row, "orderType") == "Limit"
+        close_position, quantity = _cover(row)
         return VenueAlgo(
             scope=self._scope,
             key=self._key(required_text(row, "symbol")),
@@ -232,14 +295,14 @@ class BybitReconReads:
             side=side,
             algo_type=_conditional_type(row, side),
             status=_ALGO_STATUS.get(text(row, "orderStatus"), AlgoStatus.UNKNOWN),
-            quantity=decimal(row, "qty"),
+            quantity=quantity,
             trigger_price=decimal(row, "triggerPrice"),
             limit_price=decimal(row, "price") if limit else None,
             tif=_TIF.get(text(row, "timeInForce")) if limit else None,
             good_till_date_ms=None,
             working_type=_TRIGGER_BY.get(text(row, "triggerBy"), ObservedWorkingType.UNKNOWN),
             reduce_only=flag(row, "reduceOnly"),
-            close_position=flag(row, "closeOnTrigger"),
+            close_position=close_position,
             update_time_ms=millis(row, "updatedTime"),
             ownership=classify_client_id(client),
         )
@@ -301,7 +364,7 @@ class BybitReconReads:
                 return _shape(), None
             if matching:
                 return outcome, matching[0]
-        return ClassifiedOutcome(OutcomeClass.STATE_CONFLICT, RULE_NOT_FOUND), None
+        return _not_found(), None
 
     async def order_by_client_id(
         self, key: InstrumentKey, client_id: str, *, deadline_ns: int
@@ -315,9 +378,74 @@ class BybitReconReads:
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 
+    def _trailing_row(
+        self, found: list[Mapping[str, object]], key: InstrumentKey, client_id: str
+    ) -> VenueAlgo | None:
+        for row in found:
+            self._checked(row, key)
+        if any(row.get("positionIdx") != _ONE_WAY for row in found) or len(found) > 1:
+            raise ReadShapeError("positionIdx")
+        if not found:
+            return None
+        row = found[0]
+        position = self._position(row)
+        distance = decimal(row, "trailingStop")
+        if distance is None or distance < 0:
+            raise ReadShapeError("trailingStop")
+        if distance == 0 or position.signed_quantity == 0:
+            return None
+        return VenueAlgo(
+            scope=self._scope,
+            key=position.key,
+            family=ContractFamily.CRYPTO_PERPETUAL,
+            algo_id=client_id,
+            client_id=client_id,
+            child_order_id=None,
+            side=OrderSide.SELL if position.signed_quantity > 0 else OrderSide.BUY,
+            algo_type=AlgoType.TRAILING_STOP_MARKET,
+            status=AlgoStatus.NEW,
+            quantity=None,
+            trigger_price=decimal(row, "activePrice"),
+            limit_price=None,
+            tif=None,
+            good_till_date_ms=None,
+            working_type=ObservedWorkingType.UNKNOWN,
+            reduce_only=True,
+            close_position=True,
+            update_time_ms=position.update_time_ms,
+            ownership=classify_client_id(client_id),
+        )
+
+    async def _trailing(
+        self, key: InstrumentKey, client_id: str, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]:
+        """Our TRL stop from position/list: the one-way position's ``trailingStop``.
+
+        The trading-stop sends no orderLinkId, so the position is the trailing stop's only native
+        identity and our TRL client id stands as its id; none set (or a flat position) is
+        STATE_CONFLICT ``read:not_found``. The distance is not compared here: the engine binds
+        the row by its client id and status only.
+        """
+        try:
+            base = self._base(key)
+        except ReadShapeError:
+            return VenueResult(_shape(), None)
+        outcome, found = await self._list(POSITIONS, base, deadline_ns)
+        if found is None:
+            return VenueResult(outcome, None)
+        try:
+            algo = self._trailing_row(found, key, client_id)
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+        if algo is None:
+            return VenueResult(_not_found(), None)
+        return VenueResult(outcome, algo)
+
     async def algo_by_client_id(
         self, key: InstrumentKey, client_id: str, *, deadline_ns: int
     ) -> VenueResult[VenueAlgo]:
+        if type(client_id) is str and client_id[:_ROLE_LENGTH] == _TRAILING_ROLE:
+            return await self._trailing(key, client_id, deadline_ns)
         outcome, row = await self._by_client_id(key, client_id, STOP_FILTER, deadline_ns)
         if row is None:
             return VenueResult(outcome, None)
@@ -413,11 +541,7 @@ class BybitReconReads:
     async def fills_since(
         self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
     ) -> VenueResult[tuple[VenueFill, ...]]:
-        if (
-            type(since_ms) is not int
-            or type(until_ms) is not int
-            or not 0 <= since_ms < until_ms <= since_ms + WINDOW_MS
-        ):
+        if not _window(since_ms, until_ms):
             return VenueResult(ClassifiedOutcome(OutcomeClass.NOT_SENT, RULE_WINDOW), None)
         try:
             base = self._base(key) | {"startTime": str(since_ms), "endTime": str(until_ms)}
@@ -430,6 +554,59 @@ class BybitReconReads:
             for row in found:
                 self._checked(row, key)
             return VenueResult(outcome, tuple(self._fill(row) for row in found))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    async def _history(
+        self,
+        key: InstrumentKey,
+        since_ms: int,
+        until_ms: int | None,
+        order_filter: str,
+        deadline_ns: int,
+    ) -> tuple[ClassifiedOutcome, list[Mapping[str, object]] | None]:
+        """order/history of one store inside one window of at most 7 days (DOC order/history)."""
+        if not _window(since_ms, until_ms):
+            return ClassifiedOutcome(OutcomeClass.NOT_SENT, RULE_WINDOW), None
+        try:
+            base = self._base(key) | {
+                "orderFilter": order_filter,
+                "startTime": str(since_ms),
+                "endTime": str(until_ms),
+            }
+        except ReadShapeError:
+            return _shape(), None
+        outcome, found = await self._list(HISTORY, base, deadline_ns)
+        if found is None:
+            return outcome, None
+        try:
+            for row in found:
+                self._checked(row, key)
+        except ReadShapeError:
+            return _shape(), None
+        return outcome, found
+
+    async def orders_since(
+        self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
+    ) -> VenueResult[tuple[VenueOrder, ...]]:
+        """Closed and open normal orders of one window (both stores are read separately)."""
+        outcome, found = await self._history(key, since_ms, until_ms, ORDER_FILTER, deadline_ns)
+        if found is None:
+            return VenueResult(outcome, None)
+        try:
+            return VenueResult(outcome, tuple(self._order(row) for row in found))
+        except (ReadShapeError, ValueError):
+            return VenueResult(_shape(), None)
+
+    async def algos_since(
+        self, key: InstrumentKey, since_ms: int, *, until_ms: int | None, deadline_ns: int
+    ) -> VenueResult[tuple[VenueAlgo, ...]]:
+        """The conditional store's history of one window (M17-1: never skipped)."""
+        outcome, found = await self._history(key, since_ms, until_ms, STOP_FILTER, deadline_ns)
+        if found is None:
+            return VenueResult(outcome, None)
+        try:
+            return VenueResult(outcome, tuple(self._algo(row) for row in found))
         except (ReadShapeError, ValueError):
             return VenueResult(_shape(), None)
 

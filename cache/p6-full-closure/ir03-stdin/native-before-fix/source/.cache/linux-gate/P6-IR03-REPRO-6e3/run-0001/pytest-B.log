@@ -1,0 +1,464 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success
+FFFF.                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False] _
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7c16570467b0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c1656e2cd60>
+status = 1792, reason = 'EXITED', complete = False
+
+    @pytest.mark.parametrize(
+        ("status", "reason", "complete"),
+        [
+            (7 << 8, "EXITED", False),
+            (int(signal.SIGTERM), "EXITED", False),
+            (0, "TIMEOUT", False),
+            (0, "EXITED", False),
+            (0, "EXITED", True),
+        ],
+    )
+    def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success(
+        pipes: Pipes,
+        monkeypatch: pytest.MonkeyPatch,
+        status: int,
+        reason: str,
+        complete: bool,
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+        call = bound()
+        # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
+        capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)
+        call = replace(
+            call,
+            request=replace(call.request, body=replace(call.request.body, user_text="x" * (96 * 1024))),
+        )
+        assert len(render_prompt(call, CHARTER.decode()).prompt) > capacity
+        stdout = b"actual terminal refusal stdout"
+        stderr = b"actual terminal authentication/argument refusal stderr"
+    
+        async def peer() -> None:
+            if complete:
+                pipes.input = await asyncio.to_thread(pipes.read_input)
+            else:
+                os.close(pipes.all[0])
+            os.write(pipes.all[3], stdout)
+            os.write(pipes.all[5], stderr)
+            os.close(pipes.all[3])
+            os.close(pipes.all[5])
+            await asyncio.get_running_loop().sock_sendall(
+                pipes.right, frame(terminal(status=status, reason=reason))
+            )
+    
+        async def scenario() -> None:
+            task = asyncio.create_task(peer())
+            try:
+                if not complete and status == 0 and reason == "EXITED":
+                    with pytest.raises(transport.HelperHeldError, match="complete input"):
+                        await execution.execute(call)
+                else:
+                    result = await execution.execute(call)
+                    assert isinstance(result, ExecutedCall)
+                    assert result.drained.stdout == stdout
+                    assert result.drained.stderr == stderr
+                    assert result.stop == (OutputStop.TIMEOUT if reason == "TIMEOUT" else None)
+                    if reason == "EXITED" and status == 7 << 8:
+                        assert (result.exit_code, result.signal) == (7, None)
+                    elif status == int(signal.SIGTERM):
+                        assert (result.exit_code, result.signal) == (None, int(signal.SIGTERM))
+                    else:
+                        assert result.exit_code == 0
+                    if complete:
+                        assert pipes.input == render_prompt(call, CHARTER.decode()).prompt
+                await task
+                assert pipes.session.connection.fileno() == -1
+                assert not pipes.helper._held
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_execution.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:382: in scenario
+    result = await execution.execute(call)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:235: in execute
+    drained, receipt = await self._collect(session, call, rendered)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:189: in _collect
+    writer.result()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12
+data = b'SYNTHETIC stored charter; not a production sbox response\n\nROLE\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    async def _write_owned(descriptor: int, data: bytes) -> None:
+        try:
+            os.set_blocking(descriptor, False)
+            remaining = memoryview(data)
+            while remaining:
+                try:
+>                   count = os.write(descriptor, remaining)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   BrokenPipeError: [Errno 32] Broken pipe
+
+src/trader_safebox/attestd/execution.py:100: BrokenPipeError
+_ test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False] _
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7c1656deb250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c1656e2c9d0>
+status = 15, reason = 'EXITED', complete = False
+
+    @pytest.mark.parametrize(
+        ("status", "reason", "complete"),
+        [
+            (7 << 8, "EXITED", False),
+            (int(signal.SIGTERM), "EXITED", False),
+            (0, "TIMEOUT", False),
+            (0, "EXITED", False),
+            (0, "EXITED", True),
+        ],
+    )
+    def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success(
+        pipes: Pipes,
+        monkeypatch: pytest.MonkeyPatch,
+        status: int,
+        reason: str,
+        complete: bool,
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+        call = bound()
+        # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
+        capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)
+        call = replace(
+            call,
+            request=replace(call.request, body=replace(call.request.body, user_text="x" * (96 * 1024))),
+        )
+        assert len(render_prompt(call, CHARTER.decode()).prompt) > capacity
+        stdout = b"actual terminal refusal stdout"
+        stderr = b"actual terminal authentication/argument refusal stderr"
+    
+        async def peer() -> None:
+            if complete:
+                pipes.input = await asyncio.to_thread(pipes.read_input)
+            else:
+                os.close(pipes.all[0])
+            os.write(pipes.all[3], stdout)
+            os.write(pipes.all[5], stderr)
+            os.close(pipes.all[3])
+            os.close(pipes.all[5])
+            await asyncio.get_running_loop().sock_sendall(
+                pipes.right, frame(terminal(status=status, reason=reason))
+            )
+    
+        async def scenario() -> None:
+            task = asyncio.create_task(peer())
+            try:
+                if not complete and status == 0 and reason == "EXITED":
+                    with pytest.raises(transport.HelperHeldError, match="complete input"):
+                        await execution.execute(call)
+                else:
+                    result = await execution.execute(call)
+                    assert isinstance(result, ExecutedCall)
+                    assert result.drained.stdout == stdout
+                    assert result.drained.stderr == stderr
+                    assert result.stop == (OutputStop.TIMEOUT if reason == "TIMEOUT" else None)
+                    if reason == "EXITED" and status == 7 << 8:
+                        assert (result.exit_code, result.signal) == (7, None)
+                    elif status == int(signal.SIGTERM):
+                        assert (result.exit_code, result.signal) == (None, int(signal.SIGTERM))
+                    else:
+                        assert result.exit_code == 0
+                    if complete:
+                        assert pipes.input == render_prompt(call, CHARTER.decode()).prompt
+                await task
+                assert pipes.session.connection.fileno() == -1
+                assert not pipes.helper._held
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_execution.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:382: in scenario
+    result = await execution.execute(call)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:235: in execute
+    drained, receipt = await self._collect(session, call, rendered)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:189: in _collect
+    writer.result()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12
+data = b'SYNTHETIC stored charter; not a production sbox response\n\nROLE\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    async def _write_owned(descriptor: int, data: bytes) -> None:
+        try:
+            os.set_blocking(descriptor, False)
+            remaining = memoryview(data)
+            while remaining:
+                try:
+>                   count = os.write(descriptor, remaining)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   BrokenPipeError: [Errno 32] Broken pipe
+
+src/trader_safebox/attestd/execution.py:100: BrokenPipeError
+_ test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False] _
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7c1656509090>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c1656e07d10>
+status = 0, reason = 'TIMEOUT', complete = False
+
+    @pytest.mark.parametrize(
+        ("status", "reason", "complete"),
+        [
+            (7 << 8, "EXITED", False),
+            (int(signal.SIGTERM), "EXITED", False),
+            (0, "TIMEOUT", False),
+            (0, "EXITED", False),
+            (0, "EXITED", True),
+        ],
+    )
+    def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success(
+        pipes: Pipes,
+        monkeypatch: pytest.MonkeyPatch,
+        status: int,
+        reason: str,
+        complete: bool,
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+        call = bound()
+        # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
+        capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)
+        call = replace(
+            call,
+            request=replace(call.request, body=replace(call.request.body, user_text="x" * (96 * 1024))),
+        )
+        assert len(render_prompt(call, CHARTER.decode()).prompt) > capacity
+        stdout = b"actual terminal refusal stdout"
+        stderr = b"actual terminal authentication/argument refusal stderr"
+    
+        async def peer() -> None:
+            if complete:
+                pipes.input = await asyncio.to_thread(pipes.read_input)
+            else:
+                os.close(pipes.all[0])
+            os.write(pipes.all[3], stdout)
+            os.write(pipes.all[5], stderr)
+            os.close(pipes.all[3])
+            os.close(pipes.all[5])
+            await asyncio.get_running_loop().sock_sendall(
+                pipes.right, frame(terminal(status=status, reason=reason))
+            )
+    
+        async def scenario() -> None:
+            task = asyncio.create_task(peer())
+            try:
+                if not complete and status == 0 and reason == "EXITED":
+                    with pytest.raises(transport.HelperHeldError, match="complete input"):
+                        await execution.execute(call)
+                else:
+                    result = await execution.execute(call)
+                    assert isinstance(result, ExecutedCall)
+                    assert result.drained.stdout == stdout
+                    assert result.drained.stderr == stderr
+                    assert result.stop == (OutputStop.TIMEOUT if reason == "TIMEOUT" else None)
+                    if reason == "EXITED" and status == 7 << 8:
+                        assert (result.exit_code, result.signal) == (7, None)
+                    elif status == int(signal.SIGTERM):
+                        assert (result.exit_code, result.signal) == (None, int(signal.SIGTERM))
+                    else:
+                        assert result.exit_code == 0
+                    if complete:
+                        assert pipes.input == render_prompt(call, CHARTER.decode()).prompt
+                await task
+                assert pipes.session.connection.fileno() == -1
+                assert not pipes.helper._held
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_execution.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:382: in scenario
+    result = await execution.execute(call)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:235: in execute
+    drained, receipt = await self._collect(session, call, rendered)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:189: in _collect
+    writer.result()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12
+data = b'SYNTHETIC stored charter; not a production sbox response\n\nROLE\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    async def _write_owned(descriptor: int, data: bytes) -> None:
+        try:
+            os.set_blocking(descriptor, False)
+            remaining = memoryview(data)
+            while remaining:
+                try:
+>                   count = os.write(descriptor, remaining)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   BrokenPipeError: [Errno 32] Broken pipe
+
+src/trader_safebox/attestd/execution.py:100: BrokenPipeError
+_ test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False] _
+
+pipes = <tests.safebox.attestd.test_execution.Pipes object at 0x7c1656e2de00>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7c1656e26690>
+status = 0, reason = 'EXITED', complete = False
+
+    @pytest.mark.parametrize(
+        ("status", "reason", "complete"),
+        [
+            (7 << 8, "EXITED", False),
+            (int(signal.SIGTERM), "EXITED", False),
+            (0, "TIMEOUT", False),
+            (0, "EXITED", False),
+            (0, "EXITED", True),
+        ],
+    )
+    def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success(
+        pipes: Pipes,
+        monkeypatch: pytest.MonkeyPatch,
+        status: int,
+        reason: str,
+        complete: bool,
+    ) -> None:
+        monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+        execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+        call = bound()
+        # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
+        capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)
+        call = replace(
+            call,
+            request=replace(call.request, body=replace(call.request.body, user_text="x" * (96 * 1024))),
+        )
+        assert len(render_prompt(call, CHARTER.decode()).prompt) > capacity
+        stdout = b"actual terminal refusal stdout"
+        stderr = b"actual terminal authentication/argument refusal stderr"
+    
+        async def peer() -> None:
+            if complete:
+                pipes.input = await asyncio.to_thread(pipes.read_input)
+            else:
+                os.close(pipes.all[0])
+            os.write(pipes.all[3], stdout)
+            os.write(pipes.all[5], stderr)
+            os.close(pipes.all[3])
+            os.close(pipes.all[5])
+            await asyncio.get_running_loop().sock_sendall(
+                pipes.right, frame(terminal(status=status, reason=reason))
+            )
+    
+        async def scenario() -> None:
+            task = asyncio.create_task(peer())
+            try:
+                if not complete and status == 0 and reason == "EXITED":
+                    with pytest.raises(transport.HelperHeldError, match="complete input"):
+                        await execution.execute(call)
+                else:
+                    result = await execution.execute(call)
+                    assert isinstance(result, ExecutedCall)
+                    assert result.drained.stdout == stdout
+                    assert result.drained.stderr == stderr
+                    assert result.stop == (OutputStop.TIMEOUT if reason == "TIMEOUT" else None)
+                    if reason == "EXITED" and status == 7 << 8:
+                        assert (result.exit_code, result.signal) == (7, None)
+                    elif status == int(signal.SIGTERM):
+                        assert (result.exit_code, result.signal) == (None, int(signal.SIGTERM))
+                    else:
+                        assert result.exit_code == 0
+                    if complete:
+                        assert pipes.input == render_prompt(call, CHARTER.decode()).prompt
+                await task
+                assert pipes.session.connection.fileno() == -1
+                assert not pipes.helper._held
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_execution.py:402: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_execution.py:380: in scenario
+    await execution.execute(call)
+src/trader_safebox/attestd/execution.py:235: in execute
+    drained, receipt = await self._collect(session, call, rendered)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/execution.py:189: in _collect
+    writer.result()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12
+data = b'SYNTHETIC stored charter; not a production sbox response\n\nROLE\n\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+
+    async def _write_owned(descriptor: int, data: bytes) -> None:
+        try:
+            os.set_blocking(descriptor, False)
+            remaining = memoryview(data)
+            while remaining:
+                try:
+>                   count = os.write(descriptor, remaining)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   BrokenPipeError: [Errno 32] Broken pipe
+
+src/trader_safebox/attestd/execution.py:100: BrokenPipeError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]
+FAILED tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]
+FAILED tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]
+FAILED tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]
+4 failed, 1 passed in 1.02s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T05:14:06.096238+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63672, "steps": {"snapshot": {"exit": 0, "seconds": 17.9, "tail": "{\"files\": 1659, \"directories\": 165, \"skipped\": 0}", "files": 1659, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 1}, "deselected": 0, "failures": [{"id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]", "kind": "failed", "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8", "lines": ["E                   BrokenPipeError: [Errno 32] Broken pipe"]}, {"id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]", "kind": "failed", "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8", "lines": ["E                   BrokenPipeError: [Errno 32] Broken pipe"]}, {"id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]", "kind": "failed", "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8", "lines": ["E                   BrokenPipeError: [Errno 32] Broken pipe"]}, {"id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]", "kind": "failed", "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8", "lines": ["E                   BrokenPipeError: [Errno 32] Broken pipe"]}], "skips": {}}}}}

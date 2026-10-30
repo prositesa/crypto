@@ -1,0 +1,26 @@
+{
+  "source_sha256": "faea1a6dee627cf92aadf1e81505d46f5d8c45049afa6a1a261404b02b765e68",
+  "command": [
+    "docker",
+    "run",
+    "--rm",
+    "--network",
+    "none",
+    "--user",
+    "0:0",
+    "--read-only",
+    "--tmpfs",
+    "/tmp:rw,nosuid,nodev,size=16m",
+    "--mount",
+    "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure,target=/probe,readonly",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "trader-linux-test:c4c2f8cdce5c",
+    "-I",
+    "-B",
+    "/probe/listener_peer_probe.py"
+  ],
+  "scope": "native x86 kernel peer identity probe ONLY, no product acceptance",
+  "exit": 0,
+  "log_sha256": "a785aac4f51c8b54c9cc07f7c1ed5422f06cb1f6b022330a6d80830e4d3696c0"
+}

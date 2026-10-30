@@ -1,0 +1,75 @@
+{
+  "head": "30aaa013a802cae8d0d5fc1e223be52a5715bc1b",
+  "archive_sha256": "ea8c2f49455f719ab87b9718893de376a790a598bc89af9a542a3b2ff1111679",
+  "file_count": 1692,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-RUNNER-REPAIR-30a",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-receiver-native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-RUNNER-REPAIR-30a",
+    "--",
+    "tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 28.73146480001742,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-RUNNER-REPAIR-30a",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T05:12:55.899053+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 78212,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.3,
+        "tail": "{\"files\": 1692, \"directories\": 165, \"skipped\": 0}",
+        "files": 1692,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "2aed32df3afb20619eda4f405013de1e31e65a34c19424797e717b6d49b25990"
+}

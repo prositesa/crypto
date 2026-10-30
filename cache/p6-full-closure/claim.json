@@ -3,8 +3,8 @@
   "date": "2026-10-30",
   "owner": "ROOT Codex01a187fc-7bd0-75a0-b2c4-d07af93e2528 / win-naji",
   "scope": "WHOLE Phase 6 through verified merge, release, CCR2116 deployment and actual router acceptance",
-  "supersedes": "Kimi Phase 17 assignment only; no Phase 5 or Phases 17-20 work",
-  "canonical_checkout": "C:/Users/NSDAA/CRYPTO (main left unchanged)",
+  "supersedes": "ROOT succeeds usage-stopped Kimi on WHOLE6 by explicituser2026-10-30; then7then8, P5 remainsClaude",
+  "canonical_checkout": "C:/Users/NSDAA/CRYPTO canonicalcoordination/cache/sharedmemory; source under review on SAME existing branches",
   "branches": {
     "pr48": {
       "name": "claude/p6-attestd-runkinds",
@@ -58,19 +58,21 @@
   "priority": "Complete Phase6 first, then full7, then full8 (explicit user)",
   "handover": "User confirms Kimi is usage-limited/stopped and says no message needed; no UI/message/resume/schedule action",
   "current_heads": {
-    "PR51/p6-runner-wt": "c3bf48c0cdef386198d56e99556d5614de176b3a",
-    "PR48/claude/p6-attestd-runkinds": "bab4d02b44365a2122412cee690132f18cbed911",
-    "PR25/codex/p6-supervisor-runtime": "5f0244b1a519d09a19170e852d3a5486505756b0",
-    "helper-policy-work": "f936f4f4b256adc385b63a28576765b615f4a184"
+    "PR48": "5572034b3cd2ebf5c173030b5bb75726750785d1",
+    "PR51": "30aaa013a802cae8d0d5fc1e223be52a5715bc1b",
+    "PR25": "942bac3b036f061534f509815d65fc04120d80f4",
+    "helper": "7f99a1343ac532945f10077daf75bcc57c9e068f",
+    "CorePR31": "14e01236752f9578141b811ca886b2e59caf82a3"
   },
-  "preservation": "All4 existing worktrees clean; continue them in place. Kimi118A/B and PR25history50A/B source-bound evidence retained, current inputs still need qualification. No full cache restore or provider memory.",
+  "preservation": "All savedsource/evidence preserved and currentsteps committed/pushed; active repair WIP named in currentstatus; old118A/B/history preserved, no duplicatecache/memory checkout",
   "leases": {
-    "ROOT": "PR51 harness/supervisor + Core invocation contract dependency + coordination/gates/merge. Core source lease separately before edit.; R10 spawn_profile.py/deciders.toml and coupled brain_specs hash pins explicitly reassigned from finished R7 worker; actual attestd __main__/ExecutionPort/runner composition.",
-    "/root/p6_helper_runtime": "existing helper-policy-work worktree wf_4fe4177d-746-2: deploy/router/brain_spawn_helper.py and new brain_root_policy.py, helper/root-policy tests only; R5/R9 retained, concrete R11/R6.",
+    "ROOT": "coordination/Git/gates/integration; PR48 execution.py/test_execution.py P6-IR-03 + manifest/grants/nullable; PR25 test_brain_image.py fixtureboundary; production __main__/actualproducercomposition stillROOT",
+    "/root/p6_helper_runtime": "samehelperbranch4files active matrix+IR01+IR04 orphan cleanup/restart fixes, no otherpaths",
     "/root/p6_attestd_signin": "existing PR48 worktree wf_9d669769-6a3-9: src/trader_safebox/attestd/* and matching tests/safebox/attestd/*; brain_specs only coupled table/SUBSET hash pin lines when necessary.",
     "/root/p6_image_runtime": "existing PR25 worktree wf_9d669769-6a3-8: deploy/router image/supervisor/release files excluding brain_* helper files, scripts/container_checks.py and scripts/deploy/build_bundle.py, their deploy tests excluding helper tests; existing brain_work.py/bootstrap.py only relevant image contract.; deploy/router/.dockerignore specifically leased for necessary image copy allow-list only",
-    "/root/p6_signed_release": "PR48 existing worktree wf_9d669769-6a3-9: NEW src/trader_safebox/attestd/export.py, NEW deploy/router/brain_release.py, NEW tests/safebox/attestd/test_export.py, NEW tests/unit/deploy/test_brain_release.py; no R7/profile files. Signed export producer+IMAGE SF1 verifier/installer as ONE concrete P6/B10 bridge. ROOT integrates exact completed module into PR25 later.",
-    "/root/p6_core_invocation": "Existing PR31 codex/p9-ensemble worktree wf_2d4b76c0-7a4-1: ONLY P6-R8 trusted Core invocation context producer, L0 brain_wire/brain_records if genuinely required plus new brain_invocation, Core runtime/sys service brain and targeted tests. Reuse saved B7 fix62dedaae branch via root ordinary integration first; no B8/B9/ensemble expansion, fullP9 stays saved owner."
+    "/root/p6_signed_release": "samePR48 ONLY brain_release.py/test_brain_release.py active IR02fivecrashwindows+IR05private0700 fixes; prior newhelperadapter4files returnedROOT/frozen",
+    "/root/p6_core_invocation": "Core12+runner5 delivered/committed; idle, no activewrites",
+    "/root/p7_integrated_review": "ONE independentP6batch; firstpassOPEN5concrete findings, followup afterfinalfix/integration; no code edits"
   },
   "p8_preserved": {
     "PR": 53,
@@ -90,5 +92,13 @@
     "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
     ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55"
   },
-  "effective_scope": "AMENDMENT6, Linux-only runtime, existing Q-SI3-1/A3 vault exception unchanged; D1-D4 runtime split governs producer ownership, no bypass/live/paid/credentials/RouterOS auth."
+  "effective_scope": "AMENDMENT6, Linux-only runtime, existing Q-SI3-1/A3 vault exception unchanged; D1-D4 runtime split governs producer ownership, no bypass/live/paid/credentials/RouterOS auth.",
+  "current_worktree_status": {
+    "PR48": "M deploy/router/brain_release.py\n M src/trader_safebox/attestd/execution.py\n M tests/safebox/attestd/test_execution.py\n M tests/unit/deploy/test_brain_release.py",
+    "PR51": "",
+    "PR25": "",
+    "helper": "M deploy/router/brain_spawn_helper.py\n M tests/unit/deploy/test_brain_spawn_helper.py",
+    "CorePR31": ""
+  },
+  "review": ".cache/p6-full-closure/integrated-review-20261030.json OPEN5, native/source requalification required"
 }

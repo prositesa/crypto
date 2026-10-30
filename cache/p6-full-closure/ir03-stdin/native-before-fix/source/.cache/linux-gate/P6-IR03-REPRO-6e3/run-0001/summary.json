@@ -1,0 +1,79 @@
+{
+ "label": "P6-IR03-REPRO-6e3",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]",
+  "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]",
+  "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]",
+  "failed: attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]"
+ ],
+ "started_utc": "2026-10-30T05:14:06.096238+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63672,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.9,
+   "tail": "{\"files\": 1659, \"directories\": 165, \"skipped\": 0}",
+   "files": 1659,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[1792-EXITED-False]",
+      "kind": "failed",
+      "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+      "lines": [
+       "E                   BrokenPipeError: [Errno 32] Broken pipe"
+      ]
+     },
+     {
+      "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[15-EXITED-False]",
+      "kind": "failed",
+      "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+      "lines": [
+       "E                   BrokenPipeError: [Errno 32] Broken pipe"
+      ]
+     },
+     {
+      "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-TIMEOUT-False]",
+      "kind": "failed",
+      "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+      "lines": [
+       "E                   BrokenPipeError: [Errno 32] Broken pipe"
+      ]
+     },
+     {
+      "id": "attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success[0-EXITED-False]",
+      "kind": "failed",
+      "fingerprint": "e455eee791a8db2a5b9b5d4584fb6ca91f1334851f3fffdbb7bbb528f85fedd8",
+      "lines": [
+       "E                   BrokenPipeError: [Errno 32] Broken pipe"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

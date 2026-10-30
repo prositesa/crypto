@@ -1,0 +1,39 @@
+{
+ "label": "P6-IMAGE-REPAIR-942",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T05:13:06.067667+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 64020,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.5,
+   "tail": "{\"files\": 1583, \"directories\": 162, \"skipped\": 0}",
+   "files": 1583,
+   "directories": 162,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 28
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

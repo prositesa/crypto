@@ -1,0 +1,92 @@
+{
+  "boundary": "Malformed/partial legacy canonical pending and mismatched signedstage files remain preserved/HELD. No prefix trust, deletion, repin, HWMdrop, receipt-only readiness or unsafe object replacement. Future unique partial atomic temps remain non-authoritative retained evidence.",
+  "files": {
+    "deploy/router/brain_release.py": {
+      "added_functions": [
+        "_private_directory",
+        "_protected_fd",
+        "_same_inode",
+        "_same_entry",
+        "_owned_at",
+        "_private_transition",
+        "_publish_owned",
+        "_current_link",
+        "_validate_current_proof",
+        "_stage_expected",
+        "_stage_rows",
+        "_stage_file",
+        "_prepare_stage",
+        "_quarantine_stage"
+      ],
+      "changed_old_functions": [
+        "_activate",
+        "_atomic_private",
+        "_installed",
+        "_pin_and_sequence",
+        "load_verified_release"
+      ],
+      "sha256": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb"
+    },
+    "tests/unit/deploy/test_brain_release.py": {
+      "added_functions": [
+        "test_recovery_identity_fence_refuses_replaced_name_without_overwriting",
+        "test_recovery_private_transition_never_repins_or_drops_highwater",
+        "test_root_recovery_command_refuses_official_nonroot_before_files",
+        "_root_snapshot",
+        "_RootCase",
+        "_must_hold",
+        "_ReachedExportError",
+        "_root_export_stop",
+        "_root_pin_controls",
+        "_root_pin_negatives",
+        "_root_activation_controls",
+        "_root_activation_negatives",
+        "_root_receipt_controls",
+        "_root_stage_controls",
+        "_root_stage_negatives",
+        "_root_recovery_controls"
+      ],
+      "changed_old_functions": [],
+      "sha256": "c23821c5b7b4f0d7d4a1e3265164c695d7e9c43c69c4685523ddae66e02b9b19"
+    }
+  },
+  "findings": [
+    "P6-IR-02 MAJOR",
+    "P6-IR-05 BLOCKER"
+  ],
+  "native": "UNRUN; ROOT only",
+  "new_official_UID1000_selectors": [
+    "test_recovery_identity_fence_refuses_replaced_name_without_overwriting",
+    "test_recovery_private_transition_never_repins_or_drops_highwater",
+    "test_root_recovery_command_refuses_official_nonroot_before_files"
+  ],
+  "old_test_functions_AST": "ALL_EXACT; original82 native evidence NOT replayed or upgraded here; ROOT qualifies affected input scope",
+  "repair": {
+    "IR02": "Validate finalpin/HWM first; exact legacy canonical pending finish with nofollow/root/inode fences; unique future atomic temp names preserve partial leftovers; current exactrelative sv and actual signedslot/projection/receipt validation; receiptrefresh uses same safe publisher; safe legacy partialstage quarantined wholeoriginalinode plus bounded identity/digests then rebuilt ONLY from verifiedsnapshot; never import/reuse partialvenv",
+    "IR05": "TRUST_ROOT ancestry only accepts intended root0700 alongside root0711/0755; public _root_directory AST unchanged; actual IMAGE root0700 layout reaches load_verified_release export boundary under real root lock in supplemental control"
+  },
+  "static": {
+    "AST": "PASS",
+    "mypy": {
+      "exit_code": 0,
+      "follow_imports": "silent",
+      "stdout": "Success: no issues found in 2 source files"
+    },
+    "reserved_literal_pytest_request": "ABSENT",
+    "ruff_check": {
+      "exit_code": 0,
+      "stdout": "All checks passed!"
+    },
+    "ruff_format_check": {
+      "exit_code": 0,
+      "stdout": "2 files already formatted"
+    }
+  },
+  "status": "SOURCE_READY_STATIC_ONLY",
+  "supplemental_root": {
+    "command": "python -I -m tests.unit.deploy.test_brain_release --root-recovery",
+    "expected_controls": 26,
+    "limits": "Real root filesystem/custody + actual RFC8032 Ed25519/OpenSSL; no offline venvbuild/full load/router/wholephase claim; all synthetic original bytes and quarantine records retained under unique /run/trader-brain-release-recovery-*",
+    "status": "UNRUN"
+  }
+}

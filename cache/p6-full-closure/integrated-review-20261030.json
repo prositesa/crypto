@@ -1,0 +1,54 @@
+{
+  "status": "OPEN",
+  "reviewer": "/root/p7_integrated_review (independent P6 batch)",
+  "owner": "ROOT01a187fc / win-naji",
+  "issues": [
+    {
+      "id": "P6-IR-01",
+      "severity": "BLOCKER",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "finding": "deletion error skips UID sweep",
+      "owner": "p6_helper_runtime",
+      "reviewed_source_sha256": "f05e086eef5b19b471205bc1581003962fd5758b7149489afb3b8b79896633a7",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_REVIEW_PENDING"
+    },
+    {
+      "id": "P6-IR-02",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_release.py",
+      "finding": "fixed pending/staging residue blocks same signed generation restart",
+      "owner": "p6_signed_release",
+      "reviewed_source_sha256": "4e0bd24fa5572db0027a9196c370488fe1795f05bb244d4fd2da3a3b7a695f84",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_REVIEW_PENDING"
+    },
+    {
+      "id": "P6-IR-03",
+      "severity": "MAJOR",
+      "path": "src/trader_safebox/attestd/execution.py",
+      "finding": "early closed stdin loses real failure outputs/receipt",
+      "owner": "ROOT01a187fc",
+      "reviewed_source_sha256": "622ec67cc9b68b979ddfa2fdd11075864daf875c10efbf83cd7b28b00af14cb5",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_REVIEW_PENDING"
+    },
+    {
+      "id": "P6-IR-04",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "finding": "worker/daemon restart leaves escaped dedicated UID descendants until next call",
+      "owner": "p6_helper_runtime",
+      "reviewed_source_sha256": "f05e086eef5b19b471205bc1581003962fd5758b7149489afb3b8b79896633a7",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_REVIEW_PENDING"
+    },
+    {
+      "id": "P6-IR-05",
+      "severity": "BLOCKER",
+      "path": "deploy/router/brain_release.py",
+      "finding": "loader rejects actual protected root0700 IMAGE trust ancestry",
+      "owner": "p6_signed_release",
+      "reviewed_source_sha256": "4e0bd24fa5572db0027a9196c370488fe1795f05bb244d4fd2da3a3b7a695f84",
+      "status": "REPAIR_IN_PROGRESS_NATIVE_AND_REVIEW_PENDING"
+    }
+  ],
+  "whole_phase6": "OPEN",
+  "no_source_acceptance_inferred_from_focused_passes": true
+}

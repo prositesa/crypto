@@ -1,0 +1,75 @@
+{
+  "head": "942bac3b036f061534f509815d65fc04120d80f4",
+  "archive_sha256": "87b26abb83f3d9e08bb1e6e3edd3f9c65b4cc63e50411e7337bdf76d6f5affc8",
+  "file_count": 1583,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMAGE-REPAIR-942",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IMAGE-REPAIR-942",
+    "--",
+    "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 25.50778819998959,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-REPAIR-942",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T05:13:06.067667+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 64020,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.5,
+        "tail": "{\"files\": 1583, \"directories\": 162, \"skipped\": 0}",
+        "files": 1583,
+        "directories": 162,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 28
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "91360bb998c0cd9d22cbb839b61e2725a3afc7b1aa2835c62906fb25ad052a33"
+}

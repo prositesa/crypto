@@ -235,6 +235,17 @@ and ask for access to the existing source, rather than claiming automatic contin
   the Windows build `C:\Windows\System32\OpenSSH\ssh.exe` (and `scp.exe`); Git Bash's own `ssh`
   cannot reach that agent and answers "Permission denied (publickey)". `sync_state.py` picks the
   Windows build itself. Never remove the passphrase, copy, print or move the private key.
+- Testing on the router (every assistant, user 2026-10-29/30; readme-answers "Tests on the router itself, never
+  emulated"): NEVER run emulated arm64 tests on the laptop. Target-hardware tests of every phase run natively in
+  the throwaway test container `trader-test` on the router: SSH `trader@172.31.0.3` with the Windows OpenSSH build
+  (same agent key as above), aarch64, 16 cores, Python 3.14.8, its own empty `/data`, memory-max 6 GiB,
+  `start-on-boot=no`. Run legs only through `scripts/linux_gate.py router-pytest --leg A|B -- <paths>` and
+  `router-gate` (PR #50, branch `claude/router-test-runner`, until it is merged): it copies a snapshot of tracked
+  files, uses a cached venv under `/data/test-venv`, holds one lock (one run at a time), judges strictly and always
+  removes its run directory. NEVER run tests in the product container `trader-vps` (172.31.0.2: market recordings
+  and archive live there); the runner refuses it. If `trader-test` is stopped (after a router reboot), ask the user
+  to run `/container/start trader-test`; RouterOS changes are always his act. The laptop's native x86_64 Docker
+  legs stay as the fast development check.
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
   Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.
   The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`

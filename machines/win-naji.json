@@ -144,6 +144,7 @@
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-5",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-6",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-7",
+  "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-8",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-1",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-2",
   "sync-backup/win-naji/worktree-wf_e896ab1d-cf7-3",
@@ -14295,6 +14296,11 @@
    "bytes": 1126400,
    "path": "cache/claude-85437152/p7-p10/pt/vr2-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/claude-85437152/r4/E11-b-review/legB-mutants.log",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -100992,14 +100998,19 @@
    "reason": "possible secret (secret assignment)"
   },
   {
-   "bytes": 829,
-   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-JSON-ARM-921-result.json",
+   "bytes": 0,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-ARTIFACT-GATE-921.log",
    "reason": "ChangedWhileReadingError"
   },
   {
-   "bytes": 0,
+   "bytes": 3004,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-JSON-ARM-921-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2027,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-JSON-ARM-921.log",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 63116831,
@@ -101452,9 +101463,19 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 0,
+   "bytes": 1729,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/.cache/linux-gate/P8-JSON-ARM-921/run-0001/router-pytest-B.log",
-   "reason": "ChangedWhileReadingError"
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1055,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/.cache/linux-gate/P8-JSON-ARM-921/run-0001/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1571,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/.cache/linux-gate/P8-JSON-ARM-921/run-0001/summary.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 7258,
@@ -137065,23 +137086,16 @@
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 87644,
-   "path": "wip/p5-r5-fix/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
   }
  ],
  "wip_refs": [
   "sync-wip/win-naji/claude/preserve-lanes-20261023",
-  "sync-wip/win-naji/codex/p8-gemini-provider",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
-  "sync-wip/win-naji/p5-r5-fix",
-  "sync-wip/win-naji/work-e11b",
+  "sync-wip/win-naji/wf_cdbf6774-8c9-8",
   "sync-wip/win-naji/work-p5e2e3"
  ],
  "worktrees": [
@@ -137123,8 +137137,8 @@
   },
   {
    "branch": "codex/p8-gemini-provider",
-   "commit": "bac286a03f21a707cffd7e2fd5207583d6a446e1",
-   "dirty": true,
+   "commit": "921eef3db0e2a0bd03dbb6ed30765680ac6648de",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini\\CRYPTO"
   },
   {
@@ -137717,8 +137731,8 @@
   },
   {
    "branch": "p5-r5-fix",
-   "commit": "d41d1cf77309549b1a68ffbc147512a13294e9f5",
-   "dirty": true,
+   "commit": "bd1b44d6ca272b94e18d00c77abb5c1691cd7bd8",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7579af57-5ed-1"
   },
   {
@@ -137826,7 +137840,7 @@
   {
    "branch": "work-e11b",
    "commit": "dc469608e02736716d84c4c6619f8ef6e3a3bb12",
-   "dirty": true,
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cdbf6774-8c9-5"
   },
   {
@@ -137840,6 +137854,12 @@
    "commit": "060b76312c753991d06cbca19ee7ff7ce72e8f2e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cdbf6774-8c9-7"
+  },
+  {
+   "branch": "",
+   "commit": "dc469608e02736716d84c4c6619f8ef6e3a3bb12",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cdbf6774-8c9-8"
   },
   {
    "branch": "si5-gate-work",

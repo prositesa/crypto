@@ -1,0 +1,110 @@
+{
+  "UTF8_LF": true,
+  "all_existing_tests_unedited": true,
+  "causal_protocol": [
+    "Create actual durable BrainJournal ACCOUNT_ADD/SIGNIN_START records using retained unit builders; close it before process fork.",
+    "Publisher child reopens same real journal, constructs new publisher, invokes genuine publish_login; actual os.link executes, directory fsync completes, pipe emits L and blocks before production unlink.",
+    "Parent snapshots real target and private temp inode/link/mode/uid/gid/raw SHA; real SIGKILL + waitpid proves signal9. Both names must be same inode/nlink2 at L; no finally is simulated.",
+    "Distinct restarted child reopens same durable BrainJournal and constructs a fresh publisher. Positive requests exact valid old-session retirement then explicitly appends a NEW fixture HUMAN signin admin act/mints actual new SID before later publish.",
+    "Positive expects RETIRED_AND_PUBLISHED/exit0. Old source should reveal actual refusal; test does not assert or label failure as success.",
+    "Three guards wrong-session/foreign legacy-looking alias/corrupt digest must refuse retirement AND new explicit-intent replacement by another fresh publisher while preserving every file snapshot."
+  ],
+  "claim": "f65c54d6b",
+  "credential_reads": 0,
+  "declared_cases": 4,
+  "docker_runs": 0,
+  "fixture_scope": "Retained files fixture uses actual native test uid/gid and real stat/fsync/flock/files; directory policy, IdentityData, ManualClock and runner/admin inputs are explicitly unit DATA. No fake uid/stat, no Core1001/RO/P0, no delivery/signin/credential/READY claim.",
+  "future_hook_scope": "Only _child_publish syscall hook may later retarget after separate claim to actual atomic rename boundary and emit S. Existing S assertions require singlelink/no temp, while unchanged payload, SIGKILL, distinct restart and all positive/guard oracles remain. Legacy alias data must stay HELD; no automatic alias cleanup/adoption.",
+  "git_docs_MF_grants_writes": 0,
+  "guard_qualification_limit": "On old link source, nlink2 may mask deeper wrong-session/corrupt decoder checks. Guards must run again on actual atomic source to qualify their unmasked predicates; no stronger baseline claim is made.",
+  "literal_parameter_selectors": [
+    "tests/unit/service/test_brain_context_crash.py::test_login_crash_restart_preserves_guarded_permit_and_refuses_replacement[wrong-session]",
+    "tests/unit/service/test_brain_context_crash.py::test_login_crash_restart_preserves_guarded_permit_and_refuses_replacement[foreign-alias]",
+    "tests/unit/service/test_brain_context_crash.py::test_login_crash_restart_preserves_guarded_permit_and_refuses_replacement[corrupt]"
+  ],
+  "literal_selectors": [
+    "tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session",
+    "tests/unit/service/test_brain_context_crash.py::test_login_crash_restart_preserves_guarded_permit_and_refuses_replacement"
+  ],
+  "native_command_scope": "Only new test file, 1 exact-retirement positive +3 guard controls. ROOT performs actual first native baseline on source0edda before any production fix.",
+  "native_runs": 0,
+  "old_test_writes": 0,
+  "ownership_sha256": "f336b9e0d28b7f1b53681ffdc4b304937ac4c77ddd2caf7c6e017ce53ebd53ba",
+  "production_preimage": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\production-0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442.py",
+  "production_source_held": true,
+  "production_writes": 0,
+  "proof_fields": [
+    "publisher_pid",
+    "raw_wait_status",
+    "fence",
+    "actual_uid",
+    "actual_gid",
+    "files_after_kill",
+    "old_session_id",
+    "account_add_record_hash",
+    "signin_admin_record_hash",
+    "mint_tip",
+    "restart_pid/exit/outcome",
+    "directory_profile"
+  ],
+  "proof_output": "Each case writes tmp_path/ir14-synthetic-proof.json and prints IR14_CAUSAL_PROOF compactJSON before its final oracle, so ROOT native raw log retains actual failure/kill/lineage facts.",
+  "provider_calls": 0,
+  "readonly_input_sha256": {
+    "src/trader/agent/brain/accounts.py": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader/sys/service/brain_account_context.py": "0edda17722319716a16241e1cbc83e88def0c8fb7fbee3248406ee3282120442",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "tests/unit/brain/record_builders.py": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_invocation_runtime.py": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34",
+    "tests/unit/brain/test_runtime.py": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+    "tests/unit/service/test_brain_account_context.py": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707"
+  },
+  "reserved_request_parametrize_absent": true,
+  "source": "tests/unit/service/test_brain_context_crash.py",
+  "source_and_inputs_held_during_static": true,
+  "source_sha256": "7730c5adbaf025eb7290f52d2b83c4b07884183c094b1466a3e40ffc0d3c4407",
+  "state": "TEST_ONLY_STATIC_READY_NATIVE_UNRUN_NO_CAUSAL_PROOF_YET",
+  "static_checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/service/test_brain_context_crash.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "tests/unit/service/test_brain_context_crash.py",
+        "--output-format",
+        "concise"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\mypy",
+        "tests/unit/service/test_brain_context_crash.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 1 source file\n"
+    }
+  ]
+}

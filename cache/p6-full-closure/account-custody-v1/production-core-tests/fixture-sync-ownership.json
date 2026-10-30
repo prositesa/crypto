@@ -1,0 +1,7 @@
+{
+  "owner": "ROOT01a187fc / coreworker / win-naji",
+  "test_only": "tests/unit/service/test_brain_account_production.py",
+  "only_function": "test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+  "scope": "Actual firstnew productionB41PASS2FAIL2f829c preserved. FsyncWitness hooked os.fsync but real BrainJournal owns captured module _sync=os.fsync alias; hook the actual journal _sync too, preserving real original fsync call and ALLcurrent assertions/payloads/parametrization/production source. Onlynew import plus one monkeypatch binding within named test; no global fake successful fsync.",
+  "before_sha256": "b6625f372d36c55990fd18248ce63803e09ee828e7b71c8c392c6f749f11e9f0"
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_brain_context_crash.py"
+    ],
+    "returncode": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/service/test_brain_context_crash.py",
+      "--output-format",
+      "concise"
+    ],
+    "returncode": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\mypy",
+      "tests/unit/service/test_brain_context_crash.py"
+    ],
+    "returncode": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

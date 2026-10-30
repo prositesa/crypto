@@ -1,0 +1,268 @@
+{
+ "label": "P6-NATIVE-COMPOSITION-976",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_control_worker.py::test_actual_unix_wrong_uid_is_refused_by_the_same_kernel_guard",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "77471d864a542f73491345a5a642ee3e889e3d26173b640e712ffac0cfb48677",
+   "lines": [
+    "E               OSError: AF_UNIX path too long"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_runner_startup_controls.py::test_actual_unix_failure_close_delivers_eof_and_never_claims_helper_cleanup",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "77471d864a542f73491345a5a642ee3e889e3d26173b640e712ffac0cfb48677",
+   "lines": [
+    "E               OSError: AF_UNIX path too long"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "39aef4fbb454c57fa959833c663e16ba892d102a9b32c49d5d42ee98b59e2420",
+   "lines": [
+    "E           trader.config.errors.ConfigError: CONTRADICTION paths.run_dir: the Unix socket path and its NUL must fit 108 bytes of sun_path (unix(7))"
+   ]
+  }
+ ]
+}

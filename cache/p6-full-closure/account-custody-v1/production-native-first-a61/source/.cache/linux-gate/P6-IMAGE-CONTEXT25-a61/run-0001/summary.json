@@ -1,0 +1,39 @@
+{
+ "label": "P6-IMAGE-CONTEXT25-a61",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T16:29:57.382855+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 64044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.6,
+   "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}",
+   "files": 1963,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 52
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

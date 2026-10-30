@@ -1,0 +1,139 @@
+{
+  "head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+  "archive_sha256": "3f5e752ddc3f21515f250823715dcebe4f4c1271389c96074613dc462c583763",
+  "file_count": 1963,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-PRODUCTION-NEW-a61",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read",
+    "tests/unit/deploy/test_brain_account_composition.py::test_native_probe_denial_stays_held_without_a_domain_or_clock_fallback",
+    "tests/unit/deploy/test_brain_account_composition.py::test_missing_protected_probe_refuses_factory_before_release_or_listener",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_has_no_caller_authority_override",
+    "tests/unit/deploy/test_brain_account_composition.py::test_real_wrong_uid_cannot_load_a_production_clock_owner",
+    "tests/unit/deploy/test_brain_account_composition.py::test_real_file_custody_is_required_before_factory_code_bytes_are_read",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once",
+    "tests/safebox/attestd/test_production_inputs.py::test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready",
+    "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-native-first-a61\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-PRODUCTION-NEW-a61",
+    "--",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read",
+    "tests/unit/deploy/test_brain_account_composition.py::test_native_probe_denial_stays_held_without_a_domain_or_clock_fallback",
+    "tests/unit/deploy/test_brain_account_composition.py::test_missing_protected_probe_refuses_factory_before_release_or_listener",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_has_no_caller_authority_override",
+    "tests/unit/deploy/test_brain_account_composition.py::test_real_wrong_uid_cannot_load_a_production_clock_owner",
+    "tests/unit/deploy/test_brain_account_composition.py::test_real_file_custody_is_required_before_factory_code_bytes_are_read",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once",
+    "tests/safebox/attestd/test_production_inputs.py::test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready",
+    "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 50.86013939999975,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-PRODUCTION-NEW-a61",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]"
+    ],
+    "started_utc": "2026-10-30T16:25:56.429518+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 155408,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 26.6,
+        "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}",
+        "files": 1963,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 16.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 41
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+              "kind": "failed",
+              "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+              "lines": [
+                "E       IndexError: list index out of range"
+              ]
+            },
+            {
+              "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+              "kind": "failed",
+              "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+              "lines": [
+                "E       IndexError: list index out of range"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "2f829cb7d194bbdf95691136cd5d2b07ebd43c937a026f7b0b218baf49805459"
+}

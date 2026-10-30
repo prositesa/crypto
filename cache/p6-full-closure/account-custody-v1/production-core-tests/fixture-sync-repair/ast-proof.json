@@ -1,0 +1,13 @@
+{
+  "UTF8LF_stdin_format_idempotent": true,
+  "actual_sync_once": "FsyncWitness.__init__ / sync unchanged AST; constructor captures original os.fsync before hooks, hook calls that exact original once; journal captured alias and os.fsync each route directly to same witness, never chained through each other",
+  "all_asserts_exact": 69,
+  "all_other_functions_helpers_classes_payloads_parameters_decorators_exact": true,
+  "literal_cases": 2,
+  "module_AST_exact_after_removing_one_import_and_one_owned_binding": true,
+  "reserved_request_absent": true,
+  "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+  "source_bytes": 18844,
+  "source_preimage_sha256": "b6625f372d36c55990fd18248ce63803e09ee828e7b71c8c392c6f749f11e9f0",
+  "source_sha256": "21fd41e3222d20d00992c2828343e2ffbaecf1ca28b80e53556e75a9a4e7e103"
+}

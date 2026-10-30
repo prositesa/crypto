@@ -1,0 +1,93 @@
+{
+  "head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+  "archive_sha256": "3f5e752ddc3f21515f250823715dcebe4f4c1271389c96074613dc462c583763",
+  "file_count": 1963,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-SBOX-CLOCK-AFFECTED-a61",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_accounts.py::test_data_call_binds_exact_raw6_and_prospective_home_without_claiming_custody",
+    "tests/safebox/attestd/test_accounts.py::test_data_login_exact12_is_staging_not_cli_session_ttl",
+    "tests/safebox/attestd/test_accounts.py::test_data_field_lineage_and_clock_mismatch_refused",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_context_change_after_connect_sends_zero_actual_socket_bytes",
+    "tests/safebox/attestd/test_accounts.py::test_private_v2_encoder_contains_only_bound_metadata_and_no_home_override",
+    "tests/safebox/attestd/test_accounts.py::test_missing_owner_holds_before_charter_or_helper_sideeffects",
+    "tests/safebox/attestd/test_accounts.py::test_version_installation_request_stays_unbound_and_status_is_held",
+    "tests/safebox/attestd/test_accounts.py::test_identity_data_cannot_pass_a_reversed_or_outside_owned_clock_bracket",
+    "tests/safebox/attestd/test_accounts.py::test_missing_native_identity_owner_is_held_instead_of_accepting_assumed_namespace",
+    "tests/safebox/attestd/test_accounts.py::test_constructed_or_mutated_binding_has_no_context_override_authority"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-native-first-a61\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SBOX-CLOCK-AFFECTED-a61",
+    "--",
+    "tests/safebox/attestd/test_accounts.py::test_data_call_binds_exact_raw6_and_prospective_home_without_claiming_custody",
+    "tests/safebox/attestd/test_accounts.py::test_data_login_exact12_is_staging_not_cli_session_ttl",
+    "tests/safebox/attestd/test_accounts.py::test_data_field_lineage_and_clock_mismatch_refused",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_context_change_after_connect_sends_zero_actual_socket_bytes",
+    "tests/safebox/attestd/test_accounts.py::test_private_v2_encoder_contains_only_bound_metadata_and_no_home_override",
+    "tests/safebox/attestd/test_accounts.py::test_missing_owner_holds_before_charter_or_helper_sideeffects",
+    "tests/safebox/attestd/test_accounts.py::test_version_installation_request_stays_unbound_and_status_is_held",
+    "tests/safebox/attestd/test_accounts.py::test_identity_data_cannot_pass_a_reversed_or_outside_owned_clock_bracket",
+    "tests/safebox/attestd/test_accounts.py::test_missing_native_identity_owner_is_held_instead_of_accepting_assumed_namespace",
+    "tests/safebox/attestd/test_accounts.py::test_constructed_or_mutated_binding_has_no_context_override_authority"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 29.076735400012694,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SBOX-CLOCK-AFFECTED-a61",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T16:30:33.128583+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63752,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.7,
+        "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}",
+        "files": 1963,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 35
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "fb89c4a61ad8baa43405a90374003b6d87471282eb86ca0cd82602de5fc223bd"
+}

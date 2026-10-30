@@ -1,0 +1,61 @@
+{
+ "label": "P6-PRODUCTION-NEW-a61",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+  "failed: tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]"
+ ],
+ "started_utc": "2026-10-30T16:25:56.429518+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 155408,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 26.6,
+   "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}",
+   "files": 1963,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 16.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 41
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+       "E       IndexError: list index out of range"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "kind": "failed",
+      "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c",
+      "lines": [
+       "E       IndexError: list index out of range"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

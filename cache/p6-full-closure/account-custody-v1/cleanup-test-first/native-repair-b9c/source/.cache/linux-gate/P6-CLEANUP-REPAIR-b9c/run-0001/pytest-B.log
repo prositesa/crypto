@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal
+......                                                                   [100%]
+6 passed in 5.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T16:21:11.335629+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143476, "steps": {"snapshot": {"exit": 0, "seconds": 21.5, "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}", "files": 1959, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 7.8, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 6}, "deselected": 0, "failures": [], "skips": {}}}}}

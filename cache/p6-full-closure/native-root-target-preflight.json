@@ -1,0 +1,268 @@
+{
+  "AGENTS_canonical_sha256": "c47fc485b28f9238df94aa99bc2c286bde1ba9339c5ea179a2b71612b1b91de6",
+  "acceptance_separation": {
+    "existing_current_result": "No Root/native UID1001/1120/RO/P0/target acceptance inferred. No new native test was run. Root full5/6 acceptance stays OPEN.",
+    "not_cross_container_P0": "A single-container UID proof cannot establish real CoreRW/attestdRO/IMAGErootRO mounts, cross-container UID maps/pid namespaces/native device-inode parity, network isolation or P0. Those require separately reviewed throwaway container/mount setup by user, actual native qualification and no added capability assumption.",
+    "same_container_possible_after_real_bootstrap": "Real kernel setresuid0/1001/1120 and SO_PEERCRED/listener/native proc/HOME custody in throwaway trader-test only. No production credentials/provider calls."
+  },
+  "existing_official_router": {
+    "active_target_run": "UNKNOWN from this read-only source audit. Parent states prior BUSY engine run likely done; no lock probing or new run performed. Current source WIP is independently a reason not to run yet.",
+    "allowed_frontdoors": [
+      "scripts/linux_gate.py router-pytest --leg A|B -- <literal selectors>",
+      "scripts/linux_gate.py router-gate --label <validatedlabel>"
+    ],
+    "cleanup": "Host _router_run fetches result and invokes router-clean in finally; stop_group TERM/KILL +pidfd wait; ordinary UID1000 cannot necessarily signal/remove Root-owned children/state, so a Root bridge must own cancel/kill/reap/fixture cleanup and retain the same lock until done.",
+    "native_uid": 1000,
+    "one_lock": "RouterLock .runner.lock flock, inheritedFD across child parts; live process-group/start-time owner record prevents stale-lock theft. Busy exit75 must remain refusal; Root extensions must not create another lock lane.",
+    "protected_paths": [
+      "/data/tape",
+      "/data/archive",
+      "/data/recorder",
+      "/data/ollama",
+      "/data/selftest"
+    ],
+    "root_refusal": "router_inner_main explicitly rejects os.getuid()!=1000; router_child_argv directly invokes cached nonroot venv/python inner without uid_fixture_spec/root wrapper.",
+    "snapshot": "Tracked+nonignored untracked regular source files, secret/pruned/path filters, deterministic gzip tar; job.json has filecount+venv lockkey. check_unpacked checks exact regular file count, not per-file cryptographic source identity. Root privilege MUST NOT treat this count as authority or execute mutable UID1000-owned source/venv as Root.",
+    "source_functions": {
+      "RouterLock": {
+        "first_line": 2004,
+        "last_line": 2045
+      },
+      "_router_job": {
+        "first_line": 2221,
+        "last_line": 2248
+      },
+      "_router_run": {
+        "first_line": 2691,
+        "last_line": 2733
+      },
+      "_run_parts": {
+        "first_line": 2191,
+        "last_line": 2218
+      },
+      "router_child_argv": {
+        "first_line": 2142,
+        "last_line": 2150
+      },
+      "router_inner_main": {
+        "first_line": 2251,
+        "last_line": 2298
+      },
+      "router_main": {
+        "first_line": 2751,
+        "last_line": 2799
+      },
+      "snapshot_refusal": {
+        "first_line": 2559,
+        "last_line": 2572
+      },
+      "target_problems": {
+        "first_line": 2122,
+        "last_line": 2130
+      },
+      "this_target_problems": {
+        "first_line": 2133,
+        "last_line": 2136
+      },
+      "write_pack": {
+        "first_line": 2586,
+        "last_line": 2626
+      }
+    },
+    "target": "trader@172.31.0.3 / hostname trader-test / aarch64 / /usr/local/bin/python3.14",
+    "target_guards": "Both host target_command/check_target and router this_target_problems refuse wrong hostname and any lexisting protected product path.",
+    "write_roots": [
+      "/data/test-runs",
+      "/data/test-venv"
+    ]
+  },
+  "existing_root_controls_for_closed_reuse": [
+    {
+      "args": [
+        "--root-native-clock",
+        "peer|exit|wrong-uid"
+      ],
+      "path": "tests/unit/deploy/test_brain_clock_probe.py",
+      "scope": "Actual Root native observer and childUID1120/foreign1000; needs fixed protected coordinator, actual native rights. Current official router argv cannot dispatch these standalone modes."
+    },
+    {
+      "args": [
+        "--root-native-account-homes",
+        "catalog|custody|replay|crash|rw-context"
+      ],
+      "path": "tests/unit/deploy/test_brain_account_homes.py",
+      "scope": "Actual Root catalog/UID/home/one-shot state; rw-context is a refusal control, not an accepted real RO export."
+    },
+    {
+      "args": [
+        "--root-listener"
+      ],
+      "path": "tests/safebox/attestd/test_runtime.py",
+      "scope": "Actual root-preboundfd3 then UID1120/GID1120/supp1110 setpriv/probe; listener custody only, not release/charter/approval/account readiness."
+    },
+    {
+      "args": [
+        "--prepare-export",
+        "NEW_DIR"
+      ],
+      "path": "tests/unit/deploy/test_brain_offline_release.py",
+      "scope": "Separate actual package+locked wheels exporter preparation; --root-offline requires genuinely RO export/wheels and own verified Root install. Not automatically eligible as a UID-broker test."
+    }
+  ],
+  "existing_sender_broker": {
+    "actual_root_bootstrap_exists": true,
+    "bootstrap_argv": "Exactly /opt/venv/bin/python -I /src/scripts/linux_gate.py inner [--leg=A|B pytest or arm64]. This rejects current router /data/test-venv/... and per-run source paths unchanged.",
+    "bounds": {
+      "child_seconds": 30,
+      "children": 16,
+      "control_bytes_max": 196608,
+      "lifetime_seconds_max": 11100,
+      "lifetime_seconds_min": 30,
+      "send_bytes_max": 131080,
+      "total_delay_ms_max": 4000
+    },
+    "closed_request_fields": [
+      "uid",
+      "address",
+      "data",
+      "later",
+      "before_ms",
+      "finish_write"
+    ],
+    "control": "/scratch/si5-uid-fixture/control.sock; parent root:1000/0710; socket1000:1000/0600/nlink1; client requires SO_PEERCRED Root0, broker requires UID/GID1000 and positive PID.",
+    "deployed_router_root_entrypoint_exists": false,
+    "docker_owner": "linux_gate.uid_fixture_spec launches container user0:0, fixture bootstrap permanently drops actual inner command to uid/gid1000 and no supplementary groups.",
+    "fixed_UIDs": [
+      0,
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1012,
+      1120,
+      1131,
+      1139,
+      1201,
+      1206,
+      1210,
+      1214,
+      1221,
+      1226,
+      65534
+    ],
+    "not_capable": [
+      "No general command/executable/environment/path API",
+      "No listener/server or nonce-dependent CLOCK response",
+      "No Root fixture code execution or Root-owned HOME/catalog/release provisioning",
+      "No UID1101..1109 sender entries",
+      "No RO bind mounts or real cross-container UID-map proof"
+    ],
+    "path": "scripts/linux_uid_peer_fixture.py",
+    "reusable": "Real kernel peer UID0/1001/1120 sender observations and finite fork/drop/reap/control-custody patterns.",
+    "source_functions": {
+      "_control_listener": {
+        "first_line": 346,
+        "last_line": 371
+      },
+      "_sender": {
+        "first_line": 267,
+        "last_line": 299
+      },
+      "bootstrap": {
+        "first_line": 416,
+        "last_line": 444
+      },
+      "serve": {
+        "first_line": 374,
+        "last_line": 405
+      },
+      "start_sender": {
+        "first_line": 215,
+        "last_line": 256
+      },
+      "validate_command": {
+        "first_line": 408,
+        "last_line": 413
+      },
+      "validate_plan": {
+        "first_line": 118,
+        "last_line": 139
+      }
+    },
+    "target_pattern": "abstract NUL+si5-peer-32lowerhex only"
+  },
+  "format": "p6.native-root-target-readonly-preflight.v1",
+  "next": "Root coordinates lease with original runner owner, chooses/reviews the narrow closed dispatcher and trusted artifact dependency, builds concrete reviewable launch capsule, then obtains the single required user Root start. Until then only existing nonroot official router checks on clean frozen source are possible.",
+  "read_only_revision_note": "Proposal clarified private/public source access and Root result write boundaries before handoff; no implementation or execution occurred.",
+  "root_access_source_facts": {
+    "correction": "deploy/router/Dockerfile has no USER trader directive: its ENTRYPOINT is Root PID1 by image default; SSH sessions are trader UID1000. scripts/linux-runner.Dockerfile separately uses USER1000:1000 and Docker gate explicitly overrides only its broker bootstrap to0:0.",
+    "existing_caps_only": "No new capability requested/proposed. Actual Root UID map/CapEff/cross-UID proc access/openat2 support remain unmeasured here. Permission/syscall/mapping failures must stay HELD; Root UID alone does not prove access.",
+    "image_source_root_entrypoint": "deploy/router/entrypoint.sh -> /usr/local/sbin/trader-vps-entrypoint runs as Root PID1 and supervises product services/sshd; it exposes no native test-job broker/launcher.",
+    "no_root_ssh": "Root password locked, no sudo package, setuid/setgid bits removed, sshd PermitRootLogin no/AllowUsers trader deploy.",
+    "target_image_not_inferred": "Current source Dockerfile labels0.2.1; AGENTS target image is0.1.2. No assertion that current source entrypoint/helper modules are installed in trader-test."
+  },
+  "runner_current_owner": {
+    "PR52_qualification": "Handoff identifies PR52 as p5-e11-engine, not router-runner ownership. Parent reports merged5edc; the earlier official test attempt BUSY PR52 is a lock-holder label, not evidence of Root capability. No Git/network verification performed.",
+    "handoff_reference": "docs/HANDOFF.md lines69-73: PR50 verified merged main d23fc1043, explicitly known missing Root/UID broker in trader-test. This is retained source evidence, not a new GitHub query.",
+    "historical_checkout": "wf_8850f92b-d08 (retarget note); historical earlier wf_a61c7dd6-24d. No checkout created/used by this worker.",
+    "new_source_lease": "NONE to this worker. Any runner/broker extension needs Root central claim coordinated with existing runner owner before edits.",
+    "owner": "Claude85437152 / win-naji",
+    "source_lane": "claude/router-test-runner, PR50"
+  },
+  "scope": "Same5/6 blocking native test prerequisite only. No source/runner/docs/Git/native/SSH/RouterOS/capability/credential action executed. Only this ignored canonical evidence file is written.",
+  "smallest_safe_proposal_NOT_IMPLEMENTED": {
+    "artifact_status": "NONE of these launch artifacts/code exist or are authorized by this preflight. Before asking user, Root must build/review/freeze exact bytes/hash and all caller-visible commands; no placeholder command should be executed.",
+    "cancellation_and_cleanup": "Root dispatcher owns only its unreaped/pidfd-bound children and per-run private fixture paths. UID1000 runner CANCEL/EOF is not success; Root TERM/KILL/reap and known-inode cleanup must complete before lock/reply. No arbitrary PID/path stop API. Unknown/failed cleanup remains RED/HELD and blocks next run; preserve original diagnostics/manifest and return actual wait/cleanup status.",
+    "closed_jobs": "Start with existing bounded UID sender bridge and fixed CLOCK peer/exit/foreignUID, account-home custody and listener controls. No arbitrary pytest/module/root shell invocation. Additional ids require source claim/review.",
+    "closed_request_proposal": {
+      "job_id": "fixed audited enum, never argv/path/UID/env from caller",
+      "nonce": "fresh64lowerhex",
+      "run": "existing validated run name",
+      "schema": "linux-gate-router-root-job-v1",
+      "snapshot_sha256": "exact user-reviewed capsule/source digest"
+    },
+    "lifetime_ordering": "Prepare/hash the exact snapshot/dependency artifacts before the manual Root start. Root fixture lifetime remains within the existing11100s sender bound and the official run/part budgets; a cached-venv build must not silently consume/extend that authority. No timeout increase is proposed.",
+    "one_lock_fence": "Official router-inner keeps current RouterLock. If a separate Root process needs the lock, pass exactly the held .runner.lock FD via SCM_RIGHTS after Root validates regular inode/path/owner/run process-group+start; inherit that same open-filedescription, not another independent lock. Root child lifetime holds it until actual reap+cleanup.",
+    "principle": "Keep SSH user1000 and existing official router-pytest/router-gate. One explicit user Root start authorizes a finite per-snapshot test-only Root dispatcher; no Root login/sudo/setuid helper/product broker or generic Root command service.",
+    "proposed_local_review_artifacts": [
+      ".cache/p6-full-closure/native-root-target/<run>/root-launch.json",
+      ".cache/p6-full-closure/native-root-target/<run>/root-capsule.tar.gz",
+      ".cache/p6-full-closure/native-root-target/<run>/source-manifest.json",
+      ".cache/p6-full-closure/native-root-target/<run>/user-root-start.txt"
+    ],
+    "proposed_root_socket": "Root-owned test-only AF_UNIX control under /run/trader-test-root, parent0:1000/0750 and socket0:1000/0660; actual uid1000/pid/start/active-run admission. Not a public/product socket or MATRIX row.",
+    "proposed_source_paths": [
+      "scripts/linux_router_root_fixture.py (NEW, Root-owned closed dispatcher/bootstrap only after lease)",
+      "scripts/linux_gate.py (existing owner, official frontdoor/one-lock/root-step judging integration only after central claim)",
+      "tests/unit/scaffold/test_linux_router_root_fixture.py (NEW negative/lifecycle/native proof controls)",
+      "tests/unit/scaffold/test_linux_gate_router.py (existing owner, affected officialrunner controls only after lease)"
+    ],
+    "result_artifacts": "Root result under current official result.json steps records source hash before+after, actual UID/PID/kernel/namespace observations, actual wait status, cleanup state and stdout/artifact digests. No bool verification/root-readiness shortcut; new Root step absent/failed is nonGREEN. Root-private artifacts remain behind their protected directory; bounded authenticated result bytes travel over the test control channel to the official UID1000 runner, which writes its own fixed run-result path. Do not let Root write a caller-supplied path through the UID1000-owned run directory.",
+    "reuse_sender_limits": "Reuse validate_plan and fixed sender behavior/ceilings; current Docker bootstrap path validator and /scratch ownership cannot simply be bypassed or environment-overridden for router. Any target bootstrap must verify its own fixed run layout; no safety waiver.",
+    "root_staging_proposed": "One-shot Root bootstrap reads a no-follow bounded capsule FD, verifies user-reviewed expected digest and every manifest row from retained bytes, then copies into NEW Root-owned0700 /run/trader-test-root/<snapshotsha> and fsyncs it before execution. Refuse unknown existing objects/symlinks/mismatch; preserve original failure bytes. Never run UID1000-writable source or cached venv as Root. Private controller/staging stays0700. Before a nonroot1001/1120 child executes a required source snapshot, expose only a separate Root-owned nonwritable source/dependency tree with searchable0711/0755 ancestors and0444/0555 files; never make the private control/state tree readable or writable by the child.",
+    "source_and_runner_gates": "Wrong host, product path, unsafe/mutated capsule, writable executable/source payload files or UID1000-writable trust ancestry, foreign UID/socket, unknown job/nonce, source afterhash drift, stale/live lock, cancelled Root child and failed cleanup controls are required before native use. Existing authoritative alltargettests-onlyofficialfrontdoor rule is unchanged.",
+    "trusted_interpreter_dependency": "Root launcher uses actual Root-owned /usr/local/bin/python3.14 and stdlib. Reused standalone files import pytest/product dependencies, so Root execution of them additionally needs a Root-protected exact locked runtime/capsule; current UID1000 cached venv is not Root trust. Prefer fixed stdlib Root drivers that invoke real protected IMAGE modules and irreversibly drop1001/1120 BEFORE any nonroot-venv code; full SafeBox/runtime tests still need actual verified package/deps. Missing dependency producer remains explicit, no downloads/floating install assumed.",
+    "user_action": "Only after concrete artifact/code/source review and gates: user explicitly starts this finite Root bootstrap in trader-test through his RouterOS/container Root interface. Exact shell-UID behavior and command are not assumed from source; Root must present a verified run-specific command. Worker asks no human permission and executes nothing."
+  },
+  "source_checkout": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "source_inputs": {
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "deploy/router/entrypoint.sh": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "docs/HANDOFF.md": "6332b56483f793d1beb9b6a47a1c8c6efe07c02644404d1027b6d57e5cb7a537",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "scripts/linux_uid_peer_fixture.py": "5ee7f4f8a4949eda240d7375b734a27dc453f38054e0a4badfb50dac3b925328",
+    "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+    "tests/safebox/gate/wirepeer.py": "80b7c0a44032030b26b1b1013f5386054341a4dbc9f0171547c8b293e8d0162f",
+    "tests/unit/deploy/test_brain_account_homes.py": "947e0f8d58efc2b689f585fab82d4963240cb54a59def65ec6ae534d2fd624cb",
+    "tests/unit/deploy/test_brain_clock_probe.py": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87",
+    "tests/unit/deploy/test_brain_offline_release.py": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+    "tests/unit/scaffold/test_linux_gate_router.py": "cb8eb88bf67e644cf8525df26f602927a70a8e0296d1a64e505d5855c53a0589"
+  },
+  "status": "ROOT_TEST_ENTRYPOINT_MISSING from current official router runner. Root PID1 and Docker-only sender broker exist, but neither is a deployed/test-runner native Root fixture entrypoint."
+}

@@ -1,0 +1,37 @@
+{
+  "state": "SOURCE_STATIC_ADOPTED_FIRST_NATIVE_UNRUN_WHOLE6_OPEN",
+  "owner": "ROOT01a187fc / win-naji",
+  "source": {
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "src/trader_safebox/attestd/identity.py": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
+    "tests/safebox/attestd/test_accounts.py": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47",
+    "tests/unit/service/test_brain_account_production.py": "b6625f372d36c55990fd18248ce63803e09ee828e7b71c8c392c6f749f11e9f0",
+    "deploy/router/brain_root_policy.py": "8a0bc7e7732fbe1d87be0cab821c9bd7d8af6e0e010b33876a074d2817cffa45",
+    "deploy/router/brain_spawn_helper.py": "5c1133b2388f3efe648e2c880a72ad0b7404ee20287aac42b39a08cb24972292",
+    "tests/unit/deploy/test_brain_account_composition.py": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
+    "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "scripts/deploy/build_image_context.py": "389fdb80574cd348cf1f6b41011affee15ca725450b605d34806eb83c7403c39",
+    "tests/unit/deploy/test_entrypoint_static.py": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
+    "tests/unit/deploy/test_image_context.py": "49de1340499e92c9d575fa1a66a232693a106d889b34c60c7660ed71eb90ebf0",
+    "tests/safebox/attestd/test_production_inputs.py": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f",
+    "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+    "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36"
+  },
+  "manifest_changed_only_FILE_rows": [
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/identity.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "tests/safebox/attestd/test_accounts.py",
+    "tests/safebox/attestd/test_production_inputs.py"
+  ],
+  "all_other_manifest_rows_kinds_dependencies_invariants_held": true,
+  "actual_composition": "Core actual journal/Clock/publisher/native reader and Adminfsync->contextfsync->relay; Root production helper uses concrete protected ClockProbe+same-loaded AccountHomes; attestd actual default factory uses one helper+realSboxClient+AccountBindings after release/adoption and bounded one cleanup owner.",
+  "image_context": "Exactly25 DATA files:19router+4lockedARMwheels+lock+inventory, Home/Probe root0:0/0555 andcoordinator0644; actualartifact refresh/build/release UNRUN.",
+  "limits": "Unit synthetic owner/profile/custody seams do not prove nativeRoot/1120/Core1001/RO/P0/installedrelease/provider readiness or approval. No public schema, TW2, capability, CLI budget, key or credential authority expanded."
+}

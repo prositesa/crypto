@@ -1,0 +1,93 @@
+{
+  "head": "a61c6f96fa86ca8c3b955e404fb1a6142c844d05",
+  "archive_sha256": "3f5e752ddc3f21515f250823715dcebe4f4c1271389c96074613dc462c583763",
+  "file_count": 1963,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-SBOX-CLOCK-NEW-a61",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_exact13_binds_nonce_process_domain_and_native_anchors",
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_mismatch_never_becomes_a_native_identity",
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_refuses_duplicate_extra_noncanonical_and_exit_schemas",
+    "tests/safebox/attestd/test_accounts.py::test_actual_clock_frame_eof_or_partial_prefix_body_is_never_success",
+    "tests/safebox/attestd/test_accounts.py::test_actual_clock_frame_closes_every_received_right_and_refuses_metadata",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_clock_cache_rechecks_anchors_age_and_integrity_without_rpc",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_local_view_does_not_bypass_actual_foreign_root_peer_before_bytes",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_postconnect_cached_expiry_sends_zero_credential_bytes_and_no_clock_rpc",
+    "tests/safebox/attestd/test_accounts.py::test_pending_synthetic_clock_reply_cannot_republish_after_hold_or_shutdown",
+    "tests/safebox/attestd/test_accounts.py::test_concurrent_synthetic_clock_refresh_preserves_local_cached_validator"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-native-first-a61\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SBOX-CLOCK-NEW-a61",
+    "--",
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_exact13_binds_nonce_process_domain_and_native_anchors",
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_mismatch_never_becomes_a_native_identity",
+    "tests/safebox/attestd/test_accounts.py::test_clock_reply_data_refuses_duplicate_extra_noncanonical_and_exit_schemas",
+    "tests/safebox/attestd/test_accounts.py::test_actual_clock_frame_eof_or_partial_prefix_body_is_never_success",
+    "tests/safebox/attestd/test_accounts.py::test_actual_clock_frame_closes_every_received_right_and_refuses_metadata",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_clock_cache_rechecks_anchors_age_and_integrity_without_rpc",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_local_view_does_not_bypass_actual_foreign_root_peer_before_bytes",
+    "tests/safebox/attestd/test_accounts.py::test_synthetic_postconnect_cached_expiry_sends_zero_credential_bytes_and_no_clock_rpc",
+    "tests/safebox/attestd/test_accounts.py::test_pending_synthetic_clock_reply_cannot_republish_after_hold_or_shutdown",
+    "tests/safebox/attestd/test_accounts.py::test_concurrent_synthetic_clock_refresh_preserves_local_cached_validator"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 31.8822494999622,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SBOX-CLOCK-NEW-a61",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T16:29:24.525102+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63592,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.0,
+        "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}",
+        "files": 1963,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 30
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c0ac0c792e89503132bfefb277fd6e931006f49ce43ac65b0fc6eeae0086d0bd"
+}

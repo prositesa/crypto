@@ -1,0 +1,83 @@
+{
+  "head": "b9c96a45c25a61d940e8d1343c9a26a42945ec08",
+  "archive_sha256": "aa71496e1578a104374d56252f4362afd2acb6878868cf16b999cfad17721ca5",
+  "file_count": 1959,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M deploy/router/.dockerignore\n M deploy/router/Dockerfile\n M deploy/router/brain_root_policy.py\n M deploy/router/brain_spawn_helper.py\n M scripts/deploy/build_image_context.py\n M src/trader/sys/service/brain.py\n M src/trader/sys/service/brain_admin.py\n M src/trader_safebox/attestd/accounts.py\n M src/trader_safebox/attestd/execution.py\n M src/trader_safebox/attestd/helper_client.py\n M src/trader_safebox/attestd/runtime.py\n M tests/safebox/attestd/test_accounts.py\n M tests/unit/deploy/test_entrypoint_static.py\n M tests/unit/deploy/test_image_context.py\n?? src/trader_safebox/attestd/identity.py\n?? tests/safebox/attestd/test_production_inputs.py\n?? tests/unit/deploy/test_brain_account_composition.py\n?? tests/unit/service/test_brain_account_production.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CLEANUP-REPAIR-b9c",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\native-repair-b9c\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CLEANUP-REPAIR-b9c",
+    "--",
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+    "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+    "tests/unit/brain/test_admin_accounts.py::test_cancel_and_signout_journal_first_then_relay_and_need_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_failed_durable_code_or_cancel_record_relays_nothing_and_keeps_the_sign_in",
+    "tests/unit/brain/test_admin_accounts.py::test_a_code_for_a_removed_account_is_refused_before_the_journal"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 36.42413239995949,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CLEANUP-REPAIR-b9c",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T16:21:11.335629+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 143476,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.5,
+        "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}",
+        "files": 1959,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 7.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "1d747f28c57d56393ed170e27e6c911c9e172f3c4ccbf452477ea9e8aff862e3"
+}

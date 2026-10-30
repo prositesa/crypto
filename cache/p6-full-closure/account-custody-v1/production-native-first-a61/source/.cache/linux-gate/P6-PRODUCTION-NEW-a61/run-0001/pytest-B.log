@@ -1,0 +1,203 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read tests/unit/deploy/test_brain_account_composition.py::test_native_probe_denial_stays_held_without_a_domain_or_clock_fallback tests/unit/deploy/test_brain_account_composition.py::test_missing_protected_probe_refuses_factory_before_release_or_listener tests/unit/deploy/test_brain_account_composition.py::test_production_factory_has_no_caller_authority_override tests/unit/deploy/test_brain_account_composition.py::test_real_wrong_uid_cannot_load_a_production_clock_owner tests/unit/deploy/test_brain_account_composition.py::test_real_file_custody_is_required_before_factory_code_bytes_are_read tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once tests/safebox/attestd/test_production_inputs.py::test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition tests/safebox/attestd/test_production_inputs.py::test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result
+........FF.................................                              [100%]
+=================================== FAILURES ===================================
+_____ test_actual_admin_fsync_context_then_relay_and_durable_reopen[False] _____
+
+files = PosixPath('/scratch/basetemp/test_actual_admin_fsync_contex0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_admin_fsync_contex0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a170ec4d70>
+rollover = False
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            witness = FsyncWitness(service, files)
+            monkeypatch.setattr(os, "fsync", witness.sync)
+            monkeypatch.setattr(context, "_write_all", witness.write)
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                row = AccountBook.of(journal).account(P, account)
+                assert row is not None
+                channel = PublishedBeforeChannel(journal, files, witness.phases)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+                if rollover:
+                    clock.advance_ns(86400 * NS_PER_S)
+                witness.phases.clear()
+                reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                assert reply.session_id == signin_session_id_of(P, account, mint_tip)
+                assert channel.sent.empty()
+                path = files / "login" / f"{P.value}.json"
+                entry = _checked_context(files, service, reply, account, row.added_hash, witness)
+                assert measured
+                if rollover:
+                    _owned_rollover(journal, mint_tip, entry)
+                await service.runtime._flush()
+                delivered = channel.sent.get_nowait()
+                assert delivered.verb is LinkVerb.SIGNIN_START
+                assert witness.phases[-1] == "actual-channel-start-after-context"
+                assert reply.session_id is not None
+                service.runtime.signin_cancel(P, reply.session_id)
+                assert not path.exists()
+            finally:
+                await service.close()
+            _restored(settings, clock, entry, account)
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:310: in scenario
+    reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1096: in handle
+    return self._dispatch(native)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1087: in _dispatch
+    return self._action(native)
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:969: in _action
+    self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
+src/trader/sys/service/brain_admin.py:913: in _publish_signin_context
+    contexts.publish_login(
+src/trader/sys/service/brain_account_context.py:536: in publish_login
+    return self._publish(
+src/trader/sys/service/brain_account_context.py:352: in _publish
+    _write_all(opened, body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.service.test_brain_account_production.FsyncWitness object at 0x73a170e9c440>
+fd = 19
+data = b'{"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJN...460c55d7546dac9b84b23a527477d3ae","start_nonce":"0123456789abcdef0123456789abcdef","time_namespace":"kernel-global"}\n'
+
+    def write(self, fd: int, data: bytes) -> None:
+        latest = _signin_entries(self.service.runtime.journal)[-1]
+        native = json.loads(data)
+>       assert self.phases[-1] == "journal-fsync"
+               ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/unit/service/test_brain_account_production.py:227: IndexError
+_____ test_actual_admin_fsync_context_then_relay_and_durable_reopen[True] ______
+
+files = PosixPath('/scratch/basetemp/test_actual_admin_fsync_contex1/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_actual_admin_fsync_contex1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73a16cd26b30>
+rollover = True
+
+    @pytest.mark.parametrize("rollover", [False, True])
+    def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
+        files: Path,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        rollover: bool,
+    ) -> None:
+        async def scenario() -> None:
+            settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
+            service = brain.production_brain(settings, clock, Log())
+            journal = service.runtime.journal
+            witness = FsyncWitness(service, files)
+            monkeypatch.setattr(os, "fsync", witness.sync)
+            monkeypatch.setattr(context, "_write_all", witness.write)
+            try:
+                assert type(service.admin) is BrainAdmin
+                account = add(service.admin)
+                row = AccountBook.of(journal).account(P, account)
+                assert row is not None
+                channel = PublishedBeforeChannel(journal, files, witness.phases)
+                service.runtime.attach(1131, _hello(), channel)
+                mint_tip = journal.tip
+                if rollover:
+                    clock.advance_ns(86400 * NS_PER_S)
+                witness.phases.clear()
+                reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                assert reply.session_id == signin_session_id_of(P, account, mint_tip)
+                assert channel.sent.empty()
+                path = files / "login" / f"{P.value}.json"
+                entry = _checked_context(files, service, reply, account, row.added_hash, witness)
+                assert measured
+                if rollover:
+                    _owned_rollover(journal, mint_tip, entry)
+                await service.runtime._flush()
+                delivered = channel.sent.get_nowait()
+                assert delivered.verb is LinkVerb.SIGNIN_START
+                assert witness.phases[-1] == "actual-channel-start-after-context"
+                assert reply.session_id is not None
+                service.runtime.signin_cancel(P, reply.session_id)
+                assert not path.exists()
+            finally:
+                await service.close()
+            _restored(settings, clock, entry, account)
+            _released(settings, clock)
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_production.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_production.py:310: in scenario
+    reply = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1096: in handle
+    return self._dispatch(native)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:1087: in _dispatch
+    return self._action(native)
+           ^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/brain_admin.py:969: in _action
+    self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
+src/trader/sys/service/brain_admin.py:913: in _publish_signin_context
+    contexts.publish_login(
+src/trader/sys/service/brain_account_context.py:536: in publish_login
+    return self._publish(
+src/trader/sys/service/brain_account_context.py:352: in _publish
+    _write_all(opened, body)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.unit.service.test_brain_account_production.FsyncWitness object at 0x73a16d003b10>
+fd = 19
+data = b'{"account_add_record_hash":"ea8bc090f803ba68489dd1ccaae22f4004d72e2c1daeb19ad81ad29a616808f7","account_id":"acc_RXJN...69a3ab31752748af5ed0cdf9fc1b299b","start_nonce":"0123456789abcdef0123456789abcdef","time_namespace":"kernel-global"}\n'
+
+    def write(self, fd: int, data: bytes) -> None:
+        latest = _signin_entries(self.service.runtime.journal)[-1]
+        native = json.loads(data)
+>       assert self.phases[-1] == "journal-fsync"
+               ^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/unit/service/test_brain_account_production.py:227: IndexError
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]
+FAILED tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]
+2 failed, 41 passed in 13.89s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T16:25:56.429518+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155408, "steps": {"snapshot": {"exit": 0, "seconds": 26.6, "tail": "{\"files\": 1963, \"directories\": 174, \"skipped\": 0}", "files": 1963, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 16.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 41}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]", "kind": "failed", "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c", "lines": ["E       IndexError: list index out of range"]}, {"id": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]", "kind": "failed", "fingerprint": "2bcbefb6736520e8a26469770d45ee08689074476d2520add89991d61995ed2c", "lines": ["E       IndexError: list index out of range"]}], "skips": {}}}}}

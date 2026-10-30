@@ -9,17 +9,28 @@ from dataclasses import dataclass, field
 import pytest
 
 from tests.unit.control.support import (
+    START_NS,
     FakeAccount,
     FakeStepJournal,
     FakeStopper,
+    RecordingAudit,
+    RecordingFallback,
+    authority,
+    clock,
+    consent,
     order,
+    package,
     position,
 )
 from trader.execution.emergency import EmergencyProcedures, ProcedureStatus, RunRef
 from trader.execution.emergency_config import EmergencySnapshot
+from trader.sys.control.authority import AT_FIELD as AUTHORITY_AT_FIELD
+from trader.sys.control.authority import VOIDING_ACTIONS, ControlAction
+from trader.sys.control.emergency_mode import AT_FIELD as MODE_AT_FIELD
 from trader.sys.control.emergency_mode import (
     CORE_RUNNING_HINT,
     EXIT_STATE,
+    MODE_ACTION,
     EmergencyCommand,
     EmergencyModeError,
     EmergencyModePorts,
@@ -82,6 +93,7 @@ class Reporter:
 def _ports(
     account: FakeAccount, *, lock: Lock | None = None, gate: Gate | None = None,
     config: Config | None = None, live_lock_open: bool = True,
+    marker: RecordingFallback | None = None,
 ) -> tuple[EmergencyModePorts, Reporter]:  # fmt: skip
     reporter = Reporter()
 
@@ -103,6 +115,8 @@ def _ports(
         gate=gate or Gate(),
         procedures=procedures,
         reporter=reporter,
+        marker=marker if marker is not None else RecordingFallback(),
+        clock=clock(),
     )
     return ports, reporter
 
@@ -223,3 +237,72 @@ def test_a_failing_procedure_still_releases_the_lock_and_halts() -> None:
     assert lock.released == 1
     with pytest.raises(EmergencyModeError):
         asyncio.run(run_emergency_mode("STOP", ports, run=RUN, deadline_ns=DEADLINE))  # type: ignore[arg-type]
+
+
+def test_the_mode_notes_its_durable_void_row_first_and_core_never_restores_after_it() -> None:
+    """AMENDMENT 3: an lva_ minted before an emergency is never restored by the next core."""
+    first = authority()
+    built = package()
+    record = first.go_live(consent=consent(built), package=built, actor="HUMAN")
+    assert first.live_authorized is True
+    journal = RecordingFallback()
+    account = _account()
+    ports, _reporter = _ports(account, marker=journal)
+    asyncio.run(run_emergency_mode(EmergencyCommand.STOP, ports, run=RUN, deadline_ns=DEADLINE))
+    assert [row[0] for row in journal.rows] == [MODE_ACTION]
+    assert journal.rows[0][1]["at_utc_ns"] == START_NS
+    assert journal.rows[0][1]["command"] == "STOP"
+    assert journal.rows[0][2] == "ROOT"
+    restarted = authority(RecordingAudit(), journal)
+    assert restarted.restore(record, recovery_passed=True, current_consent_id="con_01TEST") is False
+
+
+def test_the_note_is_written_before_any_listing_or_send() -> None:
+    order_seen: list[str] = []
+    account = _account()
+
+    class OrderedMarker(RecordingFallback):
+        def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
+            order_seen.append(f"note:{account.listings}")
+            super().note(action, payload, actor)
+
+    ports, _reporter = _ports(account, marker=OrderedMarker())
+    asyncio.run(
+        run_emergency_mode(EmergencyCommand.CLOSE_ALL, ports, run=RUN, deadline_ns=DEADLINE)
+    )
+    assert order_seen == ["note:0"]
+    assert account.listings > 0
+
+
+def test_a_failing_note_never_blocks_the_procedure() -> None:
+    account = _account()
+    ports, reporter = _ports(account, marker=RecordingFallback(down=True))
+    report = asyncio.run(
+        run_emergency_mode(EmergencyCommand.CLOSE_ALL, ports, run=RUN, deadline_ns=DEADLINE)
+    )
+    assert report.result is ModeResult.DONE
+    assert reporter.rows[0][0] == "EMERGENCY_MODE_NOTE_FAILED"
+    assert account.positions == []
+
+
+def test_a_lock_that_cannot_be_proven_is_lock_unavailable_and_nothing_acts() -> None:
+    class Broken(Lock):
+        def try_acquire(self) -> bool:
+            raise OSError("sidecar unreadable")
+
+    account = _account()
+    journal = RecordingFallback()
+    lock = Broken()
+    ports, _reporter = _ports(account, lock=lock, marker=journal)
+    report = asyncio.run(
+        run_emergency_mode(EmergencyCommand.STOP, ports, run=RUN, deadline_ns=DEADLINE)
+    )
+    assert report.result is ModeResult.LOCK_UNAVAILABLE
+    assert (account.calls, account.listings, journal.rows, lock.released) == ([], 0, [], 0)
+    assert report.exit_state == "HALTED"
+
+
+def test_the_mode_constants_match_the_authority_rows() -> None:
+    assert ControlAction.EMERGENCY_MODE.value == MODE_ACTION
+    assert MODE_ACTION in VOIDING_ACTIONS
+    assert MODE_AT_FIELD == AUTHORITY_AT_FIELD

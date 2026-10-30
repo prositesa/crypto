@@ -60,7 +60,14 @@ class _Wire(BaseModel):
 
 
 class CoreHealth(_Wire):
-    """Actual composition grades; no invented provider/account/readiness facts."""
+    """Actual composition grades; no invented provider/account/readiness facts.
+
+    P5 E16 heartbeat fields, both REQUIRED and None when unknown (no exchange account composed,
+    or its read failed): ``non_flat`` is True while any position of the account is open, and
+    ``last_protect_verified_ns`` is the UTC time of the last verified protection of every open
+    position. They are facts for the supervisor's report, never an authority (C-16: the
+    supervisor builds no emergency auto-trigger from them).
+    """
 
     ts_utc_ns: _Nat
     ts_mono_ns: _Nat
@@ -68,6 +75,8 @@ class CoreHealth(_Wire):
     store_state: _State
     vault_state: _State
     preflight_state: _State
+    non_flat: bool | None
+    last_protect_verified_ns: _Nat | None
 
 
 class HealthRequest(_Wire):

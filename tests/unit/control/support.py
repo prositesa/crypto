@@ -16,6 +16,7 @@ from trader.execution.emergency import (
     ListedPosition,
     ProcedureStep,
     StepOutcome,
+    step_intent,
 )
 from trader.sys.control.authority import AuthorityState, ConsentRecord
 from trader.sys.control.golive_package import (
@@ -30,8 +31,12 @@ from trader.sys.control.golive_package import (
     build_golive_package,
 )
 from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import OrderKind, PositionSide
 from trader_domain.exec_ids import ClientIdRole
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import TripKind
+from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest
 from trader_domain.venues import VenueId
 
 START_NS = 1_800_000_000_000_000_000
@@ -50,13 +55,22 @@ class AuditDownError(RuntimeError):
 
 @dataclass
 class RecordingAudit:
+    """core.db's audit: durable across an AuthorityState restart when the same object is reused.
+    ``unreadable`` makes the history read fail (the restore must then refuse)."""
+
     rows: list[tuple[str, dict[str, object], str]] = field(default_factory=list)
     down: bool = False
+    unreadable: bool = False
 
     def append(self, action: str, payload: Mapping[str, object], actor: str) -> None:
         if self.down:
             raise AuditDownError("core.db unwritable")
         self.rows.append((action, dict(payload), actor))
+
+    def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        if self.unreadable:
+            raise AuditDownError("core.db unreadable")
+        return tuple((action, payload) for action, payload, _actor in self.rows)
 
     def actions(self) -> list[str]:
         return [row[0] for row in self.rows]
@@ -64,13 +78,34 @@ class RecordingAudit:
 
 @dataclass
 class RecordingFallback:
+    """The EmergencyJournal fallback: durable across a restart when the same object is reused."""
+
     rows: list[tuple[str, dict[str, object], str]] = field(default_factory=list)
     down: bool = False
+    unreadable: bool = False
 
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
         if self.down:
             raise AuditDownError("emergency journal unwritable")
         self.rows.append((action, dict(payload), actor))
+
+    def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        if self.unreadable:
+            raise AuditDownError("emergency journal unreadable")
+        return tuple((action, payload) for action, payload, _actor in self.rows)
+
+
+@dataclass
+class RecordingTrips:
+    """P4's trip input: records each engaged trip (kind, book, actor, time)."""
+
+    engaged: list[tuple[TripKind, RiskBook, str, int]] = field(default_factory=list)
+    down: bool = False
+
+    def engage(self, kind: TripKind, *, book: RiskBook, actor: str, at_utc_ns: int) -> None:
+        if self.down:
+            raise AuditDownError("risk engine unavailable")
+        self.engaged.append((kind, book, actor, at_utc_ns))
 
 
 @dataclass
@@ -92,12 +127,15 @@ def clock() -> ManualClock:
 
 
 def authority(
-    audit: RecordingAudit | None = None, fallback: RecordingFallback | None = None
+    audit: RecordingAudit | None = None,
+    fallback: RecordingFallback | None = None,
+    *,
+    at: ManualClock | None = None,
 ) -> AuthorityState:
     return AuthorityState(
         audit=audit if audit is not None else RecordingAudit(),
         fallback=fallback if fallback is not None else RecordingFallback(),
-        clock=clock(),
+        clock=at if at is not None else clock(),
     )
 
 
@@ -155,12 +193,18 @@ def package(**kwargs: object) -> GoLivePackage:
     return built
 
 
-def consent(built: GoLivePackage, *, ceiling_sha: str = CEILING_SHA) -> ConsentRecord:
+def consent(
+    built: GoLivePackage,
+    *,
+    ceiling_sha: str = CEILING_SHA,
+    consent_id: str = "con_01TEST",
+    pressed_ns: int = START_NS,
+) -> ConsentRecord:
     return ConsentRecord(
-        consent_id="con_01TEST",
+        consent_id=consent_id,
         package_sha256=built.sha256,
         ceiling_set_sha256=ceiling_sha,
-        pressed_utc_ns=START_NS,
+        pressed_utc_ns=pressed_ns,
     )
 
 
@@ -188,24 +232,41 @@ class FakeAccount:
         return AccountListing(orders=tuple(self.orders), positions=tuple(self.positions))
 
     async def cancel_by_id(self, step: ProcedureStep, *, deadline_ns: int) -> StepOutcome:
+        """Like the venue: the cancel names OUR client id in ONE store and segment (plan 4.4)."""
         assert deadline_ns > 0
+        request = step_intent(step).request
+        assert type(request) is CancelRequest
         self.calls.append(("cancel", step.symbol or "", step.order_id))
         if "cancel" in self.raise_on:
             raise TimeoutError("indeterminate")
         before = len(self.orders)
-        self.orders = [o for o in self.orders if o.order_id != step.order_id]
+        self.orders = [
+            o
+            for o in self.orders
+            if not (
+                o.client_id == request.client_id
+                and o.store is request.store
+                and o.segment is request.scope.segment
+                and o.symbol == request.key.symbol
+            )
+        ]
         return StepOutcome.DONE if len(self.orders) < before else StepOutcome.GONE
 
     async def reduce_close(
         self, step: ProcedureStep, *, side: PositionSide, role: ClientIdRole, deadline_ns: int
     ) -> StepOutcome:
         assert deadline_ns > 0
+        request = step_intent(step, side=side, role=role).request
+        assert type(request) is OrderRequest
+        assert request.reduce_only is True
         self.calls.append((f"close:{role.value}:{side.value}", step.symbol or "", None))
         if "close" in self.raise_on:
             raise TimeoutError("indeterminate")
         if self.fill_closes:
             self.positions = [
-                p for p in self.positions if not (p.venue == step.venue and p.symbol == step.symbol)
+                p
+                for p in self.positions
+                if not (p.segment is step.segment and p.symbol == step.symbol)
             ]
         return StepOutcome.DONE
 
@@ -213,6 +274,8 @@ class FakeAccount:
         self, step: ProcedureStep, *, side: PositionSide, stop_price: Decimal, deadline_ns: int
     ) -> StepOutcome:
         assert deadline_ns > 0
+        request = step_intent(step, side=side, stop_price=stop_price).request
+        assert type(request) is AlgoRequest
         self.calls.append((f"protect:{stop_price}:{side.value}", step.symbol or "", None))
         return StepOutcome.DONE
 
@@ -249,7 +312,7 @@ def order(
     role: ClientIdRole | None, number: int, symbol: str = "BTCUSDT", book: str = "L"
 ) -> ListedOrder:
     return ListedOrder(
-        venue=VenueId.BINANCE,
+        segment=ContractVenue.USD_M,
         symbol=symbol,
         order_id=f"o{number}",
         client_id=None if role is None else cid(role, number, book),
@@ -261,7 +324,7 @@ def position(
     symbol: str, notional: str, *, verified: bool, side: PositionSide = PositionSide.LONG
 ) -> ListedPosition:
     return ListedPosition(
-        venue=VenueId.BINANCE,
+        segment=ContractVenue.USD_M,
         symbol=symbol,
         side=side,
         quantity=Decimal("0.5"),

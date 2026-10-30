@@ -23,7 +23,9 @@ from trader.sys.control.authority import (
     VoidReason,
     VoidReceipt,
 )
+from trader_domain.clock import Clock
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_state import TripKind
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -63,15 +65,59 @@ class ProcedureReceipt:
     result_audit: AuditOutcome
 
 
-class AuthorityStopper:
-    """The procedures' LiveStopper: Emergency Stop step 1 voids the lva_ (idempotent)."""
+class UserStopTrips(Protocol):
+    """P4's trip input for one book: engage the human-only USER_STOP trip (cleared only by his
+    resume on the safe-box page, HumanResumeKind.STOP_LIVE). Raises when it was not engaged."""
 
-    def __init__(self, authority: AuthorityState) -> None:
+    def engage(self, kind: TripKind, *, book: RiskBook, actor: str, at_utc_ns: int) -> None: ...
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class StopStep:
+    """What Emergency Stop step 1 did: the void (None when already void) and the trip."""
+
+    void: VoidReceipt | None
+    trip_engaged: bool
+    audit: AuditOutcome
+
+
+class AuthorityStopper:
+    """The procedures' LiveStopper, Emergency Stop step 1 (plan 7.7): live_authorized false
+    (the lva_ voided, idempotent) AND the P4 USER_STOP trip on the LIVE book, both effects FIRST
+    and then journaled as one control row (audit, or the EmergencyJournal fallback). A failing
+    trip port never undoes the void; the row records ``trip_engaged`` false."""
+
+    def __init__(self, authority: AuthorityState, trips: UserStopTrips, clock: Clock) -> None:
+        if type(authority) is not AuthorityState:
+            raise ControlActionError("the stopper needs the AuthorityState")
+        if any(port is None for port in (trips, clock)):
+            raise ControlActionError("the stopper needs the trips and a clock")
         self._authority = authority
+        self._trips = trips
+        self._clock = clock
+        self.last: StopStep | None = None
 
     def stop(self, *, actor: str) -> None:
+        void = None
         if self._authority.live_authorized or not self._authority.emergency_active:
-            self._authority.void(VoidReason.EMERGENCY_STOP, actor=actor)
+            void = self._authority.void(VoidReason.EMERGENCY_STOP, actor=actor)
+        try:
+            self._trips.engage(
+                TripKind.USER_STOP,
+                book=RiskBook.LIVE,
+                actor=actor,
+                at_utc_ns=self._clock.now_utc_ns(),
+            )
+            engaged = True
+        except Exception:  # noqa: BLE001 - the void stands; the row says the trip is missing
+            engaged = False
+        payload: dict[str, object] = {
+            "trip": TripKind.USER_STOP.value,
+            "book": RiskBook.LIVE.value,
+            "trip_engaged": engaged,
+        }
+        audit = self._authority.record_reducing(ControlAction.USER_STOP_TRIP, payload, actor)
+        self.last = StopStep(void=void, trip_engaged=engaged, audit=audit)
 
 
 class ControlDesk:

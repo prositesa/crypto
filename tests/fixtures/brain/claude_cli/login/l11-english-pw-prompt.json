@@ -1,0 +1,23 @@
+{
+ "scenario": "L11",
+ "provider": "claude_cli",
+ "title": "an English password prompt",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the program never types a password: the runner refuses the screen (M68); no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Password:"
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": true,
+  "token_shaped": false,
+  "success": false
+ }
+}

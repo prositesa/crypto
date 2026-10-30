@@ -3,8 +3,9 @@
 ``StoreDispatchContexts`` (trader/sys/service/production_ports.py) reads the actual SENT dispatch
 row of the real single-writer Store and returns the SHARED ``DispatchContext``
 (trader/adapters/base/face_context.py). Here it is composed with each gate face: the face accepts
-that record, rebuilds the frame TX1 stored, and sends exactly it; the OKX expTime comes from the
-stored frame. No exchange, no LIVE authority: the gate is the loopback venue.
+that record, rebuilds the frame TX1 stored, and sends exactly it before the stored send cutoff
+(PR52 ``send_by_ns``, the dispatcher's send_window); the OKX expTime comes from the stored frame.
+No exchange, no LIVE authority: the gate is the loopback venue.
 """
 
 import asyncio
@@ -33,12 +34,14 @@ from tests.unit.adapters.gate_face_support import (
     okx_answer,
     scope,
 )
+from tests.unit.execution.test_dispatch import BOUNDS
 from tests.unit.execution.test_journal_model import make_record
 from trader.adapters.base.face_context import DispatchContext, RegistryInput
 from trader.adapters.bybit import trade_endpoints as bybit_endpoints
 from trader.adapters.bybit.trade_face import BybitTradeFace
 from trader.adapters.okx import trade_endpoints as okx_endpoints
 from trader.adapters.okx.trade_face import OkxTradeFace
+from trader.execution.dispatch import send_window
 from trader.store import core_database_settings
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.production_ports import StoreDispatchContexts
@@ -118,16 +121,20 @@ def test_the_store_context_producer_feeds_the_gate_face_which_sends_the_stored_f
     with store(tmp_path) as runtime:
         runtime.journal.reserve(record)
         runtime.journal.mark_sent(record.key)
-        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id)
+        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id, bounds=BOUNDS)
         produced = asyncio.run(source.context(record.key, deadline_ns=DEADLINE))
         assert type(produced) is DispatchContext
         assert produced.stored_request == decode(WriteRequest, record.canonical_request)
+        cutoff, _ = send_window(record, BOUNDS)
+        assert produced.send_by_ns == cutoff
         gate = LoopbackVenue(bybit_answer() if segment is BYBIT else okx_answer())
         result = submit(face(segment, gate, source), request)
     assert result.outcome.outcome_class is OutcomeClass.ACCEPTED
     assert gate.refused == []
     assert len(gate.calls) == 1
     assert encode(gate.calls[0]) == record.canonical_request
+    # The frame write ends at the stored cutoff, the reply wait at the caller's deadline.
+    assert gate.deadlines == [(cutoff, DEADLINE)]
     if segment is OKX:
         assert gate.calls[0].params["expTime"] == str(NOT_AFTER_MS)
 
@@ -140,7 +147,7 @@ def test_a_dispatch_that_is_not_sent_gives_no_context_and_the_face_sends_nothing
     record = stored_record(segment, request)
     with store(tmp_path) as runtime:
         runtime.journal.reserve(record)  # CREATED, never SENT
-        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id)
+        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id, bounds=BOUNDS)
         gate = LoopbackVenue(bybit_answer() if segment is BYBIT else okx_answer())
         result = submit(face(segment, gate, source), request)
     assert result.outcome.outcome_class is OutcomeClass.NOT_SENT

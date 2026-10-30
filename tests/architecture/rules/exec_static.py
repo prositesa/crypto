@@ -36,6 +36,9 @@ EXECUTION_L0 = frozenset(
         "venue_models",
         "venue_ports",
         "venue_core",
+        "paper_financial",
+        "paper_cash",
+        "venue_gap",
         "recon_model",
     }
 )

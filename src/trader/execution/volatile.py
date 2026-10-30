@@ -46,6 +46,27 @@ class VolatileJournal:
                 raise JournalConflictError("JOURNAL_UNRESERVED_KEY")
             self._sent.add(key)
 
+    def claim_sent(self, record: DispatchRecord) -> bool:
+        """Exclusive in-memory CAS; this boot only (a volatile sink survives no restart)."""
+        record = copied(record)
+        if record.journal_source != self.name or not safety_record(record):
+            raise JournalConflictError("VOLATILE_SAFETY_RECORD_REQUIRED")
+        with self._mutex:
+            old = self._records.get(record.key)
+            if old is None:
+                raise JournalConflictError("JOURNAL_UNRESERVED_KEY")
+            if not same_record(old, record):
+                raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+            if record.key in self._sent:
+                return False
+            self._sent.add(record.key)
+            return True
+
+    def handed(self, key: DispatchKey) -> bool:
+        key = copied_key(key)
+        with self._mutex:
+            return key in self._sent
+
     def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
         payload = note_payload(key, evidence)
         with self._mutex:

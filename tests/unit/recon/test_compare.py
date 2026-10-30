@@ -28,7 +28,7 @@ from trader_domain.exchange_models import (
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import AccountModes
+from trader_domain.risk_inputs import AccountModes, PoolBalance
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import EventStamp
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
@@ -185,6 +185,7 @@ def test_missing_reads_do_not_claim_consistent_or_place_orders(missing: str) -> 
     )
     # Missing order stores must remain unknown even while a position happens to be flat.
     assert not result.consistent
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
     assert all(
         a.kind
         not in {
@@ -196,11 +197,369 @@ def test_missing_reads_do_not_claim_consistent_or_place_orders(missing: str) -> 
     )
 
 
+@pytest.mark.parametrize("missing", ["orders", "algos", "positions"])
+def test_missing_required_read_is_unknown_on_an_account_without_tracked_keys(missing: str) -> None:
+    """RP-4: no tracked key hides a failed required store read behind an empty loop."""
+    p = without(packet(), missing)
+    result = recon.compare(
+        local(), read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M))))
+    )
+    assert not result.consistent
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
+    assert result.account_entry_hold
+    unknown = [v for v in result.verdicts if v.kind is recon.ReconKind.UNKNOWN]
+    assert [v.table_row for v in unknown] == ["RC-02:required-read"]
+    assert unknown[0].scope == native.scope()
+    assert unknown[0].key is None
+    assert result.actions == ()
+
+
 def test_a_missing_listing_segment_is_unknown_even_on_an_empty_account() -> None:
     result = recon.compare(local(), read(segments=(packet(),)))
     assert not result.consistent
     assert result.account_entry_hold
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING,)
     assert result.actions == ()
+
+
+def _unresolved(elapsed_ns: int) -> recon.ReconVerdicts:
+    policy = recon.ReconPolicy()
+    at = 200 * NS
+    since = at - elapsed_ns
+    # One listing segment is missing, so the account hold is still unresolved.
+    return recon.compare(
+        local(unresolved_since_mono_ns=since), read(at, segments=(packet(at),)), policy
+    )
+
+
+@pytest.mark.parametrize("extra_ns", [0, 1, 80 * NS])
+def test_unresolved_drift_at_or_beyond_max_resolve_halts_and_fails(extra_ns: int) -> None:
+    result = _unresolved(recon.ReconPolicy().max_resolve_ns + extra_ns)
+    assert result.halted
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING, RiskCode.RECONCILIATION_FAILED)
+    assert not result.consistent
+
+
+@pytest.mark.parametrize("short_ns", [1, 60 * NS])
+def test_unresolved_drift_inside_max_resolve_is_pending_not_halted(short_ns: int) -> None:
+    result = _unresolved(recon.ReconPolicy().max_resolve_ns - short_ns)
+    assert not result.halted
+    assert result.ntc == (RiskCode.RECONCILIATION_PENDING,)
+    assert result.account_entry_hold
+
+
+def test_resolved_account_never_halts_however_old_the_unresolved_mark() -> None:
+    at = 200 * NS
+    result = recon.compare(local(unresolved_since_mono_ns=0), read(at))
+    assert result.consistent
+    assert not result.halted
+    assert result.ntc == ()
+    with pytest.raises(ValueError, match="RECON_RESOLVE_WINDOW"):
+        recon.compare(local(unresolved_since_mono_ns=at + 1), read(at, segments=(packet(at),)))
+
+
+def account_update(
+    reason: str | None, change: Decimal | None, asset: str = "USDT"
+) -> ue.AccountEvent:
+    row = ue.AccountBalanceUpdate(
+        asset=asset, wallet_balance=None, cross_wallet_balance=None, balance_change=change
+    )
+    return ue.AccountEvent.model_validate(
+        {
+            **event_cases.event_values("ACCOUNT_UPDATE"),
+            "reason_raw": reason,
+            "balances": (row,),
+        }
+    )
+
+
+def income(amount: Decimal, income_type: str = "TRANSFER", asset: str = "USDT") -> vm.VenueIncome:
+    return vm.VenueIncome.model_validate(
+        {
+            "scope": native.scope(),
+            "key": None,
+            "transaction_id": "income-" + income_type,
+            "income_type": income_type,
+            "asset": asset,
+            "amount": amount,
+            "event_time_ms": 1100,
+        },
+        strict=True,
+    )
+
+
+def wallet(
+    delta: Decimal,
+    *,
+    events: tuple[ue.AccountEvent, ...] = (),
+    flows: tuple[vm.VenueIncome, ...] = (),
+    at: int = 20 * NS,
+    **local_changes: object,
+) -> recon.ReconVerdicts:
+    """Expected USDT 1000 at equity 1000: the D5 tolerance is max(0.5, 0.01) = 0.5."""
+    pool = PoolBalance(
+        venue=ContractVenue.USD_M,
+        asset="USDT",
+        wallet_balance=D(1000),
+        margin_balance=D(1000),
+        available_balance=D(1000),
+    )
+    balance = vm.VenueBalance(
+        scope=native.scope(),
+        asset="USDT",
+        wallet_balance=D(1000) + delta,
+        available_balance=D(1000),
+        unrealized_pnl=None,
+        update_time_ms=None,
+    )
+    p = packet(
+        at,
+        balances=capture((balance,), at=at),
+        income=capture(flows, at=at),
+        account_events=events,
+    )
+    return recon.compare(
+        local(expected_pools=(pool,), equity=D(1000), **local_changes),
+        read(at, segments=(p, packet(at, native.scope(ContractVenue.COIN_M)))),
+    )
+
+
+def _d5(result: recon.ReconVerdicts) -> list[tuple[recon.ReconKind, str]]:
+    return [(v.kind, v.table_row) for v in result.verdicts if v.rule is recon.DriftRule.D5]
+
+
+@pytest.mark.parametrize(
+    ("events", "flows"),
+    [
+        ((account_update("DEPOSIT", D(100)),), ()),
+        ((account_update("ASSET_TRANSFER", D(60)), account_update("FUNDING_FEE", D(40))), ()),
+        ((), (income(D(100)),)),
+        ((account_update("DEPOSIT", D("100.4")),), ()),
+    ],
+)
+def test_d5_balance_change_explained_by_account_reason_or_income_is_adopted(
+    events: tuple[ue.AccountEvent, ...], flows: tuple[vm.VenueIncome, ...]
+) -> None:
+    result = wallet(D(100), events=events, flows=flows)
+    assert _d5(result) == [(recon.ReconKind.DRIFT, "RC-O09:explained")]
+    assert (
+        recon.RepairAction(recon.RepairKind.ADOPT_BALANCE, native.scope(), None, "USDT", None)
+        in result.actions
+    )
+    assert RiskCode.EXCHANGE_INCONSISTENT not in result.ntc
+    assert RiskCode.RECONCILIATION_PENDING not in result.ntc
+    assert not result.account_entry_hold
+    assert not result.halted
+    assert not result.void_live_authorization
+
+
+@pytest.mark.parametrize(
+    ("events", "flows"),
+    [
+        ((), ()),
+        ((account_update("DEPOSIT", D(50)),), ()),
+        ((account_update("UNDOCUMENTED_REASON", D(100)),), ()),
+        ((account_update(None, D(100)),), ()),
+        ((account_update("DEPOSIT", None),), ()),
+        ((account_update("DEPOSIT", D(100), asset="USDC"),), ()),
+        ((), (income(D(100), asset="USDC"),)),
+        ((), (income(D(99)),)),
+    ],
+)
+def test_d5_unexplained_balance_drift_holds_and_is_exchange_inconsistent(
+    events: tuple[ue.AccountEvent, ...], flows: tuple[vm.VenueIncome, ...]
+) -> None:
+    result = wallet(D(100), events=events, flows=flows)
+    assert _d5(result) == [(recon.ReconKind.MISMATCH, "RC-O09")]
+    assert RiskCode.EXCHANGE_INCONSISTENT in result.ntc
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
+    assert result.account_entry_hold
+    assert not result.consistent
+    assert not any(a.kind is recon.RepairKind.ADOPT_BALANCE for a in result.actions)
+    assert not result.halted
+    late = wallet(D(100), events=events, flows=flows, at=200 * NS, unresolved_since_mono_ns=0)
+    assert late.halted
+    assert RiskCode.RECONCILIATION_FAILED in late.ntc
+
+
+@pytest.mark.parametrize("reason", ["WITHDRAW", "ADMIN_WITHDRAW"])
+@pytest.mark.parametrize("delta", [D(-100), D(0)])
+def test_d5_withdraw_event_halts_and_voids_live_whatever_the_balance(
+    reason: str, delta: Decimal
+) -> None:
+    result = wallet(delta, events=(account_update(reason, delta),))
+    assert (recon.ReconKind.MISMATCH, "RC-O09:withdraw") in _d5(result)
+    assert any(v.table_row == "RC-O09:withdraw" and v.incident for v in result.verdicts)
+    assert result.halted
+    assert result.void_live_authorization
+    assert RiskCode.WITHDRAWAL_PERMISSION_DETECTED in result.ntc
+    assert not result.consistent
+    deposit = wallet(delta, events=(account_update("DEPOSIT", delta),))
+    assert not deposit.halted
+    assert not deposit.void_live_authorization
+
+
+def test_d5_account_events_are_bound_to_their_segment_and_read_window() -> None:
+    coin = account_update("DEPOSIT", D(1)).model_copy(
+        update={"stamp": event_cases.stamp(ContractVenue.COIN_M)}
+    )
+    with pytest.raises(ValueError, match="RECON_SCOPE"):
+        packet(account_events=(coin,))
+    # The fixture event was received at 9_000_001 ns, after this read was observed.
+    early = packet(9_000_000, account_events=(account_update("DEPOSIT", D(1)),))
+    with pytest.raises(ValueError, match="RECON_READ_WINDOW"):
+        read(at=9_000_000, started_mono_ns=0, segments=(early,))
+    assert read(at=9_000_001, started_mono_ns=0, segments=(packet(9_000_001),)).segments
+
+
+INTENT = "ti_" + "7" * 26
+FIRST = "entL00" + "0" * 26
+SECOND = "entL01" + "1" * 26
+
+
+def exposure(approved: Decimal = _STREAM_ONE, **changes: object) -> recon.IntentExposure:
+    fields: dict[str, object] = {
+        "intent_id": INTENT,
+        "scope": native.scope(),
+        "key": KEY,
+        "side": Side.BUY,
+        "approved_quantity": approved,
+        "client_ids": frozenset({FIRST, SECOND}),
+    }
+    fields.update(changes)
+    return recon.IntentExposure(**fields)  # type: ignore[arg-type]
+
+
+def excess_case(
+    rows: tuple[vm.VenueOrder, ...],
+    position: Decimal | None = None,
+    approved: Decimal = _STREAM_ONE,
+) -> recon.ReconVerdicts:
+    held_rows = () if position is None else (held(signed_quantity=position),)
+    p = packet(orders=capture(rows), positions=capture(held_rows))
+    return recon.compare(
+        local(
+            intent_exposures=(exposure(approved),),
+            journal_clients=frozenset({binding(FIRST), binding(SECOND)}),
+            positions=held_rows,
+        ),
+        read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M)))),
+    )
+
+
+def _o11(result: recon.ReconVerdicts) -> list[recon.ReconVerdict]:
+    return [v for v in result.verdicts if v.table_row == "RC-O11"]
+
+
+def test_n12_one_working_order_inside_its_approval_is_not_an_excess() -> None:
+    result = excess_case((own_order(order_id="a", client_id=FIRST, quantity=D(1)),))
+    assert _o11(result) == []
+    assert not result.exchange_fault
+    assert not any(
+        a.kind in {recon.RepairKind.CANCEL_BY_ID, recon.RepairKind.REDUCE_EXCESS}
+        for a in result.actions
+    )
+
+
+def test_n12_two_working_orders_for_one_intent_cancel_the_extra_by_id() -> None:
+    rows = (
+        own_order(order_id="b", client_id=SECOND, quantity=D(1)),
+        own_order(order_id="a", client_id=FIRST, quantity=D(1)),
+    )
+    result = excess_case(rows)
+    assert [(v.rule, v.kind, v.key, v.incident) for v in _o11(result)] == [
+        (recon.DriftRule.D2, recon.ReconKind.MISMATCH, KEY, True)
+    ]
+    cancels = [a for a in result.actions if a.kind is recon.RepairKind.CANCEL_BY_ID]
+    assert [(a.target_id, a.target_store) for a in cancels] == [("b", vm.OrderStore.ORDER)]
+    assert not any(a.kind is recon.RepairKind.REDUCE_EXCESS for a in result.actions)
+    assert KEY in result.blocked_keys
+    assert RiskCode.RECONCILIATION_PENDING in result.ntc
+    assert result.exchange_fault
+    assert not result.consistent
+
+
+@pytest.mark.parametrize(
+    ("position", "reduce"), [(D("1.5"), D("0.5")), (D("0.25"), D("0.25")), (D(3), D("0.5"))]
+)
+def test_n12_filled_excess_is_closed_for_exactly_the_excess_within_the_position(
+    position: Decimal, reduce: Decimal
+) -> None:
+    rows = (
+        own_order(
+            order_id="a",
+            client_id=FIRST,
+            quantity=D(1),
+            executed_quantity=D(1),
+            status=OrderStatus.FILLED,
+        ),
+        own_order(
+            order_id="b",
+            client_id=SECOND,
+            quantity=D(1),
+            executed_quantity=D("0.5"),
+            status=OrderStatus.PARTIALLY_FILLED,
+        ),
+    )
+    result = excess_case(rows, position)
+    assert len(_o11(result)) == 1
+    assert [
+        (a.key, a.quantity) for a in result.actions if a.kind is recon.RepairKind.REDUCE_EXCESS
+    ] == [(KEY, reduce)]
+    # The still-working order would add more beyond the approval, so it is cancelled too.
+    assert [a.target_id for a in result.actions if a.kind is recon.RepairKind.CANCEL_BY_ID] == ["b"]
+    assert result.exchange_fault
+
+
+@pytest.mark.parametrize("position", [None, D(0), D(-1)])
+def test_n12_excess_never_flips_or_closes_an_unknown_position(position: Decimal | None) -> None:
+    rows = (
+        own_order(
+            order_id="a",
+            client_id=FIRST,
+            quantity=D(2),
+            executed_quantity=D(2),
+            status=OrderStatus.FILLED,
+        ),
+    )
+    result = excess_case(rows, position)
+    assert len(_o11(result)) == 1
+    assert not any(a.kind is recon.RepairKind.REDUCE_EXCESS for a in result.actions)
+    assert RiskCode.UNKNOWN_POSITION_STATE in result.ntc
+    assert result.exchange_fault
+
+
+def test_n12_missing_order_store_proves_no_excess() -> None:
+    p = without(packet(), "orders")
+    result = recon.compare(
+        local(intent_exposures=(exposure(),)),
+        read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M)))),
+    )
+    assert _o11(result) == []
+    assert not any(a.kind is recon.RepairKind.CANCEL_BY_ID for a in result.actions)
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"intent_id": "ti_short"}, "RECON_EXPOSURE_INTENT"),
+        ({"side": Side.UNKNOWN}, "RECON_EXPOSURE_SIDE"),
+        ({"client_ids": frozenset()}, "RECON_EXPOSURE_CLIENTS"),
+        ({"client_ids": frozenset({"stpL00" + "0" * 26})}, "RECON_EXPOSURE_ROLE"),
+        ({"client_ids": frozenset({"entP00" + "0" * 26})}, "RECON_CLIENT_BOOK"),
+    ],
+)
+def test_n12_exposure_binding_is_explicit_and_entry_only(
+    changes: dict[str, object], error: str
+) -> None:
+    with pytest.raises(ValueError, match=error):
+        exposure(**changes)  # type: ignore[arg-type]
+
+
+def test_n12_one_client_id_cannot_belong_to_two_intents() -> None:
+    other = exposure(intent_id="ti_" + "8" * 26, client_ids=frozenset({SECOND}))
+    with pytest.raises(ValueError, match="RECON_DUPLICATE_EXPOSURE"):
+        local(intent_exposures=(exposure(), other))
 
 
 def test_open_order_absence_never_rewrites_e2_as_absent() -> None:

@@ -68,7 +68,7 @@ from trader_domain.risk_book import (
     equity_for_sizing,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import RiskInputs
+from trader_domain.risk_inputs import AccountState, RiskInputs
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
 from trader_domain.venues import InstrumentKey, VenueId
@@ -305,6 +305,7 @@ def test_metrics_read_the_asked_book_only() -> None:
     collected for SIMULATION; PAPER's metrics still hold the reservation."""
     case, ledger = _held_case()
     paper = case[1].accounts[0]
+    assert type(paper) is AccountState
     simulation = paper.model_copy(update={"working_entries": ()})
     clock = ControlledClock()
     time_source = ControlledSource(clock)

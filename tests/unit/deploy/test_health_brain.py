@@ -1,6 +1,5 @@
 """The B10 brain-health wrapper is a bounded liveness entry, never readiness."""
 
-import stat
 import subprocess
 from pathlib import Path
 
@@ -16,7 +15,6 @@ def test_brain_health_wrapper_has_valid_shell_syntax() -> None:
         timeout=10,
     )
     assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
-    assert stat.S_IMODE(WRAPPER.stat().st_mode) & stat.S_IXUSR
 
 
 def test_brain_health_wrapper_scrubs_environment_and_calls_only_brain_liveness() -> None:

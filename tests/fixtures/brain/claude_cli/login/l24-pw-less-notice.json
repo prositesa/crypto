@@ -1,0 +1,23 @@
+{
+ "scenario": "L24",
+ "provider": "claude_cli",
+ "title": "a notice that names passwordless sign-in",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan B6 (sign-in refusals, M61, M68); P78-2 design note, task T2",
+ "derivation": "the password detector matches whole words: passwordless is no password prompt; no Claude login transcript exists (CLAUDE_SPEC.unverified: login_url_hosts, paste_prompts and success_detector are not captured, B6 login transcript)",
+ "input": {
+  "pty_lines": [
+   "Passwordless sign-in is on for this account."
+  ],
+  "slots": []
+ },
+ "expect": {
+  "url_ok": false,
+  "refusal": null,
+  "refused_host": null,
+  "paste_prompt": false,
+  "password_prompt": false,
+  "token_shaped": false,
+  "success": false
+ }
+}

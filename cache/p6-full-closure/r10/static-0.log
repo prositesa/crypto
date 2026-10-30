@@ -1,0 +1,10 @@
+hardcoded-temp-file: Probable insecure usage of temporary file or directory: "/tmp/settings.json"
+   --> tests\safebox\attestd\test_spawn_profile.py:682:55
+    |
+682 | @pytest.mark.parametrize("path", ["../settings.json", "/tmp/settings.json", ".codex/auth.json"])
+    |                                                       ^^^^^^^^^^^^^^^^^^^^
+683 | def test_settings_path_cannot_point_at_an_auth_file_or_escape_home(path: str) -> None:
+684 |     with pytest.raises(ProfileError):
+    |
+
+Found 1 error.

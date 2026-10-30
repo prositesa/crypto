@@ -1,0 +1,73 @@
+{
+ "label": "P6-R7-FIRST-dddb",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read",
+  "failed: attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs",
+  "failed: attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback"
+ ],
+ "started_utc": "2026-10-30T04:15:12.074399+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 101844,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.8,
+   "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}",
+   "files": 1650,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 373
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read",
+      "kind": "failed",
+      "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+      "lines": [
+       "E       AssertionError: assert 0 == (0 - 4)",
+       "E        +  where 0 = len(b'')"
+      ]
+     },
+     {
+      "id": "attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs",
+      "kind": "failed",
+      "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+      "lines": [
+       "E       AssertionError: assert 0 == (0 - 4)",
+       "E        +  where 0 = len(b'')"
+      ]
+     },
+     {
+      "id": "attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback",
+      "kind": "failed",
+      "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+      "lines": [
+       "E       AssertionError: assert 0 == (0 - 4)",
+       "E        +  where 0 = len(b'')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

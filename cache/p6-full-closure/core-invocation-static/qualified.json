@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "at_utc": "2026-10-30T04:17:48.153988+00:00",
+  "status": "STATIC_GREEN_NATIVE_UNRUN",
+  "source_base": "857bd3475b8523dd46f6bc78d92c7996408c7a30",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_2d4b76c0-7a4-1",
+  "files": {
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader/agent/brain/runtime.py": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4",
+    "src/trader/agent/brain/cycle.py": "0510dd0f306b3f3ff2dc500a330f9a7d1a29e6f094bb78c89736cbed0ee5c1a0",
+    "src/trader/sys/service/brain.py": "14be30c886a572182481e10ae975c93d6cfbad1afbedc0126f8b8a29efc12bff",
+    "tests/unit/brain/test_invocation_wire.py": "fd4fe0bb66b3c59ae5fc85214fe9a23d15a880d26d762da7b3292101567917ae",
+    "tests/unit/brain/test_invocation_runtime.py": "6ad57bdc3dd88be54297d0c54f559a95145512fd7f13cc6d8aa267ea66d7aa34",
+    "tests/unit/brain/record_builders.py": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+    "tests/unit/brain/test_wire.py": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+    "tests/unit/brain/test_records.py": "e0d461c5d94c650e1a7e2fa1fc925509539b32da2d126293dcf1ae521e52a436",
+    "tests/unit/brain/test_record_v2.py": "9f91fde72fcae40ce855011314dfc6f751d18c98d8b4c6e2dac93abac8ee0bd4"
+  },
+  "identity_before_equals_after": true,
+  "selectors": {
+    "tests/unit/brain/test_invocation_wire.py": [
+      "tests/unit/brain/test_invocation_wire.py::test_invocation_composite_is_additive_and_keeps_the_exact_native_request",
+      "tests/unit/brain/test_invocation_wire.py::test_explicit_invocation_kind_and_real_scope_are_not_guessed",
+      "tests/unit/brain/test_invocation_wire.py::test_receiver_refuses_wrong_session_or_stale_invocation",
+      "tests/unit/brain/test_invocation_wire.py::test_receiver_consumes_once_per_request_even_with_a_second_durable_call_identity",
+      "tests/unit/brain/test_invocation_wire.py::test_composite_refuses_request_digest_or_correlation_changes",
+      "tests/unit/brain/test_invocation_wire.py::test_composite_refuses_schema_kind_scope_and_identity_changes",
+      "tests/unit/brain/test_invocation_wire.py::test_request_digest_rejects_mutation_and_intent_requires_native_types",
+      "tests/unit/brain/test_invocation_wire.py::test_invocation_metadata_requires_exact_version_kind_and_native_boolean"
+    ],
+    "tests/unit/brain/test_invocation_runtime.py": [
+      "tests/unit/brain/test_invocation_runtime.py::test_real_scope_and_durable_debit_produce_one_bound_context",
+      "tests/unit/brain/test_invocation_runtime.py::test_names_alone_cannot_create_a_cycle_or_episode",
+      "tests/unit/brain/test_invocation_runtime.py::test_closed_scope_cannot_authorize_an_invocation",
+      "tests/unit/brain/test_invocation_runtime.py::test_existing_debit_cannot_be_bound_to_a_different_native_prompt",
+      "tests/unit/brain/test_invocation_runtime.py::test_production_context_is_fsynced_before_send_and_keeps_budget_rules",
+      "tests/unit/brain/test_invocation_runtime.py::test_bound_runtime_refuses_missing_explicit_intent_before_any_debit"
+    ]
+  },
+  "checks": [
+    {
+      "name": "ruff-check",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-invocation-static\\ruff-check.log"
+    },
+    {
+      "name": "ruff-format",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-invocation-static\\ruff-format.log"
+    },
+    {
+      "name": "mypy",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-invocation-static\\mypy.log"
+    },
+    {
+      "name": "diff-check",
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\core-invocation-static\\diff-check.log"
+    }
+  ],
+  "plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+  },
+  "native_runs": 0,
+  "provider_calls": 0,
+  "git_mutations": 0,
+  "remaining": [
+    "ROOT native focused new/affected scope, integrated architecture/gates/review",
+    "ROOT authenticated runner adapter and optional nonattested episode integration",
+    "actual after-signin canary producer absent; no fabricated admin producer",
+    "full P6 release/deploy/phase acceptance remains OPEN"
+  ]
+}

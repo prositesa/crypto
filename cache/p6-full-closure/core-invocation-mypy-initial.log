@@ -1,0 +1,8 @@
+Historical first scoped mypy check: exit 1, four errors in three files (12 checked).
+src/trader_domain/brain_wire.py:691: Incompatible assignment schema_json:str|None over BaseModel.schema_json method.
+tests/unit/brain/test_invocation_wire.py:175: dict[str,str] invariant assignment to dict[str,object].
+tests/unit/brain/test_invocation_runtime.py:41: record_builders does not explicitly export CYCLE.
+tests/unit/brain/test_invocation_runtime.py:44: record_builders does not explicitly export PACK_REF.
+Resolved with actual field rename output_schema_json (ROOT notified), typed attacks dictionary, direct originating fixture imports.
+Current qualified source and static logs: core-invocation-static/qualified.json.
+This failure remains historical; it was never reported as passing or native evidence.

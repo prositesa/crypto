@@ -1,0 +1,121 @@
+{
+  "head": "dddb0b46040344ec7976cc9ac5d337d79dc2ac34",
+  "archive_sha256": "14a4a4cb3526af9bc7c8ed395c6bb2bb8c72d3526824d70d2130901e52ec5d5a",
+  "file_count": 1650,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? deploy/router/brain_release.py\n?? src/trader_safebox/attestd/export.py\n?? tests/safebox/attestd/test_export.py\n?? tests/unit/deploy/test_brain_release.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-R7-FIRST-dddb",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_signin_protocol.py",
+    "tests/safebox/attestd/test_signin_server.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_server.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/safebox/attestd/test_slots.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\attestd-r7\\native-dddb0b460\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R7-FIRST-dddb",
+    "--",
+    "tests/safebox/attestd/test_signin.py",
+    "tests/safebox/attestd/test_signin_protocol.py",
+    "tests/safebox/attestd/test_signin_server.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_server.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/safebox/attestd/test_slots.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 32.02208929997869,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R7-FIRST-dddb",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read",
+      "failed: attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs",
+      "failed: attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback"
+    ],
+    "started_utc": "2026-10-30T04:15:12.074399+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 101844,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.8,
+        "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}",
+        "files": 1650,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 5.4,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 3,
+            "passed": 373
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read",
+              "kind": "failed",
+              "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+              "lines": [
+                "E       AssertionError: assert 0 == (0 - 4)",
+                "E        +  where 0 = len(b'')"
+              ]
+            },
+            {
+              "id": "attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs",
+              "kind": "failed",
+              "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+              "lines": [
+                "E       AssertionError: assert 0 == (0 - 4)",
+                "E        +  where 0 = len(b'')"
+              ]
+            },
+            {
+              "id": "attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback",
+              "kind": "failed",
+              "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d",
+              "lines": [
+                "E       AssertionError: assert 0 == (0 - 4)",
+                "E        +  where 0 = len(b'')"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "4fd265d29191b8927cf9d342db5c458977f675820dbb3837b60c86b300343e1d"
+}

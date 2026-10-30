@@ -1,0 +1,229 @@
+assert: Use of `assert` detected
+   --> src\trader\agent\brain\runtime.py:252:9
+    |
+250 |             raise RuntimeRefusedError("DURABLE_CANDIDATE_REQUIRED")
+251 |         candidate = candidates[0].record
+252 |         assert type(candidate) is CandidateRecord
+    |         ^^^^^^
+253 |         if (
+254 |             (candidate.cycle_id, candidate.symbol, candidate.pack_ref)
+    |
+
+assert: Use of `assert` detected
+   --> src\trader\agent\brain\runtime.py:277:9
+    |
+275 |             raise RuntimeRefusedError("DURABLE_CYCLE_REQUIRED")
+276 |         start = starts[0].record
+277 |         assert isinstance(start, (CycleStartedRecord, CycleStartedRecordV2))
+    |         ^^^^^^
+278 |         if (
+279 |             job.episode_id is not None
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\agent\brain\runtime.py:346:101
+    |
+344 |             raise RuntimeRefusedError("INVOCATION_DEBIT_BINDING_REFUSED")
+345 |
+346 |     def produce(self, job: BrainJob, session: Session, debit: AiDispatchRecord) -> BrainInvocationV1:
+    |                                                                                                     ^
+347 |         """Fsync context after its debit; an uncertain delivery never mints a second id."""
+348 |         self._debit_holds(job, session, debit)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\agent\brain\runtime.py:387:101
+    |
+385 |             schema_sha256=canonical_sha256(loads_strict(schema)),
+386 |         )
+387 |         frame = BrainInvocationV1(context=context, request=request, schema_json=schema.decode("ascii"))
+    |                                                                                                     ^^^
+388 |         self.journal.append(
+389 |             AiInvocationRecord(
+    |
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+   --> src\trader\agent\brain\runtime.py:397:9
+    |
+396 | class BrainRuntime:
+397 |     def __init__(
+    |         ^^^^^^^^
+398 |         self,
+399 |         journal: BrainJournal,
+    |
+
+undefined-name: Undefined name `InvocationIntent`
+  --> src\trader_domain\brain_invocation.py:81:26
+   |
+80 |     @classmethod
+81 |     def forecast(cls) -> InvocationIntent:
+   |                          ^^^^^^^^^^^^^^^^
+82 |         return cls(InvocationKind.FORECASTER, False)
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> src\trader_domain\brain_invocation.py:82:47
+   |
+80 |     @classmethod
+81 |     def forecast(cls) -> InvocationIntent:
+82 |         return cls(InvocationKind.FORECASTER, False)
+   |                                               ^^^^^
+83 |
+84 |     @classmethod
+   |
+
+undefined-name: Undefined name `InvocationIntent`
+  --> src\trader_domain\brain_invocation.py:85:23
+   |
+84 |     @classmethod
+85 |     def probe(cls) -> InvocationIntent:
+   |                       ^^^^^^^^^^^^^^^^
+86 |         return cls(InvocationKind.PROBE, True)
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> src\trader_domain\brain_invocation.py:86:42
+   |
+84 |     @classmethod
+85 |     def probe(cls) -> InvocationIntent:
+86 |         return cls(InvocationKind.PROBE, True)
+   |                                          ^^^^
+
+unused-import: [*] `trader_domain.brain_records.JournalEntry` imported but unused
+  --> tests\unit\brain\test_invocation_runtime.py:31:5
+   |
+29 |     CandidateRecord,
+30 |     CheckpointRecordV2,
+31 |     JournalEntry,
+   |     ^^^^^^^^^^^^
+32 |     RecordKind,
+33 | )
+   |
+help: Remove unused import: `trader_domain.brain_records.JournalEntry`
+   |
+30 |     CheckpointRecordV2,
+   -     JournalEntry,
+31 |     RecordKind,
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\brain\test_invocation_runtime.py:65:101
+   |
+63 |     )
+64 |     return BrainJob(
+65 |         P, native, row.episode_id, row.symbol, 1, 0, None, None, InvocationIntent(InvocationKind.BULL, False)
+   |                                                                                                     ^^^^^^^^^
+66 |     )
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\unit\brain\test_invocation_runtime.py:65:104
+   |
+63 |     )
+64 |     return BrainJob(
+65 |         P, native, row.episode_id, row.symbol, 1, 0, None, None, InvocationIntent(InvocationKind.BULL, False)
+   |                                                                                                        ^^^^^
+66 |     )
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_invocation_runtime.py:144:55
+    |
+142 |     with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+143 |         producer = CoreInvocationProducer(journal, clock)
+144 |         with pytest.raises(RuntimeRefusedError, match="DURABLE_(CYCLE|CANDIDATE)_REQUIRED"):
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+145 |             producer.check(forecast_job() if kind == "forecast" else discussion_job())
+146 |         assert journal.replay() == ()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\brain\test_invocation_runtime.py:149:101
+    |
+149 | @pytest.mark.parametrize("terminal", [RecordKind.CYCLE_ABORTED, RecordKind.CYCLE_FINISHED, RecordKind.DECISION])
+    |                                                                                                     ^^^^^^^^^^^^
+150 | def test_closed_scope_cannot_authorize_an_invocation(tmp_path: Path, terminal: RecordKind) -> None:
+151 |     clock = ManualClock(old.AT_NS)
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\unit\brain\test_invocation_runtime.py:179:101
+    |
+179 | def test_production_context_is_fsynced_before_send_without_changing_budget_or_result_rules(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^
+180 |     async def run() -> None:
+181 |         clock = ManualClock(old.AT_NS)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_invocation_wire.py:108:101
+    |
+108 | @pytest.mark.parametrize("kind", [InvocationKind.FORECASTER, InvocationKind.PROBE, InvocationKind.BULL])
+    |                                                                                                     ^^^^
+109 | def test_explicit_invocation_kind_and_real_scope_are_not_guessed(kind: InvocationKind) -> None:
+110 |     source = invocation(kind=kind)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_invocation_wire.py:137:24
+    |
+135 |     source, receiver = invocation(), guard()
+136 |     receiver.take(source, RECEIVED_NS)
+137 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+138 |         receiver.take(source, RECEIVED_NS)
+139 |     second = replace_context(
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_invocation_wire.py:144:24
+    |
+142 |         call_id=invocation_id_of("c" * 64, source.context.request_sha256, source.context.kind),
+143 |     )
+144 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+145 |         receiver.take(second, RECEIVED_NS)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_invocation_wire.py:179:101
+    |
+177 |             "episode_id": episode_id_of(source.request.cycle_id, "BTCUSDT"),
+178 |             "output_schema_id": "brain.advisor.v1",
+179 |             "call_id": invocation_id_of("a" * 64, source.context.request_sha256, InvocationKind.BULL),
+    |                                                                                                     ^^
+180 |         },
+181 |         "episode": {"episode_id": episode_id_of(source.request.cycle_id, "BTCUSDT")},
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\test_invocation_wire.py:189:101
+    |
+189 | def test_native_request_digest_rejects_an_unsafe_mutation_and_intent_requires_native_types() -> None:
+    |                                                                                                     ^
+190 |     native = BrainCallRequest.model_construct(**call_request().model_dump(mode="python"))
+191 |     object.__setattr__(native, "deadline_utc_ns", True)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_invocation_wire.py:194:24
+    |
+192 |     with pytest.raises(ValidationError):
+193 |         request_sha256(native)
+194 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+195 |         InvocationIntent(InvocationKind.FORECASTER, True)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\brain\test_invocation_wire.py:195:53
+    |
+193 |         request_sha256(native)
+194 |     with pytest.raises(ValueError):
+195 |         InvocationIntent(InvocationKind.FORECASTER, True)
+    |                                                     ^^^^
+
+Found 22 errors.
+[*] 1 fixable with the `--fix` option.
+

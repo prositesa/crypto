@@ -1,0 +1,164 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_signin.py tests/safebox/attestd/test_signin_protocol.py tests/safebox/attestd/test_signin_server.py tests/safebox/attestd/test_protocol.py tests/safebox/attestd/test_server.py tests/safebox/attestd/test_server_output.py tests/safebox/attestd/test_slots.py
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 76%]
+.....................................................................FF. [ 95%]
+...F............                                                         [100%]
+=================================== FAILURES ===================================
+_____ test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77707f2ae570>
+
+    def test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            server, pool, backend, _, _ = service()
+            lease = pool.acquire("claude_cli")
+            try:
+                data = await connect(server, 1131, monkeypatch, send=False)
+            finally:
+                pool.release(lease)
+            fault = decode_prespawn(unframe(data))
+            assert fault == PreSpawnFault("claude_cli", 1131, PreSpawnCode.SLOT_BUSY)
+            assert json.loads(unframe(data))["call_id"] is None
+            assert backend.events == []
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_server_output.py:410: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_server_output.py:405: in scenario
+    fault = decode_prespawn(unframe(data))
+                            ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b''
+
+    def unframe(data: bytes) -> bytes:
+        length = int.from_bytes(data[:4], "big")
+>       assert length == len(data) - 4
+E       AssertionError: assert 0 == (0 - 4)
+E        +  where 0 = len(b'')
+
+tests/safebox/attestd/test_server_output.py:153: AssertionError
+____________ test_a_held_profile_gets_profile_held_and_nothing_runs ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77707f40f350>
+
+    def test_a_held_profile_gets_profile_held_and_nothing_runs(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            table = load_profiles(DATA.read_bytes())
+            events: list[str] = []
+            server = AttestServer(
+                table,
+                SlotPool(table),
+                execution=cast("server_module.ExecutionPort", ExecBackend(events)),
+                attestation=Sink(events),
+                frame_timeout_ms=2000,
+            )
+            data = await connect(server, 1133, monkeypatch, send=False)
+            fault = decode_prespawn(unframe(data))
+            assert (fault.provider_id, fault.code, fault.call_id) == (
+                "codex_cli",
+                PreSpawnCode.PROFILE_HELD,
+                None,
+            )
+            assert events == []
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_server_output.py:435: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_server_output.py:427: in scenario
+    fault = decode_prespawn(unframe(data))
+                            ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b''
+
+    def unframe(data: bytes) -> bytes:
+        length = int.from_bytes(data[:4], "big")
+>       assert length == len(data) - 4
+E       AssertionError: assert 0 == (0 - 4)
+E        +  where 0 = len(b'')
+
+tests/safebox/attestd/test_server_output.py:153: AssertionError
+_ test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77707f142d50>
+
+    def test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        async def scenario() -> None:
+            server, pool, backend, _, _ = service()
+            data = await connect(server, 1131, monkeypatch)
+            output = decode_output(unframe(data))
+            assert isinstance(output, CallOutput)
+            assert output.attested
+            assert backend.events == ["execute", "attest"]
+            assert pool.snapshot().total == 0
+    
+>       asyncio.run(scenario())
+
+tests/safebox/attestd/test_server_output.py:460: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/safebox/attestd/test_server_output.py:454: in scenario
+    output = decode_output(unframe(data))
+                           ^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = b''
+
+    def unframe(data: bytes) -> bytes:
+        length = int.from_bytes(data[:4], "big")
+>       assert length == len(data) - 4
+E       AssertionError: assert 0 == (0 - 4)
+E        +  where 0 = len(b'')
+
+tests/safebox/attestd/test_server_output.py:153: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read
+FAILED tests/safebox/attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs
+FAILED tests/safebox/attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback
+3 failed, 373 passed in 4.09s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:15:12.074399+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 101844, "steps": {"snapshot": {"exit": 0, "seconds": 19.8, "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}", "files": 1650, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 373}, "deselected": 0, "failures": [{"id": "attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read", "kind": "failed", "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d", "lines": ["E       AssertionError: assert 0 == (0 - 4)", "E        +  where 0 = len(b'')"]}, {"id": "attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs", "kind": "failed", "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d", "lines": ["E       AssertionError: assert 0 == (0 - 4)", "E        +  where 0 = len(b'')"]}, {"id": "attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback", "kind": "failed", "fingerprint": "1ca8754d16aeafa94621596085cc3698b9bfe038d003668efa9b98b3828a4d8d", "lines": ["E       AssertionError: assert 0 == (0 - 4)", "E        +  where 0 = len(b'')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: attestd/test_server_output.py::test_a_busy_listed_runner_gets_slot_busy_without_its_call_being_read
+  - failed: attestd/test_server_output.py::test_a_held_profile_gets_profile_held_and_nothing_runs
+  - failed: attestd/test_server_output.py::test_a_ready_listed_runner_gets_its_call_output_through_the_listener_callback
+RED P6-R7-FIRST-dddb: pytest-B: 4 finding(s)

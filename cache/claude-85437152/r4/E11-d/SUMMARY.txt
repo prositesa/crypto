@@ -1,0 +1,29 @@
+E11-d: review fixes on claude/p5-e11-engine (PR #52, draft, stacked on #20).
+Before: dc469608e02736716d84c4c6619f8ef6e3a3bb12. After (pushed): 08123bba069b539d1c9250dff45aaf38181a9bb4.
+
+Fixed (all three findings were correct):
+1. resume(): the boot-id skip removed (tx2_boot_id is the KERNEL boot id). An instance flag refuses
+   resume (EXEC_RESUME_AFTER_SUBMIT) once this instance began a submit. CP-1..CP-C run with the same
+   kernel boot and after a host reboot (10 cases); new test_resume_is_refused_while_a_row_of_this_instance_is_in_flight.
+2. An intent the intake never answered: REFUSED RISK.STATE_NOT_RESTORED before the admission. Rigs answer
+   through the intake first (SimRig.answer/submit + AnsweringGate; native rigs through the real RiskEngine).
+   New test_an_intent_the_intake_never_answered_is_refused_before_the_admission.
+3. P-file 2 over the REAL BinanceTradeFace + in-memory FakeBinance (tests/unit/execution/face_support.py:
+   FakeBinanceGate, MemoryDispatchContexts, NettingOccupancy), 2 instruments, fill + stream rules,
+   same-boot/reboot restarts, DP-10 netting, DP-11 stream. Real OMS NOT in the machine (evidence in
+   ADOPTED-E11-CLARIFICATION.txt: OMS needs DbJournal + risk publication). Also: the recording OMS spy keeps
+   an UNKNOWN row SENT (as oms.py), RowOrders builds the row's own instrument position.
+
+Linux x86_64, Py 3.14.8 (touched tests + tests/architecture + test_intake):
+- leg A E11-d-A-final: 1498 passed / 0 failed (legA-final.log). Earlier: legA-1 60 passed (engine tests before
+  P-file 2), legA-2 RED (E2_SCOPE_MISMATCH, RowOrders fixed), legA-3 RED (walk: UNKNOWN row settled, spy fixed),
+  legA-4 2 passed (P-file 2: 2.24 s at dev, 100 examples, 20 steps).
+- leg B E11-d-B-final: 1498 passed / 0 failed (legB-final.log).
+- Mutations: mutants-legA-2.log 20/20 KILLED (control 19/19 before/after); mutants-legA-lock.log 1/1 (manual lock,
+  after hardening its test); mutants-legA.log = a run with wrong node ids (rc=4, no credit).
+Windows: ruff check, ruff format --check, mypy --strict clean on the 8 touched files.
+Not run: full gate, arm64, router.
+
+Left: real OMS in P-file 2 (needs a Store-backed sink inside 3 s), stream events into the OMS (no Binance
+user-stream decoder yet), recon tick + query lag (E13), cancel entry (E12), TWAP slice (E14), foreign order (E13);
+service composition of the engine (StoreOccupiedInstruments + IntentIntake(RiskEngine) + resume at start).

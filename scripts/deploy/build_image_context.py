@@ -267,13 +267,16 @@ def _scan(root: Path) -> tuple[set[str], set[str]]:
         directory = pending.pop()
         with os.scandir(directory) as entries:
             for entry in entries:
-                info = entry.stat(follow_symlinks=False)
-                name = Path(entry.path).relative_to(root).as_posix()
+                path = Path(entry.path)
+                # Windows DirEntry metadata may omit nlink/identity. Read the
+                # complete current no-follow stat, never infer absent fields.
+                info = path.lstat()
+                name = path.relative_to(root).as_posix()
                 if _reparse(info) or stat.S_ISLNK(info.st_mode):
                     raise ContextError("input link refused")
                 if stat.S_ISDIR(info.st_mode):
                     directories.add(name)
-                    pending.append(Path(entry.path))
+                    pending.append(path)
                 elif stat.S_ISREG(info.st_mode) and info.st_nlink == 1:
                     files.add(name)
                 else:

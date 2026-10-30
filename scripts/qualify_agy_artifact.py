@@ -56,7 +56,9 @@ def _manifest(path: Path) -> tuple[dict[str, str], str]:
         raise QualificationError("MANIFEST_SIZE")
     try:
         value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
-    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+    except QualificationError:
+        raise
+    except (UnicodeError, ValueError, RecursionError) as exc:
         raise QualificationError("MANIFEST_JSON") from exc
     if not isinstance(value, dict):
         raise QualificationError("MANIFEST_OBJECT")

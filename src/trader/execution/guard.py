@@ -21,20 +21,22 @@ dead-man switch (deadman.* stays inert). COIN-M protection is polled every
 recon.poll_s.coinm_algo. Every write is the ExecEngine's (ExecEngine.submit_system).
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
 from typing import Final
 
 from trader.execution.protection import (
+    MAX_COVER_ATTEMPTS,
     CloseRole,
     ProtectionDesk,
     ProtectionError,
     ProtectionKeys,
     ProtectionStatus,
     TradeBinding,
+    cancel_settled,
 )
-from trader.execution.system import SystemReport, SystemWriter
+from trader.execution.system import SystemReport, SystemWriter, send_class
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
@@ -46,6 +48,9 @@ from trader_domain.venue_models import CancelRequest, OrderStore, VenueFill, Ven
 from trader_domain.venues import InstrumentKey
 
 NS_PER_SECOND: Final = 1_000_000_000
+MAX_JOB_FAULTS: Final = 3
+"""A job that raised is kept and run again at most this many times, then dropped with an
+incident; it never takes another due job down with it."""
 
 
 class GuardJobKind(StrEnum):
@@ -106,9 +111,15 @@ class GuardJob:
     fills: tuple[VenueFill, ...] = ()
     mark: Decimal | None = None
     entry: EntryTarget | None = None
+    faults: int = 0
 
     def __post_init__(self) -> None:
-        if type(self.kind) is not GuardJobKind or type(self.due_mono_ns) is not int:
+        if (
+            type(self.kind) is not GuardJobKind
+            or type(self.due_mono_ns) is not int
+            or type(self.faults) is not int
+            or self.faults < 0
+        ):
             raise ProtectionError("GUARD_JOB_REFUSED")
         needs_trade = self.kind in {
             GuardJobKind.BACKSTOP,
@@ -132,6 +143,7 @@ class GuardResult:
     status: ProtectionStatus | None = None
     report: SystemReport | None = None
     code: RiskCode | None = None
+    error: str | None = None
 
 
 @dataclass(slots=True)
@@ -165,6 +177,8 @@ class Guard:
         self._outage = outage_policy
         self._queue = _Queue()
         self._polled: dict[str, int] = {}
+        self._entry_attempts: dict[str, int] = {}
+        self.incidents: list[str] = []
 
     @property
     def desk(self) -> ProtectionDesk:
@@ -192,11 +206,13 @@ class Guard:
             if entry.scope.book is event.book
         ]
         if event.flatten:
+            # A trade whose whole-position close is already in flight gets no KILL job: one
+            # close of a trade is in flight at a time (the desk would only verify it anyway).
             jobs.extend(
                 GuardJob(kind=GuardJobKind.KILL, due_mono_ns=now, trade_id=cover.trade.trade_id)
                 for cover in self._desk.covers()
                 if cover.trade.scope.book is event.book
-                and cover.status is not ProtectionStatus.FLAT
+                and cover.status not in {ProtectionStatus.FLAT, ProtectionStatus.CLOSING}
             )
         for job in jobs:
             self.enqueue(job)
@@ -222,22 +238,41 @@ class Guard:
             raise ProtectionError("GUARD_CLOCK_REFUSED")
         return value
 
+    def _later(self) -> int:
+        return self._now() + self._keys.handoff_ms * 1_000_000
+
     async def run_due(self) -> tuple[GuardResult, ...]:
-        """Run every due job, the most protective first (KILL, PROTECT, LIQ_REDUCE, ...)."""
+        """Run every due job, the most protective first (KILL, PROTECT, LIQ_REDUCE, ...).
+
+        Each job runs in its own fault boundary: a job that raises is recorded as an incident
+        and kept (run again later, at most MAX_JOB_FAULTS times); every other due job still
+        runs, so one trade's fault never stops another trade's protection."""
         now = self._now()
         due = sorted(
             (job for job in self._queue.jobs if job.due_mono_ns <= now),
             key=lambda job: (_PRIORITY[job.kind], job.due_mono_ns),
         )
         self._queue.jobs = [job for job in self._queue.jobs if job.due_mono_ns > now]
-        return tuple([await self._run(job) for job in due])
+        results: list[GuardResult] = []
+        for job in due:
+            try:
+                results.append(await self._run(job))
+            except Exception as error:  # noqa: BLE001 - one job's fault never drops the others
+                code = f"GUARD_JOB_FAULT:{job.kind.value}:{type(error).__name__}"
+                self.incidents.append(code)
+                if job.faults + 1 < MAX_JOB_FAULTS:
+                    self.enqueue(replace(job, due_mono_ns=self._later(), faults=job.faults + 1))
+                else:
+                    self.incidents.append(f"GUARD_JOB_DROPPED:{job.kind.value}")
+                results.append(GuardResult(job, error=code))
+        return tuple(results)
 
     async def _run(self, job: GuardJob) -> GuardResult:  # noqa: PLR0911 - one branch per kind
         desk = self._desk
         if job.kind is GuardJobKind.PROTECT and job.binding is not None:
             return GuardResult(job, await desk.protect(job.binding, job.fills))
         if job.kind is GuardJobKind.ENTRY_GATE_CANCEL and job.entry is not None:
-            return GuardResult(job, report=await self._entry_gate_cancel(job.entry))
+            return GuardResult(job, report=await self._entry_gate_cancel(job, job.entry))
         trade_id = job.trade_id
         if trade_id is None:
             raise ProtectionError("GUARD_JOB_REFUSED")
@@ -257,24 +292,45 @@ class Guard:
             return GuardResult(job, await desk.verify(trade_id))
         raise ProtectionError("GUARD_JOB_REFUSED")
 
-    async def _entry_gate_cancel(self, entry: EntryTarget) -> SystemReport:
-        request = CancelRequest(
-            scope=entry.scope,
-            key=entry.key,
-            dispatch_key=DispatchKey(entry.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0),
-            client_id=entry.client_id,
-            venue_order_id=None,
-            store=OrderStore.ORDER,
-        )
-        return await self._writer.submit_system(
-            request,
-            family=entry.family,
-            envelope=None,
-            origin=GateOrigin.SYSTEM,
-            trade_id=None,
-            safety_exit=False,
-            deadline_ns=self._now() + self._keys.handoff_ms * 1_000_000,
-        )
+    async def _entry_gate_cancel(self, job: GuardJob, entry: EntryTarget) -> SystemReport | None:
+        """Cancel one resting entry by its own client id. A cancel that never left (a NOT_SENT
+        row, a local or race refusal, NOT_READY) goes again under its NEXT attempt: one
+        immediate retry, then the job is kept for later. One that may be in flight is never
+        sent again (DUPLICATE of a CREATED or SENT row), and a categorical refusal is final."""
+        report: SystemReport | None = None
+        for _ in range(2):
+            attempt = self._entry_attempts.get(entry.intent_id, 0)
+            if attempt > MAX_COVER_ATTEMPTS:
+                self.incidents.append("GUARD_ENTRY_CANCEL_ATTEMPTS_EXHAUSTED")
+                return report
+            request = CancelRequest(
+                scope=entry.scope,
+                key=entry.key,
+                dispatch_key=DispatchKey(entry.intent_id, DispatchPurpose.CANCEL_ENTRY, attempt, 0),
+                client_id=entry.client_id,
+                venue_order_id=None,
+                store=OrderStore.ORDER,
+            )
+            report = await self._writer.submit_system(
+                request,
+                family=entry.family,
+                envelope=None,
+                origin=GateOrigin.SYSTEM,
+                trade_id=None,
+                safety_exit=False,
+                deadline_ns=self._later(),
+            )
+            settled = cancel_settled(report)
+            if settled is True:
+                return report
+            self.incidents.append(f"GUARD_ENTRY_CANCEL_{send_class(report).value}")
+            if settled is None:
+                return report
+            self._entry_attempts[entry.intent_id] = attempt + 1
+        # Still not executed: the job stays owed and runs again (a resting entry stays live
+        # only until the cancel leaves).
+        self.enqueue(replace(job, due_mono_ns=self._later()))
+        return report
 
     async def poll(self) -> tuple[str, ...]:
         """Guard polling (BX-CFG-11): COIN-M protection every recon.poll_s.coinm_algo (COIN-M
@@ -292,7 +348,11 @@ class Guard:
             if last is not None and now - last < interval:
                 continue
             self._polled[trade_id] = now
-            await self._desk.verify(trade_id)
+            try:
+                await self._desk.verify(trade_id)
+            except Exception as error:  # noqa: BLE001 - one trade's fault never stops the poll
+                self.incidents.append(f"GUARD_POLL_FAULT:{type(error).__name__}")
+                continue
             polled.append(trade_id)
         return tuple(polled)
 

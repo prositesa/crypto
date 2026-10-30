@@ -16,7 +16,8 @@ without payloads): each test below names the mutants it kills.
 - M5-35 a grown position keeps the short quantity cover (RC-FT06);
 - M5-36 the backstop closes without the hold, or despite ALGO_UPDATE progress;
 - M5-37 a looser stop is applied under REFUSE;
-- M5-38 a move leaves no stop (cancel without re-place) or exceeds the bounded gap;
+- M5-38 a move leaves no stop (a plain cancel of the only cover, or the old stop canceled
+  before the new one verifies);
 - M5-39 the emergency close is not reduce-only or not a safety exit;
 - M5-40 a close or cancel touches a foreign order;
 - M5-64 take-profit not reduce-only (or not GTC LIMIT under REDUCE_ONLY_LIMIT);
@@ -320,18 +321,20 @@ def test_crossed_stop_move_is_refused() -> None:
     assert len(rig.calls("submit_algo")) == 1
 
 
-def test_replace_gap_campaign_tighter_stop_without_coexistence() -> None:
-    """M5-38: cancel, place, verify at once; the gap is measured and inside max_gap_ms."""
+def test_replace_campaign_tighter_stops_are_placed_verified_then_the_old_canceled() -> None:
+    """M5-38 (si-design E12): every move places the new stop, verifies it, then cancels the old
+    by id; the cover never has a gap and one stop works after each move. Without coexistence a
+    move needs gate.replace_stop and changes nothing (test_protection_closes)."""
     rig = filled_rig()
     protect(rig)
     old = rig.desk.cover(TRADE_ID).algo
     assert old is not None
     for step in range(1, 4):
         trigger = STOP + D(step * 10)
-        outcome = asyncio.run(rig.desk.move_stop(TRADE_ID, trigger, mark=D("82760.00")))
+        outcome = asyncio.run(
+            rig.desk.move_stop(TRADE_ID, trigger, mark=D("82760.00"), coexistence=True)
+        )
         assert outcome.applied is True, outcome
-        assert outcome.gap_ns is not None
-        assert outcome.gap_ns <= KEYS.replace_max_gap_ms * 1_000_000
         assert rig.desk.cover(TRADE_ID).trade.stop.trigger_price == trigger
     working = [
         row
@@ -351,20 +354,8 @@ def test_tighter_stop_with_coexistence_has_no_gap_and_cancels_the_old_after_veri
         rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True)
     )
     assert outcome.applied is True
-    assert outcome.gap_ns is None
     log = [call.operation for call in rig.venue.log if call.executed]
     assert log[-2:] == ["submit_algo", "cancel_algo"]
-
-
-def test_failed_tighter_stop_replaces_the_old_once_then_closes() -> None:
-    """9.4: the place fails, the old stop is re-placed once, then the emergency close."""
-    rig = filled_rig()
-    protect(rig)
-    rig.faults(*((FaultKind.GATE_DOWN, "submit_algo"),) * 10)
-    outcome = asyncio.run(rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00")))
-    assert outcome.applied is False
-    assert rig.position().signed_quantity == 0
-    assert rig.desk.cover(TRADE_ID).status is ProtectionStatus.FLAT
 
 
 def test_take_profit_is_reduce_only_gtc_limit_or_reduce_only_algo() -> None:

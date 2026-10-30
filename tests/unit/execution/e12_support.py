@@ -10,7 +10,7 @@ ledger is the in-memory model of DbJournal.reserve (TX1) and the never-sent sett
 import asyncio
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Final, cast
 
 from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
@@ -35,7 +35,6 @@ from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.adapters.sim.settings import SimCapital, SimSettings
 from trader.execution.engine import ExecEngine, ExecJournal, ExecStatus
 from trader.execution.protection import (
-    CloseMethod,
     LoosenPolicy,
     ProtectionDesk,
     ProtectionKeys,
@@ -45,7 +44,7 @@ from trader.execution.protection import (
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exchange_models import Side
-from trader_domain.exec_ids import DispatchKey
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import TradeRecord, TradeState
 from trader_domain.exec_plan import DispatchPlan, plan_dispatch
@@ -54,7 +53,7 @@ from trader_domain.outcomes import ClassifiedWriteOutcome, classify_write_outcom
 from trader_domain.venue_models import VenueFill, VenuePosition, VenueResult, VenueScope
 
 if TYPE_CHECKING:
-    from trader_domain.venue_ports import VenueWrites
+    from trader_domain.venue_ports import VenueReads, VenueWrites
 
 D = Decimal
 KEYS = ProtectionKeys(
@@ -65,8 +64,6 @@ KEYS = ProtectionKeys(
     replace_max_gap_ms=2000,
     loosen_policy=LoosenPolicy.REFUSE,
     tp_kind=TakeProfitKind.REDUCE_ONLY_LIMIT,
-    close_method=CloseMethod.MARKET,
-    close_limit_ttl_s=30,
     liq_reduce_fraction=D("0.5"),
     coinm_algo_poll_s=10,
     settle_window_ms=5000,
@@ -191,6 +188,70 @@ class E12Rig:
 
     def faults(self, *rows: tuple[FaultKind, str]) -> None:
         self.venue.faults = FaultScript(tuple(Fault(kind, op, 0, None) for kind, op in rows))
+
+    def rows(self, *purposes: DispatchPurpose) -> list[DispatchRecord]:
+        """The journaled system rows of these purposes, in insertion order."""
+        return [
+            record for key, record in self.sink.journal.records.items() if key.purpose in purposes
+        ]
+
+    def with_reads(self, reads: object) -> None:
+        """A NEW desk whose reads go through ``reads`` (a wrapper over the venue)."""
+        self.desk = ProtectionDesk(
+            clock=self.clock,
+            writer=self.engine,
+            reads=cast("VenueReads", reads),
+            keys=self.keys,
+        )
+
+
+class SuspendingReads:
+    """The venue's reads, each suspending once first as real I/O does, so two callers on the
+    event loop can interleave between a read and the write it decides."""
+
+    def __init__(self, venue: SimExchange) -> None:
+        self.venue = venue
+
+    def __getattr__(self, name: str) -> object:
+        attribute = getattr(self.venue, name)
+        if not callable(attribute) or name not in _READ_VERBS:
+            return attribute
+
+        async def suspended(*args: object, **kwargs: object) -> object:
+            await asyncio.sleep(0)
+            return await attribute(*args, **kwargs)
+
+        return suspended
+
+
+class LaggingAlgoReads(SuspendingReads):
+    """openAlgoOrders lags ``lag`` times: it shows only the row ``keep`` (the old stop), so a
+    newer own stop is missing from the store read (a lagging store) while its query by client
+    id shows it."""
+
+    def __init__(self, venue: SimExchange) -> None:
+        super().__init__(venue)
+        self.lag = 0
+        self.keep: str | None = None
+
+    async def working_algos(self, key: object, *, deadline_ns: int) -> object:
+        result = await self.venue.working_algos(key, deadline_ns=deadline_ns)  # type: ignore[arg-type]
+        if self.lag <= 0 or self.keep is None or result.snapshot is None:
+            return result
+        self.lag -= 1
+        kept = tuple(row for row in result.snapshot if row.client_id == self.keep)
+        return VenueResult(result.outcome, kept)
+
+
+_READ_VERBS: Final = frozenset(
+    {
+        "order_by_client_id",
+        "algo_by_client_id",
+        "working_orders",
+        "working_algos",
+        "positions",
+    }
+)
 
 
 class VenueFacade:

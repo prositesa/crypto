@@ -14,7 +14,8 @@ from trader.execution.dispatch import NativeResult
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.guard_wire import GateEnvelope, GateOrigin
+from trader_domain.guard_wire import GateEnvelope, GateOrigin, GuardCode, RefusalKind
+from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, SettingRequest
 
@@ -38,7 +39,9 @@ class SystemReport:
     RECORDED carries the venue result (the caller's E2 algo/order machine settles it);
     NOT_SENT means no byte left (the ledger settled the row); UNKNOWN_OUTCOME leaves the SENT
     row for reconciliation; DUPLICATE means the dispatch key already has a row, so nothing was
-    sent again; REFUSED means no row was stored.
+    sent again (``row_state`` is that row's committed state: NOT_SENT lets the caller decide
+    again under its NEXT attempt, CREATED or SENT means the write may be in flight); REFUSED
+    means no row was stored.
     """
 
     key: DispatchKey
@@ -46,6 +49,7 @@ class SystemReport:
     client_id: str | None = None
     result: NativeResult | None = None
     code: RiskCode | None = None
+    row_state: str | None = None
 
 
 class SystemLedger(Protocol):
@@ -59,6 +63,50 @@ class SystemLedger(Protocol):
     def reserve(self, record: DispatchRecord) -> None: ...
 
     def never_sent(self, key: DispatchKey) -> None: ...
+
+
+class SendClass(StrEnum):
+    """What one system write's report means for the caller's next decision.
+
+    ACCEPTED: the venue took it. IN_FLIGHT: it may have reached the venue (UNKNOWN, an
+    INDETERMINATE answer or a DUPLICATE of a CREATED or SENT row): never send it again, query
+    it. RETRY: definitively not executed and allowed again under the NEXT attempt (a local or
+    race refusal, NOT_READY, an exchange rejection, a NOT_SENT row). RATE: a GUARD.RATE
+    refusal (retried once). REFUSED: a categorical guard refusal, never retried as the same
+    write.
+    """
+
+    ACCEPTED = "ACCEPTED"
+    IN_FLIGHT = "IN_FLIGHT"
+    RETRY = "RETRY"
+    RATE = "RATE"
+    REFUSED = "REFUSED"
+
+
+def send_class(report: SystemReport) -> SendClass:  # noqa: PLR0911 - one return per class
+    """Classify one report by its typed outcome, never by its stage name alone: a write the
+    gate refused locally comes back RECORDED with a NOT_SENT outcome, and that is not done."""
+    if report.status is SystemStatus.DUPLICATE:
+        return SendClass.RETRY if report.row_state == "NOT_SENT" else SendClass.IN_FLIGHT
+    if report.status is SystemStatus.UNKNOWN_OUTCOME:
+        return SendClass.IN_FLIGHT
+    if report.status is SystemStatus.REFUSED:
+        return SendClass.RETRY
+    result = report.result
+    if result is None:
+        return SendClass.RETRY if report.status is SystemStatus.NOT_SENT else SendClass.IN_FLIGHT
+    outcome = result.outcome
+    kind = outcome.outcome_class
+    if kind is OutcomeClass.ACCEPTED and report.status is SystemStatus.RECORDED:
+        return SendClass.ACCEPTED
+    if kind is OutcomeClass.INDETERMINATE:
+        return SendClass.IN_FLIGHT
+    if isinstance(outcome, ClassifiedWriteOutcome):
+        if outcome.refusal_kind is RefusalKind.CATEGORICAL:
+            return SendClass.REFUSED
+        if outcome.guard_code is GuardCode.RATE:
+            return SendClass.RATE
+    return SendClass.RETRY
 
 
 class SystemWriter(Protocol):
@@ -77,4 +125,12 @@ class SystemWriter(Protocol):
     ) -> SystemReport: ...
 
 
-__all__ = ("SystemLedger", "SystemReport", "SystemStatus", "SystemWrite", "SystemWriter")
+__all__ = (
+    "SendClass",
+    "SystemLedger",
+    "SystemReport",
+    "SystemStatus",
+    "SystemWrite",
+    "SystemWriter",
+    "send_class",
+)

@@ -8,15 +8,25 @@ verb, no bulk cancel, no dead-man path.
 
 import ast
 import asyncio
+from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 from tests.unit.execution.e12_support import KEYS, TRADE_ID, E12Rig, filled_rig
-from trader.execution.guard import EntryTarget, Guard, GuardJob, GuardJobKind, OutagePolicy
-from trader.execution.protection import ProtectionError, ProtectionStatus
+from trader.adapters.sim.scripts import FaultKind
+from trader.execution.guard import (
+    EntryTarget,
+    Guard,
+    GuardJob,
+    GuardJobKind,
+    GuardResult,
+    OutagePolicy,
+)
+from trader.execution.protection import CloseRole, Cover, ProtectionError, ProtectionStatus
 from trader.execution.system import SystemStatus
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import AlgoStatus
@@ -272,3 +282,104 @@ def test_no_bulk_cancel_dead_man_or_margin_add_path(name: str) -> None:
     for forbidden in ("allOpenOrders", "countdownCancelAll", "positionMargin", "isAutoAddMargin"):
         assert not any(forbidden in literal for literal in literals)
     assert not called & {"set_margin_type", "set_leverage", "deadman", "countdown"}
+
+
+# --- review findings: retries of cancels that never left, fault isolation ------------------------
+def _entry(rig: E12Rig) -> EntryTarget:
+    trade = rig.binding.trade
+    return EntryTarget(
+        intent_id=rig.binding.intent_id,
+        scope=trade.scope,
+        key=trade.key,
+        family=trade.family,
+        client_id=trade.entry_client_id,
+    )
+
+
+def test_entry_cancel_that_never_left_goes_again_under_its_next_attempt() -> None:
+    """Probe R3: GATE_DOWN refuses the entry cancel locally (twice: the attempt and its one
+    immediate retry); the job is kept, and its next run sends attempt 2. A cancel that may be
+    in flight is never resent (DUPLICATE of a SENT row)."""
+    rig = filled_rig()
+    g = guard(rig)
+    rig.faults((FaultKind.GATE_DOWN, "cancel_order"), (FaultKind.GATE_DOWN, "cancel_order"))
+    entry = _entry(rig)
+    g.enqueue(GuardJob(kind=GuardJobKind.ENTRY_GATE_CANCEL, entry=entry))
+    run(g)
+    assert [job.kind for job in g.pending()] == [GuardJobKind.ENTRY_GATE_CANCEL]
+    assert "GUARD_ENTRY_CANCEL_RETRY" in g.incidents
+    rig.advance_ms(KEYS.handoff_ms)
+    run(g)
+    assert g.pending() == ()
+    attempts = [r.key.attempt for r in rig.rows(DispatchPurpose.CANCEL_ENTRY)]
+    assert attempts == [0, 1, 2]
+    assert len(rig.calls("cancel_order")) == 3
+    g.enqueue(GuardJob(kind=GuardJobKind.ENTRY_GATE_CANCEL, entry=entry))
+    (again,) = run(g)
+    assert again.report.status is SystemStatus.DUPLICATE  # type: ignore[attr-defined]
+    assert len(rig.calls("cancel_order")) == 3
+
+
+def test_a_job_that_raises_never_drops_the_other_due_jobs() -> None:
+    """Probe R4: a KILL job for an unknown trade raises; the PROTECT job due at the same time
+    still places and verifies the stop; the failed job is kept, then dropped after its bound."""
+    rig = filled_rig()
+    g = guard(rig)
+    g.enqueue(GuardJob(kind=GuardJobKind.KILL, trade_id="trd_e12_unknown_01"))
+    g.enqueue(GuardJob(kind=GuardJobKind.PROTECT, binding=rig.binding, fills=rig.fills))
+    results = cast("tuple[GuardResult, ...]", run(g))
+    assert [r.job.kind for r in results] == [GuardJobKind.KILL, GuardJobKind.PROTECT]
+    assert results[0].error is not None
+    assert results[1].status is ProtectionStatus.VERIFIED
+    assert len(rig.executed("submit_algo")) == 1
+    assert [job.kind for job in g.pending()] == [GuardJobKind.KILL]
+    for _ in range(3):
+        rig.advance_ms(KEYS.handoff_ms)
+        run(g)
+    assert g.pending() == ()
+    assert "GUARD_JOB_DROPPED:KILL" in g.incidents
+
+
+def test_one_trade_fault_in_the_tick_never_stops_another_trade(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rig = filled_rig()
+    rig.faults((FaultKind.GATE_DOWN, "submit_algo"), (FaultKind.GATE_DOWN, "submit_algo"))
+    desk = rig.desk
+    asyncio.run(desk.protect(rig.binding, rig.fills))
+    real = desk.cover(TRADE_ID)
+    assert real.retry_pending is True
+    bad = replace(real, trade=replace(real.trade, trade_id="trd_e12_faulty_01"))
+    monkeypatch.setattr(desk, "_covers", {"trd_e12_faulty_01": bad, TRADE_ID: real})
+    original = desk._tick_one
+
+    async def flaky(cover: Cover) -> None:
+        if cover is bad:
+            raise RuntimeError("one trade's fault")
+        await original(cover)
+
+    monkeypatch.setattr(desk, "_tick_one", flaky)
+    asyncio.run(desk.tick())
+    assert "PROTECTION_TICK_FAULT:RuntimeError" in bad.incidents
+    assert len(rig.executed("submit_algo")) == 1
+    assert real.status is ProtectionStatus.VERIFIED
+
+
+def test_cleanup_cancel_that_never_left_is_owed_and_sent_at_the_next_tick() -> None:
+    rig = filled_rig()
+    assert asyncio.run(rig.desk.protect(rig.binding, rig.fills)) is ProtectionStatus.VERIFIED
+    rig.faults((FaultKind.GATE_DOWN, "cancel_algo"), (FaultKind.GATE_DOWN, "cancel_algo"))
+    assert asyncio.run(rig.desk.emergency(TRADE_ID, CloseRole.EMERGENCY)) is ProtectionStatus.FLAT
+    cover = rig.desk.cover(TRADE_ID)
+    assert len(cover.cancels_owed) == 1
+    assert rig.executed("cancel_algo") == []
+    asyncio.run(rig.desk.tick())
+    assert cover.cancels_owed == {}
+    assert len(rig.executed("cancel_algo")) == 1
+    working = [
+        row
+        for row in rig.venue.cores[rig.binding.trade.key].algos.values()
+        if row.status is AlgoStatus.NEW
+    ]
+    assert working == []
+    assert [r.key.attempt for r in rig.rows(DispatchPurpose.CLEANUP)] == [0, 1, 2]

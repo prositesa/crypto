@@ -295,6 +295,8 @@ class CallContext:
         )
 
     def require(self, request: BrainCallRequest) -> None:
+        if self._current_stamp() != self._stamp:
+            raise ClientHeldError("request or context changed")
         self._check_invocation()
         _token(self.call_id)
         self._check_episode()

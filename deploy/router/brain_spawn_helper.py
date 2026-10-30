@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Final, Protocol
 
 ATTESTD_UID: Final = 1120
+MAX_ACCOUNT_ENTRIES: Final = 4
 MAX_REQUEST_BYTES: Final = 524288
 RSS_CAP_BYTES: Final = 1536 * 1024 * 1024
 RSS_INTERVAL_NS: Final = 1_000_000_000
@@ -97,6 +98,7 @@ class Launch:
     home: Path
     tree_sha256: str | None
     timeout_ms: int | None
+    account: tuple[AccountEntry, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,13 +197,129 @@ def _peer(connection: socket.socket) -> None:
         raise HelperError("attestd peer required")
 
 
+@dataclass(frozen=True, slots=True)
+class AccountEntry:
+    kind: str
+    path: str
+    modes: frozenset[int]
+
+    def __post_init__(self) -> None:
+        if self.kind not in {"dir", "file"}:
+            raise HelperError("invalid account entry kind")
+        if (
+            type(self.path) is not str
+            or not self.path
+            or self.path == ".."
+            or self.path.startswith(("/", "../"))
+            or "/../" in self.path
+            or self.path.endswith("/..")
+            or "\x00" in self.path
+        ):
+            raise HelperError("account entry path must be plain and relative")
+        if type(self.modes) is not frozenset or not self.modes:
+            raise HelperError("invalid account entry modes")
+        allowed = {0o700} if self.kind == "dir" else {0o400, 0o600}
+        if any(type(mode) is not int for mode in self.modes) or not self.modes <= allowed:
+            raise HelperError("account entry mode is wider than the custody modes")
+
+
+def _entry_refusal(
+    details: os.stat_result | None,
+    entry: AccountEntry,
+    uid: int,
+    *,
+    ancestor: bool = False,
+) -> str | None:
+    if type(uid) is not int or uid <= 0:
+        return "account_uid"
+    kind = "ancestor" if ancestor else entry.kind
+    if details is None:
+        reason = "missing"
+    elif stat.S_ISLNK(details.st_mode):
+        reason = "symlink"
+    elif (ancestor or entry.kind == "dir") and not stat.S_ISDIR(details.st_mode):
+        reason = "not_dir"
+    elif entry.kind == "file" and not stat.S_ISREG(details.st_mode):
+        reason = "not_file"
+    else:
+        owner = 0 if ancestor else uid
+        if details.st_uid != owner:
+            reason = "owner"
+        elif stat.S_IMODE(details.st_mode) not in entry.modes:
+            reason = "mode"
+        else:
+            return None
+    return f"{kind}_{reason}"
+
+
+def _ancestor_refusal(path: Path) -> str | None:
+    entry = AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+    for parent in reversed(path.parents):
+        try:
+            details = parent.lstat()
+        except FileNotFoundError:
+            details = None
+        refusal = _entry_refusal(details, entry, 0, ancestor=True)
+        if refusal is not None:
+            return refusal
+    return None
+
+
 def _root_parents(path: Path) -> None:
     if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
         raise HelperError("absolute normalized path required")
-    for parent in reversed(path.parents):
-        details = parent.lstat()
-        if not stat.S_ISDIR(details.st_mode) or details.st_uid != 0 or details.st_mode & 0o022:
-            raise HelperError("unprotected IMAGE ancestor")
+    refusal = _ancestor_refusal(path)
+    if refusal is not None:
+        raise HelperError("unprotected IMAGE ancestor")
+
+
+def _home_refusal(home: Path, uid: int) -> str | None:
+    refusal = _ancestor_refusal(home)
+    if refusal is not None:
+        return refusal
+    directory = AccountEntry("dir", ".", frozenset({0o700}))
+    try:
+        details = home.lstat()
+    except FileNotFoundError:
+        details = None
+    return _entry_refusal(details, directory, uid)
+
+
+def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) -> str | None:
+    if len(entries) > MAX_ACCOUNT_ENTRIES:
+        raise HelperError("invalid account entry list")
+    if type(uid) is not int or uid <= 0:
+        return "account_uid"
+    if not home.is_absolute() or home != Path(os.path.normpath(str(home))):
+        raise HelperError("absolute normalized account home required")
+    refusal = _home_refusal(home, uid)
+    if refusal is not None:
+        return refusal
+    parent = "."
+    for index, entry in enumerate(entries):
+        if type(entry) is not AccountEntry:
+            raise HelperError("invalid account entry type")
+        last = index == len(entries) - 1
+        if (entry.kind == "file") != last:
+            raise HelperError("the account auth file must be last")
+        if str(Path(entry.path).parent) != parent:
+            raise HelperError("account entries must form one chain")
+        try:
+            details = (home / entry.path).lstat()
+        except FileNotFoundError:
+            details = None
+        refusal = _entry_refusal(details, entry, uid)
+        if refusal is not None:
+            return refusal
+        parent = entry.path
+    return None
+
+
+def _require_account(launch: Launch) -> None:
+    if launch.account:
+        refusal = _account_refusal(launch.home, launch.account, launch.cli_uid)
+        if refusal is not None:
+            raise HelperError(refusal)
 
 
 def _root_file(path: Path) -> None:
@@ -244,6 +362,7 @@ def _launch(launch: Launch) -> int:
         raise HelperError("invalid trusted launch prerequisite")
     _root_file(launch.binary)
     _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    _require_account(launch)
     return timeout
 
 
@@ -899,6 +1018,7 @@ def _serve_connection(
         _invocation(invocation, launch, paths)
         # Revalidate immediately before fork; no caller supplied verification bit.
         policy.verify_tree(launch)
+        _require_account(launch)
         child = _spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
         _ready(child, connection, clock)
         _send_stdio(connection, child.stdio)

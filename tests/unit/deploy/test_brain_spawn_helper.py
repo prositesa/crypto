@@ -28,7 +28,7 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from deploy.router import brain_spawn_helper as helper
@@ -821,6 +821,133 @@ def _native_main() -> None:
         )
     finally:
         shutil.rmtree(fixture.root)
+
+
+def _matrix_stat(row: dict[str, Any]) -> os.stat_result | None:
+    state = row["state"]
+    if not state["exists"]:
+        return None
+    kind = state["kind"]
+    if state["symlink"]:
+        file_type = stat.S_IFLNK
+    elif kind == "dir":
+        file_type = stat.S_IFDIR
+    elif kind == "file":
+        file_type = stat.S_IFREG
+    else:
+        return None
+    mode = int(state["mode"], 8)
+    owner = {"root": 0, "other": 999, "unknown": -1}[state["owner"]]
+    return os.stat_result((file_type | mode, 0, 0, 0, owner, 0, 0, 0, 0, 0, 0))
+
+
+def test_account_entry_matrix_exact() -> None:
+    matrix = json.loads(
+        Path("tests/unit/brain/data/account_entry_matrix.json").read_text(encoding="utf-8")
+    )
+    for row in matrix["rows"]:
+        kind = row["entry"]
+        if kind == "ancestor":
+            entry = helper.AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+            uid = 0
+        elif kind == "auth":
+            entry = helper.AccountEntry("file", "auth", frozenset({0o400, 0o600}))
+            uid = row["owner_uid"]
+        else:
+            entry = helper.AccountEntry("dir", "private", frozenset({0o700}))
+            uid = row["owner_uid"]
+        actual = helper._entry_refusal(_matrix_stat(row), entry, uid, ancestor=kind == "ancestor")
+        assert actual == row["expect"]["helper"], row["id"]
+
+
+def test_account_walk_uses_lstat_and_refuses_changed_mode_and_symlink(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(helper, "_root_parents", lambda _path: None)
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    private = home / ".claude"
+    private.mkdir(mode=0o700)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"fixture")
+    auth.chmod(0o600)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    assert helper._account_refusal(home, entries, os.geteuid()) is None
+    auth.chmod(0o644)
+    assert helper._account_refusal(home, entries, os.geteuid()) == "auth_mode"
+    auth.unlink()
+    auth.symlink_to(private / ".credentials.json")
+    assert helper._account_refusal(home, entries, os.geteuid()) == "auth_symlink"
+
+
+def test_account_is_checked_twice_before_spawn(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    events: list[str] = []
+    home = tmp_path / "home"
+    home.mkdir(mode=0o700)
+    private = home / ".claude"
+    private.mkdir(mode=0o700)
+    auth = private / ".credentials.json"
+    auth.write_bytes(b"fixture")
+    auth.chmod(0o600)
+    entries = (
+        helper.AccountEntry("dir", ".claude", frozenset({0o700})),
+        helper.AccountEntry("file", ".claude/.credentials.json", frozenset({0o400, 0o600})),
+    )
+    launch = helper.Launch("claude_cli", 1101, tmp_path / "binary", home, "a" * 64, 1000, entries)
+
+    class Policy:
+        def resolve(self, _request: bytes) -> helper.Launch:
+            return launch
+
+        def verify_tree(self, _launch: helper.Launch) -> None:
+            events.append("verify")
+
+        def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+            return helper.Invocation((), (), b"", b"", b"")
+
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+    monkeypatch.setattr(helper, "_peer", lambda _connection: None)
+    monkeypatch.setattr(helper, "_receive_request", lambda *_args: b"")
+    monkeypatch.setattr(helper, "_root_file", lambda _path: None)
+    monkeypatch.setattr(helper, "_directory", lambda *_args: None)
+    monkeypatch.setattr(helper, "_root_parents", lambda _path: None)
+    monkeypatch.setattr(helper, "_sweep_orphans", lambda *_args: None)
+    monkeypatch.setattr(
+        helper,
+        "_stage",
+        lambda _root, _uid: helper.RunPaths(
+            tmp_path / "run", tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd"
+        ),
+    )
+    monkeypatch.setattr(helper, "_invocation", lambda *_args: None)
+    monkeypatch.setattr(helper, "_finish_stage", lambda **_kwargs: None)
+    original = helper._account_refusal
+
+    def checked(home_path: Path, rows: tuple[helper.AccountEntry, ...], uid: int) -> str | None:
+        events.append("account")
+        return original(home_path, rows, uid)
+
+    monkeypatch.setattr(helper, "_account_refusal", checked)
+
+    def stop(*_args: object) -> None:
+        events.append("spawn")
+        raise helper.HelperError("stop")
+
+    monkeypatch.setattr(helper, "_spawn", stop)
+    with _SocketPair() as pair, pytest.raises(helper.HelperError, match="stop"):
+        helper.serve_connection(
+            pair[0],
+            policy=Policy(),
+            clock=SystemClock(),
+            run_root=tmp_path,
+            request_timeout_ms=1000,
+        )
+    assert events == ["account", "verify", "account", "verify", "account", "spawn"]
 
 
 def _finish_process(process: subprocess.Popen[bytes]) -> None:

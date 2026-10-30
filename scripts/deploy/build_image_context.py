@@ -42,6 +42,8 @@ ROUTER_FILES: Final = (
     ".dockerignore",
     "Dockerfile",
     "bootstrap.toml",
+    "brain_account_homes.py",
+    "brain_clock_probe.py",
     "brain_release.py",
     "brain_root_policy.py",
     "brain_runtime_policy.py",

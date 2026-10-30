@@ -110,6 +110,8 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "bootstrap.toml",
         "brain_spawn_helper.py",
         "brain_root_policy.py",
+        "brain_account_homes.py",
+        "brain_clock_probe.py",
         "brain_release.py",
         "brain_startup.py",
         "brain_startup_coordinator.py",
@@ -130,6 +132,42 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
         == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
     )
+
+
+def test_account_factory_modules_have_exact_root_modes_without_expanding_copy_globs() -> None:
+    copies = [
+        shlex.split(line) for line in source("Dockerfile").splitlines() if line.startswith("COPY ")
+    ]
+    account_modules = {"brain_account_homes.py", "brain_clock_probe.py"}
+    selected = [parts for parts in copies if account_modules & set(parts)]
+    assert selected == [
+        [
+            "COPY",
+            "--chown=0:0",
+            "--chmod=0555",
+            "brain_account_homes.py",
+            "brain_clock_probe.py",
+            "/usr/local/lib/trader-vps/",
+        ]
+    ]
+    coordinator = [parts for parts in copies if "brain_startup_coordinator.py" in parts]
+    assert coordinator == [
+        [
+            "COPY",
+            "--chmod=0644",
+            "brain_startup.py",
+            "brain_runtime_policy.py",
+            "brain_startup_coordinator.py",
+            "/usr/local/lib/trader-vps/",
+        ]
+    ]
+    wildcard_sources = [
+        part
+        for parts in copies
+        for part in parts[1:-1]
+        if not part.startswith("--") and any(character in part for character in "*?[]")
+    ]
+    assert wildcard_sources == ["safe-box-wheels/*.whl"]
 
 
 def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:

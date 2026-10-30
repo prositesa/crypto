@@ -2006,7 +2006,7 @@ def _main() -> None:
     module = importlib.util.module_from_spec(specification)
     sys.modules[specification.name] = module
     specification.loader.exec_module(module)
-    policy = module.RootPolicy.from_paths(Path(sys.argv[3]))
+    policy = module.RootPolicy.production_from_paths(Path(sys.argv[3]))
     serve_forever(policy=policy, clock=MonotonicClock())
 
 

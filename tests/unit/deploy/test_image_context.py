@@ -148,6 +148,67 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
     )
 
 
+def test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels(
+    synthetic: SyntheticData,
+) -> None:
+    pins = {
+        "brain_account_homes.py": (
+            "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08"
+        ),
+        "brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
+    }
+    source = dict(synthetic.source)
+    for name, expected in pins.items():
+        data = (PROJECT_ROOT / "deploy/router" / name).read_bytes()
+        assert rm.digest(data) == expected
+        source["deploy/router/" + name] = data
+    output = build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    router = {
+        ".dockerignore",
+        "Dockerfile",
+        "bootstrap.toml",
+        "brain_account_homes.py",
+        "brain_clock_probe.py",
+        "brain_release.py",
+        "brain_root_policy.py",
+        "brain_runtime_policy.py",
+        "brain_spawn_helper.py",
+        "brain_startup.py",
+        "brain_startup_coordinator.py",
+        "entrypoint.sh",
+        "health.sh",
+        "profile.sh",
+        "release_manifest.py",
+        "sshd_config",
+        "supervisor.py",
+        "supervisor_image.py",
+        "wrappers.sh",
+    }
+    assert set(build.ROUTER_FILES) == router
+    assert len(router) == 19
+    assert set(output) == router | {build.MANIFEST, "safe-box-wheels/safebox.lock"} | {
+        "safe-box-wheels/" + name for name in WHEEL_NAMES
+    }
+    assert len(output) == 25
+    document = json.loads(output[build.MANIFEST])
+    for name, expected in pins.items():
+        assert output[name] == source["deploy/router/" + name]
+        assert document["files"][name] == {"sha256": expected, "size": len(output[name])}
+    assert {name: output["safe-box-wheels/" + name] for name in WHEEL_NAMES} == synthetic.wheels
+    assert output["safe-box-wheels/safebox.lock"] == synthetic.source[build.SAFEBOX_LOCK]
+
+
+@pytest.mark.parametrize("name", ["brain_account_homes.py", "brain_clock_probe.py"])
+def test_account_factory_module_cannot_be_missing_from_frozen_context(
+    synthetic: SyntheticData,
+    name: str,
+) -> None:
+    source = dict(synthetic.source)
+    del source["deploy/router/" + name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+
+
 def test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes(
     tmp_path: Path, synthetic: SyntheticData
 ) -> None:

@@ -478,7 +478,8 @@ class ExecEngine:
         have left (TX2 is write-ahead of every venue write): the never-sent O2 outcome publishes
         REJECTED and releases its reservation. A SENT row stays for reconciliation
         (UNKNOWN_OUTCOME with its cid): nothing is sent, resent or released here. A row of THIS
-        boot, a settled row and every other purpose, kind or sink is never touched.
+        boot, a settled row, a reduce-only row (the Guard's) and every other purpose, kind or
+        sink is never touched.
         """
         reports: list[ExecutionReport] = []
         for key in self._journal.load_keys():
@@ -489,6 +490,7 @@ class ExecEngine:
                 type(record) is not DispatchRecord
                 or record.key != key
                 or record.kind is not JournalOrderKind.ORDER
+                or record.reduce_only
                 or record.safety_exit
                 or record.journal_source != "DB"
                 or record.tx2_boot_id == self._boot_id

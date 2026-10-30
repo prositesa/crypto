@@ -127,9 +127,12 @@ def test_mv_m44_the_client_order_id_has_no_dash_and_fits_okx() -> None:
         entry(OKX, client_id="ent-" + value[4:])
 
 
-def test_without_the_plan_horizon_an_entry_is_refused() -> None:
+def test_without_the_plan_horizon_an_entry_is_refused_but_never_a_reduce() -> None:
     with pytest.raises(WriteBuildError):
         frame_for(OKX, WriteOperation.ORDER_NEW, entry(OKX), not_after_ms=None)
+    close = frame_for(OKX, WriteOperation.ORDER_NEW, reduce(OKX), not_after_ms=None)
+    assert "expTime" not in close.params
+    assert close.params["ordType"] == "optimal_limit_ioc"
 
 
 def test_the_emergency_close_is_optimal_limit_ioc_reduce_only() -> None:

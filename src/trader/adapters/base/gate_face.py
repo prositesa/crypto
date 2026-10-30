@@ -465,15 +465,21 @@ class GateFaceCore:
         return outcome if rule is None else replace(outcome, rule=rule)
 
     def _observe(self, outcome: ClassifiedWriteOutcome) -> None:
+        """Latch on the answer; it never loses the outcome. A ban whose end cannot be read from
+        the clock (or a malformed latch) stops writes like a HALT: closed, never open."""
         latch = self._codec.latch(outcome)
         if latch is None:
             return
-        if latch.kind is LatchKind.HALT:
-            self._halted = True
-        elif type(latch.hold_s) is int and latch.hold_s > 0:
-            until = self._now() + latch.hold_s * _NS_PER_S
+        if latch.kind is LatchKind.BAN and type(latch.hold_s) is int and latch.hold_s > 0:
+            try:
+                until = self._now() + latch.hold_s * _NS_PER_S
+            except GateFaceRefusedError:
+                self._halted = True
+                return
             if self._banned_until_ns is None or until > self._banned_until_ns:
                 self._banned_until_ns = until
+            return
+        self._halted = True
 
     async def run(
         self,

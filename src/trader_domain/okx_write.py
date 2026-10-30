@@ -133,8 +133,11 @@ def _order(
         "tag": TAG,
         "reduceOnly": "false" if increasing else "true",
         "stpMode": "cancel_taker" if increasing else "cancel_maker",
-        "expTime": _expiry(not_after_ms),
     }
+    # An entry always carries the plan's horizon; a reduce (the emergency close among them) carries
+    # it when it has one, and is never refused for the lack of it.
+    if increasing or not_after_ms is not None:
+        params["expTime"] = _expiry(not_after_ms)
     if request.order_type is OrderType.MARKET:
         if increasing:
             raise WriteBuildError("TRADE_MARKET_ENTRY_REFUSED")

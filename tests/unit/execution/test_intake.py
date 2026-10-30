@@ -7,6 +7,7 @@ from typing import Any, NoReturn, cast
 import pytest
 
 from tests.unit.risk.support import make_approval, make_intent, make_verdict
+from tests.unit.risk.test_intent_schema import VALID_SHAPES
 from tests.unit.risk.test_protection_approval import _approval as management_approval
 from tests.unit.risk.test_protection_approval import _intent as management_intent
 from tests.unit.risk.test_protection_approval import _verdict as management_verdict
@@ -265,5 +266,84 @@ def test_modified_protection_approval_is_never_returned() -> None:
             await intake.recheck(first, empty_occupancy())
         assert gate.evaluated == [intent]
         assert len(gate.rechecked) == 1
+
+    asyncio.run(run())
+
+
+class _Reached(Exception):  # noqa: N818 - a marker, not an error condition
+    """The intent passed every local ownership rule and reached the RiskGate."""
+
+
+class ReachGate(SpyRiskGate):
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        self.evaluated.append(intent)
+        raise _Reached
+
+
+def _intent_for(action: IntentAction, origin: IntentOrigin) -> TradeIntent:
+    shaped = (
+        make_intent()
+        if action is IntentAction.ENTER_LONG
+        else TradeIntent.model_validate(VALID_SHAPES[action.value])
+    )
+    assert shaped.action is action
+    return manual(shaped) if origin is IntentOrigin.MANUAL else shaped
+
+
+def _expected_refusal(
+    action: IntentAction, intent_origin: IntentOrigin, owner: IntentOrigin | None
+) -> RiskCode | None:
+    if owner is None:
+        return None
+    if intent_origin is IntentOrigin.AI and owner is IntentOrigin.MANUAL:
+        return RiskCode.SYMBOL_LOCKED_MANUAL
+    if intent_origin is IntentOrigin.MANUAL and owner is IntentOrigin.AI:
+        reducing = {IntentAction.CLOSE, IntentAction.REDUCE, IntentAction.CANCEL_ENTRY}
+        return None if action in reducing else RiskCode.POSITION_CONFLICT
+    entries = {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}
+    return RiskCode.POSITION_CONFLICT if action in entries else None
+
+
+@pytest.mark.parametrize("owner", [None, IntentOrigin.AI, IntentOrigin.MANUAL])
+@pytest.mark.parametrize("intent_origin", list(IntentOrigin))
+@pytest.mark.parametrize("action", list(IntentAction))
+def test_every_action_and_owner_pair_follows_the_manual_close_rule(
+    action: IntentAction, intent_origin: IntentOrigin, owner: IntentOrigin | None
+) -> None:
+    """Q17: he may close or reduce a brain-managed position; he may never add to it or move
+    its stop from intake; the AI never touches his symbol; a second entry is refused."""
+
+    async def run() -> None:
+        gate = ReachGate()
+        intake = IntentIntake(gate)
+        intent = _intent_for(action, intent_origin)
+        owners = {} if owner is None else {intent.instrument_key: owner}
+        expected = _expected_refusal(action, intent_origin, owner)
+        if expected is None:
+            with pytest.raises(_Reached):
+                await intake.evaluate(intent, OccupiedInstruments(owners))
+            assert gate.evaluated == [intent]
+            return
+        result = await intake.evaluate(intent, OccupiedInstruments(owners))
+        assert result.refusal is expected
+        assert result.answer is None
+        assert gate.evaluated == []
+
+    asyncio.run(run())
+
+
+def test_manual_close_of_an_ai_position_reaches_risk_with_the_ai_symbol_still_owned() -> None:
+    async def run() -> None:
+        gate = ReachGate()
+        intake = IntentIntake(gate)
+        for action in (IntentAction.CLOSE, IntentAction.REDUCE):
+            intent = _intent_for(action, IntentOrigin.MANUAL)
+            occupancy = OccupiedInstruments({intent.instrument_key: IntentOrigin.AI})
+            with pytest.raises(_Reached):
+                await intake.evaluate(intent, occupancy)
+        assert [intent.action for intent in gate.evaluated] == [
+            IntentAction.CLOSE,
+            IntentAction.REDUCE,
+        ]
 
     asyncio.run(run())

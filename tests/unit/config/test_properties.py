@@ -72,6 +72,7 @@ _BOOL_KEYS: Final = (
     "setup.complete",
     "trigger.session_filter.enabled",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
+    "exec.entry.resting_allowed",  # P5 E2: EXECUTION EX-34, RD-Q-33 (a switch)
 )
 _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
     "phase.live_requires",
@@ -141,6 +142,13 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "intel.history.min_days",  # Phase 3 candle history (task T14)
     "intel.history.weight_per_min",
     "intel.history.concurrency",
+    "exec.entry.gtd_s",  # P5 E2: EXECUTION EX-34 (seconds)
+    "exec.entry.gtx_ttl_s",  # P5 E2, C-12/C-13 (seconds)
+    "exec.journal.db_timeout_ms",  # P5 E5: EXECUTION EX-16 (milliseconds)
+    "exec.journal.db_retry_s",  # P5 E5: EXECUTION EX-16 (seconds)
+    "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
+    "exec.ejournal.spare_files",  # P5 E5: EXECUTION EX-15 (a count)
+    "exec.ejournal.retain_days",  # P5 E5: EXECUTION EX-18 (days)
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",
@@ -155,6 +163,7 @@ _STR_KEYS: Final = (  # fixed literals and bounded identifiers (DP section 6, BX
     "runtime.harness.identity",
     "runtime.harness.root",
     "book.watch_symbols",  # comma separated symbols (Phase 3, task T12)
+    "exec.entry.remainder_policy",  # P5 E2: EXECUTION EX-32, a fixed literal of two values
 )
 _LIST_KEYS: Final = (  # JSON arrays of strings arrive as tuples (GL 0.5, UD-03, BX-CFG-16)
     "trigger.session_filter.windows_utc",

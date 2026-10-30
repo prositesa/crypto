@@ -17,7 +17,12 @@ from tests.safebox.consent.support import RELEASE, Book, book
 from tests.safebox.consent.test_ceilings_consent import looser
 from tests.safebox.gate.loopback import BYBIT_API, OKX_API
 from tests.safebox.gate.wirepeer import Peer, lease_for, served
-from trader_safebox.approve.fingerprints import ApprovalKind, fingerprint
+from trader_safebox.approve.fingerprints import (
+    EXPIRY_NS,
+    ApprovalError,
+    ApprovalKind,
+    fingerprint,
+)
 from trader_safebox.consent.acts import CeilingsGet, ConsentActs, MailSend
 from trader_safebox.gate.stops import Stops, UnstableLatch
 from trader_safebox.gate.web import Devices, WebActs, serve_web
@@ -196,3 +201,28 @@ def test_mail_send_over_sbox_sock_refuses_with_mail_schema_and_a_security_event(
             lease.close()
         events = [f for _, f in b.ledger.rows(LedgerKind.SECURITY_EVENT)]
         assert events == [{"reason": "MAIL_SCHEMA", "socket": "sbox.sock", "verb": "mail.send"}]
+
+
+def test_approvals_expire_and_at_most_5_open_with_1_normal_and_1_urgent_release(
+    tmp_path: Path,
+) -> None:
+    with book(tmp_path) as b:
+        first = b.consent.open_approval(ApprovalKind.SB_RELEASE, {"n": 1})
+        with pytest.raises(ApprovalError) as capped:
+            b.consent.open_approval(ApprovalKind.SB_RELEASE, {"n": 2})
+        assert capped.value.reason == "CAP"
+        b.consent.open_approval(ApprovalKind.SB_RELEASE_URGENT, {"n": 3})
+        with pytest.raises(ApprovalError):
+            b.consent.open_approval(ApprovalKind.SB_RELEASE_URGENT, {"n": 4})
+        for n in (5, 6, 7):
+            b.consent.open_approval(ApprovalKind.CHARTER_CORE, {"n": n})
+        with pytest.raises(ApprovalError):
+            b.consent.open_approval(ApprovalKind.ACCOUNT_CHANGE, {"n": 8})  # the 6th open
+        b.clock.advance(EXPIRY_NS)
+        with pytest.raises(ApprovalError) as expired:
+            b.consent.decide_approval(
+                first, content={"n": 1}, shown_fingerprint=fingerprint({"n": 1}), approve=True,
+                peer="sbweb",
+            )  # fmt: skip
+        assert expired.value.reason == "EXPIRED"
+        b.consent.open_approval(ApprovalKind.SB_RELEASE, {"n": 9})  # expired items free a slot

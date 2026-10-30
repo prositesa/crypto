@@ -55,6 +55,9 @@ def test_ai_intent_on_a_manual_symbol_is_refused_symbol_locked_manual() -> None:
     assert ai.origin is IntentOrigin.AI
     current.occupancy = owned(ai, IntentOrigin.MANUAL)
     engine = current.engine()
+    # A refusing admission makes any precondition bypass visible as another code.
+    assert current.admission is not None
+    current.admission.refusal = RiskCode.LIMIT_LEVERAGE
     report = submit(engine, ai, current.deadline())
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.SYMBOL_LOCKED_MANUAL)
     assert current.admission is not None
@@ -70,6 +73,9 @@ def test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_confli
         intent = sim_entry(0)[0]
         current.occupancy = owned(intent, owner)
         engine = current.engine()
+        # A refusing admission makes any precondition bypass visible as another code.
+        assert current.admission is not None
+        current.admission.refusal = RiskCode.LIMIT_LEVERAGE
         report = submit(engine, intent, current.deadline())
         assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.POSITION_CONFLICT)
         assert current.sink.dispatch_state(key_of(intent)) is None
@@ -84,7 +90,10 @@ def test_ownership_facts_that_cannot_be_established_refuse_state_not_restored() 
     current = rig()
     current.occupancy = Unavailable()
     intent = sim_entry(0)[0]
-    report = submit(current.engine(), intent, current.deadline())
+    engine = current.engine()
+    assert current.admission is not None
+    current.admission.refusal = RiskCode.LIMIT_LEVERAGE  # a bypass shows another code
+    report = submit(engine, intent, current.deadline())
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.STATE_NOT_RESTORED)
     assert current.sink.dispatch_state(key_of(intent)) is None
     assert posts(current) == 0

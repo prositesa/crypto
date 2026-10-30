@@ -1,0 +1,41 @@
+
+
+def test_the_machine_reaches_writes_crashes_restarts_and_o2() -> None:
+    """A fixed rule walk: the invariants above are not vacuous (writes, a crash with its
+    restart, an O2 and a duplicate all happen and every invariant holds after each step)."""
+    machine = DispatchMachine()
+    checks = (
+        machine.one_post_per_key_after_tx2_in_write_ahead_order,
+        machine.created_rows_are_unsent_and_o2_is_only_theirs,
+        machine.writes_end_before_the_cutoff_and_stay_in_their_boot,
+    )
+    try:
+        steps = (
+            machine.submit_new,
+            lambda: machine.crash_at(CrashPoint.CP2B),
+            machine.submit_new,
+            lambda: machine.crash_at(CrashPoint.CP1),
+            machine.submit_new,
+            machine.submit_late,
+            lambda: machine.venue_answer_fault(FaultKind.DROP_RESPONSE),
+            machine.submit_new,
+            lambda: machine.market(liquid=False),
+            machine.submit_new,
+            machine.restart,
+        )
+        for step in steps:
+            step()
+            for check in checks:
+                check()
+        machine._submit(0)  # noqa: SLF001 - the same decision again: DUPLICATE (DP-7)
+        writes = {row[1] for row in machine._writes()}  # noqa: SLF001
+        assert len(writes) == 4  # serials 0, 1, 4, 5 wrote; 2 crashed at CP-1, 3 was late
+        assert machine.rig.crash.fired == [CrashPoint.CP2B, CrashPoint.CP1]
+        assert machine.rig.boots == 4
+        states = {machine.sink.dispatch_state(key_of(n)) for n in range(6)}
+        assert states == {"SENT", "NOT_SENT", "OUTCOME"}
+        assert machine.rig.publisher is not None
+        o2 = [key for key, _ in (*machine.o2, *machine.rig.publisher.o2_states)]
+        assert o2 == [key_of(2), key_of(3)]
+    finally:
+        machine.teardown()

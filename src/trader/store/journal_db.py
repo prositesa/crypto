@@ -385,6 +385,26 @@ class DbJournal:
         action = "DISPATCH_NOT_SENT" if state == "NOT_SENT" else "DISPATCH_OUTCOME"
         self._replace_pending(writer, row, old, action, announce=False)
 
+    def never_sent(self, key: DispatchKey) -> None:
+        """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
+
+        Only a row that never committed TX2 (no byte of it can have left) may be settled; a
+        SENT row is refused (DB_DISPATCH_CLOSE_FROM_STATE_REFUSED) and an already NOT_SENT row
+        is kept as first written. A LIVE placement's order row is not touched here: the OMS
+        outcome path settles orders. No send authority or exchange fact is created.
+        """
+        key_text(key)
+        checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+
+        def apply(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                self.close_pending(
+                    writer, checked, state="NOT_SENT", outcome_class="NOT_SENT", exchange_id=None
+                )
+
+        self._io(apply)
+
     def mark_sent(self, key: DispatchKey) -> None:
         # Validate before submitting even when the writer queue is delayed.
         key_text(key)

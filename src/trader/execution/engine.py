@@ -689,8 +689,13 @@ class ExecEngine:
         key = request.dispatch_key
         lock = self._locks.setdefault(request.key, asyncio.Lock())
         async with lock:
-            if self._journal.dispatch_state(key) is not None:
-                return SystemReport(key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT)
+            state = self._journal.dispatch_state(key)
+            if state is not None:
+                # The row's own state tells the caller whether its NEXT attempt may decide
+                # again (NOT_SENT) or the write may be in flight (CREATED, SENT, OUTCOME).
+                return SystemReport(
+                    key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state=state
+                )
             uncertainty = self._uncertainty.uncertainty_ns()
             if (
                 type(uncertainty) is not int
@@ -710,7 +715,12 @@ class ExecEngine:
                 self._system.reserve(record)
             except JournalConflictError:
                 # The key or the placement id already has a row: nothing is sent again.
-                return SystemReport(key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT)
+                return SystemReport(
+                    key,
+                    SystemStatus.DUPLICATE,
+                    code=RiskCode.DUPLICATE_INTENT,
+                    row_state=self._journal.dispatch_state(key),
+                )
             return await self._system_handoff(operation, request, record)
 
     def _system_record(
@@ -804,7 +814,9 @@ class ExecEngine:
                 key, SystemStatus.NOT_SENT, client_id=record.client_id, result=observation.result
             )
         if observation.stage is DispatchStage.ALREADY_HANDED:
-            return SystemReport(key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT)
+            return SystemReport(
+                key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state="SENT"
+            )
         if observation.stage is DispatchStage.CLAIMED_NOT_SENT or observation.result is None:
             return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
         return SystemReport(

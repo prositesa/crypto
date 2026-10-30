@@ -110,25 +110,9 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("exec.retry.backoff_ms", (200, 400, 800)),
         ("exec.resp_type.market_ioc_fok", "RESULT"),
     ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-50",
-        ("exec.stop.loosen_policy", "REFUSE"),
-        ("exec.tp.kind", "REDUCE_ONLY_LIMIT"),
-        ("exec.close.method_default", "MARKET"),
-        ("exec.close.limit_ttl_s", 30),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, BX-CFG-12",
-        ("protect.verify_deadline_ms", 3000),
-        ("protect.working_type", "MARK_PRICE"),
-        ("protect.price_protect", False),
-        ("protect.trigger_stall_ms", 3000),
-        ("protect.backstop.enabled", True),
-        ("protect.backstop.breach_hold_s", 5),
-        ("protect.replace.max_gap_ms", 2000),
-    ),
+    # P5 E12 registered exec.stop.loosen_policy, exec.tp.kind, exec.close.* and protect.*
+    # (trader.config.keys.PHASE_5_PROTECTION_KEYS); C-02 made the deadline 5000. The dead-man
+    # rows stay here: no code path reads them (BX-DC-15).
     *_rows(
         _PHASE_EXEC,
         f"{_EX13}, BX-CFG-14 (the dead-man switch stays off, BX-DC-15)",

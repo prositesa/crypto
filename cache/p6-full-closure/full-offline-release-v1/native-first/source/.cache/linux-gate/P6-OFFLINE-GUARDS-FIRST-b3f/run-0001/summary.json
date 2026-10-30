@@ -1,0 +1,39 @@
+{
+ "label": "P6-OFFLINE-GUARDS-FIRST-b3f",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T09:03:11.478211+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68652,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.8,
+   "tail": "{\"files\": 1741, \"directories\": 166, \"skipped\": 0}",
+   "files": 1741,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

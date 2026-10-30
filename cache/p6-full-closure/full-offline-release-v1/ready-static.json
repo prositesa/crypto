@@ -1,0 +1,160 @@
+{
+  "actual_frozen_inputs_sha256": {
+    "deploy/router/brain_release.py": "a30f931241f1ff730fced91d7814930b4b694896fb956c37322c210f6ed9b3bb",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "src/trader_safebox/attestd/__main__.py": "09d9c8364a405b2c91ae0f1a04cae9342043ddb5e3a5a6e3ed35ffc07da67e41",
+    "src/trader_safebox/attestd/export.py": "7beb88f06558e3f12fd2b22be4152d071851462748b15d3a9df1580d9447f164",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "src/trader_safebox/data/MANIFEST.toml": "97afe7dd78404a5c1e45180fa135fbbe7e7b65f0107869a832919d0d372d265a",
+    "tests/unit/deploy/test_brain_release.py": "c23821c5b7b4f0d7d4a1e3265164c695d7e9c43c69c4685523ddae66e02b9b19"
+  },
+  "actual_manifest_static_parity": {
+    "all_row_bytes_hashes_match": true,
+    "package_rows_without_intrinsic_manifest": 87,
+    "rows": 175
+  },
+  "ast": {
+    "embedded_scripts": {
+      "_CHILD": {
+        "ast": "PARSED",
+        "bytes": 2270,
+        "sha256": "386c6be9409dea35c7919a8a0ee5830108b141a4d5e322dccb3d170bd944cec6"
+      },
+      "_FD_EXEC": {
+        "ast": "PARSED",
+        "bytes": 226,
+        "sha256": "f88d71da1683a13f70c45b1a783b504ef0afdcafbf9330b5f2b474b6ab8c5c19"
+      }
+    },
+    "literal_cases": 2,
+    "literal_pytest_selectors": [
+      "test_root_offline_command_refuses_nonroot_before_any_fixture_io",
+      "test_prepare_export_refuses_nonroot_before_destination_creation"
+    ],
+    "reserved_request_parametrize": false,
+    "source": "PARSED"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "tests/unit/deploy/test_brain_offline_release.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "tests/unit/deploy/test_brain_offline_release.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1 file already formatted\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+        "--follow-imports=silent",
+        "--strict",
+        "tests/unit/deploy/test_brain_offline_release.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 1 source file\n"
+    }
+  ],
+  "claim": "cdcb3a79d",
+  "file": "tests/unit/deploy/test_brain_offline_release.py",
+  "historical_static_repairs": [
+    "Draft long literal/style findings and test-composite assertions repaired; no frozen policy or source changes; strict mypy was green throughout."
+  ],
+  "newline": "LF",
+  "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "preparer": {
+    "argv": [
+      "<actual_native_python>",
+      "-I",
+      "-B",
+      "-m",
+      "tests.unit.deploy.test_brain_offline_release",
+      "--prepare-export",
+      "/fixture/export"
+    ],
+    "harness": "Separate actual Linux ROOT x86 preparer --network none; exact same frozen source; newly created Linux-owned volume RW at /fixture. No Windows mode inference.",
+    "output": "/fixture/export (new root0755) contains exact6 root0444 nlink1 release.tar,MANIFEST.toml,statement.json,statement.sig,approval_pub.pem,approval.sha256. Sibling /fixture/preparation.json root0400.",
+    "payload": "All actual MANIFEST rows byte-for-byte + intrinsic MANIFEST, actual lock/lockrows, complete source/test frozen closure. Deterministic USTAR and PUBLIC RFC8032 seed Ed25519 in memory; actual frozen OpenSSL verifies; not a real confirmed publisher or vault.",
+    "stdout": "JSON statusPREPARED_NOT_INSTALLED, source all-file SHA map/count/archive/manifest/lock/table/SPKI SHA, inventory{name,size,SHA,mode,uid,nlink}, actual UID/GID/machine/flags, runtime_buildUNRUN, target_acceptanceOPEN"
+  },
+  "preserved_debt": "Earlier root recovery26 remains its original runtime_buildUNRUN. This new cohort qualifies only when ROOT actually executes frozen source; never relabel old passes/fullphase acceptance.",
+  "remaining": [
+    "ACTUAL_NEW_NATIVE_CONTROLS_NOT_RUN_BY_WORKER",
+    "ARM_P0_TARGET_ACCEPTANCE",
+    "SI5_HANDLER_FACTORY",
+    "SI7_STORED_CHARTER",
+    "SI9_CONFIRMED_EXPORT_AND_DB_SEQUENCE",
+    "AUTHORITATIVE_ACCOUNT_BINDING",
+    "TRUSTED_FINITE_RUNTIME_INPUTS_FACTORY",
+    "FULL_PHASE6_GATES_REVIEW_VERIFIED_MERGE_RELEASE_DEPLOY"
+  ],
+  "root_control": {
+    "actual_child": "Real setpriv --reuid1120 --regid1120 --groups1110 --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all -> actual installed venv/bin/python -I -B; no sys.prefix/executable/check patches. Actual inherited FD3 startup MUST return78 HELD_ATTESTD_TRUSTED_PRODUCERS_UNAVAILABLE with empty stdout, no READY/provider call.",
+    "argv": [
+      "<actual_native_python>",
+      "-I",
+      "-B",
+      "-m",
+      "tests.unit.deploy.test_brain_offline_release",
+      "--root-offline"
+    ],
+    "controls": [
+      "actual-ro-export-source-wheel-parity",
+      "actual-load-offline-venv-install-freeze-record-check",
+      "installed-venv-real-uid1120-identity-and-full-package-import-closure",
+      "actual-same-generation-restart-revalidates-existing-runtime",
+      "actual-installed-entrypoint-missing-producers-held78",
+      "actual-installed-code-tamper-refused-original-and-failure-bytes-retained"
+    ],
+    "expected_count": 6,
+    "harness": "Same export volume RO at /run/brain-offline-export (export subdir), four exact locked x86 wheels on another Linux-owned volume RO at /opt/wheels/safebox, files0444/dir0755. Network none; actual ROOT SETUID/SETGID/SETPCAP/CHOWN, writable /run and /tmp, no SYS_ADMIN/mount needed.",
+    "loader_output_limit": "Frozen owner._run uses DEVNULL for its own child stdout/stderr. Unchanged; source/runtime stage bytes and failure phase/type retained, no claimed recovery of nonexistent logs.",
+    "only_patches": [
+      "owner.SHARED_ROOT=/run/brain-offline-export/export",
+      "owner.INSTALL_ROOT=<unique /run/brain-offline-fixture-*/install>",
+      "owner.TRUST_ROOT=<unique /run/brain-offline-fixture-*/brain/trust>",
+      "owner.IMAGE_PYTHON=actual Path(sys.executable).resolve(strict=True)",
+      "installed runtime.RELEASE_ROOT=<fixture install>",
+      "installed runtime.LISTEN_PATH=<fixture run/attestd.sock>"
+    ],
+    "reports": "stdout JSON PASS/count6 only if all controls pass; otherwise FAIL/nonzero with phase/type/partial count. /run/brain-offline-fixture-*/evidence preserves exact identity/startup stdout/stderr, argv/exit JSON, original+intentionally changed runtime bytes, result.json root0400 in evidence0700; entire installed/failed stage retained. Final local fixture intentionally tampered/HELD, never deployable.",
+    "unchanged_checks": [
+      "read_export ST_RDONLY",
+      "real OpenSSL Ed25519",
+      "full MANIFEST/hash/lock closure",
+      "root ownership/nlink/modes",
+      "approval pin/highwater/current",
+      "venv/pip --no-index --require-hashes",
+      "actual installed dependency RECORDs/distributions",
+      "actual runtime interpreter/package/receipt/kernel UID/caps identity"
+    ]
+  },
+  "runtime_build": "NATIVE_UNRUN_BY_WORKER",
+  "sha256": "46216f322a056d2d8a744b36cf976ac6e1703cd4608e5bf99540ab110ff38de4",
+  "status": "SCOPED_TEST_SOURCE_STATIC_READY_NATIVE_UNRUN",
+  "wheel_data_receipt_sha256": "4833c10edfd8ffa6c64d02be7d33d1b0e4fd925c00d12821bb3195336447a918"
+}

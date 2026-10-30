@@ -1,0 +1,45 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "tests/unit/deploy/test_brain_offline_release.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_brain_offline_release.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+      "--follow-imports=silent",
+      "--strict",
+      "tests/unit/deploy/test_brain_offline_release.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  }
+]

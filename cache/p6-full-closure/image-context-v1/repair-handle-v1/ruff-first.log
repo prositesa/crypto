@@ -1,0 +1,23 @@
+line-too-long: Line too long (103 > 100)
+   --> scripts\deploy\build_image_context.py:289:101
+    |
+287 |         query.restype = ctypes.c_int
+288 |         result = _FileBasicInfo()
+289 |         if not query(msvcrt.get_osfhandle(descriptor), 0, ctypes.byref(result), ctypes.sizeof(result)):
+    |                                                                                                     ^^^
+290 |             raise ContextError("native Windows metadata unavailable")
+291 |         basic = int(result.creation), int(result.write), int(result.change), int(result.attributes)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_image_context.py:581:101
+    |
+579 |     ],
+580 | )
+581 | def test_windows_full_metadata_and_native_timestamp_correlation_are_required(bad_field: str) -> None:
+    |                                                                                                     ^
+582 |     info = windows_stat_data(ctime=3_000_000)
+583 |     basic = WINDOWS_BASIC
+    |
+
+Found 2 errors.

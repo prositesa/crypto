@@ -1,0 +1,77 @@
+{
+  "head": "b3f0446de4cf5cec9ff044c5fda83702af988cbd",
+  "archive_sha256": "f80a5ec683b90869362df04d4ab1328c2549ea09a839d44989a90f6a8fccff39",
+  "file_count": 1741,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-OFFLINE-GUARDS-FIRST-b3f",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_offline_release.py::test_root_offline_command_refuses_nonroot_before_any_fixture_io",
+    "tests/unit/deploy/test_brain_offline_release.py::test_prepare_export_refuses_nonroot_before_destination_creation"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\full-offline-release-v1\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-OFFLINE-GUARDS-FIRST-b3f",
+    "--",
+    "tests/unit/deploy/test_brain_offline_release.py::test_root_offline_command_refuses_nonroot_before_any_fixture_io",
+    "tests/unit/deploy/test_brain_offline_release.py::test_prepare_export_refuses_nonroot_before_destination_creation"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 23.155018499994185,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-OFFLINE-GUARDS-FIRST-b3f",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T09:03:11.478211+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 68652,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.8,
+        "tail": "{\"files\": 1741, \"directories\": 166, \"skipped\": 0}",
+        "files": 1741,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b8e801dba9af044ea9960779c4d0542cc540c942a7d795666bebdfd31975de91"
+}

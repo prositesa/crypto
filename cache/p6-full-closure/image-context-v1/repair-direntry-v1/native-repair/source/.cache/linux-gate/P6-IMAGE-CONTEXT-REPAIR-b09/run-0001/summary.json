@@ -1,0 +1,39 @@
+{
+ "label": "P6-IMAGE-CONTEXT-REPAIR-b09",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T08:57:00.962414+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63524,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.2,
+   "tail": "{\"files\": 1740, \"directories\": 166, \"skipped\": 0}",
+   "files": 1740,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

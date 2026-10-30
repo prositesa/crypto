@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_context.py::test_scan_uses_complete_actual_stat_when_cached_direntry_omits_link_count tests/unit/deploy/test_image_context.py::test_scan_refuses_actual_link_replacing_cached_regular_metadata tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context
+..........                                                               [100%]
+10 passed in 0.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T08:57:00.962414+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63524, "steps": {"snapshot": {"exit": 0, "seconds": 18.2, "tail": "{\"files\": 1740, \"directories\": 166, \"skipped\": 0}", "files": 1740, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 10}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P6-IMAGE-CONTEXT-REPAIR-b09: pytest-B

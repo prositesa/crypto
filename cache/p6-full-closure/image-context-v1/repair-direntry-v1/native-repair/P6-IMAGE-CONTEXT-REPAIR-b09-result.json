@@ -1,0 +1,83 @@
+{
+  "head": "b09ed99e8b331b0424cddee60b05c3561be60531",
+  "archive_sha256": "b6e258a53930250d9f5d8d9a76607a4c4666431b9b820b93954a3b0a0c720aea",
+  "file_count": 1740,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? tests/unit/deploy/test_brain_offline_release.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IMAGE-CONTEXT-REPAIR-b09",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_image_context.py::test_scan_uses_complete_actual_stat_when_cached_direntry_omits_link_count",
+    "tests/unit/deploy/test_image_context.py::test_scan_refuses_actual_link_replacing_cached_regular_metadata",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry",
+    "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\repair-direntry-v1\\native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IMAGE-CONTEXT-REPAIR-b09",
+    "--",
+    "tests/unit/deploy/test_image_context.py::test_scan_uses_complete_actual_stat_when_cached_direntry_omits_link_count",
+    "tests/unit/deploy/test_image_context.py::test_scan_refuses_actual_link_replacing_cached_regular_metadata",
+    "tests/unit/deploy/test_image_context.py::test_reordering_inputs_and_two_real_directory_copies_have_identical_bytes",
+    "tests/unit/deploy/test_image_context.py::test_frozen_directory_must_match_every_inventory_entry",
+    "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 26.93641809996916,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-CONTEXT-REPAIR-b09",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T08:57:00.962414+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63524,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.2,
+        "tail": "{\"files\": 1740, \"directories\": 166, \"skipped\": 0}",
+        "files": 1740,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 10
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "6b5aa87145fc0687569a2e64a46551ff6d3c715619583009b3e8d6dadaafef00"
+}

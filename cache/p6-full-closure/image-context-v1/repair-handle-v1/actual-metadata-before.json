@@ -1,0 +1,71 @@
+{
+  "ctypes_basic_size": 40,
+  "fd": {
+    "st_birthtime_ns": 1793350636093541100,
+    "st_ctime_ns": 1793350636095553300,
+    "st_dev": 6829146060074517327,
+    "st_file_attributes": 32,
+    "st_ino": 8444249304124126,
+    "st_mode": 33206,
+    "st_mtime_ns": 1793350636095553300,
+    "st_nlink": 1,
+    "st_reparse_tag": 0,
+    "st_size": 191862
+  },
+  "native_fd_after": {
+    "attributes": 32,
+    "change": 134378242360955533,
+    "creation": 134378242360935411,
+    "write": 134378242360955533
+  },
+  "native_fd_basic": {
+    "attributes": 32,
+    "change": 134378242360955533,
+    "creation": 134378242360935411,
+    "write": 134378242360955533
+  },
+  "native_second_path_handle_basic": {
+    "attributes": 32,
+    "change": 134378242360955533,
+    "creation": 134378242360935411,
+    "write": 134378242360955533
+  },
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-context-v1\\actual-arm-context-repair\\input-inventory.json",
+  "path_after": {
+    "st_birthtime_ns": 1793350636093541100,
+    "st_ctime_ns": 1793350636093541100,
+    "st_dev": 6829146060074517327,
+    "st_file_attributes": 32,
+    "st_ino": 8444249304124126,
+    "st_mode": 33206,
+    "st_mtime_ns": 1793350636095553300,
+    "st_nlink": 1,
+    "st_reparse_tag": 0,
+    "st_size": 191862
+  },
+  "path_before": {
+    "st_birthtime_ns": 1793350636093541100,
+    "st_ctime_ns": 1793350636093541100,
+    "st_dev": 6829146060074517327,
+    "st_file_attributes": 32,
+    "st_ino": 8444249304124126,
+    "st_mode": 33206,
+    "st_mtime_ns": 1793350636095553300,
+    "st_nlink": 1,
+    "st_reparse_tag": 0,
+    "st_size": 191862
+  },
+  "primary_api_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_basic_info",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-getfileinformationbyhandleex",
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew"
+  ],
+  "scope": "own Windows input DATA and metadata read only; no pytest or native/ARM execution",
+  "sha256_before_after": "705a0dde6987b71a7610ad33b6bd3e7f38e4389eeffa7444a9ca11993a08766e",
+  "size": 191862,
+  "source_preimage": {
+    "scripts/deploy/build_image_context.py": "ef144b27ead58d0acfb31933eb7acc61ab79632b15d2582d5901d4e98e83e247",
+    "tests/unit/deploy/test_image_context.py": "2675fc67c68eeec1a35ea1a6e30c9334fbb09fa929ebee2f9ecf0c60a4395e0f"
+  },
+  "status": "ACTUAL_PYTHON_PATH_FD_CTIME_DISAGREEMENT_NATIVE_BASIC_STABLE"
+}

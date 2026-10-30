@@ -49,6 +49,7 @@ _NS = "time:[12345]"
 _MARKER = b"brain-installed-v1 "
 _P = "codex_cli"
 _WAIT_SECONDS = 5
+_CONTROL_LINE_CAP = 64
 _PR_SET_CHILD_SUBREAPER = 36
 _PR_GET_CHILD_SUBREAPER = 37
 
@@ -201,6 +202,83 @@ def test_same_generation_renewal_retains_only_genuine_rows_without_rewriting_tim
         coor.coordinate_installed(_release(), generation_mono_ns=101, retained=retained)
 
 
+@pytest.mark.parametrize(
+    "code",
+    ["CLI_VERSION_MISMATCH", "CLI_VERSION_UNOBSERVED", "CLI_EXIT_NONZERO"],
+)
+def test_completed_failed_due_renewal_removes_only_its_retained_provider(
+    coordinated: tuple[list[str], Path, SimpleNamespace],
+    monkeypatch: pytest.MonkeyPatch,
+    code: str,
+) -> None:
+    """Real retained bytes and raw exit facts; typed operational carrier is unit DATA."""
+    events, public, state = coordinated
+    coor.coordinate_installed(_release(), generation_mono_ns=0)
+    retained = public.read_bytes()
+    retained_digest = hashlib.sha256(retained).hexdigest()
+    prior = json.loads(retained)
+    other = next(row for row in prior["observations"] if row["provider_id"] == "claude_cli")
+    assert [row["provider_id"] for row in prior["observations"]] == ["claude_cli", _P]
+    assert other["measured_mono_ns"] == 100
+    # Actual trusted 300000ms age / 135000ms lead: both prior rows are still fresh.
+    state.now = 165 * sup.NS + 100
+    assert (
+        state.now - other["measured_mono_ns"] < timing.defaults().observation_max_age_ms * 1_000_000
+    )
+    status = _completed_status(7 if code == "CLI_EXIT_NONZERO" else 0)
+    events.clear()
+
+    def failed_observation(_trusted: object, provider: str) -> Path:
+        assert provider == _P
+        events.append("observe:" + provider)
+        raise RowFailureError(code, status)
+
+    monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+    assert (
+        coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+        == coor.PUBLIC_PATH
+    )
+    assert events == ["verified", "observe:" + _P, "verified", "publish"]
+    data, rows = coor.read_installed_projection(
+        _release(),
+        generation_mono_ns=0,
+        started_mono_ns=state.now,
+        retained=retained,
+        expected_sha256=hashlib.sha256(public.read_bytes()).hexdigest(),
+    )
+    observations = json.loads(data)["observations"]
+    assert next(row for row in observations if row["provider_id"] == "claude_cli") == other
+    assert hashlib.sha256(retained).hexdigest() == retained_digest
+    assert rows == (("claude_cli", 100),)
+    assert [row["provider_id"] for row in observations] == ["claude_cli"]
+
+
+def _completed_status(exit_code: int) -> int:
+    """Obtain real native wait facts without any active Supervisor/reaper fixture."""
+    pid = os.fork()
+    if pid == 0:
+        os._exit(exit_code)
+    descriptor: int | None = None
+    reaped = False
+    try:
+        descriptor = os.pidfd_open(pid)
+        assert select.select([descriptor], [], [], _WAIT_SECONDS)[0]
+        observed, status = os.waitpid(pid, 0)
+        reaped = True
+        assert observed == pid
+        assert type(status) is int
+        assert os.WIFEXITED(status)
+        assert os.WEXITSTATUS(status) == exit_code
+        return status
+    finally:
+        if not reaped:
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        if descriptor is not None:
+            os.close(descriptor)
+
+
 def test_zero_child_exit_without_fresh_protected_projection_never_admits(
     coordinated: tuple[list[str], Path, SimpleNamespace],
 ) -> None:
@@ -291,6 +369,42 @@ def _observer_program(data: bytes, path: Path, mode: str) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _control_line(descriptor: int) -> bytes:
+    """Consume one bounded control line, preserving coalesced/partial later bytes."""
+    clock = sup.NativeClock()
+    deadline = clock.mono_ns() + _WAIT_SECONDS * sup.NS
+    data = bytearray()
+    while len(data) < _CONTROL_LINE_CAP:
+        remaining = deadline - clock.mono_ns()
+        assert remaining > 0, "owned control-line deadline"
+        assert select.select([descriptor], [], [], remaining / sup.NS)[0]
+        part = os.read(descriptor, 1)
+        assert part, "owned control-line EOF"
+        data.extend(part)
+        if part == b"\n":
+            return bytes(data)
+    raise AssertionError("owned control-line cap")
+
+
+@pytest.mark.parametrize("partial_tail", [False, True])
+def test_fixture_control_lines_preserve_coalesced_and_partial_following_frames(
+    partial_tail: bool,
+) -> None:
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    first = f"DESC {os.getpid()}\n".encode("ascii")
+    payload = first + b"ARMED\n"
+    try:
+        # Both writes and both consumed lines are actual native pipe bytes.
+        assert os.write(writer, payload[:-4] if partial_tail else payload) > 0
+        assert _control_line(reader) == first
+        if partial_tail:
+            assert os.write(writer, payload[-4:]) > 0
+        assert _control_line(reader) == b"ARMED\n"
+    finally:
+        os.close(reader)
+        os.close(writer)
+
+
 class DataOwner:
     """Native file/process mechanics under explicit tester custody, NOT Root authority."""
 
@@ -326,10 +440,12 @@ class DataOwner:
             track_pidfd=True,
         )
         if self.mode == "descendant":
-            line = _fixture_line(child.log_fd)
+            line = _control_line(child.log_fd)
             assert line.startswith(b"DESC ")
             self.descendant = int(line[5:])
-        assert _fixture_line(child.log_fd) == b"ARMED\n"  # Native scheduling fence, not READY.
+            assert _control_line(child.log_fd) == b"ARMED\n"
+        else:
+            assert _fixture_line(child.log_fd) == b"ARMED\n"  # Scheduling fence, not READY.
         self.started.append(child)
         return child
 
@@ -345,6 +461,14 @@ class DataOwner:
         self.accepts += 1
         if receipt == b"brain-installed-empty-v1\n":
             return sup.InstallationLease(b"", ())
+        info = self.path.lstat()
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or (info.st_uid, info.st_gid) != (self.native_uid, self.native_gid)
+            or stat.S_IMODE(info.st_mode) != 0o444
+        ):
+            raise sup.SupervisorError("unit actual projection custody changed")
         data = self.path.read_bytes()
         if receipt != _MARKER + hashlib.sha256(data).hexdigest().encode() + b"\n":
             raise sup.SupervisorError("unit receipt changed")
@@ -358,23 +482,15 @@ class DataOwner:
     def check(
         self, generation: sup.HelperGeneration, lease: sup.InstallationLease, now: int
     ) -> None:
-        del now
+        # Match the production COMMON-only port: own renewal may have published
+        # new bytes before EOF/reap/accept. Projection custody/digest belongs to
+        # accept(), not equality against an earlier retained publication here.
+        del lease, now
         sup._helper_live(generation.child)
         assert (
             sup._helper_file_identity(os.fstat(generation.endpoint_fd))
             == generation.endpoint_identity
         )
-        if not lease.data:
-            return
-        info = self.path.lstat()
-        if (
-            not stat.S_ISREG(info.st_mode)
-            or info.st_nlink != 1
-            or (info.st_uid, info.st_gid) != (self.native_uid, self.native_gid)
-            or stat.S_IMODE(info.st_mode) != 0o444
-            or self.path.read_bytes() != lease.data
-        ):
-            raise sup.SupervisorError("unit actual projection custody changed")
 
 
 @pytest.fixture
@@ -462,6 +578,26 @@ def test_kernel_sole_reaper_retains_exact_observer_raw_waitstatus(
     owner._installation_tick(owner.clock.mono_ns())
     assert source.accepts == 0
     assert owner._installation_lease is None
+
+
+def test_fixture_projection_custody_is_still_required_at_accept_boundary(
+    native_owner: tuple[sup.Supervisor, DataOwner],
+) -> None:
+    owner, source = native_owner
+    _ready(owner)
+    owner._installation_tick(owner.clock.mono_ns())
+    operation = source.started[-1]
+    assert operation.pid_fd is not None
+    os.kill(operation.pid, signal.SIGUSR1)
+    assert select.select([operation.pid_fd], [], [], _WAIT_SECONDS)[0]
+    source.path.chmod(0o600)  # Actual metadata mutation after publication, before acceptance.
+    owner._reap(owner.clock.mono_ns())
+    for _ in range(2):
+        owner._installation_tick(owner.clock.mono_ns())
+    assert owner._installation_lease is None
+    with pytest.raises(sup.InstallationPendingError):
+        owner._require_installation("attestd", owner.clock.mono_ns())
+    assert stat.S_IMODE(source.path.lstat().st_mode) == 0o600
 
 
 @pytest.mark.parametrize("mode", ["exit-only", "bad-marker", "empty"])

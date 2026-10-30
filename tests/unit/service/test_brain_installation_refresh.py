@@ -119,9 +119,10 @@ def _owner(service: brain.BrainService) -> brain._InstallationOwner:
 async def _refresh(service: brain.BrainService) -> bool:
     # Coordinate with the real owned operation; do not mistake Busy for a failure.
     owner = _owner(service)
-    operation = owner._operation
-    if operation is not None and not operation.done():
-        await asyncio.shield(operation)
+    # Test-only finite coordination; the watcher may own another operation after a join.
+    async with asyncio.timeout(5):
+        while (operation := owner._operation) is not None and not operation.done():
+            await asyncio.shield(operation)
     return await owner.refresh()
 
 

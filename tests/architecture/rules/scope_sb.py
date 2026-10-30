@@ -24,6 +24,27 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        "Validate only inherited local AF_UNIX listener custody and actual uid1120 peer identity.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        "Self-connect only the fixed inherited attestd socket after uid1120 relisten, before READY.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/runtime.py",
+        "SCOPE-NET",
+        "calls sock_accept",
+        SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
+        "Drain only that bounded self-probe queue and verify actual kernel process credentials.",
+    ),
+    Grant(
         "src/trader_safebox/attestd/helper_client.py",
         "SCOPE-NET",
         "imports socket",

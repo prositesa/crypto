@@ -271,7 +271,6 @@ class Consent:
         state = self.state()
         with self._ledger.atomic() as tx:
             saved = self.ceilings.save(tx, numbers, consent_id=state.consent_id or "")
-            self._rebind(tx, saved.new.sha256)
             self.outbox.queue(
                 tx,
                 "RECEIPT_CEILINGS",
@@ -279,6 +278,8 @@ class Consent:
                  "new_sha256": saved.new.sha256, "direction": saved.direction.value},
             )  # fmt: skip
         self.ceilings.committed()
+        with self._ledger.atomic() as tx2:
+            self._rebind(tx2, saved.new.sha256)
         rebound = (
             state
             if state.consent_id is None

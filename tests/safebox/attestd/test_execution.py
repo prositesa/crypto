@@ -8,10 +8,12 @@ sbox charter receiver or phase acceptance is claimed by these synthetic peers.
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import json
 import os
 import signal
 import socket
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -325,3 +327,76 @@ def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
         asyncio.run(run())
     finally:
         transport._close((master, slave))
+
+
+@pytest.mark.parametrize(
+    ("status", "reason", "complete"),
+    [
+        (7 << 8, "EXITED", False),
+        (int(signal.SIGTERM), "EXITED", False),
+        (0, "TIMEOUT", False),
+        (0, "EXITED", False),
+        (0, "EXITED", True),
+    ],
+)
+def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success(
+    pipes: Pipes,
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    reason: str,
+    complete: bool,
+) -> None:
+    monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
+    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    call = bound()
+    # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
+    capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)
+    call = replace(
+        call,
+        request=replace(call.request, body=replace(call.request.body, user_text="x" * (96 * 1024))),
+    )
+    assert len(render_prompt(call, CHARTER.decode()).prompt) > capacity
+    stdout = b"actual terminal refusal stdout"
+    stderr = b"actual terminal authentication/argument refusal stderr"
+
+    async def peer() -> None:
+        if complete:
+            pipes.input = await asyncio.to_thread(pipes.read_input)
+        else:
+            os.close(pipes.all[0])
+        os.write(pipes.all[3], stdout)
+        os.write(pipes.all[5], stderr)
+        os.close(pipes.all[3])
+        os.close(pipes.all[5])
+        await asyncio.get_running_loop().sock_sendall(
+            pipes.right, frame(terminal(status=status, reason=reason))
+        )
+
+    async def scenario() -> None:
+        task = asyncio.create_task(peer())
+        try:
+            if not complete and status == 0 and reason == "EXITED":
+                with pytest.raises(transport.HelperHeldError, match="complete input"):
+                    await execution.execute(call)
+            else:
+                result = await execution.execute(call)
+                assert isinstance(result, ExecutedCall)
+                assert result.drained.stdout == stdout
+                assert result.drained.stderr == stderr
+                assert result.stop == (OutputStop.TIMEOUT if reason == "TIMEOUT" else None)
+                if reason == "EXITED" and status == 7 << 8:
+                    assert (result.exit_code, result.signal) == (7, None)
+                elif status == int(signal.SIGTERM):
+                    assert (result.exit_code, result.signal) == (None, int(signal.SIGTERM))
+                else:
+                    assert result.exit_code == 0
+                if complete:
+                    assert pipes.input == render_prompt(call, CHARTER.decode()).prompt
+            await task
+            assert pipes.session.connection.fileno() == -1
+            assert not pipes.helper._held
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    asyncio.run(scenario())

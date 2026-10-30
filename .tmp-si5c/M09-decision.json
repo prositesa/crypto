@@ -1,0 +1,13 @@
+{
+  "mutant": "M09 senders: per-host cap not applied to PROTECT (SI5-b review, SURVIVED)",
+  "source": ".cache/si-design/PLAN.md:546 (4.4 The sender): 'Each request runs on its own sender thread. Writes use a bounded pool of 12 threads, at most 3 in flight per write host, 2 reserved for the PROTECT queue.'; :547 'The two queues (PROTECT and reductions first) order only the CPU stage ... and admission when a pool is full.'",
+  "decision": "KEEP the cap for PROTECT: at most 3 writes in flight per write host for every write, PROTECT included. No product change; a killing test was added.",
+  "why": [
+    "The sentence states the per-host cap for the write pool as a whole; the PROTECT reservation is two of the twelve THREADS (and first place in the queue), never an exemption from the per-host cap.",
+    "The next sentence says the queues order only the CPU stage and admission when a pool is full: PROTECT goes first, it does not open a fourth connection to one host.",
+    "The plan's own PROTECT test (10 PROTECT writes across 5 hosts) is written at 2 per host, inside the cap, so the cap and the PROTECT latency target are designed together.",
+    "The cap bounds concurrent connections to one exchange host; lifting it for PROTECT would let a PROTECT burst open more connections to one host than the plan allows."
+  ],
+  "test": "tests/safebox/gate/test_si5c_system.py::test_protect_writes_obey_the_per_host_cap_and_go_first: 4 PROTECT jobs on one host, exactly 3 run and the 4th waits (peak in_flight <= 3). The M09 mutant ('if True:' for the PROTECT cap) starts the 4th and fails it.",
+  "branch": "claude/p5-si5-gate (SI5-c)"
+}

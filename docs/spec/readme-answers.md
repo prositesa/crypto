@@ -4,6 +4,8 @@
 
 ## 2026-10-30 — Parallel Kimi supervision and quota resumption
 
+Latest continuation decision: after each completed component or dependency blocker, Kimi proactively checks the current board/plans, claims a useful independent unowned scope and continues implementation/checks without a routine handoff request. Respect other owners and prioritize P5/P6 prerequisites; preserve unfinished PRs and evidence, no duplicate GREEN. External supervision remains every five hours.
+
 LATEST same-session user instruction: restart Kimi (supersedes the preceding STOP). Resume the same session on disjoint owned files and reactivate the existing five-hour follow-up. Historical STOP was executed: desktop/webbridge trees terminated and automation paused; no source was deleted. Current restart message delivered at13:21, fresh Thinking/Working and wire activity verified; exact task claim remains pending.
 
 User explicitly directs Codex to supervise Kimi, assign bounded partial deliveries, review progress, and request continuation five hours after each quota stop. Codex, Claude and Kimi work in parallel on disjoint owned files; do not repeat completed implementation or unchanged passing checks. Existing task ownership must be checked before each assignment. This supersedes earlier no-message/no-new-follow-up wording only for Kimi supervision. Thread heartbeat `automation` is ACTIVE at five-hour observation intervals per the later same-session user correction (superseding thirty-minute checks); the five-hour delay is measured from a documented stop (or first current observation if unknown), without quota evasion or account switching. Product acceptance, LIVE, paid calls and router rules remain unchanged.
@@ -1519,3 +1521,7 @@ no LIVE, paid call, credential access, sign-in or RouterOS authority.
 
 The user to Codex01a187fc: «استلم مهمه ٦ من كمي وكمل. ٦ اول شي اغلقها تماما ثم ٧ اغلقها تماما ثم ٨ اغلاق تام». He then confirmed «كيمي وقفت الاستخدام مايحتاج ترسله».
 Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence and existing shared memory. Kimi is usage-stopped as confirmed by the user; no message, resume, schedule or account action is needed. Complete Phase6 first, including its actual required scope, authoritative/target gates, integrated review, verified merges, qualified release/router deployment and formal acceptance; then complete7, then8. This supersedes the earlier P7/P8 work priority and transfers Phase6 ownership to Codex; Claude85437152 retains Phase5. Saved7/8 work is preserved; an already-running check may finish and be recorded, but no later-phase implementation/merge displaces Phase6. Work on named prerequisite producers needed for6 remains allowed with disjoint claims. No gate, authority, custody or LIVE/paid/user-only act is waived.
+
+## 2026-10-30: التوازي داخل المرحلة السادسة
+
+طلب المستخدم تكثيف العمل بالتوازي داخل المرحلة 6 لتسريع إغلاقها. يُقسّم المتبقي إلى مهام مستقلة داخل السادسة مع فصل ملكية الملفات، ويتولى ROOT التكامل والفحوص والإصدار والنشر. يبقى الترتيب: إغلاق 6 بالكامل، ثم 7 بالكامل، ثم 8 بالكامل؛ لا يُسمى إنجاز المكوّن إقفالًا للمرحلة، ولا تُتجاوز بوابات القبول أو أفعال الإنسان المطلوبة. كيمي متوقف بحد الاستخدام ولا يُراسل.

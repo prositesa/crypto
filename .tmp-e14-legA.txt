@@ -1,0 +1,60 @@
+tests/unit/config/test_properties.py:292: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+name = 'exec.twap.interval_s', value = 10
+
+    def has_the_documented_type(name: str, value: object) -> bool:
+        """True when ``value`` is the Python type the documents give the key ``name``.
+    
+        ``sec.gov.max_loosen_step_fraction`` is the one union: the string "OFF" or a finite float
+        greater than zero. Every other key has exactly one type in ``EXPECTED_TYPES``.
+        """
+        if name == OFF_OR_POSITIVE_NUMBER_KEY:
+            if isinstance(value, str):
+                return type(value) is str and value == OFF
+            return type(value) is float and math.isfinite(value) and value > 0
+>       return type(value) is EXPECTED_TYPES[name]
+                              ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'exec.twap.interval_s'
+
+tests/unit/config/test_properties.py:214: KeyError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+FAILED tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry
+FAILED tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default
+FAILED tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source
+FAILED tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.resting_allowed]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.gtd_s]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.gtx_ttl_s]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.remainder_policy]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.journal.db_timeout_ms]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.journal.db_retry_s]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.prealloc_mb]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.spare_files]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.retain_days]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.books]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.depth_fraction_trigger]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.max_slices]
+FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.interval_s]
+
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row
+  - failed: tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry
+  - failed: tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default
+  - failed: tests/unit/config/test_export_and_scan.py::test_every_default_has_a_comment_naming_class_reach_and_source
+  - failed: tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.resting_allowed]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.gtd_s]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.gtx_ttl_s]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.entry.remainder_policy]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.journal.db_timeout_ms]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.journal.db_retry_s]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.prealloc_mb]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.spare_files]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.ejournal.retain_days]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.books]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.depth_fraction_trigger]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.max_slices]
+  - failed: tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[exec.twap.interval_s]
+RED e14: pytest-A: 19 finding(s)

@@ -57,9 +57,9 @@ ELF architecture; and hashes the source again after inspection. Output is a stat
 inventory, never a production release-tree algorithm or runtime-ready claim.
 
 Source AST, literal selector/reserved-name preflight, Ruff check/format and strict mypy pass.
-First source-frozen Linux tests are **PENDING**. Original host/cache/format failures are retained
+First frozen source d9945917f passed native B45 with zero other outcomes; all1636 files, ZIP9926c721 and image identity held. Integrated review is **OPEN3** (ABA source mixing, skipped malformed tar tails, uncaught deflate errors); five new regression cases precede the repair. PR53 remains DRAFT. Original host/cache/format failures are retained
 in `static-initial.json`, `static-results.json` and their logs; corrected results are separate.
-No test or whole-gate pass is claimed for this new tool yet.
+No whole-gate pass or merge readiness is claimed for this new tool. Original45 is retained on its original source; next only the five new regression cases run to expose the review findings.
 
 ## Required before complete Phase 8 acceptance
 

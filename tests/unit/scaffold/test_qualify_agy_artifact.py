@@ -6,7 +6,10 @@ import io
 import json
 import struct
 import tarfile
+import zlib
+from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
 import pytest
 from scripts import qualify_agy_artifact as agy
@@ -253,3 +256,51 @@ def test_cli_success_is_static_report(tmp_path: Path, capsys: pytest.CaptureFixt
     manifest, artifact = _inputs(tmp_path, _tar(_elf()))
     assert agy.main(["--manifest", str(manifest), "--artifact", str(artifact)]) == 0
     assert json.loads(capsys.readouterr().out) == agy.qualify(manifest, artifact)
+
+
+def test_temporary_aba_swap_cannot_mix_vendor_hash_and_binary_inventory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_payload = _elf()
+    manifest, artifact = _inputs(tmp_path, _tar(original_payload))
+    trusted_archive = artifact.read_bytes()
+    original = cast("Callable[[object], list[dict[str, object]]]", agy._inventory)
+
+    def swap_during_inspection(contents: object) -> list[dict[str, object]]:
+        artifact.write_bytes(_tar(original_payload + b"different executable"))
+        try:
+            return original(contents)
+        finally:
+            artifact.write_bytes(trusted_archive)
+
+    monkeypatch.setattr(agy, "_inventory", swap_during_inspection)
+    result = agy.qualify(manifest, artifact)
+    inventory = result["candidate_inventory"]
+    assert isinstance(inventory, list)
+    assert inventory[0]["sha256"] == hashlib.sha256(original_payload).hexdigest()
+
+
+@pytest.mark.parametrize("tail", [b"invalid short tail", b"not a tar header".ljust(512, b"!")])
+def test_invalid_tar_tail_is_not_skipped(tmp_path: Path, tail: bytes) -> None:
+    artifact_bytes = gzip.compress(gzip.decompress(_tar(_elf())) + tail, mtime=0)
+    manifest, artifact = _inputs(tmp_path, artifact_bytes)
+    with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+        agy.qualify(manifest, artifact)
+
+
+def test_second_member_after_zero_terminators_is_refused(tmp_path: Path) -> None:
+    raw = gzip.decompress(_tar(_elf())) + gzip.decompress(_tar(_elf(), name="unlisted"))
+    manifest, artifact = _inputs(tmp_path, gzip.compress(raw, mtime=0))
+    with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_MULTIPLE_ENTRIES$"):
+        agy.qualify(manifest, artifact)
+
+
+def test_corrupt_deflate_is_a_closed_archive_refusal(tmp_path: Path) -> None:
+    prefix = gzip.decompress(_tar(_elf()))[:576]
+    compressor = zlib.compressobj(level=0, wbits=-zlib.MAX_WBITS)
+    compressed = compressor.compress(prefix) + compressor.flush(zlib.Z_SYNC_FLUSH)
+    # Invalid deflate BTYPE=3 after a valid header and a prefix of member data.
+    broken = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff" + compressed + b"\x07"
+    manifest, artifact = _inputs(tmp_path, broken)
+    with pytest.raises(agy.QualificationError, match=r"^ARCHIVE_FORMAT$"):
+        agy.qualify(manifest, artifact)

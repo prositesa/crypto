@@ -801,7 +801,9 @@ class Listener:
         peer_auth: str = "uid",
         pins: PinTable | None = None,
     ) -> None:
-        self._admission = Admission(socket_name, peer_auth=peer_auth, pins=pins, address=address)
+        self._admission = Admission(
+            socket_name, peer_auth=peer_auth, pins=pins, address=address, clock=clock
+        )
         self._handshakes = threading.BoundedSemaphore(HANDSHAKE_SLOTS)
         self._name = socket_name
         self._address = address

@@ -4,7 +4,11 @@ One pool belongs to one future listener. It owns each admitted socket until its
 lease closes. This module creates no listener, transport, thread or readiness.
 PA-1 ("uid") checks SO_PEERCRED; PA-2 ("key", si-design 4.4) sends a 32-byte nonce
 and reads only the fixed-size signed hello (peerauth.py) within the frame deadline;
-the connection is then bound to that peer id (the matrix row of that role).
+the connection is then bound to that peer id (the matrix row of that role). That
+deadline is ONE absolute monotonic deadline for the nonce and the whole hello, set
+before each recv (as conn.py reads a frame), never a timeout renewed per read: a
+peer trickling its hello a byte at a time holds a handshake slot (server.py
+HANDSHAKE_SLOTS) no longer than the frame deadline.
 """
 
 from __future__ import annotations
@@ -18,6 +22,8 @@ from typing import TYPE_CHECKING, Self
 if TYPE_CHECKING:
     from types import TracebackType
 
+    from trader_safebox.vault.clock import Clock
+
 from trader_safebox.gate.peerauth import (
     PEER_AUTH_MODES,
     PeerAuthError,
@@ -29,6 +35,8 @@ from trader_safebox.gate.peerauth import (
 from trader_safebox.gate.peers import PeerPolicy, SocketPolicy, socket_policy
 
 _CREDENTIALS = struct.Struct("3i")
+_NS_PER_MS = 1_000_000
+_NS_PER_S = 1_000_000_000
 
 
 class AdmissionError(ValueError):
@@ -153,16 +161,20 @@ class Admission:
         peer_auth: str,
         pins: PinTable | None = None,
         address: str | None = None,
+        clock: Clock | None = None,
     ) -> None:
         if type(peer_auth) is not str or peer_auth not in PEER_AUTH_MODES:
             raise AdmissionError("unsupported peer authentication mode")
-        if peer_auth == "key" and (type(pins) is not PinTable or type(address) is not str):
-            raise AdmissionError("PA-2 needs the pin table and the socket path")
+        if peer_auth == "key" and (
+            type(pins) is not PinTable or type(address) is not str or clock is None
+        ):
+            raise AdmissionError("PA-2 needs the pin table, the socket path and a clock")
         if not hasattr(socket, "SO_PEERCRED"):
             raise AdmissionError("kernel peer credentials unavailable")
         self._mode = peer_auth
         self._pins = pins
         self._address = address or ""
+        self._clock = clock
         self._policy = socket_policy(socket_name)
         if peer_auth == "key" and any(
             peer.pid_in_namespace for peer in self._policy.peers.values()
@@ -217,17 +229,17 @@ class Admission:
         return peer, pid
 
     def _key_peer(self, raw: socket.socket) -> PeerPolicy:
-        """PA-2: the nonce, then exactly one bounded hello within the frame deadline."""
-        pins = self._pins
-        if pins is None:
+        """PA-2: the nonce, then exactly one bounded hello, all within one frame deadline."""
+        pins, clock = self._pins, self._clock
+        if pins is None or clock is None:
             raise AdmissionError("kernel peer refused")
-        deadline_s = self._policy.frame_deadline_ms / 1000
+        deadline = _Deadline(clock, self._policy.frame_deadline_ms)
         nonce = new_nonce()
-        raw.settimeout(deadline_s)
+        raw.settimeout(deadline.remaining_s())
         raw.sendall(nonce)
         try:
-            first = _exact(raw, 1)
-            data = first + _exact(raw, hello_size(first[0]))
+            first = _exact(raw, 1, deadline)
+            data = first + _exact(raw, hello_size(first[0]), deadline)
             role = verify_hello(pins, nonce, self._address, data)
         except PeerAuthError:
             raise AdmissionError("kernel peer refused") from None
@@ -279,9 +291,33 @@ class Admission:
                 self._counts[lease.uid] -= 1
 
 
-def _exact(raw: socket.socket, count: int) -> bytes:
+class _Deadline:
+    """One absolute monotonic deadline shared by every step of a PA-2 handshake."""
+
+    def __init__(self, clock: Clock, budget_ms: int) -> None:
+        self._clock = clock
+        self._previous = self._now()
+        self._end = self._previous + budget_ms * _NS_PER_MS
+
+    def _now(self) -> int:
+        value = self._clock.monotonic_ns()
+        if type(value) is not int or value < 0:
+            raise AdmissionError("kernel peer refused")
+        return value
+
+    def remaining_s(self) -> float:
+        """The seconds left; refused once the deadline has passed or the clock went back."""
+        now = self._now()
+        if now < self._previous or now >= self._end:
+            raise AdmissionError("kernel peer refused")
+        self._previous = now
+        return (self._end - now) / _NS_PER_S
+
+
+def _exact(raw: socket.socket, count: int, deadline: _Deadline) -> bytes:
     data = bytearray()
     while len(data) < count:
+        raw.settimeout(deadline.remaining_s())
         part = raw.recv(count - len(data))
         if not part:
             raise AdmissionError("kernel peer refused")

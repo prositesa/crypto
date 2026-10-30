@@ -18,6 +18,7 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 import pytest
+from cryptography.hazmat.primitives.asymmetric import ed25519
 from scripts.linux_uid_peer_fixture import start_sender
 
 from tests.safebox.gate.fakes import (
@@ -30,10 +31,13 @@ from tests.safebox.gate.fakes import (
     reduce_close,
 )
 from trader_safebox import wire
+from trader_safebox.gate import peerauth
 from trader_safebox.gate.admission import AcceptedConnection, Admission
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.peers import socket_policy
 from trader_safebox.gate.rootsock import root_handlers, serve_root
 from trader_safebox.gate.server import (
+    HANDSHAKE_SLOTS,
     AcceptRefusals,
     ConnectionHandler,
     Listener,
@@ -198,6 +202,76 @@ def test_a_stale_socket_is_replaced_a_foreign_entry_refused_and_modes_kept() -> 
     assert oct(path.stat().st_mode & 0o777) == "0o666"
     listener.stop()
     assert not path.exists()
+
+
+def _core_hello(key: ed25519.Ed25519PrivateKey, where: str, admitted: threading.Event) -> bool:
+    """One PA-2 connection of core: True once its hello is admitted (no slot: closed at once)."""
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+        client.settimeout(2)
+        try:
+            client.connect(where)
+            nonce = client.recv(peerauth.NONCE_BYTES)
+            if len(nonce) != peerauth.NONCE_BYTES:
+                return False
+            client.sendall(peerauth.hello(key.private_bytes_raw(), nonce, where, "core"))
+        except OSError:
+            return False
+        return admitted.wait(1)
+
+
+def test_pa2_peers_trickling_their_hello_never_lock_core_out() -> None:
+    """HANDSHAKE_SLOTS + 1 peers trickle a hello a byte every 0.1 s (an unpinned key): each slot
+    is freed at one frame deadline, so core's hello is admitted within 3 deadlines, not 7 s on."""
+    core, stranger = ed25519.Ed25519PrivateKey.generate(), ed25519.Ed25519PrivateKey.generate()
+    public = core.public_key().public_bytes_raw().hex()
+    table = peerauth.PinTable({"core": peerauth.Pin("trader-vps", public)}, 1)
+    where = address()
+    admitted = threading.Event()
+    roles: list[str] = []
+
+    def handler(lease: AcceptedConnection) -> None:
+        roles.append(lease.role)
+        admitted.set()
+
+    listener = Listener(
+        "sbox.sock", where, handler=handler, events=Events(), clock=CLOCK,
+        peer_auth="key", pins=table,
+    )  # fmt: skip
+    listener.start(protect(_empty_journal(), UnreachableVenues()))
+    done = threading.Event()
+    lock = threading.Lock()
+    nonces: list[bool] = []  # one entry per slow peer: it holds a slot (True) or was closed
+
+    def trickle() -> None:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            try:
+                client.connect(where)
+                nonce = client.recv(peerauth.NONCE_BYTES)
+                with lock:
+                    nonces.append(len(nonce) == peerauth.NONCE_BYTES)
+                if len(nonce) != peerauth.NONCE_BYTES:
+                    return
+                for byte in peerauth.hello(stranger.private_bytes_raw(), nonce, where, "core"):
+                    if done.wait(0.1):
+                        return
+                    client.send(bytes([byte]))
+            except OSError:
+                return
+
+    threads = [threading.Thread(target=trickle) for _ in range(HANDSHAKE_SLOTS + 1)]
+    deadline_s = socket_policy("sbox.sock").frame_deadline_ms / 1000
+    try:
+        for thread in threads:
+            thread.start()
+        assert wait_until(lambda: len(nonces) == HANDSHAKE_SLOTS + 1)
+        assert sorted(nonces) == [False] + [True] * HANDSHAKE_SLOTS  # every slot is taken
+        assert wait_until(lambda: _core_hello(core, where, admitted), timeout_s=3 * deadline_s)
+    finally:
+        done.set()
+        for thread in threads:
+            thread.join(5)
+        listener.stop()
+    assert roles == ["core"]
 
 
 # --- sbox.sock ---------------------------------------------------------------------------------

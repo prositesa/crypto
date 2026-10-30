@@ -36,6 +36,7 @@ from trader_safebox.gate.verbs import (
     CANCEL_FOR,
     GateRead,
     Halt,
+    LatchMoveGuard,
     MoveGuard,
     ReplaceStop,
     Status,
@@ -336,6 +337,46 @@ def test_the_stub_refuses_every_move_with_zero_bytes(world: World) -> None:
     assert answer is not None
     assert answer["result"] == "REFUSED"
     assert world.gate.dispatcher.sent == []
+
+
+class LooseMove(MoveGuard):
+    """A stand-in for SI6's G14 (6) admitting a move that loosens the stop (not refused)."""
+
+    def decide_move(
+        self, new_stop: wire.WriteRequest, cancel_client_id: str
+    ) -> tuple[GateEffect, GuardCode | None]:
+        del new_stop, cancel_client_id
+        return GateEffect.RISK_INCREASING, None
+
+
+@pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+def test_every_latch_refuses_a_loosening_move_never_a_proven_one(
+    world: World, latch: GuardCode
+) -> None:
+    until = world.clock.now_utc_ns() + HOUR_NS if latch is GuardCode.LATCHED else None
+    unstable = UnstableLatch(until, world.clock)
+    if latch is GuardCode.HALT:
+        world.stops.halt(actor="HUMAN", peer="portal", verb="halt")
+    elif latch is GuardCode.VENUE_STOPPED:
+        world.stops.venue_stop("BINANCE", actor="HUMAN", peer="portal", verb="venue.stop")
+    loose = LatchMoveGuard(LooseMove(), world.stops, unstable)
+    with served("sbox.sock", "core", sbox(world, loose)) as core:
+        answer = core.ask("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+    assert answer is not None
+    assert answer["result"] == "REFUSED"
+    assert answer["place"]["refusal"]["code"] == latch.value  # type: ignore[index]
+    assert world.gate.dispatcher.sent == []  # the steps of a move never reach LatchGuard
+    old, new = own_id("stp", 3), own_id("stp", 4)
+    world.gate.journal.record(
+        WriteKey("BINANCE", "USD_M", "BTCUSDT", old), "p", WriteState.SENT,
+        action=WriteAction.PLACE, status=200, body="{}",
+    )  # fmt: skip
+    proven = LatchMoveGuard(ProvenMove(), world.stops, unstable)
+    with served("sbox.sock", "core", sbox(world, proven)) as core:
+        moved = core.ask("gate.replace_stop", replace(new, old))
+    assert moved is not None
+    assert moved["result"] == "MOVED", moved  # a risk-reducing move is never latched (4.5)
+    assert len(world.gate.dispatcher.sent) == 2
 
 
 def test_a_proven_move_places_first_then_cancels_the_old_stop(world: World) -> None:

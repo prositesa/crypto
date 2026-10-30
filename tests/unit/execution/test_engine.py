@@ -21,6 +21,7 @@ import pytest
 from tests.unit.adapters.binance.test_trade_face import PIN, GateData, RegistryData
 from tests.unit.execution import oms_normal_inputs as oms_inputs
 from tests.unit.execution import test_plan as plan_cases
+from tests.unit.execution.e11_support import UnusedGate, Vacant
 from tests.unit.execution.test_journal_model import make_record
 from tests.unit.execution.test_native_tx1 import publication
 from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
@@ -35,10 +36,12 @@ from trader.execution.engine import (
     ExecEngineError,
     ExecStatus,
     ExecTiming,
+    Occupancy,
     acceptance_bounds,
     request_id,
     stored_horizon_ns,
 )
+from trader.execution.intake import IntentIntake
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition
 from trader.execution.rate import RateGovernor, VenueRatePolicy
 from trader.risk.prepared import EntryCommitted, PreparedEntry
@@ -294,6 +297,8 @@ class Rig:
         writes: VenueWrites | None = None,
         journal: object | None = None,
         order_state: OrderState | None = None,
+        occupancy: Occupancy | None = None,
+        intake: IntentIntake | None = None,
     ) -> ExecEngine:
         return ExecEngine(
             clock=self.clock,
@@ -306,6 +311,8 @@ class Rig:
             orders=Orders(self.runtime.journal, order_state),
             oms=self.publisher,
             outcomes=self.publisher,
+            occupancy=Vacant() if occupancy is None else occupancy,
+            intake=IntentIntake(UnusedGate()) if intake is None else intake,
             timing=TIMING,
             boot_id=BOOT,
         )
@@ -796,6 +803,8 @@ def native_engine(
         orders=orders,
         oms=oms,
         outcomes=NativeOmsPublication(oms, risk.durable),
+        occupancy=Vacant(),
+        intake=IntentIntake(risk.engine),
         timing=TIMING,
         boot_id=BOOT,
     )

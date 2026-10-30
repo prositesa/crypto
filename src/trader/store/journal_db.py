@@ -459,6 +459,19 @@ class DbJournal:
 
         return self._io(read)
 
+    def record(self, key: DispatchKey) -> DispatchRecord | None:
+        """The committed original DispatchRecord of one key, or None when TX1 never stored it.
+
+        DATA for the ExecEngine's restart scan only; never a right to build or send again.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> DispatchRecord | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else _record(row)
+
+        return self._io(read)
+
     def note_pending(
         self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence
     ) -> bool:

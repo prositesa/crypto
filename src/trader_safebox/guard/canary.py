@@ -35,6 +35,8 @@ RECON_PASSES: Final = 12
 RISK_DECISIONS: Final = 50
 EXEC_FILLS_PER_LIFECYCLE: Final = 2
 PROTECTION_PLACEMENTS_PER_LIFECYCLE: Final = 3
+HTTP_4XX_LOW: Final = 400
+HTTP_5XX_LOW: Final = 500
 
 
 class ChangeKind(StrEnum):
@@ -168,7 +170,7 @@ class CanaryBook:
 
     def venue_answer(self, status: int) -> None:
         self.evidence.requests += 1
-        if 400 <= status < 500:  # noqa: PLR2004 - the HTTP 4xx class
+        if HTTP_4XX_LOW <= status < HTTP_5XX_LOW:
             self.evidence.rejections_4xx += 1
 
     def refusal(self, code: GuardCode, at_ns: int) -> None:

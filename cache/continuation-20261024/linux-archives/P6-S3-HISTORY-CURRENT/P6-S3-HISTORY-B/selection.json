@@ -1,0 +1,29 @@
+{
+  "head": "bab4d02b44365a2122412cee690132f18cbed911",
+  "archive_sha256": "ff7973d4e054ad341b1ed6b43c4e2ed5b99dcc734f79972c6d53eba3ffb8312d",
+  "files": 1645,
+  "leg": "B",
+  "selectors": [
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-S3-HISTORY-CURRENT\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-S3-HISTORY-B",
+    "--",
+    "tests/unit/ctl/test_stage_a_wiring.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "literal_nodes_preflighted": true,
+  "reserved_request_absent": true,
+  "autoretry": false,
+  "scope": "current-main history48 and two affected clock/encoding scans after PR48 infrastructure timeout; no old-source full-gate replay and no phase acceptance"
+}

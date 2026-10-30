@@ -1,0 +1,39 @@
+{
+ "label": "P6-S3-HISTORY-B",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T01:21:30.699838+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 154516,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.3,
+   "tail": "{\"files\": 1645, \"directories\": 165, \"skipped\": 0}",
+   "files": 1645,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 234.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 50
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

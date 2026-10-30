@@ -1,0 +1,214 @@
+"""Review scratch (SI5-c independent review): mutants of the slice's new code, applied to the
+container's /work snapshot one at a time, each followed by a nested pytest run of its tests and a
+byte-exact restore (sha256 checked). Never product code; deleted after the review run."""
+
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+WORK = Path(__file__).resolve().parents[1]
+V = "tests/safebox/gate/test_verbs.py"
+W = "tests/safebox/gate/test_web_pins_leaf.py"
+A = "tests/safebox/gate/test_admission.py"
+L = "tests/safebox/gate/test_ledger_sbx.py"
+K = (
+    "tests/safebox/gate/test_si5c_system.py::"
+    "test_kraken_reducing_requests_are_signed_at_once_during_a_1015"
+)
+VERBS = "src/trader_safebox/gate/verbs.py"
+STOPS = "src/trader_safebox/gate/stops.py"
+PEER = "src/trader_safebox/gate/peerauth.py"
+PORTAL = "src/trader_safebox/gate/portal.py"
+
+MUTANTS = [
+    ("BASELINE", VERBS, "", "", [V, W, A, L, K]),
+    (
+        "GR-WEIGHT gate.read not checked against the CORE cap",
+        VERBS,
+        "        code, retry = self._weights.check(\n"
+        "            venue, Lane.CORE, canonical.weight, now_ms=now_ms, open_entry_cancel=False\n"
+        "        )\n",
+        "        code, retry = None, None\n",
+        [V],
+    ),
+    (
+        "RS-NOTMOVED cancel the old stop although the placement failed",
+        VERBS,
+        "        if not _sent_2xx(placed):\n",
+        "        if False:\n",
+        [V],
+    ),
+    (
+        "RS-KRAKEN Kraken placement not verified before the cancel",
+        VERBS,
+        "        if new_stop.venue is Venue.KRAKEN and (sent is None or not _kraken_placed(sent.body)):\n",
+        "        if False:\n",
+        [V],
+    ),
+    (
+        "RS-ORDER the old stop cancelled before the new one is placed",
+        VERBS,
+        "        placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)\n",
+        "        self._pipeline.handle_move(cancel, role=role, effect=effect)\n"
+        "        placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)\n",
+        [V],
+    ),
+    (
+        "SRC-ANY a forwarding core may name any source verb",
+        VERBS,
+        "        return source if type(source) is str and source in allowed else None\n",
+        "        return source if type(source) is str else None\n",
+        [V],
+    ),
+    (
+        "MOVE-LANE replace_stop steps costed on the CORE lane",
+        "src/trader_safebox/gate/server.py",
+        "            lane = Lane.BACKSTOP  # sbox's own place",
+        "            lane = Lane.CORE  # sbox's own place",
+        [V],
+    ),
+    (
+        "LATCH-UNSTABLE SBOX_UNSTABLE not enforced",
+        STOPS,
+        "        if self._unstable.active():\n",
+        "        if False:\n",
+        [V],
+    ),
+    (
+        "LATCH-REDUCING latches refuse risk-reducing requests too",
+        STOPS,
+        "        if effect is GateEffect.RISK_REDUCING or code not in (None, GuardCode.LIVE_OFF):\n",
+        "        if code not in (None, GuardCode.LIVE_OFF):\n",
+        [V],
+    ),
+    (
+        "HALT-LOAD HALT not restored from the ledger at start",
+        STOPS,
+        "        halted = bool(self._ledger.rows(LedgerKind.HALT))\n",
+        "        halted = False\n",
+        [V],
+    ),
+    (
+        "WEB-DEVICE web.sock answers without the device check",
+        "src/trader_safebox/gate/web.py",
+        '            if not devices.known(payload.get("cookie")):\n',
+        "            if False:\n",
+        [W],
+    ),
+    (
+        "PA2-SIG the hello signature is not verified",
+        PEER,
+        "    if not _verified(bytes.fromhex(key), data[1 + data[0] :], _message(nonce, path, peer_id)):\n",
+        "    if False:\n",
+        [W],
+    ),
+    (
+        "PA2-PATH the socket path is not bound into the hello",
+        PEER,
+        '    return nonce + path.encode("utf-8") + peer_id.encode("ascii")\n',
+        '    return nonce + peer_id.encode("ascii")\n',
+        [W],
+    ),
+    (
+        "PIN-CHANGED a changed offer key is re-pinned",
+        PEER,
+        "                refused.add(peer_id)\n",
+        "                pins[peer_id] = Pin(offer.container, key)\n                added = True\n",
+        [W],
+    ),
+    (
+        "PINS-SEQ sictl accepts a lower PEER_PINS seq",
+        PEER,
+        "    if seq < last_seq:\n",
+        "    if seq < last_seq - 1:\n",
+        [W],
+    ),
+    (
+        "PA2-DEADLINE the PA-2 hello has no frame deadline",
+        "src/trader_safebox/gate/admission.py",
+        "        raw.settimeout(deadline_s)\n",
+        "        raw.settimeout(None)\n",
+        [W, A],
+    ),
+    (
+        "LEAF-RATE tls.portal_leaf issued more than once per 24 h",
+        PORTAL,
+        "        if last is not None and now - last[0] < ISSUE_EVERY_NS:\n",
+        "        if False:\n",
+        [W],
+    ),
+    (
+        "LEAF-CSR-SIG the CSR proof of possession is not checked",
+        PORTAL,
+        "    if not valid:\n",
+        "    if False:\n",
+        [W],
+    ),
+    (
+        "DECODER-YIELD the decoder never yields the GIL",
+        "src/trader_safebox/gate/decoder.py",
+        "        if now - self._since >= YIELD_EVERY_NS:\n",
+        "        if False:\n",
+        [W],
+    ),
+    (
+        "PROBE-KR429 Kraken keyless 1015 treated as the signed-call after-429 hold",
+        "src/trader_safebox/gate/timeprobe.py",
+        "        if venue is not Venue.KRAKEN:\n",
+        "        if True:\n",
+        [K],
+    ),
+    (
+        "SBX-LATCH sbx composes the guard without LatchGuard",
+        "src/trader_safebox/sbx.py",
+        "        guard=LatchGuard(seams.guard, stops, unstable),\n",
+        "        guard=seams.guard,\n",
+        [L],
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+)
+def test_mutant(  # noqa: PLR0913
+    name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+) -> None:
+    path = WORK / target
+    original = path.read_bytes()
+    digest = hashlib.sha256(original).hexdigest()
+    baseline = name == "BASELINE"
+    if not baseline:
+        text = original.decode("utf-8")
+        assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+        path.write_bytes(text.replace(old, new).encode("utf-8"))
+    try:
+        done = subprocess.run(
+            [
+                sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+            ],
+            cwd=WORK,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=900,
+            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            check=False,
+        )
+    finally:
+        path.write_bytes(original)
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+    lines = done.stdout.splitlines()
+    failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+    summary = lines[-1] if lines else ""
+    print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+    if baseline:
+        assert done.returncode == 0, "\n".join(lines[-40:])
+    else:
+        assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"

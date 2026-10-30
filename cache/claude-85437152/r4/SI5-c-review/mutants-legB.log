@@ -1,0 +1,348 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-mut/test_si5c_mutants.py -rfEP
+...F..F........F.F..F                                                    [100%]
+=================================== FAILURES ===================================
+____________________________ test_mutant[RS-KRAKEN] ____________________________
+
+name = 'RS-KRAKEN Kraken placement not verified before the cancel'
+target = 'src/trader_safebox/gate/verbs.py'
+old = '        if new_stop.venue is Venue.KRAKEN and (sent is None or not _kraken_placed(sent.body)):\n'
+new = '        if False:\n', tests = ['tests/safebox/gate/test_verbs.py']
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_RS_KRAKEN_0')
+
+    @pytest.mark.parametrize(
+        ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+    )
+    def test_mutant(  # noqa: PLR0913
+        name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+    ) -> None:
+        path = WORK / target
+        original = path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        baseline = name == "BASELINE"
+        if not baseline:
+            text = original.decode("utf-8")
+            assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+            path.write_bytes(text.replace(old, new).encode("utf-8"))
+        try:
+            done = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                    *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+                ],
+                cwd=WORK,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=900,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                check=False,
+            )
+        finally:
+            path.write_bytes(original)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+        lines = done.stdout.splitlines()
+        failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+        summary = lines[-1] if lines else ""
+        print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+        if baseline:
+            assert done.returncode == 0, "\n".join(lines[-40:])
+        else:
+>           assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"
+E           AssertionError: SURVIVED RS-KRAKEN Kraken placement not verified before the cancel: 16 passed in 5.53s
+E           assert 0 in (1, 2)
+E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=/scratch/basetemp/test_mutant_RS_KRAKEN_0/bt', 'tests/safebox/gate/test_verbs.py'], returncode=0, stdout='................                                                         [100%]\n16 passed in 5.53s\n', stderr='').returncode
+
+.tmp-mut/test_si5c_mutants.py:214: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MUTANT RS-KRAKEN Kraken placement not verified before the cancel exit=0 summary='16 passed in 5.53s' first=[]
+____________________________ test_mutant[MOVE-LANE] ____________________________
+
+name = 'MOVE-LANE replace_stop steps costed on the CORE lane'
+target = 'src/trader_safebox/gate/server.py'
+old = "            lane = Lane.BACKSTOP  # sbox's own place"
+new = "            lane = Lane.CORE  # sbox's own place"
+tests = ['tests/safebox/gate/test_verbs.py']
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_MOVE_LANE_0')
+
+    @pytest.mark.parametrize(
+        ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+    )
+    def test_mutant(  # noqa: PLR0913
+        name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+    ) -> None:
+        path = WORK / target
+        original = path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        baseline = name == "BASELINE"
+        if not baseline:
+            text = original.decode("utf-8")
+            assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+            path.write_bytes(text.replace(old, new).encode("utf-8"))
+        try:
+            done = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                    *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+                ],
+                cwd=WORK,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=900,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                check=False,
+            )
+        finally:
+            path.write_bytes(original)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+        lines = done.stdout.splitlines()
+        failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+        summary = lines[-1] if lines else ""
+        print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+        if baseline:
+            assert done.returncode == 0, "\n".join(lines[-40:])
+        else:
+>           assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"
+E           AssertionError: SURVIVED MOVE-LANE replace_stop steps costed on the CORE lane: 16 passed in 4.77s
+E           assert 0 in (1, 2)
+E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=/scratch/basetemp/test_mutant_MOVE_LANE_0/bt', 'tests/safebox/gate/test_verbs.py'], returncode=0, stdout='................                                                         [100%]\n16 passed in 4.77s\n', stderr='').returncode
+
+.tmp-mut/test_si5c_mutants.py:214: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MUTANT MOVE-LANE replace_stop steps costed on the CORE lane exit=0 summary='16 passed in 4.77s' first=[]
+__________________________ test_mutant[PA2-DEADLINE] ___________________________
+
+name = 'PA2-DEADLINE the PA-2 hello has no frame deadline'
+target = 'src/trader_safebox/gate/admission.py'
+old = '        raw.settimeout(deadline_s)\n'
+new = '        raw.settimeout(None)\n'
+tests = ['tests/safebox/gate/test_web_pins_leaf.py', 'tests/safebox/gate/test_admission.py']
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_PA2_DEADLINE_0')
+
+    @pytest.mark.parametrize(
+        ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+    )
+    def test_mutant(  # noqa: PLR0913
+        name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+    ) -> None:
+        path = WORK / target
+        original = path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        baseline = name == "BASELINE"
+        if not baseline:
+            text = original.decode("utf-8")
+            assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+            path.write_bytes(text.replace(old, new).encode("utf-8"))
+        try:
+            done = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                    *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+                ],
+                cwd=WORK,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=900,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                check=False,
+            )
+        finally:
+            path.write_bytes(original)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+        lines = done.stdout.splitlines()
+        failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+        summary = lines[-1] if lines else ""
+        print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+        if baseline:
+            assert done.returncode == 0, "\n".join(lines[-40:])
+        else:
+>           assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"
+E           AssertionError: SURVIVED PA2-DEADLINE the PA-2 hello has no frame deadline: 64 passed in 5.56s
+E           assert 0 in (1, 2)
+E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=/scratch/basetemp/test_mutant_PA2_DEADLINE_0/bt', 'tests/safebox/gate/test_web_pins_leaf.py', 'tests/safebox/gate/test_admission.py'], returncode=0, stdout='................................................................         [100%]\n64 passed in 5.56s\n', stderr='').returncode
+
+.tmp-mut/test_si5c_mutants.py:214: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MUTANT PA2-DEADLINE the PA-2 hello has no frame deadline exit=0 summary='64 passed in 5.56s' first=[]
+__________________________ test_mutant[LEAF-CSR-SIG] ___________________________
+
+name = 'LEAF-CSR-SIG the CSR proof of possession is not checked'
+target = 'src/trader_safebox/gate/portal.py', old = '    if not valid:\n'
+new = '    if False:\n', tests = ['tests/safebox/gate/test_web_pins_leaf.py']
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_LEAF_CSR_SIG_0')
+
+    @pytest.mark.parametrize(
+        ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+    )
+    def test_mutant(  # noqa: PLR0913
+        name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+    ) -> None:
+        path = WORK / target
+        original = path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        baseline = name == "BASELINE"
+        if not baseline:
+            text = original.decode("utf-8")
+            assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+            path.write_bytes(text.replace(old, new).encode("utf-8"))
+        try:
+            done = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                    *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+                ],
+                cwd=WORK,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=900,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                check=False,
+            )
+        finally:
+            path.write_bytes(original)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+        lines = done.stdout.splitlines()
+        failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+        summary = lines[-1] if lines else ""
+        print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+        if baseline:
+            assert done.returncode == 0, "\n".join(lines[-40:])
+        else:
+>           assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"
+E           AssertionError: SURVIVED LEAF-CSR-SIG the CSR proof of possession is not checked: 19 passed in 2.60s
+E           assert 0 in (1, 2)
+E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=/scratch/basetemp/test_mutant_LEAF_CSR_SIG_0/bt', 'tests/safebox/gate/test_web_pins_leaf.py'], returncode=0, stdout='...................                                                      [100%]\n19 passed in 2.60s\n', stderr='').returncode
+
+.tmp-mut/test_si5c_mutants.py:214: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MUTANT LEAF-CSR-SIG the CSR proof of possession is not checked exit=0 summary='19 passed in 2.60s' first=[]
+____________________________ test_mutant[SBX-LATCH] ____________________________
+
+name = 'SBX-LATCH sbx composes the guard without LatchGuard'
+target = 'src/trader_safebox/sbx.py'
+old = '        guard=LatchGuard(seams.guard, stops, unstable),\n'
+new = '        guard=seams.guard,\n'
+tests = ['tests/safebox/gate/test_ledger_sbx.py']
+tmp_path = PosixPath('/scratch/basetemp/test_mutant_SBX_LATCH_0')
+
+    @pytest.mark.parametrize(
+        ("name", "target", "old", "new", "tests"), MUTANTS, ids=[m[0].split()[0] for m in MUTANTS]
+    )
+    def test_mutant(  # noqa: PLR0913
+        name: str, target: str, old: str, new: str, tests: list[str], tmp_path: Path
+    ) -> None:
+        path = WORK / target
+        original = path.read_bytes()
+        digest = hashlib.sha256(original).hexdigest()
+        baseline = name == "BASELINE"
+        if not baseline:
+            text = original.decode("utf-8")
+            assert text.count(old) == 1, f"{name}: snippet found {text.count(old)} times"
+            path.write_bytes(text.replace(old, new).encode("utf-8"))
+        try:
+            done = subprocess.run(
+                [
+                    sys.executable, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                    *([] if baseline else ["-x"]), f"--basetemp={tmp_path / 'bt'}", *tests,
+                ],
+                cwd=WORK,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=900,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                check=False,
+            )
+        finally:
+            path.write_bytes(original)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, "restore not byte-exact"
+        lines = done.stdout.splitlines()
+        failed = [line for line in lines if line.startswith(("FAILED", "ERROR"))]
+        summary = lines[-1] if lines else ""
+        print(f"MUTANT {name} exit={done.returncode} summary={summary!r} first={failed[:1]!r}")
+        if baseline:
+            assert done.returncode == 0, "\n".join(lines[-40:])
+        else:
+>           assert done.returncode in (1, 2), f"SURVIVED {name}: {summary}"
+E           AssertionError: SURVIVED SBX-LATCH sbx composes the guard without LatchGuard: 17 passed in 3.30s
+E           assert 0 in (1, 2)
+E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=/scratch/basetemp/test_mutant_SBX_LATCH_0/bt', 'tests/safebox/gate/test_ledger_sbx.py'], returncode=0, stdout='.................                                                        [100%]\n17 passed in 3.30s\n', stderr='').returncode
+
+.tmp-mut/test_si5c_mutants.py:214: AssertionError
+----------------------------- Captured stdout call -----------------------------
+MUTANT SBX-LATCH sbx composes the guard without LatchGuard exit=0 summary='17 passed in 3.30s' first=[]
+==================================== PASSES ====================================
+____________________________ test_mutant[BASELINE] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT BASELINE exit=0 summary='98 passed in 12.05s' first=[]
+____________________________ test_mutant[GR-WEIGHT] ____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT GR-WEIGHT gate.read not checked against the CORE cap exit=1 summary='1 failed, 5 passed in 2.87s' first=['FAILED tests/safebox/gate/test_verbs.py::test_weight_40_and_200_reads_in_a_loop_never_pass_the_core_cap']
+___________________________ test_mutant[RS-NOTMOVED] ___________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT RS-NOTMOVED cancel the old stop although the placement failed exit=1 summary='1 failed, 13 passed in 5.33s' first=['FAILED tests/safebox/gate/test_verbs.py::test_a_refused_placement_cancels_nothing']
+____________________________ test_mutant[RS-ORDER] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT RS-ORDER the old stop cancelled before the new one is placed exit=1 summary='1 failed, 12 passed in 5.20s' first=['FAILED tests/safebox/gate/test_verbs.py::test_a_proven_move_places_first_then_cancels_the_old_stop']
+_____________________________ test_mutant[SRC-ANY] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT SRC-ANY a forwarding core may name any source verb exit=1 summary='1 failed, 8 passed in 3.77s' first=['FAILED tests/safebox/gate/test_verbs.py::test_core_halts_only_by_forwarding_his_press']
+_________________________ test_mutant[LATCH-UNSTABLE] __________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT LATCH-UNSTABLE SBOX_UNSTABLE not enforced exit=1 summary='1 failed, 10 passed in 3.79s' first=['FAILED tests/safebox/gate/test_verbs.py::test_sbox_unstable_refuses_every_risk_increase_for_its_hour']
+_________________________ test_mutant[LATCH-REDUCING] __________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT LATCH-REDUCING latches refuse risk-reducing requests too exit=1 summary='1 failed, 7 passed in 2.98s' first=['FAILED tests/safebox/gate/test_verbs.py::test_halt_from_the_portal_refuses_risk_increases_never_a_reducing_close']
+____________________________ test_mutant[HALT-LOAD] ____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT HALT-LOAD HALT not restored from the ledger at start exit=1 summary='1 failed, 7 passed in 3.17s' first=['FAILED tests/safebox/gate/test_verbs.py::test_halt_from_the_portal_refuses_risk_increases_never_a_reducing_close']
+___________________________ test_mutant[WEB-DEVICE] ____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT WEB-DEVICE web.sock answers without the device check exit=1 summary='1 failed in 1.73s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device']
+_____________________________ test_mutant[PA2-SIG] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT PA2-SIG the hello signature is not verified exit=1 summary='1 failed, 9 passed in 2.26s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_handshake_binds_a_connection_to_its_pinned_peer_id']
+____________________________ test_mutant[PA2-PATH] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT PA2-PATH the socket path is not bound into the hello exit=1 summary='1 failed, 9 passed in 2.14s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_handshake_binds_a_connection_to_its_pinned_peer_id']
+___________________________ test_mutant[PIN-CHANGED] ___________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT PIN-CHANGED a changed offer key is re-pinned exit=1 summary='1 failed, 7 passed in 2.21s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_offers_are_pinned_once_and_a_changed_key_is_refused_and_freezes_si']
+____________________________ test_mutant[PINS-SEQ] _____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT PINS-SEQ sictl accepts a lower PEER_PINS seq exit=1 summary='1 failed, 11 passed in 2.38s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_sictl_refuses_a_bad_signature_or_a_lower_seq']
+____________________________ test_mutant[LEAF-RATE] ____________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT LEAF-RATE tls.portal_leaf issued more than once per 24 h exit=1 summary='1 failed, 6 passed in 2.20s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_portal_core_and_deploy_are_refused_and_root_once_a_day']
+__________________________ test_mutant[DECODER-YIELD] __________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT DECODER-YIELD the decoder never yields the GIL exit=1 summary='1 failed, 12 passed in 2.37s' first=['FAILED tests/safebox/gate/test_web_pins_leaf.py::test_the_decoder_keeps_the_fields_and_yields_every_0_3_ms']
+___________________________ test_mutant[PROBE-KR429] ___________________________
+----------------------------- Captured stdout call -----------------------------
+MUTANT PROBE-KR429 Kraken keyless 1015 treated as the signed-call after-429 hold exit=1 summary='1 failed in 2.79s' first=['FAILED tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015']
+=========================== short test summary info ============================
+FAILED .tmp-mut/test_si5c_mutants.py::test_mutant[RS-KRAKEN] - AssertionError...
+FAILED .tmp-mut/test_si5c_mutants.py::test_mutant[MOVE-LANE] - AssertionError...
+FAILED .tmp-mut/test_si5c_mutants.py::test_mutant[PA2-DEADLINE] - AssertionEr...
+FAILED .tmp-mut/test_si5c_mutants.py::test_mutant[LEAF-CSR-SIG] - AssertionEr...
+FAILED .tmp-mut/test_si5c_mutants.py::test_mutant[SBX-LATCH] - AssertionError...
+5 failed, 16 passed in 101.06s (0:01:41)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T01:10:06.951998+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95828, "steps": {"snapshot": {"exit": 0, "seconds": 60.4, "tail": "{\"files\": 1752, \"directories\": 169, \"skipped\": 0}", "files": 1752, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 102.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 16}, "deselected": 0, "failures": [{"id": ".tmp-mut/test_si5c_mutants.py::test_mutant[RS-KRAKEN]", "kind": "failed", "fingerprint": "d0dddb92566e32780e3cff13ddc40c12d5722e51283221b31897b9c794ebf211", "lines": ["E           AssertionError: SURVIVED RS-KRAKEN Kraken placement not verified before the cancel: 16 passed in 5.53s", "E           assert 0 in (1, 2)", "E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=<tmp>', 'tests/safebox/gate/test_verbs.py'], returncode=0, stdout='................                                                         [100%]\\n16 passed in 5.53s\\n', stderr='').returncode"]}, {"id": ".tmp-mut/test_si5c_mutants.py::test_mutant[MOVE-LANE]", "kind": "failed", "fingerprint": "63f6090717a58bc64c9a4b4ffa986f5e33c1272c2b90db5198defdfe9a8cb321", "lines": ["E           AssertionError: SURVIVED MOVE-LANE replace_stop steps costed on the CORE lane: 16 passed in 4.77s", "E           assert 0 in (1, 2)", "E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=<tmp>', 'tests/safebox/gate/test_verbs.py'], returncode=0, stdout='................                                                         [100%]\\n16 passed in 4.77s\\n', stderr='').returncode"]}, {"id": ".tmp-mut/test_si5c_mutants.py::test_mutant[PA2-DEADLINE]", "kind": "failed", "fingerprint": "1e53c9d3d8d101da956c6d7d7eb257b9300be93b8c856da7efca7253a55379fc", "lines": ["E           AssertionError: SURVIVED PA2-DEADLINE the PA-2 hello has no frame deadline: 64 passed in 5.56s", "E           assert 0 in (1, 2)", "E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=<tmp>', 'tests/safebox/gate/test_web_pins_leaf.py', 'tests/safebox/gate/test_admission.py'], returncode=0, stdout='................................................................         [100%]\\n64 passed in 5.56s\\n', stderr='').returncode"]}, {"id": ".tmp-mut/test_si5c_mutants.py::test_mutant[LEAF-CSR-SIG]", "kind": "failed", "fingerprint": "103612084ef3bb369510adead37872c1d55338a67b4bb8b4979a16f5d3cc2194", "lines": ["E           AssertionError: SURVIVED LEAF-CSR-SIG the CSR proof of possession is not checked: 19 passed in 2.60s", "E           assert 0 in (1, 2)", "E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=<tmp>', 'tests/safebox/gate/test_web_pins_leaf.py'], returncode=0, stdout='...................                                                      [100%]\\n19 passed in 2.60s\\n', stderr='').returncode"]}, {"id": ".tmp-mut/test_si5c_mutants.py::test_mutant[SBX-LATCH]", "kind": "failed", "fingerprint": "736ae7095ca03aba8fb42ed1c56995c87f1737ef4184c055d9207529d513535e", "lines": ["E           AssertionError: SURVIVED SBX-LATCH sbx composes the guard without LatchGuard: 17 passed in 3.30s", "E           assert 0 in (1, 2)", "E            +  where 0 = CompletedProcess(args=['/opt/venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '-x', '--basetemp=<tmp>', 'tests/safebox/gate/test_ledger_sbx.py'], returncode=0, stdout='.................                                                        [100%]\\n17 passed in 3.30s\\n', stderr='').returncode"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-mut/test_si5c_mutants.py::test_mutant[RS-KRAKEN]
+  - failed: .tmp-mut/test_si5c_mutants.py::test_mutant[MOVE-LANE]
+  - failed: .tmp-mut/test_si5c_mutants.py::test_mutant[PA2-DEADLINE]
+  - failed: .tmp-mut/test_si5c_mutants.py::test_mutant[LEAF-CSR-SIG]
+  - failed: .tmp-mut/test_si5c_mutants.py::test_mutant[SBX-LATCH]
+RED SI5c-review-mut: pytest-B: 6 finding(s)
+exit=1

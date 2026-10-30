@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_engine.py tests/unit/execution/test_intake.py tests/unit/execution/test_rc_ft.py tests/unit/bus -x -q
+........................................................................ [ 58%]
+.............................F
+=================================== FAILURES ===================================
+_____ test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_rc_ft17_clock_skew_is_a_d0')
+
+    def test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop(tmp_path: Path) -> None:
+        """RC-FT17: -1021 is a definitive reject (REJECTED, no retry, no resend); while the clock
+        gate reports the skew, entries are refused before TX1; after the resync they pass."""
+        with store_rig(tmp_path) as rig:
+            rig.venue.faults = fault(FaultKind.CLOCK_SKEW)
+            first = sim_entry(0)[0]
+            engine = rig.engine()
+            report = submit(engine, first, rig.deadline())
+            assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.REJECTED)
+            assert [(call.executed, call.outcome) for call in rig.venue.log] == [
+                (False, OutcomeClass.AUTH_OR_CLOCK)
+            ]
+            assert submit(engine, first, rig.deadline()).status is ExecStatus.DUPLICATE
+            # The clock round marks the exchange clock untrusted: entries are blocked (K3).
+            rig.uncertainty.value = None
+>           second = sim_entry(1)[0]
+                     ^^^^^^^^^^^^
+
+tests/unit/execution/test_rc_ft.py:280: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/e11_support.py:329: in sim_entry
+    original = make_intent(book=RiskBook.SIMULATION.value, leg=leg)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+overrides = {'book': 'SIMULATION', 'leg': 1}
+
+    def make_intent(**overrides: Any) -> TradeIntent:
+        """``intent_document`` validated as a ``TradeIntent``."""
+>       return TradeIntent.model_validate(intent_document(**overrides))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent
+E         Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'SIMULATION', 'o...s': 1791619200000000000}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/risk/support.py:153: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_rc_ft.py::test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T01:11:33.898952+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 148852, "steps": {"snapshot": {"exit": 0, "seconds": 51.3, "tail": "{\"files\": 1725, \"directories\": 169, \"skipped\": 0}", "files": 1725, "directories": 169, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 77.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 101}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_rc_ft.py::test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop", "kind": "failed", "fingerprint": "cbef3e3e0e72ae1002953b94a5d0cd77b677fe66d3fb3d53e8f21cf0471e8aaa", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TradeIntent", "E         Value error, an entry that opens a trade has leg 0 [type=value_error, input_value={'book': 'SIMULATION', 'o...s': 1791619200000000000}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_rc_ft.py::test_rc_ft17_clock_skew_is_a_definitive_reject_without_a_resend_loop
+RED E11-c-A-1: pytest-A: 2 finding(s)

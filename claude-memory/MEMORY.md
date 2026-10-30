@@ -9,3 +9,4 @@ The long dated status log that was here is now at the end of project_ai-trader-d
 - Kimi Code joined the balance 2026-10-23 (readme-answers, AGENTS.md section 3): third balancing assistant beside Claude and Codex — SAME shared memory, SAME GitHub, SAME HANDOFF work board and PR rule; claims named (Kimi Code + session + win-naji); its session logs at C:/Users/NSDAA/.kimi-code/sessions/ (see reference_codex-claude-cross-memory.md)
 - 2026-10-29 current owners: Claude finishes P5, Kimi Code owns P6, Codex01a187fc takes P7 only through closure/deploy; original P5-P20 takeover is superseded for P6/P7. See current HANDOFF and project_pr-workflow.md.
 - [Lean agent use](feedback_lean-agent-use.md) — no agents for small things, no re-mapping, gates/merges by command, one review per real PR; pace the quota
+- [Arabic only](feedback_arabic-only.md) — every reply to the user in Arabic, short; he objected to English replies on 2026-10-30

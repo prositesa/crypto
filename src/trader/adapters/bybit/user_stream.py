@@ -20,7 +20,9 @@ frame) and the topics' own rows:
   ``OrderEvent`` fill: trade id = execId (the dedupe identity, M19-2), last fill = execQty at
   execPrice, cumulative = orderQty - leavesQty (both native, so exact) and FILLED when nothing is
   left; a Funding row wakes the account (``AccountEvent`` naming the funding symbol) and any
-  other row (Settle, Delivery, ...) wakes it without one. The fee keeps Bybit's sign;
+  other row (Settle, Delivery, ...) wakes it without one. The fill facts (ids, side, size,
+  price, fee with Bybit's sign, PnL, time) come from ``recon_reads.fill_facts``, the SAME reader
+  as the execution list: a fill that arrives both ways (the E9 overlap) has the same facts;
 * position: one ``AccountEvent`` with every listed row (signed size, one-way index 0 = BOTH);
 * wallet: one ``AccountEvent`` with every coin's wallet balance (the account is unified: no row
   names a segment).
@@ -60,10 +62,10 @@ from trader.adapters.bybit.recon_reads import (
     _TRIGGER_BY,
     CATEGORY,
     SEGMENT,
-    SETTLE_COIN,
     _conditional_type,
     _cover,
     _side,
+    fill_facts,
 )
 from trader_domain.clock import Clock
 from trader_domain.exchange_models import (
@@ -257,29 +259,28 @@ def _fill(context: _Rows, row: Mapping[str, object], key: InstrumentKey) -> Orde
         status = OrderStatus.UNKNOWN
     else:
         status = OrderStatus.FILLED if left == 0 else OrderStatus.PARTIALLY_FILLED
-    fee = decimal(row, "execFee")
-    executed = millis(row, "execTime")
+    facts = fill_facts(row)
     maker = row.get("isMaker")
     order_type = _ORDER_TYPES.get(text(row, "orderType"), OrderType.UNKNOWN)
     return OrderEvent(
         kind="ORDER_TRADE_UPDATE",
-        stamp=context.stamp(executed),
+        stamp=context.stamp(facts.time_ms),
         key=key,
-        order_id=required_text(row, "orderId"),
-        client_id=optional_text(row, "orderLinkId"),
+        order_id=facts.order_id,
+        client_id=facts.client_id,
         execution_type="TRADE",
         status=status,
         exchange_status=required_text(row, "execType"),
         original_quantity=ordered,
-        last_quantity=required_decimal(row, "execQty"),
+        last_quantity=facts.quantity,
         cumulative_quantity=None if ordered is None or left is None else ordered - left,
-        last_price=required_decimal(row, "execPrice"),
+        last_price=facts.price,
         order_price=decimal(row, "orderPrice") if order_type is OrderType.LIMIT else None,
         average_price=None,
-        trade_id=required_text(row, "execId"),
+        trade_id=facts.trade_id,
         modification_id=None,
-        order_trade_time_ms=executed,
-        side=_side(row),
+        order_trade_time_ms=facts.time_ms,
+        side=facts.side,
         order_type=order_type,
         tif=None,
         position_side=PositionSide.UNKNOWN,
@@ -291,10 +292,10 @@ def _fill(context: _Rows, row: Mapping[str, object], key: InstrumentKey) -> Orde
         activation_price=None,
         callback_rate=None,
         price_protect=None,
-        commission=fee,
-        commission_asset=SETTLE_COIN if fee is not None else None,
+        commission=facts.commission,
+        commission_asset=facts.commission_asset,
         margin_asset=None,
-        realized_pnl=decimal(row, "execPnl"),
+        realized_pnl=facts.realized_pnl,
         stp_raw=None,
         price_match_raw=None,
         good_till_date_ms=None,

@@ -10,8 +10,11 @@ venues' JSON; the empty text is "not reported" (None), never zero.
 
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Final
+
+from trader_domain.venue_models import OrderSide
 
 _DECIMAL: Final = re.compile(r"-?(?:0|[1-9][0-9]{0,29})(?:\.[0-9]{1,30})?")
 _INTEGER: Final = re.compile(r"(?:0|[1-9][0-9]{0,18})")
@@ -87,6 +90,34 @@ def millis(row: Mapping[str, object], name: str) -> int | None:
     if _INTEGER.fullmatch(value) is None:
         raise ReadShapeError(name)
     return int(value)
+
+
+def required_millis(row: Mapping[str, object], name: str) -> int:
+    value = millis(row, name)
+    if value is None:
+        raise ReadShapeError(name)
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class FillFacts:
+    """The facts of one fill that a venue's REST read and its private stream both carry.
+
+    Each venue reads them with ONE function (``fill_facts`` of its ``recon_reads``) for both
+    sources: the E9 start sequence overlaps them on purpose (buffer, FULL REST run, then drain), so
+    one trade id regularly arrives both ways, and the OMS duplicate check compares exactly these
+    facts (``_same_fill``: a difference is OMS_FILL_ID_CONFLICT, never a guess)."""
+
+    trade_id: str
+    order_id: str
+    client_id: str | None
+    side: OrderSide
+    quantity: Decimal
+    price: Decimal
+    commission: Decimal | None
+    commission_asset: str | None
+    realized_pnl: Decimal | None
+    time_ms: int
 
 
 def flag(row: Mapping[str, object], name: str) -> bool | None:

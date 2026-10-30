@@ -14,8 +14,8 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook
-from trader_domain.user_events import UserEvent
-from trader_domain.venue_models import VenueScope
+from trader_domain.user_events import OrderEvent, UserEvent
+from trader_domain.venue_models import VenueFill, VenueScope
 from trader_domain.venues import VenueId, venue_of
 
 CLOCK = ManualClock(1_790_000_000_000_000_000)
@@ -23,6 +23,29 @@ CLOCK = ManualClock(1_790_000_000_000_000_000)
 
 def scope(segment: ContractVenue) -> VenueScope:
     return VenueScope(book=RiskBook.LIVE, venue_id=venue_of(segment), segment=segment)
+
+
+def fill_row_facts(fill: OrderEvent | VenueFill) -> dict[str, object]:
+    """The FillRow facts the OMS duplicate check compares (execution/oms.py ``_same_fill``), as a
+    stream fill (OMS ``_stream_fill``) and a REST fill (``PortfolioRepository.fill``) write them.
+    The book, venue and symbol come from the scope and key; the client id of a stream fill is the
+    OMS order's, compared here as the venue sent it."""
+    if isinstance(fill, OrderEvent):
+        quantity, price, time_ms = fill.last_quantity, fill.last_price, fill.order_trade_time_ms
+    else:
+        quantity, price, time_ms = fill.quantity, fill.price, fill.event_time_ms
+    return {
+        "trade_id": fill.trade_id,
+        "order_id": fill.order_id,
+        "client_id": fill.client_id,
+        "side": fill.side.value,
+        "qty": quantity,
+        "price": price,
+        "commission": fill.commission,
+        "commission_asset": fill.commission_asset,
+        "realized_pnl": fill.realized_pnl,
+        "event_time_ms": time_ms,
+    }
 
 
 def item(payload: dict[str, object]) -> bytes:

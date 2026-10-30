@@ -231,6 +231,49 @@ def test_registering_phase_5_does_not_open_the_live_lock() -> None:
     assert k.REQUIRED_EXIT_RESULT is True
 
 
+PHASE_5_REPORT = PROJECT_ROOT / "docs" / "evidence" / "phase-5" / "report.md"
+EXIT_ROW = re.compile(r"\| `([a-z0-9_]+)` \|([^|]+)\|([^|]+)\|([^|]+)\|")
+# P5 PLAN AMENDMENT 5 widens H1-H5 and V to the safe-box write path. A report row citing plan
+# section 10 alone would let a verifier close the check without that scope.
+AMENDMENT_5_SCOPE = {
+    "hardening_h1_pass": ("gate.write", "GUARD.RATE retry racing the original"),
+    "hardening_h2_pass": ("CP-SBX", "CP-PWR", "write.status UNKNOWN across a boot-id change"),
+    "hardening_h3_pass": ("gate adversary", "peer spoofing"),
+    "hardening_h4_pass": ("sbox view differences", "GUARD_BACKSTOP"),
+    "hardening_h5_pass": ("gate mutation",),
+    "verifier_v_pass": (
+        "no signer, no vault and no listenKey in any core module",
+        "core sends no signed or non-GET request to an exchange host",
+    ),
+}
+
+
+def _report_exit_rows() -> dict[str, tuple[str, str]]:
+    """The report's section 1 table: name -> ("Passes when", "Source")."""
+    text = PHASE_5_REPORT.read_text(encoding="utf-8")
+    section = text.split("## 1. Exit checks", 1)[1].split("\n## 2.", 1)[0]
+    rows: dict[str, tuple[str, str]] = {}
+    for line in section.splitlines():
+        match = EXIT_ROW.fullmatch(line)
+        if match is not None:
+            assert match[1] not in rows
+            rows[match[1]] = (match[2].strip(), match[3].strip())
+    return rows
+
+
+def test_the_phase_5_report_lists_every_exit_name_in_registry_order() -> None:
+    assert tuple(_report_exit_rows()) == exit_names(5) == PHASE_5_NAMES
+
+
+@pytest.mark.parametrize("name", sorted(AMENDMENT_5_SCOPE))
+def test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier(name: str) -> None:
+    passes_when, source = _report_exit_rows()[name]
+    assert "plan section 10" in source
+    assert "AMENDMENT 5" in source
+    for item in AMENDMENT_5_SCOPE[name]:
+        assert item in passes_when
+
+
 @pytest.mark.parametrize("name", sorted(PHASE_1_RESULTS))
 def test_a_false_result_fails_the_gate(name: str) -> None:
     verdict = evaluate_phase_exit(1, {**PHASE_1_RESULTS, name: False})

@@ -168,7 +168,13 @@ PHASE_5_PLAN_EXIT_NAMES: Final = (
     # The container checks of E16-E19, C1-C4 re-run with core.sock and tool.sock (H3), and the
     # safe-box checks C-SB1..C-SB10.
     "container_checks_green",
-    # Section 10: the four adversaries, the mutation round and the read-only final verifier V.
+    # Section 10 and AMENDMENT 5: the four adversaries, the mutation round and the read-only
+    # final verifier V, each with AMENDMENT 5's safe-box write-path scope: H1 through
+    # gate.write; H2 with CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change; H3
+    # with the gate adversary and peer spoofing; H4 with sbox view differences and
+    # GUARD_BACKSTOP; H5 with the gate mutations; V with the scan "no signer, no vault and no
+    # listenKey in any core module; core sends no signed or non-GET request to an exchange
+    # host".
     "hardening_h1_pass",
     "hardening_h2_pass",
     "hardening_h3_pass",

@@ -32,12 +32,12 @@ acceptance on top of it and make the gate stricter, never weaker.
 | `p_file_limits` | P-file 1 (E2) under 3 s and P-file 2 (E11) at or under 3 s at the dev profile, examples never lowered | E2, E11; user 2026-10-28 «اعتمد ٣ ثوانٍ» | OPEN |
 | `router_arm64_green` | the arm64 legs of E4, E5, E7-E9 and E16-E19 GREEN on the router (trader-test), never emulated | plan section 3; readme-answers 2026-10-29 | OPEN |
 | `container_checks_green` | container checks of E16-E19, C1-C4 with core.sock and tool.sock (H3), C-SB1..C-SB10 GREEN | plan sections 3, 9, 10; AMENDMENT 5 | OPEN |
-| `hardening_h1_pass` | H1 duplicate-order adversary done, every defect fixed with a regression test, at least 8 new mutations | plan section 10 | OPEN |
-| `hardening_h2_pass` | H2 unknown-state recovery adversary (kill -9 loop at 200, power-cut model, lying flush) done | plan section 10 | OPEN |
-| `hardening_h3_pass` | H3 write-path containment adversary and secret canary done | plan section 10 | OPEN |
-| `hardening_h4_pass` | H4 reconciliation drift adversary: convergence within 3 passes, never flatten on drift | plan section 10 | OPEN |
-| `hardening_h5_pass` | H5 mutation round: every M5-01..M5-94, F-01..F-07 and H1-H4 mutation killed, at least 25 new | plan section 10 | OPEN |
-| `verifier_v_pass` | V: strict gate on x86_64 twice, arm64, container, the thorough exit, the scope scan, report matches code | plan section 10 | OPEN |
+| `hardening_h1_pass` | H1 duplicate-order adversary done, including through gate.write (spare-connection reuse, refused-then-resent, a GUARD.RATE retry racing the original), every defect fixed with a regression test, at least 8 new mutations | plan section 10; AMENDMENT 5 | OPEN |
+| `hardening_h2_pass` | H2 unknown-state recovery adversary (kill -9 loop at 200, power-cut model, lying flush, CP-SBX, CP-PWR, write.status UNKNOWN across a boot-id change) done | plan section 10; AMENDMENT 5 | OPEN |
+| `hardening_h3_pass` | H3 write-path containment adversary and secret canary done, with the gate adversary (envelope mismatch, parameter smuggling, a write smuggled as a read, unicode and encoding tricks, oversize frames, peer spoofing as vps root with uid 1012, mail.send imitating a safe-box e-mail, timing) | plan section 10; AMENDMENT 5 | OPEN |
+| `hardening_h4_pass` | H4 reconciliation drift adversary, with sbox view differences and the GUARD_BACKSTOP adoption of gps, gfl and gfd orders: convergence within 3 passes, never flatten on drift | plan section 10; AMENDMENT 5 | OPEN |
+| `hardening_h5_pass` | H5 mutation round: every M5-01..M5-94, F-01..F-07, H1-H4 and safe-box gate mutation killed, at least 25 new | plan section 10; AMENDMENT 5 | OPEN |
+| `verifier_v_pass` | V: strict gate on x86_64 twice, arm64, container, the thorough exit, the scope scan, report matches code, and the scan "no signer, no vault and no listenKey in any core module; core sends no signed or non-GET request to an exchange host" | plan section 10; AMENDMENT 5 | OPEN |
 | `user_acceptance_checks` | the user-run acceptance checks of section 15 (section 6 below) | plan section 15 | OPEN |
 | `regression_green` | the authoritative gate GREEN on the final Phase 5 source | AR-P-00 | OPEN |
 | `docs_updated` | owner documents and this report match the code | AR-P-00 | OPEN |

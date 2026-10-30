@@ -1,0 +1,81 @@
+{
+  "head": "7b16726fac8ee9a498bfac77ff47c515747b21e1",
+  "archive_sha256": "2ab59ba18a638ebbf669bac3ab78ade0982f5ff835302e54db7558d92333ad9e",
+  "file_count": 1726,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? src/trader_harness/supervisor/startup.py\n?? tests/unit/brain/test_runner_startup.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-INTEGRATED-NET-REPAIR-7b",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\native-893\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-INTEGRATED-NET-REPAIR-7b",
+    "--",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 114.1995556000038,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-INTEGRATED-NET-REPAIR-7b",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T06:06:41.806660+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 75688,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.4,
+        "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}",
+        "files": 1726,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 47.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "bae36f0c453e63b4bd0d9581c0bf9fd204c93df031080cf0b94c0e1821567ad0"
+}

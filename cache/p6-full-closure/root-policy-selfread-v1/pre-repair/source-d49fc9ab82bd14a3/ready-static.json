@@ -1,0 +1,73 @@
+{
+  "status": "TEST_ONLY_STATIC_GREEN_NATIVE_NOTRUN",
+  "claim": "7b16726fa",
+  "test_path": "tests/unit/deploy/test_brain_root_policy.py",
+  "test_source_sha256": "d49fc9ab82bd14a3a9a6cf2e5adb6c5aba9cd41624f26fead9f7ae37ed0d7786",
+  "base_test_sha256": "69d9c883626b83a03126193387bc3ce51de8f3a5c8028d57cffb6412e1b90812",
+  "all_existing_functions_AST_exact": true,
+  "production_frozen_before_actual_native_proof": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
+  "new_functions": [
+    "test_tree_file_mutation_during_actual_read_still_refuses",
+    "test_tree_file_own_read_allows_access_time_update"
+  ],
+  "selectors": [
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_mutation_during_actual_read_still_refuses",
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update"
+  ],
+  "parametrized_negative_ids": [
+    "content",
+    "metadata"
+  ],
+  "first_native_required_on_old_policy": true,
+  "positive_oracle": "Actual tester-owned 0444 temp file, old atime0/current mtime retained with os.utime, real _tree_file expected real size and SHA256. No desired-failure assertion or mocked stat/fstat/identity/hash/clock. Atime updates are caused by the actual read and filesystem policy.",
+  "negative_oracle": "Only fdopen read callback is instrumented; real descriptor reads/hash/stat persist. Actual appended bytes increase size with mode restored, or actual chmod changes mode0400. Both must retain exact CLI file changed refusal.",
+  "static_fullstat_concern_sites": [
+    "_tree_file: before != fstat and before != lstat after read",
+    "_protected_bytes: before != fstat and before != lstat after read",
+    "_settings_read: before != fstat after read"
+  ],
+  "unqualified_production_concern": "Whole stat_result comparison includes st_atime; no production changes or native result are claimed in this receipt.",
+  "static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\ruff-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\source-d49fc9ab82bd14a3\\0.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\ruff-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\source-d49fc9ab82bd14a3\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\mypy-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\pre-repair\\source-d49fc9ab82bd14a3\\2.txt",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "native": "NOTRUN",
+  "phase6_accepted": false
+}

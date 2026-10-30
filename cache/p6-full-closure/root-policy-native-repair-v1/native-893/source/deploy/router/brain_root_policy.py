@@ -1,0 +1,881 @@
+# IMAGE is a standalone, stdlib-only script namespace.
+# ruff: noqa: INP001
+"""IMAGE root projection of an already installed, approved SAFE_BOX release.
+
+The IMAGE SF1/signature installer alone creates root.trust.json in /opt/brain-sb/<sv>.
+This module never turns a remote manifest, caller flag or populated CLI pin into approval.
+It rechecks that protected receipt and its table digest on every launch. Missing receipts,
+uninstalled CLI trees and unknown pins refuse. SAFE_BOX owns prompt/charter composition;
+only authenticated uid1120 may submit its bounded rendered bytes to the helper.
+
+CLI tree hash v1 is SHA256(canonical ASCII JSON ["brain.cli.tree.v1", rows]); rows, sorted
+by relative POSIX path, are [path, "dir"|"file", mode, size, content_sha256|null]. The root
+directory is not a row. Symlinks, hardlinks, special files and writable/non-root entries
+refuse. The bundle producer and installer must use this exact versioned algorithm.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import secrets
+import stat
+import sys
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final, cast
+
+
+def _load_kernel() -> None:
+    """Load only this IMAGE file's protected sibling, without a module search path."""
+    path = Path(__file__).absolute().with_name("brain_spawn_helper.py")
+    for parent in reversed(path.parents):
+        details = parent.lstat()
+        if not stat.S_ISDIR(details.st_mode) or details.st_uid != 0 or details.st_mode & 0o022:
+            raise RuntimeError("unprotected IMAGE kernel ancestor")
+    details = path.lstat()
+    if (
+        not stat.S_ISREG(details.st_mode)
+        or details.st_uid != 0
+        or details.st_mode & 0o022
+        or details.st_nlink != 1
+    ):
+        raise RuntimeError("unprotected IMAGE kernel")
+    specification = importlib.util.spec_from_file_location("brain_spawn_helper", path)
+    if specification is None or specification.loader is None:
+        raise RuntimeError("IMAGE kernel loader unavailable")
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
+    specification.loader.exec_module(module)
+
+
+if __package__ != "deploy.router" and "brain_spawn_helper" not in sys.modules:
+    _load_kernel()
+
+if "brain_spawn_helper" in sys.modules:
+    import brain_spawn_helper as helper  # type: ignore[import-not-found]
+else:
+    from deploy.router import brain_spawn_helper as helper
+
+_RELEASE_ROOT: Final = Path("/opt/brain-sb")
+_BIN_ROOT: Final = Path("/data/bin")
+_HOME_ROOT: Final = Path("/home/ai")
+_TABLE: Final = Path("trader_safebox/attestd/data/deciders.toml")
+_MAX_TABLE: Final = 64 * 1024
+_MAX_RECEIPT: Final = 4096
+_MAX_TREE_ENTRIES: Final = 100000
+_READ_CHUNK: Final = 1024 * 1024
+_MAX_SCHEMA: Final = 32 * 1024
+_MAX_SYSTEM: Final = 64 * 1024 + 2
+_MAX_PROMPT: Final = 160 * 1024 + 4
+_MAX_DEPTH: Final = 32
+_MAX_SETTINGS: Final = 64 * 1024
+_SETTINGS_OVERRIDES: Final = {
+    "enableTelemetry": False,
+    "toolPermission": "strict",
+    "useG1Credits": False,
+}
+_ROOT_DIRECTORY_MODE: Final = 0o755
+_PAIR: Final = 2
+_SIGN_IN_IDLE_MS: Final = 600000
+_PRIVATE_MODE: Final = 0o700
+_SETTINGS_MODE: Final = 0o600
+_AGY_UID: Final = 1102
+_STDERR_CAP: Final = 256 * 1024
+_TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+_PIN: Final = re.compile(r"[0-9a-f]{64}")
+_ENV: Final = re.compile(r"[A-Z][A-Z0-9_]*")
+_SUBSTITUTION: Final = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+_SCHEMA: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
+_JSON_STRING: Final = re.compile(r'"(?:[^"\\]++|\\.)*+"', re.DOTALL)
+_FORBIDDEN: Final = frozenset(
+    {
+        "NODE_OPTIONS",
+        "LD_PRELOAD",
+        "LD_LIBRARY_PATH",
+        "PYTHONPATH",
+        "SSH_AUTH_SOCK",
+        "DISPLAY",
+        "DBUS_SESSION_BUS_ADDRESS",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "ANTHROPIC_BASE_URL",
+        "OPENAI_BASE_URL",
+    }
+)
+_ENV_PREFIXES: Final = (
+    "LD_",
+    "PYTHON",
+    "ANTHROPIC_",
+    "OPENAI_",
+    "CLAUDE_CODE_USE_",
+    "XDG_",
+    "TRADER_VAULT_KEY",
+)
+_KINDS: Final = frozenset(
+    {
+        "FINAL",
+        "RISK",
+        "BULL",
+        "BEAR",
+        "ARMING",
+        "DRILL_CONSENT",
+        "CODE_REVIEW",
+        "FORECASTER",
+        "ADVISOR",
+        "PROBE",
+        "STATUS",
+        "VERSION",
+    }
+)
+_LIMITS: Final = {
+    "max_concurrent": 3,
+    "per_provider": 1,
+    "rss_cap_mib": 1536,
+    "raw_output_cap_bytes": 4194304,
+    "answer_cap_bytes": 65536,
+    "argv_prompt_limit_bytes": 126976,
+}
+_PROFILES: Final = frozenset(
+    {
+        "provider",
+        "runner_uid",
+        "cli_uid",
+        "binary",
+        "version",
+        "argv",
+        "env",
+        "prompt_via",
+        "system_via",
+        "model_pattern",
+    }
+)
+_OPTIONAL: Final = frozenset(
+    {
+        "tree_sha256",
+        "outer_timeout_ms",
+        "stderr_cap_bytes",
+        "version_argv",
+        "status_argv",
+        "account",
+        "login",
+        "logout",
+        "sign_in_prompts",
+        "settings",
+    }
+)
+_STATIC_ENV: Final = {
+    "claude_cli": {
+        "DISABLE_AUTOUPDATER": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+        "CLAUDE_CODE_MAX_RETRIES": "2",
+    },
+    "agy_cli": {"AGY_CLI_DISABLE_AUTO_UPDATE": "1"},
+    "grok_cli": {"GROK_DISABLE_AUTOUPDATER": "1", "GROK_MEMORY": "0"},
+}
+
+
+def _pairs(rows: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in rows:
+        if name in result:
+            raise helper.HelperError("duplicate policy field")
+        result[name] = value
+    return result
+
+
+def _no_float(_value: str) -> object:
+    raise helper.HelperError("non-finite or floating policy value")
+
+
+def _json(data: bytes) -> object:
+    try:
+        return json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_float,
+            parse_constant=_no_float,
+        )
+    except (UnicodeError, ValueError, RecursionError):
+        raise helper.HelperError("invalid policy JSON") from None
+
+
+def _mapping(
+    value: object, required: frozenset[str], optional: frozenset[str] = frozenset()
+) -> dict[str, object]:
+    if type(value) is not dict or not required <= set(value) <= required | optional:
+        raise helper.HelperError("missing or unknown policy field")
+    return cast("dict[str, object]", value)
+
+
+def _text(value: object, limit: int = helper.MAX_REQUEST_BYTES) -> str:
+    if type(value) is not str or "\x00" in value:
+        raise helper.HelperError("invalid policy text")
+    try:
+        if len(value.encode("utf-8")) > limit:
+            raise helper.HelperError("policy text exceeds bound")
+    except UnicodeError:
+        raise helper.HelperError("invalid policy UTF-8") from None
+    return value
+
+
+def _token(value: object) -> str:
+    text = _text(value)
+    if _TOKEN.fullmatch(text) is None:
+        raise helper.HelperError("invalid policy token")
+    return text
+
+
+def _integer(value: object, ceiling: int) -> int:
+    if type(value) is not int or not 0 < value <= ceiling:
+        raise helper.HelperError("invalid bounded policy integer")
+    return value
+
+
+def _argv(value: object, *, frozen: bool = False) -> tuple[str, ...]:
+    if type(value) is not list:
+        raise helper.HelperError("invalid frozen command")
+    result = tuple(_text(item, helper.ARG_BYTES_LIMIT - 1) for item in value)
+    if frozen and any(
+        _SUBSTITUTION.search(arg) or arg in {"setup-token", "--console"} for arg in result
+    ):
+        raise helper.HelperError("unfrozen account command")
+    return result
+
+
+def _protected_bytes(path: Path, limit: int) -> bytes:
+    helper._root_file(path)  # noqa: SLF001 - same IMAGE custody implementation.
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = os.fstat(descriptor)
+        if before != path.lstat() or before.st_mode & 0o222 or before.st_size > limit:
+            raise helper.HelperError("mutable or oversized approved file")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            data = stream.read(limit + 1)
+        if before != os.fstat(descriptor) or before != path.lstat() or len(data) > limit:
+            raise helper.HelperError("approved file changed")
+        return data
+    finally:
+        os.close(descriptor)
+
+
+def _tree_file(path: Path) -> tuple[int, str]:
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = os.fstat(descriptor)
+        if before != path.lstat() or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+            raise helper.HelperError("CLI file identity refused")
+        digest = hashlib.sha256()
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            while chunk := stream.read(_READ_CHUNK):
+                digest.update(chunk)
+        if before != os.fstat(descriptor) or before != path.lstat():
+            raise helper.HelperError("CLI file changed")
+        return before.st_size, digest.hexdigest()
+    finally:
+        os.close(descriptor)
+
+
+def tree_sha256(root: Path) -> str:
+    """Measure an immutable IMAGE CLI tree using the versioned algorithm above."""
+    helper._root_parents(root)  # noqa: SLF001 - same IMAGE custody implementation.
+    rows: list[list[object]] = []
+    pending = [root]
+    while pending:
+        path = pending.pop()
+        details = path.lstat()
+        mode = stat.S_IMODE(details.st_mode)
+        if details.st_uid != 0 or mode & 0o022:
+            raise helper.HelperError("CLI tree is mutable or foreign-owned")
+        if stat.S_ISDIR(details.st_mode):
+            if mode != _ROOT_DIRECTORY_MODE:
+                raise helper.HelperError("CLI directory mode refused")
+            if path != root:
+                rows.append([path.relative_to(root).as_posix(), "dir", mode, 0, None])
+            pending.extend(sorted(path.iterdir(), reverse=True))
+        elif stat.S_ISREG(details.st_mode) and mode in {0o444, 0o555}:
+            size, digest = _tree_file(path)
+            rows.append([path.relative_to(root).as_posix(), "file", mode, size, digest])
+        else:
+            raise helper.HelperError("CLI tree entry refused")
+        if len(rows) + len(pending) > _MAX_TREE_ENTRIES:
+            raise helper.HelperError("CLI tree exceeds entry bound")
+    rows.sort(key=lambda row: cast("str", row[0]))
+    data = json.dumps(["brain.cli.tree.v1", rows], ensure_ascii=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    return hashlib.sha256(data).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class _Profile:
+    provider: str
+    uid: int
+    binary: Path
+    version: str
+    pin: str | None
+    timeout: int | None
+    argv: tuple[str, ...]
+    env: tuple[tuple[str, str], ...]
+    model_pattern: str
+    prompt_via: str
+    account: tuple[helper.AccountEntry, ...]
+    commands: tuple[tuple[str, tuple[str, ...]], ...]
+    settings: str | None
+
+
+def _account(value: object) -> tuple[helper.AccountEntry, ...]:
+    if type(value) is not list or len(value) > helper.MAX_ACCOUNT_ENTRIES:
+        raise helper.HelperError("invalid account rows")
+    result: list[helper.AccountEntry] = []
+    for item in value:
+        row = _mapping(item, frozenset({"kind", "path", "modes"}))
+        modes = _argv(row["modes"])
+        if not modes or any(re.fullmatch(r"0[0-7]{3}", mode) is None for mode in modes):
+            raise helper.HelperError("invalid account modes")
+        result.append(
+            helper.AccountEntry(
+                _text(row["kind"]), _text(row["path"]), frozenset(int(mode, 8) for mode in modes)
+            )
+        )
+    if not result:
+        raise helper.HeldError("account custody rows absent")
+    parent = "."
+    for index, entry in enumerate(result):
+        if (entry.kind == "file") != (index == len(result) - 1) or str(
+            Path(entry.path).parent
+        ) != parent:
+            raise helper.HelperError("invalid account custody chain")
+        parent = entry.path
+    return tuple(result)
+
+
+def _environment(value: object, provider: str) -> tuple[tuple[str, str], ...]:
+    if type(value) is not list:
+        raise helper.HelperError("invalid profile environment")
+    pairs: list[tuple[str, str]] = []
+    for item in value:
+        if type(item) is not list or len(item) != _PAIR:
+            raise helper.HelperError("invalid environment pair")
+        name, text = _text(item[0]), _text(item[1])
+        if (
+            _ENV.fullmatch(name) is None
+            or name in _FORBIDDEN
+            or (name.startswith(_ENV_PREFIXES) and name != "PYTHONUTF8")
+            or name.endswith(("_API_KEY", "_TOKEN"))
+        ):
+            raise helper.HelperError("forbidden profile environment")
+        pairs.append((name, text))
+    env = dict(pairs)
+    if len(env) != len(pairs) or any(
+        env.get(key) != val for key, val in _STATIC_ENV.get(provider, {}).items()
+    ):
+        raise helper.HelperError("duplicate or unsafe environment toggle")
+    if env.get("HOME") != "{home}" or env.get("TMPDIR") != "{tmp}":
+        raise helper.HelperError("profile environment path refused")
+    if "PYTHONUTF8" in env and env["PYTHONUTF8"] != "1":
+        raise helper.HelperError("profile UTF-8 toggle refused")
+    expected = {
+        "claude_cli": ("CLAUDE_CONFIG_DIR", "{home}/.claude"),
+        "codex_cli": ("CODEX_HOME", "{home}/.codex"),
+    }.get(provider)
+    if expected is not None and env.get(expected[0]) != expected[1]:
+        raise helper.HelperError("profile config directory refused")
+    return tuple(pairs)
+
+
+def _commands(row: dict[str, object]) -> tuple[tuple[str, tuple[str, ...]], ...]:
+    result: list[tuple[str, tuple[str, ...]]] = []
+    for mode, key in (("VERSION", "version_argv"), ("STATUS", "status_argv")):
+        if key in row:
+            result.append((mode, _argv(row[key], frozen=True)))
+    if "login" in row:
+        login = _mapping(
+            row["login"],
+            frozenset(
+                {
+                    "argv",
+                    "kind",
+                    "ttl_ms",
+                    "idle_ms",
+                    "url_hosts",
+                    "code_regex",
+                    "menu_keys",
+                    "paste_prompts",
+                }
+            ),
+            frozenset({"success_detector"}),
+        )
+        if login["ttl_ms"] != helper.SIGN_IN_TTL_MS or login["idle_ms"] != _SIGN_IN_IDLE_MS:
+            raise helper.HelperError("sign-in limits differ from B6")
+        # Uncaptured device-auth rows remain held even when a CLI artifact is installed.
+        if login["url_hosts"]:
+            result.append(("LOGIN", _argv(login["argv"], frozen=True)))
+    if "logout" in row:
+        logout = _mapping(row["logout"], frozenset(), frozenset({"argv", "menu_key"}))
+        if "argv" in logout and "menu_key" not in logout:
+            argv = _argv(logout["argv"], frozen=True)
+            result.extend((("LOGOUT", argv), ("REMOVE", argv)))
+    return tuple(result)
+
+
+def _profile(value: object) -> _Profile:
+    row = _mapping(value, _PROFILES, _OPTIONAL)
+    if "stderr_cap_bytes" in row and (
+        type(row["stderr_cap_bytes"]) is not int or row["stderr_cap_bytes"] != _STDERR_CAP
+    ):
+        raise helper.HelperError("profile stderr cap differs from B6")
+    provider = _token(row["provider"])
+    uid = helper._UIDS.get(provider)  # noqa: SLF001 - same IMAGE uid table, no duplicate authority.
+    if (
+        uid is None
+        or type(row["cli_uid"]) is not int
+        or row["cli_uid"] != uid
+        or row["runner_uid"] != uid + 30
+    ):
+        raise helper.HelperError("profile uid binding refused")
+    version = _token(row["version"])
+    binary = Path(_text(row["binary"]))
+    if (
+        binary.parent != _BIN_ROOT / provider / version / "bin"
+        or _TOKEN.fullmatch(binary.name) is None
+    ):
+        raise helper.HelperError("profile binary path refused")
+    pattern = _text(row["model_pattern"], 1024)
+    try:
+        re.compile(pattern)
+    except re.error:
+        raise helper.HelperError("profile model pattern refused") from None
+    pin = _text(row.get("tree_sha256", "")) or None
+    if pin is not None and _PIN.fullmatch(pin) is None:
+        raise helper.HelperError("profile tree pin refused")
+    timeout = row.get("outer_timeout_ms")
+    if row["prompt_via"] not in {"STDIN", "ARGV"} or row["system_via"] not in {"FILE", "PROMPT"}:
+        raise helper.HelperError("profile prompt mode refused")
+    return _Profile(
+        provider,
+        uid,
+        binary,
+        version,
+        pin,
+        None if timeout is None else _integer(timeout, helper.CLOUD_CEILING_MS),
+        _argv(row["argv"]),
+        _environment(row["env"], provider),
+        pattern,
+        _text(row["prompt_via"]),
+        _account(row.get("account", [])),
+        _commands(row),
+        _settings_row(row.get("settings"), provider),
+    )
+
+
+def _settings_row(value: object, provider: str) -> str | None:
+    if value is None:
+        return None
+    row = _mapping(value, frozenset({"path", "overrides"}))
+    if (
+        provider != "agy_cli"
+        or row["path"] != ".gemini/antigravity-cli/settings.json"
+        or row["overrides"] != _SETTINGS_OVERRIDES
+    ):
+        raise helper.HelperError("settings policy differs from B6 overrides")
+    overrides = _mapping(row["overrides"], frozenset(_SETTINGS_OVERRIDES))
+    if any(
+        type(overrides[key]) is not type(expected) for key, expected in _SETTINGS_OVERRIDES.items()
+    ):
+        raise helper.HelperError("settings override types refused")
+    return _text(row["path"])
+
+
+class RootPolicy:
+    """Concrete IMAGE policy; a protected installed receipt is its sole table authority."""
+
+    protocol_version: Final = 1
+
+    def __init__(self, trusted_release: Path) -> None:
+        if (
+            trusted_release.parent != _RELEASE_ROOT
+            or _TOKEN.fullmatch(trusted_release.name) is None
+        ):
+            raise helper.HelperError("installed release path refused")
+        self.release = trusted_release
+        self._receipt, self._table = self._approved_bytes()
+        try:
+            value = tomllib.loads(self._table.decode("utf-8"), parse_float=_no_float)
+        except (UnicodeError, tomllib.TOMLDecodeError, RecursionError):
+            raise helper.HelperError("invalid approved profile table") from None
+        table = _mapping(value, frozenset({"format", "limits", "profiles", "schemas"}))
+        if (
+            type(table["format"]) is not int
+            or table["format"] != 1
+            or table["limits"] != _LIMITS
+            or any(
+                type(item) is not int
+                for item in cast("dict[str, object]", table["limits"]).values()
+            )
+        ):
+            raise helper.HelperError("profile format or limits refused")
+        profiles = table["profiles"]
+        if type(profiles) is not list or not profiles:
+            raise helper.HeldError("no approved launch profiles")
+        self.profiles = tuple(_profile(row) for row in profiles)
+        if len({row.provider for row in self.profiles}) != len(self.profiles):
+            raise helper.HelperError("duplicate approved provider")
+        schemas = _mapping(table["schemas"], _KINDS)
+        self.schemas = {name: _argv(ids) for name, ids in schemas.items()}
+        if any(list(ids) != sorted(set(ids)) for ids in self.schemas.values()):
+            raise helper.HelperError("approved schema ids must be sorted and unique")
+        if any(
+            _SCHEMA.fullmatch(item) is None for ids in self.schemas.values() for item in ids
+        ) or any(self.schemas[name] for name in ("STATUS", "VERSION")):
+            raise helper.HelperError("approved schema rows refused")
+
+    @classmethod
+    def from_paths(cls, trusted_release: Path) -> RootPolicy:
+        """Load only the IMAGE installer's fixed receipt/table inside its immutable release."""
+        return cls(trusted_release)
+
+    def _approved_bytes(self) -> tuple[bytes, bytes]:
+        try:
+            receipt_bytes = _protected_bytes(self.release / "root.trust.json", _MAX_RECEIPT)
+            row = _mapping(
+                _json(receipt_bytes),
+                frozenset({"format", "sv", "seq", "bundle_sha256", "table_sha256"}),
+            )
+            if (
+                type(row["format"]) is not int
+                or row["format"] != 1
+                or row["sv"] != self.release.name
+            ):
+                raise helper.HelperError("installed receipt identity refused")
+            _integer(row["seq"], 2**63 - 1)
+            if any(
+                _PIN.fullmatch(_text(row[name])) is None
+                for name in ("bundle_sha256", "table_sha256")
+            ):
+                raise helper.HelperError("installed receipt digest refused")
+            table = _protected_bytes(self.release / _TABLE, _MAX_TABLE)
+        except FileNotFoundError:
+            raise helper.HeldError("approved installed release is absent") from None
+        if hashlib.sha256(table).hexdigest() != row["table_sha256"]:
+            raise helper.HelperError("approved table digest changed")
+        return receipt_bytes, table
+
+    def _current(self) -> None:
+        if self._approved_bytes() != (self._receipt, self._table):
+            raise helper.HelperError("approved release changed during helper lifetime")
+
+    def _selected(self, provider: str) -> _Profile:
+        for row in self.profiles:
+            if row.provider == provider:
+                if row.pin is None or row.timeout is None:
+                    raise helper.HeldError("approved CLI tree or timeout remains unknown")
+                return row
+        raise helper.HelperError("unlisted provider")
+
+    def installed_providers(self) -> tuple[str, ...]:
+        """Enumerate only measured installed profiles; never read an auth file."""
+        self._current()
+        result: list[str] = []
+        for row in self.profiles:
+            if row.pin is None or row.timeout is None:
+                continue
+            launch = helper.Launch(
+                row.provider,
+                row.uid,
+                row.binary,
+                _HOME_ROOT / row.provider.removesuffix("_cli"),
+                row.pin,
+                row.timeout,
+                protocol_version=self.protocol_version,
+            )
+            self.verify_tree(launch)
+            helper._directory(launch.home, launch.cli_uid, 0o700)  # noqa: SLF001 - shared IMAGE check.
+            result.append(row.provider)
+        return tuple(result)
+
+    def resolve(self, request: bytes) -> helper.Launch:
+        self._current()
+        if type(request) is not bytes or not 0 < len(request) <= helper.MAX_REQUEST_BYTES:
+            raise helper.HelperError("invalid helper request size")
+        value = _mapping(
+            _json(request),
+            frozenset({"helper_mode", "provider"}),
+            frozenset({"kind", "model", "system", "prompt", "schema_id", "schema", "timeout_ms"}),
+        )
+        row = self._selected(_token(value["provider"]))
+        mode = _text(value["helper_mode"])
+        if mode == "CALL":
+            return self._call(value, row)
+        if mode not in {"LOGIN", "LOGOUT", "REMOVE"} or set(value) != {"helper_mode", "provider"}:
+            raise helper.HelperError("invalid account request fields")
+        if mode not in dict(row.commands):
+            raise helper.HeldError("frozen account command is absent or uncaptured")
+        account = () if mode == "LOGIN" else row.account
+        return helper.Launch(
+            row.provider,
+            row.uid,
+            row.binary,
+            _HOME_ROOT / row.provider.removesuffix("_cli"),
+            row.pin,
+            helper.SIGN_IN_TTL_MS,
+            account,
+            mode,
+            protocol_version=self.protocol_version,
+        )
+
+    def _call(self, value: dict[str, object], row: _Profile) -> helper.Launch:
+        required = frozenset(
+            {"helper_mode", "provider", "kind", "model", "system", "prompt", "schema_id", "schema"}
+        )
+        value = _mapping(value, required, frozenset({"timeout_ms"}))
+        kind, model = _text(value["kind"]), _token(value["model"])
+        if kind not in _KINDS or re.fullmatch(row.model_pattern, model) is None:
+            raise helper.HelperError("call kind or model refused")
+        system = _text(value["system"], _MAX_SYSTEM).encode("utf-8")
+        prompt = _text(value["prompt"], _MAX_PROMPT).encode("utf-8")
+        schema = _text(value["schema"], _MAX_SCHEMA).encode("utf-8")
+        schema_id = _text(value["schema_id"])
+        if kind in {"STATUS", "VERSION"}:
+            if system or prompt or schema or schema_id or kind not in dict(row.commands):
+                raise helper.HelperError("frozen probe carries data or lacks a command")
+        else:
+            if not prompt or not system or schema_id not in self.schemas[kind]:
+                raise helper.HelperError("prompt or admitted schema absent")
+            _schema_bytes(schema)
+            if row.prompt_via == "ARGV" and len(prompt) >= helper.ARG_BYTES_LIMIT:
+                raise helper.HelperError("PROMPT_TOO_LARGE")
+        ceiling = {"FORECASTER": 150000, "ADVISOR": 150000, "FINAL": 210000}.get(
+            kind, helper.CLOUD_CEILING_MS
+        )
+        timeout = min(cast("int", row.timeout), ceiling)
+        if "timeout_ms" in value:
+            timeout = min(timeout, _integer(value["timeout_ms"], helper.CLOUD_CEILING_MS))
+        account = () if kind in {"STATUS", "VERSION"} else row.account
+        return helper.Launch(
+            row.provider,
+            row.uid,
+            row.binary,
+            _HOME_ROOT / row.provider.removesuffix("_cli"),
+            row.pin,
+            timeout,
+            account,
+            "CALL",
+            kind,
+            model,
+            system,
+            prompt,
+            schema,
+            protocol_version=self.protocol_version,
+        )
+
+    def verify_tree(self, launch: helper.Launch) -> None:
+        self._current()
+        row = self._selected(launch.provider)
+        if (
+            launch.binary != row.binary
+            or launch.cli_uid != row.uid
+            or launch.tree_sha256 != row.pin
+            or launch.home != _HOME_ROOT / row.provider.removesuffix("_cli")
+        ):
+            raise helper.HelperError("launch no longer matches approved profile")
+        if (
+            tree_sha256(row.binary.parent.parent) != row.pin
+            or not row.binary.lstat().st_mode & 0o111
+        ):
+            raise helper.HelperError("installed CLI tree differs from approved pin")
+
+    def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
+        self._current()
+        row = self._selected(launch.provider)
+        if launch.provider == "agy_cli":
+            if row.settings is None:
+                raise helper.HeldError("approved agy settings row absent")
+            try:
+                _write_settings(launch, row.settings)
+            except (OSError, helper.HelperError, ValueError):
+                raise helper.HelperError("SETTINGS_REFUSED") from None
+        timeout = cast("int", launch.timeout_ms)
+        values = {
+            "provider": row.provider,
+            "version": row.version,
+            "home": str(launch.home),
+            "tmp": str(paths.temporary),
+            "cwd": str(paths.cwd),
+            "model": launch.model,
+            "prompt": launch.prompt.decode("utf-8"),
+            "system_file": str(paths.inputs / "system.txt"),
+            "schema_file": str(paths.inputs / "schema.json"),
+            "schema_json": launch.schema.decode("ascii"),
+            "api_timeout_ms": str(max(1, timeout - 2000)),
+            "print_timeout": str(max(1, timeout // 1000 - 2)),
+        }
+        command = (
+            launch.kind
+            if launch.mode == "CALL" and launch.kind in {"STATUS", "VERSION"}
+            else launch.mode
+        )
+        argv = row.argv if command == "CALL" else dict(row.commands).get(command)
+        if argv is None:
+            raise helper.HeldError("frozen command unavailable")
+        env = tuple((name, _render(text, values)) for name, text in row.env)
+        if launch.mode != "CALL":
+            env = tuple((name, "xterm-256color" if name == "TERM" else text) for name, text in env)
+        return helper.Invocation(
+            tuple(_render(arg, values) for arg in argv),
+            env,
+            launch.system,
+            launch.prompt,
+            launch.schema,
+        )
+
+
+def _render(template: str, values: dict[str, str]) -> str:
+    def substitute(match: re.Match[str]) -> str:
+        if match[1] not in values:
+            raise helper.HelperError("unresolved approved template")
+        return values[match[1]]
+
+    return _SUBSTITUTION.sub(substitute, template)
+
+
+def _schema_bytes(data: bytes) -> None:
+    if not data or not data.isascii():
+        raise helper.HelperError("schema must be an ASCII JSON object")
+    _json_object(data)
+
+
+def _json_object(data: bytes) -> dict[str, object]:
+    depth = 0
+    try:
+        text = data.decode("utf-8")
+    except UnicodeError:
+        raise helper.HelperError("invalid JSON UTF-8") from None
+    for character in _JSON_STRING.sub("", text):
+        if character in "[{":
+            depth += 1
+            if depth > _MAX_DEPTH:
+                raise helper.HelperError("schema nesting exceeds bound")
+        elif character in "]}":
+            depth -= 1
+    try:
+        value: object = json.loads(data, object_pairs_hook=_pairs, parse_constant=_no_float)
+    except (ValueError, RecursionError):
+        raise helper.HelperError("invalid schema JSON") from None
+    if type(value) is not dict:
+        raise helper.HelperError("schema must be an object")
+    return cast("dict[str, object]", value)
+
+
+def _private_directory(descriptor: int, uid: int) -> None:
+    details = os.fstat(descriptor)
+    if (
+        not stat.S_ISDIR(details.st_mode)
+        or details.st_uid != uid
+        or stat.S_IMODE(details.st_mode) != _PRIVATE_MODE
+    ):
+        raise helper.HelperError("SETTINGS_REFUSED")
+
+
+def _settings_read(parent: int, name: str, uid: int) -> dict[str, object]:
+    try:
+        descriptor = os.open(
+            name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
+        )
+    except FileNotFoundError:
+        return {}
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != uid
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != _SETTINGS_MODE
+            or before.st_size > _MAX_SETTINGS
+        ):
+            raise helper.HelperError("SETTINGS_REFUSED")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            data = stream.read(_MAX_SETTINGS + 1)
+        if before != os.fstat(descriptor) or len(data) > _MAX_SETTINGS:
+            raise helper.HelperError("SETTINGS_REFUSED")
+        return _json_object(data)
+    finally:
+        os.close(descriptor)
+
+
+def _settings_parent(launch: helper.Launch, relative: str, owned: list[int]) -> int:
+    parent = os.open(launch.home, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    owned.append(parent)
+    _private_directory(parent, launch.cli_uid)
+    for part in Path(relative).parts[:-1]:
+        try:
+            os.mkdir(part, mode=_PRIVATE_MODE, dir_fd=parent)
+            created = True
+        except FileExistsError:
+            created = False
+        child = os.open(
+            part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+        )
+        owned.append(child)
+        if created:
+            os.fchown(child, launch.cli_uid, launch.cli_uid)
+            os.fchmod(child, _PRIVATE_MODE)
+        _private_directory(child, launch.cli_uid)
+        parent = child
+    return parent
+
+
+def _write_settings(launch: helper.Launch, relative: str) -> None:
+    """Only agy's declared settings file; never opens its authentication file."""
+    if (
+        launch.provider != "agy_cli"
+        or launch.cli_uid != _AGY_UID
+        or relative != ".gemini/antigravity-cli/settings.json"
+    ):
+        raise helper.HelperError("SETTINGS_REFUSED")
+    helper._directory(launch.home, launch.cli_uid, 0o700)  # noqa: SLF001 - shared IMAGE custody.
+    owned: list[int] = []
+    temporary: str | None = None
+    try:
+        parent = _settings_parent(launch, relative, owned)
+        name = Path(relative).name
+        value = _settings_read(parent, name, launch.cli_uid)
+        value.update(_SETTINGS_OVERRIDES)
+        data = json.dumps(
+            value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode("ascii")
+        if len(data) > _MAX_SETTINGS:
+            raise helper.HelperError("SETTINGS_REFUSED")
+        candidate = ".settings-" + secrets.token_hex(16)
+        descriptor = os.open(
+            candidate,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            0o600,
+            dir_fd=parent,
+        )
+        temporary = candidate
+        owned.append(descriptor)
+        os.fchown(descriptor, launch.cli_uid, launch.cli_uid)
+        os.fchmod(descriptor, 0o600)
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(descriptor)
+        os.replace(temporary, name, src_dir_fd=parent, dst_dir_fd=parent)
+        temporary = None
+        os.fsync(parent)
+        if _settings_read(parent, name, launch.cli_uid) != value:
+            raise helper.HelperError("SETTINGS_REFUSED")
+    finally:
+        try:
+            if temporary is not None:
+                os.unlink(temporary, dir_fd=parent)
+        finally:
+            helper._close(owned)  # noqa: SLF001 - shared IMAGE owned-descriptor cleanup.

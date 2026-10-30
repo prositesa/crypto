@@ -1,0 +1,52 @@
+{
+ "label": "P6-SELFREAD-BEFORE-94c",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update"
+ ],
+ "started_utc": "2026-10-30T06:16:08.412912+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 64352,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.9,
+   "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}",
+   "files": 1726,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+      "kind": "failed",
+      "fingerprint": "08c9b95ec40d7be065c3370a350bb5426fe6c403a3fd1c02f07d3585f5571b14",
+      "lines": [
+       "E               deploy.router.brain_spawn_helper.HelperError: CLI file changed"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

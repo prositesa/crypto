@@ -1,0 +1,90 @@
+{
+  "head": "94c0c794c283f2118ddee8d0ecfecb385771971e",
+  "archive_sha256": "d9d35cfca7714b1d7b656c894508ae6c411c8bb40e82518d0db89d9df32d1eee",
+  "file_count": 1726,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M src/trader_harness/supervisor/invocation.py\n?? deploy/router/brain_startup.py\n?? src/trader_harness/supervisor/__main__.py\n?? src/trader_harness/supervisor/startup.py\n?? src/trader_safebox/attestd/__main__.py\n?? src/trader_safebox/attestd/runtime.py\n?? tests/safebox/attestd/test_runtime.py\n?? tests/unit/brain/test_runner_startup.py\n?? tests/unit/deploy/test_brain_startup.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-SELFREAD-BEFORE-94c",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_mutation_during_actual_read_still_refuses"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-selfread-v1\\native-before\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SELFREAD-BEFORE-94c",
+    "--",
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+    "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_mutation_during_actual_read_still_refuses"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 26.429169700015336,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SELFREAD-BEFORE-94c",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update"
+    ],
+    "started_utc": "2026-10-30T06:16:08.412912+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 64352,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.9,
+        "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}",
+        "files": 1726,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update",
+              "kind": "failed",
+              "fingerprint": "08c9b95ec40d7be065c3370a350bb5426fe6c403a3fd1c02f07d3585f5571b14",
+              "lines": [
+                "E               deploy.router.brain_spawn_helper.HelperError: CLI file changed"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "c38cd9d8785ec950e259c31f399a8fbc1c502cca7e28c54eb10ff7fcf6ecd37c"
+}

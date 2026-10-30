@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update tests/unit/deploy/test_brain_root_policy.py::test_tree_file_mutation_during_actual_read_still_refuses
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_tree_file_own_read_allows_access_time_update _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_tree_file_own_read_allows0')
+
+    def test_tree_file_own_read_allows_access_time_update(tmp_path: Path) -> None:
+        # This is the descriptor/hash leaf, using a real tester-owned file, not root admission.
+        path = tmp_path / "immutable-tree-file"
+        payload = b"frozen CLI tree fixture\n"
+        path.write_bytes(payload)
+        path.chmod(0o444)
+        original = path.lstat()
+        os.utime(path, ns=(0, original.st_mtime_ns))
+        staged = path.lstat()
+        assert staged.st_atime_ns == 0
+        assert staged.st_mtime_ns == original.st_mtime_ns
+        assert stat.S_IMODE(staged.st_mode) == 0o444
+        assert staged.st_uid == os.geteuid()
+    
+>       measured = policy._tree_file(path)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_root_policy.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_tree_file_own_read_allows0/immutable-tree-file')
+
+    def _tree_file(path: Path) -> tuple[int, str]:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        try:
+            before = os.fstat(descriptor)
+            if before != path.lstat() or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+                raise helper.HelperError("CLI file identity refused")
+            digest = hashlib.sha256()
+            with os.fdopen(descriptor, "rb", closefd=False) as stream:
+                while chunk := stream.read(_READ_CHUNK):
+                    digest.update(chunk)
+            if before != os.fstat(descriptor) or before != path.lstat():
+>               raise helper.HelperError("CLI file changed")
+E               deploy.router.brain_spawn_helper.HelperError: CLI file changed
+
+deploy/router/brain_root_policy.py:280: HelperError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update
+1 failed, 2 passed in 0.15s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T06:16:08.412912+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 64352, "steps": {"snapshot": {"exit": 0, "seconds": 18.9, "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}", "files": 1726, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update", "kind": "failed", "fingerprint": "08c9b95ec40d7be065c3370a350bb5426fe6c403a3fd1c02f07d3585f5571b14", "lines": ["E               deploy.router.brain_spawn_helper.HelperError: CLI file changed"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_root_policy.py::test_tree_file_own_read_allows_access_time_update
+RED P6-SELFREAD-BEFORE-94c: pytest-B: 2 finding(s)

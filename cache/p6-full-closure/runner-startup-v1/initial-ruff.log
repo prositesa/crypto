@@ -1,0 +1,983 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> deploy\router\brain_startup.py:12:1
+   |
+10 |   """
+11 |
+12 | / from __future__ import annotations
+13 | |
+14 | | import hashlib
+15 | | import importlib.util
+16 | | import json
+17 | | import os
+18 | | import re
+19 | | import select
+20 | | import secrets
+21 | | import signal
+22 | | import socket
+23 | | import stat
+24 | | import struct
+25 | | import sys
+26 | | from pathlib import Path
+27 | | from typing import Final, cast
+   | |______________________________^
+help: Organize imports
+   |
+18 | import re
+19 + import secrets
+20 | import select
+   - import secrets
+21 | import signal
+   |
+
+unused-import: [*] `typing.cast` imported but unused
+  --> deploy\router\brain_startup.py:27:27
+   |
+25 | import sys
+26 | from pathlib import Path
+27 | from typing import Final, cast
+   |                           ^^^^
+help: Remove unused import: `typing.cast`
+   |
+26 | from pathlib import Path
+   - from typing import Final, cast
+27 + from typing import Final
+28 |
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> deploy\router\brain_startup.py:37:101
+   |
+35 |             raise RuntimeError("unprotected IMAGE startup ancestor")
+36 |     info = path.lstat()
+37 |     if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022 or info.st_nlink != 1:
+   |                                                                                                     ^^^^
+38 |         raise RuntimeError("unprotected IMAGE startup module")
+39 |     spec = importlib.util.spec_from_file_location(name, path)
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> deploy\router\brain_startup.py:76:101
+   |
+75 | def _canonical(value: object) -> bytes:
+76 |     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+   |                                                                                                     ^^
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o660` with a constant variable
+   --> deploy\router\brain_startup.py:109:42
+    |
+107 |     if (
+108 |         not stat.S_ISSOCK(info.st_mode) or info.st_uid != 0 or info.st_gid != helper.ATTESTD_UID
+109 |         or stat.S_IMODE(info.st_mode) != 0o660 or info.st_nlink != 1
+    |                                          ^^^^^
+110 |     ):
+111 |         raise StartupHeldError("HELPER_ENDPOINT_REFUSED")
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> deploy\router\brain_startup.py:116:101
+    |
+115 | def _authenticate(connection: socket.socket) -> None:
+116 |     pid, uid, _gid = _UCRED.unpack(connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _UCRED.size))
+    |                                                                                                     ^^^^^^^^^
+117 |     if pid <= 0 or uid != 0:
+118 |         raise StartupHeldError("HELPER_ROOT_PEER_REQUIRED")
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> deploy\router\brain_startup.py:121:5
+    |
+121 | def _drain(connection: socket.socket, descriptors: tuple[int, ...], clock: helper.ClockPort, deadline: int) -> tuple[bytes, bytes]:
+    |     ^^^^^^
+122 |     stdin, stdout, stderr = descriptors
+123 |     os.close(stdin)
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> deploy\router\brain_startup.py:121:101
+    |
+121 | def _drain(connection: socket.socket, descriptors: tuple[int, ...], clock: helper.ClockPort, deadline: int) -> tuple[bytes, bytes]:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+122 |     stdin, stdout, stderr = descriptors
+123 |     os.close(stdin)
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> deploy\router\brain_startup.py:140:101
+    |
+138 |             for descriptor in ready:
+139 |                 if descriptor == connection.fileno():
+140 |                     terminal = helper.receive_exit(connection, clock=clock, deadline=deadline, protocol_version=1)
+    |                                                                                                     ^^^^^^^^^^^^^^
+141 |                 else:
+142 |                     data = os.read(descriptor, 16 * 1024)
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> deploy\router\brain_startup.py:150:101
+    |
+148 |                         os.close(descriptor)
+149 |                         del pending[descriptor]
+150 |         if terminal is None or terminal.reason != "EXITED" or terminal.wait_status != 0 or terminal.cleanup != "COMPLETE":
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+151 |             raise StartupHeldError("VERSION_HELPER_COMPLETION_REQUIRED")
+152 |         return bytes(output[0]), bytes(output[1])
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> deploy\router\brain_startup.py:158:101
+    |
+158 | def _helper_version(request: bytes, timeout_ms: int, frame_ms: int, cleanup_ms: int) -> tuple[bytes, bytes]:
+    |                                                                                                     ^^^^^^^^
+159 |     if os.getuid() != helper.ATTESTD_UID or os.geteuid() != helper.ATTESTD_UID:
+160 |         raise StartupHeldError("ACTUAL_ATTESTD_UID_REQUIRED")
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> deploy\router\brain_startup.py:174:101
+    |
+172 |         handoff = helper.receive_handoff(connection, kind="CALL", clock=clock, deadline=deadline)
+173 |         connection.settimeout((timeout_ms + cleanup_ms) / 1000)
+174 |         return _drain(connection, handoff.descriptors, clock, clock.monotonic_ns() + (timeout_ms + cleanup_ms) * _MS_NS)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+
+complex-structure: `_mediator` is too complex (13 > 12)
+   --> deploy\router\brain_startup.py:186:5
+    |
+186 | def _mediator(request: bytes, timeout_ms: int, frame_ms: int, cleanup_ms: int) -> tuple[bytes, bytes]:
+    |     ^^^^^^^^^
+187 |     read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+188 |     pid = os.fork()
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> deploy\router\brain_startup.py:186:5
+    |
+186 | def _mediator(request: bytes, timeout_ms: int, frame_ms: int, cleanup_ms: int) -> tuple[bytes, bytes]:
+    |     ^^^^^^^^^
+187 |     read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+188 |     pid = os.fork()
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\brain_startup.py:186:101
+    |
+186 | def _mediator(request: bytes, timeout_ms: int, frame_ms: int, cleanup_ms: int) -> tuple[bytes, bytes]:
+    |                                                                                                     ^^
+187 |     read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+188 |     pid = os.fork()
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_startup.py:198:16
+    |
+196 |             stdout, stderr = _helper_version(request, timeout_ms, frame_ms, cleanup_ms)
+197 |             _write_all(write_fd, _canonical({"stdout": stdout.hex(), "stderr": stderr.hex()}))
+198 |         except BaseException:
+    |                ^^^^^^^^^^^^^
+199 |             os._exit(1)
+200 |         os._exit(0)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> deploy\router\brain_startup.py:227:101
+    |
+225 |                     raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+226 |                 return bytes.fromhex(value["stdout"]), bytes.fromhex(value["stderr"])
+227 |             select.select([], [], [], min(0.01, max(0, deadline - clock.monotonic_ns()) / 1_000_000_000))
+    |                                                                                                     ^^^^^
+228 |         raise StartupHeldError("VERSION_MEDIATOR_DEADLINE")
+229 |     finally:
+    |
+
+suppressible-exception: Use `contextlib.suppress(ProcessLookupError)` instead of `try`-`except`-`pass`
+   --> deploy\router\brain_startup.py:232:13
+    |
+230 |           os.close(read_fd)
+231 |           if not reaped:
+232 | /             try:
+233 | |                 os.kill(pid, signal.SIGKILL)
+234 | |             except ProcessLookupError:
+235 | |                 pass
+    | |____________________^
+236 |               os.waitpid(pid, os.WNOHANG)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(ProcessLookupError): ...`
+
+suppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`
+   --> deploy\router\brain_startup.py:241:5
+    |
+239 |   def _publish(provider: str, value: dict[str, object]) -> Path:
+240 |       helper._root_parents(OBSERVATIONS)  # noqa: SLF001 - same IMAGE custody owner.
+241 | /     try:
+242 | |         os.mkdir(OBSERVATIONS, 0o755)
+243 | |     except FileExistsError:
+244 | |         pass
+    | |____________^
+245 |       directory = os.open(OBSERVATIONS, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+246 |       temporary = "." + provider + "." + secrets.token_hex(8)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`
+
+os-mkdir: [*] `os.mkdir()` should be replaced by `Path.mkdir()`
+   --> deploy\router\brain_startup.py:242:9
+    |
+240 |     helper._root_parents(OBSERVATIONS)  # noqa: SLF001 - same IMAGE custody owner.
+241 |     try:
+242 |         os.mkdir(OBSERVATIONS, 0o755)
+    |         ^^^^^^^^
+243 |     except FileExistsError:
+244 |         pass
+    |
+help: Replace with `Path(...).mkdir()`
+    |
+241 |     try:
+    -         os.mkdir(OBSERVATIONS, 0o755)
+242 +         Path(OBSERVATIONS).mkdir(mode=0o755)
+243 |     except FileExistsError:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o755` with a constant variable
+   --> deploy\router\brain_startup.py:249:62
+    |
+247 |     try:
+248 |         info = os.fstat(directory)
+249 |         if info.st_uid != 0 or stat.S_IMODE(info.st_mode) != 0o755 or info != OBSERVATIONS.lstat():
+    |                                                              ^^^^^
+250 |             raise StartupHeldError("OBSERVATION_DIRECTORY_REFUSED")
+251 |         name = provider + ".json"
+    |
+
+line-too-long: Line too long (141 > 100)
+   --> deploy\router\brain_startup.py:256:101
+    |
+254 | …
+255 | …
+256 | …_mode) or old.st_uid != 0 or old.st_nlink != 1 or stat.S_IMODE(old.st_mode) != 0o444):
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+257 | …REFUSED")
+258 | …
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o444` with a constant variable
+   --> deploy\router\brain_startup.py:256:135
+    |
+254 | …
+255 | …
+256 | …_uid != 0 or old.st_nlink != 1 or stat.S_IMODE(old.st_mode) != 0o444):
+    |                                                                 ^^^^^
+257 | …
+258 | …
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> deploy\router\brain_startup.py:261:101
+    |
+259 |         if len(data) > _OBSERVATION_CAP:
+260 |             raise StartupHeldError("OBSERVATION_LIMIT")
+261 |         descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o444, dir_fd=directory)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+262 |         try:
+263 |             os.fchmod(descriptor, 0o444)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_startup.py:268:101
+    |
+266 |         finally:
+267 |             os.close(descriptor)
+268 |         current = os.stat(name, dir_fd=directory, follow_symlinks=False) if old is not None else None
+    |                                                                                                     ^
+269 |         if current != old or info != OBSERVATIONS.lstat():
+270 |             raise StartupHeldError("OBSERVATION_TARGET_CHANGED")
+    |
+
+suppressible-exception: Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`
+   --> deploy\router\brain_startup.py:275:9
+    |
+273 |           return OBSERVATIONS / name
+274 |       finally:
+275 | /         try:
+276 | |             os.unlink(temporary, dir_fd=directory)
+277 | |         except FileNotFoundError:
+278 | |             pass
+    | |________________^
+279 |           os.close(directory)
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`
+
+line-too-long: Line too long (138 > 100)
+   --> deploy\router\brain_startup.py:282:101
+    |
+282 | …el: str, *, timeout_ms: int, frame_timeout_ms: int, cleanup_timeout_ms: int) -> Path:
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+283 | … installed policy plus native observations."""
+284 | …
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> deploy\router\brain_startup.py:286:101
+    |
+284 |     if os.getuid() != 0 or os.geteuid() != 0:
+285 |         raise StartupHeldError("IMAGE_ROOT_REQUIRED")
+286 |     timeout, frame, cleanup = (_limit(value) for value in (timeout_ms, frame_timeout_ms, cleanup_timeout_ms))
+    |                                                                                                     ^^^^^^^^^
+287 |     owner = policy.RootPolicy.from_paths(trusted_release)
+288 |     receipt = policy._protected_bytes(trusted_release / "root.trust.json", 4096)  # noqa: SLF001 - reuse actual immutable receipt rea…
+    |
+
+line-too-long: Line too long (188 > 100)
+   --> deploy\router\brain_startup.py:290:101
+    |
+288 | …6)  # noqa: SLF001 - reuse actual immutable receipt reader.
+289 | …
+290 | … "VERSION", "model": model, "system": "", "prompt": "", "schema_id": "", "schema": "", "timeout_ms": timeout})
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+291 | …
+292 | …
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> deploy\router\brain_startup.py:298:101
+    |
+296 | …
+297 | …rent)
+298 | …fter or policy._protected_bytes(trusted_release / "root.trust.json", 4096) != receipt:  # noqa: SLF001 - exact protected receipt rec…
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+299 | …
+300 | …ovider == provider)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\brain_startup.py:307:101
+    |
+305 |         "cli_uid": launch.cli_uid, "sv": metadata["sv"], "seq": metadata["seq"],
+306 |         "bundle_sha256": metadata["bundle_sha256"], "table_sha256": metadata["table_sha256"],
+307 |         "receipt_sha256": hashlib.sha256(receipt).hexdigest(), "tree_pin_sha256": launch.tree_sha256,
+    |                                                                                                     ^
+308 |         "tree_sha256": after, "cli_version": actual, "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+309 |         "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> deploy\router\brain_startup.py:308:101
+    |
+306 |         "bundle_sha256": metadata["bundle_sha256"], "table_sha256": metadata["table_sha256"],
+307 |         "receipt_sha256": hashlib.sha256(receipt).hexdigest(), "tree_pin_sha256": launch.tree_sha256,
+308 |         "tree_sha256": after, "cli_version": actual, "stdout_sha256": hashlib.sha256(stdout).hexdigest(),
+    |                                                                                                     ^^^^^
+309 |         "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
+310 |         "measured_mono_ns": helper.MonotonicClock().monotonic_ns(),
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_harness\supervisor\startup.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / import ctypes
+ 9 | | import argparse
+10 | | import asyncio
+11 | | import json
+12 | | import os
+13 | | import resource
+14 | | import secrets
+15 | | import stat
+16 | | import sys
+17 | | from collections.abc import Sequence
+18 | | from dataclasses import dataclass, replace
+19 | | from enum import StrEnum
+20 | | from pathlib import Path
+21 | | from typing import Final
+22 | |
+23 | | from trader_domain.brain_catalog import UID_OF, ProviderId
+24 | | from trader_domain.brain_ids import MAX_INT64
+25 | | from trader_domain.brain_specs import ProviderSpec, spec_of
+26 | | from trader_domain.brain_wire import RunnerHello
+27 | | from trader_domain.canonical_json import canonical_bytes, loads_strict
+28 | | from trader_domain.clock import NS_PER_MS, SystemClock
+29 | | from trader_harness.supervisor.invocation import (
+30 | |     InvocationSession,
+31 | |     InvocationSessionError,
+32 | |     InvocationTransport,
+33 | |     RunnerInstallation,
+34 | | )
+35 | | from trader_harness.supervisor.link import LinkRefusedError
+   | |___________________________________________________________^
+36 |
+37 |   _PRIVATE_UMASK: Final = 0o077
+   |
+help: Organize imports
+   |
+7  |
+   - import ctypes
+8  | import argparse
+9  | import asyncio
+10 + import ctypes
+11 | import json
+   |
+
+unused-import: [*] `json` imported but unused
+  --> src\trader_harness\supervisor\startup.py:11:8
+   |
+ 9 | import argparse
+10 | import asyncio
+11 | import json
+   |        ^^^^
+12 | import os
+13 | import resource
+   |
+help: Remove unused import: `json`
+   |
+10 | import asyncio
+   - import json
+11 | import os
+   |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader_harness\supervisor\startup.py:131:101
+    |
+129 |             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+130 |         self.transport.__post_init__()
+131 |         if type(self.observation_max_age_ms) is not int or not 0 < self.observation_max_age_ms <= MAX_INT64:
+    |                                                                                                     ^^^^^^^^
+132 |             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `19` with a constant variable
+   --> src\trader_harness\supervisor\startup.py:151:95
+    |
+150 | def _positive(value: object) -> int:
+151 |     if type(value) is not str or not value.isascii() or not value.isdecimal() or len(value) > 19:
+    |                                                                                               ^^
+152 |         raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+153 |     number = int(value)
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader_harness\supervisor\startup.py:183:101
+    |
+183 | def decode_observation(data: bytes, spec: ProviderSpec, *, now_mono_ns: int, max_age_ms: int) -> InstalledCliObservation:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+184 |     """Pure DATA validation. Production obtains bytes only from the protected reader below."""
+185 |     try:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_harness\supervisor\startup.py:187:101
+    |
+185 |     try:
+186 |         value = loads_strict(data)
+187 |         if type(value) is not dict or set(value) != _OBSERVATION_FIELDS or canonical_bytes(value) != data:
+    |                                                                                                     ^^^^^^
+188 |             raise ValueError("closed observation required")
+189 |         if (
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:188:13
+    |
+186 |         value = loads_strict(data)
+187 |         if type(value) is not dict or set(value) != _OBSERVATION_FIELDS or canonical_bytes(value) != data:
+188 |             raise ValueError("closed observation required")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+189 |         if (
+190 |             value["format"] != "brain.startup.v1" or value["provider_id"] != spec.provider.value
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_harness\supervisor\startup.py:191:101
+    |
+189 |         if (
+190 |             value["format"] != "brain.startup.v1" or value["provider_id"] != spec.provider.value
+191 |             or type(value["runner_uid"]) is not int or value["runner_uid"] != UID_OF[spec.provider] + 30
+    |                                                                                                     ^^^^
+192 |             or type(value["cli_uid"]) is not int or value["cli_uid"] != UID_OF[spec.provider]
+193 |             or type(value["seq"]) is not int or not 0 < value["seq"] <= MAX_INT64
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `128` with a constant variable
+   --> src\trader_harness\supervisor\startup.py:194:86
+    |
+192 |             or type(value["cli_uid"]) is not int or value["cli_uid"] != UID_OF[spec.provider]
+193 |             or type(value["seq"]) is not int or not 0 < value["seq"] <= MAX_INT64
+194 |             or type(value["sv"]) is not str or not value["sv"] or len(value["sv"]) > 128
+    |                                                                                      ^^^
+195 |             or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-" for char in value["sv"])
+196 |             or value["cli_version"] != spec.version_pin
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader_harness\supervisor\startup.py:195:101
+    |
+193 |             or type(value["seq"]) is not int or not 0 < value["seq"] <= MAX_INT64
+194 |             or type(value["sv"]) is not str or not value["sv"] or len(value["sv"]) > 128
+195 |             or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-" for char in value["sv"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+196 |             or value["cli_version"] != spec.version_pin
+197 |         ):
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:198:13
+    |
+196 | …         or value["cli_version"] != spec.version_pin
+197 | …     ):
+198 | …         raise ValueError("observation identity differs")
+    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 | …     for name in ("bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha2…
+200 | …         digest = value[name]
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> src\trader_harness\supervisor\startup.py:199:101
+    |
+197 | …
+198 | …fers")
+199 | …"receipt_sha256", "tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha256"):
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+200 | …
+201 | …!= 64 or any(char not in "0123456789abcdef" for char in digest):
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+   --> src\trader_harness\supervisor\startup.py:201:58
+    |
+199 | …     for name in ("bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha2…
+200 | …         digest = value[name]
+201 | …         if type(digest) is not str or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+    |                                                        ^^
+202 | …             raise ValueError("observation digest differs")
+203 | …     if value["tree_pin_sha256"] != value["tree_sha256"] or (
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader_harness\supervisor\startup.py:201:101
+    |
+199 | …     for name in ("bundle_sha256", "table_sha256", "receipt_sha256", "tree_pin_sha256", "tree_sha256", "stdout_sha256", "stderr_sha2…
+200 | …         digest = value[name]
+201 | …         if type(digest) is not str or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^
+202 | …             raise ValueError("observation digest differs")
+203 | …     if value["tree_pin_sha256"] != value["tree_sha256"] or (
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:202:17
+    |
+200 |             digest = value[name]
+201 |             if type(digest) is not str or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+202 |                 raise ValueError("observation digest differs")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+203 |         if value["tree_pin_sha256"] != value["tree_sha256"] or (
+204 |             spec.tree_sha256 is not None and spec.tree_sha256 != value["tree_pin_sha256"]
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:206:13
+    |
+204 |             spec.tree_sha256 is not None and spec.tree_sha256 != value["tree_pin_sha256"]
+205 |         ):
+206 |             raise ValueError("observed tree differs from installed pin")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+207 |         measured = value["measured_mono_ns"]
+208 |         if (
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_harness\supervisor\startup.py:209:101
+    |
+207 |         measured = value["measured_mono_ns"]
+208 |         if (
+209 |             type(now_mono_ns) is not int or type(max_age_ms) is not int or not 0 < max_age_ms <= MAX_INT64
+    |                                                                                                     ^^^^^^
+210 |             or type(measured) is not int or not 0 <= measured <= now_mono_ns <= MAX_INT64
+211 |             or now_mono_ns - measured > max_age_ms * NS_PER_MS
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:213:13
+    |
+211 |             or now_mono_ns - measured > max_age_ms * NS_PER_MS
+212 |         ):
+213 |             raise ValueError("observation is stale or future")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+214 |         version, tree = value["cli_version"], value["tree_sha256"]
+215 |         if type(version) is not str or type(tree) is not str:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\startup.py:216:13
+    |
+214 |         version, tree = value["cli_version"], value["tree_sha256"]
+215 |         if type(version) is not str or type(tree) is not str:
+216 |             raise ValueError("native observations required")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+217 |         return InstalledCliObservation(replace(spec, tree_sha256=tree), version, tree)
+218 |     except (ValueError, TypeError, KeyError):
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o444` with a constant variable
+   --> src\trader_harness\supervisor\startup.py:233:48
+    |
+231 |         if (
+232 |             not stat.S_ISREG(before.st_mode) or before.st_uid != 0 or before.st_nlink != 1
+233 |             or stat.S_IMODE(before.st_mode) != 0o444 or not 0 < before.st_size <= _OBSERVATION_CAP
+    |                                                ^^^^^
+234 |             or before != path.lstat()
+235 |         ):
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader_harness\supervisor\startup.py:245:101
+    |
+245 | def installed_cli(provider: ProviderId, *, now_mono_ns: int, max_age_ms: int) -> InstalledCliObservation:
+    |                                                                                                     ^^^^^
+246 |     """No desired pin or CLI flag becomes an observation; absent B10 producer stays HELD."""
+247 |     spec = spec_of(provider)
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> src\trader_harness\supervisor\startup.py:251:101
+    |
+249 |         data = _protected_observation(provider)
+250 |     except FileNotFoundError:
+251 |         code = StartupCode.CLI_INSTALL_PIN_UNAVAILABLE if spec.tree_sha256 is None else StartupCode.CLI_OBSERVATION_UNAVAILABLE
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+252 |         raise StartupHeldError(code) from None
+253 |     except OSError:
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader_harness\supervisor\startup.py:269:101
+    |
+267 |     require_runner_uid(settings.provider)
+268 |     clock = SystemClock()
+269 |     observed = installed_cli(settings.provider, now_mono_ns=clock.monotonic_ns(), max_age_ms=settings.observation_max_age_ms)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |     spec = observed.spec
+271 |     hello = RunnerHello(provider_id=spec.provider, cli_version=observed.cli_version, tree_sha256=observed.tree_sha256, start_nonce=st…
+    |
+
+line-too-long: Line too long (145 > 100)
+   --> src\trader_harness\supervisor\startup.py:271:101
+    |
+269 | …ns=clock.monotonic_ns(), max_age_ms=settings.observation_max_age_ms)
+270 | …
+271 | …rsion=observed.cli_version, tree_sha256=observed.tree_sha256, start_nonce=start_nonce())
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 | …i") / spec.provider.value.removesuffix("_cli"))
+273 | …k, settings.transport)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_harness\supervisor\startup.py:272:101
+    |
+270 |     spec = observed.spec
+271 |     hello = RunnerHello(provider_id=spec.provider, cli_version=observed.cli_version, tree_sha256=observed.tree_sha256, start_nonce=st…
+272 |     installation = RunnerInstallation(spec, Path("/home/ai") / spec.provider.value.removesuffix("_cli"))
+    |                                                                                                     ^^^^
+273 |     session = InvocationSession(installation, hello, clock, settings.transport)
+274 |     try:
+    |
+
+print: `print` found
+   --> src\trader_harness\supervisor\startup.py:287:9
+    |
+285 |         asyncio.run(bootstrap(settings))
+286 |     except StartupHeldError as error:
+287 |         print("HELD:" + error.code.value, file=sys.stderr)
+    |         ^^^^^
+288 |         return 2
+289 |     except (InvocationSessionError, LinkRefusedError, OSError, ValueError):
+    |
+help: Remove `print`
+
+print: `print` found
+   --> src\trader_harness\supervisor\startup.py:290:9
+    |
+288 |         return 2
+289 |     except (InvocationSessionError, LinkRefusedError, OSError, ValueError):
+290 |         print("HELD:" + StartupCode.CORE_LINK_UNAVAILABLE.value, file=sys.stderr)
+    |         ^^^^^
+291 |         return 2
+292 |     except KeyboardInterrupt:
+    |
+help: Remove `print`
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_runner_startup.py:3:1
+   |
+ 1 |   """Real child kernel protections; synthetic startup metadata never proves production readiness."""
+ 2 |
+ 3 | / import json
+ 4 | | import dataclasses
+ 5 | | import os
+ 6 | | import re
+ 7 | | import subprocess
+ 8 | | import sys
+ 9 | |
+10 | | import pytest
+11 | |
+12 | | from tests.conftest import PROJECT_ROOT
+13 | | from trader_domain.brain_catalog import UID_OF, ProviderId
+14 | | from trader_domain.brain_specs import CLAUDE_SPEC
+15 | | from trader_domain.canonical_json import canonical_bytes
+16 | | from trader_harness.supervisor import startup
+17 | | from trader_harness.supervisor.startup import (
+18 | |     StartupCode,
+19 | |     StartupHeldError,
+20 | |     require_runner_uid,
+21 | |     start_nonce,
+22 | |     decode_observation,
+23 | |     parse_settings,
+24 | | )
+   | |_^
+25 |
+26 |   _CHILD = r"""
+   |
+help: Organize imports
+   |
+2  |
+3  + import dataclasses
+4  | import json
+   - import dataclasses
+5  | import os
+--------------------------------------------------------------------------------
+19 |     StartupHeldError,
+20 +     decode_observation,
+21 +     parse_settings,
+22 |     require_runner_uid,
+23 |     start_nonce,
+   -     decode_observation,
+   -     parse_settings,
+24 | )
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\brain\test_runner_startup.py:160:101
+    |
+160 | def test_finite_configuration_is_explicit_and_no_account_version_tree_or_nonce_flag_exists() -> None:
+    |                                                                                                     ^
+161 |     value = parse_settings(arguments())
+162 |     assert value.provider is ProviderId.CLAUDE_CLI
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_runner_startup.py:200:101
+    |
+198 |     ],
+199 | )
+200 | def test_wrong_unmeasured_or_foreign_observation_never_becomes_ready(field: str, value: object) -> None:
+    |                                                                                                     ^^^^
+201 |     with pytest.raises(StartupHeldError) as error:
+202 |         decode_observation(metadata(**{field: value}), CLAUDE_SPEC, now_mono_ns=2000, max_age_ms=1)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_runner_startup.py:213:101
+    |
+213 | def test_absent_real_producer_does_not_promote_none_to_a_pass(monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^
+214 |     def missing(_provider: ProviderId) -> bytes:
+215 |         raise FileNotFoundError
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\brain\test_runner_startup.py:217:101
+    |
+215 |         raise FileNotFoundError
+216 |
+217 |     monkeypatch.setattr(startup, "spec_of", lambda _provider: dataclasses.replace(CLAUDE_SPEC, tree_sha256=None))
+    |                                                                                                     ^^^^^^^^^^^^^
+218 |     monkeypatch.setattr(startup, "_protected_observation", missing)
+219 |     with pytest.raises(StartupHeldError) as error:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:225:5
+    |
+224 | def test_provider_only_installation_defers_account_data_and_keeps_fixed_scope_semantics() -> None:
+225 |     from tests.unit.brain.test_invocation_wire import invocation
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+226 |     from tests.unit.brain.test_runner import HOME, PINNED
+227 |     from tests.unit.brain.test_invocation_session import hello, transport
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+   --> tests\unit\brain\test_runner_startup.py:225:5
+    |
+224 |   def test_provider_only_installation_defers_account_data_and_keeps_fixed_scope_semantics() -> None:
+225 | /     from tests.unit.brain.test_invocation_wire import invocation
+226 | |     from tests.unit.brain.test_runner import HOME, PINNED
+227 | |     from tests.unit.brain.test_invocation_session import hello, transport
+228 | |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+229 | |     from trader_domain.clock import ManualClock
+230 | |     from trader_harness.supervisor.invocation import InvocationSession, RunnerInstallation
+231 | |     from trader_harness.supervisor.runner import RunnerScope
+    | |____________________________________________________________^
+232 |
+233 |       spec = dataclasses.replace(PINNED, tree_sha256=TREE)
+    |
+help: Organize imports
+    |
+224 | def test_provider_only_installation_defers_account_data_and_keeps_fixed_scope_semantics() -> None:
+225 +     from tests.unit.brain.test_invocation_session import hello, transport
+226 |     from tests.unit.brain.test_invocation_wire import invocation
+227 |     from tests.unit.brain.test_runner import HOME, PINNED
+    -     from tests.unit.brain.test_invocation_session import hello, transport
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:226:5
+    |
+224 | def test_provider_only_installation_defers_account_data_and_keeps_fixed_scope_semantics() -> None:
+225 |     from tests.unit.brain.test_invocation_wire import invocation
+226 |     from tests.unit.brain.test_runner import HOME, PINNED
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 |     from tests.unit.brain.test_invocation_session import hello, transport
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:227:5
+    |
+225 |     from tests.unit.brain.test_invocation_wire import invocation
+226 |     from tests.unit.brain.test_runner import HOME, PINNED
+227 |     from tests.unit.brain.test_invocation_session import hello, transport
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+229 |     from trader_domain.clock import ManualClock
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:228:5
+    |
+226 |     from tests.unit.brain.test_runner import HOME, PINNED
+227 |     from tests.unit.brain.test_invocation_session import hello, transport
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     from trader_domain.clock import ManualClock
+230 |     from trader_harness.supervisor.invocation import InvocationSession, RunnerInstallation
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:229:5
+    |
+227 |     from tests.unit.brain.test_invocation_session import hello, transport
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+229 |     from trader_domain.clock import ManualClock
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+230 |     from trader_harness.supervisor.invocation import InvocationSession, RunnerInstallation
+231 |     from trader_harness.supervisor.runner import RunnerScope
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:230:5
+    |
+228 |     from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, TREE
+229 |     from trader_domain.clock import ManualClock
+230 |     from trader_harness.supervisor.invocation import InvocationSession, RunnerInstallation
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 |     from trader_harness.supervisor.runner import RunnerScope
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> tests\unit\brain\test_runner_startup.py:231:5
+    |
+229 |     from trader_domain.clock import ManualClock
+230 |     from trader_harness.supervisor.invocation import InvocationSession, RunnerInstallation
+231 |     from trader_harness.supervisor.runner import RunnerScope
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+232 |
+233 |     spec = dataclasses.replace(PINNED, tree_sha256=TREE)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\unit\brain\test_runner_startup.py:239:101
+    |
+237 |     assert not hasattr(installed, "account_id")
+238 |     assert receiver._call_scope(native).account_id == native.request.account_id
+239 |     fixed = InvocationSession(RunnerScope(spec, ACCOUNT, HOME), hello(), ManualClock(STARTED_NS), transport())
+    |                                                                                                     ^^^^^^^^^^
+240 |     assert fixed._call_scope(native).account_id == ACCOUNT
+241 |     assert not receiver._link.acknowledged
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_startup.py:4:1
+   |
+ 2 |   """IMAGE parser/custody controls; no fabricated root or uid1120 positive evidence."""
+ 3 |
+ 4 | / import os
+ 5 | | import socket
+ 6 | | from pathlib import Path
+ 7 | |
+ 8 | | import pytest
+ 9 | |
+10 | | from deploy.router import brain_startup as image
+11 | | from trader_domain.brain_catalog import ProviderId
+12 | | from trader_domain.brain_specs import spec_of
+   | |_____________________________________________^
+help: Organize imports
+   |
+8  | import pytest
+9  + from deploy.router import brain_startup as image
+10 |
+   - from deploy.router import brain_startup as image
+11 | from trader_domain.brain_catalog import ProviderId
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> tests\unit\deploy\test_brain_startup.py:24:101
+   |
+22 |     ],
+23 | )
+24 | def test_version_is_extracted_from_actual_bytes_and_patterns_match_l0(provider: str, observed: bytes, version: str) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+25 |     assert image.parse_version(provider, observed) == version
+26 |     assert image._VERSION_PATTERNS[provider] == spec_of(ProviderId(provider)).version_regex
+   |
+
+line-too-long: Line too long (130 > 100)
+  --> tests\unit\deploy\test_brain_startup.py:29:101
+   |
+29 | @pytest.mark.parametrize("raw", [b"", b"2.1.292", b"99.0.0 (Other Tool)", b"2.1.292 (Claude Code)\nextra", b"\xff", b"x" * 65537])
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 | def test_no_desired_version_is_invented_for_missing_wrong_or_extra_output(raw: bytes) -> None:
+31 |     with pytest.raises(image.StartupHeldError, match="CLI_VERSION_UNOBSERVED"):
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\unit\deploy\test_brain_startup.py:43:27
+   |
+41 |     left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+42 |     try:
+43 |         right.setblocking(False)
+   |                           ^^^^^
+44 |         with pytest.raises(image.StartupHeldError, match="HELPER_ROOT_PEER_REQUIRED"):
+45 |             image._authenticate(left)
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\deploy\test_brain_startup.py:53:101
+   |
+53 | def test_actual_root_and_uid1120_are_required_before_any_production_connection(tmp_path: Path) -> None:
+   |                                                                                                     ^^^
+54 |     assert os.geteuid() not in {0, 1120}
+55 |     with pytest.raises(image.StartupHeldError, match="IMAGE_ROOT_REQUIRED"):
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\deploy\test_brain_startup.py:56:101
+   |
+54 |     assert os.geteuid() not in {0, 1120}
+55 |     with pytest.raises(image.StartupHeldError, match="IMAGE_ROOT_REQUIRED"):
+56 |         image.observe(tmp_path, "claude_cli", "sonnet", timeout_ms=1, frame_timeout_ms=1, cleanup_timeout_ms=1)
+   |                                                                                                     ^^^^^^^^^^^
+57 |     with pytest.raises(image.StartupHeldError, match="ACTUAL_ATTESTD_UID_REQUIRED"):
+58 |         image._helper_version(b"{}", 1, 1, 1)
+   |
+
+Found 79 errors.
+[*] 8 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

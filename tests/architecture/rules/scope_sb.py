@@ -180,7 +180,6 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
     ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
-    ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
     ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
@@ -190,6 +189,7 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
     ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 

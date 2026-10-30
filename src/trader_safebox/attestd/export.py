@@ -400,7 +400,7 @@ def publish_export(
     for name, content in export.files():
         policy = WritePolicy(
             re.compile(re.escape(name)),
-            re.compile(r"\.export-[0-9a-f]{32}-[A-Za-z_.]+"),
+            re.compile(re.escape(f".export-{nonce}-{name}")),
             MAX_ARCHIVE_BYTES if name == "release.tar" else MAX_MANIFEST_BYTES,
             0o644,
         )

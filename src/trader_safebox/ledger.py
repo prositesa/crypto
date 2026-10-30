@@ -14,16 +14,22 @@ requests on all venues for 1 h and fire rollback trigger S1. An exit is unclean 
 SBOX_START has no SBOX_STOP before the next SBOX_START. The latch row carries until_ns.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import sqlite3
+import stat
 import threading
-from collections.abc import Mapping
+from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
-from typing import Final, cast
+from typing import TYPE_CHECKING, Final, cast
 
-from trader_safebox.vault.clock import Clock
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping
+
+    from trader_safebox.vault.clock import Clock
 
 GENESIS: Final = "0" * 64
 UNSTABLE_EXITS: Final = 2
@@ -67,6 +73,10 @@ class LedgerKind(StrEnum):
     PEER_PINNED = "PEER_PINNED"
     PEER_KEY_CHANGED = "PEER_KEY_CHANGED"
     SI_FREEZE = "SI_FREEZE"
+    CHARTER_BASELINE = "CHARTER_BASELINE"
+    CHARTER_PROPOSED = "CHARTER_PROPOSED"
+    CHARTER_APPROVED = "CHARTER_APPROVED"
+    CHARTER_REJECTED = "CHARTER_REJECTED"
 
 
 URGENT_KINDS: Final = frozenset(
@@ -108,12 +118,105 @@ def _sha(seq: int, at_ns: int, kind: str, fields: str, prev: str) -> str:
     return hashlib.sha256(_canonical(row).encode("ascii")).hexdigest()
 
 
+def _file_identity(path: object) -> tuple[Path, int, int]:
+    if not isinstance(path, Path):
+        raise LedgerError("file ledger required")
+    try:
+        if path.is_symlink():
+            raise LedgerError("ledger database identity differs")
+        resolved = path.resolve(strict=True)
+        info = resolved.stat()
+    except OSError:
+        raise LedgerError("ledger database unavailable") from None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise LedgerError("ledger database identity differs")
+    return resolved, info.st_dev, info.st_ino
+
+
+class LedgerTransaction:
+    """A thread-bound, expiring view; never exposes a SQLite connection or cursor.
+
+    SQL belongs to trusted local stores, never a socket payload. Chain rows still
+    go through the ledger's sole appender and canonical hash format.
+    """
+
+    def __init__(
+        self,
+        ledger: Ledger,
+        database: sqlite3.Connection,
+        identity: tuple[Path, int, int],
+        *,
+        seal: object,
+    ) -> None:
+        if type(ledger) is not Ledger or not ledger.matches_transaction_seal(seal):
+            raise LedgerError("ledger transaction was not owned")
+        self._ledger = ledger
+        self._db = database
+        self._identity = identity
+        self._thread = threading.get_ident()
+        self._active = True
+
+    def _require(self) -> None:
+        self._ledger.require_transaction(self)
+        if not self._db.in_transaction or _file_identity(self._identity[0]) != self._identity:
+            raise LedgerError("ledger transaction unavailable")
+
+    @property
+    def active(self) -> bool:
+        return self._active
+
+    @property
+    def owner_thread(self) -> int:
+        return self._thread
+
+    def expire(self) -> None:
+        """One-way invalidation; cannot authorize or revive a transaction."""
+        self._active = False
+
+    def require_active(self) -> None:
+        self._require()
+
+    def require_database(self, path: Path) -> None:
+        self._require()
+        if _file_identity(path) != self._identity:
+            raise LedgerError("ledger database identity differs")
+
+    def rows(
+        self, statement: str, parameters: tuple[object, ...] = ()
+    ) -> tuple[tuple[object, ...], ...]:
+        self._require()
+        if type(statement) is not str or not statement.lstrip().upper().startswith("SELECT "):
+            raise LedgerError("transaction read statement refused")
+        cursor = self._db.execute(statement, parameters)
+        try:
+            return tuple(tuple(row) for row in cursor.fetchall())
+        finally:
+            cursor.close()
+
+    def change(self, statement: str, parameters: tuple[object, ...] = ()) -> int:
+        self._require()
+        words = statement.lstrip().split(maxsplit=1) if type(statement) is str else []
+        if not words or words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}:
+            raise LedgerError("transaction change statement refused")
+        cursor = self._db.execute(statement, parameters)
+        try:
+            return cursor.rowcount
+        finally:
+            cursor.close()
+
+    def record(self, kind: str, fields: Mapping[str, str | int | bool]) -> int:
+        self._require()
+        return self._ledger.append_in(self, kind, fields)
+
+
 class Ledger:
     """sbox.db's ledger table (thread safe; one connection, WAL, synchronous=FULL)."""
 
     def __init__(self, path: Path, *, clock: Clock) -> None:
         self._clock = clock
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
+        self._transaction_seal = object()
+        self._transaction: LedgerTransaction | None = None
         try:
             self._db = sqlite3.connect(path, check_same_thread=False, isolation_level=None)
         except sqlite3.Error:
@@ -132,7 +235,66 @@ class Ledger:
 
     def close(self) -> None:
         with self._lock:
+            if self._transaction is not None:
+                raise LedgerError("ledger transaction active")
             self._db.close()
+
+    def _database_identity(self) -> tuple[Path, int, int]:
+        try:
+            rows = self._db.execute("PRAGMA database_list").fetchall()
+            main = [row[2] for row in rows if row[1] == "main"]
+            if len(main) != 1 or type(main[0]) is not str or not main[0]:
+                raise LedgerError("file ledger required")
+            return _file_identity(Path(main[0]))
+        except sqlite3.Error:
+            raise LedgerError("ledger database unavailable") from None
+
+    def matches_transaction_seal(self, seal: object) -> bool:
+        """Internal mint check, like Admission; no external authority is supplied."""
+        return seal is self._transaction_seal
+
+    def require_transaction(self, transaction: LedgerTransaction) -> None:
+        if (
+            self._transaction is not transaction
+            or not transaction.active
+            or transaction.owner_thread != threading.get_ident()
+        ):
+            raise LedgerError("ledger transaction unavailable")
+
+    def _rollback(self) -> None:
+        if self._db.in_transaction:
+            self._db.execute("ROLLBACK")
+
+    @contextmanager
+    def transaction(self, *, database: Path | None = None) -> Iterator[LedgerTransaction]:
+        """One BEGIN IMMEDIATE/COMMIT for state, device check, chain and receipt.
+
+        The writer lock is acquired before reading the chain tip, including for
+        other Ledger instances on this database. No nested or escaping lease.
+        """
+        with self._lock:
+            if self._transaction is not None or self._db.in_transaction:
+                raise LedgerError("nested ledger transaction refused")
+            identity = self._database_identity()
+            if database is not None and _file_identity(database) != identity:
+                raise LedgerError("ledger database identity differs")
+            if self._db.execute("PRAGMA journal_mode").fetchone() != ("wal",) or self._db.execute(
+                "PRAGMA synchronous"
+            ).fetchone() != (2,):
+                raise LedgerError("durable ledger transaction unavailable")
+            self._db.execute("BEGIN IMMEDIATE")
+            owned = LedgerTransaction(self, self._db, identity, seal=self._transaction_seal)
+            self._transaction = owned
+            try:
+                yield owned
+                owned.require_active()
+                self._db.execute("COMMIT")
+            except BaseException:
+                self._rollback()
+                raise
+            finally:
+                owned.expire()
+                self._transaction = None
 
     def _last(self) -> tuple[int, str]:
         row = self._db.execute("SELECT seq, sha FROM ledger ORDER BY seq DESC LIMIT 1").fetchone()
@@ -142,21 +304,31 @@ class Ledger:
 
     def record(self, kind: str, fields: Mapping[str, str | int | bool]) -> int:
         """Append one row; returns its seq."""
+        with self.transaction() as transaction:
+            return transaction.record(kind, fields)
+
+    def append_in(
+        self, transaction: LedgerTransaction, kind: str, fields: Mapping[str, str | int | bool]
+    ) -> int:
+        """Existing chain appender, only for this live thread-bound transaction."""
+        self.require_transaction(transaction)
+        return self._append(kind, fields)
+
+    def _append(self, kind: str, fields: Mapping[str, str | int | bool]) -> int:
+        """The existing chain encoding, used only while its owned transaction holds."""
         try:
             checked = LedgerKind(kind)
         except ValueError:
             raise LedgerError("unknown ledger kind") from None
         text = _fields(fields)
-        with self._lock:
-            seq, prev = self._last()
-            seq += 1
-            at_ns = self._clock.now_utc_ns()
-            sha = _sha(seq, at_ns, checked.value, text, prev)
-            self._db.execute(
-                "INSERT INTO ledger (seq, at_ns, kind, fields, prev, sha) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (seq, at_ns, checked.value, text, prev, sha),
-            )
+        seq, prev = self._last()
+        seq += 1
+        at_ns = self._clock.now_utc_ns()
+        sha = _sha(seq, at_ns, checked.value, text, prev)
+        self._db.execute(
+            "INSERT INTO ledger (seq, at_ns, kind, fields, prev, sha) VALUES (?, ?, ?, ?, ?, ?)",
+            (seq, at_ns, checked.value, text, prev, sha),
+        )
         return seq
 
     def verify(self) -> None:

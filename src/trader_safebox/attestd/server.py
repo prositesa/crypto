@@ -39,11 +39,17 @@ from trader_safebox.attestd.output import digest as sha256_hex
 from trader_safebox.attestd.output import seal_output
 from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
+    AttestRequest,
     BoundCall,
     CallRun,
     ProtocolError,
+    SignInCancel,
+    SignInCode,
+    SignInStart,
     bind_call,
     decode_call,
+    decode_request,
+    encode_relay,
 )
 from trader_safebox.attestd.render import PromptDigests, RenderedPrompt, render_prompt
 from trader_safebox.attestd.render import digests as prompt_digests
@@ -57,6 +63,12 @@ from trader_safebox.attestd.reply import (
     encode_output,
     encode_prespawn,
     prespawn_fault_for_call,
+)
+from trader_safebox.attestd.signin import (
+    FINAL_RELAY_STATES,
+    PeerIdentity,
+    SignInError,
+    SignInRelay,
 )
 from trader_safebox.attestd.slots import SlotBusyError, SlotPool, SlotRefusedError
 from trader_safebox.attestd.spawn_profile import (
@@ -152,6 +164,11 @@ def _seconds(milliseconds: int | None) -> float:
 
 def peer_uid(writer: asyncio.StreamWriter) -> int:
     """Use Linux kernel credentials of this AF_UNIX connection, never a JSON field."""
+    return peer_identity(writer).uid
+
+
+def peer_identity(writer: asyncio.StreamWriter) -> PeerIdentity:
+    """Bind sign-in control to the actual runner PROCESS as well as its provider uid."""
     option = getattr(socket, "SO_PEERCRED", None)
     raw_socket = writer.get_extra_info("socket")
     if type(option) is not int or raw_socket is None:
@@ -166,7 +183,7 @@ def peer_uid(writer: asyncio.StreamWriter) -> int:
         raise ServiceRefusedError("invalid peer credentials") from None
     if pid <= 0 or uid < 0 or gid < 0:
         raise ServiceRefusedError("invalid peer credentials")
-    return int(uid)
+    return PeerIdentity(int(uid), int(pid))
 
 
 async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> CallRun:
@@ -178,6 +195,16 @@ async def read_call(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> C
             raise ProtocolError("invalid call frame size")
         body = await reader.readexactly(length)
         return decode_call(body)
+
+
+async def read_request(reader: asyncio.StreamReader, *, frame_timeout_ms: int) -> AttestRequest:
+    """R7 shares the authenticated socket and whole-frame bound with existing call.run."""
+    async with asyncio.timeout(_seconds(frame_timeout_ms)):
+        header = await reader.readexactly(_LENGTH_BYTES)
+        length = int.from_bytes(header, "big")
+        if not 0 < length <= MAX_CALL_BYTES:
+            raise ProtocolError("invalid request frame size")
+        return decode_request(await reader.readexactly(length))
 
 
 def _checked_frame(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame:
@@ -345,6 +372,7 @@ class AttestServer:
         execution: ExecutionPort | None = None,
         attestation: AttestationPort | None = None,
         frame_timeout_ms: int | None = None,
+        signin: SignInRelay | None = None,
     ) -> None:
         if type(profiles) is not ProfileTable or type(slots) is not SlotPool:
             raise ServiceRefusedError("invalid admission domain")
@@ -357,6 +385,9 @@ class AttestServer:
         self._execution = execution
         self._attestation = attestation
         self._frame_timeout_ms = frame_timeout_ms
+        if signin is not None and (type(signin) is not SignInRelay or not signin.uses(slots)):
+            raise ServiceRefusedError("sign-in and call pools differ")
+        self._signin = signin
 
     def _ready(self) -> int:
         if self._execution is None or self._attestation is None:
@@ -493,13 +524,17 @@ class AttestServer:
             await _send_with_descriptor(writer, frame, descriptor)
 
     async def _admitted_connection(
-        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, profile: LaunchProfile
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        initial: CallRun | None = None,
     ) -> None:
         """Internal path after kernel authentication; unit fixtures use synthetic profiles."""
         timeout_ms = self._ready()
         lease = self._slots.acquire(profile.provider)
         try:
-            request = await read_call(reader, frame_timeout_ms=timeout_ms)
+            request = initial or await read_call(reader, frame_timeout_ms=timeout_ms)
             call = bind_call(request, peer_uid=profile.runner_uid, profiles=self._profiles)
             if call.profile is not profile:
                 raise ServiceRefusedError("profile changed during admission")
@@ -554,7 +589,11 @@ class AttestServer:
                 writer.transport.abort()
 
     async def _authenticated(
-        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, uid: int
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        uid: int,
+        identity: PeerIdentity | None = None,
     ) -> None:
         """A kernel-authenticated uid: unlisted gets nothing, a listed runner a closed reply."""
         listed = self._profiles.listed_peer(uid)
@@ -564,9 +603,75 @@ class AttestServer:
             await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
             return
         try:
-            await self._admitted_connection(reader, writer, profile)
+            relay = self._signin
+            if relay is None:
+                await self._admitted_connection(reader, writer, profile)
+                return
+            request = await read_request(reader, frame_timeout_ms=self._ready())
+            if isinstance(request, CallRun):
+                if relay.active(profile.provider):
+                    await self._refuse_admission(writer, profile, PreSpawnCode.SIGN_IN_IN_PROGRESS)
+                    return
+                await self._admitted_connection(reader, writer, profile, request)
+            elif identity is None or identity.uid != uid:
+                raise ServiceRefusedError("authenticated process identity required")
+            else:
+                await self._signin_connection(reader, writer, profile, identity, request)
         except SlotBusyError:
             await self._refuse_admission(writer, listed, PreSpawnCode.SLOT_BUSY)
+        except ProfileHeldError:
+            await self._refuse_admission(writer, listed, PreSpawnCode.PROFILE_HELD)
+
+    async def _signin_connection(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        profile: LaunchProfile,
+        identity: PeerIdentity,
+        request: SignInStart | SignInCode | SignInCancel,
+    ) -> None:
+        """Start streams only filtered events; code/cancel use separate same-process sockets.
+
+        The start socket owns the session. Disconnect, another input frame or send failure
+        cancels the group and zeroes its ring before releasing its lease.
+        """
+        relay = self._signin
+        if relay is None:
+            raise ServiceRefusedError("sign-in relay unavailable")
+        timeout_ms = self._ready()
+        if isinstance(request, SignInCode):
+            event = await relay.code(profile, request.session_id, request.code, peer=identity)
+            await self._send(writer, (encode_relay(event), None), timeout_ms)
+            return
+        if isinstance(request, SignInCancel):
+            event = await relay.cancel(profile, request.session_id, peer=identity)
+            await self._send(writer, (encode_relay(event), None), timeout_ms)
+            return
+        session_id = await relay.start(profile, request.account_id, peer=identity)
+        disconnect = asyncio.create_task(reader.read(1))
+        pending: asyncio.Task[object] | None = None
+        try:
+            while True:
+                next_event = asyncio.create_task(
+                    relay.next_event(profile, session_id, peer=identity)
+                )
+                pending = cast("asyncio.Task[object]", next_event)
+                done, _ = await asyncio.wait(
+                    (next_event, disconnect), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    raise ServiceRefusedError("sign-in peer disconnected or sent another frame")
+                event = next_event.result()
+                await self._send(writer, (encode_relay(event), None), timeout_ms)
+                if event.state in FINAL_RELAY_STATES:
+                    return
+        finally:
+            if pending is not None:
+                pending.cancel()
+                await asyncio.gather(pending, return_exceptions=True)
+            disconnect.cancel()
+            await asyncio.gather(disconnect, return_exceptions=True)
+            await relay.forget(profile, session_id, peer=identity)
 
     async def handle_connection(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
@@ -574,11 +679,13 @@ class AttestServer:
         """Only this callback authenticates a peer; an unlisted one never gets a body."""
         try:
             self._ready()
-            await self._authenticated(reader, writer, peer_uid(writer))
+            identity = peer_identity(writer)
+            await self._authenticated(reader, writer, identity.uid, identity)
         except (
             ServiceRefusedError,
             ProtocolError,
             ProfileError,
+            SignInError,
             SlotRefusedError,
             wire.WireError,
             asyncio.IncompleteReadError,

@@ -17,11 +17,18 @@ kind, and attestd later binds the sha256 of exactly those bytes into what it att
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Final, cast
 
 from trader_safebox import wire
+from trader_safebox.attestd.signin import (
+    RelayEvent,
+    RelayReason,
+    RelayState,
+    SignInError,
+    identifier,
+)
 from trader_safebox.attestd.spawn_profile import (
     SCHEMA_ID,
     LaunchProfile,
@@ -438,3 +445,154 @@ def decode_fault(data: bytes) -> CallFault:
     if encode_fault(fault) != data:
         raise ProtocolError("fault is not canonical")
     return fault
+
+
+MAX_SIGNIN_BYTES: Final = 8 * 1024
+_PASTED_CODE: Final = re.compile(r"[\x21-\x7e]{8,2048}")
+_RELAY_FIELDS: Final = frozenset(
+    {"type", "version", "session_id", "state", "url", "needs_paste", "user_code", "reason"}
+)
+
+
+@dataclass(frozen=True, slots=True)
+class SignInStart:
+    account_id: str
+
+    def __post_init__(self) -> None:
+        identifier(self.account_id)
+
+
+@dataclass(frozen=True, slots=True)
+class SignInCode:
+    session_id: str
+    code: str = field(repr=False)
+
+    def __post_init__(self) -> None:
+        identifier(self.session_id)
+        if type(self.code) is not str or _PASTED_CODE.fullmatch(self.code) is None:
+            raise ProtocolError("invalid sign-in code")
+
+
+@dataclass(frozen=True, slots=True)
+class SignInCancel:
+    session_id: str
+
+    def __post_init__(self) -> None:
+        identifier(self.session_id)
+
+
+type SignInRequest = SignInStart | SignInCode | SignInCancel
+type AttestRequest = CallRun | SignInRequest
+
+
+def _signin_json(value: dict[str, object]) -> bytes:
+    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    if len(data) > MAX_SIGNIN_BYTES:
+        raise ProtocolError("sign-in frame exceeds its bound")
+    return data
+
+
+def encode_signin(value: SignInRequest) -> bytes:
+    """Closed request envelope; no provider/argv/path/env/uid/authority is caller selectable."""
+    if type(value) not in (SignInStart, SignInCode, SignInCancel):
+        raise ProtocolError("invalid sign-in request")
+    value.__post_init__()
+    if isinstance(value, SignInStart):
+        row: dict[str, object] = {"type": "signin.start", "account_id": value.account_id}
+    elif isinstance(value, SignInCode):
+        row = {"type": "signin.code", "session_id": value.session_id, "code": value.code}
+    else:
+        row = {"type": "signin.cancel", "session_id": value.session_id}
+    return _signin_json(row)
+
+
+def _signin_value(data: bytes) -> object:
+    if type(data) is not bytes or not data or len(data) > MAX_SIGNIN_BYTES:
+        raise ProtocolError("invalid sign-in bytes")
+    try:
+        return json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_int=_no_number,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        )
+    except (UnicodeError, ValueError, RecursionError):
+        raise ProtocolError("invalid sign-in JSON") from None
+
+
+def decode_signin(data: bytes) -> SignInRequest:
+    """The code remains transient SAFE_BOX input; errors and repr never echo it."""
+    row = _signin_value(data)
+    if type(row) is not dict:
+        raise ProtocolError("invalid sign-in envelope")
+    try:
+        verb = row.get("type")
+        if verb == "signin.start":
+            fields = _fields(row, frozenset({"type", "account_id"}))
+            value: SignInRequest = SignInStart(identifier(fields["account_id"]))
+        elif verb == "signin.code":
+            fields = _fields(row, frozenset({"type", "session_id", "code"}))
+            value = SignInCode(identifier(fields["session_id"]), _text(fields["code"], 2048))
+        elif verb == "signin.cancel":
+            fields = _fields(row, frozenset({"type", "session_id"}))
+            value = SignInCancel(identifier(fields["session_id"]))
+        else:
+            raise ProtocolError("unknown sign-in verb")
+        if encode_signin(value) != data:
+            raise ProtocolError("sign-in frame is not canonical")
+    except SignInError:
+        raise ProtocolError("invalid sign-in identity") from None
+    return value
+
+
+def decode_request(data: bytes) -> AttestRequest:
+    """Preserve existing six-field call.run bytes; a typed envelope admits only R7 verbs."""
+    if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
+        raise ProtocolError("invalid request bytes")
+    # Decode the ordinary call first. A sign-in never silently falls back to a call or uses
+    # extra JSON fields to select a second authority path.
+    try:
+        return decode_call(data)
+    except ProtocolError:
+        return decode_signin(data)
+
+
+def encode_relay(event: RelayEvent) -> bytes:
+    if type(event) is not RelayEvent:
+        raise ProtocolError("invalid relay event")
+    event.__post_init__()
+    return _signin_json(
+        {
+            "type": "signin.event",
+            "version": "1",
+            "session_id": event.session_id,
+            "state": event.state.value,
+            "url": event.url,
+            "needs_paste": event.needs_paste,
+            "user_code": event.user_code,
+            "reason": None if event.reason is None else event.reason.value,
+        }
+    )
+
+
+def decode_relay(data: bytes) -> RelayEvent:
+    row = _fields(_signin_value(data), _RELAY_FIELDS)
+    if row["type"] != "signin.event" or row["version"] != "1":
+        raise ProtocolError("unknown relay version")
+    try:
+        event = RelayEvent(
+            identifier(row["session_id"]),
+            RelayState(_text(row["state"], MAX_TOKEN_BYTES)),
+            cast("str | None", row["url"]),
+            cast("bool", row["needs_paste"]),
+            cast("str | None", row["user_code"]),
+            None if row["reason"] is None else RelayReason(_text(row["reason"], MAX_TOKEN_BYTES)),
+        )
+    except (SignInError, ValueError, TypeError):
+        raise ProtocolError("invalid relay fields") from None
+    if encode_relay(event) != data:
+        raise ProtocolError("relay event is not canonical")
+    return event

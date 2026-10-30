@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
 import os
 from contextlib import suppress
 from dataclasses import FrozenInstanceError, replace
@@ -20,21 +21,27 @@ from tests.unit.brain import record_builders as old
 from tests.unit.brain import test_runtime as rt_data
 from tests.unit.brain.pack_builders import ACCOUNT
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
+from tests.unit.brain.test_admin import action
+from tests.unit.brain.test_admin_accounts import add, applied
 from tests.unit.brain.test_budget import enabled, policy
 from tests.unit.service import test_brain_installation as projection_data
 from tests.unit.service import test_brain_installation_factory as factory_data
 from tests.unit.service.test_brain_account_context import (
     files as account_context_files,  # noqa: F401 -- Explicit non-autouse DATA path/custody fixture.
 )
+from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public fixture re-export for IR18.
+from trader.agent.brain import journal as journal_module
+from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
 from trader.sys.service import brain
+from trader.sys.service import brain_account_context as account_context
 from trader.sys.service import brain_installation as reader
 from trader.sys.service import server as native
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb, AiDispatchRecord
+from trader_domain.brain_records import AdminVerb, AiDispatchRecord, BrainAdminRecord
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import (
     LinkFrame,
@@ -42,6 +49,7 @@ from trader_domain.brain_wire import (
     ProviderStatusReport,
     RunnerHello,
     SignInEvent,
+    SignInStart,
     SignInState,
     decode_frame,
     encode_frame,
@@ -54,6 +62,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.agent.brain.runtime import Session
+    from trader_domain.brain_records import JournalEntry
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.clock import Clock
 
@@ -1054,6 +1063,158 @@ def test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work(
             assert runtime._canaries == set()
         finally:
             await _client_close(writer)
+            await service.close()
+
+    asyncio.run(run())
+
+
+async def _ir18_recover_fresh_signin(
+    service: brain.BrainService,
+    source: ProjectionData,
+    channel: rt_data.Channel,
+    account: str,
+    old_sid: str,
+    root: Path,
+) -> None:
+    # A new actual journal tip mints a distinct SID; no old START is replayed.
+    source.publish()
+    assert service.admin is not None
+    tip = service.runtime.journal.tip
+    retried = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
+    assert retried.session_id == signin_session_id_of(_P, account, tip)
+    assert retried.session_id != old_sid
+    permit = root / "login" / f"{_P.value}.json"
+    value = json.loads(permit.read_bytes())
+    assert value["core_signin_session_id"] == retried.session_id
+    await service.runtime._flush()
+    frame = channel.sent.get_nowait()
+    assert frame.verb is LinkVerb.SIGNIN_START
+    assert type(frame.body) is SignInStart
+    assert frame.body.session_id == retried.session_id
+    assert channel.sent.empty()
+    assert retried.session_id is not None
+    service.runtime.signin_cancel(_P, retried.session_id)
+    assert not permit.exists()
+    await service.runtime._flush()
+    assert channel.sent.get_nowait().verb is LinkVerb.SIGNIN_CANCEL
+    assert channel.sent.empty()
+
+
+class _Ir18Withdrawal:
+    """Withdraw actual source around real fsync/publication; never replace its receipt."""
+
+    def __init__(
+        self,
+        service: brain.BrainService,
+        source: ProjectionData,
+        account: str,
+        root: Path,
+        withdrawal: str,
+    ) -> None:
+        assert service.admin is not None
+        publisher = service.admin._contexts
+        assert type(publisher) is account_context.AccountContextPublisher
+        assert service.runtime._login_contexts is publisher
+        self.runtime, self.publisher, self.source = service.runtime, publisher, source
+        self.account, self.withdrawal = account, withdrawal
+        self.sid = signin_session_id_of(_P, account, self.runtime.journal.tip)
+        self.permit = root / "login" / f"{_P.value}.json"
+        self.phases: list[str] = []
+        self.armed = True
+        self.actual_sync, self.actual_publish = journal_module._sync, publisher.publish_login
+
+    def sync(self, fd: int) -> None:
+        self.actual_sync(fd)  # Actual fsync exactly once before withdrawing source.
+        if (
+            self.armed
+            and self.withdrawal == "after-admin-fsync"
+            and fd == self.runtime.journal._file_fd
+        ):
+            self.source.path.unlink()
+            self.armed = False
+            self.phases.append("source-withdrawn-after-actual-admin-fsync")
+
+    def publish(
+        self,
+        start: SignInStart,
+        runner: Session,
+        account_add: JournalEntry,
+        signin_admin: JournalEntry,
+        *,
+        mint_tip: str,
+        deadline_utc_ns: int | None = None,
+    ) -> account_context.PublishedContext:
+        receipt = self.actual_publish(
+            start,
+            runner,
+            account_add,
+            signin_admin,
+            mint_tip=mint_tip,
+            deadline_utc_ns=deadline_utc_ns,
+        )
+        if self.armed and self.withdrawal == "after-context-publication":
+            value = json.loads(self.permit.read_bytes())
+            assert value["core_signin_session_id"] == self.sid == start.session_id
+            assert value["signin_admin_record_hash"] == signin_admin.record_hash
+            self.source.path.unlink()
+            self.armed = False
+            self.phases.append("source-withdrawn-after-real-context-publication")
+        return receipt
+
+    def check_refusal(
+        self, reply: aw.AdminReply, session: Session, channel: rt_data.Channel
+    ) -> None:
+        assert type(reply) is aw.AdminRefusedV2
+        assert self.phases == [
+            "source-withdrawn-after-actual-admin-fsync"
+            if self.withdrawal == "after-admin-fsync"
+            else "source-withdrawn-after-real-context-publication"
+        ]
+        record = self.runtime.journal.replay()[-1].record
+        assert type(record) is BrainAdminRecord
+        assert record.verb is AdminVerb.SIGNIN_START
+        assert record.account_id == self.account
+        assert self.runtime.available is True  # Baseline pre-mint wrongly latches broken.
+        assert self.runtime._broken is False
+        assert self.runtime.runner_session(_P) is session
+        self.runtime.check_context_retirement()
+        assert self.publisher._failed is False
+        assert self.runtime.signin_view(self.sid) is None
+        assert not self.runtime._outbox
+        assert channel.sent.empty()
+        assert not self.permit.exists()  # Baseline post-mint leaves actual unowned permit.
+        assert not any(type(e.record) is AiDispatchRecord for e in self.runtime.journal.replay())
+
+
+@pytest.mark.parametrize("withdrawal", ["after-admin-fsync", "after-context-publication"])
+def test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit(
+    files: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    withdrawal: str,
+) -> None:
+    async def run() -> None:
+        clock = _clock()
+        source = ProjectionData(tmp_path / "projection-DATA.json", clock, monkeypatch)
+        source.publish()
+        monkeypatch.setattr(brain, "installation_boot_id", lambda: projection_data._BOOT)
+        monkeypatch.setattr(brain, "installation_clock_domain", lambda: projection_data._TIME)
+        service = brain.production_brain(
+            factory_data._settings(tmp_path, monkeypatch), clock, factory_data.Log()
+        )
+        assert service.admin is not None
+        admin, runtime = service.admin, service.runtime
+        account = add(admin)  # Actual Admin/journal; HUMAN metadata is synthetic DATA.
+        channel = rt_data.Channel(runtime.journal)
+        session = runtime.attach(1131, _hello(), channel)
+        witness = _Ir18Withdrawal(service, source, account, files, withdrawal)
+        monkeypatch.setattr(journal_module, "_sync", witness.sync)
+        monkeypatch.setattr(witness.publisher, "publish_login", witness.publish)
+        try:
+            reply = admin.handle(action(AdminVerb.SIGNIN_START, account=account))
+            witness.check_refusal(reply, session, channel)
+            await _ir18_recover_fresh_signin(service, source, channel, account, witness.sid, files)
+        finally:
             await service.close()
 
     asyncio.run(run())

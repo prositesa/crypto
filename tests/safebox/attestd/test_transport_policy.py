@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from trader_safebox.attestd import transport_policy as owner
+from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -286,9 +287,17 @@ def _replace_parent(path: Path) -> None:
 
 def _write_and_restore_mtime(path: Path) -> None:
     before = path.lstat()
-    path.write_bytes(_document(cancel_timeout_ms=30001))
-    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
-    after = path.lstat()
+    # Retry actual writes only until the kernel reports a different ctime tick.
+    # Keep the mutation bounded and preserve every metadata/refusal assertion.
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + 1_000_000_000
+    while True:
+        path.write_bytes(_document(cancel_timeout_ms=30001))
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        after = path.lstat()
+        if after.st_ctime_ns != before.st_ctime_ns:
+            break
+        assert clock.monotonic_ns() < deadline
     assert after.st_size == before.st_size
     assert after.st_mtime_ns == before.st_mtime_ns
     assert after.st_ctime_ns != before.st_ctime_ns

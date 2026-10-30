@@ -70,9 +70,33 @@ RUN set -eux; \
     install -d -m 0700 -o deploy -g deploy /home/deploy
 
 COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+# B10 AMENDMENT6. Provider uid1108/runner1138 stay unassigned: that account was
+# removed by the human on2026-10-23; the remaining uid identities never move.
+RUN set -eux; \
+    groupadd --gid 1110 brainrun; \
+    groupadd --gid 1120 attestd; \
+    useradd --uid 1120 --gid 1120 --home-dir /home/attestd --shell /usr/sbin/nologin attestd; \
+    usermod --password '*' attestd; \
+    usermod --append --groups brainrun attestd; \
+    usermod --append --groups brainrun core; \
+    install -d -m 0755 -o root -g root /home/ai /home/brn /opt/brain-sb; \
+    install -d -m 0700 -o attestd -g attestd /home/attestd; \
+    for row in claude:1101 agy:1102 codex:1103 grok:1104 copilot:1105 kimi:1106 vibe:1107 ollama:1109; do \
+        name=${row%:*}; uid=${row#*:}; runner=$((uid + 30)); \
+        groupadd --gid "$uid" "ai-$name"; \
+        groupadd --gid "$runner" "brn-$name"; \
+        useradd --uid "$uid" --gid "$uid" --home-dir "/home/ai/$name" --shell /usr/sbin/nologin "ai-$name"; \
+        useradd --uid "$runner" --gid "$runner" --home-dir "/home/brn/$name" --shell /usr/sbin/nologin "brn-$name"; \
+        usermod --password '*' "ai-$name"; usermod --password '*' "brn-$name"; \
+        usermod --append --groups brainrun "ai-$name"; usermod --append --groups brainrun "brn-$name"; \
+        install -d -m 0700 -o "$uid" -g "$uid" "/home/ai/$name"; \
+        install -d -m 0700 -o "$runner" -g "$runner" "/home/brn/$name"; \
+    done
+COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
 # L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
 COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
@@ -82,7 +106,7 @@ COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
 COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
 
 LABEL org.opencontainers.image.title="trader-vps" \
-      org.opencontainers.image.version="0.2.0" \
+      org.opencontainers.image.version="0.2.1" \
       org.opencontainers.image.description="Private SSH box (Debian 13, Python 3.14, Node.js) for the MikroTik router" \
       org.opencontainers.image.base.name="docker.io/library/python:3.14-slim-trixie" \
       org.opencontainers.image.base.digest="sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604"
@@ -92,7 +116,7 @@ EXPOSE 22
 #   /home/trader   the user's home: AI CLI logins, npm tools in ~/.local, shell history
 #   /data          the program's data (empty until the program is deployed)
 #   /etc/ssh/keys  the SSH host key, so the fingerprint never changes on an image update
-VOLUME ["/home/trader", "/data", "/etc/ssh/keys"]
+VOLUME ["/home/trader", "/home/ai", "/home/brn", "/data", "/etc/ssh/keys"]
 
 HEALTHCHECK --interval=10s --timeout=5s --retries=3 CMD ["/usr/local/bin/trader-vps-health"]
 

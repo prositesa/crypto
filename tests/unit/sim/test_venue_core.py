@@ -649,6 +649,61 @@ def test_residual_cash_debt_does_not_block_safe_partial_reduction_or_admit_new_r
     ) == before
 
 
+@pytest.mark.parametrize("inverse", [False, True])
+def test_funding_owned_time_survives_native_snapshot_and_restore(inverse: bool) -> None:
+    engine, clock = core(profile(inverse=inverse))
+    engine.observe(frame())
+    assert engine.accept(order(engine.profile)).executed_quantity == 1
+    previous = engine.export_state()
+    clock.advance_ns(1)
+    income = engine.funding("PUBLIC-ADVANCED-FUNDING", D(".001"), utc_ns=clock.now_utc_ns())
+    assert income.amount == D("-.001" if inverse else "-.1")
+    current = engine.export_state()
+    assert current.last_time_ns == income.utc_ns == previous.last_time_ns + 1
+    assert current.frame == previous.frame
+    restored = VenueCore.restore_snapshot(
+        current,
+        clock,
+        initial_wallet=D("100000"),
+        initial_collateral=D("10000"),
+        initial_leverage=10,
+    )
+    assert restored.export_state() == current
+
+
+def test_funding_time_rolls_back_with_all_native_state_and_same_id_can_retry() -> None:
+    engine, clock = core()
+    engine.observe(frame())
+    assert engine.accept(order(engine.profile)).executed_quantity == 1
+    previous = engine.export_state()
+    clock.advance_ns(1)
+
+    def publish_then_fail() -> None:
+        with engine.funding_transaction():
+            engine.funding("PUBLIC-TIME-ROLLBACK", D(".001"), utc_ns=clock.now_utc_ns())
+            assert engine.export_state().last_time_ns == clock.now_utc_ns()
+            raise RuntimeError("PUBLIC-AFTER-FUNDING-FAILURE")
+
+    with pytest.raises(RuntimeError, match="PUBLIC-AFTER-FUNDING-FAILURE"):
+        publish_then_fail()
+    assert engine.export_state() == previous
+    income = engine.funding("PUBLIC-TIME-ROLLBACK", D(".001"), utc_ns=clock.now_utc_ns())
+    assert income.amount == D("-.1")
+    assert engine.export_state().last_time_ns == income.utc_ns
+
+
+def test_funding_regressed_owned_clock_refuses_before_any_native_money_change() -> None:
+    engine, clock = core()
+    engine.observe(frame())
+    assert engine.accept(order(engine.profile)).executed_quantity == 1
+    previous = engine.export_state()
+    clock.step_utc_ns(-1)
+    with pytest.raises(ValueError, match="synthetic exchange time cannot move backwards"):
+        engine.funding("PUBLIC-BACKWARDS-FUNDING", D(".001"), utc_ns=clock.now_utc_ns())
+    clock.step_utc_ns(1)
+    assert engine.export_state() == previous
+
+
 def _conditional(  # noqa: PLR0913 - one explicit field per conditional parameter
     p: VenueProfile,
     serial: int,

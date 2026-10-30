@@ -26,7 +26,7 @@ from tests.unit.risk.support import ARMING_ID, DECISION_ID, TRADE_ID, make_inten
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractFamily
-from trader_domain.guard_wire import AuthorityKind, AuthoritySide, RegisteredAuthority
+from trader_domain.guard_wire import AuthorityKind, AuthoritySide, GuardFacts, RegisteredAuthority
 from trader_domain.risk_ceilings import (
     FenceGapCase,
     FenceHeadroomCase,
@@ -69,6 +69,7 @@ def _case(cap: str, request: Decimal) -> FamilyCase:
         spec, price=D(100), notional=request
     )
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     facts = replace(
         policy.guard.venues[VenueId.BINANCE],
         headroom_daily_usd=D("1.3174") if cap == "daily" else D(100),
@@ -381,6 +382,7 @@ def test_g9_loss_credit_and_next_funding_are_clamped_separately(
         }
     )
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     facts = policy.guard.venues[VenueId.BINANCE]
     old = replace(
         facts.positions[0], whole_cover=False, x_pos_usd=D(-100), f_next_usd=D(old_funding)

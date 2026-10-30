@@ -15,12 +15,12 @@ import re
 import stat
 import sys
 from contextlib import contextmanager
-from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, cast
 
 from trader_safebox.attestd.execution import AccountBinding
 from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_account_binding
+from trader_safebox.attestd.identity import ContextIdentity, IdentityPort
 from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call
 from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable
 
@@ -432,35 +432,6 @@ def _mount_snapshot() -> bytes:
         os.close(descriptor)
 
 
-@dataclass(frozen=True, slots=True)
-class ContextIdentity:
-    """Measured DATA; construction alone establishes no native peer authority.
-
-    The actual root-authenticated metadata-only adapter must prove the kernel
-    peer binding and nonce/freshness. TW2 forbids copying Core's ctypes backend,
-    importing IMAGE or substituting an assumed kernel-global namespace here.
-    """
-
-    boot_id: str
-    time_namespace: str
-    measured_mono_ns: int
-
-    def __post_init__(self) -> None:
-        if (
-            not _matches(self.boot_id, _BOOT)
-            or not _matches(self.time_namespace, _DOMAIN)
-            or type(self.measured_mono_ns) is not int
-            or not 0 <= self.measured_mono_ns <= _MAX_NS
-        ):
-            raise _refuse()
-
-
-class IdentityPort(Protocol):
-    """Actual root-authenticated native measurement of this attestd kernel peer."""
-
-    async def measure(self) -> ContextIdentity: ...
-
-
 class AccountBindings:
     """Re-read one actual protected Core permit at every operation boundary.
 
@@ -479,11 +450,13 @@ class AccountBindings:
         self.identity = identity
         now(clock)
 
-    async def _measure(self) -> ContextIdentity:
+    async def _measure(self, *, cached: bool = False) -> ContextIdentity:
         if self.identity is None:
             raise AccountContextError("account context native identity producer unavailable")
         before = now(self.clock)
-        measured = await self.identity.measure()
+        measured = (
+            await self.identity.measure_cached() if cached else await self.identity.measure()
+        )
         after = now(self.clock)
         if type(measured) is not ContextIdentity:
             raise _refuse()
@@ -499,6 +472,7 @@ class AccountBindings:
         *,
         call: BoundCall | None = None,
         account_id: str | None = None,
+        cached: bool = False,
     ) -> AccountBinding:
         if (
             sys.platform != "linux"
@@ -508,7 +482,7 @@ class AccountBindings:
         ):
             raise _refuse()
         try:
-            before = await self._measure()
+            before = await self._measure(cached=cached)
             mounts = _mount_snapshot()
             _readonly_export(mounts)
             raw = _read(reference, mounts=mounts)
@@ -521,7 +495,7 @@ class AccountBindings:
                 call=call,
                 account_id=account_id,
             )
-            after = await self._measure()
+            after = await self._measure(cached=cached)
             if (
                 (after.boot_id, after.time_namespace) != (before.boot_id, before.time_namespace)
                 or after.measured_mono_ns < before.measured_mono_ns
@@ -566,3 +540,19 @@ class AccountBindings:
         return await self._load(
             call.profile, f"calls/{call.request.call_id}.{digest}.json", call=call
         )
+
+
+    async def revalidate(
+        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
+    ) -> AccountBinding:
+        """Post-connect check: cached native proof only, never a nested CLOCK RPC."""
+        validate_account_binding(binding, profile, call=call)
+        if binding.context_ref is None:
+            raise _refuse()
+        checked = await self._load(
+            profile, binding.context_ref, call=call,
+            account_id=binding.account_id if call is None else None, cached=True,
+        )
+        if checked != binding:
+            raise _refuse()
+        return checked

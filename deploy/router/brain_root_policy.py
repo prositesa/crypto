@@ -758,6 +758,28 @@ class RootPolicy:
             raise helper.AccountMetadataRefusedError("account HOME custody refused") from None
         return replace(launch, home=custody.home, home_custody=custody)
 
+    def clock_observation(self, peer: tuple[int, int, int], nonce: str) -> helper.ClockObservation:
+        owner = self.account_homes
+        if owner is None:
+            raise helper.HeldError("native IMAGE clock observation owner unavailable")
+        try:
+            measured = owner.measure_peer(*peer)
+        except (accounts.AccountError, OSError, ValueError):
+            raise helper.HeldError("native IMAGE clock observation unavailable") from None
+        return helper.ClockObservation(
+            nonce=nonce,
+            peer_pid=measured.peer_pid,
+            peer_uid=measured.peer_uid,
+            peer_start_ticks=measured.peer_start_ticks,
+            boot_id=measured.boot_id,
+            time_namespace=measured.time_namespace,
+            measured_mono_ns=measured.monotonic_ns,
+            peer_proc_dev=measured.peer_proc_dev,
+            peer_proc_ino=measured.peer_proc_ino,
+            peer_ns_dev=measured.peer_ns_dev,
+            peer_ns_ino=measured.peer_ns_ino,
+        )
+
     def _call(self, value: dict[str, object], row: _Profile) -> helper.Launch:
         required = frozenset(
             {"helper_mode", "provider", "kind", "model", "system", "prompt", "schema_id", "schema"}

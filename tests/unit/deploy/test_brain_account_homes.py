@@ -10,6 +10,7 @@ requires the separate production composition/native mount/P0 acceptance.
 from __future__ import annotations
 
 import hashlib
+import dataclasses
 import json
 import os
 import select
@@ -640,6 +641,262 @@ def _main() -> None:
             sort_keys=True,
         )
     )
+
+
+_CLOCK_NONCE = "f" * 64
+_UNIT_PEER = (4321, 1120, 1120)
+
+
+def _clock_payload(**changes: object) -> bytes:
+    row: dict[str, object] = {"helper_mode": "CLOCK", "helper_version": 2, "nonce": _CLOCK_NONCE}
+    row.update(changes)
+    return json.dumps(row, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+
+
+def _clock_observation(nonce: str = _CLOCK_NONCE) -> helper.ClockObservation:
+    # Unit routing DATA only. Native peer/kernel observation is a separate ROOT proof.
+    return helper.ClockObservation(
+        nonce, _UNIT_PEER[0], 1120, 100, _BOOT, "time:[7]", 10, 4, 51, 4, 52
+    )
+
+
+class _ClockUnitPolicy:
+    protocol_version = 1
+
+    def __init__(self, events: list[str], *, refused: bool = False) -> None:
+        self.events, self.refused = events, refused
+
+    def clock_observation(self, peer: tuple[int, int, int], nonce: str) -> helper.ClockObservation:
+        assert peer == _UNIT_PEER
+        self.events.append("observe")
+        if self.refused:
+            raise helper.HeldError("native observation unavailable")
+        return _clock_observation(nonce)
+
+    def resolve(self, _payload: bytes) -> helper.Launch:
+        raise AssertionError("CLOCK must not resolve a CLI provider")
+
+    def verify_tree(self, _launch: helper.Launch) -> None:
+        raise AssertionError("CLOCK must not verify a CLI tree")
+
+    def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
+        raise AssertionError("CLOCK must not render a CLI")
+
+
+def _clock_bytes(connection: socket.socket) -> bytes:
+    chunks: list[bytes] = []
+    while True:
+        raw, ancillary, flags, _ = connection.recvmsg(2048, socket.CMSG_SPACE(64))
+        helper._close(helper._extract_rights(ancillary))
+        assert ancillary == []
+        assert flags == 0
+        if not raw:
+            return b"".join(chunks)
+        chunks.append(raw)
+
+
+def test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    # Unit scheduling/authentication seam only, never native UID1120/kernel proof.
+    events: list[str] = []
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+    monkeypatch.setattr(helper, "_peer", lambda _connection: _UNIT_PEER)
+
+    def forbidden(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("metadata attempted CLI side effect")
+
+    for name in ("_announce_uid", "_sweep_orphans", "_stage", "_spawn", "_spawn_pty"):
+        monkeypatch.setattr(helper, name, forbidden)
+    left, right = socket.socketpair()
+    private, parent = socket.socketpair()
+    lease = helper._LeasedPolicy(
+        _ClockUnitPolicy(events), tmp_path, private, helper.MonotonicClock()
+    )
+    try:
+        payload = _clock_payload()
+        right.sendall(helper._LENGTH.pack(len(payload)) + payload)
+        result = helper.serve_connection(
+            left,
+            policy=lease,
+            clock=helper.MonotonicClock(),
+            run_root=tmp_path / "never-created",
+            request_timeout_ms=1000,
+        )
+        assert type(result) is helper.ClockObservation
+        assert not isinstance(result, helper.Exit)
+        frame = _clock_bytes(right)
+        length = helper._LENGTH.unpack(frame[: helper._LENGTH.size])[0]
+        raw = frame[helper._LENGTH.size :]
+        assert length == len(raw)
+        assert length <= 1024
+        row = json.loads(raw)
+        assert set(row) == {
+            "helper_reply",
+            "helper_version",
+            "nonce",
+            "peer_pid",
+            "peer_uid",
+            "peer_start_ticks",
+            "boot_id",
+            "time_namespace",
+            "measured_mono_ns",
+            "peer_proc_dev",
+            "peer_proc_ino",
+            "peer_ns_dev",
+            "peer_ns_ino",
+        }
+        assert row == _clock_observation().payload()
+        assert raw == json.dumps(
+            row, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        assert not raw.endswith(b"\n")
+        assert events == ["observe"]
+        assert lease.descriptor is None
+        assert lease.acknowledged_uid is None
+        assert not (tmp_path / "never-created").exists()
+        lease.close()
+        worker = helper._WorkerLease(parent)
+        helper._record_worker_uid(worker, acknowledge=True)
+        assert worker.phase is helper._WorkerPhase.NO_LAUNCH
+        assert worker.uid is None
+    finally:
+        lease.close()
+        left.close()
+        right.close()
+        parent.close()
+
+
+@pytest.mark.parametrize("extra", ["pid", "uid", "home", "path", "time_namespace", "provider"])
+def test_clock_request_cannot_supply_native_subject_or_paths(extra: str) -> None:
+    exchange = helper._Exchange(1)
+    with pytest.raises(helper.HeldError, match="metadata request"):
+        helper._clock_request(_clock_payload(**{extra: "untrusted"}), exchange)
+    assert exchange.metadata is True
+
+
+@pytest.mark.parametrize("nonce", ["", "a" * 63, "A" * 64, True, 10])
+def test_clock_nonce_is_closed_lowercase64hex(nonce: object) -> None:
+    with pytest.raises(helper.HeldError):
+        helper._clock_request(_clock_payload(nonce=nonce), helper._Exchange(1))
+
+
+@pytest.mark.parametrize("defect", ["duplicate", "noncanonical", "version-bool", "lf"])
+def test_clock_request_duplicates_and_noncanonical_framing_are_refused(defect: str) -> None:
+    payload = _clock_payload()
+    if defect == "duplicate":
+        payload = payload.replace(b"{", b'{"nonce":"' + _CLOCK_NONCE.encode("ascii") + b'",', 1)
+    elif defect == "noncanonical":
+        payload = b" " + payload
+    elif defect == "version-bool":
+        payload = _clock_payload(helper_version=True)
+    else:
+        payload += b"\n"
+    with pytest.raises(helper.HeldError):
+        helper._clock_request(payload, helper._Exchange(1))
+
+
+def test_clock_native_failure_closes_without_exit_or_cleanup_shaped_reply(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    events: list[str] = []
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+    monkeypatch.setattr(helper, "_peer", lambda _connection: _UNIT_PEER)
+    left, right = socket.socketpair()
+    try:
+        payload = _clock_payload()
+        right.sendall(helper._LENGTH.pack(len(payload)) + payload)
+        with pytest.raises(helper.HeldError, match="native observation unavailable"):
+            helper.serve_connection(
+                left,
+                policy=_ClockUnitPolicy(events, refused=True),
+                clock=helper.MonotonicClock(),
+                run_root=tmp_path / "none",
+                request_timeout_ms=1000,
+            )
+        assert _clock_bytes(right) == b""
+        assert events == ["observe"]
+    finally:
+        left.close()
+        right.close()
+
+
+def test_clock_rechecks_same_socket_peer_after_native_observation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(helper, "_peer", lambda _connection: (_UNIT_PEER[0] + 1, 1120, 1120))
+    left, right = socket.socketpair()
+    try:
+        with pytest.raises(helper.HeldError, match="socket peer changed"):
+            helper._clock_operation(
+                left, _clock_payload(), _UNIT_PEER, _ClockUnitPolicy([]), helper._Exchange(1)
+            )
+    finally:
+        left.close()
+        right.close()
+
+
+@pytest.mark.parametrize("trailing", [b"x", b"C", b"{}"])
+def test_clock_extra_input_refuses_before_observer(trailing: bytes) -> None:
+    events: list[str] = []
+    left, right = socket.socketpair()
+    try:
+        right.sendall(trailing)
+        with pytest.raises(helper.HeldError, match="extra input"):
+            helper._clock_operation(
+                left, _clock_payload(), _UNIT_PEER, _ClockUnitPolicy(events), helper._Exchange(1)
+            )
+        assert events == []
+    finally:
+        left.close()
+        right.close()
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("peer_uid", 0),
+        ("peer_pid", True),
+        ("peer_start_ticks", 0),
+        ("peer_proc_ino", 0),
+        ("peer_ns_dev", -1),
+        ("time_namespace", "assumed-global"),
+        ("boot_id", "unknown"),
+        ("measured_mono_ns", True),
+    ],
+)
+def test_clock_observation_never_coerces_unknown_native_facts(field: str, value: object) -> None:
+    with pytest.raises(helper.HeldError):
+        dataclasses.replace(_clock_observation(), **{field: value})
+
+
+def test_clock_foreign_real_native_peer_is_refused_before_any_request_read(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    assert os.getuid() != 1120  # Ordinary gate role; native1120 acceptance is a ROOT control.
+    monkeypatch.setattr(helper, "_root_main", lambda: None)
+
+    def forbidden(*_args: object) -> bytes:
+        raise AssertionError("foreign native peer was read")
+
+    monkeypatch.setattr(helper, "_receive_request", forbidden)
+    left, right = socket.socketpair()
+    try:
+        with pytest.raises(helper.HelperError, match="attestd peer required"):
+            helper.serve_connection(
+                left,
+                policy=_ClockUnitPolicy([]),
+                clock=helper.MonotonicClock(),
+                run_root=tmp_path / "none",
+                request_timeout_ms=1000,
+            )
+        assert right.recv(1) == b""
+    finally:
+        left.close()
+        right.close()
 
 
 if __name__ == "__main__":

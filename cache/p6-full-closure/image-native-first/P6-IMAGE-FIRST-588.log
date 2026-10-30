@@ -1,0 +1,38 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_image.py tests/unit/deploy/test_entrypoint_static.py
+..................................................F..................... [ 62%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+__ test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD] __
+
+name = 'LD_PRELOAD'
+
+    @pytest.mark.parametrize("name", FORBIDDEN_NAMES)
+    def test_pid1_builtin_gate_refuses_before_copy_or_external_command(name: str) -> None:
+        text = (ROOT / "deploy/router/entrypoint.sh").read_text(encoding="utf-8")
+        prefix = text[: text.index("unset _trader_current _trader_next")]
+        result = subprocess.run(
+            ("/bin/dash", "-c", prefix + "\nexit 0\n"),
+            env={"ROLE": "brain", name: "synthetic-only"},
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == 78
+>       assert result.stdout == result.stderr == b""
+E       assert b'' == b"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\n"
+E         
+E         Full diff:
+E         + b''
+E         - (b"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (c"
+E         -  b'annot open shared object file): ignored.\n')
+
+tests/unit/deploy/test_brain_image.py:78: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]
+1 failed, 115 passed in 0.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:47:03.605795+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63656, "steps": {"snapshot": {"exit": 0, "seconds": 19.1, "tail": "{\"files\": 1583, \"directories\": 162, \"skipped\": 0}", "files": 1583, "directories": 162, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 115}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]", "kind": "failed", "fingerprint": "5247965a8acd264724bf15f6d60f187045c052b70129fa0cd6493a019715659c", "lines": ["E       assert b'' == b\"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\\n\"", "E", "E         Full diff:", "E         + b''", "E         - (b\"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (c\"", "E         -  b'annot open shared object file): ignored.\\n')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]
+RED P6-IMAGE-FIRST-588: pytest-B: 2 finding(s)

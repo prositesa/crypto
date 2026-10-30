@@ -1,0 +1,85 @@
+{
+  "head": "085c5de718a7c8d2e9a3a259b9e2b7d4d4504497",
+  "archive_sha256": "75a4b1df773d14760c16bbf2567b1516a1162357ead3f852b47e8d83fa14c50f",
+  "file_count": 1655,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? src/trader_safebox/attestd/execution.py\n?? src/trader_safebox/attestd/helper_client.py\n?? tests/safebox/attestd/test_execution.py\n?? tests/safebox/attestd/test_helper_client.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-EPISODE-FIRST-085",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_nonattested_episode.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_reply.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\episode-null\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-EPISODE-FIRST-085",
+    "--",
+    "tests/safebox/attestd/test_nonattested_episode.py",
+    "tests/safebox/attestd/test_protocol.py",
+    "tests/safebox/attestd/test_reply.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 28.780782000045292,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-EPISODE-FIRST-085",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T04:47:04.158857+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 103748,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.9,
+        "tail": "{\"files\": 1655, \"directories\": 165, \"skipped\": 0}",
+        "files": 1655,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 247
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b001d2cf028bac3230d6f03b837d409e598bb57f352727e2b96e0f9a81e4a62c"
+}

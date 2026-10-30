@@ -1,0 +1,23 @@
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader_safebox\attestd\execution.py:107:9
+    |
+105 |                 raise HelperError("owned CLI stdin refused")
+106 |             remaining = remaining[count:]
+107 |         return True
+    |         ^^^^^^^^^^^
+108 |     except BrokenPipeError:
+109 |         # A CLI may refuse arguments/authentication without reading its input.
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\attestd\execution.py:250:17
+    |
+248 |                 and not drained.lockdown
+249 |             ):
+250 |                 raise HelperHeldError("successful CLI did not receive its complete input")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+251 |             return ExecutedCall(
+252 |                 rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+    |
+
+Found 2 errors.

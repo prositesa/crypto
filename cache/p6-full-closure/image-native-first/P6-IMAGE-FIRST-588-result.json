@@ -1,0 +1,95 @@
+{
+  "head": "588cbd76a10036429c0f78a1808410c7a112a7ab",
+  "archive_sha256": "55bcf8f5c91edeb098fd02587a4fbe2663c849b6c78b56257668fca2081cdb0a",
+  "file_count": 1583,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IMAGE-FIRST-588",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_image.py",
+    "tests/unit/deploy/test_entrypoint_static.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\image-native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IMAGE-FIRST-588",
+    "--",
+    "tests/unit/deploy/test_brain_image.py",
+    "tests/unit/deploy/test_entrypoint_static.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 26.602109999977984,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IMAGE-FIRST-588",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]"
+    ],
+    "started_utc": "2026-10-30T04:47:03.605795+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63656,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.1,
+        "tail": "{\"files\": 1583, \"directories\": 162, \"skipped\": 0}",
+        "files": 1583,
+        "directories": 162,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.0,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 115
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_image.py::test_pid1_builtin_gate_refuses_before_copy_or_external_command[LD_PRELOAD]",
+              "kind": "failed",
+              "fingerprint": "5247965a8acd264724bf15f6d60f187045c052b70129fa0cd6493a019715659c",
+              "lines": [
+                "E       assert b'' == b\"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (cannot open shared object file): ignored.\\n\"",
+                "E",
+                "E         Full diff:",
+                "E         + b''",
+                "E         - (b\"ERROR: ld.so: object 'synthetic-only' from LD_PRELOAD cannot be preloaded (c\"",
+                "E         -  b'annot open shared object file): ignored.\\n')"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "e2ac81c61311e9aa70ad824535a1d469e0b1d0bd7a1ae0ed333dc347851d6da2"
+}

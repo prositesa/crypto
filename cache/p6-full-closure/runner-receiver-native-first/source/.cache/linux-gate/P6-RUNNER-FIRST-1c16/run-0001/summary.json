@@ -1,0 +1,54 @@
+{
+ "label": "P6-RUNNER-FIRST-1c16",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]"
+ ],
+ "started_utc": "2026-10-30T04:57:33.819537+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.3,
+   "tail": "{\"files\": 1692, \"directories\": 165, \"skipped\": 0}",
+   "files": 1692,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 210
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]",
+      "kind": "failed",
+      "fingerprint": "7d83019678f00ba1b0424b6758639e2d1ab4b0cc05dbef1b169c53ae5e359a75",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'changed'",
+       "E         Actual message: 'invalid explicit invocation context'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

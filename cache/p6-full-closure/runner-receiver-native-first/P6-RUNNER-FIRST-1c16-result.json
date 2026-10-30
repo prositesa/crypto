@@ -1,0 +1,102 @@
+{
+  "head": "1c16f5bad6c334e9c74563368114cbf8fecd324e",
+  "archive_sha256": "7b3dbeac10546d4a3c0c2aa8ec221a476510f6e1466875c39f83e11334de15b0",
+  "file_count": 1692,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-RUNNER-FIRST-1c16",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/unit/brain/test_attest_transport.py",
+    "tests/unit/brain/test_attest_client.py",
+    "tests/unit/brain/test_attest_output.py",
+    "tests/unit/brain/test_attest_result.py",
+    "tests/unit/brain/test_runner.py",
+    "tests/unit/brain/test_link_client.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\runner-receiver-native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-RUNNER-FIRST-1c16",
+    "--",
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/unit/brain/test_attest_transport.py",
+    "tests/unit/brain/test_attest_client.py",
+    "tests/unit/brain/test_attest_output.py",
+    "tests/unit/brain/test_attest_result.py",
+    "tests/unit/brain/test_runner.py",
+    "tests/unit/brain/test_link_client.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 27.070015600009356,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-RUNNER-FIRST-1c16",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]"
+    ],
+    "started_utc": "2026-10-30T04:57:33.819537+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 82588,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.3,
+        "tail": "{\"files\": 1692, \"directories\": 165, \"skipped\": 0}",
+        "files": 1692,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.0,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 210
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]",
+              "kind": "failed",
+              "fingerprint": "7d83019678f00ba1b0424b6758639e2d1ab4b0cc05dbef1b169c53ae5e359a75",
+              "lines": [
+                "E       AssertionError: Regex pattern did not match.",
+                "E         Expected regex: 'changed'",
+                "E         Actual message: 'invalid explicit invocation context'"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "b471dff6cbdda8b7927ef8d858ed48e81b019f70254abf622f44d06c1cf9a188"
+}

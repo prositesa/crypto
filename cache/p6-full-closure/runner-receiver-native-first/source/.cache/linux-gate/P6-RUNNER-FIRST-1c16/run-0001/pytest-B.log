@@ -1,0 +1,27 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_invocation_session.py tests/unit/brain/test_attest_transport.py tests/unit/brain/test_attest_client.py tests/unit/brain/test_attest_output.py tests/unit/brain/test_attest_result.py tests/unit/brain/test_runner.py tests/unit/brain/test_link_client.py
+........................................................................ [ 34%]
+......................F................................................. [ 68%]
+...................................................................      [100%]
+=================================== FAILURES ===================================
+________ test_mutating_a_frozen_context_does_not_rebind_it[runner_uid] _________
+
+field = 'runner_uid'
+
+    @pytest.mark.parametrize("field", ["call_id", "episode_id", "runner_uid"])
+    def test_mutating_a_frozen_context_does_not_rebind_it(field: str) -> None:
+        ctx = context()
+        object.__setattr__(ctx, field, 1133 if field == "runner_uid" else "changed")
+>       with pytest.raises(ClientHeldError, match="changed"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'changed'
+E         Actual message: 'invalid explicit invocation context'
+
+tests/unit/brain/test_attest_client.py:169: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]
+1 failed, 210 passed in 0.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:57:33.819537+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82588, "steps": {"snapshot": {"exit": 0, "seconds": 19.3, "tail": "{\"files\": 1692, \"directories\": 165, \"skipped\": 0}", "files": 1692, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 210}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_attest_client.py::test_mutating_a_frozen_context_does_not_rebind_it[runner_uid]", "kind": "failed", "fingerprint": "7d83019678f00ba1b0424b6758639e2d1ab4b0cc05dbef1b169c53ae5e359a75", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'changed'", "E         Actual message: 'invalid explicit invocation context'"]}], "skips": {}}}}}

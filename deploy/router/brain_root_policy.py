@@ -25,7 +25,7 @@ import secrets
 import stat
 import sys
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Final, cast
 
@@ -60,6 +60,26 @@ if "brain_spawn_helper" in sys.modules:
     import brain_spawn_helper as helper  # type: ignore[import-not-found]
 else:
     from deploy.router import brain_spawn_helper as helper
+
+
+def _load_accounts() -> None:
+    path = Path(__file__).absolute().with_name("brain_account_homes.py")
+    helper._root_file(path)  # noqa: SLF001 - fixed IMAGE sibling, never an IPC path.
+    specification = importlib.util.spec_from_file_location("brain_account_homes", path)
+    if specification is None or specification.loader is None:
+        raise helper.HeldError("IMAGE account owner loader unavailable")
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
+    specification.loader.exec_module(module)
+
+
+if __package__ != "deploy.router" and "brain_account_homes" not in sys.modules:
+    _load_accounts()
+
+if "brain_account_homes" in sys.modules:
+    import brain_account_homes as accounts  # type: ignore[import-not-found]
+else:
+    from deploy.router import brain_account_homes as accounts
 
 _RELEASE_ROOT: Final = Path("/opt/brain-sb")
 _BIN_ROOT: Final = Path("/data/bin")
@@ -134,6 +154,10 @@ _KINDS: Final = frozenset(
         "VERSION",
     }
 )
+_ACCOUNT_SELECTOR: Final = frozenset(
+    {"helper_version", "account_id", "context_ref", "context_sha256"}
+)
+_PRIVATE_HELPER_VERSION: Final = 2
 _LIMITS: Final = {
     "max_concurrent": 3,
     "per_provider": 1,
@@ -530,13 +554,18 @@ class RootPolicy:
 
     protocol_version: Final = 1
 
-    def __init__(self, trusted_release: Path) -> None:
+    def __init__(
+        self, trusted_release: Path, *, account_homes: accounts.AccountHomes | None = None
+    ) -> None:
         if (
             trusted_release.parent != _RELEASE_ROOT
             or _TOKEN.fullmatch(trusted_release.name) is None
         ):
             raise helper.HelperError("installed release path refused")
         self.release = trusted_release
+        if account_homes is not None and type(account_homes) is not accounts.AccountHomes:
+            raise helper.HeldError("native IMAGE account owner required")
+        self.account_homes = account_homes
         self._receipt, self._table = self._approved_bytes()
         try:
             value = tomllib.loads(self._table.decode("utf-8"), parse_float=_no_float)
@@ -569,9 +598,11 @@ class RootPolicy:
             raise helper.HelperError("approved schema rows refused")
 
     @classmethod
-    def from_paths(cls, trusted_release: Path) -> RootPolicy:
+    def from_paths(
+        cls, trusted_release: Path, *, account_homes: accounts.AccountHomes | None = None
+    ) -> RootPolicy:
         """Load only the IMAGE installer's fixed receipt/table inside its immutable release."""
-        return cls(trusted_release)
+        return cls(trusted_release, account_homes=account_homes)
 
     def _approved_bytes(self) -> tuple[bytes, bytes]:
         try:
@@ -625,6 +656,7 @@ class RootPolicy:
                 _HOME_ROOT / row.provider.removesuffix("_cli"),
                 row.pin,
                 row.timeout,
+                kind="VERSION",
                 protocol_version=self.protocol_version,
             )
             self.verify_tree(launch)
@@ -639,18 +671,29 @@ class RootPolicy:
         value = _mapping(
             _json(request),
             frozenset({"helper_mode", "provider"}),
-            frozenset({"kind", "model", "system", "prompt", "schema_id", "schema", "timeout_ms"}),
+            frozenset({"kind", "model", "system", "prompt", "schema_id", "schema", "timeout_ms"})
+            | _ACCOUNT_SELECTOR,
         )
         row = self._selected(_token(value["provider"]))
         mode = _text(value["helper_mode"])
         if mode == "CALL":
-            return self._call(value, row)
-        if mode not in {"LOGIN", "LOGOUT", "REMOVE"} or set(value) != {"helper_mode", "provider"}:
+            fields = {name: item for name, item in value.items() if name not in _ACCOUNT_SELECTOR}
+            launch = self._call(fields, row)
+            if launch.kind == "VERSION":
+                if set(value) & _ACCOUNT_SELECTOR:
+                    raise helper.HelperError("installation probe carries account selector")
+                return launch
+            if launch.kind == "STATUS":
+                raise helper.HeldError("genuine STATUS operation context unavailable")
+            return self._bound_launch(value, launch)
+        if mode in {"LOGOUT", "REMOVE"}:
+            raise helper.HeldError("genuine logout operation context unavailable")
+        if mode != "LOGIN" or set(value) != {"helper_mode", "provider"} | _ACCOUNT_SELECTOR:
             raise helper.HelperError("invalid account request fields")
         if mode not in dict(row.commands):
             raise helper.HeldError("frozen account command is absent or uncaptured")
         account = () if mode == "LOGIN" else row.account
-        return helper.Launch(
+        launch = helper.Launch(
             row.provider,
             row.uid,
             row.binary,
@@ -661,6 +704,59 @@ class RootPolicy:
             mode,
             protocol_version=self.protocol_version,
         )
+        return self._bound_launch(value, launch)
+
+    def _bound_launch(self, value: dict[str, object], launch: helper.Launch) -> helper.Launch:
+        if (
+            not set(value) >= _ACCOUNT_SELECTOR
+            or type(value["helper_version"]) is not int
+            or value["helper_version"] != _PRIVATE_HELPER_VERSION
+        ):
+            raise helper.HeldError("Core-bound private helper version2 required")
+        owner = self.account_homes
+        if owner is None:
+            raise helper.HeldError("native IMAGE account owner unavailable")
+        try:
+            context = owner.resolve(
+                launch.provider,
+                _text(value["account_id"]),
+                launch.mode,
+                "" if launch.mode == "LOGIN" else launch.kind,
+                "" if launch.mode == "LOGIN" else launch.model,
+                _text(value["context_ref"]),
+                _text(value["context_sha256"]),
+            )
+        except accounts.AccountHeldError:
+            raise helper.HeldError("Core account operation unavailable") from None
+        except (accounts.AccountError, OSError):
+            raise helper.AccountMetadataRefusedError(
+                "Core account context custody refused"
+            ) from None
+        home = (
+            _HOME_ROOT
+            / launch.provider.removesuffix("_cli")
+            / "accounts"
+            / context.account_id
+            / "home"
+        )
+        return replace(launch, home=home, account_context=context)
+
+    def prepare_account(self, launch: helper.Launch, lease_fd: int) -> helper.Launch:
+        """Only _LeasedPolicy calls this after UID ACK and orphan sweep."""
+        owner, context = self.account_homes, launch.account_context
+        if owner is None or type(context) is not accounts.AccountContext:
+            raise helper.HeldError("leased native account context required")
+        try:
+            custody = (
+                owner.prepare_login(context, lease_fd)
+                if launch.mode == "LOGIN"
+                else owner.open_existing(context, lease_fd)
+            )
+        except accounts.AccountHeldError:
+            raise helper.HeldError("account HOME or one-shot operation unavailable") from None
+        except (accounts.AccountError, OSError):
+            raise helper.AccountMetadataRefusedError("account HOME custody refused") from None
+        return replace(launch, home=custody.home, home_custody=custody)
 
     def _call(self, value: dict[str, object], row: _Profile) -> helper.Launch:
         required = frozenset(
@@ -710,11 +806,36 @@ class RootPolicy:
     def verify_tree(self, launch: helper.Launch) -> None:
         self._current()
         row = self._selected(launch.provider)
+        home = _HOME_ROOT / row.provider.removesuffix("_cli")
+        if launch.account_context is not None:
+            context = launch.account_context
+            if self.account_homes is None or type(context) is not accounts.AccountContext:
+                raise helper.HeldError("native account operation owner unavailable")
+            try:
+                self.account_homes.check_context(context)
+                if launch.home_custody is not None:
+                    launch.home_custody.check()
+            except accounts.AccountHeldError:
+                raise helper.HeldError("Core account operation unavailable") from None
+            except (accounts.AccountError, OSError):
+                raise helper.AccountMetadataRefusedError("account operation changed") from None
+            home = home / "accounts" / context.account_id / "home"
+            if (
+                context.provider != launch.provider
+                or context.mode != launch.mode
+                or (
+                    launch.mode == "CALL"
+                    and (context.kind, context.model) != (launch.kind, launch.model)
+                )
+            ):
+                raise helper.HelperError("launch account context differs")
+        elif launch.mode != "CALL" or launch.kind != "VERSION":
+            raise helper.HeldError("unbound credential launch refused")
         if (
             launch.binary != row.binary
             or launch.cli_uid != row.uid
             or launch.tree_sha256 != row.pin
-            or launch.home != _HOME_ROOT / row.provider.removesuffix("_cli")
+            or launch.home != home
         ):
             raise helper.HelperError("launch no longer matches approved profile")
         if (
@@ -885,7 +1006,7 @@ def _write_settings(launch: helper.Launch, relative: str) -> None:
         or relative != ".gemini/antigravity-cli/settings.json"
     ):
         raise helper.HelperError("SETTINGS_REFUSED")
-    helper._directory(launch.home, launch.cli_uid, 0o700)  # noqa: SLF001 - shared IMAGE custody.
+    helper._require_home(launch)  # noqa: SLF001 - shared IMAGE custody, including bound HOME.
     owned: list[int] = []
     temporary: str | None = None
     try:

@@ -111,6 +111,26 @@ class RunnerChannel(Protocol):
     async def send(self, frame: LinkFrame) -> None: ...
 
 
+class InvocationContextPublisher(Protocol):
+    """Trusted Core composition; a publication failure prevents delivery."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    def publish_invocation(
+        self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+    ) -> None: ...
+
+
+class LoginContextRetirer(Protocol):
+    """Same Core owner; retiring a permit does not certify helper cleanup."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    def retire_login(self, provider: ProviderId, core_signin_session_id: str) -> None: ...
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class Session:
     provider_id: ProviderId
@@ -198,10 +218,19 @@ class CoreInvocationProducer:
     cycle or completed call. Its journal context is not proof of transport auth.
     """
 
-    def __init__(self, journal: BrainJournal, clock: Clock) -> None:
-        if type(journal) is not BrainJournal:
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        *,
+        publisher: InvocationContextPublisher | None = None,
+    ) -> None:
+        if type(journal) is not BrainJournal or (
+            publisher is not None and publisher.clock is not clock
+        ):
             raise RuntimeRefusedError("CORE_INVOCATION_OWNER_REQUIRED")
         self.journal, self.clock = journal, clock
+        self._publisher = publisher
 
     def _entries(self) -> tuple[JournalEntry, ...]:
         return tuple(read_entry(entry.line()) for entry in self.journal.replay())
@@ -388,11 +417,13 @@ class CoreInvocationProducer:
         frame = BrainInvocationV1(
             context=context, request=request, output_schema_json=schema.decode("ascii")
         )
-        self.journal.append(
+        invocation = self.journal.append(
             AiInvocationRecord(
                 at_utc_ns=context.issued_utc_ns, request_id=request.request_id, context=context
             )
         )
+        if self._publisher is not None:
+            self._publisher.publish_invocation(frame, matches[0], invocation)
         return frame
 
 
@@ -432,6 +463,35 @@ class BrainRuntime:
         self._task: asyncio.Task[None] | None = None
         self._closed = False
         self._broken = False
+        self._login_contexts: LoginContextRetirer | None = None
+        self._login_context_failed = False
+
+    def bind_login_contexts(self, owner: LoginContextRetirer) -> None:
+        """Bind before startup; publication remains the actual admin owner's effect."""
+        if (
+            owner.clock is not self.clock
+            or self._login_contexts is not None
+            or self._sessions
+            or self._queue
+            or self._task is not None
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CORE_LOGIN_CONTEXT_OWNER_REQUIRED")
+        self._login_contexts = owner
+
+    def check_context_retirement(self) -> None:
+        """Admin checks AFTER its cleanup effect and BEFORE acknowledging success."""
+        if self._login_context_failed:
+            raise RuntimeRefusedError("LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED")
+
+    def _retire_signin(self, view: _SignIn) -> None:
+        if self._login_contexts is not None:
+            try:
+                self._login_contexts.retire_login(view.provider_id, view.session_id)
+            except (OSError, RuntimeError, ValueError):
+                # Keep cancellation/real detach/close moving; never admit another call.
+                self._login_context_failed = True
+                self._broken = True
 
     def bind_invocations(self, producer: CoreInvocationProducer) -> None:
         """One concrete production owner, before any session, queue or runtime starts."""
@@ -612,6 +672,9 @@ class BrainRuntime:
 
     def detach(self, session: Session) -> None:
         if self._sessions.get(session.provider_id) is session:
+            for view in self._signins.values():
+                if view.runner is session:
+                    self._retire_signin(view)
             del self._sessions[session.provider_id]
             self._reports.pop(session.provider_id, None)
             self._canaries = {row for row in self._canaries if row[0] is not session.provider_id}
@@ -784,6 +847,7 @@ class BrainRuntime:
         )
 
     def _finish_signin(self, view: _SignIn, state: SignInState) -> None:
+        self._retire_signin(view)
         view.state, view.url, view.user_code, view.needs_paste = state, None, None, False
         self._set_state(
             view.provider_id,
@@ -1326,7 +1390,10 @@ class BrainRuntime:
         self._queue.clear()
         self._pending.clear()
         self._outbox.clear()
+        for view in self._signins.values():
+            self._retire_signin(view)
         self._signins.clear()
         self._sessions.clear()
         self._reports.clear()
         self._canaries.clear()
+        self.check_context_retirement()

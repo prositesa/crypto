@@ -38,7 +38,7 @@ from trader.execution.protection import (
 )
 from trader.execution.system import SystemReport, SystemWriter, send_class
 from trader_domain.clock import Clock
-from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.risk_codes import RiskCode
@@ -334,13 +334,16 @@ class Guard:
 
     async def poll(self) -> tuple[str, ...]:
         """Guard polling (BX-CFG-11): COIN-M protection every recon.poll_s.coinm_algo (COIN-M
-        algo updates are not trusted to arrive by stream). Returns the polled trade ids."""
+        algo updates are not trusted to arrive by stream). The test is the venue's declared
+        capability, not a branch over the segments: every venue whose algo push is not proven
+        (``algo_push`` false, the conservative default and COIN-M's) is polled. Returns the
+        polled trade ids."""
         now = self._now()
         interval = self._keys.coinm_algo_poll_s * NS_PER_SECOND
         polled = []
         for cover in self._desk.covers():
             trade_id = cover.trade.trade_id
-            if cover.trade.scope.segment is not ContractVenue.COIN_M:
+            if cover.binding.capabilities.algo_push:
                 continue
             if cover.status is ProtectionStatus.FLAT:
                 continue

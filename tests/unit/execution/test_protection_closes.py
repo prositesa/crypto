@@ -341,13 +341,14 @@ def test_deadline_reached_at_the_moment_of_placement_closes_instead() -> None:
 
 def test_deadline_reached_at_the_moment_of_a_replacement_closes_instead() -> None:
     rig = filled_rig()
-    rig.faults((FaultKind.GATE_DOWN, "submit_algo"), (FaultKind.GATE_DOWN, "submit_algo"))
+    rig.faults(*((FaultKind.GATE_DOWN, "submit_algo"),) * 4)
     protect(rig)
-    assert rig.desk.cover(TRADE_ID).retry_pending is True
+    assert rig.executed("submit_algo") == []
     rig.advance_ms(KEYS.verify_deadline_ms)
     tick(rig)
-    assert len(rig.calls("submit_algo")) == 2
+    assert rig.executed("submit_algo") == []
     assert rig.position().signed_quantity == 0
+    assert [r.key.purpose for r in rig.rows(*CLOSES)] == [DispatchPurpose.EMERGENCY]
 
 
 def test_a_later_deadline_in_the_trade_record_is_pulled_back_to_first_fill_plus_keys() -> None:
@@ -407,7 +408,8 @@ def test_non_binance_native_rows_count_only_when_form_valid(
 def test_refuse_policy_refuses_a_looser_stop_even_with_a_sealed_approval() -> None:
     rig = filled_rig()
     protect(rig)
-    approval = _approval(trade_ref=TRADE_ID)
+    approval = _approval()  # sealed by the Risk chain's own fixture: REFUSE never reads it
+    approval.verify()
     outcome = asyncio.run(
         rig.desk.move_stop(
             TRADE_ID, STOP - D(100), mark=D("82760.00"), approval=approval, coexistence=True

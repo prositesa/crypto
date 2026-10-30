@@ -63,7 +63,6 @@ from trader.execution.system import (
     send_class,
 )
 from trader_domain.clock import NS_PER_MS, Clock
-from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
 from trader_domain.exec_ids import (
     BookLetter,
@@ -1627,10 +1626,6 @@ def own_rows(
     return tuple(row for row in rows if row.ownership is Ownership.OWN)
 
 
-def is_coin_m(segment: ContractVenue) -> bool:
-    return segment is ContractVenue.COIN_M
-
-
 __all__ = (
     "CALLBACK_RATE_MAX",
     "CALLBACK_RATE_MIN",
@@ -1653,7 +1648,6 @@ __all__ = (
     "cancel_request",
     "cancel_settled",
     "close_request",
-    "is_coin_m",
     "loosens",
     "own_rows",
     "stop_breached",

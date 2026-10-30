@@ -219,9 +219,13 @@ def test_coinm_protection_is_polled_on_its_own_cadence(monkeypatch: pytest.Monke
         trade=SimpleNamespace(
             trade_id="trd_coinm", scope=SimpleNamespace(segment=ContractVenue.COIN_M)
         ),
+        binding=SimpleNamespace(capabilities=SimpleNamespace(algo_push=False)),
         status=ProtectionStatus.VERIFIED,
     )
-    monkeypatch.setattr(rig.desk, "covers", lambda: (fake,))
+    asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    (pushed,) = rig.desk.covers()
+    assert pushed.binding.capabilities.algo_push is True  # USD-M pushes: never polled here
+    monkeypatch.setattr(rig.desk, "covers", lambda: (pushed, fake))
     monkeypatch.setattr(rig.desk, "verify", verify)
     assert asyncio.run(g.poll()) == ("trd_coinm",)
     rig.advance_ms(KEYS.coinm_algo_poll_s * 1000 - 1)
@@ -344,11 +348,12 @@ def test_one_trade_fault_in_the_tick_never_stops_another_trade(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     rig = filled_rig()
-    rig.faults((FaultKind.GATE_DOWN, "submit_algo"), (FaultKind.GATE_DOWN, "submit_algo"))
+    rig.faults((FaultKind.GATE_DOWN, "submit_algo"))
     desk = rig.desk
     asyncio.run(desk.protect(rig.binding, rig.fills))
     real = desk.cover(TRADE_ID)
-    assert real.retry_pending is True
+    assert real.status is not ProtectionStatus.VERIFIED
+    assert rig.executed("submit_algo") == []
     bad = replace(real, trade=replace(real.trade, trade_id="trd_e12_faulty_01"))
     monkeypatch.setattr(desk, "_covers", {"trd_e12_faulty_01": bad, TRADE_ID: real})
     original = desk._tick_one

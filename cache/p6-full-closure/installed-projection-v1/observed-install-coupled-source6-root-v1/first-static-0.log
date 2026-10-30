@@ -1,0 +1,235 @@
+too-many-branches: Too many branches (14 > 12)
+   --> deploy\router\brain_startup.py:166:5
+    |
+166 | def _drain(
+    |     ^^^^^^
+167 |     connection: socket.socket,
+168 |     descriptors: tuple[int, ...],
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_startup.py:443:13
+    |
+441 |             if value["code"] != "CLI_EXIT_NONZERO":
+442 |                 raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+443 |             raise VersionOperationalError(value["code"], value["wait_status"], value["cleanup"])
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+444 |         if (
+445 |             set(value) != {"format", "outcome", "stdout", "stderr", "wait_status", "cleanup"}
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\brain_startup.py:456:9
+    |
+454 |         if len(stdout) > _CAP or len(stderr) > _CAP:
+455 |             raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+456 |         return stdout, stderr
+    |         ^^^^^^^^^^^^^^^^^^^^^
+457 |     except VersionOperationalError:
+458 |         raise
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0xFFFF` with a constant variable
+   --> deploy\router\supervisor_image.py:140:40
+    |
+138 |             or code not in {"CLI_EXIT_NONZERO", "CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"}
+139 |             or type(wait_status) is not int
+140 |             or not 0 <= wait_status <= 0xFFFF
+    |                                        ^^^^^^
+141 |             or not os.WIFEXITED(wait_status)
+142 |             or (code == "CLI_EXIT_NONZERO") != (os.WEXITSTATUS(wait_status) != 0)
+    |
+
+complex-structure: `_installation_anchor` is too complex (13 > 12)
+   --> deploy\router\supervisor_image.py:934:5
+    |
+934 | def _installation_anchor(path: Path, mode: int) -> _InstallationAnchor:
+    |     ^^^^^^^^^^^^^^^^^^^^
+935 |     """Retain actual immutable Root source identities, never a caller trust field."""
+936 |     if not path.is_absolute() or path.resolve(strict=True) != path:
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> deploy\router\supervisor_image.py:934:5
+    |
+934 | def _installation_anchor(path: Path, mode: int) -> _InstallationAnchor:
+    |     ^^^^^^^^^^^^^^^^^^^^
+935 |     """Retain actual immutable Root source identities, never a caller trust field."""
+936 |     if not path.is_absolute() or path.resolve(strict=True) != path:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> deploy\router\supervisor_image.py:992:101
+    |
+990 |             ):
+991 |                 raise ImageError("IMAGE installation anchor parent changed")
+992 |         return _InstallationAnchor(path, mode, stamp, tuple(parents), hashlib.sha256(data).hexdigest())
+    |                                                                                                     ^^^
+993 |     finally:
+994 |         for descriptor in reversed(descriptors):
+    |
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+    --> deploy\router\supervisor_image.py:1013:36
+     |
+1011 |     if (
+1012 |         not stat.S_ISLNK(before.st_mode) or before.st_uid != 0 or before.st_gid != 0
+1013 |         or before.st_nlink != 1 or os.readlink(path) != release.sv
+     |                                    ^^^^^^^^^^^
+1014 |         or _installation_stamp(path.lstat()) != _installation_stamp(before)
+1015 |     ):
+     |
+help: Replace with `Path(...).readlink()`
+
+line-too-long: Line too long (104 > 100)
+    --> deploy\router\supervisor_image.py:1031:101
+     |
+1029 |         self._kernel = k
+1030 |         # Invoke the actual fixed protected verifier, once outside the poll path.
+1031 |         verifier = cast("BrainExportModule", _image_module(BRAIN_EXPORT_LOADER, "_brain_owner_release"))
+     |                                                                                                     ^^^^
+1032 |         try:
+1033 |             identity = verifier.load_verified_release()
+     |
+
+line-too-long: Line too long (106 > 100)
+    --> deploy\router\supervisor_image.py:1074:101
+     |
+1072 |                 raise ImageError("IMAGE installation active source refused")
+1073 |             entry = _installation_anchor(active, 0o755)
+1074 |             image = next(anchor for anchor in self._anchors if anchor.path == LIB / "supervisor_image.py")
+     |                                                                                                     ^^^^^^
+1075 |             if entry.digest != image.digest:
+1076 |                 raise ImageError("IMAGE installation entry source differs")
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor_image.py:1113:17
+     |
+1111 |         try:
+1112 |             if type(now) is not int or now < generation.ready_mono_ns:
+1113 |                 raise ImageError("IMAGE installation clock refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1114 |             self._common(generation)
+1115 |         except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+     |
+
+line-too-long: Line too long (102 > 100)
+    --> deploy\router\supervisor_image.py:1116:101
+     |
+1114 |             self._common(generation)
+1115 |         except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+1116 |             raise self._kernel.SupervisorError("IMAGE installation common custody refused") from error
+     |                                                                                                     ^^
+1117 |
+1118 |     def start(
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor_image.py:1128:17
+     |
+1126 |             data = b"" if retained is None else retained.data
+1127 |             if type(now) is not int or not generation.ready_mono_ns <= now < 2**63:
+1128 |                 raise ImageError("IMAGE installation operation clock refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1129 |             deadline = now + self.observation_max_age_ms * 1_000_000
+1130 |             if deadline >= 2**63 or type(data) is not bytes or len(data) > MAX_META:
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor_image.py:1131:17
+     |
+1129 |             deadline = now + self.observation_max_age_ms * 1_000_000
+1130 |             if deadline >= 2**63 or type(data) is not bytes or len(data) > MAX_META:
+1131 |                 raise ImageError("IMAGE installation operation context refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1132 |             context = _OPERATION_HEADER.pack(generation.ready_mono_ns, now, deadline, len(data)) + data
+1133 |             descriptor = os.memfd_create("brain-installation-context", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+     |
+
+line-too-long: Line too long (103 > 100)
+    --> deploy\router\supervisor_image.py:1132:101
+     |
+1130 |             if deadline >= 2**63 or type(data) is not bytes or len(data) > MAX_META:
+1131 |                 raise ImageError("IMAGE installation operation context refused")
+1132 |             context = _OPERATION_HEADER.pack(generation.ready_mono_ns, now, deadline, len(data)) + data
+     |                                                                                                     ^^^
+1133 |             descriptor = os.memfd_create("brain-installation-context", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+1134 |             try:
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> deploy\router\supervisor_image.py:1133:101
+     |
+1131 |                 raise ImageError("IMAGE installation operation context refused")
+1132 |             context = _OPERATION_HEADER.pack(generation.ready_mono_ns, now, deadline, len(data)) + data
+1133 |             descriptor = os.memfd_create("brain-installation-context", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+     |                                                                                                     ^^^^^^^^^
+1134 |             try:
+1135 |                 os.fchmod(descriptor, 0o600)
+     |
+
+line-too-long: Line too long (101 > 100)
+    --> deploy\router\supervisor_image.py:1145:101
+     |
+1143 |                 fcntl.fcntl(
+1144 |                     descriptor, fcntl.F_ADD_SEALS,
+1145 |                     fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL,
+     |                                                                                                     ^
+1146 |                 )
+1147 |                 return self._kernel._fork_exec(  # noqa: SLF001 -- Fixed trusted Root operation, Kernel owns returned child/reaping.
+     |
+
+line-too-long: Line too long (109 > 100)
+    --> deploy\router\supervisor_image.py:1148:101
+     |
+1146 |                 )
+1147 |                 return self._kernel._fork_exec(  # noqa: SLF001 -- Fixed trusted Root operation, Kernel owns returned child/reaping.
+1148 |                     ("/usr/local/bin/python3", "-I", "-B", str(BRAIN_COORDINATOR), "--coordinate-installed"),
+     |                                                                                                     ^^^^^^^^^
+1149 |                     Path("/"), dict(_ENV), descriptor, track_pidfd=True,
+1150 |                 )
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor_image.py:1171:17
+     |
+1169 |                 or type(receipt) is not bytes
+1170 |             ):
+1171 |                 raise ImageError("IMAGE installation receipt clock refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1172 |             if receipt == b"brain-installed-empty-v1\n":
+1173 |                 return self._kernel.InstallationLease(b"", ())
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> deploy\router\supervisor_image.py:1176:17
+     |
+1174 |             found = re.fullmatch(rb"brain-installed-v1 ([0-9a-f]{64})\n", receipt)
+1175 |             if found is None:
+1176 |                 raise ImageError("IMAGE installation receipt refused")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1177 |             data, providers = self._coordinator.read_installed_projection(
+1178 |                 self._release,
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> deploy\router\supervisor_image.py:1344:5
+     |
+1344 | def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+     |     ^^^^^^^^^^^^^^^^^^
+1345 |     """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+1346 |     require_root()
+     |
+
+too-many-statements: Too many statements (61 > 50)
+    --> deploy\router\supervisor_image.py:1344:5
+     |
+1344 | def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+     |     ^^^^^^^^^^^^^^^^^^
+1345 |     """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+1346 |     require_root()
+     |
+
+Found 22 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

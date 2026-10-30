@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/installed-projection-v1/core-refresh-v1/mypy-cache",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/brain_installation.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "returncode": 1,
+  "stderr": "",
+  "stdout": "tests\\unit\\service\\test_brain_installation_refresh.py:214: error: Argument \"verb\" to \"AdminWriteV2\" has incompatible type \"str\"; expected \"AdminVerb\"  [arg-type]\ntests\\unit\\service\\test_brain_installation_refresh.py:358: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"enabled\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:365: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"policy\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:367: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"old\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:394: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ProviderStatusReport\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:396: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ACCOUNT\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:467: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ACCOUNT\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:540: error: Module \"trader.sys.service.brain\" does not explicitly export attribute \"installed_snapshot\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:680: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ProviderStatusReport\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:682: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ACCOUNT\"  [attr-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:695: error: Name \"rt_data.AiDispatchRecord\" is not defined  [name-defined]\ntests\\unit\\service\\test_brain_installation_refresh.py:728: error: Module \"tests.unit.brain.test_runtime\" does not explicitly export attribute \"ACCOUNT\"  [attr-defined]\nFound 12 errors in 1 file (checked 5 source files)\n"
+}

@@ -1,0 +1,498 @@
+{
+  "actual_clock_predicate_functions_ast_exact": true,
+  "affected_existing_selectors_ast_verified_not_run": [
+    {
+      "ast_sha256": "76a60c1b62a8a5e72bb2c1755d72956981b28ee6c861e88367c36ab9fb9827a4",
+      "cases": 1,
+      "line": 179,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_all_requested_actual_observation_calls_precede_one_projection_publication"
+    },
+    {
+      "ast_sha256": "a4e7251a9bdcad55ca39748ac34428b8cd71fe37c2f798a76cb174b4e8368fa9",
+      "cases": 4,
+      "line": 205,
+      "not_run": true,
+      "parametrize": [
+        {
+          "literal_cases": 4,
+          "names": [
+            "failure"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_partial_old_mismatched_or_changed_release_never_publishes_success"
+    },
+    {
+      "ast_sha256": "6516856a38e04caf9e83f9a2e9a57ddb6cabb975e031811a054d542958a15d30",
+      "cases": 4,
+      "line": 220,
+      "not_run": true,
+      "parametrize": [
+        {
+          "literal_cases": 4,
+          "names": [
+            "selections"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_startup_coordinator.py::test_human_model_selection_is_required_without_default_or_unknown_provider"
+    },
+    {
+      "ast_sha256": "2635ba4676b1d83b8b9954c87aece31b07565864242ed0148bd682f89b8bdfcc",
+      "cases": 1,
+      "line": 409,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready"
+    },
+    {
+      "ast_sha256": "fd18474780839fb9540a3c3b025d1ccaead1ba28dbf04685edbc15e7d27b5615",
+      "cases": 1,
+      "line": 524,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation"
+    },
+    {
+      "ast_sha256": "1d515420fccc3bf139732cfade7323a35c229e49c55396f64eaad0891c40cfd7",
+      "cases": 1,
+      "line": 572,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap"
+    },
+    {
+      "ast_sha256": "5a0a11044451454c04c2e6d44b4ae35f2fb28312b643a95f2ac679ed4436c71b",
+      "cases": 1,
+      "line": 659,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_exec_grants_only_fd4_and_never_fd3_or_other_parent_fds"
+    },
+    {
+      "ast_sha256": "92ee7fae5a65b7c45fb38a18ef84bd8274f021c35d4edbe5f021a605bd84b21d",
+      "cases": 1,
+      "line": 613,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout"
+    },
+    {
+      "ast_sha256": "a7de6642e2f2a3c9104b3eb1ca695bf78cc3aa68b3ed98f5a673d903f65f5be8",
+      "cases": 1,
+      "line": 213,
+      "not_run": true,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe"
+    }
+  ],
+  "all_old_constants_and_public_schema_ast_exact": true,
+  "claim_sha256": "201d74fb11d088ef17200efc4fb755e1dc423ae44a1a317fa0f1cd8d943f9ed0",
+  "generated_fixture_syntax": [
+    {
+      "mode": "success",
+      "parsed_not_executed": true,
+      "sha256": "1f37c6ad702484f501cc7f8d394e7d4cb775925f7914ca12d2e236531bd1e39b"
+    },
+    {
+      "mode": "exit-only",
+      "parsed_not_executed": true,
+      "sha256": "b345666732451455b71fafb2a208e6b81fa11525f142f0ffc4f21f62ca9a52e3"
+    },
+    {
+      "mode": "empty",
+      "parsed_not_executed": true,
+      "sha256": "b87e5ae242628df414d3792dee6c18a579d8897651ed30f0982b40816125bc91"
+    },
+    {
+      "mode": "bad-marker",
+      "parsed_not_executed": true,
+      "sha256": "09d23529c6c7c7ec0ef7f231d1c1cd6ff80ff99ff29958c7d628f1d6c63a314a"
+    },
+    {
+      "mode": "stubborn",
+      "parsed_not_executed": true,
+      "sha256": "4a412f64ab7d780be2c3e93801d47e86c0a740e2657001ef287c63f12fd00fcd"
+    },
+    {
+      "mode": "descendant",
+      "parsed_not_executed": true,
+      "sha256": "8ef438ccbdf57a076d2dc2786a0b902a0eef0ac1a72aeb8f89939704120136f3"
+    }
+  ],
+  "known_input_debt": "Old FD3 positive constructed Supervisor has no installation_owner. Actual new start now properly refuses it. No old test change authorized/performed; ROOT must retain actual failure then claim genuine new protected-observation fixture input. Do not bypass the gate or weaken its assertions.",
+  "legacy_coordinate_and_all_old_coordinator_functions_ast_exact": true,
+  "native_claim": "None. Actual process/FD controls authored but NOT executed. Ordinary tester file/profile adapters explicitly DATA, not Root0/1120/RO mount/P0/real provider proof.",
+  "new_function_count": 21,
+  "new_literal_case_count": 26,
+  "new_selectors": [
+    {
+      "ast_sha256": "bb1bdb5d2a5bedc6aa7d68821e52a8a668d5964c745baf0a8380c2dc15c767f0",
+      "cases": 1,
+      "line": 137,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_installed_profiles_need_no_model_settings"
+    },
+    {
+      "ast_sha256": "e7a163cfdf62e12bc0c25e0f6d4e65250296a1bde9dfb2200351e0f34dca0b61",
+      "cases": 1,
+      "line": 148,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_one_cli_operational_failure_leaves_other_observed_provider_usable"
+    },
+    {
+      "ast_sha256": "cec8553854c6b1b757cc8903c729f266e05abf4fdc56d44ba8108d272b34149f",
+      "cases": 4,
+      "line": 176,
+      "parametrize": [
+        {
+          "literal_cases": 4,
+          "names": [
+            "code",
+            "status",
+            "cleanup"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_mediator_failure_never_becomes_provider_local_success"
+    },
+    {
+      "ast_sha256": "64feacaf18b9449f38eaa9c2878107be24926ab7d13336d03bbfb1234f8b121b",
+      "cases": 1,
+      "line": 185,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_same_generation_renewal_retains_only_genuine_rows_without_rewriting_time"
+    },
+    {
+      "ast_sha256": "86ced8f3b81ad4c7820b580b540c662f0827ef0bb0954bea6b459a4cd39e0ac2",
+      "cases": 1,
+      "line": 204,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_zero_child_exit_without_fresh_protected_projection_never_admits"
+    },
+    {
+      "ast_sha256": "fcd061e2ecd6d1b3d0a18bf90480ec564172f1dab9f9a5446201dc8929d84035",
+      "cases": 1,
+      "line": 219,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_changed_common_release_never_publishes_or_adopts_old_rows"
+    },
+    {
+      "ast_sha256": "b290b840667ef5f5709fd676c935f8acd37e2ee2c1be168c89c538bafd34734e",
+      "cases": 1,
+      "line": 230,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_all_clean_row_failures_leave_no_qualified_projection"
+    },
+    {
+      "ast_sha256": "06f016839d563aed11ce2322855cc248ac9d70652534d8d74fb2da65fcb779c9",
+      "cases": 1,
+      "line": 429,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready"
+    },
+    {
+      "ast_sha256": "4b218f79de85aa808046ec65b73ac481a4dec5d146c7daa7d824f3a1f3cdab44",
+      "cases": 1,
+      "line": 448,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_kernel_sole_reaper_retains_exact_observer_raw_waitstatus"
+    },
+    {
+      "ast_sha256": "05f96cc36bd1989d85ecad25109c573b426363c771ca3149eecee46ae42c3e1e",
+      "cases": 3,
+      "line": 468,
+      "parametrize": [
+        {
+          "literal_cases": 3,
+          "names": [
+            "mode"
+          ]
+        }
+      ],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_zero_exit_with_missing_wrong_or_empty_proof_has_no_admission"
+    },
+    {
+      "ast_sha256": "9b2f006f0ce762726f0a87185007ddc3e893742f01edec73cbdf66fd5059be5e",
+      "cases": 1,
+      "line": 482,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_partial_lease_admits_only_its_real_observed_provider"
+    },
+    {
+      "ast_sha256": "d91f9070c3628b96cbb5e4ad1a9afe82428b3d210f76556da30deacf10ac0a94",
+      "cases": 1,
+      "line": 503,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_expiry_gates_new_admission_without_killing_existing_consumer"
+    },
+    {
+      "ast_sha256": "cf8204d10e1688c1b64ee7ed778e7f45de161b88aa94985a6f372b5dfe98689e",
+      "cases": 1,
+      "line": 518,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_renewal_uses_protected_lead_and_preserves_existing_consumer"
+    },
+    {
+      "ast_sha256": "86c606583657289a9b8339e2c76943f55cc03a5859cd1d8d58b12e28b8598cf4",
+      "cases": 1,
+      "line": 544,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer"
+    },
+    {
+      "ast_sha256": "1367774c29929df57c3a0aacd31716d729c05ca731a8a8a5d85850be040470c6",
+      "cases": 1,
+      "line": 562,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_helper_loss_cancels_observer_before_replacement_generation"
+    },
+    {
+      "ast_sha256": "4c7884003e13cd03747f455b88941312e9b1d1bc6512b69e675c2988cecb5cd9",
+      "cases": 1,
+      "line": 580,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_cleanup_retains_owned_debt_and_ssh_admission"
+    },
+    {
+      "ast_sha256": "a6b96df1543a5303b279346440261242a9266200f0d163ea50e53b16ef2725f7",
+      "cases": 1,
+      "line": 599,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_whole_operation_deadline_cancels_real_owned_child_without_early_acceptance"
+    },
+    {
+      "ast_sha256": "b39676fdefdfd837a7a907493791b6bbb8a01cf7f3044966dc7a73a5443e107d",
+      "cases": 1,
+      "line": 614,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_stop_reaps_real_captured_escaped_descendant_through_sole_kernel_owner"
+    },
+    {
+      "ast_sha256": "2ffed439fedd43e72451e0bc69ea8db0002ef4ce07c992dc361c76a794c6f24d",
+      "cases": 1,
+      "line": 641,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_control_peer_is_responsive_while_actual_observer_is_pending"
+    },
+    {
+      "ast_sha256": "ecf09fdd6b444ee6110d9c54d89541eb0bb6f3c8edaca7e3153e284273fb0fc0",
+      "cases": 1,
+      "line": 672,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_actual_observer_pidfd_failure_reaps_before_child_transfer"
+    },
+    {
+      "ast_sha256": "b735461d3ad74fa582906f6052235bb9a8ab52c46c8d318d468852fb70f7bd0b",
+      "cases": 1,
+      "line": 706,
+      "parametrize": [],
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_sealed_context_layout_uses_actual_immutable_native_memfd"
+    }
+  ],
+  "old_test_bytes_held": {
+    "tests/unit/deploy/test_brain_helper_barrier.py": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667",
+    "tests/unit/deploy/test_brain_image.py": "4b98dcc83c6670be9a4028e53d075e163efbe690bc231359480cd5126b9d7d8b",
+    "tests/unit/deploy/test_brain_runtime_policy.py": "850037811700f5b743e5aec429d107d36fcd2f4567d5d22f8e9ecca880d56f23",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d"
+  },
+  "owned_source": {
+    "deploy/router/brain_startup_coordinator.py": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "6614ed899a53b4c4084d98e2c5ad59659d66eac5f51fc966d32dd29b289385ac"
+  },
+  "proof": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "added_functions": [
+        "_bounds",
+        "_installed_due",
+        "_installed_inputs",
+        "_operation_context",
+        "_operation_main",
+        "_operational_row_failure",
+        "_projection_rows",
+        "_same_inputs",
+        "coordinate_installed",
+        "read_installed_projection"
+      ],
+      "after_sha256": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+      "all_old_annotated_constants_ast_unchanged": true,
+      "before_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "changed_existing_functions": [],
+      "unchanged_existing_functions": [
+        "InstalledPolicy.installed_providers",
+        "PolicyClass.from_paths",
+        "_ClockNativeCall.__call__",
+        "_boot_id",
+        "_canonical",
+        "_check_parents",
+        "_clock_context",
+        "_clock_data",
+        "_clock_data_fd",
+        "_clock_domain",
+        "_clock_feature_domain",
+        "_clock_features",
+        "_clock_identity",
+        "_clock_link",
+        "_clock_link_fd",
+        "_clock_mount_row",
+        "_clock_mounts",
+        "_clock_native",
+        "_clock_ns_value",
+        "_clock_offsets",
+        "_clock_open_feature",
+        "_clock_path",
+        "_clock_proc_fd",
+        "_clock_read_fd",
+        "_clock_status",
+        "_clock_under",
+        "_dir_identity",
+        "_directory",
+        "_file",
+        "_file_identity",
+        "_identity",
+        "_image",
+        "_mono",
+        "_object",
+        "_observation",
+        "_pairs",
+        "_parent",
+        "_projection_structure",
+        "_publish",
+        "_read",
+        "_read_entry",
+        "_release_record",
+        "_remove_temp",
+        "_rename_new",
+        "_replace_entry",
+        "_root",
+        "_row_structure",
+        "_time_namespace",
+        "_write_all",
+        "coordinate",
+        "shared_mount"
+      ],
+      "utf8_lf": true
+    },
+    "deploy/router/supervisor.py": {
+      "added_functions": [
+        "InstallationLease.__post_init__",
+        "InstallationOwner.accept",
+        "InstallationOwner.check",
+        "InstallationOwner.start",
+        "Supervisor._generation",
+        "Supervisor._installation_begin",
+        "Supervisor._installation_cancel",
+        "Supervisor._installation_capture",
+        "Supervisor._installation_check",
+        "Supervisor._installation_drain",
+        "Supervisor._installation_due",
+        "Supervisor._installation_finish",
+        "Supervisor._installation_invalidate",
+        "Supervisor._installation_poll",
+        "Supervisor._installation_retry",
+        "Supervisor._installation_tick",
+        "Supervisor._require_installation"
+      ],
+      "after_sha256": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+      "all_old_annotated_constants_ast_unchanged": true,
+      "before_sha256": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "changed_existing_functions": [
+        "Supervisor.__init__",
+        "Supervisor._abort",
+        "Supervisor._helper_allows",
+        "Supervisor._helper_tick",
+        "Supervisor._invalidate_helper",
+        "Supervisor._reap",
+        "Supervisor._start_tick",
+        "Supervisor._stop_tick",
+        "Supervisor.close",
+        "Supervisor.serve",
+        "Supervisor.start",
+        "Supervisor.tick",
+        "_HelperBarrier.poll",
+        "_fork_exec"
+      ],
+      "unchanged_existing_functions": [
+        "Clock.mono_ns",
+        "Clock.wall_ns",
+        "ClockGate.ready",
+        "KeyPayload.__init__",
+        "KeyPayload.__repr__",
+        "KeyPayload.byte_patterns",
+        "KeyPayload.close",
+        "KeyPayload.patterns",
+        "KeyPayload.pipe",
+        "KeyPayload.take_fifo",
+        "LogSink.__init__",
+        "LogSink._rotate",
+        "LogSink.clean",
+        "LogSink.close",
+        "LogSink.emit",
+        "LogSink.mask_chunk",
+        "NativeClock.mono_ns",
+        "NativeClock.wall_ns",
+        "RestartPolicy.exited",
+        "SafeDirectory.__init__",
+        "SafeDirectory.check",
+        "SafeDirectory.close",
+        "SafeDirectory.read",
+        "SafeDirectory.target",
+        "SafeDirectory.write",
+        "ServiceSpec.__post_init__",
+        "ServiceSpec.command",
+        "ServiceSpec.environment",
+        "Supervisor._close_log",
+        "Supervisor._control_request",
+        "Supervisor._drain",
+        "Supervisor._exited",
+        "Supervisor._feed_log",
+        "Supervisor._helper_consumers",
+        "Supervisor._helper_deadline",
+        "Supervisor._on_signal",
+        "Supervisor._require_directory_custody",
+        "Supervisor._require_helper_generation",
+        "Supervisor._state_owner",
+        "Supervisor._terminate",
+        "Supervisor._watchdog",
+        "Supervisor.listen",
+        "Supervisor.request_restart",
+        "Supervisor.status",
+        "Supervisor.stop",
+        "_HelperBarrier.close",
+        "_brain_attestd_shape",
+        "_brain_helper_shape",
+        "_brain_listener_shape",
+        "_brain_role_shape",
+        "_brain_runner_shape",
+        "_brain_ssh_shape",
+        "_child_exec",
+        "_close_child_channels",
+        "_descendants",
+        "_helper_endpoint",
+        "_helper_file_identity",
+        "_helper_live",
+        "_helper_match",
+        "_json_object",
+        "_object",
+        "_owned_pidfd",
+        "_signal_descendants",
+        "_signal_group",
+        "core_service",
+        "harden_root",
+        "heartbeat_fresh",
+        "peer_allowed",
+        "take_root_key"
+      ],
+      "utf8_lf": true
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "new_file": true,
+      "sha256": "6614ed899a53b4c4084d98e2c5ad59659d66eac5f51fc966d32dd29b289385ac",
+      "utf8_lf": true
+    }
+  },
+  "state": "STATIC_SOURCE_PROOF_ONLY"
+}

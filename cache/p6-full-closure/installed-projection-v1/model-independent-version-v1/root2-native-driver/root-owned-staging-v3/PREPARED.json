@@ -1,0 +1,94 @@
+{
+  "format": "p6.root2.protected-root-stage.prepared.v3",
+  "status": "PREPARED_UNEXECUTED_ROOT_REVIEW_BEFORE_SINGLE_EXECUTION",
+  "at_utc": "2026-10-30T21:46:20.016590+00:00",
+  "native_executed": false,
+  "qualified": false,
+  "phase_ready": false,
+  "merge_ready": false,
+  "target_or_P0_acceptance": false,
+  "provider_acceptance": false,
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\runner.py",
+    "--frozen",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "--expected-head",
+    "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "--label",
+    "P6-ROOT2-PROTECTED-STAGE-ec703"
+  ],
+  "command_powershell": "& 'C:/Python314/python.exe' -I 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\runner.py' --frozen 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2' --expected-head ec703afe64684eb46c75d17a8b65500e5002cde7 --label P6-ROOT2-PROTECTED-STAGE-ec703",
+  "source": {
+    "archive_sha256": "c07263bbadf4f45d460916f4b1ddf639a5de30eaf5dbcb58a2381f4d09dfdfa2",
+    "critical_pins": {
+      "deploy/router/brain_root_policy.py": "da0082f91fa9873ccffb676cc85ea400b39d8dcf8423f4336b8249030c5bdf79",
+      "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "deploy/router/brain_startup.py": "3149dec86f78ac836569c9a52939c62f48cfa3de7540a977163b6d59a0fa65d1",
+      "deploy/router/supervisor.py": "788a29f54ee945d3e8327df116557dd1b169d9e47d2f1885bd999cd52ed6dd04",
+      "deploy/router/supervisor_image.py": "340f8d1a7fccdda00352b17c3c8e8470bba07e1fd265b91990c70a227534a51c",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+      "tests/unit/deploy/test_brain_version_startup.py": "c208531dd912758e9ee1f9e1a85aa7232dfbb0189bbd8dcb3bdf2ab453b3313a"
+    },
+    "file_count": 2019,
+    "format": "p6.root-version2-finalized-frozen.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\frozen-ec703-clean-v2",
+    "head": "ec703afe64684eb46c75d17a8b65500e5002cde7",
+    "inner_sha256": "77537424e72cae635359996635cd3e4382db57588f1acad71bf1accbb2087f20",
+    "manifest_sha256": "ed93c0c8cdc92a1ef139f8795ef8cc9b20359b6eb3104d54b64bc5bae64aa386",
+    "native_control_ast_proof_sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897",
+    "runner_sha256": "932b479c0b4490308c88872dd39ef45b9b3582405e18dcac681b25536b61ca8b"
+  },
+  "artifacts": {
+    "runner.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\runner.py",
+      "sha256": "932b479c0b4490308c88872dd39ef45b9b3582405e18dcac681b25536b61ca8b"
+    },
+    "container_driver.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\container_driver.py",
+      "sha256": "77537424e72cae635359996635cd3e4382db57588f1acad71bf1accbb2087f20"
+    },
+    "frozen-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\frozen-proof.json",
+      "sha256": "b8776223e20efbefd48b7631c182ec799a5cade4a5be2153457bbf94181c146f"
+    },
+    "native-control-AST.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\native-control-AST.json",
+      "sha256": "be4eb09363850e8e92c152d7371c49ef91043db091415d4a626785c7f3dfd897"
+    },
+    "AST-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\AST-proof.json",
+      "sha256": "4d79029d74409f4eccd84c91b7e1bef3790dd5b24ae0e48fb8850eb1a3495370"
+    },
+    "source-preservation.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\source-preservation.json",
+      "sha256": "619e83746c052a9c5e948e32d8baac8a0fb70e0240e75552b8aa1bac7f71f166"
+    },
+    "local-input-diagnosis.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\model-independent-version-v1\\root2-native-driver\\root-owned-staging-v3\\local-input-diagnosis.json",
+      "sha256": "9d1a03861c6a2fb80baf19e6a3ca1cb89c9680a92c17d6400ea1b82488762305"
+    }
+  },
+  "static_primary_source_diagnosis": "Actual diag2 RoothelperPID15 HelperError at _spawn940 exactly calls _root_file(Path(__file__).absolute()). Frozen Dockerfile28-29 creates /work UID1000; frozen snapshot1121-22 only mkdir/chmod, no chown existing /work. Strong exact input-custody hypothesis; actual native /work ancestry/direct guard refusal still required and not invented from static code.",
+  "required_actual_input_preconditions": [
+    "OriginalRoot UID/GID0, image/defaultcaps a80425fb/Python3.14.8/x86_64/source2019+ZIP+manifest+FD/children/sourceRO checks remain unchanged.",
+    "Before stage/import, capture actual /work bridge ancestry. Require /work actualUID1000/mode755, all other ancestors nativeRoot711/755, original bridge Root0644/regular/nlink1. Any mismatch fails before test.",
+    "Create exclusive /run/p6-root-version-stage-* Root0755; copy EXACT all2019 tracked byte streams from readonly /src into Root0644/regular/nlink1 files with Root0755 directories. Every parent and file native fd/path identity+hash checked, exact full tree inventory held before/after. Never chmod/chown /work/source/inputmount/image/existing foreign path.",
+    "Before ANY project import, cwd and sys.path prioritize stage and stage/src; all actual loaded project modules/test/helper/policy/startup must be stage paths with exact manifest hashes. No old /work or /src project module accepted.",
+    "Use the actual unchanged STAGED helper._root_file on ORIGINAL /work bridge: must refuse with actual HelperError. Same unchanged function on staged helper bridge must admit. No stat/UID/function mock or caller success flag.",
+    "Run unchanged c208 native Root2 function/call exactly once: actual observed VERSION and wrong-version refusal, helperRoot0/peer1120/CLI1101/raw0+COMPLETE real paths/FDs. Synthetic pinned CLI/table/receipt data only.",
+    "Afterwards require all2019 source hashes and native file/directory identity inventory exact, genuine project module source hashes, original work ancestry unchanged, no owned live/waitable children, original cwd/sys.path restored, exact owned stage removed with no prefix leftovers, original fixture cleanup/FD/source/caps checks held.",
+    "Host adds all staging/native-work-guard/import/hash/cleanup predicates to original Root2 success classifier. Same owned six-slot resource executor/native300s/slotwait7200s/image/networknone/memory4g/defaultcaps and strict owned inspect/remove/absence logic unchanged."
+  ],
+  "qualification": "This NEW attempt may qualify ONLY BOUNDED_X86_ROOT_VERSION2_PROTECTED_STAGE_PASS_ONLY if BOTH unchanged real Root2 controls and ALL original plus added protected-stage/source/resource/cleanup predicates pass. Never upgrade original Root2 or diagnostic results. No phase/P0/official provider/fullstartup/ARM acceptance. ROOT owns execution and evidence qualification; reviewer prepared cache workflow only.",
+  "failure_metadata": "Preserve prior bounded closed class/cause/context/frozen-file/function/line hook, recognizing exact owned stage source path. No sys.settrace overhead and no exception messages/args/locals/data. If partial staging fails, qualification fails and owned container removal handles private leftovers; never delete unsafe or foreign directories.",
+  "proof_scope": "Compile/AST/hash/metadata read only; no project/driver imports, native tests, Docker/image query, Git/source/docs/grant/credential/network/provider action. Source6 WIP excluded.",
+  "limits": {
+    "serialized_docker_command_windows_chars": 24941,
+    "native_timeout_s": 300,
+    "owned_slot_wait_s": 7200
+  },
+  "remaining": "Actual native /work guard measurements and both Root2 controls UNRUN; no cause or pass inferred. ROOT reviews this concrete proposal then may execute new label ONCE."
+}

@@ -1,0 +1,398 @@
+--- before/deploy/router/brain_startup_coordinator.py
++++ source6/deploy/router/brain_startup_coordinator.py
+@@ -3,24 +3,27 @@
+ """B10 installed-provider projection from actual protected VERSION observations.
+ 
+ The separate brain-RW/Core-RO mount must exist before this operation. It is not
+-the Core-owned brain.sock folder. Native mount/UID-map (P0) qualification and the
+-trusted HUMAN model-selection producer are required integration work. This
+-module supplies neither a model default nor approval or runtime readiness.
++the Core-owned brain.sock folder. Native mount/UID-map (P0) qualification remains
++required integration work. Model-free code observation supplies neither a model
++default nor approval or runtime readiness. The legacy selected API is separate.
+ """
+ 
+ from __future__ import annotations
+ 
+ import ctypes
+ import errno
++import fcntl
+ import hashlib
+ import importlib.util
+ import json
+ import os
+ import re
+ import stat
++import struct
+ import sys
+ import time
+ from contextlib import contextmanager
++from dataclasses import dataclass
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+@@ -39,6 +42,7 @@
+ _OBSERVATION_CAP: Final = 4096
+ _MODULE_CAP: Final = 1024 * 1024
+ _MAX_INT: Final = 2**63 - 1
++_WAIT_STATUS_MAX: Final = 65535
+ _MS_NS: Final = 1_000_000
+ _MOUNT_FIELDS: Final = 10
+ _RENAME_NOREPLACE: Final = 1
+@@ -94,6 +98,10 @@
+     """Closed IMAGE diagnostic without foreign bytes, paths or process output."""
+ 
+ 
++class NoQualifiedProviderError(InstallationHeldError):
++    """A completed clean operation has no qualifying row; never a projection proof."""
++
++
+ class BrainRelease(Protocol):
+     path: Path
+     sv: str
+@@ -126,6 +134,9 @@
+ 
+ class TransportSettings(Protocol):
+     observation_max_age_ms: int
++    version_timeout_ms: int
++    version_frame_timeout_ms: int
++    version_cleanup_timeout_ms: int
+ 
+ 
+ class TransportModule(Protocol):
+@@ -138,6 +149,8 @@
+     _image_module: Callable[[Path, str], ModuleType]
+     verified_brain_release: Callable[[], BrainRelease]
+     observe_brain_startup: Callable[[BrainRelease, str, str], Path]
++    observe_brain_version: Callable[[BrainRelease, str], Path]
++    VersionOperationalError: type[RuntimeError]
+ 
+ 
+ def _root() -> None:
+@@ -1055,3 +1068,326 @@
+         )
+     except (OSError, ValueError, TypeError, StopIteration):
+         raise InstallationHeldError("INSTALLATION_INPUT_UNAVAILABLE") from None
++
++
++@dataclass(frozen=True, slots=True)
++class _InstalledInputs:
++    image: ImageModule
++    policy: InstalledPolicy
++    release: dict[str, object]
++    receipt: bytes
++    age_ms: int
++    lead_ms: int
++    boot: str
++    domain: str
++
++
++def _installed_inputs(release: BrainRelease) -> _InstalledInputs:
++    """Bounded current anchors; signature authority belongs to the real IMAGE verifier."""
++    _root()
++    if not shared_mount(MOUNTINFO.read_text(encoding="utf-8"), readonly=False):
++        raise InstallationHeldError("INSTALLATION_SHARED_RW_MOUNT_REQUIRED")
++    image = _image()
++    module = cast(
++        "PolicyModule",
++        image._image_module(image.BRAIN_POLICY, "_brain_root_policy"),  # noqa: SLF001 -- Fixed IMAGE source.
++    )
++    policy = module.RootPolicy.from_paths(release.path)
++    record, receipt = _release_record(release)
++    settings = image._RUNTIME_POLICY.load()  # noqa: SLF001 -- Fixed protected IMAGE policy.
++    limits = (
++        settings.observation_max_age_ms,
++        settings.version_timeout_ms,
++        settings.version_frame_timeout_ms,
++        settings.version_cleanup_timeout_ms,
++    )
++    if any(type(value) is not int or not 0 < value <= _MAX_INT for value in limits):
++        raise InstallationHeldError("INSTALLATION_FRESHNESS_REQUIRED")
++    age, timeout, frame, cleanup = limits
++    return _InstalledInputs(
++        image,
++        policy,
++        record,
++        receipt,
++        age,
++        max(1, min(age // 2, timeout + frame + cleanup)),
++        _boot_id(),
++        _time_namespace(),
++    )
++
++
++def _same_inputs(before: _InstalledInputs, after: _InstalledInputs) -> None:
++    if (
++        before.release != after.release
++        or before.receipt != after.receipt
++        or before.age_ms != after.age_ms
++        or before.lead_ms != after.lead_ms
++        or before.boot != after.boot
++        or before.domain != after.domain
++    ):
++        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
++
++
++def _bounds(generation: int, started: int, now: int) -> None:
++    if (
++        any(type(value) is not int for value in (generation, started, now))
++        or not 0 <= generation <= started <= now <= _MAX_INT
++    ):
++        raise InstallationHeldError("INSTALLATION_GENERATION_REFUSED")
++
++
++def _projection_rows(
++    data: bytes, inputs: _InstalledInputs, generation: int, now: int
++) -> dict[str, dict[str, object]]:
++    """Validate retained genuine bytes; this never reads/adopts an arbitrary old file."""
++    if type(data) is not bytes or not 0 < len(data) <= MAX_BYTES:
++        raise InstallationHeldError("INSTALLATION_SCHEMA_REFUSED")
++    value = _object(data)
++    _projection_structure(value)
++    if (
++        _canonical(value) + b"\n" != data
++        or value["boot_id"] != inputs.boot
++        or value["time_namespace"] != inputs.domain
++        or value["release"] != inputs.release
++        or cast("int", value["published_mono_ns"]) > now
++    ):
++        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
++    age = min(inputs.age_ms, cast("int", value["observation_max_age_ms"])) * _MS_NS
++    profiles = {row.provider: row for row in inputs.policy.profiles}
++    result: dict[str, dict[str, object]] = {}
++    for raw in cast("list[dict[str, object]]", value["observations"]):
++        provider = cast("str", raw["provider_id"])
++        if provider not in profiles:
++            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
++        row = _observation(_canonical(raw), profiles[provider], inputs.release, generation)
++        measured = cast("int", row["measured_mono_ns"])
++        if measured > now:
++            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
++        if now - measured <= age:
++            result[provider] = row
++    return result
++
++
++def read_installed_projection(
++    trusted_release: BrainRelease,
++    *,
++    generation_mono_ns: int,
++    started_mono_ns: int,
++    retained: bytes | None = None,
++    expected_sha256: str | None = None,
++) -> tuple[bytes, tuple[tuple[str, int], ...]]:
++    """Independent protected fixed-path reader for the actual IMAGE observation owner.
++
++    The concrete owner must retain actual verifier-backed immutable release and
++    IMAGE source anchors. This bounded reader is not an installer/signature API.
++    New measurements must follow this operation's start. Older rows must match
++    EXACT native-parent-retained bytes from this same helper generation.
++    """
++    inputs = _installed_inputs(trusted_release)
++    now = _mono()
++    _bounds(generation_mono_ns, started_mono_ns, now)
++    previous = (
++        {} if retained is None else _projection_rows(retained, inputs, generation_mono_ns, now)
++    )
++    data = _read(PUBLIC_PATH, MAX_BYTES)
++    if expected_sha256 is not None and (
++        type(expected_sha256) is not str
++        or _DIGEST.fullmatch(expected_sha256) is None
++        or hashlib.sha256(data).hexdigest() != expected_sha256
++    ):
++        raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
++    rows = _projection_rows(data, inputs, generation_mono_ns, now)
++    value = _object(data)
++    if len(rows) != len(cast("list[object]", value["observations"])):
++        raise InstallationHeldError("INSTALLATION_OBSERVATION_STALE")
++    for provider, row in rows.items():
++        if cast("int", row["measured_mono_ns"]) < started_mono_ns and previous.get(provider) != row:
++            raise InstallationHeldError("INSTALLATION_GENERATION_REFUSED")
++    _same_inputs(inputs, _installed_inputs(trusted_release))
++    return data, tuple(
++        (provider, cast("int", row["measured_mono_ns"])) for provider, row in sorted(rows.items())
++    )
++
++
++def _operational_row_failure(error: RuntimeError) -> None:
++    """Only the stable IMAGE class may carry genuine completed CLI failure facts."""
++    code = getattr(error, "code", None)
++    status = getattr(error, "wait_status", None)
++    if (
++        type(code) is not str
++        or getattr(error, "cleanup", None) != "COMPLETE"
++        or type(status) is not int
++        or not 0 <= status <= _WAIT_STATUS_MAX
++    ):
++        raise InstallationHeldError("INSTALLATION_COMPLETION_UNKNOWN")
++    if code == "CLI_EXIT_NONZERO" and os.WIFEXITED(status) and os.WEXITSTATUS(status) != 0:
++        return
++    if code in {"CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"} and status == 0:
++        return
++    # PROFILE_HELD includes common policy/custody failures even when prelaunch
++    # cleanup is complete. It is never assumed to mean just a busy CLI slot.
++    raise InstallationHeldError("INSTALLATION_COMPLETION_UNKNOWN")
++
++
++def _installed_due(
++    installed: tuple[str, ...],
++    rows: dict[str, dict[str, object]],
++    inputs: _InstalledInputs,
++    now: int,
++    due: tuple[str, ...] | None,
++) -> tuple[str, ...]:
++    supported = tuple(sorted(provider for provider in installed if provider in _SUPPORTED))
++    if due is not None:
++        if (
++            type(due) is not tuple
++            or any(type(provider) is not str or provider not in supported for provider in due)
++            or len(set(due)) != len(due)
++        ):
++            raise InstallationHeldError("INSTALLATION_GENERATION_REFUSED")
++        return tuple(sorted(due))
++    return tuple(
++        provider
++        for provider in supported
++        if provider not in rows
++        or now
++        >= cast("int", rows[provider]["measured_mono_ns"])
++        + (inputs.age_ms - inputs.lead_ms) * _MS_NS
++    )
++
++
++def coordinate_installed(
++    trusted_release: BrainRelease,
++    *,
++    generation_mono_ns: int,
++    retained: bytes | None = None,
++    due: tuple[str, ...] | None = None,
++    deadline_mono_ns: int | None = None,
++) -> Path:
++    """Observe actual signed installed code, preserving only qualifying fresh rows.
++
++    Retained bytes/due/deadline are private native Root owner state, never caller
++    IPC/model/path/UID authority. The legacy selected-model API above is exact.
++    Common uncertainty aborts globally; only authentic completed CLI operational
++    failures are isolated. Unsupported/failed providers remain unpinned UNKNOWN.
++    """
++    inputs = _installed_inputs(trusted_release)
++    if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
++        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
++    started = _mono()
++    _bounds(generation_mono_ns, started, started)
++    deadline = started + inputs.age_ms * _MS_NS
++    if deadline_mono_ns is not None:
++        if type(deadline_mono_ns) is not int or not started < deadline_mono_ns <= deadline:
++            raise InstallationHeldError("INSTALLATION_DEADLINE_REFUSED")
++        deadline = deadline_mono_ns
++    installed = inputs.policy.installed_providers()
++    rows = (
++        {} if retained is None else _projection_rows(retained, inputs, generation_mono_ns, started)
++    )
++    rows = {provider: row for provider, row in rows.items() if provider in installed}
++    profiles = {row.provider: row for row in inputs.policy.profiles}
++    for provider in _installed_due(installed, rows, inputs, started, due):
++        probe_started = _mono()
++        if probe_started >= deadline:
++            raise InstallationHeldError("INSTALLATION_OPERATION_DEADLINE")
++        try:
++            path = inputs.image.observe_brain_version(trusted_release, provider)
++        except inputs.image.VersionOperationalError as error:
++            _operational_row_failure(error)
++            continue
++        if path != OBSERVATIONS / (provider + ".json"):
++            raise InstallationHeldError("INSTALLATION_OBSERVATION_REFUSED")
++        rows[provider] = _observation(
++            _read(path), profiles[provider], inputs.release, probe_started
++        )
++    if _identity(inputs.image.verified_brain_release()) != _identity(trusted_release):
++        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
++    after = _installed_inputs(trusted_release)
++    _same_inputs(inputs, after)
++    if after.policy.installed_providers() != installed:
++        raise InstallationHeldError("INSTALLATION_RELEASE_CHANGED")
++    published = _mono()
++    if published >= deadline:
++        raise InstallationHeldError("INSTALLATION_OPERATION_DEADLINE")
++    rows = {
++        provider: row
++        for provider, row in rows.items()
++        if 0 <= published - cast("int", row["measured_mono_ns"]) <= inputs.age_ms * _MS_NS
++    }
++    if not rows:
++        raise NoQualifiedProviderError("INSTALLATION_NO_QUALIFIED_PROVIDER")
++    return _publish(
++        {
++            "format": FORMAT,
++            "boot_id": inputs.boot,
++            "time_namespace": inputs.domain,
++            "published_mono_ns": published,
++            "observation_max_age_ms": inputs.age_ms,
++            "release": inputs.release,
++            "observations": [rows[provider] for provider in sorted(rows)],
++        }
++    )
++
++
++_CONTEXT: Final = struct.Struct("!QQQI")
++_CONTEXT_FD: Final = 3
++_CONTEXT_MODE: Final = 0o600
++_PUBLISHED: Final = b"brain-installed-v1 "
++_EMPTY: Final = b"brain-installed-empty-v1\n"
++
++
++def _operation_context() -> tuple[int, int, int, bytes | None]:
++    _root()
++    descriptor = _CONTEXT_FD
++    os.set_inheritable(descriptor, False)  # noqa: FBT003 -- Native descriptor API is positional.
++    try:
++        before = os.fstat(descriptor)
++        seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
++        if (
++            not stat.S_ISREG(before.st_mode)
++            or before.st_uid != 0
++            or before.st_gid != 0
++            or stat.S_IMODE(before.st_mode) != _CONTEXT_MODE
++            or before.st_nlink != 0
++            or not _CONTEXT.size <= before.st_size <= _CONTEXT.size + MAX_BYTES
++            or fcntl.fcntl(descriptor, fcntl.F_GET_SEALS) & seals != seals
++        ):
++            raise InstallationHeldError("INSTALLATION_CONTEXT_REFUSED")
++        data = os.pread(descriptor, _CONTEXT.size + MAX_BYTES + 1, 0)
++        if len(data) != before.st_size or _file_identity(before) != _file_identity(
++            os.fstat(descriptor)
++        ):
++            raise InstallationHeldError("INSTALLATION_CONTEXT_REFUSED")
++        generation, started, deadline, size = _CONTEXT.unpack(data[: _CONTEXT.size])
++        if size != len(data) - _CONTEXT.size:
++            raise InstallationHeldError("INSTALLATION_CONTEXT_REFUSED")
++        _bounds(generation, started, _mono())
++        if deadline <= started:
++            raise InstallationHeldError("INSTALLATION_DEADLINE_REFUSED")
++        return generation, started, deadline, data[_CONTEXT.size :] if size else None
++    finally:
++        os.close(descriptor)
++
++
++def _operation_main() -> int:
++    if sys.argv[1:] != ["--coordinate-installed"]:
++        raise InstallationHeldError("INSTALLATION_OPERATION_REFUSED")
++    generation, _started, deadline, retained = _operation_context()
++    release = _image().verified_brain_release()
++    try:
++        path = coordinate_installed(
++            release,
++            generation_mono_ns=generation,
++            retained=retained,
++            deadline_mono_ns=deadline,
++        )
++    except NoQualifiedProviderError:
++        _write_all(1, _EMPTY)
++    else:
++        data = _read(path, MAX_BYTES)
++        _write_all(1, _PUBLISHED + hashlib.sha256(data).hexdigest().encode("ascii") + b"\n")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(_operation_main())

@@ -1,0 +1,48 @@
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\deploy\test_brain_installation_owner.py:136:18
+    |
+134 |     descriptor = os.open(target, os.O_RDONLY | os.O_CLOEXEC)
+135 |     receiver, sender = socket.socketpair()
+136 |     before = set(os.listdir("/proc/self/fd"))
+    |                  ^^^^^^^^^^
+137 |     try:
+138 |         rights = array.array("i", [descriptor])
+    |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\deploy\test_brain_installation_owner.py:149:20
+    |
+147 |                 clock.monotonic_ns() + 1_000_000_000,
+148 |             )
+149 |         assert set(os.listdir("/proc/self/fd")) == before
+    |                    ^^^^^^^^^^
+150 |         assert os.read(descriptor, 7) == b"fixture"
+151 |     finally:
+    |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\deploy\test_brain_installation_owner.py:180:18
+    |
+178 |     assert native.st_uid == native.st_gid == 0
+179 |     assert native.st_nlink == 1
+180 |     before = set(os.listdir("/proc/self/fd"))
+    |                  ^^^^^^^^^^
+181 |     anchor = image._installation_anchor(source, stat.S_IMODE(native.st_mode))
+182 |     assert anchor.path == source
+    |
+help: Replace with `Path(...).iterdir()`
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\unit\deploy\test_brain_installation_owner.py:185:16
+    |
+183 |     assert anchor.digest == hashlib.sha256(source.read_bytes()).hexdigest()
+184 |     assert anchor.stamp == image._installation_stamp(native)
+185 |     assert set(os.listdir("/proc/self/fd")) == before
+    |                ^^^^^^^^^^
+186 |     assert anchor == image._installation_anchor(source, stat.S_IMODE(native.st_mode))
+    |
+help: Replace with `Path(...).iterdir()`
+
+Found 4 errors.

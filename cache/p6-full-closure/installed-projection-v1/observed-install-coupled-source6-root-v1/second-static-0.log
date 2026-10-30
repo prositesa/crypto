@@ -1,0 +1,10 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+    --> deploy\router\supervisor_image.py:1027:27
+     |
+1027 | def _installation_require(condition: bool, code: str) -> None:
+     |                           ^^^^^^^^^
+1028 |     if not condition:
+1029 |         raise ImageError(code)
+     |
+
+Found 1 error.

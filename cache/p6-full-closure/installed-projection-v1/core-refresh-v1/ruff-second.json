@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/brain_installation.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "returncode": 1,
+  "stderr": "",
+  "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\service\\test_brain_installation_refresh.py:15:21\n   |\n13 | from contextlib import suppress\n14 | from dataclasses import FrozenInstanceError, replace\n15 | from pathlib import Path\n   |                     ^^^^\n16 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\ninvalid-function-name: Function name `_peer_DATA` should be lowercase\n   --> tests\\unit\\service\\test_brain_installation_refresh.py:121:5\n    |\n121 | def _peer_DATA(patch: pytest.MonkeyPatch) -> None:\n    |     ^^^^^^^^^^\n122 |     # Retain actual socket PID/GID/device/inode; substitute only the brn UID policy.\n123 |     original = native._brain_peer\n    |\n\nasync-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop\n   --> tests\\unit\\service\\test_brain_installation_refresh.py:554:17\n    |\n552 |               source.publish()\n553 |               async with asyncio.timeout(3):\n554 | /                 while service.runtime._specs[_P].tree_sha256 is None:\n555 | |                     await asyncio.sleep(0.01)\n    | |_____________________________________________^\n556 |               assert service.runtime is same_runtime\n557 |               assert service.runtime._specs[_P].tree_sha256 == _A\n    |\n\nFound 3 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+}

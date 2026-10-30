@@ -1,0 +1,52 @@
+{
+  "format": "p6.root2.local-input-custody-diagnosis.v3",
+  "status": "STATIC_CAUSAL_INPUT_HYPOTHESIS_ACTUAL_WORK_METADATA_GUARD_REQUIRED",
+  "actual_diag2": {
+    "raw_sha256": "f19673c0d6db5b39a5f266c9da31fe85036f355d40548f6cab4924b98d0361c4",
+    "result_sha256": "205364072672602035a3f9cb1245ba84f154b3ea1e0e0204032be59857df712e",
+    "fact": "Actual RoothelperPID15 HelperError at _spawn:940 -> _serve_connection:1518 -> serve_connection:1958 -> _native_serve:293. Parent JSONDecodeError at _decode_mediator:327.",
+    "cause_not_yet_proven": "Actual /work UID/modes and direct original-work _root_file refusal not captured in prior runs."
+  },
+  "primary_local_source": {
+    "scripts/linux-runner.Dockerfile": {
+      "sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "lines": [
+        28,
+        29
+      ],
+      "fact": "Creates /work as tester UID1000/GID1000."
+    },
+    "scripts/linux_gate.py": {
+      "sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "lines": [
+        1112,
+        1121,
+        1122,
+        1129,
+        1131
+      ],
+      "fact": "snapshot mkdir(exist_ok=True)/chmod755 does not chown existing /work; writes copied files0644."
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "lines": [
+        477,
+        486,
+        488,
+        492,
+        495,
+        497,
+        567,
+        568,
+        576,
+        938,
+        939,
+        940
+      ],
+      "fact": "_spawn940 applies _root_file to __file__; _root_file first requires every ancestor nativeRoot and modes711/755. NonRoot /work should be refused before CLI bridge fork."
+    }
+  },
+  "qualification_preconditions": "Actual native /work ancestry observation before stage; expect only /work foreign UID1000 and otherwise exact protected directories/file metadata; after stage-bound project imports, actual unchanged helper guard must refuse originalWorkBridge and admit exactRootstagedBridge. Any disagreement fails, no assumption or waiver.",
+  "stage_scope": "Exclusive temporary /run/p6-root-version-stage-* in owned container only. Copy all2019 exact tracked bytes from readonly /src, Root0755dirs/Root0644regularnlink1files. Native fd/path identities+allhashes+exacttree inventory before/after; cwd+sys.path stage/src first before project imports. No source/image/work/mount chmod/chown, no mocks, no source/test changes, no capabilities added.",
+  "native_executed_by_reviewer": false
+}

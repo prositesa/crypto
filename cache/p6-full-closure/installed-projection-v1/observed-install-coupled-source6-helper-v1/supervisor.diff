@@ -1,0 +1,621 @@
+--- before/deploy/router/supervisor.py
++++ source6/deploy/router/supervisor.py
+@@ -138,6 +138,10 @@
+     """Closed refusal; foreign text and payloads never become diagnostics."""
+ 
+ 
++class InstallationPendingError(SupervisorError):
++    """No current installation admission, while ordinary SSH/cleanup still runs."""
++
++
+ class Clock(Protocol):
+     def wall_ns(self) -> int: ...
+     def mono_ns(self) -> int: ...
+@@ -672,6 +676,64 @@
+     pid_fd: int | None = None
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class HelperGeneration:
++    """Native owned handles, never a Ready claim accepted from a caller."""
++
++    child: Child
++    endpoint_fd: int
++    endpoint_identity: tuple[int, ...]
++    ready_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class InstallationLease:
++    """Independently read protected bytes and their actual per-provider measurements."""
++
++    data: bytes
++    providers: tuple[tuple[str, int], ...]
++
++    def __post_init__(self) -> None:
++        if type(self.data) is bytes and self.data == b"" and self.providers == ():
++            return
++        if (
++            type(self.data) is not bytes
++            or not 0 < len(self.data) <= 64 * 1024
++            or type(self.providers) is not tuple
++            or not self.providers
++            or tuple(sorted(set(self.providers))) != self.providers
++            or len({provider for provider, _measured in self.providers}) != len(self.providers)
++            or any(
++                provider not in PROVIDER_UIDS or type(measured) is not int or measured < 0
++                for provider, measured in self.providers
++            )
++        ):
++            raise SupervisorError("installation lease refused")
++
++
++class InstallationOwner(Protocol):
++    observation_max_age_ms: int
++    version_timeout_ms: int
++    version_frame_timeout_ms: int
++    version_cleanup_timeout_ms: int
++    helper_cleanup_timeout_ms: int
++
++    def start(
++        self, generation: HelperGeneration, retained: InstallationLease | None, now: int
++    ) -> Child: ...
++
++    def accept(
++        self,
++        generation: HelperGeneration,
++        retained: InstallationLease | None,
++        started: int,
++        receipt: bytes,
++        now: int,
++    ) -> InstallationLease: ...
++
++    def check(self, generation: HelperGeneration, lease: InstallationLease, now: int) -> None: ...
++
++
+ def _child_exec(
+     argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
+ ) -> None:
+@@ -720,6 +782,7 @@
+     incoming: int | None,
+     *,
+     ready_fd: int | None = None,
++    track_pidfd: bool = False,
+ ) -> Child:
+     """Mechanics only; Supervisor.start selects the privileged production command."""
+     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
+@@ -749,7 +812,7 @@
+             _child_exec(argv, cwd, env, tuple(safe))
+             os._exit(_CHILD_FAILURE)
+         os.set_blocking(reader, False)
+-        pid_fd = None if ready_reader is None else _owned_pidfd(pid)
++        pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
+         if pid_fd is not None:
+             opened.append(pid_fd)
+         opened.remove(reader)
+@@ -894,6 +957,7 @@
+     pending: bytearray = field(default_factory=bytearray)
+     endpoint_fd: int | None = None
+     endpoint_identity: tuple[int, ...] | None = None
++    ready_mono_ns: int | None = None
+ 
+     def poll(self, now: int) -> bool:
+         _helper_live(self.child)
+@@ -925,6 +989,7 @@
+         _helper_live(self.child)
+         os.close(self.child.ready_fd)
+         self.child.ready_fd = None
++        self.ready_mono_ns = now
+         return True
+ 
+     def close(self) -> None:
+@@ -1101,6 +1166,21 @@
+     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
+ 
+ 
++@dataclass(slots=True)
++class _InstallationRun:
++    child: Child
++    generation: HelperGeneration
++    retained: InstallationLease | None
++    started: int
++    deadline: int
++    pending: bytearray = field(default_factory=bytearray)
++    wait_status: int | None = None
++    eof: bool = False
++    cancelled_at: int | None = None
++    cleanup_deadline: int | None = None
++    descendants: dict[int, int] = field(default_factory=dict)
++
++
+ class Supervisor:
+     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
+ 
+@@ -1118,6 +1198,7 @@
+         watchdog_poll_s: int | None,
+         jitter: Callable[[], float] | None = None,
+         helper_cleanup_timeout_ms: int | None = None,
++        installation_owner: InstallationOwner | None = None,
+     ) -> None:
+         if (
+             not services
+@@ -1140,6 +1221,23 @@
+             != ("--ready-fd", str(HELPER_READY_FD))
+         ):
+             raise SupervisorError("helper readiness composition refused")
++        if installation_owner is not None:
++            limits = (
++                installation_owner.observation_max_age_ms,
++                installation_owner.version_timeout_ms,
++                installation_owner.version_frame_timeout_ms,
++                installation_owner.version_cleanup_timeout_ms,
++                installation_owner.helper_cleanup_timeout_ms,
++            )
++            if (
++                helper_cleanup_timeout_ms is None
++                or any(
++                    type(value) is not int or not 0 < value <= _HELPER_CLEANUP_MAX_MS
++                    for value in limits
++                )
++                or installation_owner.helper_cleanup_timeout_ms != helper_cleanup_timeout_ms
++            ):
++                raise SupervisorError("installation policy composition refused")
+         self.services = {spec.name: Runtime(spec) for spec in services}
+         self.clock, self.keys, self.run_dir = clock, keys, run
+         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
+@@ -1165,6 +1263,12 @@
+         self._helper_barrier: _HelperBarrier | None = None
+         self._helper_cleanup_until: int | None = None
+         self._helper_cleanup_held = False
++        self._installation_owner = installation_owner
++        self._installation_run: _InstallationRun | None = None
++        self._installation_lease: InstallationLease | None = None
++        self._installation_generation: HelperGeneration | None = None
++        self._installation_retry_at = now
++        self._installation_held = False
+ 
+     def start(self, runtime: Runtime, now: int) -> None:
+         if os.geteuid() != 0:
+@@ -1173,6 +1277,7 @@
+             raise SupervisorError("initialized supervisor required")
+         barrier_enabled = self.helper_timeout_ns is not None
+         self._require_helper_generation(runtime.spec.name, now)
++        self._require_installation(runtime.spec.name, now)
+         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
+         if runtime.spec.name == "attestd":
+             incoming = runtime.spec.listener_fd
+@@ -1187,6 +1292,7 @@
+             )
+             if runtime.spec.name != "brain-helper":
+                 self._require_helper_generation(runtime.spec.name, now)
++                self._require_installation(runtime.spec.name, now)
+             if barrier_enabled and runtime.spec.name == "brain-helper":
+                 child = _fork_exec(*arguments, ready_fd=HELPER_READY_FD)
+             else:
+@@ -1206,12 +1312,272 @@
+             row for name, row in self.services.items() if name == "attestd" or name in _RUNNER_UIDS
+         ]
+ 
++    def _generation(self, now: int) -> HelperGeneration | None:
++        barrier = self._helper_barrier
++        if barrier is None or not barrier.poll(now):
++            return None
++        if (
++            self.services["brain-helper"].child is not barrier.child
++            or barrier.endpoint_fd is None
++            or barrier.endpoint_identity is None
++            or barrier.ready_mono_ns is None
++        ):
++            raise SupervisorError("installation helper generation refused")
++        return HelperGeneration(
++            barrier.child, barrier.endpoint_fd, barrier.endpoint_identity, barrier.ready_mono_ns
++        )
++
++    def _installation_retry(self, now: int) -> int:
++        owner = self._installation_owner
++        if owner is None:
++            return now
++        return now + min(CONFIG_RETRY * 1000, owner.version_frame_timeout_ms) * 1_000_000
++
++    def _installation_invalidate(self, now: int) -> None:
++        self._installation_lease = None
++        self._installation_generation = None
++        self._installation_retry_at = self._installation_retry(now)
++        run = self._installation_run
++        if run is not None and run.cancelled_at is None:
++            self._installation_cancel(run, now)
++
++    def _installation_cancel(self, run: _InstallationRun, now: int) -> None:
++        owner = self._installation_owner
++        if owner is None:
++            raise SupervisorError("installation owner lost")
++        run.cancelled_at = now
++        run.cleanup_deadline = now + owner.helper_cleanup_timeout_ms * 1_000_000
++        if self.stopping_at is not None:
++            run.cleanup_deadline = min(
++                run.cleanup_deadline, self.stopping_at + APPLICATION_GRACE * NS
++            )
++        self._installation_lease = None
++        self._installation_retry_at = self._installation_retry(now)
++        try:
++            self._installation_capture(run)
++        except OSError:
++            self._installation_held = True
++        if run.wait_status is None:
++            _signal_group(run.child.pid, signal.SIGTERM)
++        for descriptor in run.descendants.values():
++            with suppress(ProcessLookupError):
++                signal.pidfd_send_signal(descriptor, signal.SIGTERM)
++
++    @staticmethod
++    def _installation_capture(run: _InstallationRun) -> None:
++        # A still-owned zombie leader prevents session/group-ID reuse. Trusted
++        # coordinator/mediators inherit that session; adopted group members are
++        # captured before the sole Kernel reaper consumes the leader.
++        if run.wait_status is not None:
++            return  # Numeric leader/group IDs can be reused after its actual reap.
++        descendants = _descendants(os.getpid())
++        direct = _descendants(run.child.pid)
++        for pid, identity in descendants.items():
++            try:
++                text = (Path("/proc") / str(pid) / "stat").read_text(encoding="ascii")
++                fields = text[text.rindex(")") + 2 :].split()
++                grouped = int(fields[2]) == run.child.pid and int(fields[3]) == run.child.pid
++                if pid == run.child.pid or (pid not in direct and not grouped):
++                    continue
++                if pid in run.descendants:
++                    continue
++                descriptor = os.pidfd_open(pid)
++                if _descendants(os.getpid()).get(pid) != identity:
++                    os.close(descriptor)
++                    continue
++                run.descendants[pid] = descriptor
++            except (FileNotFoundError, ProcessLookupError):
++                continue
++
++    def _installation_begin(self, generation: HelperGeneration, now: int) -> None:
++        owner = self._installation_owner
++        if owner is None:
++            return
++        retained = self._installation_lease if self._installation_generation == generation else None
++        self._installation_check(generation, retained or InstallationLease(b"", ()), now)
++        child = owner.start(generation, retained, now)
++        # Native ownership check does not reap. No unowned PID can be signalled
++        # because a supplied Child record alone is never proof of parenthood.
++        os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
++        run = _InstallationRun(
++            child,
++            generation,
++            retained,
++            now,
++            now + owner.observation_max_age_ms * 1_000_000,
++        )
++        self._installation_run = run
++        if (
++            child.pid_fd is None
++            or child.ready_fd is not None
++            or os.get_blocking(child.log_fd)
++            or os.get_inheritable(child.log_fd)
++            or os.get_inheritable(child.pid_fd)
++        ):
++            self._installation_cancel(run, now)
++            raise SupervisorError("installation native child channels refused")
++
++    def _installation_check(
++        self, generation: HelperGeneration, lease: InstallationLease, now: int
++    ) -> None:
++        owner = self._installation_owner
++        if owner is None:
++            raise InstallationPendingError("installation owner required")
++        try:
++            owner.check(generation, lease, now)
++        except (OSError, SupervisorError):
++            self._invalidate_helper(now)
++            raise
++
++    def _installation_finish(self, run: _InstallationRun, now: int) -> None:
++        owner = self._installation_owner
++        if owner is None:
++            raise SupervisorError("installation owner lost")
++        try:
++            if run.cancelled_at is not None or run.wait_status != 0:
++                self._installation_lease = None
++            else:
++                generation = self._generation(now)
++                if generation != run.generation:
++                    raise SupervisorError("installation helper generation changed")  # noqa: TRY301 -- Always close the reaped operation's owned channels.
++                self._installation_lease = owner.accept(
++                    generation, run.retained, run.started, bytes(run.pending), now
++                )
++                self._installation_check(generation, self._installation_lease, now)
++                self._installation_generation = generation
++        except (OSError, SupervisorError):
++            self._installation_lease = None
++            generation = self._generation(now)
++            if generation is not None:
++                self._installation_check(
++                    generation, run.retained or InstallationLease(b"", ()), now
++                )
++        finally:
++            os.close(run.child.log_fd)
++            _close_child_channels(run.child)
++            self._installation_run = None
++            self._installation_retry_at = self._installation_retry(now)
++
++    def _installation_drain(self, run: _InstallationRun, now: int) -> None:
++        if not run.eof:
++            try:
++                part = os.read(
++                    run.child.log_fd,
++                    CONTROL_LIMIT + 1 - len(run.pending)
++                    if len(run.pending) <= CONTROL_LIMIT
++                    else READ_BYTES,
++                )
++            except BlockingIOError:
++                part = None
++            if part == b"":
++                run.eof = True
++            elif part is not None and len(run.pending) <= CONTROL_LIMIT:
++                run.pending.extend(part)
++                if len(run.pending) > CONTROL_LIMIT and run.cancelled_at is None:
++                    self._installation_cancel(run, now)
++
++    def _installation_poll(self, run: _InstallationRun, now: int) -> None:
++        self._installation_capture(run)
++        self._installation_drain(run, now)
++        if now >= run.deadline and run.cancelled_at is None:
++            self._installation_cancel(run, now)
++        if run.cancelled_at is not None:
++            kill_at = run.cancelled_at + APPLICATION_GRACE * NS
++            if run.cleanup_deadline is not None:
++                kill_at = min(kill_at, run.cleanup_deadline)
++            if now >= kill_at:
++                if run.wait_status is None:
++                    _signal_group(run.child.pid, signal.SIGKILL)
++                for descriptor in run.descendants.values():
++                    with suppress(ProcessLookupError):
++                        signal.pidfd_send_signal(descriptor, signal.SIGKILL)
++            if (
++                run.cleanup_deadline is not None
++                and now >= run.cleanup_deadline
++                and (run.wait_status is None or run.descendants or not run.eof)
++            ):
++                self._installation_held = True
++        if run.wait_status is not None and not run.descendants and run.eof:
++            self._installation_finish(run, now)
++
++    def _installation_due(self, now: int) -> bool:
++        owner, lease = self._installation_owner, self._installation_lease
++        if owner is None or now < self._installation_retry_at:
++            return False
++        expected = {name.removeprefix("runner@") for name in self.services if name in _RUNNER_UIDS}
++        if lease is None or {provider for provider, _time in lease.providers} != expected:
++            return True
++        lead = max(
++            1,
++            min(
++                owner.observation_max_age_ms // 2,
++                owner.version_timeout_ms
++                + owner.version_frame_timeout_ms
++                + owner.version_cleanup_timeout_ms,
++            ),
++        )
++        return any(
++            now >= measured + (owner.observation_max_age_ms - lead) * 1_000_000
++            for _provider, measured in lease.providers
++        )
++
++    def _installation_tick(self, now: int) -> None:
++        run = self._installation_run
++        if run is not None:
++            try:
++                self._installation_poll(run, now)
++            except (OSError, SupervisorError):
++                self._installation_lease = None
++                if self._installation_run is not None and run.cancelled_at is None:
++                    self._installation_cancel(run, now)
++                self._installation_retry_at = self._installation_retry(now)
++        if (
++            self.stopping_at is not None
++            or self._installation_owner is None
++            or self._installation_run is not None
++            or self._installation_held
++            or self._helper_cleanup_until is not None
++            or not self._installation_due(now)
++        ):
++            return
++        try:
++            generation = self._generation(now)
++            if generation is not None:
++                self._installation_begin(generation, now)
++        except (OSError, SupervisorError):
++            self._installation_lease = None
++            self._installation_retry_at = self._installation_retry(now)
++
++    def _require_installation(self, name: str, now: int) -> None:
++        if name != "attestd" and name not in _RUNNER_UIDS:
++            return
++        owner, lease = self._installation_owner, self._installation_lease
++        if (
++            owner is None
++            or lease is None
++            or self._installation_held
++            or self._installation_run is not None
++        ):
++            raise InstallationPendingError("fresh installation observation required")
++        generation = self._generation(now)
++        if generation is None or generation != self._installation_generation:
++            raise SupervisorError("installation helper generation changed")
++        self._installation_check(generation, lease, now)
++        providers = {
++            provider
++            for provider, measured in lease.providers
++            if 0 <= now - measured <= owner.observation_max_age_ms * 1_000_000
++        }
++        if not providers or (name != "attestd" and name.removeprefix("runner@") not in providers):
++            raise InstallationPendingError("fresh installation observation required")
++
+     def _helper_deadline(self, now: int) -> int:
+         if self.helper_timeout_ns is None:
+             raise SupervisorError("helper cleanup budget unavailable")
+         return now + self.helper_timeout_ns
+ 
+     def _invalidate_helper(self, now: int) -> None:
++        self._installation_invalidate(now)
+         if self._helper_barrier is not None:
+             self._helper_barrier.close()
+             self._helper_barrier = None
+@@ -1233,7 +1599,7 @@
+             return
+         if self._helper_cleanup_until is not None:
+             owned = [self.services["brain-helper"], *self._helper_consumers()]
+-            if all(row.child is None for row in owned):
++            if all(row.child is None for row in owned) and self._installation_run is None:
+                 self._helper_cleanup_until = None
+             elif now >= self._helper_cleanup_until and not self._helper_cleanup_held:
+                 self._helper_cleanup_held = True
+@@ -1263,8 +1629,11 @@
+         ):
+             return False
+         if name == "brain-helper":
+-            return self._helper_barrier is None and all(
+-                row.child is None for row in self._helper_consumers()
++            return (
++                self._installation_run is None
++                and not self._installation_held
++                and self._helper_barrier is None
++                and all(row.child is None for row in self._helper_consumers())
+             )
+         barrier = self._helper_barrier
+         helper = self.services["brain-helper"]
+@@ -1289,13 +1658,17 @@
+     def _start_tick(self, row: Runtime, now: int) -> None:
+         try:
+             self.start(row, now)
+-        except (OSError, SupervisorError):
++        except (OSError, SupervisorError) as error:
+             if row.spec.name not in {"brain-helper", "attestd", *_RUNNER_UIDS}:
+                 raise
+             if row.spec.name == "brain-helper":
+                 self._invalidate_helper(now)
+             if row.child is None:
+-                row.state, row.retry_at = State.CONFIGURATION, now + CONFIG_RETRY * NS
++                row.state, row.retry_at = (
++                    (State.WAITING, self._installation_retry(now))
++                    if isinstance(error, InstallationPendingError)
++                    else (State.CONFIGURATION, now + CONFIG_RETRY * NS)
++                )
+             else:
+                 self._terminate(row, now)
+             self.logs.emit(row.spec.name, "native service setup HELD", now, transition=True)
+@@ -1380,7 +1753,7 @@
+             return
+         applications = [row for name, row in self.services.items() if name != "sshd"]
+         if self.ssh_stop_at is None and (
+-            all(row.child is None for row in applications)
++            (all(row.child is None for row in applications) and self._installation_run is None)
+             or now - self.stopping_at >= APPLICATION_GRACE * NS
+         ):
+             self.ssh_stop_at = now
+@@ -1404,10 +1777,21 @@
+                 ),
+                 None,
+             )
++            operation = self._installation_run
++            if operation is not None:
++                self._installation_capture(operation)
+             # The unreaped zombie leader prevents process-group ID reuse during this signal.
+-            if row is not None:
++            if row is not None or (
++                operation is not None and observed.si_pid == operation.child.pid
++            ):
+                 _signal_group(observed.si_pid, signal.SIGKILL)
+             _, status = os.waitpid(observed.si_pid, 0)
++            if operation is not None:
++                if observed.si_pid == operation.child.pid:
++                    operation.wait_status = status
++                descriptor = operation.descendants.pop(observed.si_pid, None)
++                if descriptor is not None:
++                    os.close(descriptor)
+             if row is not None:
+                 self._exited(row, now, os.waitstatus_to_exitcode(status))
+ 
+@@ -1518,6 +1902,7 @@
+         ready = self.gate.ready(wall, now)
+         self._reap(now)
+         self._helper_tick(now)
++        self._installation_tick(now)
+         if self.stopping_at is None:
+             for row in self.services.values():
+                 if (
+@@ -1542,13 +1927,21 @@
+             self.next_mark = now + MINUTE * NS
+ 
+     def _abort(self) -> None:
++        self._installation_invalidate(self.clock.mono_ns())
+         if self._helper_barrier is not None:
+             self._helper_barrier.close()
+             self._helper_barrier = None
+         while _descendants(os.getpid()):
+             _signal_descendants(signal.SIGKILL)
+             try:
+-                os.waitpid(-1, 0)
++                pid, status = os.waitpid(-1, 0)
++                operation = self._installation_run
++                if operation is not None:
++                    if pid == operation.child.pid:
++                        operation.wait_status = status
++                    descriptor = operation.descendants.pop(pid, None)
++                    if descriptor is not None:
++                        os.close(descriptor)
+             except ChildProcessError:
+                 break
+         for row in self.services.values():
+@@ -1557,6 +1950,13 @@
+                 _close_child_channels(row.child)
+             row.child = None
+             row.state = State.STOPPED
++        operation = self._installation_run
++        if operation is not None:
++            if operation.wait_status is None or operation.descendants:
++                raise SupervisorError("installation cleanup unconfirmed")
++            os.close(operation.child.log_fd)
++            _close_child_channels(operation.child)
++            self._installation_run = None
+ 
+     def _state_owner(self) -> int:
+         if (
+@@ -1598,7 +1998,8 @@
+                 self.tick()
+                 if self.stopping_at is not None and not _descendants(os.getpid()):
+                     self._reap(self.clock.mono_ns())
+-                    return
++                    if self._installation_run is None:
++                        return
+                 for key, _ in self.selector.select(timeout=1):
+                     if key.data is None:
+                         self._control_request(self.clock.mono_ns())
+@@ -1606,7 +2007,10 @@
+                         self._drain(key.data, self.clock.mono_ns())
+         finally:
+             try:
+-                if any(row.child is not None for row in self.services.values()):
++                if (
++                    any(row.child is not None for row in self.services.values())
++                    or self._installation_run is not None
++                ):
+                     self._abort()
+             finally:
+                 for number, handler in previous.items():
+@@ -1620,7 +2024,10 @@
+ 
+     def close(self) -> None:
+         """Close descriptors only after orderly stop or abort has reaped children."""
+-        if any(row.child is not None for row in self.services.values()):
++        if (
++            any(row.child is not None for row in self.services.values())
++            or self._installation_run is not None
++        ):
+             raise SupervisorError("live children still owned")
+         if self._helper_barrier is not None:
+             self._helper_barrier.close()

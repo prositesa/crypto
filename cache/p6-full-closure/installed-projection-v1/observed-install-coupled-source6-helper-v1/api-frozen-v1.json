@@ -1,39 +1,52 @@
 {
-  "format": "p6.source6.image-kernel-coordinator-api.v1",
   "claim": "141d77882 / observed-install-coupled-ownership-v1 SHA201d74fb11d088ef17200efc4fb755e1dc423ae44a1a317fa0f1cd8d943f9ed0",
-  "mutual_ack": "ROOT acknowledged names/signatures, track_pidfd mechanics, fixed Root CLI/memfd/markers/read API before dependent wiring. PROFILE_HELD explicitly globally HELD even authenticated COMPLETE; no helper enum expansion.",
+  "confirmed_lifecycle": "Pending owned operation holds NEW consumers until raw0+EOF+independent accept. Row expiry or unknown attempt holds NEW admission, never kills healthy existing consumer/activeCLI just to obtain VERSION. Actual helper loss or owner.check COMMON native source/release/helper/clock failure invalidates first and uses existing bounded all cleanup. No new public file/status/Ready authority.",
+  "coordinator": {
+    "coordinate_installed": "(trusted_release,*,generation_mono_ns:int,retained:bytes|None=None,due:tuple[str,...]|None=None,deadline_mono_ns:int|None=None)->Path; Root-only actual native state. Deadline may only narrow start+protected age; default due derived from actual signed profiles/retained timestamps.",
+    "empty": "brain-installed-empty-v1\\n only genuinely all-clean no qualified new rows, no publication; owner may retain same actual generation held still-fresh rows, otherwise lease(b'',()) no admission. Unknown failure never emits empty/success marker.",
+    "legacy": "coordinate(trusted_release,selections) and original all-requested/model validation AST stay exact.",
+    "read_installed_projection": "(trusted_release,*,generation_mono_ns:int,started_mono_ns:int,retained:bytes|None=None,expected_sha256:str|None=None)->tuple[bytes,tuple[tuple[str,int],...]]; reads actual fixed protected path, current receipt/table/profile/native boot/domain/age, exact retained/new measurement provenance. Bounded parent reader is NOT signature/installer authority; actual Image owner must hold genuine verifier-backed immutable source/release/native anchors. It never calls full installer from Kernel poll.",
+    "success": "brain-installed-v1 <lowercase64hex SHA256(actual protected projection bytes)>\\n then EOF and actual native rawstatus0. Parent independently reads and validates fixed projection; marker/exit alone cannot admit."
+  },
+  "format": "p6.source6.image-kernel-coordinator-api.v1",
   "kernel": {
     "HelperGeneration": "frozen(child:Child,endpoint_fd:int,endpoint_identity:tuple[int,...],ready_mono_ns:int) built only from accepted actual barrier native handles",
     "InstallationLease": "frozen(data:bytes,providers:tuple[tuple[str,int],...]); tuple provider/measured_mono_ns. Exactly b''+() means no admission/UNKNOWN; nonempty byte/provider pairs require actual owner independent protected read. No verified/ready boolean.",
     "InstallationOwner": "positive immutable timing attrs observation_max_age_ms/version_timeout_ms/version_frame_timeout_ms/version_cleanup_timeout_ms/helper_cleanup_timeout_ms; start(generation,retained,now)->Child; accept(generation,retained,started,receipt,now)->InstallationLease; check(generation,lease,now)->None-or-raise. Kernel separately requires actual raw waitstatus0+EOF and owned native Child/pidfd; sole P_ALL reaper, no waiter in Image owner.",
+    "check_meaning": "COMMON immutable verifier-backed native anchors only, never mere row age or equality to prior-publication bytes during own renewal. Source/helper common failure raises same-loaded kernel.SupervisorError/native OSError; unexpected implementation defects are not swallowed.",
+    "constructor_keyword": "installation_owner; None is HELD for brain consumers, unchanged ordinary VPS/Core/SSH defaults",
     "spawn": "_fork_exec(...,ready_fd=None,track_pidfd=False); concrete Image observer start requests track_pidfd=True. Existing defaults/FD3/FD4 service shapes unchanged."
   },
+  "mutual_ack": "ROOT acknowledged names/signatures, track_pidfd mechanics, fixed Root CLI/memfd/markers/read API before dependent wiring. PROFILE_HELD explicitly globally HELD even authenticated COMPLETE; no helper enum expansion.",
+  "operational_receipt": {
+    "global": "PROFILE_HELD (even authenticated COMPLETE), authentication/transport/clock/source/release/custody/unknown cleanup or receipt/proof loss. No new helper wire enums.",
+    "guard": "Real EXITED/rawterminal/COMPLETE/EOF; parse/mismatch only after actual exited0/COMPLETE/EOF. Exact primitive types. No generic VERSION_MEDIATOR_FAILED/exception text/own childexit1/ECHILD success.",
+    "row_codes": [
+      "CLI_EXIT_NONZERO",
+      "CLI_VERSION_UNOBSERVED",
+      "CLI_VERSION_MISMATCH"
+    ],
+    "type": "stable supervisor_image.VersionOperationalError(code,wait_status,cleanup='COMPLETE') translated by Root Image from actual mediator closed receipt"
+  },
   "root_context": {
-    "argv": ["/usr/local/bin/python3", "-I", "-B", "/usr/local/lib/trader-vps/brain_startup_coordinator.py", "--coordinate-installed"],
-    "fd": 3,
-    "purpose": "This internal Root operation receives only sealed anonymous context memfd, never vault/socket/account data. Existing service FD3 behavior unchanged; no other inherited Root FDs reach coordinator/mediator.",
+    "argv": [
+      "/usr/local/bin/python3",
+      "-I",
+      "-B",
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+      "--coordinate-installed"
+    ],
     "binary": "!QQQI generation_ready_mono_ns,operation_started_mono_ns,absolute_work_deadline_mono_ns,retained_length then exact0..65536 retained bytes",
     "cap": 65564,
-    "custody": "actual Root0:0 regular mode0600/nlink0, exact fd length/identity excluding only atime, F_GET_SEALS WRITE|GROW|SHRINK|SEAL; CLOEXEC set immediately. FD/context is owned and closed; no caller PID/UID/path/model/environment/trust field."
-  },
-  "coordinator": {
-    "coordinate_installed": "(trusted_release,*,generation_mono_ns:int,retained:bytes|None=None,due:tuple[str,...]|None=None,deadline_mono_ns:int|None=None)->Path; Root-only actual native state. Deadline may only narrow start+protected age; default due derived from actual signed profiles/retained timestamps.",
-    "read_installed_projection": "(trusted_release,*,generation_mono_ns:int,started_mono_ns:int,retained:bytes|None=None,expected_sha256:str|None=None)->tuple[bytes,tuple[tuple[str,int],...]]; reads actual fixed protected path, current receipt/table/profile/native boot/domain/age, exact retained/new measurement provenance. Bounded parent reader is NOT signature/installer authority; actual Image owner must hold genuine verifier-backed immutable source/release/native anchors. It never calls full installer from Kernel poll.",
-    "success": "brain-installed-v1 <lowercase64hex SHA256(actual protected projection bytes)>\\n then EOF and actual native rawstatus0. Parent independently reads and validates fixed projection; marker/exit alone cannot admit.",
-    "empty": "brain-installed-empty-v1\\n only genuinely all-clean no qualified new rows, no publication; owner may retain same actual generation held still-fresh rows, otherwise lease(b'',()) no admission. Unknown failure never emits empty/success marker.",
-    "legacy": "coordinate(trusted_release,selections) and original all-requested/model validation AST stay exact."
-  },
-  "operational_receipt": {
-    "type": "stable supervisor_image.VersionOperationalError(code,wait_status,cleanup='COMPLETE') translated by Root Image from actual mediator closed receipt",
-    "row_codes": ["CLI_EXIT_NONZERO", "CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"],
-    "guard": "Real EXITED/rawterminal/COMPLETE/EOF; parse/mismatch only after actual exited0/COMPLETE/EOF. Exact primitive types. No generic VERSION_MEDIATOR_FAILED/exception text/own childexit1/ECHILD success.",
-    "global": "PROFILE_HELD (even authenticated COMPLETE), authentication/transport/clock/source/release/custody/unknown cleanup or receipt/proof loss. No new helper wire enums."
+    "custody": "actual Root0:0 regular mode0600/nlink0, exact fd length/identity excluding only atime, F_GET_SEALS WRITE|GROW|SHRINK|SEAL; CLOEXEC set immediately. FD/context is owned and closed; no caller PID/UID/path/model/environment/trust field.",
+    "fd": 3,
+    "purpose": "This internal Root operation receives only sealed anonymous context memfd, never vault/socket/account data. Existing service FD3 behavior unchanged; no other inherited Root FDs reach coordinator/mediator."
   },
   "timing": {
+    "cleanup": "existing protected helper cleanup120000 and existing C9 stop window, never timeout-as-cleanup",
+    "expiry": "Gates NEW admission; never kill healthy existing consumer/active call/login just to obtain VERSION. Stop all only actual helper/common trust teardown. No timestamp rewrite or arbitrary old file adoption.",
     "renew_lead_ms": "max(1,min(age//2,timeout+frame+cleanup)) current135000",
     "retry_ms": "min(CONFIG_RETRY*1000,frame) current5000",
-    "work": "start+actual protected observation_max_age_ms current300000; only narrowing",
-    "cleanup": "existing protected helper cleanup120000 and existing C9 stop window, never timeout-as-cleanup",
-    "expiry": "Gates NEW admission; never kill healthy existing consumer/active call/login just to obtain VERSION. Stop all only actual helper/common trust teardown. No timestamp rewrite or arbitrary old file adoption."
+    "work": "start+actual protected observation_max_age_ms current300000; only narrowing"
   }
 }

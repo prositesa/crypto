@@ -18,24 +18,39 @@ from pathlib import Path
 import pytest
 
 from tests.safebox import guard_support as gs
+from tests.safebox.allowlist_samples import enabled_kraken
 from tests.safebox.gate.fakes import Events, FakeClock, known_clocks, make_gate, own_id
 from tests.safebox.gate.fakes import write_request as gate_request
 from tests.safebox.guard import support
 from tests.safebox.guard.fakes import U8_TEST_CODE, FakeExchange, FakeGuardReader
-from trader_safebox import wire
+from trader_safebox import venues, wire
 from trader_safebox.gate.journal import WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import ProtectError, protect
 from trader_safebox.gate.verbs import ReplaceStop
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.backstops import (
+    Action,
     Answer,
+    Attribution,
     B1Engine,
     B2Flatten,
+    Backstop,
+    Form,
     MemoryStars,
     ProtectionLocks,
     SqliteStars,
+    Trigger,
 )
-from trader_safebox.guard.shell import ANSWER_CODES, BackstopWriter, GuardProtectSteps, GuardShell
+from trader_safebox.guard.money import Side
+from trader_safebox.guard.rules import Role
+from trader_safebox.guard.shell import (
+    ANSWER_CODES,
+    BackstopWriter,
+    GuardProtectSteps,
+    GuardShell,
+    backstop_request,
+    mint_client_id,
+)
 from trader_safebox.guard.view import GuardLane, ReadKind, ReadSchedule
 from trader_safebox.wire import GateEffect, GateOutcomeKind, Venue
 
@@ -183,7 +198,6 @@ def test_sboxs_own_user_stream_feeds_the_event_view() -> None:
     w.rig.fakes[BN].open(SYM, "0.5", "100", leverage=10, liq="90")  # the fill on the venue
     item = w.rig.runtime.venues[BN]
     cid = "entL01" + "J" * 26
-    from trader_safebox.guard.money import Side  # noqa: PLC0415
     from trader_safebox.guard.rules import Pending  # noqa: PLC0415
 
     item.entry_signed(cid, Pending(symbol=SYM, side=Side.LONG, pool_id="BINANCE.USDT",
@@ -463,3 +477,49 @@ def test_listen_after_protect_stands_down_when_a_stop_already_covers(tmp_path: P
 def test_effect_names_stay_the_wire_names() -> None:
     assert GateEffect.RISK_REDUCING.value == "RISK_REDUCING"
     assert gs.SYMBOL == SYM
+
+
+# --- every venue's backstop forms build through the real allow-list (role client ids) ------------
+
+FORMS_BY_VENUE = [
+    (Venue.BINANCE, "BTCUSDT"),
+    (Venue.BINANCE, "BTCUSD_PERP"),
+    (Venue.BYBIT, "BTCUSDT"),
+    (Venue.OKX, "BTC-USDT-SWAP"),
+]
+
+
+@pytest.mark.parametrize(("venue", "symbol"), FORMS_BY_VENUE)
+def test_every_backstop_form_is_an_allow_listed_guard_row(venue: Venue, symbol: str) -> None:
+    forms = [(Form.STOP_QUANTITY, Role.GPS), (Form.CLOSE_IOC, Role.GFL),
+             (Form.CLOSE_MARKET, Role.GFL)]  # fmt: skip
+    if venue is Venue.BINANCE:
+        forms.append((Form.STOP_CLOSE_POSITION, Role.GPS))
+    for form, role in forms:
+        action = Action(
+            backstop=Backstop.B1, trigger=Trigger.B1_A, role=role, venue=venue, symbol=symbol,
+            closes=Side.LONG, form=form,
+            qty=None if form is Form.STOP_CLOSE_POSITION else D(2),
+            price=None if form is Form.CLOSE_MARKET else D(59000),
+            attribution=Attribution.S1,
+        )  # fmt: skip
+        cid = mint_client_id(role.value.lower())
+        segment, row, params = backstop_request(action, cid)
+        canonical = venues.build(venue, segment, row, params, minter=venues.Minter.GUARD)
+        assert canonical.row_id == row
+        assert params.get("reduceOnly") == "true" or params.get("closePosition") == "true"
+        with pytest.raises(venues.AllowlistRefusedError):  # core may never mint a guard role
+            venues.build(venue, segment, row, params, minter=venues.Minter.CORE)
+
+
+def test_kraken_backstop_forms_wait_for_kr15_like_every_kraken_write() -> None:
+    action = Action(
+        backstop=Backstop.B1, trigger=Trigger.B1_A, role=Role.GPS, venue=Venue.KRAKEN,
+        symbol="PF_XBTUSD", closes=Side.LONG, form=Form.STOP_QUANTITY, qty=D(1),
+        price=D(59000), attribution=Attribution.S1,
+    )  # fmt: skip
+    segment, row, params = backstop_request(action, "gpsL01" + "K" * 26)
+    with pytest.raises(venues.AllowlistRefusedError):  # the shipped table keeps KR-W1 off
+        venues.build(Venue.KRAKEN, segment, row, params, minter=venues.Minter.GUARD)
+    built = enabled_kraken().build(segment, row, params, minter=venues.Minter.GUARD)
+    assert built.row_id == row  # the form KR15 will switch on

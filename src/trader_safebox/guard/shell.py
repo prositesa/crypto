@@ -480,6 +480,7 @@ def _bybit_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:
         "category": "linear", "symbol": action.symbol,
         "side": _closing_side(action, Venue.BYBIT), "qty": _number(action.qty),
         "reduceOnly": "true", "orderLinkId": cid, "positionIdx": "0",
+        "smpType": "CancelTaker",
     }  # fmt: skip
     if action.form is Form.STOP_QUANTITY:
         params |= {
@@ -506,8 +507,11 @@ def _okx_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:
             "slOrdPx": "-1", "slTriggerPxType": "mark",
         }  # fmt: skip
     if action.form is Form.CLOSE_IOC:
-        return "OK-ORDER", base | {"ordType": "ioc", "px": _number(action.price), "clOrdId": cid}
-    return "OK-ORDER", base | {"ordType": "market", "clOrdId": cid}
+        return "OK-ORDER", base | {
+            "ordType": "ioc", "px": _number(action.price), "clOrdId": cid,
+            "stpMode": "cancel_taker",
+        }  # fmt: skip
+    return "OK-ORDER", base | {"ordType": "market", "clOrdId": cid, "stpMode": "cancel_taker"}
 
 
 def _kraken_row(action: Action, cid: str) -> tuple[str, dict[str, str]]:

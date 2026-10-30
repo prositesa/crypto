@@ -96,10 +96,14 @@ passing architecture cases are input-qualified retained evidence, not a new1235-
 The qualifier/tests remain byte-exact1c672, retaining qualified x86B50, routerB50 and the
 actual Google artifact result. Final integrated review on09a is **CLOSED0**.
 
-**Authoritative gate P8-ARTIFACT-GATE-09a: RUNNING**, not a passing result or merge readiness.
+**Historical gate P8-ARTIFACT-GATE-09a: INTERRUPTED/SUPERSEDED**, never a passing result or merge readiness; see the confirmed later concern below.
 PR53 remains DRAFT until the complete gate and final source checks finish. Whole Phase8
 runtime, pin migration, release/deployment and formal acceptance remain OPEN.
 
 ### New concrete parser concern during gate
 
 A development diagnostic on frozen09a found that a JSON integer with5000digits, within the64KiB manifest cap, raises Python's integer-conversion ValueError outside the closed diagnostic. This is not a request to raise that limit. A regression is added before repair; native Linux confirmation is pending. Gate09a remains on its original source and cannot qualify this new concern or any later repair.
+
+### Current JSON repair checkpoint
+
+Frozen bac286a03 confirmed the new concern on native Linux: **1 failed + 6 passed**, rawa9534ec0, all identities held. Gate09a was stopped only for its two verified own frozen-source containers; its tools and partial logs remain preserved and no GREEN is claimed. The repair retains explicit custom JSON refusals and routes generic ValueError to MANIFEST_JSON; no size or integer-conversion limit is raised. Static checks/AST pass; repaired51 native x86/router, actual vendor requalification, final review delta and a fresh complete gate are pending.

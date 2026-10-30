@@ -18,6 +18,7 @@ listed name is cut to ``MALFORMED_NAME_MAX_CHARS``: a response head may carry a 
 """
 
 import re
+from collections.abc import Iterable
 from types import MappingProxyType
 from typing import Final
 
@@ -43,11 +44,35 @@ _KIND_BY_NAME: Final = MappingProxyType(
 )
 
 
+RETRY_AFTER_MAX_DIGITS: Final = 9
+"""``Retry-After`` is read only as plain seconds of at most this many digits."""
+
+
 def extract_rate_limit_headers(response: HttpResponse) -> RateLimitHeaders:
     """Read the ``X-MBX-USED-WEIGHT-*`` and ``X-MBX-ORDER-COUNT-*`` headers of ``response``."""
+    return rate_limit_headers_from_pairs(response.headers)
+
+
+def retry_after_from_pairs(pairs: Iterable[tuple[str, str]]) -> int | None:
+    """The ``Retry-After`` seconds of a header list (the gate's SENT rate headers), or None.
+
+    Only plain ASCII digits are read; anything else is None, never a guessed wait.
+    """
+    for name, raw in pairs:
+        if type(name) is not str or type(raw) is not str or name.lower() != "retry-after":
+            continue
+        text = raw.strip()
+        if text.isascii() and text.isdigit() and len(text) <= RETRY_AFTER_MAX_DIGITS:
+            return int(text)
+        return None
+    return None
+
+
+def rate_limit_headers_from_pairs(pairs: Iterable[tuple[str, str]]) -> RateLimitHeaders:
+    """The same reading over plain (name, value) pairs, e.g. a gate SENT answer's headers."""
     readings: list[RateLimitReading] = []
     malformed: list[str] = []
-    for name, raw in response.headers:
+    for name, raw in pairs:
         match = _PATTERN.match(name)
         if match is None:
             continue

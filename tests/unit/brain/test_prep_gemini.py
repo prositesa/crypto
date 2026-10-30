@@ -112,7 +112,7 @@ def test_disabled_auto_update_is_explicit(env: dict[str, str]) -> None:
     assert prep.environment_refusal(env) == "auto_update_not_disabled"
 
 
-@pytest.mark.parametrize("uid", [-1, True])
+@pytest.mark.parametrize("uid", [-1, 0, True])
 def test_invalid_identity_refuses_before_filesystem(
     monkeypatch: pytest.MonkeyPatch, uid: int
 ) -> None:

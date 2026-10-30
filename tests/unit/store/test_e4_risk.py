@@ -121,6 +121,32 @@ def test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones(
     assert plain_object(repository.observation(original.book))["ledger_revision"] == ledger.revision
 
 
+def test_native_reservation_ledger_stale_writer_loses_whole_book_cas(owner: WriterThread) -> None:
+    """A valid successor built by a writer that read an older ledger is refused, not merged."""
+    original = make_reservation(book=RiskBook.LIVE)
+    other = make_reservation(book=RiskBook.LIVE, reservation_id="rsv-2")
+    venue = RiskScope.of_venue(VenueId.BINANCE)
+    empty = empty_ledger(original.book)
+    repository = ReservationRepository(owner)
+    repository.keep(empty, expected_revision=None)
+    first = reserve(empty, ReservationSpec(original, venue)).ledger
+    assert first.revision == 1
+    repository.keep(first, expected_revision=0)
+    second = reserve(first, ReservationSpec(other, venue)).ledger
+    assert second.revision == 2
+    before = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
+    with pytest.raises(RepositoryConflictError, match=r"^RESERVATION_LEDGER_CAS_LOST$"):
+        repository.keep(second, expected_revision=0)
+    assert plain_object(repository.observation(original.book))["ledger_revision"] == 1
+    assert owner.call(lambda writer: AuditLog(writer, owner.clock).verify()) == before
+    assert (
+        owner.call(lambda writer: load_row(writer, RiskReservationRow, ("rsv-2",), owner.clock))
+        is None
+    )
+    repository.keep(second, expected_revision=1)
+    assert plain_object(repository.observation(original.book))["ledger_revision"] == 2
+
+
 @pytest.mark.parametrize(
     ("value", "expected"),
     [(Fraction(1, 8), Decimal("0.125")), (Fraction(1, 5), Decimal("0.2")), (Fraction(1, 3), None)],

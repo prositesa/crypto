@@ -30,6 +30,7 @@ from trader_domain.exec_journal import note_payload
 from trader_domain.exec_machine import (
     EffectKind,
     EvidenceSource,
+    LocalEvidence,
     OrderEffect,
     OrderEvidence,
     OrderRecord,
@@ -37,6 +38,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_publication import (
+    NEVER_SENT_ACTIONS,
     FillDisposition,
     FillPublicationData,
     OrderOutcomeData,
@@ -47,6 +49,7 @@ from trader_domain.exec_publication import (
     _issue_prepared_fill,
     _issue_prepared_order_outcome,
 )
+from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
 from trader_domain.risk_reservations import (
@@ -278,6 +281,14 @@ class OMS:
         )
         insert_pending(writer, fill_row, fill_sequence)
         replace_pending(writer, row, previous, self._owner.clock, context, "OMS_ORDER_FILLED")
+        if request.updated.state is OrderState.FILLED:
+            self._journal.close_pending(
+                writer,
+                request.key,
+                state="OUTCOME",
+                outcome_class=None,
+                exchange_id=request.updated.order_id,
+            )
         keep_pending(writer, self._owner, ledger, snapshot.revision)
         outbox_pending(
             writer,
@@ -493,16 +504,25 @@ class OMS:
         return operation(write)
 
     def prepare_order_outcome(
-        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
+        self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
     ) -> PreparedOrderOutcome:
-        """Read native terminal/UNKNOWN facts; unseen fills need their actual producer."""
+        """Read native terminal/UNKNOWN facts; unseen fills need their actual producer.
+
+        A LocalEvidence NOT_SENT or RESTART_NO_TX2 on a CREATED order is O2: the order ends
+        REJECTED(NOT_SENT), its dispatch row closes NOT_SENT and the whole reservation is
+        released in the same FULL financial transaction.
+        """
         self.verify_native_owner()
         if (
             type(key) is not DispatchKey
             or type(order) is not OrderRecord
-            or type(evidence) is not OrderEvidence
+            or type(evidence) not in {OrderEvidence, LocalEvidence}
         ):
             raise TypeError("native dispatch, order and evidence values required")
+        if type(evidence) is LocalEvidence and (
+            evidence.action not in NEVER_SENT_ACTIONS or order.state is not OrderState.CREATED
+        ):
+            raise OmsEffectError(())
         updated, effects = apply_evidence(order, evidence)
         kind = _order_outcome_kind(updated, effects)
         encoded = note_payload(key, evidence)
@@ -640,6 +660,7 @@ class OMS:
         replace_pending(
             writer, row, previous, self._owner.clock, context, "OMS_ORDER_OUTCOME_STATE"
         )
+        _close_dispatch(self._journal, writer, data.key, data.evidence, updated, data.kind)
         keep_pending(writer, self._owner, step.ledger, ledger.revision)
         payload = {
             "dispatch_key": key_text(data.key),
@@ -696,6 +717,36 @@ class OMS:
         if row is None or not _identity(row, order, key):
             raise OmsConflictError("OMS_ORDER_NOT_FOUND_OR_FOREIGN")
         return row
+
+
+def _close_dispatch(
+    journal: DbJournal,
+    writer: WriterConnection,
+    key: DispatchKey,
+    evidence: OrderEvidence | LocalEvidence,
+    order: OrderRecord,
+    kind: OrderOutcomeKind,
+) -> None:
+    """Close the dispatch row with its order's terminal outcome; UNKNOWN keeps it SENT."""
+    if kind is OrderOutcomeKind.UNKNOWN:
+        return
+    if type(evidence) is LocalEvidence:
+        journal.close_pending(
+            writer,
+            key,
+            state="NOT_SENT",
+            outcome_class=OutcomeClass.NOT_SENT.value,
+            exchange_id=None,
+        )
+        return
+    result = evidence.result if type(evidence) is OrderEvidence else None
+    journal.close_pending(
+        writer,
+        key,
+        state="OUTCOME",
+        outcome_class=None if result is None else result.outcome.outcome_class.value,
+        exchange_id=order.order_id,
+    )
 
 
 def _identity(row: OrderRow, order: OrderRecord, key: DispatchKey) -> bool:

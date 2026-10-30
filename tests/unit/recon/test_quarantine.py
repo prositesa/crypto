@@ -160,6 +160,10 @@ def test_q05_requires_fresh_quick_and_caps_late_fill_close_to_actual_position() 
     result = recon.quarantine_pre_entry(q, replace(read, segments=(p, read.segments[1])))
     assert not result.entries_allowed
     assert result.excess_quantity == D("0.5")
+    # N12/RC-O11: the excess becomes the same reduce-only close of exactly that quantity.
+    assert result.actions == (
+        recon.RepairAction(recon.RepairKind.REDUCE_EXCESS, native.scope(), f.KEY, None, D("0.5")),
+    )
 
 
 def test_history_window_and_fill_cursor_cannot_be_invented_or_partial() -> None:
@@ -190,6 +194,9 @@ def test_q05_late_fill_does_not_close_preexisting_position_quantity() -> None:
     result = recon.quarantine_pre_entry(q, replace(read, segments=(p, read.segments[1])))
     assert result.excess_quantity == D("0.5")
     assert not result.entries_allowed
+    assert [(a.kind, a.quantity) for a in result.actions] == [
+        (recon.RepairKind.REDUCE_EXCESS, D("0.5"))
+    ]
 
 
 def test_q05_duplicate_fill_ids_never_authorize_an_excess_close() -> None:
@@ -203,3 +210,18 @@ def test_q05_duplicate_fill_ids_never_authorize_an_excess_close() -> None:
     result = recon.quarantine_pre_entry(q, replace(read, segments=(p, read.segments[1])))
     assert result.excess_quantity is None
     assert not result.entries_allowed
+    assert result.actions == ()
+
+
+def test_q05_late_fill_that_would_flip_or_add_nothing_closes_nothing() -> None:
+    q = replace(quarantine(), state=recon.QuarantineState.RELEASED, last_observed_mono_ns=60 * f.NS)
+    read = clear_read(62 * f.NS)
+    for position in (f.held(signed_quantity=D(-1)), f.held(signed_quantity=D(0))):
+        p = replace(
+            read.segments[0],
+            positions=f.capture((position,), at=62 * f.NS),
+            fills=f.capture((f.fill(),), at=62 * f.NS),
+        )
+        result = recon.quarantine_pre_entry(q, replace(read, segments=(p, read.segments[1])))
+        assert not result.entries_allowed
+        assert result.actions == ()

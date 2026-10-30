@@ -11,6 +11,7 @@ from trader.bus.outbox import Bus
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
+from trader.store.repos.base import RepositoryConflictError
 from trader.store.repos.events import OutboxEvent
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.clock import ManualClock
@@ -148,3 +149,26 @@ def test_recursive_delivery_refuses_without_deadlock_or_cursor_loss(
     assert bus.deliver(consume, limit=10) == tuple(seen)
     assert len(seen) == 2
     assert runtime.outbox.cursor("recursive") == (2, 2)
+
+
+def test_a_sequence_gap_is_never_delivered_or_acknowledged(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A missing outbox row (a read that skips after+1) stops delivery before any consumer
+    call or cursor move (mutation M20)."""
+    outbox = runtime.outbox  # The runtime property returns a fresh native Outbox each time.
+    events = outbox.read(after=0, limit=10)
+    assert len(events) == 2
+    original = outbox.read
+
+    def gapped(*, after: int, limit: int) -> tuple[OutboxEvent, ...]:
+        rows = original(after=after, limit=limit)
+        return tuple(event for event in rows if event.sequence != after + 1)
+
+    monkeypatch.setattr(outbox, "read", gapped)
+    assert [event.sequence for event in outbox.read(after=0, limit=10)] == [2]
+    seen: list[OutboxEvent] = []
+    with pytest.raises(RepositoryConflictError, match="OUTBOX_DELIVERY_SEQUENCE_GAP"):
+        Bus(outbox, "gap").deliver(seen.append, limit=10)
+    assert seen == []
+    assert runtime.outbox.cursor("gap") is None

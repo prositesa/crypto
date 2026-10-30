@@ -18,6 +18,7 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from deploy.router import brain_release as release_owner
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
 from scripts import container_checks as checks
@@ -326,3 +327,18 @@ def test_core_refuses_a_symlink_in_place_of_its_shared_brain_link(
     monkeypatch.setattr(image, "CORE_BRAIN_LINK", link)
     with pytest.raises(image.ImageError, match="Core brain link"):
         image.core_groups()
+
+
+@pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "a" * 64, "1" * 64])
+def test_brain_release_data_preserves_actual_loader_slot_grammar(sv: str) -> None:
+    """Producer grammar DATA only; a constructed record never verifies an export."""
+    assert release_owner._VERSION.fullmatch(sv) is not None
+    result = image.BrainRelease(Path("/opt/brain-sb") / sv, sv, 1, "a" * 64, "b" * 64)
+    assert result.sv == sv
+
+
+@pytest.mark.parametrize("sv", ["../escape", "nested/slot", "space slot", "1" * 65, ""])
+def test_brain_release_data_refuses_slots_the_actual_loader_refuses(sv: str) -> None:
+    assert release_owner._VERSION.fullmatch(sv) is None
+    with pytest.raises(image.ImageError):
+        image.BrainRelease(Path("/opt/brain-sb") / sv, sv, 1, "a" * 64, "b" * 64)

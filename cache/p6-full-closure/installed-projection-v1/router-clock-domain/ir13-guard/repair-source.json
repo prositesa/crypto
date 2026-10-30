@@ -1,0 +1,19 @@
+{
+  "owner": "ROOT",
+  "source": {
+    "src/trader/sys/service/brain_installation.py": {
+      "before": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+      "after": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
+      "entire_AST_exact_after_only_adding_ns_O_PATH": true
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "before": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+      "after": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "entire_AST_exact_after_only_adding_ns_O_PATH": true
+    }
+  },
+  "test_sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
+  "only_change": "actual namespace directory adds O_PATH; unchanged openat2/fstatfs/mount/path/clock/protection checks; no fallback",
+  "native": "UNRUN",
+  "original_RED": "15fc85dd6a80dee26d051e6356b3b0e9d9f695b344c70bd11261243cfe16e74a"
+}

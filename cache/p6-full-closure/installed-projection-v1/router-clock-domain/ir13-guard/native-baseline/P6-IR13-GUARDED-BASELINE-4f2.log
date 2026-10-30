@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain __
+
+    def test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain() -> None:
+        assert sys.platform == "linux"
+        assert os.getuid() != 0, "run this control as an actual nonroot UID"
+        assert os.geteuid() != 0, "run this control as an actual nonroot UID"
+        parent_before = _protections()
+        try:
+            report = _isolated_report()
+        finally:
+            assert _protections() == parent_before, "child guard changed the pytest parent"
+        # Keep the real, bounded kernel observations visible in baseline failure output.
+        sys.stdout.write(json.dumps(report, ensure_ascii=True, sort_keys=True) + "\n")
+        assert "child_failure" not in report, report
+        assert report["uid"] == os.getuid(), report
+        assert report["euid"] == os.geteuid(), report
+        before = report["before"]
+        assert isinstance(before, dict), report
+        measured = before["core"]
+        assert isinstance(measured, dict), report
+        assert isinstance(measured.get("domain"), str), report
+        assert before["image"] == measured, report
+        expected_protection = {"dumpable": 0, "umask": 0o077, "core": [0, 0]}
+        assert report["protected"] == report["protected_after"] == expected_protection, report
+        assert report["namespace_directory"] == {
+            "owner": 0,
+            "mode": 0o511,
+            "readonly_errno": errno.EACCES,
+        }, report
+        # Positive requirement: the unchanged native guard must not make either
+        # production clock reader HELD. The pre-repair source fails at this assertion.
+>       assert report["after"] == {"core": measured, "image": measured}, report
+E       AssertionError: {'after': {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}}, 'before': {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}, 'euid': 1000, 'namespace_directory': {'mode': 329, 'owner': 0, 'readonly_errno': 13}, ...}
+E       assert {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}} == {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}
+E         
+E         Differing items:
+E         {'core': {'refused': 'InstallationUnavailableError'}} != {'core': {'domain': 'time:[4026532529]'}}
+E         {'image': {'refused': 'InstallationHeldError'}} != {'image': {'domain': 'time:[4026532529]'}}
+E         
+E         Full diff:
+E           {
+E               'core': {
+E         -         'domain': 'time:[4026532529]',
+E         +         'refused': 'InstallationUnavailableError',
+E               },
+E               'image': {
+E         -         'domain': 'time:[4026532529]',
+E         +         'refused': 'InstallationHeldError',
+E               },
+E           }
+
+tests/unit/service/test_brain_guarded_clock.py:180: AssertionError
+----------------------------- Captured stdout call -----------------------------
+{"after": {"core": {"refused": "InstallationUnavailableError"}, "image": {"refused": "InstallationHeldError"}}, "before": {"core": {"domain": "time:[4026532529]"}, "image": {"domain": "time:[4026532529]"}}, "euid": 1000, "namespace_directory": {"mode": 329, "owner": 0, "readonly_errno": 13}, "protected": {"core": [0, 0], "dumpable": 0, "umask": 63}, "protected_after": {"core": [0, 0], "dumpable": 0, "umask": 63}, "uid": 1000}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain
+1 failed in 1.00s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T14:00:07.829810+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92204, "steps": {"snapshot": {"exit": 0, "seconds": 22.8, "tail": "{\"files\": 1950, \"directories\": 174, \"skipped\": 0}", "files": 1950, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain", "kind": "failed", "fingerprint": "f102dde9331b2aa0958f7246da5e6a0d0804ff955367bb86b8a10ed6cf851e39", "lines": ["E       AssertionError: {'after': {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}}, 'before': {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}, 'euid': 1000, 'namespace_directory': {'mode': 329, 'owner': 0, 'readonly_errno': 13}, ...}", "E       assert {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}} == {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}", "E", "E         Differing items:", "E         {'core': {'refused': 'InstallationUnavailableError'}} != {'core': {'domain': 'time:[4026532529]'}}", "E         {'image': {'refused': 'InstallationHeldError'}} != {'image': {'domain': 'time:[4026532529]'}}", "E", "E         Full diff:", "E           {", "E               'core': {", "E         -         'domain': 'time:[4026532529]',", "E         +         'refused': 'InstallationUnavailableError',", "E               },", "E               'image': {", "E         -         'domain': 'time:[4026532529]',", "E         +         'refused': 'InstallationHeldError',", "E               },", "E           }"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain
+RED P6-IR13-GUARDED-BASELINE-4f2: pytest-B: 3 finding(s)

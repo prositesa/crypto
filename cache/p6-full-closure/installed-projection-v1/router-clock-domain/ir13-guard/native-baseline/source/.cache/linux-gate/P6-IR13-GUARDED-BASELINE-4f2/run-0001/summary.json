@@ -1,0 +1,69 @@
+{
+ "label": "P6-IR13-GUARDED-BASELINE-4f2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain"
+ ],
+ "started_utc": "2026-10-30T14:00:07.829810+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92204,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.8,
+   "tail": "{\"files\": 1950, \"directories\": 174, \"skipped\": 0}",
+   "files": 1950,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain",
+      "kind": "failed",
+      "fingerprint": "f102dde9331b2aa0958f7246da5e6a0d0804ff955367bb86b8a10ed6cf851e39",
+      "lines": [
+       "E       AssertionError: {'after': {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}}, 'before': {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}, 'euid': 1000, 'namespace_directory': {'mode': 329, 'owner': 0, 'readonly_errno': 13}, ...}",
+       "E       assert {'core': {'refused': 'InstallationUnavailableError'}, 'image': {'refused': 'InstallationHeldError'}} == {'core': {'domain': 'time:[4026532529]'}, 'image': {'domain': 'time:[4026532529]'}}",
+       "E",
+       "E         Differing items:",
+       "E         {'core': {'refused': 'InstallationUnavailableError'}} != {'core': {'domain': 'time:[4026532529]'}}",
+       "E         {'image': {'refused': 'InstallationHeldError'}} != {'image': {'domain': 'time:[4026532529]'}}",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'core': {",
+       "E         -         'domain': 'time:[4026532529]',",
+       "E         +         'refused': 'InstallationUnavailableError',",
+       "E               },",
+       "E               'image': {",
+       "E         -         'domain': 'time:[4026532529]',",
+       "E         +         'refused': 'InstallationHeldError',",
+       "E               },",
+       "E           }"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

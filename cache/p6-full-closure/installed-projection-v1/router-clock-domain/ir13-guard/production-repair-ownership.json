@@ -1,0 +1,13 @@
+{
+  "owner": "ROOT01a187fc/win-naji",
+  "paths": [
+    "src/trader/sys/service/brain_installation.py",
+    "deploy/router/brain_startup_coordinator.py"
+  ],
+  "scope": "ONLY _clock_domain ns directory open flags|os.O_PATH; preserve all other functions, constants, process/proc descriptors, guard, custody/openat2/fstatfs/identity/mount/read protections and all test bytes. No fallback.",
+  "before": {
+    "src/trader/sys/service/brain_installation.py": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+    "deploy/router/brain_startup_coordinator.py": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b"
+  },
+  "causal_raw": "15fc85dd6a80dee26d051e6356b3b0e9d9f695b344c70bd11261243cfe16e74a"
+}

@@ -1,0 +1,7 @@
+{
+  "contract": "8dc7c634572614a30df57350c22d0a30dd18e85c4bd0e0900619b191f793f9b4",
+  "closed_list_unchanged": "17 CALL fields and exactly12 LOGIN fields; dispatch word13 was counting error, no missing field.",
+  "LOGIN_staging": "Actual Core signin_start constructs only session_id/account_id and has no pre-R7 expiry; never invent an existing Core LOGIN deadline. Login context is its own finite300000ms engineering staging grant; narrow by any genuine supplied deadline. It never defines/extends CLI/R7 execution/session TTL. CALL still min(actual invocation deadline, issued+300000ms).",
+  "mint_provenance": "Root captures journal.tip immediately before pure _action_target, actual same event loop before append. Optional publisher mint_tip argument must identify verifiedprefix with only journal-owned rollover records before actual signin-admin entry; exact deterministic session derivation. Not a public schema field or approval boolean.",
+  "retirement": "Exact provider/Core-session retirement at cancel/terminal/sessionloss/close; failure latches admissionHELD but must not suppress actual cancel/transport cleanup. No fake successful admin reply."
+}

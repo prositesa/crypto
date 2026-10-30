@@ -1,0 +1,41 @@
+{
+  "all_old_python_test_files_byte_exact": 915,
+  "changed_old_tests": [],
+  "function_ast_sha256": {
+    "_child_report": "f3801e282dd970b0323a94a0866509d319c16633ead98dd12ee2fd3183d2c874",
+    "_isolated_report": "d7169cd42afcee9f18014426a31a964288a9cb509ff76b04a3d33d413b641f76",
+    "_measurement": "6f1a97b163e65a633f12abb6b1eb45ea0af67ee3c5cfce3f718cfd6aa8211dfa",
+    "_namespace_directory": "fd475df44c7e40451a74dee26903c599b6321b7f2a429de0293fa44c4bf38d86",
+    "_protections": "646c671c65f30147e66dba6f766133943bf7d4a78b1fbf51c1ce4137edf1c6db",
+    "_report_child": "86f33cfc3e25aa3f25dbb628ae729efdbb3baa86f187470510292bb422908efa",
+    "test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain": "ad2a2387c72278c40e4fe244a22e0760c591a806baf056a1567933b1b68ca0a4"
+  },
+  "literal_selectors": [
+    "tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain"
+  ],
+  "native_execution": "UNRUN by worker; ROOT must retain actual initial baseline result before any production release",
+  "no_skips_xfails_uid_changes_or_monkeypatch": true,
+  "production_entry_guard_before_app_import": true,
+  "production_sources_byte_exact": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "ast_sha256": "90c3c43f08fa4261cb0c72005ab44bf2391a591b3474b34be09f9cbfbecc9762",
+      "sha256": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b"
+    },
+    "src/trader/admin/vault/process_guard.py": {
+      "ast_sha256": "9f300e3659ac1102178f731e58df86cb37216e2f64e4055206353c1638bb5a37",
+      "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7"
+    },
+    "src/trader/sys/service/__main__.py": {
+      "ast_sha256": "c12cfbd7c720e34529113e1ef88b91453b689f7364a5ef3dfa35a6cfcacad838",
+      "sha256": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66"
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "ast_sha256": "1847a3311e2eddfe2e3701a1382c3724e5ea1fd966a46bb1923ada7e21db0c5a",
+      "sha256": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4"
+    }
+  },
+  "real_guard_call_in_child": true,
+  "reserved_request_absent": true,
+  "test_sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
+  "test_utf8_lf": true
+}

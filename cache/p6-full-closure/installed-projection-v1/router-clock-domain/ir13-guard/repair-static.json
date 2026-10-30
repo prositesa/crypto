@@ -1,0 +1,36 @@
+[
+  {
+    "argv": [
+      "ruff",
+      "check",
+      "src/trader/sys/service/brain_installation.py",
+      "deploy/router/brain_startup_coordinator.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "ruff",
+      "format",
+      "--check",
+      "src/trader/sys/service/brain_installation.py",
+      "deploy/router/brain_startup_coordinator.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "mypy",
+      "--strict",
+      "src/trader/sys/service/brain_installation.py",
+      "deploy/router/brain_startup_coordinator.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 2 source files\n",
+    "stderr": ""
+  }
+]

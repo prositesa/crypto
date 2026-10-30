@@ -1,0 +1,50 @@
+{
+  "original_RED_preserved": true,
+  "qualified": false,
+  "causal_preconditions_all_observed": true,
+  "raw_sha256": "15fc85dd6a80dee26d051e6356b3b0e9d9f695b344c70bd11261243cfe16e74a",
+  "head": "4f231d9e5b02c44435f9c1d684a63bc2e8c6a19b",
+  "archive": "743aa561e9dda8b6a693fd82b1baec7b19718eba1b1e4421b2a2a4766d65ba30",
+  "observed": {
+    "after": {
+      "core": {
+        "refused": "InstallationUnavailableError"
+      },
+      "image": {
+        "refused": "InstallationHeldError"
+      }
+    },
+    "before": {
+      "core": {
+        "domain": "time:[4026532529]"
+      },
+      "image": {
+        "domain": "time:[4026532529]"
+      }
+    },
+    "euid": 1000,
+    "namespace_directory": {
+      "mode": 329,
+      "owner": 0,
+      "readonly_errno": 13
+    },
+    "protected": {
+      "core": [
+        0,
+        0
+      ],
+      "dumpable": 0,
+      "umask": 63
+    },
+    "protected_after": {
+      "core": [
+        0,
+        0
+      ],
+      "dumpable": 0,
+      "umask": 63
+    },
+    "uid": 1000
+  },
+  "no_Core_UID1001_or_target_P0_claim": true
+}

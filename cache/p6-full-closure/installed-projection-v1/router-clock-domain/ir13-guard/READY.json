@@ -1,0 +1,24 @@
+{
+  "all_old_test_files_byte_exact": 915,
+  "bounded_child": "Actual fork via multiprocessing; one ASCII JSON report <=4096 and actual PC_PIPE_BUF; 20s join; timeout SIGKILL and 20s join/reap; only nonblocking parent pipe reads after child exit; child os._exit avoids inherited pytest finalizers; parent protection snapshot unchanged.",
+  "claim": "1d22b25058d006fb00684f28d1e457475525b248",
+  "initial_native_baseline": "UNRUN; ROOT owns execution and disposition",
+  "inputs_proof": "AST-source-proof.json",
+  "no_secret_or_target_claim": "No environment/HOME/key/credential/provider/network access. Public kernel metadata only. No installed-release or target/P0 acceptance claim.",
+  "positive_oracle": "After guard_process(), both actual clock readers must succeed with exactly the pre-guard domain; expected original-source causal failure is final after-domain assertion, only after guards/custody/EACCES preconditions pass.",
+  "preconditions": "Actual nonroot Linux; unguarded native Core/IMAGE measurement succeeds; unchanged real guard; native root:0511 ns directory and O_RDONLY EACCES. No synthetic UID/proc/backend/guard. A precondition failure is unqualified, never accepted HELD.",
+  "remaining": "Preserve actual RED first; production source remains read-only until explicit ROOT release; minimal production repair not included.",
+  "selectors": [
+    "tests/unit/service/test_brain_guarded_clock.py::test_actual_nonroot_guard_preserves_protections_and_core_image_clock_domain"
+  ],
+  "source_pins": {
+    "deploy/router/brain_startup_coordinator.py": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+    "src/trader/sys/service/brain_installation.py": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4"
+  },
+  "static": "Ruff check/format/strict scoped mypy PASS; static initial failures retained; no pytest/native run by worker.",
+  "status": "READY TEST ONLY FROZEN",
+  "test_path": "tests/unit/service/test_brain_guarded_clock.py",
+  "test_sha256": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e"
+}

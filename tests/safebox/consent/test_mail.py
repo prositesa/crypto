@@ -283,11 +283,11 @@ def test_every_mail_goes_to_the_one_recipient_with_the_phrase_first(tmp_path: Pa
     """mutation: a second recipient."""
     with book(tmp_path) as b:
         with_identity(b)
-        b.phrase.set_phrase("قمر فوق الجبل", actor="ROOT_WRAPPER", at_ns=1)
+        b.consent.set_phrase("قمر فوق الجبل", actor="ROOT_WRAPPER")
         b.consent.go_live(peer="sbweb", active=set(), release_sha256="a" * 64)
         b.consent.outbox.submit("CORE_PROMOTION", promotion(), role="core")
-        assert b.mailer.drain() == 3
-        assert [recipients for recipients, _ in b.transport.sent] == [(HIM,)] * 3
+        assert b.mailer.drain() == 4  # the test mail, the phrase receipt, GO LIVE, core
+        assert [recipients for recipients, _ in b.transport.sent] == [(HIM,)] * 4
         for _, rendered in b.transport.sent:
             lines = rendered.body.split("\n")
             assert lines[0] == "قمر فوق الجبل"

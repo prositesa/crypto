@@ -75,6 +75,24 @@ link = "https://172.31.2.2:844/numbers"
 condition = []
 fields = { version = "INT" }
 
+[template.RECEIPT_PHRASE]
+source = "SBOX"
+urgent = false
+subject = "[الصندوق الآمن] إيصال: تغيير عبارتك"
+lines = ["تغيّرت عبارتك من طرفية الراوتر، وهي الآن في أول سطر من هذه الرسالة. إن لم تغيّرها أنت فاضغط STOP."]
+link = ""
+condition = []
+fields = {}
+
+[template.RELEASE_CONSTANTS]
+source = "SBOX"
+urgent = false
+subject = "[الصندوق الآمن] إصدار جديد: توقف التشغيل الحي"
+lines = ["غيّر إصدار جديد للصندوق الآمن ثوابت الحارس. أرقامك لم تتغير، لكن التشغيل الحي متوقف حتى تضغط GO LIVE في صفحة الصندوق."]
+link = "https://172.31.2.2:844/"
+condition = []
+fields = { version = "INT", old_sha256 = "SHA256", new_sha256 = "SHA256" }
+
 [template.RECEIPT_APPROVAL]
 source = "SBOX"
 urgent = false

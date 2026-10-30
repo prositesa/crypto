@@ -193,10 +193,12 @@ def test_nothing_raises_a_ceiling_without_his_consent_record(tmp_path: Path) -> 
         sha = ceiling_sha256(raised, defaults)
         document = json.dumps(document_of(raised), sort_keys=True, separators=(",", ":"))
         assert b.consent.ceilings.current().version == 1
+        constants = b.ledger.read("SELECT constants FROM ceiling_set WHERE version = 1")[0][0]
     _tamper(
         tmp_path / "sbox.db",
-        "INSERT INTO ceiling_set (version, sha256, document, actor, at_ns) VALUES (2, ?, ?, ?, 1)",
-        (sha, document, "HUMAN_SAFEBOX"),
+        "INSERT INTO ceiling_set (version, sha256, document, constants, actor, at_ns) "
+        "VALUES (2, ?, ?, ?, ?, 1)",
+        (sha, document, constants, "HUMAN_SAFEBOX"),
     )
     with pytest.raises(CeilingError):
         build(tmp_path / "sbox.db", FakeClock())

@@ -467,6 +467,7 @@ class VenueView:
 
     venue: Venue
     switch: VenueSwitchState
+    switch_reason: str | None = None
     permission: PermissionState
     fingerprint_approved: bool
     freshness: VenueFreshness

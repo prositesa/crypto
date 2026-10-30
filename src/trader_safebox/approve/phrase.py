@@ -5,14 +5,16 @@ Owner document: .cache/si-design/PLAN.md 4.8 (at the FIRST pairing he sets the p
     any sbox.sock answer, GuardFacts or link.open; changing it uses the root wrapper) and 4.17
     ("Every e-mail sbox sends carries his anti-phishing phrase in its first line").
 
-Only the root wrapper sets it (``set_phrase`` takes the actor and refuses any other). The phrase
-is not a credential: it lets him tell a real safe-box page or mail from a fake one.
+Only the root wrapper sets it: root.sock phrase.set calls consent/live.py ``Consent.set_phrase``,
+which writes the row (``write``, refusing any other actor), its PHRASE_SET ledger row and its
+receipt in one transaction. The phrase is not a credential: it lets him tell a real safe-box page
+or mail from a fake one.
 """
 
 import unicodedata
 from typing import Final
 
-from trader_safebox.ledger import Ledger
+from trader_safebox.ledger import Ledger, LedgerTx
 
 PHRASE_MIN: Final = 3
 PHRASE_MAX: Final = 60
@@ -46,12 +48,11 @@ class PhraseStore:
         rows = self._ledger.read("SELECT text FROM phrase WHERE id = 1")
         return None if not rows else str(rows[0][0])
 
-    def set_phrase(self, text: str, *, actor: str, at_ns: int) -> None:
+    def write(self, tx: LedgerTx, text: str, *, actor: str, at_ns: int) -> None:
+        """The phrase inside ``tx`` (the caller records PHRASE_SET and queues the receipt)."""
         if actor != ROOT_WRAPPER:
             raise PhraseError("only the root wrapper sets the phrase")
-        checked = _check(text)
-        with self._ledger.atomic() as tx:
-            tx.execute(
-                "INSERT OR REPLACE INTO phrase (id, text, at_ns) VALUES (1, ?, ?)",
-                (checked, at_ns),
-            )
+        tx.execute(
+            "INSERT OR REPLACE INTO phrase (id, text, at_ns) VALUES (1, ?, ?)",
+            (_check(text), at_ns),
+        )

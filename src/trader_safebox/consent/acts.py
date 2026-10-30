@@ -3,12 +3,15 @@
 Owner document: .cache/si-design/PLAN.md 4.4 (web.sock's sbweb row: ceilings.save, golive, start,
     key.activate, mail.recipient.save, sb.approve, sb.reject; sbox.sock: ceilings.get for core,
     portal, sictl and deploy; mail.send for core and sictl; "NEVER on core.sock ... ceiling
-    changes, live.go, ... venue START, key verbs") and 4.8.
+    changes, live.go, ... venue START, key verbs"; root.sock's root row: phrase.set and mail.set,
+    the root wrappers ``trader-safebox phrase`` and ``trader-safebox mail set``) and 4.8.
 
 Every web.sock handler runs only after serve_web's device check, and web.sock admits only sbweb
 (uid 1012, a pid in sbox's namespace), so each act here is his press on the paired page; the
 consent book is told so (peer ``sbweb``) and refuses the same act from any other peer. sbox.sock's
 ``ceilings.get`` is the read-only mirror core keeps; nothing on sbox.sock writes his numbers.
+root.sock admits only root with a pid in sbox's namespace (the wrappers at the router terminal),
+so ``RootActs`` tells the book its actor is ROOT_WRAPPER.
 """
 
 from collections.abc import Callable, Collection, Mapping
@@ -16,8 +19,15 @@ from types import MappingProxyType
 from typing import Final, cast
 
 from trader_safebox.approve.fingerprints import ApprovalError
+from trader_safebox.approve.phrase import PhraseError
 from trader_safebox.consent.ceilings import CeilingError, document_of, numbers_of
-from trader_safebox.consent.live import ActPeerError, Consent
+from trader_safebox.consent.live import (
+    ROOT_WRAPPER,
+    ActPeerError,
+    ActRefusedError,
+    Consent,
+    KeyActivation,
+)
 from trader_safebox.consent.venues import ALL_VENUES, WEB_PEER
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.ledger import Ledger, LedgerKind
@@ -26,19 +36,32 @@ from trader_safebox.mail.templates import MailSchemaError
 from trader_safebox.wire import Venue
 
 WebHandler = Callable[[Mapping[str, object]], Mapping[str, object] | None]
+RootHandler = Callable[[Mapping[str, object]], Mapping[str, object]]
 SI7_WEB_VERBS: Final = frozenset(
     {"ceilings.save", "golive", "start", "key.activate", "mail.recipient.save", "sb.approve",
      "sb.reject"}
 )  # fmt: skip
+SI7_ROOT_VERBS: Final = frozenset({"mail.set", "phrase.set"})
+MAIL_SET_ARGS: Final = frozenset({"sender", "recipient", "smtp_host", "smtp_port"})
 
 
-KeyActivation = Callable[[Venue], tuple[bool, str] | None]
-"""The atomic swap of a staged key that passed the full read-only check (MV22; SI4/SI8):
-(first connect?, masked key id), or None when no checked key is staged for the venue."""
+class KeySwapError(RuntimeError):
+    """The MV22 swap did not happen (the old key stays in force)."""
 
 
-def _no_key(_venue: Venue) -> tuple[bool, str] | None:
-    return None
+class NoKeys:
+    """No MV22 activation composed: no checked key is ever staged (key.activate is refused)."""
+
+    def checked(self, venue: Venue) -> tuple[bool, str] | None:
+        del venue
+        return None
+
+    def swap(self, venue: Venue) -> None:
+        del venue
+        raise KeySwapError("no key activation is composed")
+
+    def unswap(self, venue: Venue) -> None:
+        del venue
 
 
 def _venue(value: object, *, all_ok: bool) -> str | None:
@@ -68,12 +91,12 @@ class ConsentActs:
         *,
         active: Callable[[], Collection[Venue]],
         release_sha256: Callable[[], str] = lambda: "",
-        activate: KeyActivation = _no_key,
+        activate: KeyActivation | None = None,
     ) -> None:
         self._consent = consent
         self._active = active
         self._release = release_sha256
-        self._activate = activate
+        self._keys: KeyActivation = activate or NoKeys()
 
     def handlers(self) -> Mapping[str, WebHandler]:
         return MappingProxyType(
@@ -109,33 +132,49 @@ class ConsentActs:
         }
 
     def golive(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+        """GO LIVE: refused (nothing written) without a fresh OFF permission read on every
+        connected venue, or without the active release's sha256."""
         if args:
             return None
-        self._consent.go_live(
-            peer=WEB_PEER, active=frozenset(self._active()), release_sha256=self._release()
-        )
+        try:
+            self._consent.go_live(
+                peer=WEB_PEER, active=frozenset(self._active()), release_sha256=self._release()
+            )
+        except ActRefusedError as refused:
+            return {"refused": refused.code}
         return {"halt": self._consent.halted, "live_on": self._consent.live_on()}
 
     def start(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+        """START: refused (nothing written) unless every venue it names that has a key holds a
+        fresh OFF permission read (since the ON, for a venue that read ON)."""
         target = _venue(args.get("v"), all_ok=True)
         if set(args) != {"v"} or target is None:
             return None
-        started = self._consent.start(target, peer=WEB_PEER, active=frozenset(self._active()))
+        try:
+            started = self._consent.start(target, peer=WEB_PEER, active=frozenset(self._active()))
+        except ActRefusedError as refused:
+            return {"refused": refused.code, "venues": [v.value for v in refused.venues]}
         return {"halt": self._consent.halted, "started": started, "v": target}
 
     def key_activate(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+        """key.activate: the masked key id and the switch row and receipt before the swap; the
+        swap is the last step of their transaction (a failed swap leaves no record)."""
         name = _venue(args.get("v"), all_ok=False)
         if set(args) != {"v"} or name is None:
             return None
         venue = Venue(name)
-        swapped = self._activate(venue)
-        if swapped is None:
+        staged = self._keys.checked(venue)
+        if staged is None:
             return {"refused": "KEY_NOT_CHECKED"}
-        first, masked = swapped
+        first, masked = staged
         try:
-            self._consent.key_activated(venue, first=first, peer=WEB_PEER, masked_key=masked)
+            self._consent.key_activated(
+                venue, first=first, peer=WEB_PEER, masked_key=masked, keys=self._keys
+            )
         except MailSchemaError:
             return {"refused": "KEY_ID"}
+        except KeySwapError:
+            return {"refused": "KEY_SWAP"}
         return {"v": name, "venue_switch": self._consent.switch_state(venue).value}
 
     def recipient_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
@@ -163,6 +202,47 @@ class ConsentActs:
         except ApprovalError as refused:
             return {"refused": "APPROVAL", "reason": refused.reason}
         return {"decision": decision}
+
+
+class RootActs:
+    """The SI7 handlers of root.sock: the root wrappers ``trader-safebox mail set`` and
+    ``trader-safebox phrase`` (an answer never echoes an address or the phrase)."""
+
+    def __init__(self, consent: Consent) -> None:
+        self._consent = consent
+
+    def handlers(self) -> Mapping[str, RootHandler]:
+        return MappingProxyType({"mail.set": self.mail_set, "phrase.set": self.phrase_set})
+
+    def mail_set(self, args: Mapping[str, object]) -> Mapping[str, object]:
+        """{sender, recipient, smtp_host, smtp_port}: a new identity, its test mail, and the
+        recipient receipt to both addresses when the recipient changes."""
+        port = args.get("smtp_port")
+        texts = [args.get(name) for name in ("sender", "recipient", "smtp_host")]
+        if set(args) != MAIL_SET_ARGS or type(port) is not int:
+            return {"refused": "ARGS"}
+        if any(type(text) is not str for text in texts):
+            return {"refused": "ARGS"}
+        sender, recipient, host = (str(text) for text in texts)
+        try:
+            identity = self._consent.set_identity(
+                sender=sender, recipient=recipient, smtp_host=host, smtp_port=port,
+                actor=ROOT_WRAPPER,
+            )  # fmt: skip
+        except IdentityError:
+            return {"refused": "IDENTITY"}
+        return {"version": identity.version}
+
+    def phrase_set(self, args: Mapping[str, object]) -> Mapping[str, object]:
+        """{text}: his phrase, its ledger row and its receipt."""
+        text = args.get("text")
+        if set(args) != {"text"} or type(text) is not str:
+            return {"refused": "ARGS"}
+        try:
+            self._consent.set_phrase(text, actor=ROOT_WRAPPER)
+        except PhraseError:
+            return {"refused": "PHRASE"}
+        return {"set": True}
 
 
 class CeilingsGet:

@@ -15,6 +15,12 @@ ledger row in one transaction by consent/live.py, which rebinds the consent and 
 in that same transaction. At every start each stored version is checked against its CEILING_SET
 row of the hash-chained ledger (the notary): a version with no matching row (a raised ceiling with
 no consent record of his) refuses the start (``CeilingError``), so it never reaches the guard.
+Each version keeps the guard constants it was hashed with (f_v, m_min, band_tol,
+slippage_allowance), and is attested against that stored copy: a release that changes a constant
+never makes his stored versions unattested. When the image's constants differ from those of the
+version in force, ``release`` writes a SYSTEM_RELEASE version (his numbers unchanged, the image's
+constants) inside consent/live.py's start transaction, which also voids his LIVE consent (a new GO
+LIVE press binds the new hash) and queues the release notice.
 Image hard limits bound even his Save (``HARD_LIMITS``): loss fractions in (0, 1], leverage a whole
 number up to HARD_LEVERAGE_MAX, ISOLATED margin only, families only the futures families built.
 """
@@ -36,11 +42,13 @@ from trader_safebox.guard.steps import strict_json
 from trader_safebox.ledger import GENESIS, Ledger, LedgerKind, LedgerTx
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import (
+    BandToleranceRule,
     CeilingKey,
     CeilingView,
     Family,
     LiquidityLimits,
     MarginMode,
+    Venue,
 )
 
 DATA: Final = Path(__file__).resolve().parents[1] / "data"
@@ -49,6 +57,7 @@ DECIMAL_TEXT_MAX: Final = 32
 COOLDOWN_MAX_H: Final = 24 * 365
 ACTOR_DEFAULTS: Final = "SYSTEM_DEFAULTS"
 ACTOR_HIM: Final = "HUMAN_SAFEBOX"
+ACTOR_RELEASE: Final = "SYSTEM_RELEASE"
 FRACTION_KEYS: Final = frozenset(
     {
         CeilingKey.RISK_PER_TRADE,
@@ -102,6 +111,8 @@ class Direction(StrEnum):
     TIGHTER = "TIGHTER"
     LOOSER = "LOOSER"
     MIXED = "MIXED"
+    RELEASE = "RELEASE"
+    """A release changed the guard constants; his numbers are unchanged (actor SYSTEM_RELEASE)."""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -298,22 +309,73 @@ def _canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
-def _constants_of(defaults: CeilingDefaults) -> dict[str, object]:
+@dataclass(frozen=True, slots=True, kw_only=True)
+class GuardConstants:
+    """The image's guard constants a ceiling version is hashed with (never his numbers)."""
+
+    f_v: Mapping[Venue, Decimal]
+    slippage_allowance: Decimal
+    m_min: Decimal
+    band_tol: BandToleranceRule
+
+
+def constants_of(defaults: CeilingDefaults) -> GuardConstants:
+    return GuardConstants(
+        f_v=defaults.f_v,
+        slippage_allowance=defaults.slippage_allowance,
+        m_min=defaults.m_min,
+        band_tol=defaults.band_tol,
+    )
+
+
+def _constants_document(constants: GuardConstants) -> dict[str, object]:
     return {
         "band_tol": {
-            "min_bps": str(defaults.band_tol.min_bps),
-            "min_ticks": defaults.band_tol.min_ticks,
+            "min_bps": str(constants.band_tol.min_bps),
+            "min_ticks": constants.band_tol.min_ticks,
         },
-        "f_v": {venue.value: str(value) for venue, value in sorted(defaults.f_v.items())},
-        "m_min": str(defaults.m_min),
-        "slippage_allowance": str(defaults.slippage_allowance),
+        "f_v": {venue.value: str(value) for venue, value in sorted(constants.f_v.items())},
+        "m_min": str(constants.m_min),
+        "slippage_allowance": str(constants.slippage_allowance),
     }
+
+
+def _constants_from(document: object) -> GuardConstants:
+    """A stored copy of the constants, checked strictly (CeilingError when out of shape)."""
+    if not isinstance(document, dict) or set(document) != {
+        "band_tol",
+        "f_v",
+        "m_min",
+        "slippage_allowance",
+    }:
+        raise CeilingError("stored constants out of shape")
+    band, f_v = document["band_tol"], document["f_v"]
+    if not isinstance(band, dict) or set(band) != {"min_bps", "min_ticks"}:
+        raise CeilingError("stored band_tol out of shape")
+    if type(band["min_ticks"]) is not int:
+        raise CeilingError("stored band_tol min_ticks is a whole number")
+    if not isinstance(f_v, dict) or not set(f_v) <= {venue.value for venue in Venue}:
+        raise CeilingError("stored f_v names a venue that does not exist")
+    return GuardConstants(
+        f_v=MappingProxyType(
+            {Venue(name): _decimal(value, f"f_v {name}") for name, value in sorted(f_v.items())}
+        ),
+        slippage_allowance=_decimal(document["slippage_allowance"], "slippage_allowance"),
+        m_min=_decimal(document["m_min"], "m_min"),
+        band_tol=BandToleranceRule(
+            min_bps=_decimal(band["min_bps"], "band_tol min_bps"), min_ticks=band["min_ticks"]
+        ),
+    )
+
+
+def _set_sha256(constants: GuardConstants, numbers: CeilingSet) -> str:
+    whole = {"constants": _constants_document(constants), "numbers": document_of(numbers)}
+    return hashlib.sha256(_canonical(whole).encode("ascii")).hexdigest()
 
 
 def ceiling_sha256(numbers: CeilingSet, defaults: CeilingDefaults) -> str:
     """The ceiling-set hash: his numbers and the guard constants, canonical JSON (6.A M5)."""
-    whole = {"constants": _constants_of(defaults), "numbers": document_of(numbers)}
-    return hashlib.sha256(_canonical(whole).encode("ascii")).hexdigest()
+    return _set_sha256(constants_of(defaults), numbers)
 
 
 def direction(old: CeilingSet, new: CeilingSet) -> Direction:
@@ -380,12 +442,56 @@ def image_defaults() -> tuple[CeilingSet, CeilingDefaults]:
 _TABLE: Final = (
     "CREATE TABLE IF NOT EXISTS ceiling_set ("
     "version INTEGER PRIMARY KEY, sha256 TEXT NOT NULL, document TEXT NOT NULL, "
-    "actor TEXT NOT NULL, at_ns INTEGER NOT NULL)"
+    "constants TEXT NOT NULL, actor TEXT NOT NULL, at_ns INTEGER NOT NULL)"
 )
 
 
+def _view(
+    numbers: CeilingSet, constants: GuardConstants, *, version: int, sha: str, at_ns: int
+) -> CeilingView:
+    return CeilingView(
+        values=numbers.values,
+        liquidity=numbers.liquidity,
+        max_slippage_bps=numbers.max_slippage_bps,
+        allowed_families=numbers.allowed_families,
+        gap_budget_on=numbers.gap_budget_on,
+        f_v=constants.f_v,
+        slippage_allowance=constants.slippage_allowance,
+        m_min=constants.m_min,
+        band_tol_bps=constants.band_tol,
+        version=version,
+        sha256=sha,
+        as_of_ns=at_ns,
+    )
+
+
+_Attested = tuple[tuple[CeilingView, CeilingSet], GuardConstants]
+
+
+def _actor_attested(
+    version: int,
+    actor: str,
+    numbers: CeilingSet,
+    constants: GuardConstants,
+    before: _Attested | None,
+) -> bool:
+    """Version 1 is the image defaults; a later one is his Save, or a SYSTEM_RELEASE that keeps
+    his numbers exactly and changes only the constants."""
+    if version == 1:
+        return actor == ACTOR_DEFAULTS
+    if actor == ACTOR_HIM:
+        return True
+    return (
+        actor == ACTOR_RELEASE
+        and before is not None
+        and document_of(before[0][1]) == document_of(numbers)
+        and before[1] != constants
+    )
+
+
 class CeilingStore:
-    """sbox.db ceiling_set: every version with its hash and actor; the newest is in force."""
+    """sbox.db ceiling_set: every version with its hash, its constants and its actor; the newest
+    is in force."""
 
     def __init__(
         self,
@@ -398,17 +504,23 @@ class CeilingStore:
         self._ledger = ledger
         self._clock = clock
         self._defaults = defaults
+        self._image = constants_of(defaults)
         with ledger.atomic() as tx:
             tx.execute(_TABLE)
             if not tx.execute("SELECT version FROM ceiling_set LIMIT 1"):
                 self._write(tx, check(seed), version=1, prev=GENESIS, actor=ACTOR_DEFAULTS,
                             way=Direction.SEED, consent_id="")  # fmt: skip
-        self._current = self._attested()
+        self._current, self._constants = self._attested()
         self._pending = self._current
 
     @property
     def defaults(self) -> CeilingDefaults:
         return self._defaults
+
+    @property
+    def release_due(self) -> bool:
+        """The image's guard constants differ from those of the version in force."""
+        return self._constants != self._image
 
     def _write(
         self,
@@ -421,13 +533,14 @@ class CeilingStore:
         way: Direction,
         consent_id: str,
     ) -> CeilingView:
-        sha = ceiling_sha256(numbers, self._defaults)
+        sha = _set_sha256(self._image, numbers)
         at_ns = self._clock.now_utc_ns()
         tx.execute(
-            "INSERT INTO ceiling_set (version, sha256, document, actor, at_ns) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (version, sha, _canonical(document_of(numbers)), actor, at_ns),
-        )
+            "INSERT INTO ceiling_set (version, sha256, document, constants, actor, at_ns) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (version, sha, _canonical(document_of(numbers)),
+             _canonical(_constants_document(self._image)), actor, at_ns),
+        )  # fmt: skip
         tx.record(
             LedgerKind.CEILING_SET,
             {
@@ -439,29 +552,14 @@ class CeilingStore:
                 "consent_rebound": consent_id,
             },
         )
-        return self._view(numbers, version=version, sha=sha, at_ns=at_ns)
+        return _view(numbers, self._image, version=version, sha=sha, at_ns=at_ns)
 
-    def _view(self, numbers: CeilingSet, *, version: int, sha: str, at_ns: int) -> CeilingView:
-        d = self._defaults
-        return CeilingView(
-            values=numbers.values,
-            liquidity=numbers.liquidity,
-            max_slippage_bps=numbers.max_slippage_bps,
-            allowed_families=numbers.allowed_families,
-            gap_budget_on=numbers.gap_budget_on,
-            f_v=d.f_v,
-            slippage_allowance=d.slippage_allowance,
-            m_min=d.m_min,
-            band_tol_bps=d.band_tol,
-            version=version,
-            sha256=sha,
-            as_of_ns=at_ns,
-        )
-
-    def _attested(self) -> tuple[CeilingView, CeilingSet]:
-        """Every stored version, each matched by its CEILING_SET ledger row (the notary)."""
+    def _attested(self) -> _Attested:
+        """Every stored version, each matched by its CEILING_SET ledger row (the notary) and
+        hashed with the constants stored beside it."""
         rows = self._ledger.read(
-            "SELECT version, sha256, document, actor, at_ns FROM ceiling_set ORDER BY version"
+            "SELECT version, sha256, document, constants, actor, at_ns FROM ceiling_set "
+            "ORDER BY version"
         )
         notary = [
             (fields.get("version"), fields.get("sha256"), fields.get("actor"))
@@ -469,22 +567,40 @@ class CeilingStore:
         ]
         if len(rows) != len(notary) or not rows:
             raise CeilingError("a ceiling version without its ledger record")
-        found: tuple[CeilingView, CeilingSet] | None = None
+        found: _Attested | None = None
         for expected, (row, attest) in enumerate(zip(rows, notary, strict=True), start=1):
-            version, sha, document, actor, at_ns = row
-            if not isinstance(document, str) or not isinstance(at_ns, int):
+            version, sha, document, stored, actor, at_ns = row
+            if not isinstance(document, str) or not isinstance(stored, str):
+                raise CeilingError("a ceiling row out of shape")
+            if type(at_ns) is not int:
                 raise CeilingError("a ceiling row out of shape")
             numbers = numbers_of(json.loads(document))
+            constants = _constants_from(json.loads(stored))
             if (
                 version != expected
                 or (version, sha, actor) != attest
-                or ceiling_sha256(numbers, self._defaults) != sha
-                or actor != (ACTOR_DEFAULTS if version == 1 else ACTOR_HIM)
+                or _set_sha256(constants, numbers) != sha
+                or not _actor_attested(expected, str(actor), numbers, constants, found)
             ):
                 raise CeilingError("a ceiling version the notary does not attest")
-            found = (self._view(numbers, version=expected, sha=str(sha), at_ns=at_ns), numbers)
+            view = _view(numbers, constants, version=expected, sha=str(sha), at_ns=at_ns)
+            found = ((view, numbers), constants)
         assert found is not None  # noqa: S101 - rows is not empty
         return found
+
+    def release(self, tx: LedgerTx) -> Saved:
+        """A SYSTEM_RELEASE version inside ``tx`` (consent/live.py's start transaction, which
+        voids his LIVE consent and queues the notice): his numbers in force, hashed with the
+        image's constants. Takes effect only after ``committed``."""
+        if not self.release_due:
+            raise CeilingError("the image's constants are those in force")
+        old_view, numbers = self._current
+        new_view = self._write(
+            tx, numbers, version=old_view.version + 1, prev=old_view.sha256,
+            actor=ACTOR_RELEASE, way=Direction.RELEASE, consent_id="",
+        )  # fmt: skip
+        self._pending = (new_view, numbers)
+        return Saved(old=old_view, new=new_view, direction=Direction.RELEASE)
 
     def current(self) -> CeilingView:
         """The CeilingView in force (the guard's one production source)."""
@@ -511,8 +627,9 @@ class CeilingStore:
         return Saved(old=old_view, new=new_view, direction=direction(old_numbers, checked))
 
     def committed(self) -> None:
-        """The transaction of the last ``save`` committed: it is now the set in force."""
+        """The transaction of the last ``save`` or ``release`` committed: it is now in force."""
         self._current = self._pending
+        self._constants = self._image
 
     def history(self) -> list[tuple[int, str, str, int]]:
         """(version, sha256, actor, at_ns) of every version, oldest first."""

@@ -39,6 +39,25 @@ def masked(api_key: str) -> str:
     return letters[:4] + "..." + letters[-4:]
 
 
+class StagedKeys:
+    """MV22's two-phase seam over the loopback fakes' key ids: venue -> first connect?"""
+
+    def __init__(self, staged: dict[Venue, bool]) -> None:
+        self._staged = staged
+
+    def checked(self, venue: Venue) -> tuple[bool, str] | None:
+        if venue not in self._staged:
+            return None
+        api = {BY: BYBIT_API, OK: OKX_API}.get(venue, "BNKEY0000ZZZZ")
+        return self._staged[venue], masked(api)
+
+    def swap(self, venue: Venue) -> None:
+        del self._staged[venue]  # the staged key is now the active one
+
+    def unswap(self, venue: Venue) -> None:
+        raise AssertionError(venue)  # every commit succeeds here
+
+
 @contextmanager
 def page(b: Book, staged: dict[Venue, bool] | None = None) -> Iterator[Peer]:
     """sbweb on web.sock with a paired device; ``staged``: venue -> first connect?"""
@@ -46,19 +65,11 @@ def page(b: Book, staged: dict[Venue, bool] | None = None) -> Iterator[Peer]:
     devices.add(COOKIE, "iphone", b.clock.now_utc_ns())
     stops = Stops(b.ledger, b.clock, book=b.consent)
     acts = WebActs(stops, UnstableLatch(None, b.clock), pass_freeze=lambda: None)
-    keys = dict(staged or {})
-
-    def activate(venue: Venue) -> tuple[bool, str] | None:
-        if venue not in keys:
-            return None
-        api = {BY: BYBIT_API, OK: OKX_API}.get(venue, "BNKEY0000ZZZZ")
-        return keys.pop(venue), masked(api)
-
     his = ConsentActs(
         b.consent,
         active=lambda: {BY, OK},
         release_sha256=lambda: RELEASE,
-        activate=activate,
+        activate=StagedKeys(dict(staged or {})),
     )
     handler = serve_web({**acts.handlers(), **his.handlers()}, devices, b.ledger, b.clock)
     try:

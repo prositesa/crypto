@@ -1,7 +1,9 @@
 """The SI7 test book: his consent over a scratch sbox.db, with a recording mail transport.
 
 Nothing here holds a secret: the addresses are reserved example domains and no SMTP server is
-reached (the transport records what it would send).
+reached (the transport records what it would send). G2's permission reads are stood in by
+``Permits`` (every read fresh OFF unless a test says otherwise); the guard's real PermissionBook
+is bound in tests/safebox/consent/test_sbx_si7.py.
 """
 
 from collections.abc import Iterator
@@ -19,6 +21,7 @@ from trader_safebox.mail import templates
 from trader_safebox.mail.identity import Identity, MailIdentity
 from trader_safebox.mail.queue import Mailer, Outbox
 from trader_safebox.mail.templates import Rendered
+from trader_safebox.wire import Venue
 
 SENDER = "bot@example.com"
 HIM = "him@example.org"
@@ -39,6 +42,24 @@ class Transport:
 
 
 @dataclass
+class Permits:
+    """G2's answers for his GO LIVE and START: fresh OFF everywhere unless a test says not."""
+
+    live_ready: bool = True
+    not_ready: set[Venue] = field(default_factory=set)
+    started_venues: list[Venue] = field(default_factory=list)
+
+    def go_live_ready(self) -> bool:
+        return self.live_ready
+
+    def start_ready(self, venue: Venue) -> bool:
+        return venue not in self.not_ready
+
+    def started(self, venue: Venue) -> None:
+        self.started_venues.append(venue)
+
+
+@dataclass
 class Book:
     path: Path
     clock: FakeClock
@@ -47,6 +68,7 @@ class Book:
     transport: Transport
     mailer: Mailer
     phrase: PhraseStore
+    permits: Permits
 
     def outbox_ids(self) -> list[str]:
         rows = self.ledger.read("SELECT template_id FROM outbox ORDER BY id")
@@ -67,12 +89,14 @@ def build(path: Path, clock: FakeClock, seed: CeilingSet | None = None) -> Book:
     except BaseException:
         ledger.close()  # a refused start leaves no connection open
         raise
+    permits = Permits()
+    consent.bind_permits(permits)
     transport = Transport()
-    phrase = PhraseStore(ledger)
     mailer = Mailer(
-        outbox, identity, phrase=phrase.current, transport=transport, ledger=ledger, clock=clock
-    )
-    return Book(path, clock, ledger, consent, transport, mailer, phrase)
+        outbox, identity, phrase=consent.phrase.current, transport=transport, ledger=ledger,
+        clock=clock,
+    )  # fmt: skip
+    return Book(path, clock, ledger, consent, transport, mailer, consent.phrase, permits)
 
 
 @contextmanager

@@ -1,0 +1,30 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "scripts/deploy/build_image_context.py",
+      "tests/unit/deploy/test_entrypoint_static.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "scripts/deploy/build_image_context.py",
+      "tests/unit/deploy/test_entrypoint_static.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  }
+]

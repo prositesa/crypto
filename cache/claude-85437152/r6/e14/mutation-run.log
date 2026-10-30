@@ -1,0 +1,64 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+E14-MUTATION-RESULT [
+ {
+  "mutant": "baseline (no mutation)",
+  "exit": 0,
+  "failed": []
+ },
+ {
+  "mutant": "M5-91a cap not applied (exec_plan BUY price drops the cap)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_cap_binds_a_stale_reference_and_refuses_a_market_beyond_it"
+  ]
+ },
+ {
+  "mutant": "M5-91b cap not applied (tools.check_entry_cap skips the cap)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_check_entry_cap_refuses_a_request_priced_beyond_its_cap"
+  ]
+ },
+ {
+  "mutant": "M5-92 TWAP crash re-sends a slice (run ignores restore_twap)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices"
+  ]
+ },
+ {
+  "mutant": "M5-93 failover resends on the backup connection (SENT read as NEVER_SENT)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_failover_resolves_by_query_with_exactly_one_order",
+   "FAILED tests/unit/execution/test_execution_tools.py::test_failover_action_per_row_state[SENT-QUERY]"
+  ]
+ },
+ {
+  "mutant": "M5-94 GTX coerced (planned as a taker IOC)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_gtx_would_take_is_a_terminal_no_fill_and_never_a_taker",
+   "FAILED tests/unit/execution/test_execution_tools.py::test_gtx_rests_with_its_ttl_and_a_crossing_gtx_is_never_sent",
+   "FAILED tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTX]",
+   "FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]",
+   "FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]"
+  ]
+ },
+ {
+  "mutant": "M5-E14-CLOSE the cap applied to an emergency close (cap_applies for every order)",
+  "exit": 1,
+  "killed": true,
+  "killing_tests": [
+   "FAILED tests/unit/execution/test_execution_tools.py::test_thin_book_entry_fills_at_or_below_the_cap_while_the_emergency_close_completes"
+  ]
+ }
+]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T11:02:59.905917+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 130912, "steps": {"snapshot": {"exit": 0, "seconds": 57.2, "tail": "{\"files\": 1805, \"directories\": 172, \"skipped\": 0}", "files": 1805, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 5.2, "tail": ""}, "run": {"exit": 0, "seconds": 52.8, "tail": ""}}}

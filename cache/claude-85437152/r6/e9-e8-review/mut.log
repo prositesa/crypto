@@ -1,0 +1,111 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q .tmp-review/test_mutants.py .tmp-review/test_order_race.py -q -s -p no:cacheprovider
+Timeout (0:02:00)!
+Thread 0x000071578e258380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 398 in select
+  File "/usr/local/lib/python3.14/subprocess.py", line 2153 in _communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 1221 in communicate
+  File "/usr/local/lib/python3.14/subprocess.py", line 557 in run
+  File "/work/.tmp-review/test_mutants.py", line 91 in _run
+  File "/work/.tmp-review/test_mutants.py", line 121 in test_mutants
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+BASELINE exit=0 43 passed in 4.03s
+MUTANT KILLED U1 buffer off (events flow before release) :: exit=1 1 failed, 5 passed in 1.69s
+MUTANT KILLED U2 release of an older epoch accepted :: exit=1 1 failed, 5 passed in 2.14s
+MUTANT KILLED U3 relay GAP without a new epoch (M5-54) :: exit=1 1 failed, 6 passed in 1.67s
+MUTANT KILLED U4 silence judged on data frames only :: exit=1 1 failed, 8 passed in 2.77s
+MUTANT KILLED U5 no dedupe :: exit=1 1 failed, 7 passed in 2.09s
+MUTANT KILLED U6 unusable frame tolerated (no gap) :: exit=1 1 failed, 10 passed in 5.71s
+MUTANT KILLED U7 other-segment frame delivered :: exit=1 1 failed, 1 passed in 1.46s
+MUTANT KILLED U8 asset listed on both segments attributed :: exit=1 1 failed, 4 passed in 1.74s
+MUTANT SURVIVED U9 new epoch keeps the stale buffer :: exit=0 43 passed in 4.51s
+MUTANT SURVIVED U10 held-buffer overflow is not a gap :: exit=0 43 passed in 4.47s
+MUTANT KILLED S1 gate.read answer request_id not checked :: exit=1 1 failed, 42 passed in 4.14s
+MUTANT SURVIVED S2 GAP of another venue accepted :: exit=0 43 passed in 3.97s
+MUTANT KILLED S3 non-canonical answer frame accepted :: exit=1 1 failed, 42 passed in 4.29s
+MUTANT KILLED R1 full allOrders page counted complete :: exit=1 1 failed, 23 passed in 4.02s
+MUTANT KILLED R2 seven-day window boundary admitted :: exit=1 1 failed, 23 passed in 4.26s
+MUTANT KILLED R3 repeated identifiers merged :: exit=1 1 failed, 24 passed in 3.99s
+MUTANT SURVIVED R4 hedge-mode position row accepted :: exit=0 43 passed in 3.99s
+MUTANT KILLED R5 COIN-M positionRisk sends symbol :: exit=1 1 failed, 19 passed in 4.27s
+MUTANT SURVIVED R6 fill join lookups unbounded :: exit=0 43 passed in 3.90s
+MUTANT SURVIVED R7 full forceOrders page counted complete :: exit=0 43 passed in 4.22s
+MUTATION SUMMARY killed=14 survived=6 total=20
+.F
+=================================== FAILURES ===================================
+_____________ test_release_racing_a_live_frame_keeps_arrival_order _____________
+
+    def test_release_racing_a_live_frame_keeps_arrival_order() -> None:
+        async def scenario() -> list[str]:
+            link = MemoryLink()
+            user = stream(MemoryOpener(link))
+            events = user.events()
+            await next_event(events)  # OPENED: buffering starts, consumer keeps iterating
+            epoch = user.epoch
+            link.frame(order_frame(1))
+            link.frame(order_frame(2))
+            pending = asyncio.ensure_future(next_event(events))
+            await asyncio.sleep(0.2)
+            assert not pending.done()  # 1 and 2 are held in the buffer
+            link.frame(order_frame(3))  # arrives while the FULL run finishes
+            await asyncio.sleep(0)  # the reader task queues it; the serve loop is woken
+            assert user.release(epoch)  # the FULL run completes in the same tick
+            got = [await pending] + [await next_event(events) for _ in range(2)]
+            user.close()
+            return order_ids(got)
+    
+>       assert asyncio.run(scenario()) == ["1", "2", "3"]
+E       AssertionError: assert ['3', '1', '2'] == ['1', '2', '3']
+E         
+E         At index 0 diff: '3' != '1'
+E         
+E         Full diff:
+E           [
+E         +     '3',
+E               '1',
+E               '2',
+E         -     '3',
+E           ]
+
+.tmp-review/test_order_race.py:34: AssertionError
+=========================== short test summary info ============================
+FAILED .tmp-review/test_order_race.py::test_release_racing_a_live_frame_keeps_arrival_order
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:59:15.913690+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 93596, "steps": {"snapshot": {"exit": 0, "seconds": 75.3, "tail": "{\"files\": 1837, \"directories\": 173, \"skipped\": 0}", "files": 1837, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 139.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": ".tmp-review/test_order_race.py::test_release_racing_a_live_frame_keeps_arrival_order", "kind": "failed", "fingerprint": "bb54b31b8c11fbf28d0d36c9f47fe3c2098f697edce0c0d2736f4e177ae71256", "lines": ["E       AssertionError: assert ['3', '1', '2'] == ['1', '2', '3']", "E", "E         At index 0 diff: '3' != '1'", "E", "E         Full diff:", "E           [", "E         +     '3',", "E               '1',", "E               '2',", "E         -     '3',", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: .tmp-review/test_order_race.py::test_release_racing_a_live_frame_keeps_arrival_order
+RED e9review-mut: pytest-B: 2 finding(s)

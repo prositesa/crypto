@@ -1,0 +1,31 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 17, in <module>
+    runpy.run_module('tests.safebox.attestd.test_transport_policy',run_name='__main__')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/work/tests/safebox/attestd/test_transport_policy.py", line 397, in <module>
+    _root_policy()
+    ~~~~~~~~~~~~^^
+  File "/work/tests/safebox/attestd/test_transport_policy.py", line 381, in _root_policy
+    _during_read(path, mutate, refused=True)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/tests/safebox/attestd/test_transport_policy.py", line 267, in _during_read
+    owner.load()
+    ~~~~~~~~~~^^
+  File "/work/src/trader_safebox/attestd/transport_policy.py", line 240, in load
+    data = _read(directory)
+  File "/work/src/trader_safebox/attestd/transport_policy.py", line 217, in _read
+    part = os.read(descriptor, MAX_BYTES + 1 - len(data))
+  File "/work/tests/safebox/attestd/test_transport_policy.py", line 260, in actual_read
+    mutate(path)
+    ~~~~~~^^^^^^
+  File "/work/tests/safebox/attestd/test_transport_policy.py", line 294, in _write_and_restore_mtime
+    assert after.st_ctime_ns != before.st_ctime_ns
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:57:33.067120+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52284, "steps": {"snapshot": {"exit": 0, "seconds": 19.6, "tail": "{\"files\": 1895, \"directories\": 173, \"skipped\": 0}", "files": 1895, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 0.4, "tail": ""}}}

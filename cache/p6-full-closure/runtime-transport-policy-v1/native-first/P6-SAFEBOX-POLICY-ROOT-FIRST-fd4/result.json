@@ -1,0 +1,49 @@
+{
+  "head": "fd41f2270e35e1d433046c7bfd24dfcd408b168d",
+  "archive_sha256": "699591d8a7b2f92835485693c86529dd6aa0e3e9b969c8ff0ac527548ba1baf4",
+  "file_count": 1895,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-SAFEBOX-POLICY-ROOT-FIRST-fd4",
+  "mode": "safebox",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "ef1c0697295d4ba501152b014945ae0dc645210c2ce34dec7f33b67972163990",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_POLICY_DATA_CUSTODY_ONLY; no genuine runtime ports/ARM/production/wholephase acceptance",
+  "exit": 1,
+  "timed_out": false,
+  "seconds": 407.0265728000086,
+  "reports": [],
+  "native": {
+    "started_utc": "2026-10-30T10:57:33.067120+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 52284,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.6,
+        "tail": "{\"files\": 1895, \"directories\": 173, \"skipped\": 0}",
+        "files": 1895,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 0.4,
+        "tail": ""
+      }
+    }
+  },
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "qualified": false,
+  "log_sha256": "65dd7995d088fd81b8de4f7e3215aa7fc528850637197e5de5b65d8855c6f9fc"
+}

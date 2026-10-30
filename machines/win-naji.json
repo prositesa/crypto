@@ -5,7 +5,6 @@
   "sync-backup/win-naji/c85-pr41",
   "sync-backup/win-naji/c85-pr41-mut",
   "sync-backup/win-naji/c85-pr41fix",
-  "sync-backup/win-naji/claude/p5-e14-tools",
   "sync-backup/win-naji/e16-fix",
   "sync-backup/win-naji/e45-work",
   "sync-backup/win-naji/fix-e10-727bfb2f-12",
@@ -41,6 +40,7 @@
   "sync-backup/win-naji/si5-latch-pa2-cdbf",
   "sync-backup/win-naji/si5fix",
   "sync-backup/win-naji/si5io",
+  "sync-backup/win-naji/si6-fix",
   "sync-backup/win-naji/wf-e11-fix",
   "sync-backup/win-naji/wf-e2e3",
   "sync-backup/win-naji/wf14-le1-le2",
@@ -62,6 +62,7 @@
   "sync-backup/win-naji/worktree-agent-aa4e87b59b7782929",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-1",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-10",
+  "sync-backup/win-naji/worktree-wf_120dfeab-490-11",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-2",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-3",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-4",
@@ -14314,6 +14315,11 @@
    "bytes": 1126400,
    "path": "cache/claude-85437152/p7-p10/pt/vr2-mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/claude-85437152/r6/e12/leg-B.log",
+   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 0,
@@ -130446,6 +130452,221 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 11687,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18672,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/clean-source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-a/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 222328,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-a/safe-box-wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4737859,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-a/safe-box-wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48172,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-a/safe-box-wheels/pycparser-3.0-py3-none-any.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 226676,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-a/safe-box-wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-b/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 222328,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-b/safe-box-wheels/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4737859,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-b/safe-box-wheels/cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48172,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-b/safe-box-wheels/pycparser-3.0-py3-none-any.whl",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 226676,
+   "path": "cache/p6-full-closure/image-context-v1/actual-arm-context-runtime-policy/context-b/safe-box-wheels/websockets-17.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 11246,
    "path": "cache/p6-full-closure/image-context-v1/allowlist-repair/test_entrypoint_static.before.py",
    "reason": "possible secret (secret assignment)"
@@ -134769,6 +134990,176 @@
    "bytes": 720896,
    "path": "cache/p6-full-closure/runtime-transport-policy-v1/mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 10145229,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 11687,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18672,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/runtime-transport-policy-v1/native-first/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 1007616,
@@ -145136,6 +145527,11 @@
    "reason": "excluded directory"
   },
   {
+   "bytes": 103329,
+   "path": "claude-memory/project_pr-workflow.md",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
@@ -145164,13 +145560,16 @@
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 16924,
+   "path": "wip/e16-fix/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
   }
  ],
  "wip_refs": [
   "sync-wip/win-naji/claude/p5-e14-tools",
-  "sync-wip/win-naji/claude/p5-e9-streams",
   "sync-wip/win-naji/claude/p5-mv17-trade",
-  "sync-wip/win-naji/claude/p6-attestd-runkinds",
   "sync-wip/win-naji/claude/preserve-lanes-20261023",
   "sync-wip/win-naji/e16-fix",
   "sync-wip/win-naji/fix-e45-14",
@@ -145178,7 +145577,8 @@
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
-  "sync-wip/win-naji/wf_120dfeab-490-9",
+  "sync-wip/win-naji/si6-fix",
+  "sync-wip/win-naji/wf_120dfeab-490-10",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
   "sync-wip/win-naji/work-p5e2e3"
  ],
@@ -145383,7 +145783,7 @@
   },
   {
    "branch": "kimi/p19-power-primitives",
-   "commit": "9d3948dab15dd9f43eaf5b07678a327cd1607e1f",
+   "commit": "bbef994b6943313af249637511c38b3d29e9025f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p19-power-primitives"
   },
@@ -145430,9 +145830,21 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-1"
   },
   {
-   "branch": "claude/p5-e9-streams",
+   "branch": "",
    "commit": "05d4b8402fc3b54475e9a67c5eb04a16cf7a3bdb",
    "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-10"
+  },
+  {
+   "branch": "si6-fix",
+   "commit": "823ee093fc61aea692a05874a1b8a0b4a183ff9b",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-11"
+  },
+  {
+   "branch": "claude/p5-e9-streams",
+   "commit": "05d4b8402fc3b54475e9a67c5eb04a16cf7a3bdb",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-2"
   },
   {
@@ -145449,13 +145861,13 @@
   },
   {
    "branch": "claude/p5-e14-tools",
-   "commit": "3bb1279dfc41702b09eca66ab18d174c4b5488ab",
+   "commit": "8f0e9e305e4b2cc773bea40a5506f686ddc09597",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-5"
   },
   {
    "branch": "claude/p5-mv17-trade",
-   "commit": "41b7249cfb6a4f2d0049b22b1842d1821826a5f8",
+   "commit": "40f00e51692e03b32ff7e9704d60eba3c216f72a",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-6"
   },
@@ -145474,7 +145886,7 @@
   {
    "branch": "",
    "commit": "823ee093fc61aea692a05874a1b8a0b4a183ff9b",
-   "dirty": true,
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_120dfeab-490-9"
   },
   {
@@ -145959,8 +146371,8 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "804f10309666cd2f786e199fcc0451ad54120f9d",
-   "dirty": true,
+   "commit": "fd41f2270e35e1d433046c7bfd24dfcd408b168d",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },
   {

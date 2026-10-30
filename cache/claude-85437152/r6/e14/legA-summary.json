@@ -1,0 +1,39 @@
+{
+ "label": "e14",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T10:37:45.825789+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 498008,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 44.4,
+   "tail": "{\"files\": 1804, \"directories\": 172, \"skipped\": 0}",
+   "files": 1804,
+   "directories": 172,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 973.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4612
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

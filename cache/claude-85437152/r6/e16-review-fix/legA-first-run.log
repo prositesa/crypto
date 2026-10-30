@@ -1,0 +1,170 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/control tests/unit/execution/test_emergency.py tests/unit/execution/test_emergency_requests.py tests/integration/service tests/unit/service tests/unit/store/test_writer_lock.py tests/unit/store/test_single_writer.py tests/security/test_live_unreachable.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/unit/execution/test_emergency_config.py
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 22%]
+........................................................................ [ 30%]
+......................FFFF.F............................................ [ 38%]
+........................................................................ [ 45%]
+........................................................................ [ 53%]
+........................................................................ [ 61%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 84%]
+........................................................................ [ 91%]
+........................................................................ [ 99%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[STOP] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_core_db_absent_emergency_0')
+command = 'STOP'
+
+    @pytest.mark.parametrize("command", ["STOP", "CLOSE_ALL"])
+    def test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db(
+        tmp_path: Path, command: str
+    ) -> None:
+        bootstrap, core_db = _setup(tmp_path, with_ec=True)
+        assert not core_db.exists()
+        code, lines = _run(bootstrap, command)
+>       final = _final(lines)
+                ^^^^^^^^^^^^^
+
+tests/integration/service/test_emergency_entry.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lines = [{'event': 'emergency_note', 'action': 'control.emergency_mode', 'actor': 'ROOT', 'command': 'STOP', ...}, {'event': '...KED', ...}, {'event': 'emergency', 'command': 'STOP', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', ...}]
+
+    def _final(lines: list[dict[str, object]]) -> dict[str, object]:
+        finals = [line for line in lines if line.get("event") == "emergency" and "result" in line]
+>       assert len(finals) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'STOP', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'STOP', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])
+
+tests/integration/service/test_emergency_entry.py:77: AssertionError
+_ test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[CLOSE_ALL] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_core_db_absent_emergency_1')
+command = 'CLOSE_ALL'
+
+    @pytest.mark.parametrize("command", ["STOP", "CLOSE_ALL"])
+    def test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db(
+        tmp_path: Path, command: str
+    ) -> None:
+        bootstrap, core_db = _setup(tmp_path, with_ec=True)
+        assert not core_db.exists()
+        code, lines = _run(bootstrap, command)
+>       final = _final(lines)
+                ^^^^^^^^^^^^^
+
+tests/integration/service/test_emergency_entry.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lines = [{'event': 'emergency_note', 'action': 'control.emergency_mode', 'actor': 'ROOT', 'command': 'CLOSE_ALL', ...}, {'even... ...}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', ...}]
+
+    def _final(lines: list[dict[str, object]]) -> dict[str, object]:
+        finals = [line for line in lines if line.get("event") == "emergency" and "result" in line]
+>       assert len(finals) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])
+
+tests/integration/service/test_emergency_entry.py:77: AssertionError
+_____________ test_core_db_present_is_never_opened_read_or_written _____________
+
+tmp_path = PosixPath('/scratch/basetemp/test_core_db_present_is_never_0')
+
+    def test_core_db_present_is_never_opened_read_or_written(tmp_path: Path) -> None:
+        bootstrap, core_db = _setup(tmp_path, with_ec=True)
+        core_db.write_bytes(b"SQLite format 3\x00" + b"\x01" * 4080)
+        Path(core_db).chmod(0o600)
+        before = core_db.stat()
+        content = core_db.read_bytes()
+        os.utime(core_db, ns=(before.st_atime_ns - 10**9, before.st_mtime_ns))
+        marked = core_db.stat()
+        code, lines = _run(bootstrap)
+        after = core_db.stat()
+>       assert _final(lines)["result"] == "LIVE_LOCKED"
+               ^^^^^^^^^^^^^
+
+tests/integration/service/test_emergency_entry.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lines = [{'event': 'emergency_note', 'action': 'control.emergency_mode', 'actor': 'ROOT', 'command': 'CLOSE_ALL', ...}, {'even... ...}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', ...}]
+
+    def _final(lines: list[dict[str, object]]) -> dict[str, object]:
+        finals = [line for line in lines if line.get("event") == "emergency" and "result" in line]
+>       assert len(finals) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])
+
+tests/integration/service/test_emergency_entry.py:77: AssertionError
+_ test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_sock _
+
+tmp_path = PosixPath('/scratch/basetemp/test_while_core_holds_the_floc0')
+
+    def test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_sock(
+        tmp_path: Path,
+    ) -> None:
+        bootstrap, core_db = _setup(tmp_path, with_ec=True)
+        core = WriterLock(core_db, ManualClock(NOW))
+        core.acquire()
+        try:
+            code, lines = _run(bootstrap)
+        finally:
+            core.release()
+>       final = _final(lines)
+                ^^^^^^^^^^^^^
+
+tests/integration/service/test_emergency_entry.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lines = [{'event': 'emergency', 'code': 'REFUSED_CORE_RUNNING', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', ...}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', 'code': None, ...}]
+
+    def _final(lines: list[dict[str, object]]) -> dict[str, object]:
+        finals = [line for line in lines if line.get("event") == "emergency" and "result" in line]
+>       assert len(finals) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'event': 'emergency', 'code': 'REFUSED_CORE_RUNNING', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', 'code': None, 'hint': 'core is running and holds the instance lock: use core.sock (trader-ctl emergency stop or trader-ctl emergency close-all)', 'exit_state': 'HALTED'}])
+
+tests/integration/service/test_emergency_entry.py:77: AssertionError
+________ test_both_ec_slots_unreadable_sends_nothing_reports_and_halts _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_both_ec_slots_unreadable_0')
+
+    def test_both_ec_slots_unreadable_sends_nothing_reports_and_halts(tmp_path: Path) -> None:
+        """RC-FT29 v6: no EC, no state-changing request; a notification; exit."""
+        bootstrap, core_db = _setup(tmp_path, with_ec=False)
+        code, lines = _run(bootstrap)
+>       final = _final(lines)
+                ^^^^^^^^^^^^^
+
+tests/integration/service/test_emergency_entry.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+lines = [{'event': 'emergency_note', 'action': 'control.emergency_mode', 'actor': 'ROOT', 'command': 'CLOSE_ALL', ...}, {'even...IG_UNREADABLE', ...}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'CONFIG_UNREADABLE', 'code': None, ...}]
+
+    def _final(lines: list[dict[str, object]]) -> dict[str, object]:
+        finals = [line for line in lines if line.get("event") == "emergency" and "result" in line]
+>       assert len(finals) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([{'event': 'emergency', 'code': 'CONFIG_UNREADABLE', 'command': 'CLOSE_ALL', 'result': 'CONFIG_UNREADABLE', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'CONFIG_UNREADABLE', 'code': None, 'hint': None, 'exit_state': 'HALTED'}])
+
+tests/integration/service/test_emergency_entry.py:77: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[STOP]
+FAILED tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[CLOSE_ALL]
+FAILED tests/integration/service/test_emergency_entry.py::test_core_db_present_is_never_opened_read_or_written
+FAILED tests/integration/service/test_emergency_entry.py::test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_sock
+FAILED tests/integration/service/test_emergency_entry.py::test_both_ec_slots_unreadable_sends_nothing_reports_and_halts
+5 failed, 936 passed in 260.48s (0:04:20)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T10:59:34.843904+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 216888, "steps": {"snapshot": {"exit": 0, "seconds": 68.2, "tail": "{\"files\": 1845, \"directories\": 175, \"skipped\": 0}", "files": 1845, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 264.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 936}, "deselected": 0, "failures": [{"id": "tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[STOP]", "kind": "failed", "fingerprint": "02396e0829f1a1259e59817fe6a5b31aa9a6a37ab1b7de4feeae7a3e53464781", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'STOP', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'STOP', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])"]}, {"id": "tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[CLOSE_ALL]", "kind": "failed", "fingerprint": "74d077efb47cf0df311d1cbf3106e4b409c7d9961d2fa52bd66cda27bed8ee6e", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])"]}, {"id": "tests/integration/service/test_emergency_entry.py::test_core_db_present_is_never_opened_read_or_written", "kind": "failed", "fingerprint": "74d077efb47cf0df311d1cbf3106e4b409c7d9961d2fa52bd66cda27bed8ee6e", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([{'event': 'emergency', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'LIVE_LOCKED', 'code': 'NTC.LIVE_NOT_AUTHORIZED', 'hint': None, 'exit_state': 'HALTED'}])"]}, {"id": "tests/integration/service/test_emergency_entry.py::test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_sock", "kind": "failed", "fingerprint": "60cd71f5d359b1d8d357a386e46daae6903005c5b09404cede280c5b9f8eb0a8", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([{'event': 'emergency', 'code': 'REFUSED_CORE_RUNNING', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'REFUSED_CORE_RUNNING', 'code': None, 'hint': 'core is running and holds the instance lock: use core.sock (trader-ctl emergency stop or trader-ctl emerg"]}, {"id": "tests/integration/service/test_emergency_entry.py::test_both_ec_slots_unreadable_sends_nothing_reports_and_halts", "kind": "failed", "fingerprint": "5ccc928622b5d6d170cfcb28728a7ba5da14f8be44ac52f34347a0e6719458ca", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([{'event': 'emergency', 'code': 'CONFIG_UNREADABLE', 'command': 'CLOSE_ALL', 'result': 'CONFIG_UNREADABLE', 'exit_state': 'HALTED', 'procedure_status': None}, {'event': 'emergency', 'command': 'CLOSE_ALL', 'result': 'CONFIG_UNREADABLE', 'code': None, 'hint': None, 'exit_state': 'HALTED'}])"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[STOP]
+  - failed: tests/integration/service/test_emergency_entry.py::test_core_db_absent_emergency_mode_takes_the_flock_and_never_creates_core_db[CLOSE_ALL]
+  - failed: tests/integration/service/test_emergency_entry.py::test_core_db_present_is_never_opened_read_or_written
+  - failed: tests/integration/service/test_emergency_entry.py::test_while_core_holds_the_flock_emergency_mode_refuses_and_points_to_core_sock
+  - failed: tests/integration/service/test_emergency_entry.py::test_both_ec_slots_unreadable_sends_nothing_reports_and_halts
+RED adhoc: pytest-A: 6 finding(s)

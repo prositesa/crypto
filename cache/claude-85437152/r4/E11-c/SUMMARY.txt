@@ -1,0 +1,40 @@
+E11-c (workflow slice "E11-b": rest of E11) claude/p5-e11-engine PR #52 (draft, stacked on PR #20).
+Before: f561e79469413aded1886a86244c067f106bb824. After (pushed): dc469608e02736716d84c4c6619f8ef6e3a3bb12.
+(The r4/E11-b directory holds the earlier PR52 review-fix slice; this slice's evidence is r4/E11-c.)
+
+Built:
+- src/trader/bus/timers.py class Timers (AR-E-01 one monotonic deadline heap) + tests/unit/bus/test_timers.py
+  (+ exact SCOPE-LATER grant in tests/architecture/rules/scope.py; inventories 7 SCOPE-LATER / 51 Phase 5 grants).
+- ExecEngine: manual symbol lock + one-way netting under the instrument lock (intake.ownership_refusal;
+  unestablished ownership -> STATE_NOT_RESTORED); RiskGate recheck wiring (H5-02) through IntentIntake.latest/recheck,
+  only the rechecked approval reaches TX1; resume() restart scan (O2 only for CREATED rows of an earlier boot,
+  SENT rows UNKNOWN_OUTCOME for recon, reduce-only rows left to the Guard). DbJournal.record(key).
+- tests/unit/execution/test_crash_points.py CP-1, CP-2a, CP-2b, CP-3, CP-C on native RiskEngine TX1 + real OMS +
+  NativeOmsPublication on one Store: no duplicate order, reservation whole for every row whose bytes may have left,
+  O2 + release only at CP-1; resume of own boot untouched.
+- tests/unit/execution/test_dispatch_properties.py P-file 2: RuleBasedStateMachine over the real ExecEngine,
+  SimExchange, in-memory sink; DP-1..DP-9 (adopted definitions); 20 steps, 2.55 s at dev (100 examples); walk witness.
+- tests/unit/execution/test_rc_ft.py RC-FT01 in-process (test_m78_crash_after_submit_before_response_does_not_duplicate),
+  FT02 (v1/v3/v4), FT03 (6 kinds), FT04 entry half, FT05, FT17, FT20 (repeat + burst) on SimExchange + real DbJournal.
+- tests/unit/execution/test_engine_preconditions.py (manual lock, netting, ownership facts, recheck x4).
+- Mutations: 21/21 KILLED by named AssertionError (control 19/19 GREEN before and after), mutants-legA.log,
+  mutation-catalogue.json, ADOPTED-E11-CLARIFICATION.txt (for insertion into PLAN.md after line 1504; the isolated
+  agent could not edit the shared plan). M5-07 cited from E4 (unchanged inputs). mutants-legA-1-nomsg.log = the run
+  whose summary lines lost the failure messages (80-column subprocess), kept, zero credit taken from it.
+
+Linux (x86_64, Py 3.14.8):
+- leg A E11-c-A-final (snapshot before ef2b27e46/dc469608e): 3161 passed / 1 failed
+  (tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src: Timers needed its grant; fixed dc469608e).
+- leg A E11-c-A-final2 on dc469608e (changed-input scope: tests/architecture tests/unit/bus test_engine
+  test_engine_preconditions test_crash_points test_rc_ft test_dispatch_properties test_intake): 1512 passed / 0 failed.
+- leg B E11-c-B-final on dc469608e (tests/unit/execution tests/unit/bus tests/unit/store/test_e4_journal.py
+  tests/unit/adapters/binance tests/architecture): 3162 passed / 0 failed.
+Earlier runs kept: legA-1 (101 passed, 1 fixture error: an entry leg must be 0), legA-2 (22 passed), legA-3 (24 passed).
+Windows: ruff check, ruff format --check, mypy --strict clean on the touched files.
+Not run: full gate, arm64, router.
+
+Left (needs other components): E13 Recon (lookup by cid, ABSENT/O17, freeze/unfreeze, S6 write.status, P-file 2 recon
+tick and foreign-order rules), E12 Guard (protection after fill, reduce-only retries of FT04 v3/v4, cancel entry),
+E14 TWAP slice rule, E19 real SIGKILL form of FT01 and CP-4/CP-4s; config key exec.manual.symbol_lock (not in the
+deferred table; the lock is always on, one rule definition); service composition of the engine with
+StoreOccupiedInstruments + IntentIntake(RiskEngine) recheck -> prepare_entry on the real RiskEngine.

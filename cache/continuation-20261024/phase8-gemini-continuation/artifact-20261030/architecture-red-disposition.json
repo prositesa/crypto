@@ -1,0 +1,29 @@
+{
+  "source": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "raw": "e878813bae87fa1ccb6e1e6ae0b9b71dcdc5687fd667cc8d18e540b58cd68b99",
+  "outcomes": {
+    "failed": 1,
+    "passed": 1234
+  },
+  "failure": [
+    {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "c2a49ddf2bdbc1ab4ee7f96d756988c3a09074a945e8e56708b8ec560c6fab2e",
+      "lines": [
+        "E       assert [\"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"] == []",
+        "E",
+        "E         Left contains one more item: \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\"",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     \"scripts/linux_gate.py:N [ENC-3] .read_text(): encoding 'ascii'\",",
+        "E         + ]"
+      ]
+    }
+  ],
+  "owner_context": "PR50 already merged; narrow postmerge gate prerequisite, branch-isolated ROOT repair only",
+  "repair_lease": "scripts/linux_gate.py::_stat_fields read_text encoding ascii -> utf-8, errors=replace and parsing unchanged",
+  "next": "sole failed ENC test plus affected process-reader tests; preserve1234 qualified prior passes, no full architecture replay"
+}

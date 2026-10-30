@@ -22,6 +22,7 @@
   "sync-backup/win-naji/p20-wizard-fix16",
   "sync-backup/win-naji/p20-wizard-work",
   "sync-backup/win-naji/p20-work",
+  "sync-backup/win-naji/p5-r5-fix",
   "sync-backup/win-naji/p6-s3-attestd",
   "sync-backup/win-naji/p6s1-pr25",
   "sync-backup/win-naji/p78-2-design-r2",
@@ -122,6 +123,7 @@
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-7",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-8",
   "sync-backup/win-naji/worktree-wf_727bfb2f-74e-9",
+  "sync-backup/win-naji/worktree-wf_7579af57-5ed-1",
   "sync-backup/win-naji/worktree-wf_8850f92b-d08-1",
   "sync-backup/win-naji/worktree-wf_9d669769-6a3-1",
   "sync-backup/win-naji/worktree-wf_9d669769-6a3-10",
@@ -151,7 +153,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "f3c2918609d2c757b4f0d280ca9e8b76b678e99c",
+ "commit": "8e6c765269bf7cc6aaade558144837ace8ed99b6",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -100990,6 +100992,16 @@
    "reason": "possible secret (secret assignment)"
   },
   {
+   "bytes": 829,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-JSON-ARM-921-result.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/P8-JSON-ARM-921.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 63116831,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/agy-1.4.10-linux-arm64.vendor.tar.gz",
    "reason": "excluded suffix"
@@ -101000,8 +101012,23 @@
    "reason": "too large"
   },
   {
+   "bytes": 8950941,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/frozen-09aeaf817.zip",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 8950383,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/frozen-1c672a0d8.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8951802,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/frozen-921eef3db.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 8951638,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/frozen-bac286a03.zip",
    "reason": "excluded suffix"
   },
   {
@@ -101093,6 +101120,166 @@
    "bytes": 720896,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/scripts/__pycache__/",
+   "reason": "excluded directory"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14880,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-09aeaf817/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 1757,
@@ -101262,6 +101449,321 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-1c672a0d8/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/.cache/linux-gate/P8-JSON-ARM-921/run-0001/router-pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14880,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-921eef3db/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14880,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/phase8-gemini-continuation/artifact-20261030/source-bac286a03/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -136535,11 +137037,6 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 99858,
-   "path": "claude-memory/project_pr-workflow.md",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
@@ -136568,22 +137065,29 @@
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-6/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/ssh.exe",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 87644,
+   "path": "wip/p5-r5-fix/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
   }
  ],
  "wip_refs": [
   "sync-wip/win-naji/claude/preserve-lanes-20261023",
+  "sync-wip/win-naji/codex/p8-gemini-provider",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
+  "sync-wip/win-naji/p5-r5-fix",
   "sync-wip/win-naji/work-e11b",
   "sync-wip/win-naji/work-p5e2e3"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "f3c2918609d2c757b4f0d280ca9e8b76b678e99c",
+   "commit": "8e6c765269bf7cc6aaade558144837ace8ed99b6",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -136619,8 +137123,8 @@
   },
   {
    "branch": "codex/p8-gemini-provider",
-   "commit": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
-   "dirty": false,
+   "commit": "bac286a03f21a707cffd7e2fd5207583d6a446e1",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini\\CRYPTO"
   },
   {
@@ -137210,6 +137714,12 @@
    "commit": "f3e0b7be366a94b24755358af34f7df73162c65a",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_727bfb2f-74e-9"
+  },
+  {
+   "branch": "p5-r5-fix",
+   "commit": "d41d1cf77309549b1a68ffbc147512a13294e9f5",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_7579af57-5ed-1"
   },
   {
    "branch": "work-tc-8850",

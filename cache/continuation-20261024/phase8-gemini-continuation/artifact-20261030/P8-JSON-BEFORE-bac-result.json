@@ -1,0 +1,84 @@
+{
+  "head": "bac286a03f21a707cffd7e2fd5207583d6a446e1",
+  "archive_sha256": "be237615acda6c625097e982e67a63a6e08ea319f5d508a2267953d61e40ea78",
+  "file_count": 1636,
+  "label": "P8-JSON-BEFORE-bac",
+  "selectors": [
+    "tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "RED_OR_UNQUALIFIED",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-bac286a03\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-JSON-BEFORE-bac",
+    "--",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 7,
+  "exit": 1,
+  "seconds": 28.157503199996427,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-JSON-BEFORE-bac",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int]"
+    ],
+    "started_utc": "2026-10-30T02:48:48.718780+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 62764,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.5,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 6
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int]",
+              "kind": "failed",
+              "fingerprint": "a7c6794b9db8cb49a5e635d4f918bffbfd32004c8ae53990a63c6f80fb4d4ab2",
+              "lines": [
+                "E           ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "a9534ec0b8db880522a559b7ae23f155753d6cdf7aec5881e9668083506e5470"
+}

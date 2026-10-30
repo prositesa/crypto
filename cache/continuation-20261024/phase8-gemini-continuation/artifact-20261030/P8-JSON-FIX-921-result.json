@@ -1,0 +1,75 @@
+{
+  "head": "921eef3db0e2a0bd03dbb6ed30765680ac6648de",
+  "archive_sha256": "dc5d5cc5866e34b80671e34b40ddb257380daa730d629a824d1e6f060330b9d3",
+  "file_count": 1636,
+  "label": "P8-JSON-FIX-921",
+  "selectors": [
+    "tests/unit/scaffold/test_qualify_agy_artifact.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-921eef3db\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-JSON-FIX-921",
+    "--",
+    "tests/unit/scaffold/test_qualify_agy_artifact.py",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 53,
+  "exit": 0,
+  "seconds": 44.83850000001257,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-JSON-FIX-921",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T02:54:04.284083+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79496,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.3,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 19.5,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 53
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "ed8e5d988557f6ff9e144977a8e7f6f8a7aab1e16479c79db622e1e98b80e8dd"
+}

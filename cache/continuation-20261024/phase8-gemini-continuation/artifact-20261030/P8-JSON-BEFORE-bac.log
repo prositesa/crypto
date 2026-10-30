@@ -1,0 +1,78 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+____ test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_manifest_ambiguous_or_mal6')
+raw = b'{"extra":11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111...111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111}'
+reason = 'MANIFEST_JSON'
+
+    @pytest.mark.parametrize(
+        ("raw", "reason"),
+        [
+            (b"[]", "MANIFEST_OBJECT"),
+            (b"{", "MANIFEST_JSON"),
+            (b"\xff", "MANIFEST_JSON"),
+            (b'{"version":"1.4.10","version":"1.4.9"}', "MANIFEST_DUPLICATE_KEY"),
+            (b'{"bad":NaN}', "MANIFEST_NONFINITE"),
+            (b'{"version":true}', "MANIFEST_FIELD"),
+            pytest.param(
+                b'{"extra":' + b"1" * 5000 + b"}",
+                "MANIFEST_JSON",
+                id="oversized-json-int",
+            ),
+        ],
+    )
+    def test_manifest_ambiguous_or_malformed_json_refused(
+        tmp_path: Path, raw: bytes, reason: str
+    ) -> None:
+        manifest, artifact = _inputs(tmp_path, _tar(_elf()))
+        manifest.write_bytes(raw)
+        with pytest.raises(agy.QualificationError, match=f"^{reason}$"):
+>           agy.qualify(manifest, artifact)
+
+tests/unit/scaffold/test_qualify_agy_artifact.py:208: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/qualify_agy_artifact.py:207: in qualify
+    fields, manifest_sha256 = _manifest(manifest)
+                              ^^^^^^^^^^^^^^^^^^^
+scripts/qualify_agy_artifact.py:58: in _manifest
+    value = json.loads(raw.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/__init__.py:365: in loads
+    return cls(**kw).decode(s)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/json/decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7410a134b8a0>
+s = '{"extra":111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111...111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111}'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+
+/usr/local/lib/python3.14/json/decoder.py:361: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int]
+1 failed, 6 passed in 0.10s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T02:48:48.718780+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62764, "steps": {"snapshot": {"exit": 0, "seconds": 19.5, "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}", "files": 1636, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 6}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int]", "kind": "failed", "fingerprint": "a7c6794b9db8cb49a5e635d4f918bffbfd32004c8ae53990a63c6f80fb4d4ab2", "lines": ["E           ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_qualify_agy_artifact.py::test_manifest_ambiguous_or_malformed_json_refused[oversized-json-int]
+RED P8-JSON-BEFORE-bac: pytest-B: 2 finding(s)

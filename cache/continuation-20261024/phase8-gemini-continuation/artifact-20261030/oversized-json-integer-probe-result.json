@@ -1,0 +1,8 @@
+{
+  "source": "09aeaf8179aaa4627215edabb919594da19a57dc",
+  "kind": "development diagnostic only, native Linux reproduction pending",
+  "exit": 1,
+  "closed_json_refusal": false,
+  "raw_sha256": "18bf8fd5940e9396445579b1c8606a40b18b0dcd783c5403dabfbad14790b992",
+  "stderr_tail": "artifact.py\", line 207, in qualify\n    fields, manifest_sha256 = _manifest(manifest)\n                              ~~~~~~~~~^^^^^^^^^^\n  File \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-09aeaf817\\scripts\\qualify_agy_artifact.py\", line 58, in _manifest\n    value = json.loads(raw.decode(\"utf-8\"), object_pairs_hook=_pairs, parse_constant=_constant)\n  File \"C:\\Python314\\Lib\\json\\__init__.py\", line 365, in loads\n    return cls(**kw).decode(s)\n           ~~~~~~~~~~~~~~~~^^^\n  File \"C:\\Python314\\Lib\\json\\decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Python314\\Lib\\json\\decoder.py\", line 361, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ~~~~~~~~~~~~~~^^^^^^^^\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n"
+}

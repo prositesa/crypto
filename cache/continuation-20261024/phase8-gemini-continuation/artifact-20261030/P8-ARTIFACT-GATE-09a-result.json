@@ -1,0 +1,64 @@
+{
+  "head": "09aeaf8179aaa4627215edabb919594da19a57dc",
+  "archive_sha256": "7a26c7d787a5e103a23179898b634c23842289564867a57e0af0ccbd64076d90",
+  "file_count": 1636,
+  "label": "P8-ARTIFACT-GATE-09a",
+  "state": "RED_OR_UNQUALIFIED",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-09aeaf817\\scripts\\linux_gate.py",
+    "gate",
+    "--label",
+    "P8-ARTIFACT-GATE-09a"
+  ],
+  "whole_phase8": "OPEN",
+  "exit": 3,
+  "seconds": 946.5774925000151,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-ARTIFACT-GATE-09a",
+    "run": "run-0001",
+    "head": "unknown",
+    "image": {
+      "tag": "trader-linux-test:c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    "locks": {
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "policy": {
+      "mode": "strict",
+      "allowed_nonwindows_skips": []
+    },
+    "containers": {
+      "tools": {
+        "started_utc": "2026-10-30T02:35:02.735679+00:00",
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "max_rss_kib": 340176,
+        "durations": {
+          "snapshot": 13.6,
+          "install": 3.6,
+          "ruff-check": 0.3,
+          "ruff-format": 0.1,
+          "mypy": 18.1,
+          "lint-imports": 2.0,
+          "lock-verify": 0.4
+        }
+      }
+    },
+    "counts": {},
+    "verdict": "INFRA",
+    "findings": [
+      "pytest-A: no result line (exit 137; C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-09aeaf817\\.cache\\linux-gate\\P8-ARTIFACT-GATE-09a\\run-0001\\pytest-A.log)",
+      "pytest-B: no result line (exit 137; C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-09aeaf817\\.cache\\linux-gate\\P8-ARTIFACT-GATE-09a\\run-0001\\pytest-B.log)"
+    ]
+  },
+  "qualified": false,
+  "log_sha256": "9e3bb8d2def68b49737642e93301f28359e879fc8321ca93f54415a3f72897da"
+}

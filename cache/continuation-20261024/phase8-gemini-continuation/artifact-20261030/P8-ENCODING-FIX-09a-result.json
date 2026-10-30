@@ -1,0 +1,75 @@
+{
+  "head": "09aeaf8179aaa4627215edabb919594da19a57dc",
+  "archive_sha256": "7a26c7d787a5e103a23179898b634c23842289564867a57e0af0ccbd64076d90",
+  "file_count": 1636,
+  "label": "P8-ENCODING-FIX-09a",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_process_that_ignores_term_is_killed"
+  ],
+  "leg": "B",
+  "before": [],
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\artifact-20261030\\source-09aeaf817\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P8-ENCODING-FIX-09a",
+    "--",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_process_that_ignores_term_is_killed"
+  ],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "expected_passed": 3,
+  "exit": 0,
+  "seconds": 36.79838069999823,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P8-ENCODING-FIX-09a",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T02:33:30.889485+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79556,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.3,
+        "tail": "{\"files\": 1636, \"directories\": 166, \"skipped\": 0}",
+        "files": 1636,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 12.8,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "ac7b0112ad2026e9e868e87e5d3a8cd239b8714b2c4dd62a180b650a9879709f"
+}

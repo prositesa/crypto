@@ -1,0 +1,12 @@
+{
+  "base": "1c672a0d8c39920f865ba73686e465cfe5e3c507",
+  "path": "scripts/linux_gate.py",
+  "delta": "one read_text encoding ascii->utf-8; errors=replace and all other bytes equal",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_process_that_ignores_term_is_killed"
+  ],
+  "gate_sha256": "6fc6f6052e5700e91d9678a329ca9095fc4c730ee4dce68893fb979b316364bf",
+  "all1234_prior_architecture_other_inputs_unchanged": true
+}

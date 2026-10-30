@@ -38,6 +38,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         "Connect only to /run/brain/helper.sock with root custody and peer recheck.",
     ),
     Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
+        "Send only on the fixed root-custody helper channel after actual uid0 authentication.",
+    ),
+    Grant(
         "src/trader_safebox/attestd/server.py",
         "SCOPE-NET",
         "imports socket",

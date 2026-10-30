@@ -28,6 +28,7 @@ from trader_safebox.vault.clock import SystemClock
 if TYPE_CHECKING:
     from trader_safebox import wire
     from trader_safebox.attestd.execution import AccountBinding
+    from trader_safebox.attestd.protocol import BoundCall
     from trader_safebox.attestd.spawn_profile import LaunchProfile
 
 
@@ -43,6 +44,16 @@ class MissingProducers:
 
     async def bind(self, profile: LaunchProfile, account_id: str) -> AccountBinding:
         del profile, account_id
+        raise owner.StartupHeldError(owner.StartupCode.INPUTS)
+
+    async def for_call(self, call: BoundCall) -> AccountBinding:
+        del call
+        raise owner.StartupHeldError(owner.StartupCode.INPUTS)
+
+    async def revalidate(
+        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
+    ) -> AccountBinding:
+        del binding, profile, call
         raise owner.StartupHeldError(owner.StartupCode.INPUTS)
 
 

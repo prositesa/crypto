@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import fcntl
+import hashlib
 import json
 import os
 import signal
@@ -23,7 +24,7 @@ from tests.safebox.attestd.test_slots import profiles
 from trader_safebox import wire
 from trader_safebox.attestd import execution as owner
 from trader_safebox.attestd import helper_client as transport
-from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, bind_call
+from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, bind_call, encode_call
 from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.reply import OutputStop, PreSpawnCode
 from trader_safebox.attestd.server import ExecutedCall, PreSpawnRefusal
@@ -36,13 +37,74 @@ if TYPE_CHECKING:
     from trader_safebox.attestd.spawn_profile import LaunchProfile
 
 CHARTER = b"SYNTHETIC stored charter; not a production sbox response"
+ACCOUNT = "acc_" + "0" * 26
+CALL = "cal_" + "1" * 26
+EPISODE = "epi_" + "2" * 26
 
 
 def bound(provider: str = "codex_cli") -> BoundCall:
     peer, model = {"codex_cli": (1133, "gpt-test"), "agy_cli": (1132, "gemini-test")}[provider]
     body = CallBody("ROLE", "user prompt", "brain.decision.v1", '{"type":"object"}')
-    value = CallRun("call1", "episode1", wire.CallKind.FINAL, "FINAL", model, body)
+    value = CallRun(CALL, EPISODE, wire.CallKind.FINAL, "FINAL", model, body)
     return bind_call(value, peer_uid=peer, profiles=profiles())
+
+
+def synthetic_binding(
+    profile: LaunchProfile, *, call: BoundCall | None = None
+) -> owner.AccountBinding:
+    """Core-shaped DATA only: no journal, native identity, mount or HOME authority.
+
+    Recompute the raw6 hash from this exact call, including any body mutation.
+    The separate full-request and journal hashes are declared synthetic values.
+    """
+    context: dict[str, object] = {
+        "format": "brain.account-login-context.v1"
+        if call is None
+        else "brain.account-call-context.v1",
+        "provider_id": profile.provider,
+        "runner_uid": profile.runner_uid,
+        "account_id": ACCOUNT,
+        "boot_id": "12345678-1234-1234-1234-123456789abc",
+        "time_namespace": "time:[12345]",
+        "issued_mono_ns": 999,
+        "expires_mono_ns": 1100,
+        "start_nonce": "a" * 32,
+    }
+    reference = f"login/{profile.provider}.json"
+    if call is None:
+        context.update(
+            {
+                "core_signin_session_id": "sgn_" + "3" * 26,
+                "account_add_record_hash": "b" * 64,
+                "signin_admin_record_hash": "c" * 64,
+            }
+        )
+    else:
+        digest = hashlib.sha256(encode_call(call.request)).hexdigest()
+        context.update(
+            {
+                "call_id": call.request.call_id,
+                "call_payload_sha256": digest,
+                "kind": call.request.kind.value,
+                "model": call.request.model,
+                "episode_id": call.request.episode_id,
+                "request_sha256": "d" * 64,
+                "dispatch_record_hash": "e" * 64,
+                "invocation_record_hash": "f" * 64,
+            }
+        )
+        reference = f"calls/{call.request.call_id}.{digest}.json"
+    data = (
+        json.dumps(context, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+    ).encode("ascii")
+    return owner.AccountBinding(
+        ACCOUNT,
+        profile.provider,
+        profile.cli_uid,
+        f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/{ACCOUNT}/home",
+        reference,
+        hashlib.sha256(data).hexdigest(),
+    )
 
 
 class Charter:
@@ -68,10 +130,17 @@ class Pipes:
         self.release = asyncio.Event()
 
     async def grant(
-        self, call: BoundCall, rendered: RenderedPrompt | None
+        self,
+        call: BoundCall,
+        rendered: RenderedPrompt | None,
+        binding: owner.AccountBinding | None = None,
+        *,
+        accounts: owner.AccountBindingPort | None = None,
     ) -> transport.HelperSession:
         # Reuse the ACTUAL request validator. Only the native root grant is synthetic.
-        packet = json.loads(transport._request(call, rendered))
+        assert isinstance(accounts, Accounts)
+        assert binding == await accounts.for_call(call)
+        packet = json.loads(transport._request(call, rendered, binding))
         assert packet["provider"] == call.profile.provider
         assert set(packet) == {
             "helper_mode",
@@ -82,7 +151,16 @@ class Pipes:
             "prompt",
             "schema_id",
             "schema",
+            "helper_version",
+            "account_id",
+            "context_ref",
+            "context_sha256",
         }
+        assert packet["helper_version"] == 2
+        assert binding is not None
+        assert packet["account_id"] == binding.account_id
+        assert packet["context_ref"] == binding.context_ref
+        assert packet["context_sha256"] == binding.context_sha256
         return self.session
 
     def read_input(self) -> bytes:
@@ -141,7 +219,9 @@ def test_missing_charter_producer_holds_before_any_helper_request(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=None)
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=None, accounts=Accounts()
+    )
     with pytest.raises(transport.HelperHeldError, match=r"charter\.get producer unavailable"):
         asyncio.run(execution.execute(bound()))
     assert pipes.session._owned
@@ -151,7 +231,9 @@ def test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
 
     async def run() -> ExecutedCall | PreSpawnRefusal:
         peer = asyncio.create_task(pipes.peer("normal"))
@@ -174,7 +256,9 @@ def test_live_prompt_cancels_before_eof_and_retains_actual_stop(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
 
     async def run() -> ExecutedCall | PreSpawnRefusal:
         peer = asyncio.create_task(pipes.peer("prompt"))
@@ -193,7 +277,9 @@ def test_cancellation_waits_for_helper_cleanup_before_propagating(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
 
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("cancel"))
@@ -211,7 +297,9 @@ def test_cancellation_waits_for_helper_cleanup_before_propagating(
 
 def test_pipe_eof_is_not_a_terminal_receipt(pipes: Pipes, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
 
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("eof"))
@@ -230,7 +318,9 @@ def test_cleanup_failure_returns_no_output_and_holds_further_calls(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
 
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("cleanup_failed"))
@@ -246,24 +336,49 @@ def test_cleanup_failure_returns_no_output_and_holds_further_calls(
 def test_only_typed_complete_admission_refusal_becomes_prespawn_code(
     pipes: Pipes, monkeypatch: pytest.MonkeyPatch, code: str
 ) -> None:
-    async def refuse(call: BoundCall, rendered: RenderedPrompt | None) -> transport.HelperSession:
-        del call, rendered
+    async def refuse(
+        call: BoundCall,
+        rendered: RenderedPrompt | None,
+        binding: owner.AccountBinding | None = None,
+        *,
+        accounts: owner.AccountBindingPort | None = None,
+    ) -> transport.HelperSession:
+        assert isinstance(accounts, Accounts)
+        assert binding == await accounts.for_call(call)
+        del rendered
         raise transport.HelperRefusalError(code, "COMPLETE")
 
     monkeypatch.setattr(pipes.helper, "start_call", refuse)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
     assert asyncio.run(execution.execute(bound())) == PreSpawnRefusal(PreSpawnCode(code))
 
 
 class Accounts:
-    def __init__(self, binding: owner.AccountBinding) -> None:
+    """Synthetic account DATA seam; never a protected Core/Root producer."""
+
+    def __init__(self, binding: owner.AccountBinding | None = None) -> None:
         self.value = binding
         self.seen: list[str] = []
 
     async def bind(self, profile: LaunchProfile, account_id: str) -> owner.AccountBinding:
-        del profile
         self.seen.append(account_id)
-        return self.value
+        return self.value if self.value is not None else synthetic_binding(profile)
+
+    async def for_call(self, call: BoundCall) -> owner.AccountBinding:
+        return self.value if self.value is not None else synthetic_binding(call.profile, call=call)
+
+    async def revalidate(
+        self,
+        binding: owner.AccountBinding,
+        profile: LaunchProfile,
+        *,
+        call: BoundCall | None = None,
+    ) -> owner.AccountBinding:
+        expected = self.value if self.value is not None else synthetic_binding(profile, call=call)
+        assert binding == expected
+        return expected
 
 
 def test_missing_account_binding_holds_before_login_request(pipes: Pipes) -> None:
@@ -285,13 +400,16 @@ def test_missing_account_binding_holds_before_login_request(pipes: Pipes) -> Non
 def test_account_label_and_actual_selected_home_cannot_be_ignored(
     pipes: Pipes, field: str, value: object
 ) -> None:
-    binding = owner.AccountBinding("account-one", "claude_cli", 1101, "/home/ai/claude")
+    profile = profiles().for_peer(1131)
+    binding = synthetic_binding(profile)
+    # The real typed guard accepts the base BEFORE the sole parameterized mutation.
+    transport.validate_account_binding(binding, profile)
     object.__setattr__(binding, field, value)
     accounts = Accounts(binding)
     port = owner.HelperSignInPort(pipes.helper, accounts=accounts)
-    with pytest.raises(transport.HelperHeldError, match="account binding refused"):
-        asyncio.run(port.start(profiles().for_peer(1131), "account-one"))
-    assert accounts.seen == ["account-one"]
+    with pytest.raises(transport.HelperHeldError, match="authenticated account context refused"):
+        asyncio.run(port.start(profile, ACCOUNT))
+    assert accounts.seen == [ACCOUNT]
 
 
 @pytest.mark.parametrize("signalled", [False, True])
@@ -301,16 +419,23 @@ def test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit(
     master, slave = os.openpty()
     session = transport.HelperSession(pipes.helper, pipes.left, (master,), 1000)
 
-    async def login(profile: LaunchProfile) -> transport.HelperSession:
+    async def login(
+        profile: LaunchProfile,
+        binding: owner.AccountBinding | None = None,
+        *,
+        accounts: owner.AccountBindingPort | None = None,
+    ) -> transport.HelperSession:
         assert profile.provider == "claude_cli"
+        assert isinstance(accounts, Accounts)
+        assert binding == synthetic_binding(profile)
         return session
 
     monkeypatch.setattr(pipes.helper, "start_login", login)
-    accounts = Accounts(owner.AccountBinding("account-one", "claude_cli", 1101, "/home/ai/claude"))
+    accounts = Accounts(synthetic_binding(profiles().for_peer(1131)))
     port = owner.HelperSignInPort(pipes.helper, accounts=accounts)
 
     async def run() -> None:
-        process = await port.start(profiles().for_peer(1131), "account-one")
+        process = await port.start(profiles().for_peer(1131), ACCOUNT)
         os.write(slave, b"challenge")
         assert await process.read(64) == b"challenge"
         await process.write(b"CODE\n")
@@ -347,7 +472,9 @@ def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_su
     complete: bool,
 ) -> None:
     monkeypatch.setattr(pipes.helper, "start_call", pipes.grant)
-    execution = owner.HelperExecution(profiles(), pipes.helper, pipes.clock, charter=Charter())
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=Charter(), accounts=Accounts()
+    )
     call = bound()
     # A real bounded pipe, not a mocked os.write: prompt cannot fit in its buffer.
     capacity = fcntl.fcntl(pipes.all[1], fcntl.F_SETPIPE_SZ, 4096)

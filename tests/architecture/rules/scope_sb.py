@@ -24,6 +24,20 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
+        "Authenticate fixed local IMAGE uid0 before any request or SCM_RIGHTS use.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/helper_client.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A IMAGE helper descriptor custody",
+        "Connect only to /run/brain/helper.sock with root custody and peer recheck.",
+    ),
+    Grant(
         "src/trader_safebox/attestd/server.py",
         "SCOPE-NET",
         "imports socket",

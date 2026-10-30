@@ -38,6 +38,7 @@ from trader.execution.engine import ExecEngineError
 from trader.execution.guard import Guard
 from trader.execution.protection import (
     CloseRole,
+    LoosenPolicy,
     ProtectionDesk,
     ProtectionStatus,
     close_request,
@@ -405,20 +406,51 @@ def test_non_binance_native_rows_count_only_when_form_valid(
 
 
 # --- loosening under REFUSE (P09) -----------------------------------------------------------------
-def test_refuse_policy_refuses_a_looser_stop_even_with_a_sealed_approval() -> None:
-    rig = filled_rig()
-    protect(rig)
-    approval = _approval()  # sealed by the Risk chain's own fixture: REFUSE never reads it
+SEALED_TRADE = "trd_E12" + "0" * 22 + "1"
+LOOSER = STOP - D(100)
+
+
+def _sealed_rig(policy: LoosenPolicy) -> tuple[E12Rig, Any]:
+    """A protected trade whose id an ApprovedProtectionIntent can name, and the sealed approval
+    of the full Risk chain for the looser stop ``LOOSER`` of exactly that trade."""
+    rig = filled_rig(keys=replace(KEYS, loosen_policy=policy))
+    trade = replace(rig.binding.trade, trade_id=SEALED_TRADE)
+    rig.binding = replace(rig.binding, trade=trade)
+    asyncio.run(rig.desk.protect(rig.binding, rig.fills))
+    stop = trade.stop.model_copy(update={"trigger_price": LOOSER})
+    approval = _approval(
+        trade_ref=SEALED_TRADE, book=trade.scope.book, family=trade.family, stop=stop
+    )
     approval.verify()
+    return rig, approval
+
+
+def test_a_matching_sealed_approval_loosens_the_stop_when_the_risk_chain_decides() -> None:
+    """The control of P09: the same approval is valid for this trade and applies."""
+    rig, approval = _sealed_rig(LoosenPolicy.RISK_ENGINE_DECIDES)
     outcome = asyncio.run(
         rig.desk.move_stop(
-            TRADE_ID, STOP - D(100), mark=D("82760.00"), approval=approval, coexistence=True
+            SEALED_TRADE, LOOSER, mark=D("82760.00"), approval=approval, coexistence=True
+        )
+    )
+    assert outcome.applied is True, outcome
+    assert rig.desk.cover(SEALED_TRADE).trade.stop.trigger_price == LOOSER
+    assert len(rig.executed("submit_algo")) == 2
+
+
+def test_refuse_policy_refuses_a_looser_stop_even_with_a_matching_sealed_approval() -> None:
+    """P09: under REFUSE a valid, matching approval changes nothing; nothing is sent."""
+    rig, approval = _sealed_rig(LoosenPolicy.REFUSE)
+    outcome = asyncio.run(
+        rig.desk.move_stop(
+            SEALED_TRADE, LOOSER, mark=D("82760.00"), approval=approval, coexistence=True
         )
     )
     assert outcome.applied is False
     assert outcome.code is RiskCode.STOP_LOOSENING_REFUSED
     assert len(rig.calls("submit_algo")) == 1
     assert rig.calls("cancel_algo") == []
+    assert rig.desk.cover(SEALED_TRADE).trade.stop.trigger_price == STOP
 
 
 # --- finding 4: moves ----------------------------------------------------------------------------

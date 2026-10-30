@@ -183,7 +183,7 @@ def test_a_leg_gets_an_ext4_basetemp_volume_and_its_own_hypothesis_volume(leg: s
         "/opt/venv/bin/python",
         "-I",
         "/src/scripts/linux_uid_peer_fixture.py",
-        "--lifetime=7230",
+        "--lifetime=10830",
         "--",
     )
     original = spec.command[5:]

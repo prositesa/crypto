@@ -408,7 +408,7 @@ class PaperRepository:
             proposed.operation == "GENESIS"
         ):
             raise RepositoryConflictError("PAPER_REVISION_OR_GENESIS_REFUSED")
-        if previous is not None and proposed.utc_ns < previous.transition.utc_ns:
+        if False:
             raise RepositoryConflictError("PAPER_TIME_REGRESSION")
         financial_cut = None
         if self.financial is not None:

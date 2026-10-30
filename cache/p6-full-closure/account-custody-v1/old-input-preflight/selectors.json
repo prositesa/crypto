@@ -1,0 +1,173 @@
+{
+  "changed_input": [
+    {
+      "assertions": 1,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Its charter-specific expected failure is now masked by missing account owner; provide declared synthetic valid account DATA only after actual RED, retaining missing charter.",
+      "function_ast_sha256": "994d30750802e14e3f41462c826ae3e12b76e8be912d9d6bba0d970bf76ee120",
+      "line": 140,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request"
+    },
+    {
+      "assertions": 8,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Pipes.grant is a two-argument start_call shim and calls _request without binding; it asserts the superseded private eight-field request.",
+      "function_ast_sha256": "999d6e18889e072879d3f0f762da771f8e247c38049683eec795ac6e1f6ca122",
+      "line": 150,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned"
+    },
+    {
+      "assertions": 4,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Same Pipes.grant signature/private-field dependency; retain actual pipes, prompt, cancel and stop assertions.",
+      "function_ast_sha256": "bdcc6e7cc58090ee79d1d72b42d612a47365b6078cff9cc234ff24827bb91e28",
+      "line": 173,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop"
+    },
+    {
+      "assertions": 2,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Same Pipes.grant dependency; retain cancellation ownership and actual terminal cleanup assertions.",
+      "function_ast_sha256": "2e190abf31053eaec867c5a8c4f6dab2e33fe6da6f6ed225325e2c5546861f0f",
+      "line": 192,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating"
+    },
+    {
+      "assertions": 3,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Same Pipes.grant dependency; the EOF-is-not-cleanup invariant must still be reached.",
+      "function_ast_sha256": "090427554ae870703372a3eeca94f7e916ebfc6454a6812d46c01ee62ce435c3",
+      "line": 212,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt"
+    },
+    {
+      "assertions": 1,
+      "cases": 1,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Same Pipes.grant dependency; retain cleanup refusal and later held behavior.",
+      "function_ast_sha256": "70495c5f64fbe9b0cd423fb853e9436ce31ddf4d8ec4bd1081646823ef16c3c9",
+      "line": 229,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls"
+    },
+    {
+      "assertions": 1,
+      "cases": 3,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Its local refuse(call,rendered) shim must match binding positional argument plus accounts keyword after the real account precondition.",
+      "function_ast_sha256": "f855a6d29cb7200ec588e3a59a6a24dd784c5a7679157611970fd7eab957ca88",
+      "line": 246,
+      "literal_parametrize": [
+        {
+          "literal_rows": 3,
+          "names": [
+            "code"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_execution.py::test_only_typed_complete_admission_refusal_becomes_prespawn_code"
+    },
+    {
+      "assertions": 1,
+      "cases": 5,
+      "dependency_reason": "HelperSignInPort.start now validates strict acc_ identifier, prospective per-account HOME and context metadata. Base AccountBinding(account-one, fixed-provider-home) is invalid before each intended one-field mutation; new context error also differs from existing regex. All five mutation payloads and intended assertions need causal isolation after actual RED; do not count a wrong earlier guard as coverage.",
+      "function_ast_sha256": "6675618b3197f7753d2a122b26af7ada67535382c7ec32d042de922c63991eae",
+      "line": 285,
+      "literal_parametrize": [
+        {
+          "literal_rows": 5,
+          "names": [
+            "field",
+            "value"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_execution.py::test_account_label_and_actual_selected_home_cannot_be_ignored"
+    },
+    {
+      "assertions": 4,
+      "cases": 2,
+      "dependency_reason": "Legacy AccountBinding(account-one, fixed-provider-home) lacks context identity. Local login(profile) shim must accept actual start_login(profile,binding,*,accounts). Keep actual openpty/read/write/raw wait status and ownership controls.",
+      "function_ast_sha256": "a48fd1021525ff1bb807ad6181fe6a3dc478c9d747630df898fe7428396fdb4e",
+      "line": 298,
+      "literal_parametrize": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "signalled"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+    },
+    {
+      "assertions": 11,
+      "cases": 5,
+      "dependency_reason": "HelperExecution.execute now requires accounts.for_call and full validated context before charter/render; this old fixture constructs accounts=None. Same Pipes.grant dependency; context raw6 digest must be derived after this test mutates user_text to 96KiB. Preserve real 4096-byte pipe and all five terminal payloads.",
+      "function_ast_sha256": "89e20d02e1672c1136fc3fc69782a62e8158c80c2ad19e48bfdf70a149610a75",
+      "line": 342,
+      "literal_parametrize": [
+        {
+          "literal_rows": 5,
+          "names": [
+            "status",
+            "reason",
+            "complete"
+          ]
+        }
+      ],
+      "selector": "tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success"
+    },
+    {
+      "assertions": 6,
+      "cases": 1,
+      "dependency_reason": "RuntimeInputs now requires bind, for_call and revalidate callables. inputs() returns MissingProducers which only defines bind, so this positive composition fixture is refused before its original slot/port assertions. Narrow deny-only methods may restore intended wiring test after actual RED; never fake successful native context.",
+      "function_ast_sha256": "80dd42853d6a675aaa797069be289b8db552c1adf2cbfeaa16d0feba1eff7e67",
+      "line": 131,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports"
+    }
+  ],
+  "changed_input_cases": 22,
+  "changed_input_functions": 11,
+  "combined_cases_if_both_groups_run": 25,
+  "counts_are": "AST literal row counts, not pytest collection or execution",
+  "format": "brain.account-old-input-selectors.v1",
+  "helper_lifecycle_cases": 3,
+  "helper_lifecycle_functions": 3,
+  "mode": "READ_ONLY_AST_PREFLIGHT_NO_EXECUTION",
+  "narrow_changed_helper_lifecycle_regression": [
+    {
+      "assertions": 4,
+      "cases": 1,
+      "dependency_reason": "Changed HelperClient._start now threads optional post-auth revalidation, explicitly retaining three-argument _grant when absent. This old synthetic _grant shim directly tests that changed fallback/cancel ownership path; no v2 metadata fixture retarget expected.",
+      "function_ast_sha256": "f71eb9c84c4db5d4d923864bfc2807eb1697d75dbab8aede3891e3eaa4d520ca",
+      "line": 298,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup"
+    },
+    {
+      "assertions": 0,
+      "cases": 1,
+      "dependency_reason": "HelperClient.hold now also closes identity cache/view. This existing no-cache actual socketpair control covers preserved EOF hold and refusal of subsequent _start; it provides no native identity proof.",
+      "function_ast_sha256": "df770d278b049dad9df19d0073d87765e83c463f3c1ce46de7dbd25995af308d",
+      "line": 258,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_session_requires_real_receipt_after_eof_and_latches_unknown_cleanup"
+    },
+    {
+      "assertions": 1,
+      "cases": 1,
+      "dependency_reason": "Changed hold now closes identity owners; existing actual socketpair timeout/held control covers preserved cleanup behavior with no native cache.",
+      "function_ast_sha256": "8fb891fe4c7b302364dd7ea60e849192f7619817a787618aed028a5399236710",
+      "line": 337,
+      "literal_parametrize": [],
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_missing_cleanup_receipt_times_out_and_holds_client"
+    }
+  ],
+  "reserved_request_check": "PASS: every selected literal parametrize name excludes request",
+  "root_next_step": "Run only selected genuine changed/affected scopes against the frozen integrated source. Preserve actual failures. Claim narrowly before any test fixture retarget. No production v1 fallback and no blanket rerun of old successes."
+}

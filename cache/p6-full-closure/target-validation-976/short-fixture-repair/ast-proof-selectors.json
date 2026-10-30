@@ -1,0 +1,205 @@
+{
+  "all_existing_ast_held": true,
+  "format": "p6.target-short-fixture-ast-proof.v1",
+  "new_fixture": {
+    "bytes": 618,
+    "path": "tests/unit/brain/short_paths.py",
+    "sha256": "f465b3e2518d0ced9f0a01e51e5326007971478505f8bed04f934662306641d6",
+    "utf8_lf": true
+  },
+  "old_sources": [
+    {
+      "after_sha256": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 201,
+      "before_sha256": "1af1e271a001ae24c6e6fabc19aa68e77a9f75b0eb8aa72880b5c7e8112bd452",
+      "bytes": 41491,
+      "existing_function_class_count": 43,
+      "path": "tests/unit/brain/test_admin.py",
+      "utf8_lf": true
+    },
+    {
+      "after_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 105,
+      "before_sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d",
+      "bytes": 36125,
+      "existing_function_class_count": 76,
+      "path": "tests/unit/brain/test_control_worker.py",
+      "utf8_lf": true
+    },
+    {
+      "after_sha256": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 36,
+      "before_sha256": "2add2ce8b8e6df5b0f8f192cf526bc32b30b8cccc714631a11fc0c991b274d95",
+      "bytes": 10440,
+      "existing_function_class_count": 18,
+      "path": "tests/unit/brain/test_pack_store.py",
+      "utf8_lf": true
+    },
+    {
+      "after_sha256": "7d8a2a080038b626a7a95a00126d052adae05b28ea07d8fbc0d9332d85a2be0e",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 78,
+      "before_sha256": "6daf0f5fbd8ddced9c06ac0ed404a72efe19fff0b1ecabb78b5b8b7982a41b16",
+      "bytes": 25360,
+      "existing_function_class_count": 60,
+      "path": "tests/unit/brain/test_runner_startup_controls.py",
+      "utf8_lf": true
+    },
+    {
+      "after_sha256": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 69,
+      "before_sha256": "21fd41e3222d20d00992c2828343e2ffbaecf1ca28b80e53556e75a9a4e7e103",
+      "bytes": 18968,
+      "existing_function_class_count": 28,
+      "path": "tests/unit/service/test_brain_account_production.py",
+      "utf8_lf": true
+    },
+    {
+      "after_sha256": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850",
+      "all_existing_module_ast_exact_after_removing_single_reexport": true,
+      "asserts_exact": 59,
+      "before_sha256": "86bee8960e9383294792c1fe4a4b0bf0a2e303e283f594f846ad27ddcbd86bdc",
+      "bytes": 13523,
+      "existing_function_class_count": 22,
+      "path": "tests/unit/service/test_brain_installation_factory.py",
+      "utf8_lf": true
+    }
+  ],
+  "ownership_sha256": "a05cbdfb531e0526e5382b357cc795230fe73133387c5288a72b5ed9f415c629",
+  "reserved_request_absent": true,
+  "selected_cases": 29,
+  "selected_functions": 15,
+  "selectors": [
+    {
+      "function_ast_sha256": "9373b2f9f65288199d3bb72c6e86d4ca9823f43a8903240b5567cd1ad6ee41e2",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_runner_startup_controls.py::test_actual_unix_failure_close_delivers_eof_and_never_claims_helper_cleanup"
+    },
+    {
+      "function_ast_sha256": "b692e2f842e279a1b48dfb4cef16efb77ba5c6a31b4bc7a3fb4e2fe44759db52",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners"
+    },
+    {
+      "function_ast_sha256": "ce84e2b7edb607d85da1523c61c6ae3b87c1901d2436f166db06450f12bda59a",
+      "literal_cases": 6,
+      "parameters": [
+        {
+          "literal_rows": 6,
+          "names": [
+            "code"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration"
+    },
+    {
+      "function_ast_sha256": "56a9bcbd6fa37232a1f2c8442e253277f408dbdd291c10128a4985fc100bd8ff",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation"
+    },
+    {
+      "function_ast_sha256": "24a9b664841e51041f005f640e8dd1c9933dc5b623583632a9c4fcab83d466d1",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness"
+    },
+    {
+      "function_ast_sha256": "301710faa7559be5502f946a1fb387dd6916bf780f0eaca538e76d72621f119c",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners"
+    },
+    {
+      "function_ast_sha256": "ebe9d8b09c660cda3e1f705ad6d84728e61404795e83e456dd7da437c78ca59a",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation"
+    },
+    {
+      "function_ast_sha256": "1b4f9e534897f484215f91e2ee2993d9afb4adee42ca68e5270b5eebf54db06a",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners"
+    },
+    {
+      "function_ast_sha256": "d6e4fc2995dbbd477060c89f523e5960170efc7edfe08424bdc070a1ff8ce477",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "failure"
+          ]
+        }
+      ],
+      "selector": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure"
+    },
+    {
+      "function_ast_sha256": "4e28bdaaeb44003108ac097850ef0dd0b90c74046de763e84c078b60b50b2885",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/brain/test_control_worker.py::test_actual_unix_wrong_uid_is_refused_by_the_same_kernel_guard"
+    },
+    {
+      "function_ast_sha256": "10740c948e1873f3fbd0919264767d2211543e732bb4ba35dc62ca65e11ec850",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks"
+    },
+    {
+      "function_ast_sha256": "f7d47c7358a0817357c8b71cd6c918833a81d00cc04949969412802f34ea89a8",
+      "literal_cases": 7,
+      "parameters": [
+        {
+          "literal_rows": 7,
+          "names": [
+            "cut"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners"
+    },
+    {
+      "function_ast_sha256": "ec0190227b8710388385c0a28c8020116af4551783ea1c589c37d2c271dea819",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "rollover"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen"
+    },
+    {
+      "function_ast_sha256": "c7c2ccd74b82749b54005975cdaa6a1ebc28d0836b884ea00fb5339116f2f3de",
+      "literal_cases": 2,
+      "parameters": [
+        {
+          "literal_rows": 2,
+          "names": [
+            "failure"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage"
+    },
+    {
+      "function_ast_sha256": "9408876d87fc4f30370e35f377d2a86a9dfc7f906ced2911b3cf03eb2a96f77f",
+      "literal_cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+    }
+  ],
+  "test_execution": "NOT RUN; ROOT only",
+  "unchanged_tests": "Original target395 passes retained, no blanket replay; this packet selects original29 socket-path precondition failures only."
+}

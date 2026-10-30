@@ -1,0 +1,260 @@
+{
+  "actual_changed_apis": [
+    {
+      "fact": "Every credential execution acquires accounts.for_call then validates context BEFORE charter. VERSION alone bypasses account lookup. start_call receives (call,rendered,binding,accounts=owner).",
+      "source": "src/trader_safebox/attestd/execution.py:237"
+    },
+    {
+      "fact": "SignIn port uses bind(profile,account_id), strict validate_account_binding and actual start_login(profile,binding,accounts=owner); no requirement to be signed in before first login.",
+      "source": "src/trader_safebox/attestd/execution.py:300"
+    },
+    {
+      "fact": "validate_account_binding checks exact typed account, provider, CLI UID, prospective account HOME and context reference/hash; only opaque metadata, no caller HOME override, crosses private port.",
+      "source": "src/trader_safebox/attestd/helper_client.py:678"
+    },
+    {
+      "fact": "_grant connects/authenticates root, then cached owner revalidate before any bytes. Same whole-frame deadline. No nested CLOCK RPC after credential connection.",
+      "source": "src/trader_safebox/attestd/helper_client.py:1000"
+    },
+    {
+      "fact": "RuntimeInputs additionally requires accounts.for_call and accounts.revalidate, not merely bind.",
+      "source": "src/trader_safebox/attestd/runtime.py:112"
+    },
+    {
+      "fact": "Production factory creates one shared Clock/HelperClient, real SboxClient and real AccountBindings(identity=that helper). Old _OwnedServer fixture is not that production measurement factory.",
+      "source": "src/trader_safebox/attestd/runtime.py:148"
+    }
+  ],
+  "authoritative_expected_data": {
+    "account_binding_fields": [
+      "account_id",
+      "provider",
+      "cli_uid",
+      "home",
+      "context_ref",
+      "context_sha256"
+    ],
+    "call_context_count": 17,
+    "call_context_fields": [
+      "format",
+      "provider_id",
+      "runner_uid",
+      "account_id",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "start_nonce",
+      "call_id",
+      "call_payload_sha256",
+      "kind",
+      "model",
+      "episode_id",
+      "request_sha256",
+      "dispatch_record_hash",
+      "invocation_record_hash"
+    ],
+    "call_context_ref": "calls/<actual call_id>.<SHA256(encode_call(actual CallRun request))>.json",
+    "clock_authority": "Reply actual PID/start/process/ns anchors, nonce, current domain and own local before/after bracket must match; only real HelperClient owns cache/native view. Old helper tests do not call measure/measure_cached; do not fabricate cache or verified flag to retarget fixtures.",
+    "clock_reply_fields": [
+      "helper_reply",
+      "helper_version",
+      "nonce",
+      "peer_pid",
+      "peer_uid",
+      "peer_start_ticks",
+      "boot_id",
+      "time_namespace",
+      "measured_mono_ns",
+      "peer_proc_dev",
+      "peer_proc_ino",
+      "peer_ns_dev",
+      "peer_ns_ino"
+    ],
+    "clock_request_fields": [
+      "helper_mode",
+      "helper_version",
+      "nonce"
+    ],
+    "context_encoding": "canonical ASCII compact sorted JSON plus LF, <=8192 bytes; digest context_sha256 is SHA256 of these exact context file bytes",
+    "context_freshness": "Same native boot and current time domain; strict plain integer issued <= actual now < expires, 0 < expires-issued <=300000ms. LOGIN staging expiry is not CLI/R7 execution TTL; CALL is additionally bounded by actual Core invocation deadline at producer.",
+    "context_nonce": "start_nonce lowercase32hex. CLOCK uses separate fresh lowercase64hex nonce.",
+    "digest_distinction": "call_payload_sha256 hashes canonical public raw6 six-field bytes without framing/LF. request_sha256 hashes complete native Core request and is not recomputable from raw6. Context file SHA is a third digest. No CallRun or AttestFrame account field/version expansion.",
+    "home": "/home/ai/<provider without _cli>/accounts/<actual account_id>/home",
+    "home_authority": "SafeBox _decode computes a prospective HOME from protected context. This is not custody or credential identity proof. Root AccountHomes.prepare_login/open_existing independently resolves/rechecks context, holds actual provider lease, provisions/opens catalogued HOME and durably claims operation. No test DATA label may claim official identity/login/readiness.",
+    "login_context_count": 12,
+    "login_context_fields": [
+      "format",
+      "provider_id",
+      "runner_uid",
+      "account_id",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "start_nonce",
+      "core_signin_session_id",
+      "account_add_record_hash",
+      "signin_admin_record_hash"
+    ],
+    "login_context_ref": "login/<provider>.json",
+    "new_private_values": {
+      "helper_mode_call": "CALL",
+      "helper_mode_login": "LOGIN",
+      "helper_version": 2
+    },
+    "oracle_sources": [
+      "tests/safebox/attestd/test_accounts.py:37",
+      "tests/safebox/attestd/test_accounts.py:59",
+      "tests/safebox/attestd/test_accounts.py:141",
+      "tests/safebox/attestd/test_accounts.py:340",
+      "tests/safebox/attestd/test_accounts.py:399",
+      "tests/safebox/attestd/test_accounts.py:438",
+      "tests/safebox/attestd/test_accounts.py:540",
+      "tests/safebox/attestd/test_accounts.py:822"
+    ],
+    "private_credential_call_fields": [
+      "helper_mode",
+      "provider",
+      "kind",
+      "model",
+      "system",
+      "prompt",
+      "schema_id",
+      "schema",
+      "helper_version",
+      "account_id",
+      "context_ref",
+      "context_sha256"
+    ],
+    "private_login_fields": [
+      "helper_mode",
+      "provider",
+      "helper_version",
+      "account_id",
+      "context_ref",
+      "context_sha256"
+    ],
+    "probes": "VERSION retains original eight-field unbound installation request; supplied binding refused. STATUS explicitly HELD as uncorrelated, not retargeted to successful status.",
+    "strict_account_id": "acc_[0-9A-HJKMNP-TV-Z]{26}",
+    "strict_call_id": "cal_[0-9A-HJKMNP-TV-Z]{26}",
+    "strict_episode_if_present": "epi_[0-9A-HJKMNP-TV-Z]{26}",
+    "strict_login_session": "sgn_[0-9A-HJKMNP-TV-Z]{26}",
+    "synthetic_limit": "Synthetic account IDs, hashes, namespace, clocks and decoded binding DATA are unit seams only, never root/UID1120/RO mount/journal/HOME/official credential/approval acceptance. Existing test_accounts explicitly declares these limits.",
+    "unchanged_terminal_receipt": "version=1 remains correct for terminal/handoff/cleanup. Private helper_version=2 is not a public protocol/receipt version upgrade."
+  },
+  "created_utc": "2026-10-30T16:43:11.637378+00:00",
+  "excluded_from_replay": [
+    {
+      "path": "tests/safebox/attestd/test_signin.py",
+      "reason": "FakePort.start directly feeds SignInRelay; never HelperSignInPort/AccountBindings/private helper/CLOCK. Public R7 account labels remain legal; do not globally replace labels or login states."
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin_server.py",
+      "reason": "fixture() builds SignInRelay(pool,FakePort(process)); direct synthetic protocol/slots seam, no changed account owner input.",
+      "source": "tests/safebox/attestd/test_signin_server.py:58"
+    },
+    {
+      "path": "tests/safebox/attestd/test_signin_protocol.py",
+      "reason": "Public R7 encode/decode and raw6 remain unchanged. No private helper metadata belongs here."
+    },
+    {
+      "path": "tests/safebox/attestd/test_nonattested_episode.py",
+      "reason": "Public CallRun/null-episode and sealed reply/attestation separation, no private credential execution owner."
+    },
+    {
+      "path": "tests/safebox/attestd/test_helper_client.py",
+      "reason": "Raw waitpid, unchanged receipt version1, SCM_RIGHTS direction/type, PTY and fixed peercred codec tests do not consume new account metadata or native CLOCK; only three named changed lifecycle paths are proposed separately. Ordinary completed cancel test is excluded because no changed owner/cache input."
+    },
+    {
+      "path": "tests/safebox/attestd/test_runtime.py",
+      "reason": "Invalid timing is refused before expanded owner shape; existing None-account and True-charter negatives still refuse. Fixed argv/UID/receipt/listener custody unaffected. Only positive composition calls inputs() through changed callable contract."
+    },
+    {
+      "path": "tests/safebox/attestd/test_accounts.py",
+      "reason": "New producer-specific qualification scope, cited as schema/fixture oracle, not an old-success replay request."
+    },
+    {
+      "path": "tests/safebox/attestd/test_production_inputs.py",
+      "reason": "New factory-specific qualification scope, cited as real ownership graph and legacy-owner-refusal coverage; no replay requested in this audit."
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_account_homes.py",
+      "reason": "New independent Root context/HOME/CLOCK qualification, not an old-success replay request. Prospective SafeBox HOME is not a substitute for this owner."
+    }
+  ],
+  "fixture_findings": [
+    {
+      "finding": "bound() generic call1/episode1 and all execution constructors omit accounts. Pipes.grant accepts two arguments, validates _request without binding and exact old eight fields. Login Accounts only bind; two base bindings use account-one/fixed provider HOME with no metadata. Retarget only after actual baseline failure and retain real pipe/PTY/cancel/raw wait/terminal payload assertions.",
+      "lines": [
+        41,
+        70,
+        140,
+        249,
+        258,
+        288,
+        304,
+        350
+      ],
+      "path": "tests/safebox/attestd/test_execution.py"
+    },
+    {
+      "finding": "Large-input test modifies actual request body after construction. Synthetic binding reference must derive digest from that exact final call. Do not hardcode initial digest or relax exact request validator.",
+      "lines": [
+        351,
+        354
+      ],
+      "path": "tests/safebox/attestd/test_execution.py"
+    },
+    {
+      "finding": "MissingProducers lacks for_call/revalidate. Add deny-only methods only after actual RED if claimed; this preserves no fake successful context/native identity.",
+      "lines": [
+        34,
+        49,
+        131
+      ],
+      "path": "tests/safebox/attestd/test_runtime.py"
+    },
+    {
+      "finding": "New oracle has bind/for_call/revalidate synthetic owner, actual socketpair zero-byte postconnect mutation/retirement/expiry controls, and explicitly cached-only revalidate after connection. Preserve that ordering in any future fixture.",
+      "lines": [
+        340,
+        354,
+        364,
+        822
+      ],
+      "path": "tests/safebox/attestd/test_accounts.py"
+    }
+  ],
+  "format": "brain.account-old-input-preflight.v1",
+  "owner": "ROOT delegated read-only audit / p6_core_invocation",
+  "result": {
+    "additional_helper_cases": 3,
+    "additional_narrow_changed_helper_functions": 3,
+    "combined_cases": 25,
+    "direct_changed_input_cases": 22,
+    "direct_changed_input_functions": 11,
+    "execution_status": "NOT RUN; predicted fixture incompatibilities require actual native baseline before repair"
+  },
+  "scope": "Map old affected test dependency inputs after real AccountBindings, private helper v2, CLOCK and production factories; no source or test mutation; no imported tests, native tests, provider/network, credentials or HOME contents.",
+  "selectors_file": "selectors.json",
+  "source_pins_file": "sourcepins.json",
+  "verification": {
+    "ast_parse": "PASS for all pinned Python files",
+    "no_claim": [
+      "full phase acceptance",
+      "actual authenticated root positive",
+      "actual RO mount/P0 target acceptance",
+      "official credential identity",
+      "STATUS/canary producer",
+      "SI9 implementation"
+    ],
+    "pytest_or_native": "not invoked",
+    "selected_literal_function_selectors": "resolved without importing tests",
+    "selected_reserved_param_request": "none",
+    "source_mutation": "none",
+    "source_read_identity_before_after": "checked for all pinned inputs",
+    "test_mutation": "none"
+  },
+  "workspace": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

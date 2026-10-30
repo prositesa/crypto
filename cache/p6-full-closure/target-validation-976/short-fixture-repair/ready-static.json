@@ -1,0 +1,97 @@
+{
+  "ast_proof": {
+    "all_existing_assertions_held": 548,
+    "all_six_original_module_ast_exact_after_removing_single_import_each": true,
+    "existing_functions_classes_held": 247,
+    "path": "ast-proof-selectors.json",
+    "payloads_decorators_parametrization_held": true,
+    "sha256": "609cd81dcdd6e898a3bb08e423cc3d6ef2fca1e1644a9377420c22ebd5047ed4",
+    "utf8_lf_bom_free": true
+  },
+  "baseline": "Actual native aarch64 Python3.14.8 target B395PASS29FAIL raw2aa61f49; failures are Unix socket pathname preconditions, preserved unchanged.",
+  "baseline_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-first\\result.json",
+  "claim": "83fd7c03b / target-validation-976/short-fixture-ownership.json",
+  "format": "p6.target-short-fixture-repair-ready.v1",
+  "native_semantics": "No fake socket/stat/UID/path or runtime/schema change. Existing actual file, pipe, socket, flock, fsync, peer, mode and UID assertions remain exact. Existing standalone /run fixture is unchanged.",
+  "not_changed": [
+    "production/schema108limit/officialrunner",
+    "all existing testfunction/helper/class/body/assert/payload/decorator ASTs",
+    "HUMAN/credentials/HOME",
+    "HANDOFF/docs/MF/grants"
+  ],
+  "not_run": [
+    "pytest/native",
+    "Docker",
+    "router",
+    "provider/CLI",
+    "Git/sync",
+    "gates"
+  ],
+  "old_fixture_assumptions": "Six modules and their passed helper arguments use tmp_path as Path (joins/filesystem operations/iterdir); no tmp_path_factory, mktemp, tmpdir, request.getfixturevalue, pytester or pytest-specific directory-name semantics.",
+  "repair": "One new function-scoped pytest tmp_path fixture uses actual tempfile.TemporaryDirectory(prefix=br-) under the native system temporary directory, chmod0700 on its own directory, yields pathlib.Path, context-manager cleanup only that owned tree. Six existing modules add only explicit tmp_path-as-tmp_path fixture re-export import.",
+  "reuse": "Original395 target passes retained; no blanket replay. Parent runs failed29 first and qualifies actual native result and architecture/manifest handling.",
+  "selected_cases": 29,
+  "selected_functions": 15,
+  "selectors": [
+    "tests/unit/brain/test_runner_startup_controls.py::test_actual_unix_failure_close_delivers_eof_and_never_claims_helper_cleanup",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_installation_factory.py::test_unexpected_projection_failure_is_not_masked_or_creates_brain_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_native_owner_refusal_precedes_installation_reader_and_any_journal_creation",
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+    "tests/unit/brain/test_control_worker.py::test_actual_unix_wrong_uid_is_refused_by_the_same_kernel_guard",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+  ],
+  "sources": [
+    {
+      "bytes": 41491,
+      "path": "tests/unit/brain/test_admin.py",
+      "sha256": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4"
+    },
+    {
+      "bytes": 36125,
+      "path": "tests/unit/brain/test_control_worker.py",
+      "sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33"
+    },
+    {
+      "bytes": 10440,
+      "path": "tests/unit/brain/test_pack_store.py",
+      "sha256": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4"
+    },
+    {
+      "bytes": 25360,
+      "path": "tests/unit/brain/test_runner_startup_controls.py",
+      "sha256": "7d8a2a080038b626a7a95a00126d052adae05b28ea07d8fbc0d9332d85a2be0e"
+    },
+    {
+      "bytes": 18968,
+      "path": "tests/unit/service/test_brain_account_production.py",
+      "sha256": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27"
+    },
+    {
+      "bytes": 13523,
+      "path": "tests/unit/service/test_brain_installation_factory.py",
+      "sha256": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850"
+    },
+    {
+      "bytes": 618,
+      "path": "tests/unit/brain/short_paths.py",
+      "sha256": "f465b3e2518d0ced9f0a01e51e5326007971478505f8bed04f934662306641d6",
+      "utf8_lf": true
+    }
+  ],
+  "static": {
+    "AST_selector_and_reserved_request": "PASS:15 exact functions/29 literal cases, no reserved request",
+    "ruff_format_stdin_idempotent": "PASS: seven files",
+    "ruff_no_cache": "PASS: seven files",
+    "strict_mypy": "PASS: no issues in seven source files; canonical evidence cache"
+  },
+  "status": "FROZEN_SOURCE_STATIC_READY; ROOT native failed29 only pending"
+}

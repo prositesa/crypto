@@ -1,0 +1,62 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_execution.py::test_missing_charter_producer_holds_before_any_helper_request tests/safebox/attestd/test_execution.py::test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned tests/safebox/attestd/test_execution.py::test_live_prompt_cancels_before_eof_and_retains_actual_stop tests/safebox/attestd/test_execution.py::test_cancellation_waits_for_helper_cleanup_before_propagating tests/safebox/attestd/test_execution.py::test_pipe_eof_is_not_a_terminal_receipt tests/safebox/attestd/test_execution.py::test_cleanup_failure_returns_no_output_and_holds_further_calls tests/safebox/attestd/test_execution.py::test_only_typed_complete_admission_refusal_becomes_prespawn_code tests/safebox/attestd/test_execution.py::test_account_label_and_actual_selected_home_cannot_be_ignored tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit tests/safebox/attestd/test_execution.py::test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_success tests/safebox/attestd/test_runtime.py::test_actual_composition_uses_one_shared_slot_pool_and_existing_ports tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup tests/safebox/attestd/test_helper_client.py::test_session_requires_real_receipt_after_eof_and_latches_unknown_cleanup tests/safebox/attestd/test_helper_client.py::test_missing_cleanup_receipt_times_out_and_holds_client
+FTimeout (0:02:00)!
+Thread 0x00007dc82b7fe6c0 [Thread-1 (_do_s] (most recent call first):
+  File "/usr/local/lib/python3.14/threading.py", line 1133 in join
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 273 in shutdown
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 622 in _do_shutdown
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dc82bfff6c0 [asyncio_0] (most recent call first):
+  File "/work/tests/safebox/attestd/test_execution.py", line 90 in read_input
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86 in run
+  File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 119 in _worker
+  File "/usr/local/lib/python3.14/threading.py", line 1024 in run
+  File "/usr/local/lib/python3.14/threading.py", line 1082 in _bootstrap_inner
+  File "/usr/local/lib/python3.14/threading.py", line 1044 in _bootstrap
+
+Thread 0x00007dc833456380 [python] (most recent call first):
+  File "/usr/local/lib/python3.14/selectors.py", line 452 in select
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 2024 in _run_once
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 678 in run_forever
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 707 in run_until_complete
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 74 in close
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 64 in __exit__
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 204 in run
+  File "/work/tests/safebox/attestd/test_execution.py", line 162 in test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main

@@ -1,0 +1,89 @@
+{
+  "head": "83fd7c03b119ab21268b9e324e9a5a8cc88c05ea",
+  "archive_sha256": "6d5c5b4838036dc8101d46d13baac86a6fa13153dadf7dfa9c3b44402c70a263",
+  "file_count": 2014,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR14-BASELINE-83f",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_context_crash.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-context-crash\\native-baseline-83f\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR14-BASELINE-83f",
+    "--",
+    "tests/unit/service/test_brain_context_crash.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 36.82378709997283,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR14-BASELINE-83f",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session"
+    ],
+    "started_utc": "2026-10-30T16:44:52.609255+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 87312,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 25.2,
+        "tail": "{\"files\": 2014, \"directories\": 175, \"skipped\": 0}",
+        "files": 2014,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 3
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session",
+              "kind": "failed",
+              "fingerprint": "19bc6aa4ee8de05638c6120d3bfb41e8a36f01dcd320daaaa2da77c0c4b17c60",
+              "lines": [
+                "E       AssertionError: {'code': 'ACCOUNT_CONTEXT_UNAVAILABLE', 'outcome': 'HELD', 'restart_pid': 18}",
+                "E       assert 78 == 0"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f"
+}

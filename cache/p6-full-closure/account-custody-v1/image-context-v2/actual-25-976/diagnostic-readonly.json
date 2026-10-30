@@ -1,0 +1,103 @@
+{
+  "at_utc": "2026-10-30T16:44:45.823401+00:00",
+  "status": "DIAGNOSED_CALLER_SOURCE_INVENTORY_POLLUTION_FIRST_FAILURE_RETAINED",
+  "owner": "/root/p7_integrated_review SAME integrated batch",
+  "source_head": "976a3479011285dbffa1e935f53a3074105c38bd",
+  "source_pins": {
+    "scripts/deploy/build_image_context.py": "389fdb80574cd348cf1f6b41011affee15ca725450b605d34806eb83c7403c39",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
+    "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d"
+  },
+  "frozen_zip": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-core-tests\\fixture-sync-repair\\native-976\\frozen.zip",
+    "sha256": "dc8d816f18eac901b551b31aab4c1e04ad7b9974340945e5640f5793fc577c5d",
+    "entries": 2187,
+    "files": 2013,
+    "directories": 174,
+    "file_and_directory_names_exact_to_inventory": true,
+    "contains_generated_cache": false
+  },
+  "input_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\image-context-v2\\actual-25-976\\input-inventory.json",
+    "sha256": "806479e2503d09183e70ddb9eca23486e4771f3e36a8816f7dc5360f78adafb0",
+    "bytes": 221149,
+    "MAX_LOCK": 1048576,
+    "MAX_SOURCE_FILES": 10000,
+    "files": 2013
+  },
+  "native_manifest_sha256": "c7e695a4432e60a2ef7b70e3b18d4a5d20155368273face29bd51f2ed21438a6",
+  "first_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\image-context-v2\\actual-25-976\\result.json",
+    "sha256": "3a10dd57d0881c2a3ebcb13e559d382775e1d7e063275d28b23ecbf8bdc4f51f",
+    "exit": 2,
+    "preserved_exact": true,
+    "status": "Original RED_OR_UNQUALIFIED_CONTEXT_DATA unchanged; no successful context build claimed"
+  },
+  "read_only_helper_observation": {
+    "module_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\production-core-tests\\fixture-sync-repair\\native-976\\source\\scripts\\deploy\\build_image_context.py",
+    "bytecode_writes_disabled": true,
+    "calls": [
+      "import frozen build module plus fixed release_manifest dependency only",
+      "_directory(source/wheelhouse/output_parent)",
+      "_read(inventory,rm.MAX_LOCK)",
+      "rm.json_object(inventory,rm.MAX_LOCK)",
+      "_source(source,inventory)",
+      "_scan(source)"
+    ],
+    "exception_type": "ContextError",
+    "exception_message": "frozen source extra or missing entry",
+    "path": "scripts/deploy/build_image_context.py:456-458",
+    "parsed_inventory_within_limits": true,
+    "canonical_directory_checks_passed": true,
+    "maximum_expected_absolute_path_characters": 200,
+    "actual_files": 2015,
+    "expected_files": 2013,
+    "actual_directories": 178,
+    "expected_directories": 174,
+    "extra_files": [
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976/run-0001/pytest-B.log",
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976/run-0001/summary.json"
+    ],
+    "extra_directories": [
+      ".cache",
+      ".cache/linux-gate",
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976",
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976/run-0001"
+    ],
+    "missing_files": [],
+    "missing_directories": [],
+    "extra_files_sha256": {
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976/run-0001/pytest-B.log": "a15b6704866a7c3b29f5d42ab952277261198fc33554add528aee00be9869955",
+      ".cache/linux-gate/P6-CORE-FSYNC-FAILED2-976/run-0001/summary.json": "5177f237c9aba8a82258193e50de7cc151f4a131cee50c8b52239def73e7b9f4"
+    }
+  },
+  "cause": "Caller passed native-run source directory after linux_gate wrote two run evidence files under ignored .cache. Full frozen inventory correctly rejects two extra files and four directories before source byte assembly, wheel reading/RECORD inspection or output staging. Neither MAX_LOCK nor long Windows paths caused this observed refusal.",
+  "minimal_correct_caller_remedy": [
+    "ROOT stages a fresh pure artifact extraction of the exact same dc8d816f frozen ZIP into a new source input directory, separate from all output/native evidence. This is artifact staging, not a Git checkout/branch.",
+    "Verify exact2013 files/174 directories and original source pins; preserve same inventory/head/ZIP/four locked ARM wheels/target and unchanged builder.",
+    "Keep native-976/source/.cache evidence and original failed result untouched. Do not delete or ignore extra entries, shrink inventory, widen any limits, substitute mutable WT or waive source identity.",
+    "Any subsequent failure needs its own concrete diagnosis; this does not preapprove materialized context, ARM image/target/release."
+  ],
+  "operations": {
+    "build_context_calls": 0,
+    "context_files_calls": 0,
+    "output_context_creation": 0,
+    "source_edits": 0,
+    "Git_actions": 0,
+    "test_launches": 0,
+    "Docker_router_provider_actions": 0,
+    "wheel_imports": 0,
+    "wheel_payload_reads": 0,
+    "only_output": "this diagnostic JSON"
+  },
+  "integrated_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+    "sha256": "fd00da1cec82d4bde6b0248d829b2e3575b6073b3033d8fdeb88a7f525c4a7e6",
+    "unchanged": true,
+    "IR14": "OPEN",
+    "merge_ready": false,
+    "whole_phase6": "OPEN"
+  }
+}

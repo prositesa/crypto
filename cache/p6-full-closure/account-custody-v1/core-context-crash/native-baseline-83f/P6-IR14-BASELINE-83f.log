@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_context_crash.py
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_login_publication_crash_exact_retirement_allows_later_journaled_session _
+
+files = PosixPath('/scratch/basetemp/test_login_publication_crash_e0/synthetic-context-mount')
+tmp_path = PosixPath('/scratch/basetemp/test_login_publication_crash_e0')
+
+    def test_login_publication_crash_exact_retirement_allows_later_journaled_session(
+        files: Path,
+        tmp_path: Path,
+    ) -> None:
+        value = _prepare(tmp_path, files)
+        proof = _crash(value)
+        exit_code, restarted = _restart(value, None)
+        assert restarted["restart_pid"] != proof["publisher_pid"]
+        proof.update({"case": "exact-retirement", "restart_exit": exit_code, "restart": restarted})
+        _emit(tmp_path, proof)
+>       assert exit_code == 0, restarted
+E       AssertionError: {'code': 'ACCOUNT_CONTEXT_UNAVAILABLE', 'outcome': 'HELD', 'restart_pid': 18}
+E       assert 78 == 0
+
+tests/unit/service/test_brain_context_crash.py:416: AssertionError
+----------------------------- Captured stdout call -----------------------------
+IR14_CAUSAL_PROOF {"account_add_record_hash":"1b3c624713d711152741738adcb6d7f014163e3ab74dd40158e6f7fbcb776e6d","actual_gid":1000,"actual_uid":1000,"case":"exact-retirement","directory_profile":"OWNED_TEST_UID_DATA","fence":"L","files_after_kill":{".account.17.1":{"ctime_ns":1793378724084124126,"dev":2096,"gid":1000,"ino":337600,"mode":292,"mtime_ns":1793378724076123748,"name":".account.17.1","nlink":2,"sha256":"3ecfe42db3b7c028f6d4ddd8e52cae132d65d930d3e5b4fcbc5e75693fe886af","size":563,"uid":1000},"claude_cli.json":{"ctime_ns":1793378724084124126,"dev":2096,"gid":1000,"ino":337600,"mode":292,"mtime_ns":1793378724076123748,"name":"claude_cli.json","nlink":2,"sha256":"3ecfe42db3b7c028f6d4ddd8e52cae132d65d930d3e5b4fcbc5e75693fe886af","size":563,"uid":1000}},"mint_tip":"1b3c624713d711152741738adcb6d7f014163e3ab74dd40158e6f7fbcb776e6d","old_session_id":"sgn_R3Y47BMB2WM35VY86NWVRBVASW","production_core1001_ro_p0_or_delivery_proof":false,"publisher_pid":17,"raw_wait_status":9,"restart":{"code":"ACCOUNT_CONTEXT_UNAVAILABLE","outcome":"HELD","restart_pid":18},"restart_exit":78,"signin_admin_record_hash":"9eadd9a8567abff432ea83fe9879ac939f167304a8c432a2ff5382bed7685a69"}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session
+1 failed, 3 passed in 1.91s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T16:44:52.609255+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 87312, "steps": {"snapshot": {"exit": 0, "seconds": 25.2, "tail": "{\"files\": 2014, \"directories\": 175, \"skipped\": 0}", "files": 2014, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session", "kind": "failed", "fingerprint": "19bc6aa4ee8de05638c6120d3bfb41e8a36f01dcd320daaaa2da77c0c4b17c60", "lines": ["E       AssertionError: {'code': 'ACCOUNT_CONTEXT_UNAVAILABLE', 'outcome': 'HELD', 'restart_pid': 18}", "E       assert 78 == 0"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_context_crash.py::test_login_publication_crash_exact_retirement_allows_later_journaled_session
+RED P6-IR14-BASELINE-83f: pytest-B: 2 finding(s)

@@ -108,6 +108,9 @@ def test_image_identities_groups_directory_modes_and_closed_build_context() -> N
         "wrappers.sh",
         "health.sh",
         "bootstrap.toml",
+        "brain_spawn_helper.py",
+        "brain_root_policy.py",
+        "brain_release.py",
     }
     assert (
         hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()

@@ -1,4 +1,4 @@
-# L9 image source0.2.0 (not built or accepted)
+# L9/B10 image source0.2.1 (not built or accepted)
 
 This local source integrates the frozen stdlib supervisor while retaining the0.1.2
 PID1 shell, strict SSH validation, base digest, packages and Node/npm environment.
@@ -56,6 +56,48 @@ PID1 first TERM-signals the supervisor and allows35s for its ordered shutdown,
 then retains the old8s all-process fallback and reaping. Router stop budget and
 actual SIGCgt, UID/caps/proc denials, FD secrecy, rotation, crash and orphan checks
 need ROOT's new image/native gates. They are not established by static/unit data.
+
+## Brain role (B10, AMENDMENT6)
+
+The same image accepts only ROLE=vps (default) or ROLE=brain. Brain rejects
+forbidden environment names before copying the PID1 bootstrap values or starting
+an external command, including an empty exported value. DEPLOY_KEY is a public
+SSH key; AUTHORIZED_KEY and all vault/API/token/loader/proxy inputs are refused.
+Each child receives a new constant environment. The brain role removes the vault
+and Core-control wrappers and creates no vault, Core or portal data directories.
+Constrained SSH accepts deploy only. The retained PID1 shell and ordered shutdown
+remain the same in both roles.
+
+The immutable uid map is ai1101-1107/1109, attestd1120 and brn1131-1137/1139.
+Uid1108/1138 remain unused after the human removed that provider; no identity is
+renumbered. CLI homes /home/ai/<provider> and runner homes /home/brn/<provider>
+are0700, owned by their respective uid. /data/bin is root0755. The root-owned
+/run/brain0711 permits traversal into per-call private directories without giving
+an AI write access to the socket parent; slots remain root:brainrun1110 0770.
+Attestd and runners drop capabilities, set no-new-privs and take only brainrun as
+a supplementary group. The root IMAGE helper alone launches official CLI bytes
+under ai identities; bot-written runner code never runs as an ai uid.
+
+The pure service table binds the program release's runner interpreter separately
+from the SAFE_BOX release's attestd interpreter. A normal L10 receipt is not a
+signed SAFE_BOX release. Before service admission the actual IMAGE installer must
+verify SF1, every MANIFEST row, the Ed25519 approval statement, the first-use
+/data/brain/trust/approval.pin and the monotonic sequence from the read-only
+/run/trader-sbrel export. /run/trader-attest must also be an actual read-only
+mount. Missing producers or unqualified CLI pins keep brain services in
+HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE; supervised deploy SSH stays available.
+An IMAGE-internal root.trust.json is only an installed-byte receipt after that
+verification. It can never supply authentication by itself. Trust-repin and
+CLI activation must remain refused until their real custody/probe producers are
+bound; no command, environment value or fabricated schema range substitutes.
+
+The B10 witness catalogue names C8-C14 and C-AT1..C-AT3 separately. Missing native
+peer, network, actual helper/CLI, signed export or parent-death observations stay
+UNQUALIFIED. Historical C1/C3/C4 do not alias those checks. The local ARM control
+runner now refuses a mismatched Docker daemon architecture before creating a
+container; target arm64 tests run natively in trader-test through linux_gate.
+No image build, router deployment, official CLI download, provider call or sign-in
+is authorized or claimed by these source changes.
 
 ## Retained0.1.2 historical source and measured evidence
 

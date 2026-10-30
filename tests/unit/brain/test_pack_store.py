@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_pack_builder import COUNTS, CUT, Facts, built
 from tests.unit.brain.test_runtime import owner
 from tests.unit.service.test_app import settings_at

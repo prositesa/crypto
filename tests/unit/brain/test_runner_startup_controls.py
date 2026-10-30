@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Explicit scoped pytest fixture re-export.
 from tests.unit.brain.test_control_worker import code, relay, start
 from tests.unit.brain.test_invocation_session import session, transport
 from tests.unit.brain.test_runner import PINNED

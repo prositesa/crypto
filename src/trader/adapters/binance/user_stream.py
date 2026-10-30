@@ -36,12 +36,12 @@ core of every such break as a GAP. What core does here:
   wallet, the income and the transfers), never a guess at one segment's wallet balance.
 """
 
-import hashlib
 from collections import deque
 from collections.abc import AsyncIterator, Callable, Iterable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
+from hashlib import sha256
 from types import MappingProxyType
 from typing import Final
 
@@ -645,7 +645,7 @@ class BinanceUserStream:
         self._buffer.clear()
 
     def _duplicate(self, text: str) -> bool:
-        digest = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+        digest = sha256(text.encode("utf-8", "surrogatepass")).digest()
         if digest in self._seen_set:
             return True
         self._seen.append(digest)

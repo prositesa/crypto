@@ -634,7 +634,7 @@ def test_the_account_api_restrictions_and_amendment_reads() -> None:
     restrictions = run(reader.api_restrictions(deadline_ns=DEADLINE))
     assert restrictions.value is not None
     assert restrictions.value.enable_withdrawals is False
-    amendments = run(reader.order_amendments(BTC_UM, OWN, deadline_ns=DEADLINE))
+    amendments = run(reader.order_revisions(BTC_UM, OWN, deadline_ns=DEADLINE))
     assert amendments.value is not None
     (row,) = amendments.value
     assert (row.price_before, row.price_after, row.count) == (

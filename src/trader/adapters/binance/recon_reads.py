@@ -27,7 +27,6 @@ more rows than one page then answers a full page, which is ``read:partial_page``
 splits it, instead of the same window failing forever.
 """
 
-import itertools
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -396,7 +395,7 @@ class BinanceReconReads:
         self._listing = MappingProxyType(
             {key: item for key, item in listing.items() if key.segment is scope.segment}
         )
-        self._ids = itertools.count(1)
+        self._issued = 0
         self._prefix = f"{id_prefix}.{scope.segment.value}."
 
     @property
@@ -406,7 +405,8 @@ class BinanceReconReads:
     # -- the one gate.read path ----------------------------------------------------------------
 
     def _request_id(self) -> str:
-        return f"{self._prefix}{next(self._ids)}"
+        self._issued += 1
+        return f"{self._prefix}{self._issued}"
 
     async def _get(
         self, name: ReadName, params: Mapping[str, str], deadline_ns: int
@@ -1103,7 +1103,7 @@ class BinanceReconReads:
         )
         return ReadAnswer(outcome, value)
 
-    async def order_amendments(
+    async def order_revisions(
         self, key: InstrumentKey, client_id: str, *, deadline_ns: int
     ) -> ReadAnswer[tuple[OrderAmendment, ...]]:
         """GET /fapi/v1/orderAmendment by origClientOrderId (USD-M only)."""

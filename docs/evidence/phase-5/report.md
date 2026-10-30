@@ -49,7 +49,10 @@ acceptance on top of it and make the gate stricter, never weaker.
 |---|---|---|
 | E0 guardrails | PR #14, `32df6e5ed` (2026-10-25) | execution and reconciliation guardrails |
 | E1 vocabulary | PR #15, `2ece3f739` (2026-10-25) | execution types, native venue ports, user events |
-| Durable keyless execution foundation | PR #20, `6d57d4ed0` (2026-10-30 05:42 UTC) | E2 order state and journal, the pure E3 reconciliation model (`trader_domain.recon_model`), E4 store, E5 `EmergencyJournal` and volatile journal, E6, the keyless E7 client, most of E8 (`trade_endpoints`, `trade_face`, the `license` modules), E10 venue core, part of E11 (`execution/dispatch.py`, `oms.py`, `rate.py`) |
+| Durable keyless execution foundation | PR #20, `6d57d4ed0` (2026-10-30 05:42 UTC) | E2 L0 machines, dispatch plan and journal model; the pure E3 reconciliation model (`trader_domain.recon_model`); E4 store; E5 `EmergencyJournal`, volatile journal and emergency configuration; E6 FakeBinance (tests only); the keyless E7 write transport; most of E8 (`trade_endpoints`, `trade_face`, the `license` modules); E10 VenueCore and SimExchange; part of E11 (`execution/dispatch.py`, `oms.py`, `rate.py`). Per-task acceptance (a `P5-E<n>` gate GREEN) is **OPEN** for every task in this row |
+
+E0 and E1 carry the acceptance runs recorded for them in HANDOFF; this skeleton does not
+re-assess them.
 
 The SafeBox foundation PRs on `main` (#32, #35, #37, #38, #39, #40, Codex branches named `p6-`)
 are inputs to SI0-SI5 of AMENDMENT 5. Whether they meet the SI0-SI5 acceptance for Phase 5 is

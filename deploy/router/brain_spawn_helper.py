@@ -360,10 +360,14 @@ def _entry_refusal(
         reason = "not_file"
     else:
         owner = 0 if ancestor else uid
-        if details.st_uid != owner:
+        # The pinned ancestor union rejects a foreign owner first. Private account
+        # entries follow the provider oracle: kind, then mode, then ownership.
+        if ancestor and details.st_uid != owner:
             reason = "owner"
         elif stat.S_IMODE(details.st_mode) not in entry.modes:
             reason = "mode"
+        elif details.st_uid != owner:
+            reason = "owner"
         else:
             return None
     return f"{kind}_{reason}"
@@ -376,6 +380,8 @@ def _ancestor_refusal(path: Path) -> str | None:
             details = parent.lstat()
         except FileNotFoundError:
             details = None
+        except OSError:
+            return "ancestor_read_error"
         refusal = _entry_refusal(details, entry, 0, ancestor=True)
         if refusal is not None:
             return refusal
@@ -399,6 +405,8 @@ def _home_refusal(home: Path, uid: int) -> str | None:
         details = home.lstat()
     except FileNotFoundError:
         details = None
+    except OSError:
+        return "account_dir_read_error"
     return _entry_refusal(details, directory, uid)
 
 
@@ -425,6 +433,8 @@ def _account_refusal(home: Path, entries: tuple[AccountEntry, ...], uid: int) ->
             details = (home / entry.path).lstat()
         except FileNotFoundError:
             details = None
+        except OSError:
+            return "auth_read_error" if last else "account_dir_read_error"
         refusal = _entry_refusal(details, entry, uid)
         if refusal is not None:
             return refusal
@@ -1627,6 +1637,7 @@ def _finish_stage(
     completed: bool,
     handed_off: bool,
 ) -> None:
+    errors: list[BaseException] = []
     try:
         if child is not None:
             _close((child.ready,))
@@ -1634,10 +1645,21 @@ def _finish_stage(
                 _close(child.stdio)
             if not completed:
                 _terminate(child, clock)
-    finally:
-        # Stage cleanup is independent of resource/clock observations and reap errors.
-        shutil.rmtree(paths.run)
+    except BaseException as error:  # noqa: BLE001 - every owned cleanup step must still run.
+        errors.append(error)
+    try:
+        # Stop/reap every process of this dedicated uid before deleting its writable tree.
         _sweep_orphans(uid, clock)
+    except BaseException as error:  # noqa: BLE001 - preserve sweep failure; still attempt stage cleanup.
+        errors.append(error)
+    try:
+        shutil.rmtree(paths.run)
+    except BaseException as error:  # noqa: BLE001 - retain removal failure alongside sweep/reap failures.
+        errors.append(error)
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("IMAGE owned cleanup failed", errors)
 
 
 def serve_connection(

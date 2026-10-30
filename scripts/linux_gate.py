@@ -244,8 +244,9 @@ ARM64_SPOT_TESTS: Final = (
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
 # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
-# slots were busy (P4-R11 run-0001, 2026-10-23), so the budget is twice that.
-PYTEST_TIMEOUT_S: Final = 7200
+# slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
+# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30), so the budget is 3 h.
+PYTEST_TIMEOUT_S: Final = 10800
 TOOLS_TIMEOUT_S: Final = 2400
 ARM64_TIMEOUT_S: Final = 5400
 RESOLVE_TIMEOUT_S: Final = 5400

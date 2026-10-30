@@ -303,6 +303,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             charter_hash=None,
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
+        contexts.recover_logins()
         runtime.bind_login_contexts(contexts)
         runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
         settings_file = SettingsFile(brain_directory, journal, settings)

@@ -53,6 +53,7 @@ _ROOT_UID: Final = 0
 _DIR_MODE: Final = 0o755
 _FILE_MODE: Final = 0o444
 _TEMP_MODE: Final = 0o600
+_TEMP_NONCE_BYTES: Final = 16
 _RENAME_NOREPLACE: Final = 1
 _CAP: Final = 8192
 _MOUNT_CAP: Final = 1024 * 1024
@@ -69,6 +70,14 @@ _SESSION: Final = re.compile(r"sgn_[0-9A-HJKMNP-TV-Z]{26}")
 _SHA: Final = re.compile(r"[0-9a-f]{64}")
 _ACCOUNT: Final = re.compile(r"acc_[0-9A-HJKMNP-TV-Z]{26}")
 _NONCE: Final = re.compile(r"[0-9a-f]{32}")
+_RECOVERY_PROVIDERS: Final = (
+    ProviderId.CLAUDE_CLI,
+    ProviderId.AGY_CLI,
+    ProviderId.CODEX_CLI,
+    ProviderId.GROK_CLI,
+    ProviderId.COPILOT_CLI,
+    ProviderId.KIMI_CLI,
+)
 _LOGIN_FIELDS: Final = frozenset(
     {
         "format",
@@ -286,6 +295,110 @@ def _write_all(descriptor: int, data: bytes) -> None:
         view = view[count:]
 
 
+@dataclass(frozen=True, slots=True)
+class _RecoveryLogin:
+    """An actual held permit inode; DATA alone cannot authorize its removal."""
+
+    name: str
+    data: bytes
+    identity: tuple[int, ...]
+    descriptor: int
+
+
+def _recovery_candidate(
+    directories: _Directories, name: str, stack: ExitStack
+) -> _RecoveryLogin | None:
+    current = directories.read(name)
+    if current is None:
+        return None
+    data, identity = current
+    descriptor = os.open(name, _OPEN_FILE, dir_fd=directories.fd)
+    stack.callback(os.close, descriptor)
+    info = os.fstat(descriptor)
+    _regular(info, size=len(data))
+    _require(condition=_file_identity(info) == identity)
+    candidate = _RecoveryLogin(name, data, identity, descriptor)
+    _check_recovery_candidate(directories, candidate)
+    return candidate
+
+
+def _check_recovery_candidate(directories: _Directories, candidate: _RecoveryLogin) -> None:
+    directories.check()
+    before = os.fstat(candidate.descriptor)
+    _regular(before, size=len(candidate.data))
+    _require(condition=_file_identity(before) == candidate.identity)
+    _require(condition=os.pread(candidate.descriptor, _CAP + 1, 0) == candidate.data)
+    _require(condition=directories.read(candidate.name) == (candidate.data, candidate.identity))
+    _require(condition=_file_identity(os.fstat(candidate.descriptor)) == candidate.identity)
+    directories.check()
+
+
+def _recovery_entry(
+    entries: tuple[JournalEntry, ...], record_hash: object
+) -> tuple[int, JournalEntry]:
+    matches = [
+        (index, entry) for index, entry in enumerate(entries) if entry.record_hash == record_hash
+    ]
+    _require(condition=len(matches) == 1)
+    return matches[0]
+
+
+def _recovery_provenance(
+    entries: tuple[JournalEntry, ...], provider: ProviderId, document: dict[str, object]
+) -> None:
+    """Prove historical ownership, never present launch eligibility or readiness."""
+    _require(condition=document["provider_id"] == provider.value)
+    account = cast("str", document["account_id"])
+    end, signin = _recovery_entry(entries, document["signin_admin_record_hash"])
+    start = signin.record
+    if type(start) is not BrainAdminRecord:
+        raise _held()
+    _require(
+        condition=start.verb is AdminVerb.SIGNIN_START
+        and cast("object", start.actor) == "HUMAN"
+        and start.provider_id is provider
+        and start.account_id == account
+    )
+    added_at, addition = _recovery_entry(entries, document["account_add_record_hash"])
+    add = addition.record
+    if not isinstance(add, (BrainAdminRecord, BrainAdminRecordV2)) or type(add) not in {
+        BrainAdminRecord,
+        BrainAdminRecordV2,
+    }:
+        raise _held()
+    _require(
+        condition=added_at < end
+        and add.verb is AdminVerb.ACCOUNT_ADD
+        and cast("object", add.actor) == "HUMAN"
+        and add.provider_id is provider
+        and add.account_id == account
+    )
+    # Evaluate the actual prefix at SIGNIN_START. A later remove/cancel/admin is
+    # compatible with revocation, but cannot repair invalid original lineage.
+    row = AccountBook(entries[:end]).account(provider, account)
+    _require(
+        condition=row is not None
+        and row.removed_utc_ns is None
+        and row.added_hash == addition.record_hash
+    )
+    # The SID's mint tip is not a permit field. Recover it only from actual
+    # prior journal prefixes, crossing exclusively journal-owned rollovers.
+    index = end - 1
+    matches = 0
+    while index >= -1:
+        tip = GENESIS_HASH if index == -1 else entries[index].record_hash
+        if signin_session_id_of(provider, account, tip) == document["core_signin_session_id"]:
+            matches += 1
+        if index == -1 or type(entries[index].record) not in {
+            DayAnchorRecord,
+            CheckpointRecord,
+            CheckpointRecordV2,
+        }:
+            break
+        index -= 1
+    _require(condition=matches == 1)
+
+
 class AccountContextPublisher:
     """Actual fixed-file publisher; journal lineage is checked before every effect."""
 
@@ -300,6 +413,53 @@ class AccountContextPublisher:
     def _entries(self) -> tuple[JournalEntry, ...]:
         _require(condition=not self._failed)
         return tuple(read_entry(entry.line()) for entry in self.journal.replay())
+
+    def recover_logins(self) -> None:
+        """Revoke proven old permits before a fresh factory admits administration.
+
+        The exclusive journal owner must already be open. This does not restore
+        a sign-in, send a control, clean an old CLI or grant launch authority.
+        Historical boot/expiry and later legitimate admin records are therefore
+        not present-eligibility checks. Unknown filenames and private temporary
+        files are never adopted or removed.
+        """
+        try:
+            _require(condition=self._sequence == 0 and not self._failed)
+            entries = self._entries()
+            with ExitStack() as stack:
+                directories = _Directories("login")
+                stack.callback(directories.close)
+                candidates: dict[str, _RecoveryLogin | None] = {}
+                for provider in _RECOVERY_PROVIDERS:
+                    name = f"{provider.value}.json"
+                    candidate = _recovery_candidate(directories, name, stack)
+                    if candidate is not None:
+                        _recovery_provenance(entries, provider, _login_document(candidate.data))
+                    candidates[name] = candidate
+                # All fixed candidates must have valid native custody and real
+                # journal provenance before the first unlink has any effect.
+                for name, candidate in candidates.items():
+                    if candidate is None:
+                        _require(condition=directories.read(name) is None)
+                    else:
+                        _check_recovery_candidate(directories, candidate)
+                _require(condition=self._entries() == entries)
+                for candidate in candidates.values():
+                    if candidate is None:
+                        continue
+                    _check_recovery_candidate(directories, candidate)
+                    os.unlink(candidate.name, dir_fd=directories.fd)
+                    os.fsync(directories.fd)
+                    directories.check()
+                    _require(condition=os.fstat(candidate.descriptor).st_nlink == 0)
+                    _require(condition=directories.read(candidate.name) is None)
+                _require(condition=self._entries() == entries)
+                for name in candidates:
+                    _require(condition=directories.read(name) is None)
+                directories.check()
+        except (OSError, ValueError, RuntimeError, TypeError, KeyError):
+            self._failed = True
+            raise _held() from None
 
     def _window(self, issued_utc_ns: int, deadline_utc_ns: int | None) -> tuple[int, int]:
         before = self.clock.monotonic_ns()
@@ -342,7 +502,9 @@ class AccountContextPublisher:
         try:
             _require(condition=directories.read(name) is None)
             self._sequence += 1
-            temporary = f".account.{os.getpid()}.{self._sequence}"
+            temporary = (
+                f".account.{os.getpid()}.{self._sequence}.{os.urandom(_TEMP_NONCE_BYTES).hex()}"
+            )
             opened = os.open(temporary, _NEW, _TEMP_MODE, dir_fd=directories.fd)
             info = os.fstat(opened)
             owned = info.st_dev, info.st_ino

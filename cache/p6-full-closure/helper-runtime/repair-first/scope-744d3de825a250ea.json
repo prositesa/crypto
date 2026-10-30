@@ -1,0 +1,55 @@
+{
+  "status": "STATIC_ONLY_NATIVE_NOTRUN",
+  "failing_source": "7f99a1343ac532945f10077daf75bcc57c9e068f",
+  "original_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-first\\P6-HELPER-FIRST-7f99-result.json",
+  "original_result_sha256": "43ddc4c00bd9d82e5894d9e9932948a735e9a91c5403bc642c27846c09cfbcc0",
+  "original_native": "B100PASS2FAIL0other; original whole gate remains RED",
+  "matrix_payload_sha256": "01d0c28f59bcadf538048ce00aa3b81ea863cd746b7a1a2b5bb34d9e1ee1beab",
+  "matrix_rows": 142,
+  "matrix_unknown_mode_note": "Abstract unknown mode is represented by denied bits0 solely for the same refusal branch, never as evidence of an actual unknown stat. Native stat results always have integer modes. Real OSError refusal is tested through owned Path.lstat and never converted to missing.",
+  "all_original_7f99_assertions_preserved": true,
+  "changed_old_test_functions": [
+    "_matrix_stat",
+    "test_account_entry_matrix_exact",
+    "test_v1_exit_preserves_raw_status_and_requires_complete_cleanup"
+  ],
+  "previously_failed_selectors": [
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]"
+  ],
+  "parameter_9_preflight": "Frozen AST exactly int(signal.SIGKILL), Linux raw9 from retained original B parameter id; strict type-int codec unchanged; the other3 raw-status parameters are retained, not requested again.",
+  "new_unit_selectors": [
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_invalid_account_uid_refuses_without_any_metadata_observation",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_matrix_unknown_mode_is_only_a_denied_branch_representative",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_owned_lstat_error_refuses_without_inventing_missing_or_opening_auth",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_stage_cleanup_attempts_sweep_before_removal_and_preserves_each_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_wait_is_bounded_even_when_a_clock_does_not_advance",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack"
+  ],
+  "affected_retained_sweep_scope": [
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_kills_a_setsid_grandchild_and_reaps_it",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_does_not_touch_another_uid",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_revalidates_identity_before_a_signal"
+  ],
+  "new_supplemental_root_commands": [
+    "python -m tests.unit.deploy.test_brain_spawn_helper --root-native-cleanup",
+    "python -m tests.unit.deploy.test_brain_spawn_helper --root-native-lifecycle"
+  ],
+  "new_supplemental_root_verdicts": [
+    "ROOT_CLEANUP_FIXTURE_PASS",
+    "ROOT_LIFECYCLE_FIXTURE_PASS"
+  ],
+  "independent_review": "P6-IR-01 and P6-IR-04 repaired in source; independent final review/native acceptance pending",
+  "external_helper_v1_abi": "unchanged",
+  "new_allowlisted_modes_uids_limits": false,
+  "files": {
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30"
+  },
+  "static_qualification_pointer": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/helper-runtime/latest-qualified.json",
+  "phase6_accepted": false
+}

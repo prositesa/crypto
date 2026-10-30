@@ -1,0 +1,103 @@
+{
+  "head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+  "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+  "file_count": 1647,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-HELPER-REPAIR-c809",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_invalid_account_uid_refuses_without_any_metadata_observation",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_matrix_unknown_mode_is_only_a_denied_branch_representative",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_owned_lstat_error_refuses_without_inventing_missing_or_opening_auth",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_stage_cleanup_attempts_sweep_before_removal_and_preserves_each_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_wait_is_bounded_even_when_a_clock_does_not_advance",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_kills_a_setsid_grandchild_and_reaps_it",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_does_not_touch_another_uid",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_revalidates_identity_before_a_signal"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-HELPER-REPAIR-c809",
+    "--",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_invalid_account_uid_refuses_without_any_metadata_observation",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_matrix_unknown_mode_is_only_a_denied_branch_representative",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_owned_lstat_error_refuses_without_inventing_missing_or_opening_auth",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_stage_cleanup_attempts_sweep_before_removal_and_preserves_each_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_wait_is_bounded_even_when_a_clock_does_not_advance",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_kills_a_setsid_grandchild_and_reaps_it",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_does_not_touch_another_uid",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_uid_sweep_revalidates_identity_before_a_signal"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 26.30397399998037,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-HELPER-REPAIR-c809",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T05:39:47.562584+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 75532,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.4,
+        "tail": "{\"files\": 1647, \"directories\": 165, \"skipped\": 0}",
+        "files": 1647,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 29
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "9fbda43152681006aa4256a93b8c97dda9900427fc098eb44ad1167a64b72880"
+}

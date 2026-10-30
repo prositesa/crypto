@@ -2,6 +2,7 @@ from pathlib import Path
 import ast
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -63,8 +64,21 @@ def preflight(source, selectors):
         parsed = ast.parse(path.read_text(encoding='utf-8'),filename=name)
         scope = parsed.body
         for part in parts:
-            matches = [n for n in scope if isinstance(n,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==part]
+            selected = re.fullmatch(r'([A-Za-z_][A-Za-z0-9_]*)\[([^\[\]]+)\]', part)
+            name = selected[1] if selected else part
+            matches = [n for n in scope if isinstance(n,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name]
             assert len(matches)==1,selector
+            if selected:
+                # The sole parameter-id use is bound to the original actual
+                # Linux failure [9] and the repaired literal int(SIGKILL).
+                assert selected[2]=='9' and name=='test_v1_exit_preserves_raw_status_and_requires_complete_cleanup'
+                assert any(
+                    isinstance(n,ast.Call) and isinstance(n.func,ast.Name) and n.func.id=='int'
+                    and len(n.args)==1 and isinstance(n.args[0],ast.Attribute)
+                    and isinstance(n.args[0].value,ast.Name) and n.args[0].value.id=='signal'
+                    and n.args[0].attr=='SIGKILL'
+                    for n in ast.walk(matches[0])
+                ),selector
             scope=matches[0].body
         for node in ast.walk(parsed):
             if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and node.func.attr=='parametrize':

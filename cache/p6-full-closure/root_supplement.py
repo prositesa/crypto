@@ -18,6 +18,7 @@ CASES = {
     'helper-protocol': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-protocol'),
     'helper-pty': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-pty'),
     'helper-cleanup': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-cleanup'),
+    'helper-lifecycle': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-lifecycle'),
     'root-policy': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
 }
 module_name, flag = CASES[case]
@@ -89,6 +90,20 @@ qualified=(completed.exit_code==0 and not completed.timed_out and not after and 
            and native.get('steps',{}).get('run',{}).get('exit')==0 and bool(report))
 if case=='release-recovery':
     qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
+else:
+    expected = {
+        'helper-cleanup': ('ROOT_CLEANUP_FIXTURE_PASS', 2, 'production_release_accepted'),
+        'helper-lifecycle': ('ROOT_LIFECYCLE_FIXTURE_PASS', 3, 'production_release_accepted'),
+        'helper-protocol': ('ROOT_PROTOCOL_FIXTURE_PASS', 5, 'production_release_accepted'),
+        'helper-pty': ('ROOT_PTY_FIXTURE_PASS', 4, 'production_backend_accepted'),
+        'root-policy': ('ROOT_POLICY_FIXTURE_PASS', 6, 'production_release_accepted'),
+        'helper-core': ('ROOT_KERNEL_FIXTURE_PASS', None, 'production_SF1_or_IMAGE_backend_accepted'),
+    }
+    status, count, denial = expected[case]
+    controls = report.get('controls', [])
+    qualified = (qualified and report.get('status')==status and report.get(denial) is False
+                 and isinstance(controls,list) and len(controls)>0 and len(set(controls))==len(controls)
+                 and (count is None or len(controls)==count))
 result.update(exit=completed.exit_code,timed_out=completed.timed_out,seconds=time.perf_counter()-start,
               after=after,image_after=image_after,native=native,report=report,qualified=qualified,
               state='QUALIFIED_SUPPLEMENTAL_ROOT_ONLY' if qualified else 'RED_OR_UNQUALIFIED',

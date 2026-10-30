@@ -68,7 +68,7 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   HANDOFF and this report differ from frozen1afc; every executable/test/fixture/config/
   grant/lock and spec/owner-doc input, including readme-answers, stays byte-exact.
   The initial main-doc proof compared an older base and is preserved UNQUALIFIED;
-  actual frozen1af equality was verified before merge. Final bounded-scope merge review and actual verified merge are pending.
+  actual frozen1af equality was verified before merge. Final integrated source/scope/gate review is CLOSED0 (`foundation-final-integrated-review.json`, SHA256 `3eaa56478216efdb2bb22a9dfc5a8b27a5834006b06394a279f8bff31c807ee7`); actual verified merge is pending. Required ARM/router/container checks belong to the later B6/B10/B12 runtime acceptance; this bounded fixture/status foundation touches no production store,lock,vault,crypto,transport,service or deploy code.
 
 
 Evidence directory (shared cache, mirrored by sync-state):

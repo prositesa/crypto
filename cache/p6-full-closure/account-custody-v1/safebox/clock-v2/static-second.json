@@ -1,0 +1,47 @@
+{
+  "qualification": "Intermediate static re-export diagnostics retained; native UNRUN",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_check",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "88265e",
+          "wall_time_seconds": 0.5660629,
+          "exit_code": 1,
+          "original_token_count": 354,
+          "output": "useless-import-alias: Import alias does not rename original package\n  --> src\\trader_safebox\\attestd\\accounts.py:23:45\n   |\n21 | from trader_safebox.attestd.execution import AccountBinding\n22 | from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_account_binding\n23 | from trader_safebox.attestd.identity import ContextIdentity as ContextIdentity\n   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n24 | from trader_safebox.attestd.identity import IdentityPort as IdentityPort\n25 | from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call\n   |\nhelp: Remove import alias\n\nuseless-import-alias: Import alias does not rename original package\n  --> src\\trader_safebox\\attestd\\accounts.py:24:45\n   |\n22 | from trader_safebox.attestd.helper_client import HelperHeldError, now, validate_account_binding\n23 | from trader_safebox.attestd.identity import ContextIdentity as ContextIdentity\n24 | from trader_safebox.attestd.identity import IdentityPort as IdentityPort\n   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n25 | from trader_safebox.attestd.protocol import BoundCall, bind_call, encode_call\n26 | from trader_safebox.attestd.spawn_profile import LaunchProfile, ProfileTable\n   |\nhelp: Remove import alias\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "6b1887",
+          "wall_time_seconds": 0.5029888,
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "5 files already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy_strict",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict src/trader_safebox/attestd/identity.py src/trader_safebox/attestd/accounts.py src/trader_safebox/attestd/execution.py src/trader_safebox/attestd/helper_client.py tests/safebox/attestd/test_accounts.py",
+        "result": {
+          "chunk_id": "81b3ad",
+          "wall_time_seconds": 0.9627423,
+          "exit_code": 0,
+          "original_token_count": 11,
+          "output": "Success: no issues found in 5 source files\r\n"
+        }
+      }
+    }
+  ]
+}

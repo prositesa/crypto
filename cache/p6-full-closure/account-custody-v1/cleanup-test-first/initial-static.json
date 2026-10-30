@@ -1,0 +1,44 @@
+{
+  "source_sha256": "b304b6c05c3d341e327057ee687d1f626ab9176b8a8e5ca724b9f19523cb7701",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 1,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\initial-ruff.log",
+      "log_sha256": "83f9dd48be74275c5b31514285e2b545d59c796afd6ad3b8d4daecb14e3001bf"
+    },
+    {
+      "check": "format",
+      "returncode": 1,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\initial-format.log",
+      "log_sha256": "d6e093092fd5873d09e31d110628ef06c6a4d345e07f12546cf46ca61755decd"
+    },
+    {
+      "check": "mypy",
+      "returncode": 1,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\mypy",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\initial-mypy.log",
+      "log_sha256": "efea33c72072db22cfaa7cad4dda365c50636198c0ee8147ac5120e141c1913e"
+    }
+  ],
+  "native": "UNRUN"
+}

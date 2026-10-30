@@ -1,0 +1,48 @@
+{
+  "source_sha256": "4e61bcc7b5184792433f03e2694b8d1f32f19d920c4cd06051d024074fa75f88",
+  "ast_sha256": "b77771d927ae47ccc97ce9b05bd7558fa26cec93c17167dba68193e7f6cbc4d4",
+  "results": [
+    {
+      "check": "ruff",
+      "returncode": 0,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\final-ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "check": "format",
+      "returncode": 0,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\final-format.log",
+      "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "check": "mypy",
+      "returncode": 0,
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\mypy",
+        "tests/unit/brain/test_account_context_cleanup.py"
+      ],
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\refactor-mypy.log",
+      "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "reuse_basis": "Exact sourcebyte preimage reconstructed after only importline wrapping; wholeAST exact to current file. No mypy rerun after format-only change."
+    }
+  ],
+  "runtime_sha256": "ae99c29801a90cb406f018d605b818f127cdae08f447760791f3c4a140f96469",
+  "imports_not_executed": true,
+  "native": "UNRUN"
+}

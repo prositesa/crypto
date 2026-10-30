@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+  --> tests\unit\brain\test_account_context_cleanup.py:60:26
+   |
+59 |             with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+   -                 specs = {provider: replace(SPECS[provider], tree_sha256=TREE) for provider in (_A, _B)}
+60 +                 specs = {
+61 +                     provider: replace(SPECS[provider], tree_sha256=TREE) for provider in (_A, _B)
+62 +                 }
+63 |                 runtime = BrainRuntime(
+   |
+
+1 file would be reformatted

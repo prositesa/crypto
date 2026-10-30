@@ -1,0 +1,178 @@
+too-many-statements: Too many statements (71 > 50)
+  --> tests\unit\brain\test_account_context_cleanup.py:53:5
+   |
+53 | def test_existing_provider_cleanup_survives_another_provider_retirement_debt(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+54 |     tmp_path: Path,
+55 | ) -> None:
+   |
+
+too-many-statements: Too many statements (69 > 50)
+  --> tests\unit\brain\test_account_context_cleanup.py:56:15
+   |
+54 |     tmp_path: Path,
+55 | ) -> None:
+56 |     async def scenario() -> None:
+   |               ^^^^^^^^
+57 |         async with asyncio.timeout(2):
+58 |             clock = ManualClock(old.AT_NS)
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\brain\test_account_context_cleanup.py:60:101
+   |
+58 |             clock = ManualClock(old.AT_NS)
+59 |             with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+60 |                 specs = {provider: replace(SPECS[provider], tree_sha256=TREE) for provider in (_A, _B)}
+   |                                                                                                     ^^^
+61 |                 runtime = BrainRuntime(
+62 |                     journal,
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:109:52
+    |
+107 |                     assert not runtime.available
+108 |                     with pytest.raises(
+109 |                         RuntimeRefusedError, match="^LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED$"
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+110 |                     ):
+111 |                         runtime.check_context_retirement()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:112:67
+    |
+110 |                     ):
+111 |                         runtime.check_context_retirement()
+112 |                     with pytest.raises(RuntimeRefusedError, match="^RUNNER_UNAVAILABLE$"):
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^
+113 |                         runtime.check_signin_start(_B)
+114 |                     with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:114:67
+    |
+112 |                     with pytest.raises(RuntimeRefusedError, match="^RUNNER_UNAVAILABLE$"):
+113 |                         runtime.check_signin_start(_B)
+114 |                     with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |                                                                   ^^^^^^^^^^^^^^^^^^
+115 |                         runtime.check_signin_code(_B, sid_b, CODE)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:119:71
+    |
+117 |                     # Cleanup remains scoped to its original provider/current session.
+118 |                     for provider, sid in ((_A, sid_b), (_B, "f" * 64)):
+119 |                         with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |                                                                       ^^^^^^^^^^^^^^^^^^
+120 |                             runtime.signin_account(provider, sid)
+121 |                         with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:121:71
+    |
+119 |                         with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+120 |                             runtime.signin_account(provider, sid)
+121 |                         with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |                                                                       ^^^^^^^^^^^^^^^^^^
+122 |                             runtime.signin_cancel(provider, sid)
+123 |                     assert retirer.calls == [(_A, sid_a)]
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_account_context_cleanup.py:126:21
+    |
+124 |                     assert channels[_B].sent.empty()
+125 |                     before = runtime.signin_view(sid_b)
+126 |                     assert before is not None and before.state is SignInState.WAITING_USER
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 |
+128 |                     # Attempt both effects before the positive assertion, so the
+    |
+help: Break down assertion into multiple parts
+    |
+125 |                     before = runtime.signin_view(sid_b)
+    -                     assert before is not None and before.state is SignInState.WAITING_USER
+126 +                     assert before is not None
+127 +                     assert before.state is SignInState.WAITING_USER
+128 |
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_account_context_cleanup.py:150:21
+    |
+148 |                     ), "existing B cleanup was blocked by A's admission debt"
+149 |                     after = runtime.signin_view(sid_b)
+150 |                     assert after is not None and after.state is SignInState.CANCELLED
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |                     assert retirer.calls == [(_A, sid_a), (_B, sid_b)]
+152 |                     assert not runtime.available
+    |
+help: Break down assertion into multiple parts
+    |
+149 |                     after = runtime.signin_view(sid_b)
+    -                     assert after is not None and after.state is SignInState.CANCELLED
+150 +                     assert after is not None
+151 +                     assert after.state is SignInState.CANCELLED
+152 |                     assert retirer.calls == [(_A, sid_a), (_B, sid_b)]
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:154:52
+    |
+152 |                     assert not runtime.available
+153 |                     with pytest.raises(
+154 |                         RuntimeRefusedError, match="^LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED$"
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+155 |                     ):
+156 |                         runtime.check_context_retirement()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:157:67
+    |
+155 |                     ):
+156 |                         runtime.check_context_retirement()
+157 |                     with pytest.raises(RuntimeRefusedError, match="^RUNNER_UNAVAILABLE$"):
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^^
+158 |                         runtime.check_signin_start(_B)
+159 |                     with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:159:67
+    |
+157 |                     with pytest.raises(RuntimeRefusedError, match="^RUNNER_UNAVAILABLE$"):
+158 |                         runtime.check_signin_start(_B)
+159 |                     with pytest.raises(RuntimeRefusedError, match="^SIGNIN_REFUSED$"):
+    |                                                                   ^^^^^^^^^^^^^^^^^^
+160 |                         runtime.signin_cancel(_B, sid_b)
+161 |                 finally:
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_account_context_cleanup.py:163:52
+    |
+161 |                 finally:
+162 |                     with pytest.raises(
+163 |                         RuntimeRefusedError, match="^LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED$"
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+164 |                     ):
+165 |                         await runtime.close()
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 14 errors.
+[*] 2 fixable with the `--fix` option.

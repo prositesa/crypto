@@ -1,0 +1,35 @@
+useless-import-alias: Import alias does not rename original package
+  --> tests\unit\service\test_brain_account_production.py:27:59
+   |
+25 | from tests.unit.brain.test_budget import P
+26 | from tests.unit.brain.test_runtime import Channel
+27 | from tests.unit.service.test_brain_account_context import files as files
+   |                                                           ^^^^^^^^^^^^^^
+28 | from tests.unit.service.test_brain_installation_factory import Log, _hello, _settings
+29 | from trader.agent.brain.accounts import AccountBook, signin_session_id_of
+   |
+help: Remove import alias
+
+too-many-statements: Too many statements (85 > 50)
+   --> tests\unit\service\test_brain_account_production.py:201:5
+    |
+200 | @pytest.mark.parametrize("rollover", [False, True])
+201 | def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+202 |     files: Path,
+203 |     tmp_path: Path,
+    |
+
+too-many-statements: Too many statements (83 > 50)
+   --> tests\unit\service\test_brain_account_production.py:207:15
+    |
+205 |     rollover: bool,
+206 | ) -> None:
+207 |     async def scenario() -> None:
+    |               ^^^^^^^^
+208 |         settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
+209 |         service = brain.production_brain(settings, clock, Log())
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

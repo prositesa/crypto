@@ -1,0 +1,17 @@
+unformatted: File would be reformatted
+  --> tests\unit\brain\test_account_context_cleanup.py:27:38
+   |
+26 | from trader_domain.brain_specs import SPECS
+   - from trader_domain.brain_wire import LinkFrame, LinkVerb, RunnerHello, SignInCancel, SignInStart, SignInState
+27 + from trader_domain.brain_wire import (
+28 +     LinkFrame,
+29 +     LinkVerb,
+30 +     RunnerHello,
+31 +     SignInCancel,
+32 +     SignInStart,
+33 +     SignInState,
+34 + )
+35 | from trader_domain.clock import ManualClock
+   |
+
+1 file would be reformatted

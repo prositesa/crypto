@@ -1,0 +1,57 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_account_context_cleanup.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from __future__ import annotations
+ 9 | |
+10 | | import asyncio
+11 | | from dataclasses import replace
+12 | | from typing import TYPE_CHECKING
+13 | |
+14 | | import pytest
+15 | |
+16 | | from tests.unit.brain import record_builders as old
+17 | | from tests.unit.brain.pack_builders import ACCOUNT
+18 | | from tests.unit.brain.test_admin_accounts import CODE, event
+19 | | from tests.unit.brain.test_budget import policy
+20 | | from tests.unit.brain.test_runtime import TREE, Channel
+21 | | from trader.agent.brain.accounts import signin_session_id_of
+22 | | from trader.agent.brain.journal import BrainJournal
+23 | | from trader.agent.brain.providers_state import provider_state_digest
+24 | | from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+25 | | from trader_domain.brain_catalog import UID_OF, ProviderId
+26 | | from trader_domain.brain_specs import SPECS
+27 | | from trader_domain.brain_wire import LinkFrame, LinkVerb, RunnerHello, SignInCancel, SignInStart, SignInState
+28 | | from trader_domain.clock import ManualClock
+   | |___________________________________________^
+29 |
+30 |   if TYPE_CHECKING:
+   |
+help: Organize imports
+   |
+26 | from trader_domain.brain_specs import SPECS
+   - from trader_domain.brain_wire import LinkFrame, LinkVerb, RunnerHello, SignInCancel, SignInStart, SignInState
+27 + from trader_domain.brain_wire import (
+28 +     LinkFrame,
+29 +     LinkVerb,
+30 +     RunnerHello,
+31 +     SignInCancel,
+32 +     SignInStart,
+33 +     SignInState,
+34 + )
+35 | from trader_domain.clock import ManualClock
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\brain\test_account_context_cleanup.py:27:101
+   |
+25 | from trader_domain.brain_catalog import UID_OF, ProviderId
+26 | from trader_domain.brain_specs import SPECS
+27 | from trader_domain.brain_wire import LinkFrame, LinkVerb, RunnerHello, SignInCancel, SignInStart, SignInState
+   |                                                                                                     ^^^^^^^^^
+28 | from trader_domain.clock import ManualClock
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

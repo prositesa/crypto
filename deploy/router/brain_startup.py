@@ -425,10 +425,10 @@ def _target(directory: int, name: str) -> os.stat_result | None:
         return None
 
 
-def observe(
+def _observe(
     trusted_release: Path,
     provider: str,
-    model: str,
+    model_fields: dict[str, str],
     *,
     timeout_ms: int,
     frame_timeout_ms: int,
@@ -450,7 +450,7 @@ def observe(
             "helper_mode": "CALL",
             "provider": provider,
             "kind": "VERSION",
-            "model": model,
+            **model_fields,
             "system": "",
             "prompt": "",
             "schema_id": "",
@@ -493,4 +493,43 @@ def observe(
             "stderr_sha256": hashlib.sha256(stderr).hexdigest(),
             "measured_mono_ns": helper.MonotonicClock().monotonic_ns(),
         },
+    )
+
+
+def observe(
+    trusted_release: Path,
+    provider: str,
+    model: str,
+    *,
+    timeout_ms: int,
+    frame_timeout_ms: int,
+    cleanup_timeout_ms: int,
+) -> Path:
+    """Retain the strict supplied-model IMAGE API and all observation guards."""
+    return _observe(
+        trusted_release,
+        provider,
+        {"model": model},
+        timeout_ms=timeout_ms,
+        frame_timeout_ms=frame_timeout_ms,
+        cleanup_timeout_ms=cleanup_timeout_ms,
+    )
+
+
+def observe_version(
+    trusted_release: Path,
+    provider: str,
+    *,
+    timeout_ms: int,
+    frame_timeout_ms: int,
+    cleanup_timeout_ms: int,
+) -> Path:
+    """Observe installed code without selecting a model or claiming account readiness."""
+    return _observe(
+        trusted_release,
+        provider,
+        {},
+        timeout_ms=timeout_ms,
+        frame_timeout_ms=frame_timeout_ms,
+        cleanup_timeout_ms=cleanup_timeout_ms,
     )

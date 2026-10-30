@@ -188,6 +188,16 @@ class BrainStartupModule(Protocol):
         cleanup_timeout_ms: int,
     ) -> Path: ...
 
+    def observe_version(
+        self,
+        trusted_release: Path,
+        provider: str,
+        *,
+        timeout_ms: int,
+        frame_timeout_ms: int,
+        cleanup_timeout_ms: int,
+    ) -> Path: ...
+
 
 def require_root() -> None:
     if os.geteuid() != 0:
@@ -815,6 +825,14 @@ def observe_brain_startup(release: BrainRelease, provider: str, model: str) -> P
     settings = _RUNTIME_POLICY.load()
     startup = cast("BrainStartupModule", _image_module(BRAIN_STARTUP, "_brain_startup"))
     return startup.observe(release.path, provider, model, **settings.version_arguments())
+
+
+def observe_brain_version(release: BrainRelease, provider: str) -> Path:
+    """Actual local VERSION via the protected IMAGE owner, with no model selection."""
+    require_root()
+    settings = _RUNTIME_POLICY.load()
+    startup = cast("BrainStartupModule", _image_module(BRAIN_STARTUP, "_brain_startup"))
+    return startup.observe_version(release.path, provider, **settings.version_arguments())
 
 
 def brain_declarations(k: Kernel) -> Services:

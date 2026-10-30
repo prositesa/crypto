@@ -524,8 +524,9 @@ def ledger_index(ledger: ReservationLedger) -> dict[str, int]:
 class ReservationIndex(Mapping[str, int]):
     """The complete id index of a step's ledger: its parent's index plus what it appended.
 
-    Both parts are complete and disjoint (``_step_ledger`` refuses a repeated identity), so a
-    lookup is O(1) and nothing is copied; the parent's index is never changed here.
+    The appended ids were checked absent from the parent's index (``_step_ledger``); a holder
+    may later add the same entries to that parent (``FinancialHead.commit``), which leaves
+    every lookup unchanged. A lookup is O(1), nothing is copied and nothing is changed here.
     """
 
     __slots__ = ("_appended", "_parent")

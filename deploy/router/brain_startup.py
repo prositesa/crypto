@@ -82,6 +82,34 @@ class StartupHeldError(RuntimeError):
     """Fixed IMAGE refusal, never a raw program response or foreign error detail."""
 
 
+class VersionOperationalError(StartupHeldError):
+    """Only an authenticated, completed local VERSION failure, never a trust refusal."""
+
+    def __init__(self, code: str, wait_status: int, cleanup: str = "COMPLETE") -> None:
+        if code not in {"CLI_EXIT_NONZERO", "CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"}:
+            raise StartupHeldError("VERSION_RESULT_REFUSED")
+        if cleanup != "COMPLETE" or type(wait_status) is not int:
+            raise StartupHeldError("VERSION_RESULT_REFUSED")
+        raw = helper._raw_status(wait_status)  # noqa: SLF001 -- Reuse the exact native terminal-status decoder.
+        if raw is None or not os.WIFEXITED(raw):
+            raise StartupHeldError("VERSION_RESULT_REFUSED")
+        if (code == "CLI_EXIT_NONZERO") != (os.WEXITSTATUS(raw) != 0):
+            raise StartupHeldError("VERSION_RESULT_REFUSED")
+        super().__init__(code)
+        self.code, self.wait_status, self.cleanup = code, raw, cleanup
+
+
+def _model_free_request(request: bytes) -> bool:
+    """The actual parent already resolved this closed private request through RootPolicy."""
+    value = json.loads(request)
+    return (
+        type(value) is dict
+        and value.get("helper_mode") == "CALL"
+        and value.get("kind") == "VERSION"
+        and "model" not in value
+    )
+
+
 def _canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode(
         "ascii"
@@ -136,7 +164,12 @@ def _authenticate(connection: socket.socket) -> None:
 
 
 def _drain(
-    connection: socket.socket, descriptors: tuple[int, ...], clock: helper.ClockPort, deadline: int
+    connection: socket.socket,
+    descriptors: tuple[int, ...],
+    clock: helper.ClockPort,
+    deadline: int,
+    *,
+    operational: bool = False,
 ) -> tuple[bytes, bytes]:
     stdin, stdout, stderr = descriptors
     os.close(stdin)
@@ -160,19 +193,26 @@ def _drain(
                         connection, clock=clock, deadline=deadline, protocol_version=1
                     )
                 else:
-                    data = os.read(descriptor, 16 * 1024)
-                    if data:
-                        pending[descriptor].extend(data)
-                        if len(pending[descriptor]) > _CAP:
-                            raise StartupHeldError("VERSION_OUTPUT_LIMIT")
-                    else:
-                        os.close(descriptor)
-                        del pending[descriptor]
-        _completed(terminal)
+                    _drain_part(pending, descriptor)
+        if operational:
+            _version_terminal(connection, terminal, clock, deadline)
+        else:
+            _completed(terminal)
         return bytes(output[0]), bytes(output[1])
     finally:
         for descriptor in pending:
             os.close(descriptor)
+
+
+def _drain_part(pending: dict[int, bytearray], descriptor: int) -> None:
+    data = os.read(descriptor, 16 * 1024)
+    if data:
+        pending[descriptor].extend(data)
+        if len(pending[descriptor]) > _CAP:
+            raise StartupHeldError("VERSION_OUTPUT_LIMIT")
+    else:
+        os.close(descriptor)
+        del pending[descriptor]
 
 
 def _completed(terminal: helper.Exit | None) -> None:
@@ -183,6 +223,38 @@ def _completed(terminal: helper.Exit | None) -> None:
         or terminal.cleanup != "COMPLETE"
     ):
         raise StartupHeldError("VERSION_HELPER_COMPLETION_REQUIRED")
+
+
+def _version_terminal(
+    connection: socket.socket,
+    terminal: helper.Exit | None,
+    clock: helper.ClockPort,
+    deadline: int,
+) -> None:
+    if (
+        type(terminal) is not helper.Exit
+        or terminal.reason != "EXITED"
+        or terminal.cleanup != "COMPLETE"
+        or terminal.protocol_version != 1
+    ):
+        raise StartupHeldError("VERSION_HELPER_COMPLETION_REQUIRED")
+    raw = helper._raw_status(terminal.wait_status)  # noqa: SLF001 -- Native terminal fact, not an exit-code guess.
+    if raw is None or not os.WIFEXITED(raw):
+        raise StartupHeldError("VERSION_HELPER_COMPLETION_REQUIRED")
+    remaining = deadline - clock.monotonic_ns()
+    if remaining <= 0 or not select.select([connection], [], [], remaining / _MS_NS / 1000)[0]:
+        raise StartupHeldError("VERSION_HELPER_EOF_REQUIRED")
+    payload, ancillary, flags, _address = connection.recvmsg(
+        1, socket.CMSG_SPACE(16 * struct.calcsize("i")), socket.MSG_CMSG_CLOEXEC
+    )
+    descriptors = helper._extract_rights(ancillary)  # noqa: SLF001 -- Close any refused received rights.
+    try:
+        if payload or ancillary or flags & ~socket.MSG_CMSG_CLOEXEC:
+            raise StartupHeldError("VERSION_HELPER_EOF_REQUIRED")
+    finally:
+        helper._close(descriptors)  # noqa: SLF001 -- Native owned received descriptors only.
+    if raw != 0:
+        raise VersionOperationalError("CLI_EXIT_NONZERO", raw)
 
 
 def _helper_version(
@@ -208,6 +280,7 @@ def _helper_version(
             handoff.descriptors,
             clock,
             clock.monotonic_ns() + (timeout_ms + cleanup_ms) * _MS_NS,
+            operational=_model_free_request(request),
         )
 
 
@@ -229,8 +302,31 @@ def _mediator_child(
         os.setgroups([])
         os.setgid(helper.ATTESTD_UID)
         os.setuid(helper.ATTESTD_UID)
-        stdout, stderr = _helper_version(request, *limits)
-        _write_all(write_fd, _canonical({"stdout": stdout.hex(), "stderr": stderr.hex()}))
+        try:
+            stdout, stderr = _helper_version(request, *limits)
+        except VersionOperationalError as error:
+            _write_all(
+                write_fd,
+                _canonical(
+                    {
+                        "format": "brain.version.result.v1",
+                        "outcome": "OPERATIONAL_FAILURE",
+                        "code": error.code,
+                        "wait_status": error.wait_status,
+                        "cleanup": error.cleanup,
+                    }
+                ),
+            )
+        else:
+            value: dict[str, object] = {"stdout": stdout.hex(), "stderr": stderr.hex()}
+            if _model_free_request(request):
+                value.update(
+                    format="brain.version.result.v1",
+                    outcome="OBSERVED",
+                    wait_status=0,
+                    cleanup="COMPLETE",
+                )
+            _write_all(write_fd, _canonical(value))
     except (
         OSError,
         RuntimeError,
@@ -276,6 +372,8 @@ def _mediator(
             waited, status = os.waitpid(pid, os.WNOHANG)
             if waited:
                 reaped = True
+                if _model_free_request(request):
+                    return _decode_version_result(data, status)
                 return _decode_mediator(data, status)
             select.select(
                 [], [], [], min(0.01, max(0, deadline - clock.monotonic_ns()) / 1_000_000_000)
@@ -321,6 +419,62 @@ def pending_children() -> tuple[int, ...]:
 def reap_pending(cleanup_timeout_ms: int) -> None:
     for pid in pending_children():
         _reap_owned(pid, cleanup_timeout_ms)
+
+
+def _result_pairs(values: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in values:
+        if key in result:
+            raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+        result[key] = value
+    return result
+
+
+def _version_result(value: object) -> tuple[bytes, bytes]:
+    if type(value) is not dict:
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+    if value.get("format") != "brain.version.result.v1" or value.get("cleanup") != "COMPLETE":
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+    if value.get("outcome") == "OPERATIONAL_FAILURE":
+        if (
+            set(value) != {"format", "outcome", "code", "wait_status", "cleanup"}
+            or value["code"] != "CLI_EXIT_NONZERO"
+        ):
+            raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+        raise VersionOperationalError(value["code"], value["wait_status"], value["cleanup"])
+    if (
+        set(value) != {"format", "outcome", "stdout", "stderr", "wait_status", "cleanup"}
+        or value["outcome"] != "OBSERVED"
+        or type(value["wait_status"]) is not int
+        or value["wait_status"] != 0
+        or type(value["stdout"]) is not str
+        or type(value["stderr"]) is not str
+    ):
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+    stdout, stderr = bytes.fromhex(value["stdout"]), bytes.fromhex(value["stderr"])
+    if len(stdout) > _CAP or len(stderr) > _CAP:
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+    return stdout, stderr
+
+
+def _decode_version_result(data: bytes | bytearray, status: int) -> tuple[bytes, bytes]:
+    if type(status) is not int or status != 0 or type(data) not in {bytes, bytearray}:
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
+    try:
+        value = json.loads(data, object_pairs_hook=_result_pairs)
+        _version_canonical(value, data)
+        result = _version_result(value)
+    except VersionOperationalError:
+        raise
+    except (ValueError, TypeError, KeyError, RecursionError):
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED") from None
+    else:
+        return result
+
+
+def _version_canonical(value: object, data: bytes | bytearray) -> None:
+    if _canonical(value) != data:
+        raise StartupHeldError("VERSION_MEDIATOR_FAILED")
 
 
 def _decode_mediator(data: bytes | bytearray, status: int) -> tuple[bytes, bytes]:
@@ -462,8 +616,20 @@ def _observe(
     before = policy.tree_sha256(launch.binary.parent.parent)
     if before != launch.tree_sha256:
         raise StartupHeldError("CLI_TREE_PIN_MISMATCH")
-    stdout, stderr = _mediator(request, timeout, frame, cleanup)
-    actual = parse_version(provider, stdout)
+    operational_error: VersionOperationalError | None = None
+    try:
+        stdout, stderr = _mediator(request, timeout, frame, cleanup)
+    except VersionOperationalError as error:
+        operational_error = error
+        stdout = stderr = b""
+    actual = ""
+    if operational_error is None:
+        try:
+            actual = parse_version(provider, stdout)
+        except StartupHeldError:
+            if model_fields:
+                raise
+            operational_error = VersionOperationalError("CLI_VERSION_UNOBSERVED", 0)
     after = policy.tree_sha256(launch.binary.parent.parent)
     if (
         owner.resolve(request) != launch
@@ -471,8 +637,12 @@ def _observe(
         or policy._protected_bytes(trusted_release / "root.trust.json", 4096) != receipt  # noqa: SLF001 - exact protected receipt recheck.
     ):
         raise StartupHeldError("CLI_RELEASE_CHANGED")
+    if operational_error is not None:
+        raise operational_error
     row = next(row for row in owner.profiles if row.provider == provider)
     if actual != row.version:
+        if not model_fields:
+            raise VersionOperationalError("CLI_VERSION_MISMATCH", 0)
         raise StartupHeldError("CLI_VERSION_MISMATCH")
     return _publish(
         provider,

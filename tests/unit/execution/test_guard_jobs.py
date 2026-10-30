@@ -367,7 +367,7 @@ def test_one_trade_fault_in_the_tick_never_stops_another_trade(
     asyncio.run(desk.tick())
     assert "PROTECTION_TICK_FAULT:RuntimeError" in bad.incidents
     assert len(rig.executed("submit_algo")) == 1
-    assert real.status is ProtectionStatus.VERIFIED
+    assert desk.cover(TRADE_ID).status is ProtectionStatus.VERIFIED
 
 
 def test_cleanup_cancel_that_never_left_is_owed_and_sent_at_the_next_tick() -> None:

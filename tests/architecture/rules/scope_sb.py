@@ -24,6 +24,34 @@ SB_PACKAGES = frozenset({"trader_safebox"})
 
 SB_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Authenticate only the fixed sbox AF_UNIX endpoint before any request byte.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_connect",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Connect only the protected read-only sbox attest socket with explicit PA mode.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_sendall",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Send bounded SI5 attest chunks or charter.get only after kernel peer uid1010.",
+    ),
+    Grant(
+        "src/trader_safebox/attestd/sbox_client.py",
+        "SCOPE-NET",
+        "calls sock_recv",
+        SB_PLAN + " 4.7; SI6A durable attestation and stored charter transport",
+        "Read bounded strict SI5 replies and require the exact durable commit ACK.",
+    ),
+    Grant(
         "src/trader_safebox/attestd/runtime.py",
         "SCOPE-NET",
         "imports socket",

@@ -8,6 +8,7 @@ isolated CLI has no override and must reject this synthetic lock and wheelhouse.
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
 import os
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import zipfile
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -24,8 +26,7 @@ from tests.conftest import PROJECT_ROOT
 from tests.unit.deploy.test_bundle import wheel
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-    from pathlib import Path
+    from collections.abc import Callable, Iterator, Mapping
 
 HEAD = "a" * 40
 TARGET = rm.Target("cp314", "manylinux_2_41_aarch64")
@@ -443,3 +444,92 @@ def test_isolated_cli_imports_known_self_repository_and_refuses_synthetic_lock(
     assert result.stdout == b""
     assert result.stderr.splitlines() == [b"image context refused"]
     assert not (tmp_path / "output").exists()
+
+
+@dataclass(frozen=True)
+class CachedDirectoryEntry:
+    """Synthetic cached DirEntry metadata; path names refer to actual local files."""
+
+    path: str
+    snapshot: os.stat_result
+    calls: list[str]
+
+    def stat(self, *, follow_symlinks: bool = True) -> os.stat_result:
+        assert not follow_symlinks
+        self.calls.append(self.path)
+        return self.snapshot
+
+
+def cached_directory_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+    root: Path,
+    *,
+    incomplete: bool,
+    mutate: Callable[[], None] | None = None,
+) -> list[str]:
+    """Freeze metadata before a real path mutation; scans must use the actual path."""
+    original = os.scandir
+    calls: list[str] = []
+
+    @contextlib.contextmanager
+    def cached(directory: Path) -> Iterator[Iterator[CachedDirectoryEntry]]:
+        held: list[CachedDirectoryEntry] = []
+        with original(directory) as entries:
+            for entry in entries:
+                snapshot = Path(entry.path).lstat()
+                if incomplete:
+                    fields = list(snapshot)
+                    fields[3] = 0  # Actual Windows DirEntry omission, not a valid single link.
+                    snapshot = os.stat_result(fields)
+                held.append(CachedDirectoryEntry(entry.path, snapshot, calls))
+        if directory == root and mutate is not None:
+            mutate()
+        yield iter(held)
+
+    monkeypatch.setattr(os, "scandir", cached)
+    return calls
+
+
+def test_scan_uses_complete_actual_stat_when_cached_direntry_omits_link_count(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = tmp_path / "payload"
+    payload.write_bytes(b"synthetic regular file")
+    assert payload.lstat().st_nlink == 1
+    calls = cached_directory_metadata(monkeypatch, tmp_path, incomplete=True)
+    assert build._scan(tmp_path) == ({"payload"}, set())
+    assert calls == []
+    assert payload.read_bytes() == b"synthetic regular file"
+
+
+@pytest.mark.parametrize("mutation_kind", ["hardlink", "file-symlink", "directory-symlink"])
+def test_scan_refuses_actual_link_replacing_cached_regular_metadata(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation_kind: str
+) -> None:
+    root = tmp_path / "input"
+    root.mkdir()
+    payload = root / "payload"
+    payload.write_bytes(b"original regular bytes")
+    foreign = tmp_path / "foreign"
+    if mutation_kind == "directory-symlink":
+        foreign.mkdir()
+        retained = foreign / "retained"
+    else:
+        retained = foreign
+    retained.write_bytes(b"retained foreign bytes")
+
+    def mutate() -> None:
+        payload.unlink()
+        try:
+            if mutation_kind == "hardlink":
+                os.link(foreign, payload)
+            else:
+                payload.symlink_to(foreign, target_is_directory=foreign.is_dir())
+        except OSError:
+            pytest.skip("host does not permit creating this synthetic link")
+
+    calls = cached_directory_metadata(monkeypatch, root, incomplete=False, mutate=mutate)
+    with pytest.raises(build.ContextError, match=r"input (link|special file) refused"):
+        build._scan(root)
+    assert calls == []
+    assert retained.read_bytes() == b"retained foreign bytes"

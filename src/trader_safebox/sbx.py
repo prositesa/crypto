@@ -19,6 +19,13 @@ guard's instrument rows) every venue is marked unreachable and the SI5 stub refu
 increase; with it, the guard runtime judges every write, books each entry before it is signed,
 shares B1's protection lock with gate.replace_stop and runs the protect phase on its own reads.
 The commands take no other argument: paths are the image's, from the pinned matrix.
+
+SI7: every run composes his consent book (consent/live.py) over sbox.db: the ceiling store (the
+guard's ONE production source of his hard limits; ``serve`` binds the guard's CeilingView, LIVE
+and HALT to it after every committed act), the LIVE consent, HALT, the durable venue switches, the
+mail identity, the approvals and the outbox of receipts (drained by the mailer when a transport is
+composed). An unattested ceiling version or mail identity refuses the start. ``main`` serves
+``production_seams``: SI6's guard over a GuardConfig built from the store's CeilingView.
 """
 
 import os
@@ -33,11 +40,16 @@ from types import FrameType
 from typing import Final
 
 from trader_safebox import selftest
+from trader_safebox.approve.fingerprints import Approvals
+from trader_safebox.approve.phrase import PhraseStore
+from trader_safebox.consent.acts import CeilingsGet, ConsentActs, KeyActivation, MailSend
+from trader_safebox.consent.ceilings import CeilingError, CeilingStore, image_defaults
+from trader_safebox.consent.live import Consent
 from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.decoder import settle_heap
 from trader_safebox.gate.http import Origins
 from trader_safebox.gate.journal import BOOT_ID, Journal
-from trader_safebox.gate.peerauth import PEER_AUTH, load_pins
+from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
 from trader_safebox.gate.peers import socket_policy
 from trader_safebox.gate.portal import PortalCa, PortalLeaf
 from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
@@ -88,9 +100,16 @@ from trader_safebox.guard.shell import (
     ShellParts,
     compose_guard,
 )
+from trader_safebox.guard.steps import LadderState, parse_ladders
+from trader_safebox.guard.view import Switches
 from trader_safebox.ledger import Ledger, LedgerKind
+from trader_safebox.mail import templates as mail_templates
+from trader_safebox.mail.identity import IdentityError, MailIdentity
+from trader_safebox.mail.queue import Mailer, Outbox, Transport
+from trader_safebox.mail.smtp import SmtpError
+from trader_safebox.mail.templates import MailSchemaError, TemplateError
 from trader_safebox.vault.clock import Clock, SystemClock
-from trader_safebox.wire import Venue
+from trader_safebox.wire import CeilingView, Venue
 
 COMMANDS: Final = ("selftest", "serve")
 STATE_DIR: Final = Path("/data/sb/state")
@@ -186,11 +205,40 @@ class Seams:
     """SI6's guard composition (guard/shell.compose_guard): with it the runtime is the gate's
     Guard, OrderView, MoveGuard and SignedEntries, gate.replace_stop shares B1's protection
     lock and bridge, and the protect phase runs on the guard's own reads (4.4 rule 5)."""
+    guard_config: Callable[[CeilingView], GuardConfig] | None = None
+    """SI7's production composition: the GuardConfig built from the ceiling store's CeilingView
+    (wins over ``guard_factory``)."""
+    mail_transport: Transport | None = None
+    """mail/smtp.SmtpTransport over the vault's app password (None: receipts wait in the outbox)."""
+    key_activation: KeyActivation | None = None
+    """The MV22 swap of a staged, checked key (SI4/SI8); None: key.activate is refused."""
+    release_sha256: Callable[[], str] = lambda: ""
+    """The active safe-box release (recorded with GO LIVE as his approved baseline, ADV-12)."""
 
 
 def guard_seams(base: Seams, config: GuardConfig) -> Seams:
     """The production composition of SI6 over ``base`` (its own reads, streams, backstops)."""
     return replace(base, guard_factory=lambda parts: compose_guard(config, parts))
+
+
+def production_guard_config(ceilings: CeilingView) -> GuardConfig:
+    """The guard's production config: his ceilings from the store, every ladder at its start,
+    sbox's stars file. No instrument row is authorized yet, so every entry stays refused until
+    the instrument rows are composed (fail closed); LIVE and HALT are bound by ``serve``."""
+    data = Path(__file__).resolve().parent / "data"
+    return GuardConfig(
+        ceilings=ceilings,
+        steps=LadderState.start(parse_ladders((data / "ladders.json").read_bytes()), tuple(Venue)),
+        meta={},
+        stars_path=STATE_DIR / "stars.db",
+        clean_start=False,
+        switches=Switches(),
+    )
+
+
+def production_seams() -> Seams:
+    """``main``'s seams: the fail-closed defaults with SI6's guard over his ceiling store."""
+    return replace(default_seams(), guard_config=production_guard_config)
 
 
 def default_seams() -> Seams:
@@ -227,7 +275,19 @@ def serve(
                 {"file": cut.file, "offset": cut.offset, "bytes": cut.cut_bytes},
             )
         try:
-            code = _run(layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal)
+            try:
+                book = compose_consent(ledger, clock, seams)
+            except (CeilingError, IdentityError, TemplateError):
+                sys.stderr.write("CONSENT_UNATTESTED\n")
+                book = None
+            code = (
+                EXIT_FAILED
+                if book is None
+                else _run(
+                    layout, clock=clock, stop=stop, seams=seams, ledger=ledger, journal=journal,
+                    book=book,
+                )
+            )  # fmt: skip
         finally:
             journal.close()
         clean = True
@@ -249,6 +309,7 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     seams: Seams,
     ledger: Ledger,
     clock: Clock,
+    consent: Consent,
     shell: GuardShell | None = None,
 ) -> dict[str, VerbHandler]:
     inner: MoveDecider = seams.move_guard if shell is None else shell.runtime
@@ -272,6 +333,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
         "status": Status(stops, word),
+        "ceilings.get": CeilingsGet(consent),
+        "mail.send": MailSend(consent, ledger),
     }
     if seams.portal_ca is not None:
         table["tls.portal_leaf"] = PortalLeaf(seams.portal_ca, ledger, clock)
@@ -288,13 +351,21 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
     relay: Relay,
     ledger: Ledger,
     clock: Clock,
+    consent: Consent,
 ) -> GuardShell | None:
     """SI6's composition over this run's own IO (None: the SI5 stubs stay)."""
-    if seams.guard_factory is None:
+    factory = seams.guard_factory
+    if seams.guard_config is not None:
+        config = seams.guard_config(consent.ceilings.current())
+
+        def factory(parts: ShellParts) -> GuardShell:
+            return compose_guard(config, parts)
+
+    if factory is None:
         return None
     # sbox's own Binance user stream and Kraken balances feed, from the relay (never core's).
     streams = {venue: relay.attach(venue) for venue in (Venue.BINANCE, Venue.KRAKEN)}
-    return seams.guard_factory(
+    return factory(
         ShellParts(
             journal=journal,
             dispatcher=io.dispatcher,
@@ -308,10 +379,105 @@ def _guard_shell(  # noqa: PLR0913 - every part explicit
     )
 
 
+def bind_guard(consent: Consent, shell: GuardShell) -> None:
+    """The guard's CeilingView, LIVE, HALT and consent_id follow his consent book: set now, and
+    again after every committed act (his Save applies at once in both directions)."""
+    runtime, publisher = shell.runtime, shell.publisher
+
+    def push() -> None:
+        with runtime.locked():
+            runtime.ceilings = consent.ceilings.current()
+            runtime.switches.live_on = consent.live_on()
+            runtime.switches.halt = consent.halted
+        publisher.consent_id = consent.state().consent_id
+
+    push()
+    consent.subscribe(push)
+
+
+def compose_consent(ledger: Ledger, clock: Clock, seams: Seams) -> tuple[Consent, Mailer | None]:
+    """His consent book over sbox.db, and the mailer when a transport is composed."""
+    numbers, defaults = image_defaults()
+    ceilings = CeilingStore(ledger, clock, seed=numbers, defaults=defaults)
+    outbox = Outbox(ledger, clock, mail_templates.load())
+    identity = MailIdentity(ledger, clock)
+    consent = Consent(
+        ledger, clock, ceilings=ceilings, outbox=outbox, identity=identity,
+        approvals=Approvals(ledger),
+    )  # fmt: skip
+    if seams.mail_transport is None:
+        return consent, None
+    phrase = PhraseStore(ledger)
+    mailer = Mailer(
+        outbox, identity, phrase=phrase.current, transport=seams.mail_transport, ledger=ledger,
+        clock=clock,
+    )  # fmt: skip
+    return consent, mailer
+
+
+def _drain(mailer: Mailer | None) -> None:
+    if mailer is None:
+        return
+    try:
+        mailer.drain()
+    except (SmtpError, MailSchemaError):
+        return  # the row stays queued; the next tick retries
+
+
 def _guard_seams(seams: Seams, shell: GuardShell | None) -> tuple[Guard, OrderView, ProtectSteps]:
     if shell is None:
         return seams.guard, seams.view, seams.steps
     return shell.runtime, shell.runtime, GuardProtectSteps(shell)
+
+
+def _side_listeners(  # noqa: PLR0913 - every part explicit
+    layout: Layout,
+    *,
+    seams: Seams,
+    stops: Stops,
+    unstable: UnstableLatch,
+    consent: Consent,
+    ready: Callable[[Venue], bool],
+    ledger: Ledger,
+    clock: Clock,
+    pins: PinTable | None,
+) -> list[Listener]:
+    """web.sock (his SI5 and SI7 acts, after the device check) and attest.sock, when served."""
+    found: list[Listener] = []
+    if layout.web_address is not None:
+        devices = Devices(layout.state / "sbox.db")
+        acts = WebActs(stops, unstable, pass_freeze=seams.pass_freeze)
+        his = ConsentActs(
+            consent,
+            active=lambda: {v for v in Venue if ready(v)},
+            release_sha256=seams.release_sha256,
+            **({} if seams.key_activation is None else {"activate": seams.key_activation}),
+        )
+        handler = serve_web({**acts.handlers(), **his.handlers()}, devices, ledger, clock)
+        found.append(
+            Listener(
+                WEB_SOCKET,
+                layout.web_address,
+                handler=handler,
+                events=ledger,
+                clock=clock,
+                mode=WEB_MODE,
+            )
+        )
+    if layout.attest_address is not None:
+        found.append(
+            Listener(
+                ATTEST_SOCKET,
+                layout.attest_address,
+                handler=serve_table(ATTEST_SOCKET, seams.attest_handlers, clock),
+                events=ledger,
+                clock=clock,
+                mode=ATTEST_MODE,
+                peer_auth=PEER_AUTH,
+                pins=pins,
+            )
+        )
+    return found
 
 
 def _run(
@@ -322,8 +488,10 @@ def _run(
     seams: Seams,
     ledger: Ledger,
     journal: Journal,
+    book: tuple[Consent, Mailer | None],
 ) -> int:
-    stops = Stops(ledger, clock)
+    consent, mailer = book
+    stops = Stops(ledger, clock, book=consent)
     unstable = UnstableLatch(ledger.unstable_until_ns(), clock)
     weights = WeightBook()
     relay = Relay()
@@ -342,8 +510,10 @@ def _run(
     io.attach(clocks)
     shell = _guard_shell(
         seams, journal=journal, io=io, clocks=clocks, weights=weights, relay=relay,
-        ledger=ledger, clock=clock,
+        ledger=ledger, clock=clock, consent=consent,
     )  # fmt: skip
+    if shell is not None:
+        bind_guard(consent, shell)
     guard, view, steps = _guard_seams(seams, shell)
     pipeline = GateWrite(
         journal=journal,
@@ -374,6 +544,7 @@ def _run(
         seams=seams,
         ledger=ledger,
         clock=clock,
+        consent=consent,
         shell=shell,
     )
     io.start()
@@ -410,32 +581,10 @@ def _run(
                 mode=ROOT_MODE,
             )
         )
-        if layout.web_address is not None:
-            devices = Devices(layout.state / "sbox.db")
-            acts = WebActs(stops, unstable, pass_freeze=seams.pass_freeze)
-            listeners.append(
-                Listener(
-                    WEB_SOCKET,
-                    layout.web_address,
-                    handler=serve_web(acts.handlers(), devices, ledger, clock),
-                    events=ledger,
-                    clock=clock,
-                    mode=WEB_MODE,
-                )
-            )
-        if layout.attest_address is not None:
-            listeners.append(
-                Listener(
-                    ATTEST_SOCKET,
-                    layout.attest_address,
-                    handler=serve_table(ATTEST_SOCKET, seams.attest_handlers, clock),
-                    events=ledger,
-                    clock=clock,
-                    mode=ATTEST_MODE,
-                    peer_auth=PEER_AUTH,
-                    pins=pins,
-                )
-            )
+        listeners += _side_listeners(
+            layout, seams=seams, stops=stops, unstable=unstable, consent=consent,
+            ready=io.dispatcher.ready, ledger=ledger, clock=clock, pins=pins,
+        )  # fmt: skip
         started: list[Listener] = []
         try:
             for listener in listeners:
@@ -450,6 +599,7 @@ def _run(
                 ticks += 1
                 if ticks % STATUS_EVERY_TICKS == 0:
                     _write_status(layout, word(), clock)
+                    _drain(mailer)
         finally:
             for listener in reversed(started):
                 listener.stop()
@@ -486,7 +636,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     signal.signal(signal.SIGTERM, _terminate)
     signal.signal(signal.SIGINT, _terminate)
-    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=default_seams())
+    return serve(layout, clock=clock, boot_id=read_boot_id(), stop=stop, seams=production_seams())
 
 
 if __name__ == "__main__":

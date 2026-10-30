@@ -21,15 +21,22 @@ Owner document: .cache/si-design/PLAN.md 4.4 (the halt and venue.stop rows of sb
   the guard (G14 (6)), so a move that loosens a stop is refused by the same latches.
 All state is restored from the ledger at start (``Stops.load``), so a restart never forgets a
 HALT or a STOPPED venue.
+
+SI7: with ``book`` (consent/live.py ``Consent``, composed by sbx) HALT, the venue switches and
+their receipts are his consent book's: HALT voids the lva_ and only his GO LIVE clears it, and
+each venue's switch is the durable SI7 record (first value STOPPED/NOT_CONNECTED). Without a book
+(the SI5 rehearsals) the switch defaults to STARTED as before, and HALT still clears only on a
+LIVE_GO row of his.
 """
 
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, Protocol
 
 from trader_safebox import venues, wire
 from trader_safebox.codes import GuardCode
+from trader_safebox.consent.halt import halted_from
 from trader_safebox.gate.server import Guard
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.clock import Clock
@@ -43,6 +50,19 @@ FORWARDED_HALT: Final = frozenset({"live.stop", "emergency.stop"})
 FORWARDED_VENUE_STOP: Final = frozenset({"venue.stop"})
 """Core may send venue.stop only when it forwards his core.sock venue.stop (4.4)."""
 S1_HALT_SOURCES: Final = frozenset({"core", "portal"})
+
+
+class SwitchBook(Protocol):
+    """SI7's consent book as Stops uses it (consent/live.py ``Consent``)."""
+
+    @property
+    def halted(self) -> bool: ...
+
+    def switch_state(self, venue: Venue) -> VenueSwitchState: ...
+
+    def halt(self, *, actor: str, peer: str, verb: str) -> None: ...
+
+    def venue_stop(self, target: str, *, actor: str, peer: str, verb: str) -> None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,8 +81,10 @@ class Stops:
         clock: Clock,
         *,
         halt_path_watched: Callable[[], bool] = lambda: False,
+        book: SwitchBook | None = None,
     ) -> None:
         self._ledger = ledger
+        self._book = book
         self._clock = clock
         self._watched = halt_path_watched
         self._lock = threading.Lock()
@@ -73,8 +95,8 @@ class Stops:
         self.load()
 
     def load(self) -> None:
-        """Restore every state from the ledger rows (no GO LIVE or start exists before SI8)."""
-        halted = bool(self._ledger.rows(LedgerKind.HALT))
+        """Restore every state from the ledger rows (HALT holds until a newer LIVE_GO of his)."""
+        halted = halted_from(self._ledger)
         stopped: set[Venue] = set()
         for _at, fields in self._ledger.rows(LedgerKind.VENUE_STOP):
             name = fields.get("venue")
@@ -92,6 +114,8 @@ class Stops:
 
     @property
     def halted(self) -> bool:
+        if self._book is not None:
+            return self._book.halted
         with self._lock:
             return self._halted
 
@@ -106,11 +130,16 @@ class Stops:
             return self._suspect
 
     def switch(self, venue: Venue) -> VenueSwitchState:
+        if self._book is not None:
+            return self._book.switch_state(venue)
         with self._lock:
             return VenueSwitchState.STOPPED if venue in self._stopped else VenueSwitchState.STARTED
 
     def halt(self, *, actor: str, peer: str, verb: str) -> None:
         """HALT now; the ledger row first (it is the durable state), then the latch."""
+        if self._book is not None:
+            self._book.halt(actor=actor, peer=peer, verb=verb)  # its row, the void lva_, the mail
+            return
         self._ledger.record(LedgerKind.HALT, {"actor": actor, "peer": peer, "verb": verb})
         with self._lock:
             self._halted = True
@@ -118,6 +147,9 @@ class Stops:
             self._ledger.record(LedgerKind.ROLLBACK_S1, {"trigger": "HALT_IN_WATCH"})
 
     def venue_stop(self, target: str, *, actor: str, peer: str, verb: str) -> None:
+        if self._book is not None:
+            self._book.venue_stop(target, actor=actor, peer=peer, verb=verb)
+            return
         venues_hit = set(Venue) if target == ALL_VENUES else {Venue(target)}
         self._ledger.record(
             LedgerKind.VENUE_STOP, {"venue": target, "actor": actor, "peer": peer, "verb": verb}

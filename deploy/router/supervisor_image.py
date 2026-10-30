@@ -96,6 +96,8 @@ BRAIN_RUN_MODE: Final = 0o711
 BRAIN_INSTALL: Final = Path("/opt/brain-sb")
 BRAIN_EXPORT_LOADER: Final = LIB / "brain_release.py"
 BRAIN_POLICY: Final = LIB / "brain_root_policy.py"
+BRAIN_RUNTIME_POLICY: Final = LIB / "brain_runtime_policy.py"
+BRAIN_STARTUP: Final = LIB / "brain_startup.py"
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
@@ -155,6 +157,31 @@ class PolicyClass(Protocol):
 
 class BrainPolicyModule(Protocol):
     RootPolicy: PolicyClass
+
+
+class TransportSettings(Protocol):
+    def runner_arguments(self) -> tuple[str, ...]: ...
+
+    def version_arguments(self) -> dict[str, int]: ...
+
+
+class RuntimePolicyModule(Protocol):
+    defaults: Callable[[], TransportSettings]
+    load: Callable[[], TransportSettings]
+    publish: Callable[[], Path]
+
+
+class BrainStartupModule(Protocol):
+    def observe(
+        self,
+        trusted_release: Path,
+        provider: str,
+        model: str,
+        *,
+        timeout_ms: int,
+        frame_timeout_ms: int,
+        cleanup_timeout_ms: int,
+    ) -> Path: ...
 
 
 def require_root() -> None:
@@ -768,6 +795,23 @@ def verified_brain_release() -> BrainRelease:
     )
 
 
+def _runtime_policy_module() -> RuntimePolicyModule:
+    if __package__ == "deploy.router":
+        # Namespace use is for development/tests; standalone IMAGE loads held bytes below.
+        from deploy.router import brain_runtime_policy  # noqa: PLC0415 -- Standalone IMAGE seam.
+
+        return cast("RuntimePolicyModule", brain_runtime_policy)
+    return cast("RuntimePolicyModule", _image_module(BRAIN_RUNTIME_POLICY, "_brain_runtime_policy"))
+
+
+def observe_brain_startup(release: BrainRelease, provider: str, model: str) -> Path:
+    """Trusted root caller supplies real selected identity/model; no automatic probe."""
+    require_root()
+    settings = _RUNTIME_POLICY.load()
+    startup = cast("BrainStartupModule", _image_module(BRAIN_STARTUP, "_brain_startup"))
+    return startup.observe(release.path, provider, model, **settings.version_arguments())
+
+
 def brain_declarations(k: Kernel) -> Services:
     brain_mounts()
     safe_box = verified_brain_release()
@@ -844,6 +888,7 @@ def brain_services(
                 "trader_harness.supervisor",
                 "--provider",
                 provider,
+                *_RUNTIME_POLICY.defaults().runner_arguments(),
             ),
             release.path,
             (BRAINRUN_GID,),
@@ -920,6 +965,8 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
                 raise ImageError("IMAGE brain services refused")
             if sum(spec.name == "attestd" for spec in specs) != 1:
                 raise ImageError("IMAGE attestd declaration required")
+            # Publish protected DATA before any uid1120 listener/child can start.
+            _RUNTIME_POLICY.publish()
             listener = brain_listener()
             held = ATTESTD_SOCKET.lstat()
             listener_identity = held.st_dev, held.st_ino
@@ -1128,6 +1175,9 @@ def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/contro
         return 78
     else:
         return 0
+
+
+_RUNTIME_POLICY: Final = _runtime_policy_module()
 
 
 if __name__ == "__main__":

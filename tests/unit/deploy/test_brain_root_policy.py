@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import sys
 import tempfile
 from pathlib import Path
@@ -368,7 +369,13 @@ def _native_policy_tree(root: Path) -> tuple[Path, Path]:
     actual = policy.tree_sha256(tree)
     (tree / "link").symlink_to(binary)
     try:
-        with pytest.raises(helper.HelperError, match="CLI tree entry refused"):
+        link = (tree / "link").lstat()
+        assert stat.S_ISLNK(link.st_mode)
+        assert link.st_uid == 0
+        assert stat.S_IMODE(link.st_mode) == 0o777
+        # The actual Linux symlink's 0777 metadata fails the preceding custody
+        # guard. The later entry-kind guard is not the branch this fixture reaches.
+        with pytest.raises(helper.HelperError, match=r"^CLI tree is mutable or foreign-owned$"):
             policy.tree_sha256(tree)
     finally:
         (tree / "link").unlink()

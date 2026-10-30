@@ -23,6 +23,7 @@ import io
 import json
 import os
 import re
+import secrets
 import stat
 import subprocess
 import sys
@@ -71,6 +72,9 @@ _BUILD_TIMEOUT: Final = 120
 _ENV: Final = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LANG": "C.UTF-8"}
 _REFUSED: Final = "BRAIN_RELEASE_REFUSED"
 _HELD: Final = "BRAIN_SAFEBOX_RUNTIME_UNAVAILABLE"
+_PRIVATE_MODE: Final = 0o700
+_MAX_STAGE_ENTRIES: Final = MAX_MEMBERS * 8
+_MAX_STAGE_BYTES: Final = MAX_ARCHIVE_BYTES * 8
 
 
 class ReleaseError(ValueError):
@@ -192,6 +196,20 @@ def _root_directory(path: Path) -> None:
             not stat.S_ISDIR(details.st_mode)
             or details.st_uid != 0
             or stat.S_IMODE(details.st_mode) not in {0o711, _ROOT_MODE}
+        ):
+            raise ReleaseError(_REFUSED)
+
+
+def _private_directory(path: Path) -> None:
+    """IMAGE deliberately provisions /data/brain and trust root0700 (IR05)."""
+    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
+        raise ReleaseError(_REFUSED)
+    for directory in (*reversed(path.parents), path):
+        details = directory.lstat()
+        if (
+            not stat.S_ISDIR(details.st_mode)
+            or details.st_uid != 0
+            or stat.S_IMODE(details.st_mode) not in {_PRIVATE_MODE, 0o711, _ROOT_MODE}
         ):
             raise ReleaseError(_REFUSED)
 
@@ -614,12 +632,148 @@ def _sync_directory(path: Path) -> None:
 
 
 def _atomic_private(name: str, data: bytes) -> None:
-    # Retain failed temporary bytes. The serialized trusted root owns this dir;
-    # no unlink/retry can erase the only evidence of an interrupted publication.
-    temporary = TRUST_ROOT / f".{name}.pending"
-    _new_file(temporary, data, _PIN_MODE)
-    temporary.replace(TRUST_ROOT / name)
-    _sync_directory(TRUST_ROOT)
+    directory = _protected_fd(TRUST_ROOT, private=True)
+    try:
+        previous = _owned_at(directory, name, frozenset({_PIN_MODE}))
+        _private_transition(name, data, None if previous is None else previous[0])
+        _publish_owned(directory, name, data, _PIN_MODE, previous)
+    finally:
+        os.close(directory)
+
+
+def _protected_fd(path: Path, *, private: bool = False) -> int:
+    (_private_directory if private else _root_directory)(path)
+    directory = _directory_fd(path)
+    try:
+        if not _same_inode(os.fstat(directory), path.lstat()):
+            raise ReleaseError(_REFUSED)
+    except BaseException:
+        os.close(directory)
+        raise
+    return directory
+
+
+def _same_inode(left: os.stat_result, right: os.stat_result) -> bool:
+    return (left.st_dev, left.st_ino) == (right.st_dev, right.st_ino)
+
+
+def _same_entry(directory: int, name: str, expected: os.stat_result | None) -> None:
+    try:
+        actual = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        if expected is None:
+            return
+        raise ReleaseError(_REFUSED) from None
+    if (
+        expected is None
+        or not _same_inode(actual, expected)
+        or (
+            actual.st_mode,
+            actual.st_uid,
+            actual.st_gid,
+            actual.st_nlink,
+            actual.st_size,
+            actual.st_mtime_ns,
+            actual.st_ctime_ns,
+        )
+        != (
+            expected.st_mode,
+            expected.st_uid,
+            expected.st_gid,
+            expected.st_nlink,
+            expected.st_size,
+            expected.st_mtime_ns,
+            expected.st_ctime_ns,
+        )
+    ):
+        raise ReleaseError(_REFUSED)
+
+
+def _owned_at(
+    directory: int, name: str, modes: frozenset[int]
+) -> tuple[bytes, os.stat_result] | None:
+    try:
+        details = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    _regular_copy(details, _META_CAP, None)
+    if details.st_uid != 0 or stat.S_IMODE(details.st_mode) not in modes:
+        raise ReleaseHeldError("interrupted release file custody refused")
+    data = _copy_at(directory, name, _META_CAP)
+    _same_entry(directory, name, details)
+    return data, details
+
+
+def _private_transition(name: str, data: bytes, previous: bytes | None) -> None:
+    if name == "approval.pin":
+        if previous is not None and previous != data:
+            raise ReleaseError("SAFEBOX approval key changed")
+        return
+    if name != "release.highwater":
+        raise ReleaseError(_REFUSED)
+    sv, digest, sequence = _statement(data)
+    if previous is not None:
+        old_sv, old_digest, old_sequence = _statement(previous)
+        if sequence < old_sequence or (
+            sequence == old_sequence and (sv, digest) != (old_sv, old_digest)
+        ):
+            raise ReleaseError("SAFEBOX release sequence refused")
+
+
+def _publish_owned(
+    directory: int, name: str, data: bytes, mode: int, previous: tuple[bytes, os.stat_result] | None
+) -> None:
+    """Finish exact legacy pending bytes; new writes use unique retained temps.
+
+    Root-only ancestors plus the installer's flock exclude untrusted writers.
+    Held dirfds and identity fences refuse namespace changes before replacing
+    only the validated final entry. A malformed legacy temporary stays HELD.
+    """
+    legacy = f".{name}.pending"
+    pending = _owned_at(directory, legacy, frozenset({mode, _LOCK_MODE}))
+    if pending is not None and pending[0] != data:
+        raise ReleaseHeldError("interrupted release bytes differ")
+    if pending is None and previous is not None and previous[0] == data:
+        _same_entry(directory, name, previous[1])
+        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+        try:
+            if not _same_inode(os.fstat(descriptor), previous[1]):
+                raise ReleaseError(_REFUSED)
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        os.fsync(directory)
+        return
+    temporary = legacy if pending is not None else f".{name}.{secrets.token_hex(16)}.pending"
+    if pending is None:
+        descriptor = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            _LOCK_MODE,
+            dir_fd=directory,
+        )
+    else:
+        descriptor = os.open(
+            temporary, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+    try:
+        if pending is None:
+            _write_all(descriptor, data)
+        elif not _same_inode(os.fstat(descriptor), pending[1]):
+            raise ReleaseError(_REFUSED)
+        if pending is not None:
+            _same_entry(directory, temporary, pending[1])
+        os.fchmod(descriptor, mode)
+        os.fsync(descriptor)
+        source = os.fstat(descriptor)
+        _same_entry(directory, temporary, source)
+        _same_entry(directory, name, None if previous is None else previous[1])
+        os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
+        if not _same_inode(source, os.stat(name, dir_fd=directory, follow_symlinks=False)):
+            raise ReleaseError(_REFUSED)
+        os.fsync(directory)
+    finally:
+        os.close(descriptor)
 
 
 def _private_copy(name: str) -> bytes | None:
@@ -635,16 +789,27 @@ def _private_copy(name: str) -> bytes | None:
 
 def _pin_and_sequence(verified: _Verified) -> None:
     pin = _private_copy("approval.pin")
-    expected = (verified.fingerprint + "\n").encode("ascii")
-    if pin is None:
-        # Only called after actual signature and full archive verification.
-        _atomic_private("approval.pin", expected)
-    elif pin != expected:
-        raise ReleaseError("SAFEBOX approval key changed")
     highwater = _private_copy("release.highwater")
-    if highwater is None:
-        return
-    _check_sequence(verified, highwater)
+    expected = (verified.fingerprint + "\n").encode("ascii")
+    if pin is not None and pin != expected:
+        raise ReleaseError("SAFEBOX approval key changed")
+    if highwater is not None:
+        if pin is None:
+            raise ReleaseHeldError("high-water exists without approval pin")
+        _check_sequence(verified, highwater)
+    directory = _protected_fd(TRUST_ROOT, private=True)
+    try:
+        pending = _owned_at(
+            directory, ".release.highwater.pending", frozenset({_PIN_MODE, _LOCK_MODE})
+        )
+        if pending is not None and pending[0] != _canonical(
+            {"sv": verified.sv, "seq": verified.sequence, "bundle_sha256": verified.bundle_sha256}
+        ):
+            raise ReleaseHeldError("interrupted high-water differs")
+    finally:
+        os.close(directory)
+    # Only after BOTH existing trust facts were validated, finish the first pin.
+    _atomic_private("approval.pin", expected)
 
 
 def _check_sequence(verified: _Verified, highwater: bytes) -> None:
@@ -924,11 +1089,15 @@ def _installed(release: Path, verified: _Verified, *, refresh: bool = False) -> 
     receipt = _installed_receipt(release, verified, refresh=refresh)
     _immutable_runtime(release)
     _runtime_check(release, verified)
-    if refresh and receipt != _receipt(verified):
-        pending = release / ".root.trust.json.pending"
-        _new_file(pending, _receipt(verified))
-        pending.replace(release / "root.trust.json")
-        _sync_directory(release)
+    if refresh:
+        directory = _protected_fd(release)
+        try:
+            previous = _owned_at(directory, "root.trust.json", frozenset({_FILE_MODE}))
+            if previous is None or previous[0] != receipt:
+                raise ReleaseError(_REFUSED)
+            _publish_owned(directory, "root.trust.json", _receipt(verified), _FILE_MODE, previous)
+        finally:
+            os.close(directory)
 
 
 def _installed_proof(release: Path, verified: _Verified) -> None:
@@ -1027,16 +1196,302 @@ def _activate(verified: _Verified) -> None:
     # Persist sequence BEFORE current. A power cut cannot permit a downgrade;
     # restart may finish this SAME signed generation. The old current never
     # authorizes a lower sequence once the high-water write became durable.
-    _atomic_private(
-        "release.highwater",
-        _canonical(
-            {"sv": verified.sv, "seq": verified.sequence, "bundle_sha256": verified.bundle_sha256}
-        ),
+    directory = _protected_fd(INSTALL_ROOT)
+    try:
+        _validate_current_proof(INSTALL_ROOT / verified.sv, verified.sv, verified)
+        current = _current_link(directory, "current", verified, pending=False)
+        interrupted = _current_link(directory, ".current.pending", verified, pending=True)
+        _atomic_private(
+            "release.highwater",
+            _canonical(
+                {
+                    "sv": verified.sv,
+                    "seq": verified.sequence,
+                    "bundle_sha256": verified.bundle_sha256,
+                }
+            ),
+        )
+        if (
+            current is not None
+            and os.readlink("current", dir_fd=directory) == verified.sv
+            and interrupted is None
+        ):
+            os.fsync(directory)
+            return
+        temporary = (
+            ".current.pending"
+            if interrupted is not None
+            else f".current.{secrets.token_hex(16)}.pending"
+        )
+        if interrupted is None:
+            os.symlink(verified.sv, temporary, dir_fd=directory)
+            interrupted = os.stat(temporary, dir_fd=directory, follow_symlinks=False)
+        _same_entry(directory, temporary, interrupted)
+        _same_entry(directory, "current", current)
+        os.replace(temporary, "current", src_dir_fd=directory, dst_dir_fd=directory)
+        if not _same_inode(
+            interrupted, os.stat("current", dir_fd=directory, follow_symlinks=False)
+        ):
+            raise ReleaseError(_REFUSED)
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def _current_link(
+    directory: int, name: str, verified: _Verified, *, pending: bool
+) -> os.stat_result | None:
+    try:
+        details = os.stat(name, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISLNK(details.st_mode) or details.st_uid != 0 or details.st_nlink != 1:
+        raise ReleaseHeldError("interrupted current custody refused")
+    target = os.readlink(name, dir_fd=directory)
+    if _VERSION.fullmatch(target) is None or (pending and target != verified.sv):
+        raise ReleaseHeldError("interrupted current target differs")
+    slot = INSTALL_ROOT / target
+    try:
+        _root_directory(slot)
+        _validate_current_proof(slot, target, verified)
+    except OSError:
+        raise ReleaseHeldError("current release target unavailable") from None
+    _same_entry(directory, name, details)
+    return details
+
+
+def _validate_current_proof(slot: Path, target: str, verified: _Verified) -> None:
+    directory = _protected_fd(slot)
+    try:
+        copied = ExportSnapshot(
+            *(
+                _copy_at(directory, name, cap, private_mode=_FILE_MODE)
+                for name, cap in (
+                    ("release.tar", MAX_ARCHIVE_BYTES),
+                    ("MANIFEST.toml", MAX_MANIFEST_BYTES),
+                    ("statement.json", _META_CAP),
+                    ("statement.sig", _SIGNATURE_BYTES),
+                    ("approval_pub.pem", _META_CAP),
+                    ("approval.sha256", _META_CAP),
+                )
+            )
+        )
+        receipt = _json(_copy_at(directory, "root.trust.json", _META_CAP, private_mode=_FILE_MODE))
+    finally:
+        os.close(directory)
+    stored = verify_snapshot(copied)
+    sequence = receipt.get("seq")
+    if (
+        stored.sv != target
+        or stored.fingerprint != verified.fingerprint
+        or set(receipt) != {"format", "sv", "seq", "bundle_sha256", "table_sha256"}
+        or type(receipt.get("format")) is not int
+        or receipt["format"] != 1
+        or receipt["sv"] != stored.sv
+        or receipt["bundle_sha256"] != stored.bundle_sha256
+        or receipt["table_sha256"] != stored.table_sha256
+        or type(sequence) is not int
+        or not stored.sequence <= sequence <= verified.sequence
+    ):
+        raise ReleaseHeldError("current release proof refused")
+    _check_sequence(verified, copied.statement)
+
+
+def _stage_expected(verified: _Verified, snapshot: ExportSnapshot) -> dict[str, bytes]:
+    expected = dict(verified.contents)
+    expected.update(
+        {
+            name.removeprefix("src/"): data
+            for name, data in verified.contents
+            if name.startswith("src/trader_safebox/")
+        }
     )
-    temporary = INSTALL_ROOT / ".current.pending"
-    temporary.symlink_to(verified.sv)
-    temporary.replace(INSTALL_ROOT / "current")
-    _sync_directory(INSTALL_ROOT)
+    expected.update(
+        {
+            "release.tar": snapshot.archive,
+            "MANIFEST.toml": snapshot.manifest,
+            "statement.json": snapshot.statement,
+            "statement.sig": snapshot.signature,
+            "approval_pub.pem": snapshot.public_key_pem,
+            "approval.sha256": snapshot.fingerprint,
+            "root.trust.json": _receipt(verified),
+        }
+    )
+    return expected
+
+
+def _stage_rows(
+    directory: int,
+    prefix: str,
+    expected: dict[str, bytes],
+    rows: list[list[object]],
+    budget: list[int],
+) -> None:
+    with os.scandir(directory) as entries:
+        names = sorted(entry.name for entry in entries)
+    parents = {
+        name[:offset] for name in expected for offset, char in enumerate(name) if char == "/"
+    }
+    for name in names:
+        relative = f"{prefix}/{name}" if prefix else name
+        if (
+            name in {".", ".."}
+            or any(char in name for char in ("/", "\\", "\x00"))
+            or len(relative) > _PATH_CHARS
+        ):
+            raise ReleaseHeldError("interrupted staging name refused")
+        details = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        budget[0] += 1
+        if budget[0] > _MAX_STAGE_ENTRIES or details.st_uid != 0:
+            raise ReleaseHeldError("interrupted staging custody refused")
+        if stat.S_ISDIR(details.st_mode):
+            if stat.S_IMODE(details.st_mode) not in {0o711, _ROOT_MODE} or (
+                relative not in parents and relative != "venv" and not relative.startswith("venv/")
+            ):
+                raise ReleaseHeldError("interrupted staging directory refused")
+            child = os.open(
+                name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+            )
+            try:
+                if not _same_inode(details, os.fstat(child)):
+                    raise ReleaseError(_REFUSED)
+                _stage_rows(child, relative, expected, rows, budget)
+                os.fsync(child)
+            finally:
+                os.close(child)
+            rows.append(
+                [relative, "dir", details.st_dev, details.st_ino, stat.S_IMODE(details.st_mode)]
+            )
+        elif (
+            stat.S_ISLNK(details.st_mode)
+            and relative == "venv/lib64"
+            and details.st_nlink == 1
+            and os.readlink(name, dir_fd=directory) == "lib"
+        ):
+            rows.append([relative, "link", details.st_dev, details.st_ino, "lib"])
+        else:
+            _stage_file(directory, name, relative, details, expected, rows, budget)
+        _same_entry(directory, name, details)
+
+
+def _stage_file(
+    directory: int,
+    name: str,
+    relative: str,
+    details: os.stat_result,
+    expected: dict[str, bytes],
+    rows: list[list[object]],
+    budget: list[int],
+) -> None:
+    _regular_copy(details, MAX_ARCHIVE_BYTES, None)
+    if (
+        details.st_mode & 0o7022
+        or not details.st_mode & stat.S_IRUSR
+        or (relative not in expected and not relative.startswith("venv/"))
+    ):
+        raise ReleaseHeldError("interrupted staging file refused")
+    data = _copy_at(directory, name, MAX_ARCHIVE_BYTES)
+    budget[1] += len(data)
+    if budget[1] > _MAX_STAGE_BYTES or (relative in expected and data != expected[relative]):
+        raise ReleaseHeldError("interrupted staging bytes differ")
+    descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory)
+    try:
+        if not _same_inode(details, os.fstat(descriptor)):
+            raise ReleaseError(_REFUSED)
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+    rows.append(
+        [
+            relative,
+            "file",
+            details.st_dev,
+            details.st_ino,
+            stat.S_IMODE(details.st_mode),
+            len(data),
+            hashlib.sha256(data).hexdigest(),
+        ]
+    )
+
+
+def _prepare_stage(stage: Path, verified: _Verified, snapshot: ExportSnapshot) -> None:
+    """Preserve a safe legacy partial tree, never execute/import its partial venv."""
+    parent = _protected_fd(INSTALL_ROOT)
+    try:
+        try:
+            details = os.stat(stage.name, dir_fd=parent, follow_symlinks=False)
+        except FileNotFoundError:
+            details = None
+        if details is not None:
+            _quarantine_stage(parent, stage, details, verified, snapshot)
+        _same_entry(parent, stage.name, None)
+        os.mkdir(stage.name, mode=_ROOT_MODE, dir_fd=parent)
+        created = os.open(
+            stage.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+        )
+        try:
+            os.fchmod(created, _ROOT_MODE)
+            os.fsync(created)
+        finally:
+            os.close(created)
+        os.fsync(parent)
+    finally:
+        os.close(parent)
+
+
+def _quarantine_stage(
+    parent: int, stage: Path, details: os.stat_result, verified: _Verified, snapshot: ExportSnapshot
+) -> None:
+    _root_directory(stage)
+    directory = _protected_fd(stage)
+    rows: list[list[object]] = []
+    try:
+        _stage_rows(directory, "", _stage_expected(verified, snapshot), rows, [0, 0])
+        _same_entry(parent, stage.name, details)
+        identity = _canonical(
+            {
+                "format": 1,
+                "source": stage.name,
+                "sv": verified.sv,
+                "seq": verified.sequence,
+                "bundle_sha256": verified.bundle_sha256,
+                "approval_sha256": verified.fingerprint,
+                "source_device": details.st_dev,
+                "source_inode": details.st_ino,
+                "entries": rows,
+                "runtime": "UNQUALIFIED_NOT_REUSED",
+            }
+        )
+        quarantine = f".recovery-{verified.sv}-{secrets.token_hex(16)}"
+        os.mkdir(quarantine, mode=_PRIVATE_MODE, dir_fd=parent)
+        retained = os.open(
+            quarantine, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent
+        )
+        try:
+            record = os.open(
+                "identity.json",
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+                _LOCK_MODE,
+                dir_fd=retained,
+            )
+            try:
+                _write_all(record, identity)
+                os.fchmod(record, _PIN_MODE)
+                os.fsync(record)
+            finally:
+                os.close(record)
+            os.fsync(retained)
+            _same_entry(parent, stage.name, details)
+            _same_entry(retained, "stage", None)
+            os.rename(stage.name, "stage", src_dir_fd=parent, dst_dir_fd=retained)
+            if not _same_inode(details, os.stat("stage", dir_fd=retained, follow_symlinks=False)):
+                raise ReleaseError(_REFUSED)
+            os.fsync(retained)
+            os.fsync(parent)
+        finally:
+            os.close(retained)
+    finally:
+        os.close(directory)
 
 
 def load_verified_release() -> VerifiedRelease:
@@ -1049,8 +1504,8 @@ def load_verified_release() -> VerifiedRelease:
     """
     _root()
     try:
-        for root in (TRUST_ROOT, INSTALL_ROOT):
-            _root_directory(root)
+        _private_directory(TRUST_ROOT)
+        _root_directory(INSTALL_ROOT)
         lock = os.open(
             TRUST_ROOT / "release.lock",
             os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC,
@@ -1075,14 +1530,21 @@ def load_verified_release() -> VerifiedRelease:
         verified = verify_snapshot(snapshot)
         _pin_and_sequence(verified)
         target = INSTALL_ROOT / verified.sv
-        if not target.exists():
+        try:
+            target.lstat()
+        except FileNotFoundError:
             stage = INSTALL_ROOT / f".staging-{verified.sv}"
-            _make_directory(stage)
+            _prepare_stage(stage, verified, snapshot)
             _write_contents(stage, verified, snapshot)
             _build_runtime(stage, verified)
             _new_file(stage / "root.trust.json", _receipt(verified))
             _freeze_tree(stage)
-            stage.rename(target)
+            parent = _protected_fd(INSTALL_ROOT)
+            try:
+                _same_entry(parent, target.name, None)
+                os.rename(stage.name, target.name, src_dir_fd=parent, dst_dir_fd=parent)
+            finally:
+                os.close(parent)
             _sync_directory(INSTALL_ROOT)
         _installed(target, verified, refresh=True)
         _activate(verified)

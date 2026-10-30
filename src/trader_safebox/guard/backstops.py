@@ -189,12 +189,19 @@ class StarStore(Protocol):
 
     def drop(self, venue: Venue, symbol: str) -> None: ...
 
+    def declare(self, venue: Venue, symbol: str, declared: Decimal) -> None: ...
+
+    def declared(self, venue: Venue, symbol: str) -> Decimal | None: ...
+
+    def known(self) -> tuple[Key, ...]: ...
+
 
 class MemoryStars:
     """An in-memory s_star table (tests and the emulated layout)."""
 
     def __init__(self, rows: Mapping[Key, Decimal] | None = None) -> None:
         self._rows: dict[Key, Decimal] = dict(rows or {})
+        self._declared: dict[Key, Decimal] = {}
 
     def get(self, venue: Venue, symbol: str) -> Decimal | None:
         return self._rows.get((venue, symbol))
@@ -204,12 +211,28 @@ class MemoryStars:
 
     def drop(self, venue: Venue, symbol: str) -> None:
         self._rows.pop((venue, symbol), None)
+        self._declared.pop((venue, symbol), None)
+
+    def declare(self, venue: Venue, symbol: str, declared: Decimal) -> None:
+        self._declared[venue, symbol] = declared
+
+    def declared(self, venue: Venue, symbol: str) -> Decimal | None:
+        return self._declared.get((venue, symbol))
+
+    def known(self) -> tuple[Key, ...]:
+        return tuple(sorted({*self._rows, *self._declared}))
 
 
 _STAR_SCHEMA: Final = (
     "CREATE TABLE IF NOT EXISTS s_star (venue TEXT NOT NULL, symbol TEXT NOT NULL, "
     "price TEXT NOT NULL, PRIMARY KEY (venue, symbol))"
 )
+_OWN_SCHEMA: Final = (
+    "CREATE TABLE IF NOT EXISTS own_position (venue TEXT NOT NULL, symbol TEXT NOT NULL, "
+    "declared TEXT NOT NULL, PRIMARY KEY (venue, symbol))"
+)
+"""Which open positions are OURS and their declared stop: a restart protects them (4.4 rule 5)
+with the s_star row and counts them at the declared stop, never at a tighter S*_pos."""
 
 
 class SqliteStars:
@@ -221,6 +244,7 @@ class SqliteStars:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA synchronous=FULL")
         self._db.execute(_STAR_SCHEMA)
+        self._db.execute(_OWN_SCHEMA)
 
     def close(self) -> None:
         with self._lock:
@@ -243,9 +267,34 @@ class SqliteStars:
 
     def drop(self, venue: Venue, symbol: str) -> None:
         with self._lock:
+            for table in ("s_star", "own_position"):
+                self._db.execute(
+                    f"DELETE FROM {table} WHERE venue = ? AND symbol = ?",  # noqa: S608 - fixed names
+                    (venue.value, symbol),
+                )
+
+    def declare(self, venue: Venue, symbol: str, declared: Decimal) -> None:
+        with self._lock:
             self._db.execute(
-                "DELETE FROM s_star WHERE venue = ? AND symbol = ?", (venue.value, symbol)
+                "INSERT INTO own_position (venue, symbol, declared) VALUES (?, ?, ?) "
+                "ON CONFLICT (venue, symbol) DO UPDATE SET declared = excluded.declared",
+                (venue.value, symbol, str(declared)),
             )
+
+    def declared(self, venue: Venue, symbol: str) -> Decimal | None:
+        with self._lock:
+            row = self._db.execute(
+                "SELECT declared FROM own_position WHERE venue = ? AND symbol = ?",
+                (venue.value, symbol),
+            ).fetchone()
+        return None if row is None else Decimal(str(row[0]))
+
+    def known(self) -> tuple[Key, ...]:
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT venue, symbol FROM s_star UNION SELECT venue, symbol FROM own_position"
+            ).fetchall()
+        return tuple(sorted((Venue(str(v)), str(s)) for v, s in rows))
 
 
 @dataclass(slots=True)
@@ -353,12 +402,20 @@ class B1Engine:
     # --- the event view ------------------------------------------------------------------------
 
     def track(self, item: Protected) -> None:
-        """An open position of OURS (foreign positions are never tracked, P5 N11). Its s_star
-        row starts at the declared stop, so a restart knows the position is ours and where B1
-        protects it (listen after protect, QR2-09)."""
+        """An open position of OURS (foreign positions are never tracked, P5 N11). It is
+        recorded with its declared stop beside the s_star table, so a restart knows the
+        position is ours and where B1 protects it (listen after protect, QR2-09)."""
         self._positions[item.key] = item
-        if self._stars.get(*item.key) is None:
-            self._stars.put(*item.key, item.position.declared_stop)
+        if self._stars.declared(*item.key) is None:
+            self._stars.declare(*item.key, item.position.declared_stop)
+
+    def stars(self) -> StarStore:
+        return self._stars
+
+    @property
+    def locks(self) -> ProtectionLocks:
+        """The ONE per-position protection lock gate.replace_stop shares (QR2-08)."""
+        return self._locks
 
     def tracked_keys(self) -> tuple[Key, ...]:
         return tuple(self._positions)

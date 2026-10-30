@@ -27,16 +27,17 @@ import json
 import secrets
 import threading
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
+from pathlib import Path
 from types import MappingProxyType
 from typing import Final, Protocol
 
 from trader_safebox import venues, wire
-from trader_safebox.consent.permissions import classify
+from trader_safebox.consent.permissions import PermissionBook, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
-from trader_safebox.gate.server import Delivered, Dispatcher, Events, Undelivered
+from trader_safebox.gate.server import Delivered, Dispatcher, Events, Undelivered, VenueRestore
 from trader_safebox.gate.verbs import CANCEL_FOR, Reader
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.guard.backstops import (
@@ -50,25 +51,36 @@ from trader_safebox.guard.backstops import (
     Form,
     Open,
     Protected,
+    ProtectionLocks,
     ReplaceEnd,
+    SqliteStars,
     StopStatus,
     Trigger,
     band_edge,
 )
+from trader_safebox.guard.canary import CanaryBook
 from trader_safebox.guard.cover import Conditional, HeldPosition, has_whole_cover
 from trader_safebox.guard.facts import FactsPublisher, Published
-from trader_safebox.guard.market import MarketThread
+from trader_safebox.guard.latches import LatchMachine
+from trader_safebox.guard.leverage import LeverageBook
+from trader_safebox.guard.market import MarketBook, MarketThread
 from trader_safebox.guard.money import Side
 from trader_safebox.guard.rules import Lane, Role
+from trader_safebox.guard.staleness import CorrectedClock
+from trader_safebox.guard.steps import LadderState
 from trader_safebox.guard.view import (
     PLACE_FORMS,
     ROW_FORMS,
+    GuardLane,
     GuardRuntime,
     MapGapError,
     NoticeKind,
     OrderRecord,
     ReadKind,
     ReadSchedule,
+    Switches,
+    SymbolMeta,
+    VenueRuntime,
     ViewError,
     conditional_of,
     parse_equity,
@@ -76,7 +88,7 @@ from trader_safebox.guard.view import (
     parse_positions,
 )
 from trader_safebox.vault.clock import Clock
-from trader_safebox.wire import CeilingKey, Family, Venue
+from trader_safebox.wire import CeilingKey, CeilingView, Family, Venue
 
 NS_PER_MS: Final = 1_000_000
 NS_PER_SECOND: Final = 1_000_000_000
@@ -925,13 +937,19 @@ class GuardShell:
     # --- B1 ------------------------------------------------------------------------------------
 
     def _held(self, venue: Venue) -> dict[str, HeldPosition]:
+        """Our positions as B1 sees them. Without the guard's own mark yet (a start before the
+        public streams), the read's entry stands in: B1 still protects at S*_pos, and a venue
+        answering would-trigger (-2021) turns it into the close."""
         item = self.runtime.venues[venue]
         now = self.now_ns()
         marks = {}
         for symbol in item.ours:
             market = self.runtime.market.market(venue, symbol, now)
+            read = item.positions.get(symbol)
             if market is not None:
                 marks[symbol] = market.mark
+            elif read is not None:
+                marks[symbol] = read.entry
         f_v = self.runtime.ceilings.f_v.get(venue, Decimal(0))
         return {h.position.symbol: h.position for h in item.holdings(marks, f_v)}
 
@@ -949,10 +967,13 @@ class GuardShell:
                     self.b1.track(Protected(venue=venue, position=position, tick=tick))
                 else:
                     self.b1.refresh(key, position)
+                item.stars[symbol] = self.b1.star(key)  # S*_pos of the rules (G14, A_v)
         for key in self.b1.tracked_keys():
             holder = self.runtime.venues.get(key[0])
             if key not in seen and (holder is None or key[1] not in holder.ours):
                 self.b1.forget(key)  # flat (or no longer ours): its s_star row goes with it
+                if holder is not None:
+                    holder.stars.pop(key[1], None)
 
     def _notices(self, now: int) -> None:
         for notice in self.runtime.drain():
@@ -1134,6 +1155,30 @@ class GuardShell:
             return ReplaceEnd.UNKNOWN, None
         return ReplaceEnd.NEW_ACKED, replace(conditional, acknowledged=True)
 
+    # --- the protect phase's hooks ---------------------------------------------------------------
+
+    def locked(self) -> threading.RLock:
+        return self._lock
+
+    def sync(self, now: int) -> None:
+        self._sync_b1(now)
+
+    def protect_now(self, read: ConfirmRead, now: int) -> None:
+        """Listen after protect: B1's one confirming read and its action, at once."""
+        if not self._confirm(read, now):
+            self._confirming[read.venue, read.symbol] = read
+
+    def covered(self, key: tuple[Venue, str], now: int) -> bool:
+        item = self.b1.get(key)
+        if item is None:
+            return True  # flat: nothing to cover
+        in_flight = item.close_until_ns is not None and now < item.close_until_ns
+        placed = item.placing_until_ns is not None and now < item.placing_until_ns
+        return in_flight or placed or has_whole_cover(item.position, self.b1.star(key))
+
+    def flatten(self, now: int) -> None:
+        self._b2(now)
+
     # --- gate.replace_stop's ReplaceBridge (G14 (6), QR2-08) --------------------------------------
 
     def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool:
@@ -1242,3 +1287,208 @@ class GuardShell:
             except (ValueError, KeyError, ArithmeticError):
                 # One bad pass never stops the guard: the view ages and G3 fails closed.
                 self._record("GUARD_TICK_FAILED", None)
+
+
+# ---------------------------------------------------------------------------------------------
+# Listen after protect (4.4 rule 5) with SI6's readers
+# ---------------------------------------------------------------------------------------------
+
+ORDER_STATUS_READS: Final[Mapping[Venue, tuple[tuple[str, str, str], ...]]] = MappingProxyType(
+    {
+        Venue.BINANCE: (
+            ("USD_M", "/fapi/v1/order", "origClientOrderId"),
+            ("USD_M", "/fapi/v1/algoOrder", "clientAlgoId"),
+        ),
+    }
+)
+"""Where an unresolved journal row's client id is looked up (others: not yet pinned)."""
+BINANCE_UNKNOWN_ORDER: Final = frozenset({-2013})
+
+
+class GuardProtectSteps:
+    """4.4 rule 5: (i) each venue restored from its own reads or marked unreachable, (ii) each
+    unresolved journal row resolved by an order-status read (or the protect phase stops),
+    (iii) every position of OURS covered at S*_pos (listen after protect), (iv) B2's round."""
+
+    def __init__(self, shell: GuardShell) -> None:
+        self._shell = shell
+
+    def restore(self, venue: Venue) -> VenueRestore:
+        shell = self._shell
+        now = shell.now_ns()
+        landed = all(
+            shell.read_kind(venue, kind, now)
+            for kind in (ReadKind.EQUITY, ReadKind.POSITIONS, ReadKind.PROTECT)
+        )
+        if not landed:
+            return VenueRestore.UNREACHABLE
+        stars = shell.b1.stars()
+        item = shell.runtime.venues[venue]
+        with shell.runtime.locked():
+            for known_venue, symbol in stars.known():
+                if known_venue is not venue:
+                    continue
+                if symbol not in item.positions:
+                    stars.drop(venue, symbol)  # flat while sbox was down
+                    continue
+                declared = stars.declared(venue, symbol) or stars.get(venue, symbol)
+                if declared is not None:
+                    item.ours.add(symbol)
+                    item.declared[symbol] = declared
+        return VenueRestore.RESTORED
+
+    def resolve(self, key: WriteKey) -> bool | None:
+        """True: the venue knows the client id; False: it does not; None: unknown (stop)."""
+        venue = Venue(key.venue)
+        rows = ORDER_STATUS_READS.get(venue)
+        if rows is None:
+            return None
+        unknown = 0
+        for segment, path, id_name in rows:
+            params = {id_name: key.client_id}
+            if path == "/fapi/v1/order":
+                params["symbol"] = key.symbol
+            answer = self._shell.reader.read(venue, _row(segment, path, **params))
+            if answer is None:
+                return None
+            if answer.status in _OK:
+                return True
+            if _venue_code(answer.body) in BINANCE_UNKNOWN_ORDER:
+                unknown += 1
+        return False if unknown == len(rows) else None
+
+    def cover(self, venue: Venue) -> bool:
+        """Every position of OURS on ``venue`` has whole cover at S*_pos, a B1 placement of
+        sbox acknowledged, or a whole-position close in flight; False stops the protect phase."""
+        shell = self._shell
+        now = shell.now_ns()
+        with shell.locked():
+            shell.sync(now)
+            keys = [key for key in shell.b1.tracked_keys() if key[0] is venue]
+            for key in keys:
+                shell.protect_now(shell.b1.listen_after_protect(key), now)
+            return all(shell.covered(key, now) for key in keys)
+
+    def drawdown_b2(self) -> bool:
+        shell = self._shell
+        with shell.locked():
+            shell.flatten(shell.now_ns())
+        return True
+
+
+# ---------------------------------------------------------------------------------------------
+# The composition (sbx: Seams.guard_factory)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ShellParts:
+    """What sbx's run hands the guard composition (its own journal, IO halves and books)."""
+
+    journal: Journal
+    dispatcher: Dispatcher
+    reader: Reader
+    clocks: ExchangeClocks
+    weights: WeightBook
+    events: Events
+    clock: Clock
+    streams: Mapping[Venue, Stream]
+
+
+@dataclass(frozen=True, slots=True)
+class GuardConfig:
+    """His numbers and the guard's instrument rows, as the safe box holds them (SI7 fills the
+    LIVE consent; until then ``Switches.live_on`` stays False and every entry is refused)."""
+
+    ceilings: CeilingView
+    steps: LadderState
+    meta: Mapping[Venue, Mapping[str, SymbolMeta]]
+    stars_path: Path
+    clean_start: bool
+    switches: Switches = field(default_factory=Switches)
+    uniqueness_codes: Mapping[Venue, frozenset[int]] = field(default_factory=dict)
+    read_weights: Mapping[ReadKind, int] = field(
+        default_factory=lambda: MappingProxyType(
+            {
+                ReadKind.EQUITY: 5,
+                ReadKind.POSITIONS: 5,
+                ReadKind.PROTECT: 40,
+                ReadKind.LEDGER: 30,
+                ReadKind.LEVERAGE: 5,
+                ReadKind.BRACKETS: 1,
+            }
+        )
+    )
+
+
+def corrected_clock(clock: Clock, clocks: ExchangeClocks) -> Callable[[], CorrectedClock]:
+    """The guard's time: local UTC beside Binance's corrected UTC when known (PLAT-20)."""
+
+    def now() -> CorrectedClock:
+        local = clock.now_utc_ns()
+        exchange = (
+            clocks.corrected_ms(Venue.BINANCE) * NS_PER_MS if clocks.known(Venue.BINANCE) else local
+        )
+        return CorrectedClock(local_ns=local, exchange_ns=exchange)
+
+    return now
+
+
+def compose_guard(config: GuardConfig, parts: ShellParts) -> GuardShell:
+    """SI6's whole runtime over sbox's own IO: the gate's Guard, OrderView, MoveGuard and
+    SignedEntries are its ``runtime``; gate.replace_stop's lock, observer and bridge its shell."""
+    venues_ = {
+        venue: VenueRuntime(
+            venue=venue, unrestored=not config.clean_start, meta=dict(config.meta.get(venue, {}))
+        )
+        for venue in Venue
+    }
+    authorized = {venue: frozenset(config.meta.get(venue, {})) for venue in Venue}
+    clock = corrected_clock(parts.clock, parts.clocks)
+    runtime = GuardRuntime(
+        venues=venues_,
+        market=MarketBook(authorized),
+        leverage=LeverageBook(),
+        permissions=PermissionBook.boot(
+            {venue: venue in parts.streams for venue in Venue}, clock().now_ns
+        ),
+        canary=CanaryBook(),
+        ceilings=config.ceilings,
+        steps=config.steps,
+        latches=LatchMachine.clear(tuple(Venue)),
+        clock=clock,
+        switches=config.switches,
+    )
+    codes = {
+        venue: MappingProxyType(
+            {**ANSWER_CODES.get(venue, {}),
+             **dict.fromkeys(config.uniqueness_codes.get(venue, frozenset()), Answer.UNIQUENESS)}
+        )
+        for venue in Venue
+    }  # fmt: skip
+    writer = BackstopWriter(
+        journal=parts.journal,
+        dispatcher=parts.dispatcher,
+        clocks=parts.clocks,
+        weights=parts.weights,
+        events=parts.events,
+        clock=parts.clock,
+        codes=codes,
+    )
+    reader = SignedGuardReader(
+        reader=parts.reader, clocks=parts.clocks, weights=parts.weights, clock=parts.clock
+    )
+    return GuardShell(
+        runtime=runtime,
+        publisher=FactsPublisher(runtime),
+        schedule=ReadSchedule(GuardLane(), config.read_weights),
+        b1=B1Engine(SqliteStars(config.stars_path), ProtectionLocks(),
+                    enabled=config.switches.backstops_on),
+        b2=B2Flatten(enabled=config.switches.backstops_on),
+        reader=reader,
+        writer=writer,
+        market=MarketThread(runtime.market),
+        streams=parts.streams,
+        events=parts.events,
+        uniqueness_codes=config.uniqueness_codes,
+    )  # fmt: skip

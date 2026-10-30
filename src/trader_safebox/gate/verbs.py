@@ -312,6 +312,14 @@ class GateRead:
 # ---------------------------------------------------------------------------------------------
 
 
+class MoveDecider(Protocol):
+    """G14 (6) for a whole move, decided once (SI6's GuardRuntime, or SI5's stub)."""
+
+    def decide_move(
+        self, new_stop: wire.WriteRequest, cancel_client_id: str
+    ) -> tuple[GateEffect, GuardCode | None]: ...
+
+
 class MoveGuard:
     """G14 (6) for a whole move; SI6 supplies the real one (VALID_STOP, whole cover, S*_pos)."""
 
@@ -329,7 +337,7 @@ class LatchMoveGuard(MoveGuard):
     The steps of a move skip the gate's LatchGuard (the guard decided the whole move once), so
     the latches apply here, to the venue of new_stop; a RISK_REDUCING move passes untouched."""
 
-    def __init__(self, inner: MoveGuard, stops: Stops, unstable: UnstableLatch) -> None:
+    def __init__(self, inner: MoveDecider, stops: Stops, unstable: UnstableLatch) -> None:
         self._inner = inner
         self._stops = stops
         self._unstable = unstable
@@ -389,7 +397,7 @@ class ReplaceStop:
     def __init__(
         self,
         pipeline: GateWrite,
-        guard: MoveGuard,
+        guard: MoveDecider,
         *,
         locks: ProtectionLocks | None = None,
         observer: ReplaceObserver | None = None,

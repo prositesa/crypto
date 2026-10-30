@@ -748,6 +748,61 @@ def _kill_group(pid: int, kind: signal.Signals) -> None:
         return
 
 
+def _proc_identity(pid: int) -> tuple[int, int] | None:
+    try:
+        fields = (Path("/proc") / str(pid) / "stat").read_bytes().rsplit(b")", 1)[1].split()
+        status = (Path("/proc") / str(pid) / "status").read_bytes()
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+    uid_line = next(line for line in status.splitlines() if line.startswith(b"Uid:"))
+    return int(uid_line.split()[1]), int(fields[19])
+
+
+def _signal_orphan(pid: int, uid: int, started: int, kind: signal.Signals) -> bool:
+    if _proc_identity(pid) != (uid, started):
+        return False
+    try:
+        os.kill(pid, kind)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def _orphans(uid: int) -> list[tuple[int, int]]:
+    found: list[tuple[int, int]] = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        pid = int(entry.name)
+        if pid == os.getpid():
+            continue
+        identity = _proc_identity(pid)
+        if identity is not None and identity[0] == uid:
+            found.append((pid, identity[1]))
+    return found
+
+
+def _sweep_orphans(uid: int, clock: ClockPort) -> None:
+    if type(uid) is not int or uid <= 0 or uid == ATTESTD_UID:
+        raise HelperError("invalid orphan-sweep uid")
+    for pid, started in _orphans(uid):
+        _signal_orphan(pid, uid, started, signal.SIGTERM)
+    deadline = _now(clock) + TERM_GRACE_NS
+    while _orphans(uid) and _now(clock) < deadline:
+        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+    for pid, started in _orphans(uid):
+        _signal_orphan(pid, uid, started, signal.SIGKILL)
+    while True:
+        try:
+            reaped, _ = os.waitpid(-1, os.WNOHANG)
+        except ChildProcessError:
+            break
+        if reaped <= 0:
+            break
+    if _orphans(uid):
+        raise HelperError("uid orphan sweep incomplete")
+
+
 def _terminate(child: _Child, clock: ClockPort) -> int:
     # Observations can fail; they must never bypass the owned KILL/reap path.
     if child.wait_status is not None:
@@ -821,6 +876,7 @@ def _serve_connection(
     launch = policy.resolve(request)
     timeout = _launch(launch)
     policy.verify_tree(launch)
+    _sweep_orphans(launch.cli_uid, clock)
     paths = _stage(run_root, launch.cli_uid)
     child: _Child | None = None
     completed = False
@@ -845,7 +901,14 @@ def _serve_connection(
         return result
     finally:
         try:
-            _finish_stage(child, paths, clock, completed=completed, handed_off=handed_off)
+            _finish_stage(
+                child,
+                paths,
+                clock,
+                uid=launch.cli_uid,
+                completed=completed,
+                handed_off=handed_off,
+            )
         except BaseException as cleanup_error:
             if primary_error is not None:
                 raise BaseExceptionGroup(
@@ -859,6 +922,7 @@ def _finish_stage(
     paths: RunPaths,
     clock: ClockPort,
     *,
+    uid: int,
     completed: bool,
     handed_off: bool,
 ) -> None:
@@ -872,6 +936,7 @@ def _finish_stage(
     finally:
         # Stage cleanup is independent of resource/clock observations and reap errors.
         shutil.rmtree(paths.run)
+        _sweep_orphans(uid, clock)
 
 
 def serve_connection(

@@ -2,7 +2,9 @@
 
 No second connection or second commit is opened. A PaperRepository calls the
 pending methods in its original FULL transaction. Every restored financial cut
-is re-derived from the audited original Paper transitions and captured inputs.
+is re-derived from the audited original Paper transitions and captured inputs;
+the PaperRepository feeds each audited publication, in outbox order, to
+``verify`` exactly once per verified replay.
 """
 
 from collections.abc import Mapping
@@ -12,7 +14,6 @@ from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryError, outbox_pending
-from trader.store.repos.events import read_events
 from trader.store.writer_thread import WriterThread
 from trader_domain.paper_financial import (
     PaperFinancialCut,
@@ -29,7 +30,8 @@ from trader_domain.paper_money import PaperMoneyCodec
 from trader_domain.paper_ports import PaperSaved, PaperTransition, encode_transition
 from trader_domain.risk_intent import RiskBook
 
-_KIND = "PAPER_FINANCIAL_V1"
+FINANCIAL_EVENT_KIND = "PAPER_FINANCIAL_V1"
+_KIND = FINANCIAL_EVENT_KIND
 _FIELDS = {
     "format_version",
     "policy_json",
@@ -41,7 +43,6 @@ _FIELDS = {
     "paper_money_codec",
     "effects",
 }
-_BATCH = 256
 
 
 class PaperFinancialRepository:
@@ -106,52 +107,35 @@ class PaperFinancialRepository:
             raise AuditIntegrityError("PAPER_FINANCIAL_AUDITED_BINDINGS_CHANGED")
         return cut
 
-    def read_pending(
-        self, writer: WriterConnection, native: tuple[PaperSaved, ...]
-    ) -> PaperFinancialCut | None:
-        self.home(writer)
-        AuditLog(writer, self.owner.clock).verify()
-        originals = {row.audit_sequence: row for row in native}
-        if len(originals) != len(native):
-            raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_AUDIT_ID_REPEATED")
-        seen: set[int] = set()
-        current = None
-        after = 0
-        while events := read_events(writer, after=after, limit=_BATCH):
-            for event in events:
-                after = event.sequence
-                if event.kind != _KIND:
-                    continue
-                payload = event.payload
-                identity = payload.get("transition_audit_sequence")
-                if type(identity) is not int or identity in seen or identity not in originals:
-                    raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_TRANSITION_MISSING")
-                saved = originals[identity]
-                cut = self._decode(payload, saved)
-                rebuilt = derive_financial(self.policy, current, saved.transition, cut.inputs)
-                if encode_financial(rebuilt) != encode_financial(cut):
-                    raise AuditIntegrityError("PAPER_FINANCIAL_REPLAY_CHANGED")
-                if AuditLog(writer, self.owner.clock).payload(event.audit_sequence) != payload:
-                    raise AuditIntegrityError("PAPER_FINANCIAL_OUTBOX_AUDIT_CHANGED")
-                seen.add(identity)
-                current = cut
-        if seen != set(originals):
-            raise AuditIntegrityError("PAPER_FINANCIAL_NATIVE_HISTORY_NOT_FULLY_PUBLISHED")
-        return current
-
-    def propose_pending(
+    def verify(
         self,
         writer: WriterConnection,
-        native: tuple[PaperSaved, ...],
+        payload: Mapping[str, object],
+        saved: PaperSaved,
+        previous: PaperFinancialCut | None,
+        audit_sequence: int,
+    ) -> PaperFinancialCut:
+        """Re-derive one audited publication from its original native transition."""
+        self.home(writer)
+        cut = self._decode(payload, saved)
+        rebuilt = derive_financial(self.policy, previous, saved.transition, cut.inputs)
+        if encode_financial(rebuilt) != encode_financial(cut):
+            raise AuditIntegrityError("PAPER_FINANCIAL_REPLAY_CHANGED")
+        if AuditLog(writer, self.owner.clock).payload(audit_sequence) != payload:
+            raise AuditIntegrityError("PAPER_FINANCIAL_OUTBOX_AUDIT_CHANGED")
+        return cut
+
+    def propose(
+        self,
+        previous: PaperFinancialCut | None,
         transition: PaperTransition,
         inputs: PaperFinancialInputs,
     ) -> PaperFinancialCut:
-        before = self.read_pending(writer, native)
-        return derive_financial(self.policy, before, transition, inputs)
+        return derive_financial(self.policy, previous, transition, inputs)
 
     def publish_pending(
         self, writer: WriterConnection, saved: PaperSaved, cut: PaperFinancialCut
-    ) -> None:
+    ) -> tuple[str, dict[str, object]]:
         self.home(writer)
         if (
             cut.policy_sha256 != policy_hash(self.policy)
@@ -162,6 +146,9 @@ class PaperFinancialRepository:
         audit = AuditLog(writer, self.owner.clock).append_pending(
             "PAPER_FINANCIAL", payload, self.context
         )
-        outbox_pending(writer, self.owner.clock, self.context, _KIND, payload, audit.sequence)
+        event_id = outbox_pending(
+            writer, self.owner.clock, self.context, _KIND, payload, audit.sequence
+        )
         # The enclosing original writer.transaction is the sole commit boundary.
         # No in-memory financial root is installed before it returns.
+        return event_id, payload

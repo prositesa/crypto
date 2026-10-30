@@ -577,12 +577,55 @@ class PaperVenue:
             )
         return cores, records
 
+    @staticmethod
+    def _quiet(before: PaperState, records: dict[InstrumentKey, PaperEngineRecord]) -> bool:
+        """Only the observation instant moved: the same market inputs and engine economics.
+
+        The frame's sequence and instant, the engine clock, the capture instant and the
+        measured latency are re-derived by the next operation from its own observation.
+        """
+        instant = {"profile", "frame", "last_time_ns", "captured_utc_ns"}
+        for old in before.engines:
+            new = records[old.profile.key]
+            if old.frame is None or new.frame is None:
+                return False
+            if (
+                replace(new.frame, sequence=old.frame.sequence, utc_ns=old.frame.utc_ns)
+                != old.frame
+            ):
+                return False
+            if any(
+                getattr(old.profile, name) != getattr(new.profile, name)
+                for name in type(old.profile).model_fields
+                if name != "latency_ns"
+            ) or any(
+                getattr(old, name) != getattr(new, name)
+                for name in type(old).model_fields
+                if name not in instant
+            ):
+                return False
+        return True
+
     async def refresh(self) -> PaperSaved:
+        """Commit one market observation, or nothing when it changed nothing durable.
+
+        A no-op refresh (no financial owner bound, only the observation instant moved and
+        no native event) commits no row and consumes no wire counter, so its fault decision
+        stays with the next committed operation. With a financial owner every refresh still
+        commits: it is that owner's clock tick.
+        """
         async with self._lock:
             clock = self._clock()
             before = await self._genesis(clock)
             plan = self._plan(before, clock)
             cores, records = self._prepare(before, clock, plan)
+            if (
+                self.financial_store is None
+                and self._saved is not None
+                and self._quiet(before, records)
+                and not self._events(before, cores, clock)
+            ):
+                return self._saved
             revision = 0 if self._saved is None else self._saved.revision
             identity = f"MARKET:{revision}:{clock.now_utc_ns()}"
             digest = sha256(encode_state(before)).hexdigest()

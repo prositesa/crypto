@@ -744,7 +744,7 @@ def _clock_domain() -> str:
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
         process = open_at(root, str(pid), flags)
         descriptors.append(process)
-        namespaces = open_at(process, "ns", flags)
+        namespaces = open_at(process, "ns", flags | os.O_PATH)
         descriptors.append(namespaces)
         held = root, process, namespaces
         before = _clock_context(held, pid, native)

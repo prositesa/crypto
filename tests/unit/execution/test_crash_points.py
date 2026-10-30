@@ -2,8 +2,10 @@
 
 The real RiskEngine TX1 (native entry publication), the real FULL Store journal, the real OMS
 and the native outcome publication on ONE Store; the venue is a recording spy that accepts
-with a NEW snapshot (its call list is the request log). After each crash a NEW ExecEngine with
-a NEW boot id resumes over the same Store, and the same intent is submitted again.
+with a NEW snapshot (its call list is the request log). After each crash a NEW ExecEngine
+instance resumes over the same Store, and the same intent is submitted again. The boot id is the
+KERNEL boot id (P5 SI 2.2): every point restarts both with the same one (a supervisor restart of
+core, the common case) and with a new one (a host reboot); resume treats both alike.
 
 Asserted at every journal state: no duplicate order (the request log never grows after the
 crash), no lost protection (a row whose bytes may have left keeps its reservation WHOLE and its
@@ -40,20 +42,33 @@ from tests.unit.execution.test_engine import (
 )
 from tests.unit.execution.test_reservations_handoff import HandoffRig, handoff_rig
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
-from trader.execution.engine import ExecEngine, ExecJournal, ExecStatus
-from trader.execution.intake import IntentIntake
+from trader.execution.engine import (
+    ExecEngine,
+    ExecEngineError,
+    ExecJournal,
+    ExecStatus,
+    ExecutionReport,
+)
+from trader.execution.intake import IntentIntake, OccupiedInstruments
 from trader.execution.oms import OMS, OrderOutcomeTransition, OrderTransition
 from trader.store.repos.base import load_row
 from trader.store.repos.models import OrderRow
 from trader.sys.service.oms_publication import NativeOmsPublication
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_machine import LocalAction, LocalEvidence, OrderEvidence, OrderRecord
+from trader_domain.exec_machine import (
+    LocalAction,
+    LocalEvidence,
+    OrderEvidence,
+    OrderRecord,
+    OrderState,
+)
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_reservations import ReservationPhase
-from trader_domain.venue_models import VenueScope
+from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult, VenueScope
+from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
@@ -103,8 +118,41 @@ class CrashingOms:
         return transition
 
 
-def engine_of(risk: HandoffRig, venue: AnsweringWrites, crash: Crash, boot: str) -> ExecEngine:
-    """One engine instance (one boot) over the risk rig's single Store."""
+class HeldWrites(AnsweringWrites):
+    """The venue takes the request and holds its answer until released: a row in flight."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        super().__init__(*args, **kwargs)  # type: ignore[arg-type]
+        self.reached = asyncio.Event()
+        self.release = asyncio.Event()
+
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]:
+        result = await super().submit_order(token, request, deadline_ns=deadline_ns)
+        self.reached.set()
+        await self.release.wait()
+        return result
+
+
+def answered(risk: HandoffRig, intent: TradeIntent) -> IntentIntake:
+    """The service step before a submit: the real RiskEngine answers the intent through the
+    intake; the engine then only rechecks that answer (P5 E11)."""
+    intake = IntentIntake(risk.engine)
+    result = asyncio.run(intake.evaluate(intent, OccupiedInstruments({})))
+    assert result.answer is not None
+    assert result.answer.approval is not None
+    return intake
+
+
+def engine_of(
+    risk: HandoffRig,
+    venue: AnsweringWrites,
+    crash: Crash,
+    boot: str,
+    intake: IntentIntake | None = None,
+) -> ExecEngine:
+    """One engine instance over the risk rig's single Store; ``boot`` is the kernel boot id."""
     journal = risk.runtime.journal
     oms = OMS(journal)
     clock = cast("ManualClock", journal.clock)
@@ -120,7 +168,7 @@ def engine_of(risk: HandoffRig, venue: AnsweringWrites, crash: Crash, boot: str)
         oms=CrashingOms(oms, NativeOmsPublication(oms, risk.durable), crash),
         outcomes=CrashingOms(oms, NativeOmsPublication(oms, risk.durable), crash),
         occupancy=Vacant(),
-        intake=IntentIntake(risk.engine),
+        intake=IntentIntake(risk.engine) if intake is None else intake,
         timing=TIMING,
         boot_id=boot,
     )
@@ -137,9 +185,10 @@ EXPECTED: dict[CrashPoint, tuple[int, str, str, ExecStatus, str, str, bool]] = {
 }
 
 
+@pytest.mark.parametrize("reboot", [False, True], ids=["same-kernel-boot", "host-reboot"])
 @pytest.mark.parametrize("point", list(CrashPoint), ids=[item.value for item in CrashPoint])
 def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation(
-    tmp_path: Path, point: CrashPoint
+    tmp_path: Path, point: CrashPoint, *, reboot: bool
 ) -> None:
     posts, after_crash, order_after_crash, resumed_status, after_resume, order_after, released = (
         EXPECTED[point]
@@ -159,10 +208,9 @@ def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_res
             snapshot_of(orders, OrderStatus.NEW),  # type: ignore[arg-type]
         )
         crash = Crash(point)
+        first = engine_of(risk, venue, crash, "boot-1", answered(risk, intent))
         with pytest.raises(SimulatedCrash):
-            asyncio.run(
-                engine_of(risk, venue, crash, "boot-1").submit(intent, deadline_ns=DEADLINE)
-            )
+            asyncio.run(first.submit(intent, deadline_ns=DEADLINE))
         assert crash.fired == [point]
         record = journal.record(key)
         assert record is not None
@@ -186,9 +234,15 @@ def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_res
         # Before the restart the exposure is still counted whole at every point.
         assert reservation()[1] == Fraction(record.quantity)
 
-        restarted = engine_of(risk, venue, Crash(), "boot-2")
+        # A process restart keeps the kernel boot id; only a host reboot changes it.
+        assert record.tx2_boot_id == "boot-1"
+        restarted = engine_of(risk, venue, Crash(), "boot-2" if reboot else "boot-1")
         resumed = asyncio.run(restarted.resume())
         assert [(item.status, item.client_id) for item in resumed] == [(resumed_status, cid)]
+        # A second scan before the first submit is idempotent: no second O2, no send.
+        again_resumed = asyncio.run(restarted.resume())
+        assert all(item.status is ExecStatus.UNKNOWN_OUTCOME for item in again_resumed)
+        assert len(again_resumed) == (0 if released else 1)
         again = asyncio.run(restarted.submit(intent, deadline_ns=DEADLINE))
         assert (again.status, again.code) == (ExecStatus.DUPLICATE, RiskCode.DUPLICATE_INTENT)
         assert len(venue.calls) == posts  # no duplicate order after the restart
@@ -196,15 +250,17 @@ def test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_res
         phase, retained = reservation()
         assert (phase is ReservationPhase.RELEASED) is released
         assert retained == (0 if released else Fraction(record.quantity))
-        # A second resume is idempotent: no second O2, no send.
-        again_resumed = asyncio.run(restarted.resume())
-        assert all(item.status is ExecStatus.UNKNOWN_OUTCOME for item in again_resumed)
-        assert len(again_resumed) == (0 if released else 1)
+        # After its first submit the instance never scans again (M5-04).
+        with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+            asyncio.run(restarted.resume())
         assert len(venue.calls) == posts
 
 
-def test_resume_never_touches_a_row_of_its_own_boot(tmp_path: Path) -> None:
-    """A CREATED row of THIS boot may be in flight: resume leaves it alone."""
+def test_resume_is_refused_while_a_row_of_this_instance_is_in_flight(tmp_path: Path) -> None:
+    """M5-04 (adopted; it replaces the boot-id form): only a row of THIS engine instance can be
+    in flight, and the kernel boot id cannot tell instances apart (a supervisor restart keeps
+    it). So resume runs before the instance's first submit and is refused after it: it never
+    reports or settles a row whose answer is still on its way."""
     with handoff_rig(tmp_path, requested_leverage=1) as risk:
         journal = risk.runtime.journal
         clock = cast("ManualClock", journal.clock)
@@ -213,12 +269,22 @@ def test_resume_never_touches_a_row_of_its_own_boot(tmp_path: Path) -> None:
         intent = risk.world.intents[0]
         key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
-        venue = AnsweringWrites(scope, OutcomeClass.ACCEPTED)
-        crash = Crash(CrashPoint.CP1)
-        engine = engine_of(risk, venue, crash, "boot-1")
-        with pytest.raises(SimulatedCrash):
-            asyncio.run(engine.submit(intent, deadline_ns=DEADLINE))
-        same_boot = engine_of(risk, venue, Crash(), "boot-1")
-        assert asyncio.run(same_boot.resume()) == ()
-        assert journal.dispatch_state(key) == "CREATED"
-        assert venue.calls == []
+        venue = HeldWrites(
+            scope,
+            OutcomeClass.ACCEPTED,
+            snapshot_of(RowOrders(journal), OrderStatus.NEW),  # type: ignore[arg-type]
+        )
+        engine = engine_of(risk, venue, Crash(), "boot-1", answered(risk, intent))
+
+        async def in_flight() -> ExecutionReport:
+            sending = asyncio.create_task(engine.submit(intent, deadline_ns=DEADLINE))
+            await venue.reached.wait()
+            assert journal.dispatch_state(key) == "SENT"  # TX2 done, the answer not yet read
+            with pytest.raises(ExecEngineError, match="EXEC_RESUME_AFTER_SUBMIT"):
+                await engine.resume()
+            venue.release.set()
+            return await sending
+
+        report = asyncio.run(in_flight())
+        assert (report.status, report.order_state) == (ExecStatus.RECORDED, OrderState.ACKED)
+        assert len(venue.calls) == 1

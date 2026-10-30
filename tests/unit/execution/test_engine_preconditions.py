@@ -17,7 +17,6 @@ from tests.unit.execution.e11_support import (
     sim_clock,
     sim_entry,
     sim_venue,
-    submit,
 )
 from tests.unit.risk.support import make_intent, make_verdict
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
@@ -58,7 +57,7 @@ def test_ai_intent_on_a_manual_symbol_is_refused_symbol_locked_manual() -> None:
     # A refusing admission makes any precondition bypass visible as another code.
     assert current.admission is not None
     current.admission.refusal = RiskCode.LIMIT_LEVERAGE
-    report = submit(engine, ai, current.deadline())
+    report = current.submit(engine, ai)
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.SYMBOL_LOCKED_MANUAL)
     assert current.admission is not None
     assert current.admission.admits == []
@@ -76,7 +75,7 @@ def test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_confli
         # A refusing admission makes any precondition bypass visible as another code.
         assert current.admission is not None
         current.admission.refusal = RiskCode.LIMIT_LEVERAGE
-        report = submit(engine, intent, current.deadline())
+        report = current.submit(engine, intent)
         assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.POSITION_CONFLICT)
         assert current.sink.dispatch_state(key_of(intent)) is None
         assert posts(current) == 0
@@ -88,15 +87,35 @@ def test_ownership_facts_that_cannot_be_established_refuse_state_not_restored() 
             raise ValueError("OWNERSHIP_NATIVE_ACCOUNT_UNRESTORED_OR_STALE")
 
     current = rig()
-    current.occupancy = Unavailable()
     intent = sim_entry(0)[0]
+    current.answer(intent)  # answered while the ownership facts were still established
+    current.occupancy = Unavailable()
     engine = current.engine()
     assert current.admission is not None
     current.admission.refusal = RiskCode.LIMIT_LEVERAGE  # a bypass shows another code
-    report = submit(engine, intent, current.deadline())
+    report = asyncio.run(engine.submit(intent, deadline_ns=current.deadline()))
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.STATE_NOT_RESTORED)
     assert current.sink.dispatch_state(key_of(intent)) is None
     assert posts(current) == 0
+
+
+def test_an_intent_the_intake_never_answered_is_refused_before_the_admission() -> None:
+    """Risk is evaluated only by the intake (P5 E11 "Must not: call evaluate outside intake"):
+    without its answer the engine refuses STATE_NOT_RESTORED and never reaches the admission,
+    whose prepare would otherwise run the full RiskEngine decision itself."""
+    current = rig()
+    intent = sim_entry(0)[0]
+    engine = current.engine()
+    report = asyncio.run(engine.submit(intent, deadline_ns=current.deadline()))
+    assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.STATE_NOT_RESTORED)
+    assert current.admission is not None
+    assert current.admission.admits == []
+    assert current.sink.dispatch_state(key_of(intent)) is None
+    assert posts(current) == 0
+    # Once the intake answered it, the same engine dispatches it after the recheck.
+    assert current.submit(engine, intent).status is not ExecStatus.REFUSED
+    assert current.admission.admits == [intent.intent_id]
+    assert posts(current) == 1
 
 
 class SpyGate:
@@ -165,7 +184,7 @@ def recheck_rig() -> tuple[SimRig, SpyGate, TradeIntent]:
 
 def test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved() -> None:
     current, gate, intent = recheck_rig()
-    report = submit(current.engine(), intent, current.deadline())
+    report = current.submit(current.engine(), intent)
     assert [item[0] for item in gate.rechecked] == [intent]
     assert gate.rechecked[0][1] == sim_entry(0)[2]  # the intake's latest prior answer
     assert report.status is not ExecStatus.REFUSED
@@ -175,7 +194,7 @@ def test_an_answered_intent_is_rechecked_and_dispatched_when_nothing_moved() -> 
 def test_a_recheck_that_refuses_ends_before_tx1_with_its_code() -> None:
     current, gate, intent = recheck_rig()
     gate.next = rejected(intent)
-    report = submit(current.engine(), intent, current.deadline())
+    report = current.submit(current.engine(), intent)
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.LIMIT_LEVERAGE)
     assert current.admission is not None
     assert current.admission.admits == []
@@ -206,14 +225,14 @@ def test_only_the_rechecked_approval_may_reach_tx1() -> None:
     ).sealed()
     gate.next = GateAnswer(verdict=verdict, approval=replacement)
     engine = current.engine()
-    report = submit(engine, intent, current.deadline())
+    report = current.submit(engine, intent)
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.CALC_FAILURE)
     assert current.sink.dispatch_state(key_of(intent)) is None
     assert posts(current) == 0
     # The admission that holds the rechecked approval itself dispatches it.
     assert current.admission is not None
     current.admission.override[intent.intent_id] = replacement
-    assert submit(engine, intent, current.deadline()).status is not ExecStatus.REFUSED
+    assert current.submit(engine, intent).status is not ExecStatus.REFUSED
     assert posts(current) == 1
 
 
@@ -228,7 +247,7 @@ def test_a_prior_local_refusal_stands_without_reaching_the_risk_gate() -> None:
         )
     )
     assert refused.refusal is RiskCode.POSITION_CONFLICT
-    report = submit(current.engine(), intent, current.deadline())
+    report = current.submit(current.engine(), intent)
     assert (report.status, report.code) == (ExecStatus.REFUSED, RiskCode.POSITION_CONFLICT)
     assert gate.rechecked == []
     assert posts(current) == 0

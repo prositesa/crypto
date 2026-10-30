@@ -3,7 +3,9 @@
 No LIVE authority, network or exchange truth. The venue is the E10 SimExchange (the same
 VenueWrites port and the FakeBinance fault statuses), its request log is the oracle. The risk
 admission is synthetic (TX1 is the journal reserve of the engine's own record); the native
-RiskEngine/OMS composition on the real Store is test_engine's and test_crash_points'.
+RiskEngine/OMS composition on the real Store is test_engine's and test_crash_points'. As in
+the service, the intake answers every intent before its submit (SimRig.submit): the engine
+only rechecks that answer and refuses an unanswered intent.
 
 Crash points (P5 E11; RC 9.1 names CP-1 to CP-6, this E11 split is the ADOPTED in-process
 form of the journal states, recorded in the E11 catalogue):
@@ -13,8 +15,10 @@ form of the journal states, recorded in the E11 catalogue):
 - CP-3: the response read, before the OMS/outcome commit;
 - CP-C: the OMS/outcome commit done, before the report returns.
 A SimulatedCrash is a BaseException, so no ``except Exception`` of the engine path swallows
-it. Restart = a NEW ExecEngine with a NEW boot id over the SAME durable sink; the old instance
-(its locks and coroutines) is gone. The real SIGKILL form is E19's.
+it. Restart = a NEW ExecEngine instance over the SAME durable sink; the old instance (its locks
+and coroutines) is gone. Its boot id is the KERNEL boot id (P5 SI 2.2): a supervisor restart of
+core keeps it, only a host reboot changes it (SimRig.engine(reboot=True)). The real SIGKILL form
+is E19's.
 """
 
 import asyncio
@@ -35,7 +39,7 @@ from trader.adapters.sim.exchange import SimExchange
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.adapters.sim.settings import SimCapital, SimSettings
 from trader.execution.engine import ExecEngine, ExecJournal, ExecTiming, ExecutionReport, Occupancy
-from trader.execution.intake import IntentIntake, OccupiedInstruments
+from trader.execution.intake import IntakeResult, IntentIntake, OccupiedInstruments
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exec_ids import DispatchKey
@@ -151,12 +155,13 @@ class SinkLike(Protocol):
 
 @dataclass
 class Events:
-    """Ordered TX1/TX2/WRITE/O2 events with the boot and monotonic time (DP-3, DP-8, DP-9)."""
+    """Ordered TX1/TX2/WRITE events with the engine instance and monotonic time (DP-3, DP-8,
+    DP-9); the instance is ``<kernel boot>#<serial>`` (SimRig.instance)."""
 
     rows: list[tuple[str, DispatchKey, str, int]] = field(default_factory=list)
 
-    def add(self, kind: str, key: DispatchKey, boot: str, mono: int) -> None:
-        self.rows.append((kind, key, boot, mono))
+    def add(self, kind: str, key: DispatchKey, instance: str, mono: int) -> None:
+        self.rows.append((kind, key, instance, mono))
 
     def of(self, key: DispatchKey) -> list[str]:
         return [kind for kind, item, _, _ in self.rows if item == key]
@@ -166,25 +171,25 @@ class CrashJournal:
     """A journal facade that records TX1/TX2 and crashes at CP-1/CP-2a."""
 
     def __init__(
-        self, inner: SinkLike, crash: Crash, events: Events, clock: ManualClock, boot: str
+        self, inner: SinkLike, crash: Crash, events: Events, clock: ManualClock, instance: str
     ) -> None:
-        self.inner, self.crash, self.events, self.clock, self.boot = (
+        self.inner, self.crash, self.events, self.clock, self.instance = (
             inner,
             crash,
             events,
             clock,
-            boot,
+            instance,
         )
 
     def reserve(self, record: DispatchRecord) -> None:
         self.inner.reserve(record)
-        self.events.add("TX1", record.key, self.boot, self.clock.monotonic_ns())
+        self.events.add("TX1", record.key, self.instance, self.clock.monotonic_ns())
 
     def claim_sent(self, record: DispatchRecord) -> bool:
         self.crash.hit(CrashPoint.CP1)
         claimed = self.inner.claim_sent(record)
         if claimed:
-            self.events.add("TX2", record.key, self.boot, self.clock.monotonic_ns())
+            self.events.add("TX2", record.key, self.instance, self.clock.monotonic_ns())
             self.crash.hit(CrashPoint.CP2A)
         return claimed
 
@@ -199,17 +204,17 @@ class CrashJournal:
 
 
 class CrashWrites:
-    """VenueWrites facade: records each write (time, boot) and crashes at CP-2b."""
+    """VenueWrites facade: records each write (time, instance) and crashes at CP-2b."""
 
     def __init__(
-        self, inner: VenueWrites, crash: Crash, events: Events, clock: ManualClock, boot: str
+        self, inner: VenueWrites, crash: Crash, events: Events, clock: ManualClock, instance: str
     ) -> None:
-        self.inner, self.crash, self.events, self.clock, self.boot = (
+        self.inner, self.crash, self.events, self.clock, self.instance = (
             inner,
             crash,
             events,
             clock,
-            boot,
+            instance,
         )
 
     @property
@@ -219,7 +224,7 @@ class CrashWrites:
     async def submit_order(
         self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
     ) -> VenueResult[VenueOrder]:
-        self.events.add("WRITE", request.dispatch_key, self.boot, self.clock.monotonic_ns())
+        self.events.add("WRITE", request.dispatch_key, self.instance, self.clock.monotonic_ns())
         result = await self.inner.submit_order(token, request, deadline_ns=deadline_ns)
         self.crash.hit(CrashPoint.CP2B)
         return result
@@ -308,14 +313,25 @@ class Vacant:
         return self.owners
 
 
-class UnusedGate:
-    """A RiskGate an intake with no prior answer never reaches."""
+class AnsweringGate:
+    """A RiskGate spy: evaluate answers a known entry's own sealed approval (sim_entry or
+    ``answers``), recheck answers the prior (nothing moved since the intake answered)."""
 
-    async def evaluate(self, _intent: TradeIntent) -> NoReturn:
-        raise AssertionError("the engine never evaluates outside the admission")
+    def __init__(self, answers: dict[str, GateAnswer] | None = None) -> None:
+        self.answers = {} if answers is None else answers
+        self.evaluated: list[str] = []
+        self.rechecked: list[str] = []
 
-    async def recheck(self, _intent: TradeIntent, _prior: GateAnswer) -> NoReturn:
-        raise AssertionError("no prior answer, so no recheck")
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        self.evaluated.append(intent.intent_id)
+        answer = self.answers.get(intent.intent_id) or _ANSWERS.get(intent.intent_id)
+        if answer is None:
+            raise AssertionError("no fixture answer for this intent")
+        return answer
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        self.rechecked.append(intent.intent_id)
+        return prior
 
     async def dry_run(self, _intent: TradeIntent) -> NoReturn:
         raise AssertionError("no dry run")
@@ -325,6 +341,7 @@ class UnusedGate:
 
 
 _APPROVALS: dict[str, ApprovedOrderIntent] = {}
+_ANSWERS: dict[str, GateAnswer] = {}
 
 
 @cache
@@ -358,7 +375,8 @@ def sim_entry(serial: int) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer
     assert approved.provenance is not None
     assert approved.provenance.origin is intent.origin
     _APPROVALS[intent.intent_id] = approved
-    return intent, approved, GateAnswer(verdict=verdict, approval=approved)
+    answer = _ANSWERS[intent.intent_id] = GateAnswer(verdict=verdict, approval=approved)
+    return intent, approved, answer
 
 
 class SimAdmission:
@@ -486,26 +504,36 @@ class SimRig:
     crash: Crash = field(default_factory=Crash)
     uncertainty: Uncertainty = field(default_factory=Uncertainty)
     occupancy: Occupancy = field(default_factory=Vacant)
-    intake: IntentIntake = field(default_factory=lambda: IntentIntake(UnusedGate()))
+    intake: IntentIntake = field(default_factory=lambda: IntentIntake(AnsweringGate()))
     boots: int = 0
+    instances: int = 0
     admission: SimAdmission | None = None
     publisher: Publisher | None = None
 
     def boot_id(self) -> str:
+        """The current KERNEL boot id (the row's tx2_boot_id)."""
         return f"boot-sim-{self.boots}"
 
-    def engine(self) -> ExecEngine:
-        """A NEW engine instance with a NEW boot id over the same sink and venue (a restart)."""
-        self.boots += 1
+    def instance(self) -> str:
+        """The current engine instance: its kernel boot and its process serial."""
+        return f"{self.boot_id()}#{self.instances}"
+
+    def engine(self, *, reboot: bool = False) -> ExecEngine:
+        """A NEW engine instance over the same sink and venue (a restart of core). The kernel
+        boot id stays, as after a supervisor restart, unless ``reboot`` (a host reboot)."""
+        self.instances += 1
+        if reboot or self.boots == 0:
+            self.boots += 1
         boot = self.boot_id()
-        journal = CrashJournal(self.sink, self.crash, self.events, self.clock, boot)
+        journal = CrashJournal(self.sink, self.crash, self.events, self.clock, self.instance())
         self.admission = SimAdmission(journal)
         self.publisher = Publisher(self.sink, self.crash)
         return ExecEngine(
             clock=self.clock,
             journal=cast("ExecJournal", journal),
             writes=cast(
-                "VenueWrites", CrashWrites(self.venue, self.crash, self.events, self.clock, boot)
+                "VenueWrites",
+                CrashWrites(self.venue, self.crash, self.events, self.clock, self.instance()),
             ),
             rows=self.rows,
             admission=self.admission,
@@ -523,9 +551,18 @@ class SimRig:
     def deadline(self) -> int:
         return self.clock.monotonic_ns() + HANDOFF_NS
 
+    def answer(
+        self, intent: TradeIntent, occupancy: OccupiedInstruments | None = None
+    ) -> IntakeResult:
+        """The service step before a submit: the intake answers the intent (an exact repeat
+        replays its answer), over the current ownership facts unless ``occupancy`` is given."""
+        facts = self.occupancy.occupied(intent) if occupancy is None else occupancy
+        return asyncio.run(self.intake.evaluate(intent, facts))
 
-def submit(engine: ExecEngine, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
-    return asyncio.run(engine.submit(intent, deadline_ns=deadline_ns))
+    def submit(self, engine: ExecEngine, intent: TradeIntent) -> ExecutionReport:
+        """The intake answers, then the engine runs the intent with the rig's deadline."""
+        self.answer(intent)
+        return asyncio.run(engine.submit(intent, deadline_ns=self.deadline()))
 
 
 def sim_clock() -> ManualClock:

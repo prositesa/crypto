@@ -81,6 +81,13 @@ class Rig:
                 self.runtime.leverage.read(venue, symbol, value, now)
                 if mode is not None:
                     item.margin_modes[symbol] = mode
+            if venue is Venue.KRAKEN:
+                # 6.D from sbox's own Kraken reads and its own balances feed, never core's data.
+                item.kraken_balances(fake.balances_frame())
+                item.kraken_instruments_read(fake.instruments_body())
+                item.kraken_fx_read(fake.tickers_body(), now)
+                item.kraken_log_read(fake.account_log_body())
+                item.kraken_fee_read(fake.executions_body())
 
     def publish(self) -> Published:
         published = self.publisher.publish(self.clock.now_ns)
@@ -118,7 +125,8 @@ def rig(
         permissions.observe(venue, classify(venue, status, body), clock.now_ns - SECOND)
     items = {}
     for venue in found:
-        item = VenueRuntime(venue=venue)
+        # A clean start is restored from the ledger; an unclean one waits for two full reads.
+        item = VenueRuntime(venue=venue, unrestored=unrestored)
         item.meta[SYMBOL] = SymbolMeta(
             family=Family.CRYPTO_PERPETUAL,
             coin="BTC",

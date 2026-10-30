@@ -33,6 +33,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
+from fractions import Fraction
 from types import MappingProxyType
 from typing import Final
 
@@ -42,7 +43,15 @@ from trader_safebox.codes import GuardCode, RefusalKind, kind_of
 from trader_safebox.consent.permissions import PermissionBook
 from trader_safebox.gate.journal import WriteKey
 from trader_safebox.gate.server import OrderFacts
-from trader_safebox.guard.accounting import ArmingDay, KrakenFlex, PoolBalance
+from trader_safebox.guard.accounting import (
+    ArmingDay,
+    KrakenFlex,
+    Leg,
+    PoolBalance,
+    adverse_rate_exact,
+    leg_notional,
+    w_exact_legs,
+)
 from trader_safebox.guard.canary import CanaryBook
 from trader_safebox.guard.cover import (
     Conditional,
@@ -54,7 +63,7 @@ from trader_safebox.guard.cover import (
 from trader_safebox.guard.latches import LatchMachine
 from trader_safebox.guard.leverage import LeverageBook, LeverageEvent
 from trader_safebox.guard.market import MarketBook
-from trader_safebox.guard.money import GuardInputError, Side
+from trader_safebox.guard.money import GuardInputError, Side, up
 from trader_safebox.guard.nav import NavLedger
 from trader_safebox.guard.rules import (
     GUARD_LANE_MAX,
@@ -90,6 +99,7 @@ from trader_safebox.guard.staleness import (
 )
 from trader_safebox.guard.steps import LadderState
 from trader_safebox.wire import (
+    AuthorityKind,
     CeilingView,
     Family,
     GateEffect,
@@ -109,6 +119,13 @@ LEDGER_READ_NS: Final = 300 * NS_PER_SECOND
 LEVERAGE_READ_NS: Final = 600 * NS_PER_SECOND
 BRACKETS_READ_NS: Final = 900 * NS_PER_SECOND
 STREAM_FRESH_NS: Final = 5 * NS_PER_SECOND
+"""A state push of the private stream within this long counts for the cadence (G3: 5 s)."""
+RESTORE_APART_NS: Final = 10 * NS_PER_SECOND
+"""G3: after an unclean restart, two full reads of THAT venue at least 10 s apart."""
+EQUITY_EXPOSED_NS: Final = 10 * NS_PER_SECOND
+EQUITY_FLAT_NS: Final = 120 * NS_PER_SECOND
+MAKER_QUIET_NS: Final = 150_000_000
+"""6.D G15: no KR-W4/KR-W5 within 150 ms of an own request or trigger on a protected market."""
 DAY_NS: Final = 86_400 * NS_PER_SECOND
 STABLE_POOLS: Final = frozenset({"USDT", "USDC", "USD"})
 """Collateral counted at par in E_v; any other asset is reported, never silently added."""
@@ -424,6 +441,176 @@ def parse_leverage(venue: Venue, body: bytes | str) -> dict[str, tuple[int, Marg
 
 
 # ---------------------------------------------------------------------------------------------
+# The Kraken guard inputs of 6.D (sbox's own reads and its own balances feed)
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class ExecutionFields:
+    """Where the Kraken executions read keeps each field (data; U10 field facts)."""
+
+    rows: tuple[str | int, ...] = ("elements",)
+    execution: tuple[str | int, ...] = ("event", "execution", "execution")
+    timestamp: str = "timestamp"
+    orders: tuple[str, ...] = ("takerOrder", "makerOrder")
+    client: str = "clientId"
+    fee_info: str = "feeCalculationInfo"
+    percentage: str = "percentageFee"
+    fee: str = "fee"
+    quantity: str = "quantity"
+    price: str = "price"
+
+
+KRAKEN_EXECUTION_FIELDS: Final = ExecutionFields()
+"""GET /api/history/v3/executions (history pool): one row per execution."""
+FEE_CROSS_CHECK: Final = Decimal("0.00001")
+"""6.D G6K: percentageFee cross-checked against abs(fee) / (qty x price) within 0.1 bps."""
+KRAKEN_LOG_FIELDS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "rows": "logs",
+        "id": "id",
+        "info": "info",
+        "account": "margin_account",
+        "asset": "asset",
+        "old": "old_balance",
+        "new": "new_balance",
+    }
+)
+"""GET /api/history/v3/account-log (sort=asc, from = last booked id + 1, count 25)."""
+KRAKEN_FLEX_ACCOUNT: Final = "flex"
+KRAKEN_SPOT_SIDE: Final = frozenset(
+    {"spot trade", "spot fee credit", "margin trade", "margin position settlement",
+     "loan transfer"}
+)  # fmt: skip
+"""6.D SPOT-SIDE rows: on the flex wallet, a second trigger of the Unified Wallet rule."""
+KRAKEN_FX_SYMBOL: Final = "PF_USDTUSD"
+KRAKEN_INSTRUMENT_FIELDS: Final[Mapping[str, str]] = MappingProxyType(
+    {"rows": "instruments", "symbol": "symbol", "maker": "makerProtectionMillis"}
+)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class AccountLogRow:
+    """One Kraken account-log row as the guard's ledger reads it."""
+
+    row_id: int
+    info: str
+    margin_account: str
+    asset: str
+    change: Decimal
+
+
+def _own_client_id(client_id: str) -> bool:
+    """A client id sbox signed (P5's OWN_CLIENT_ID_RE, the guard roles included)."""
+    return allow.OWN_CLIENT_ID_RE.fullmatch(client_id) is not None
+
+
+def _own_fill(execution: Mapping[str, object], own: Callable[[str], bool]) -> bool:
+    names = KRAKEN_EXECUTION_FIELDS
+    for side in names.orders:
+        order = execution.get(side)
+        client = order.get(names.client) if isinstance(order, dict) else None
+        if isinstance(client, str) and own(client):
+            return True
+    return False
+
+
+def parse_kraken_fee(body: bytes | str, own: Callable[[str], bool]) -> Decimal | None:
+    """G6K: the fee rate of the newest sbox-signed Kraken fill (its own executions read), the
+    stricter of percentageFee and abs(fee) / (qty x price) when they differ by more than 0.1 bps.
+    None when the read holds no fill of ours. Never core's data."""
+    names = KRAKEN_EXECUTION_FIELDS
+    newest: tuple[Decimal, Decimal] | None = None
+    for row in _rows(_document(body), names.rows):
+        try:
+            execution = _walk(row, names.execution)
+        except ViewError:
+            continue  # another event kind of the history feed
+        if not isinstance(execution, dict) or not _own_fill(execution, own):
+            continue
+        info = execution.get(names.fee_info)
+        if not isinstance(info, dict):
+            raise ViewError("an own Kraken fill carries feeCalculationInfo")
+        rate = abs(_required(info, names.percentage))
+        fee = _number(execution, names.fee)
+        quantity = _number(execution, names.quantity)
+        price = _number(execution, names.price)
+        if fee is not None and quantity and price:
+            measured = abs(fee) / (abs(quantity) * price)
+            if abs(measured - rate) > FEE_CROSS_CHECK:
+                rate = max(rate, measured)
+        stamp = _required(execution, names.timestamp)
+        if newest is None or stamp >= newest[0]:
+            newest = (stamp, rate)
+    return None if newest is None else newest[1]
+
+
+def parse_kraken_account_log(body: bytes | str) -> tuple[AccountLogRow, ...]:
+    """The account-log rows of one page, in id order."""
+    names = KRAKEN_LOG_FIELDS
+    found: list[AccountLogRow] = []
+    for row in _rows(_document(body), (names["rows"],)):
+        row_id, info = row.get(names["id"]), row.get(names["info"])
+        account, asset = row.get(names["account"]), row.get(names["asset"])
+        if isinstance(row_id, bool) or not isinstance(row_id, int):
+            raise ViewError("an account-log row has an integer id")
+        if not (isinstance(info, str) and isinstance(account, str) and isinstance(asset, str)):
+            raise ViewError("an account-log row names its info, account and asset")
+        change = (_number(row, names["new"]) or Decimal(0)) - (
+            _number(row, names["old"]) or Decimal(0)
+        )
+        found.append(
+            AccountLogRow(
+                row_id=row_id, info=info, margin_account=account, asset=asset, change=change
+            )
+        )
+    return tuple(sorted(found, key=lambda r: r.row_id))
+
+
+def parse_kraken_fx(body: bytes | str) -> Decimal:
+    """p: the guard's own read of PF_USDTUSD indexPrice (GET /derivatives/api/v3/tickers)."""
+    for row in _rows(_document(body), ("tickers",)):
+        if row.get("symbol") == KRAKEN_FX_SYMBOL:
+            price = _required(row, "indexPrice")
+            if price <= 0:
+                raise ViewError("indexPrice is positive")
+            return price
+    raise ViewError("the tickers read carries PF_USDTUSD")
+
+
+def parse_kraken_maker_protected(body: bytes | str) -> frozenset[str]:
+    """The maker-protected markets (makerProtectionMillis > 0) of the instruments read."""
+    names = KRAKEN_INSTRUMENT_FIELDS
+    found: set[str] = set()
+    for row in _rows(_document(body), (names["rows"],)):
+        symbol = row.get(names["symbol"])
+        if not isinstance(symbol, str):
+            raise ViewError("an instrument names its symbol")
+        millis = _number(row, names["maker"])
+        if millis is not None and millis > 0:
+            found.add(symbol)
+    return frozenset(found)
+
+
+def kraken_unified(frame: bytes | str) -> bool | None:
+    """sbox's own Kraken balances feed: unified_balances at the top level or inside
+    flex_futures (None: the frame does not show the field)."""
+    try:
+        document: object = json.loads(frame)
+    except ValueError:
+        return None
+    if not isinstance(document, dict) or document.get("feed") not in {
+        "balances",
+        "balances_snapshot",
+    }:
+        return None
+    for holder in (document, document.get("flex_futures")):
+        if isinstance(holder, dict) and isinstance(holder.get("unified_balances"), bool):
+            return bool(holder["unified_balances"])
+    return None
+
+
+# ---------------------------------------------------------------------------------------------
 # The cadence and G18's GUARD lane
 # ---------------------------------------------------------------------------------------------
 
@@ -556,13 +743,27 @@ class OrderRecord:
 OPEN_ORDER_STATES: Final = frozenset({"NEW", "PARTIALLY_FILLED", "OPEN", "UNTRIGGERED"})
 
 
+def _scaled(entry: Pending, share: Decimal) -> Pending:
+    """A pending entry at ``share`` of its signed quantity (the unfilled remainder)."""
+    return replace(
+        entry,
+        w_usd=entry.w_usd * share,
+        f_next_usd=entry.f_next_usd * share,
+        notional_usd=entry.notional_usd * share,
+    )
+
+
 @dataclass(slots=True)
 class VenueRuntime:
     """One venue's guard state, from sbox's own reads and streams only."""
 
     venue: Venue
     unrestored: bool = True
-    """GV-0: after an unclean start, until the first fresh position and equity reads."""
+    """GV-0: after an unclean start, until two full reads (equity and positions) of this venue
+    at least 10 s apart (G3)."""
+    restore_first_ns: int | None = None
+    round_equity_ns: int | None = None
+    round_positions_ns: int | None = None
     switch: VenueSwitchState = VenueSwitchState.STARTED
     equity_at_ns: int | None = None
     positions_at_ns: int | None = None
@@ -582,12 +783,19 @@ class VenueRuntime:
     orders: dict[str, OrderRecord] = field(default_factory=dict)
     unresolved: dict[str, str] = field(default_factory=dict)
     pending: dict[str, Pending] = field(default_factory=dict)
+    pending_signed: dict[str, Pending] = field(default_factory=dict)
+    """Each pending entry as signed (whole quantity); ``pending`` holds its unfilled share."""
     meta: dict[str, SymbolMeta] = field(default_factory=dict)
     margin_modes: dict[str, MarginMode] = field(default_factory=dict)
     flows: FlowBook = field(default_factory=FlowBook)
     nav: NavLedger | None = None
     day_start_usd: Decimal | None = None
     day_index: int | None = None
+    day_unbuilt: bool = False
+    """GV-0 rule 5: the venue was not fresh at 00:00, so E_v^day waits for the ledger rebuild by
+    time window (``day_rebuilt``); meanwhile the venue counts as not restored (G3 blocked)."""
+    last_fresh_ns: int | None = None
+    last_fresh_equity_usd: Decimal | None = None
     reference_usd: Decimal | None = None
     arming_day: ArmingDay = field(
         default_factory=lambda: ArmingDay(
@@ -602,16 +810,52 @@ class VenueRuntime:
     journal_pairs: int = 0
     journal_writable: bool = True
     fee_sample: Decimal | None = None
+    """G6K: the newest percentageFee of an sbox-signed Kraken fill (its own executions read)."""
     p_last: Decimal | None = None
     p_at_ns: int | None = None
-    unified_wallet_clear: bool = True
-    maker_protected_busy: bool = False
+    unified_balances: bool | None = None
+    """6.D: sbox's own Kraken balances stream (None: the field was never shown)."""
+    separate_wallet_confirmed: bool = False
+    """His recorded separate-wallet confirmation (KR19 A5)."""
+    spot_side_seen: bool = False
+    """A SPOT-SIDE account-log row on the flex wallet (6.D, a second Unified Wallet trigger)."""
+    maker_protected: frozenset[str] | None = None
+    """The maker-protected Kraken markets from sbox's own instruments read (None: not read)."""
+    request_end_ns: int | None = None
+    """When an own request or trigger on a maker-protected market last resolved."""
+    ledger_last_id: int | None = None
+    stream_state_at_ns: int | None = None
+    """The newest private-stream push that changed pools or positions (ACCOUNT_UPDATE)."""
+
+    @property
+    def unified_wallet_clear(self) -> bool:
+        """6.D: clear only when the balances stream showed unified_balances false (or he
+        confirmed separate wallets) and no SPOT-SIDE row was seen; strict until then."""
+        shown_clear = self.unified_balances is False or (
+            self.unified_balances is None and self.separate_wallet_confirmed
+        )
+        return shown_clear and not self.spot_side_seen
+
+    def maker_protected_busy(self, now_ns: int) -> bool:
+        """6.D G15: an own request or trigger on ANY maker-protected market is unresolved, or
+        resolved within 150 ms; strict (busy) until the instruments read names those markets."""
+        if self.venue is not Venue.KRAKEN:
+            return False
+        markets = self.maker_protected
+        if markets is None:
+            return True
+        if any(symbol in markets for symbol in self.unresolved.values()):
+            return True
+        if any(r.symbol in markets and r.state in OPEN_ORDER_STATES for r in self.orders.values()):
+            return True
+        return self.request_end_ns is not None and now_ns - self.request_end_ns < MAKER_QUIET_NS
 
     # --- reads ---------------------------------------------------------------------------------
 
     def equity_read(self, read: EquityRead, at_ns: int) -> None:
         self.pools, self.flex, self.other_assets = read.pools, read.flex, read.other_assets
         self.equity_at_ns = at_ns
+        self.round_equity_ns = at_ns
         if read.flex is not None:
             self.kraken_margin_at_ns = at_ns
         self._after_fresh(at_ns)
@@ -623,6 +867,7 @@ class VenueRuntime:
                 self.ours.discard(symbol)
                 self.grew_at.pop(symbol, None)
         self.positions_at_ns = at_ns
+        self.round_positions_ns = at_ns
         self._after_fresh(at_ns)
 
     def protect_read(self, stops: Mapping[str, tuple[Conditional, ...]], at_ns: int) -> None:
@@ -630,20 +875,104 @@ class VenueRuntime:
         self.protect_at_ns = at_ns
 
     def stream_alive(self, at_ns: int) -> None:
+        """Any decoded frame of the private stream: the connection lives (never freshness)."""
         self.stream_at_ns = at_ns
+
+    def stream_state(self, at_ns: int) -> None:
+        """A push that changed pools or positions: their ages restart from its own time."""
+        self.stream_state_at_ns = at_ns
+
+    def _restored(self) -> None:
+        """G3: one full round is one equity and one positions read after the previous round;
+        UNRESTORED clears at the second round completed at least 10 s after the first."""
+        if self.round_equity_ns is None or self.round_positions_ns is None:
+            return
+        done = max(self.round_equity_ns, self.round_positions_ns)
+        self.round_equity_ns = self.round_positions_ns = None
+        if self.restore_first_ns is None:
+            self.restore_first_ns = done
+        elif done - self.restore_first_ns >= RESTORE_APART_NS:
+            self.unrestored = False
+
+    def _fresh_limit_ns(self) -> int:
+        return EQUITY_EXPOSED_NS if (self.ours or self.pending) else EQUITY_FLAT_NS
 
     def _after_fresh(self, at_ns: int) -> None:
         if self.equity_at_ns is None or self.positions_at_ns is None:
             return
-        self.unrestored = False
-        equity = self.equity_basis()
+        if self.unrestored:
+            self._restored()
+        # E_v as the guard counts it: an unclassified deposit stays held back (never PnL).
+        equity = self.equity_basis() - self.flows.held_usd
         if self.nav is None:
             self.nav = NavLedger.activate(equity)
         if self.reference_usd is None:
             self.reference_usd = equity
         day = at_ns // DAY_NS
-        if self.day_index != day:
+        if self.day_index is None:
             self.day_index, self.day_start_usd = day, equity
+        elif self.day_index != day:
+            midnight = day * DAY_NS
+            previous = self.last_fresh_ns
+            spanned = (
+                previous is not None
+                and not self.unrestored
+                and midnight - previous <= self._fresh_limit_ns()
+                and at_ns - midnight <= self._fresh_limit_ns()
+            )
+            self.day_index = day
+            if spanned and self.last_fresh_equity_usd is not None:
+                # Fresh across 00:00: E_v^day is the last read before it (never later, so a
+                # loss after that read counts today).
+                self.day_start_usd, self.day_unbuilt = self.last_fresh_equity_usd, False
+            else:
+                self.day_start_usd, self.day_unbuilt = None, True
+        if not self.day_unbuilt:
+            self.last_fresh_ns, self.last_fresh_equity_usd = at_ns, equity
+
+    def day_rebuilt(self, day_index: int, day_start_usd: Decimal) -> None:
+        """GV-0 rule 5: the ledger rebuilt E_v^day of ``day_index`` by time window."""
+        if self.day_index == day_index:
+            self.day_start_usd, self.day_unbuilt = day_start_usd, False
+
+    # --- the Kraken guard inputs (6.D) ---------------------------------------------------------
+
+    def kraken_fee_read(self, body: bytes | str) -> None:
+        """G6K from sbox's own executions read: the newest fill of OURS sets the sample."""
+        sample = parse_kraken_fee(body, _own_client_id)
+        if sample is not None:
+            self.fee_sample = sample
+
+    def kraken_log_read(self, body: bytes | str) -> int:
+        """The account-log ledger: rows after the last booked id; a SPOT-SIDE row on the flex
+        wallet trips the Unified Wallet rule. Returns how many new rows were booked."""
+        booked = 0
+        for row in parse_kraken_account_log(body):
+            if self.ledger_last_id is not None and row.row_id <= self.ledger_last_id:
+                continue
+            if row.margin_account == KRAKEN_FLEX_ACCOUNT and row.info in KRAKEN_SPOT_SIDE:
+                self.spot_side_seen = True
+                if row.change > 0:
+                    self.flows.unclassified(f"kr-log-{row.row_id}", row.change)
+            self.ledger_last_id = row.row_id
+            booked += 1
+        return booked
+
+    def kraken_fx_read(self, body: bytes | str, at_ns: int) -> None:
+        self.p_last, self.p_at_ns = parse_kraken_fx(body), at_ns
+
+    def kraken_instruments_read(self, body: bytes | str) -> None:
+        self.maker_protected = parse_kraken_maker_protected(body)
+
+    def kraken_balances(self, frame: bytes | str) -> None:
+        shown = kraken_unified(frame)
+        if shown is not None:
+            self.unified_balances = shown
+
+    def request_resolved(self, client_id: str, at_ns: int) -> None:
+        """An own request's answer arrived (its maker-protection hold, 6.D G15)."""
+        self.unresolved.pop(client_id, None)
+        self.request_end_ns = at_ns
 
     def equity_basis(self) -> Decimal:
         """E_v before any adjustment (KRAKEN min(collateralValue, marginEquity))."""
@@ -680,10 +1009,13 @@ class VenueRuntime:
 
     def entry_signed(self, client_id: str, entry: Pending) -> None:
         """An entry sbox signed: pending until it fills or is cancelled (and GV-0 "since")."""
+        if client_id in self.pending_signed:
+            return  # one entry per client id: a second call never counts it twice
         new_pair = entry.symbol not in self.ours and all(
             p.symbol != entry.symbol for p in self.pending.values()
         )
         self.pending[client_id] = entry
+        self.pending_signed[client_id] = entry
         self.since = SignedSince(
             w_usd=self.since.w_usd + entry.w_usd,
             arming_w_usd=self.since.arming_w_usd + (entry.w_usd if entry.arming else Decimal(0)),
@@ -691,22 +1023,46 @@ class VenueRuntime:
         )
         self.journal_pairs += int(new_pair)
 
-    def filled(self, client_id: str, symbol: str, *, grew: bool, at_ns: int) -> None:
-        """A fill of our own client id (the position becomes ours; a growth restarts B1's 10 s)."""
-        entry = self.pending.pop(client_id, None)
+    def filled(
+        self,
+        client_id: str,
+        symbol: str,
+        *,
+        grew: bool,
+        at_ns: int,
+        unfilled: Decimal | None = None,
+    ) -> None:
+        """A fill of our own client id (the position becomes ours; a growth restarts B1's 10 s).
+
+        ``unfilled`` is the order's unfilled share after this fill (0..1; None: wholly filled).
+        A partial fill keeps the entry pending at its unfilled share until a terminal state, so
+        the resting remainder's W and F_next stay in A_v, G8 and the gap terms."""
+        entry = self.pending_signed.get(client_id)
         self.ours.add(symbol)
         if entry is not None:
             self.declared[symbol] = entry.declared_stop
             if entry.arming:
                 self.arming.add(symbol)
+            if unfilled is None or unfilled <= 0:
+                self._drop_pending(client_id)
+            else:
+                self.pending[client_id] = _scaled(entry, min(unfilled, Decimal(1)))
         if grew:
             self.grew_at[symbol] = at_ns
+
+    def _drop_pending(self, client_id: str) -> None:
+        self.pending.pop(client_id, None)
+        self.pending_signed.pop(client_id, None)
+
+    def entry_unsent(self, client_id: str) -> None:
+        """The signed entry was definitively not placed (NOT_SENT or a venue refusal)."""
+        self._drop_pending(client_id)
 
     def order_state(self, client_id: str, record: OrderRecord) -> None:
         self.orders[client_id] = record
         self.unresolved.pop(client_id, None)
         if record.state not in OPEN_ORDER_STATES:
-            self.pending.pop(client_id, None)
+            self._drop_pending(client_id)
 
     def _pool_of(self) -> str:
         """The pool a position draws on: KRAKEN's one flex pool, else the first USD pool."""
@@ -955,6 +1311,16 @@ def _conditional(form: _RowForm, params: Mapping[str, str], order_side: Side) ->
     )
 
 
+ROW_FORMS: Final = _FORMS
+"""How each placement row names its parts (the guard shell reads its protect rows with it)."""
+PLACE_FORMS: Final = _PLACE_FORMS
+
+
+def conditional_of(form_key: str, params: Mapping[str, str], order_side: Side) -> Conditional:
+    """A conditional order in a placement row's own parameter names (MapGapError if not one)."""
+    return _conditional(_FORMS[form_key], params, order_side)
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class MapContext:
     """What the map needs from the guard's own view of the symbol."""
@@ -1073,6 +1439,195 @@ def map_request(
 
 
 # ---------------------------------------------------------------------------------------------
+# sbox's own private-stream pushes (Binance user stream): field maps as data
+# ---------------------------------------------------------------------------------------------
+
+
+class NoticeKind(StrEnum):
+    GREW = "GREW"
+    """A fill of ours grew a position (B1's 10 s restart and its cover check)."""
+    STOP_ENDED = "STOP_ENDED"
+    """One of our stops reported a terminal status (B1 trigger (b))."""
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Notice:
+    """What the event view tells the guard shell (B1's triggers)."""
+
+    kind: NoticeKind
+    venue: Venue
+    symbol: str
+    client_id: str | None = None
+    status: str | None = None
+
+
+BINANCE_ACCOUNT_FIELDS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "account": "a",
+        "balances": "B",
+        "asset": "a",
+        "wallet": "wb",
+        "positions": "P",
+        "symbol": "s",
+        "amount": "pa",
+        "entry": "ep",
+        "isolated_wallet": "iw",
+        "margin_type": "mt",
+        "position_side": "ps",
+    }
+)
+"""ACCOUNT_UPDATE (USD-M user stream): the changed balances (B) and positions (P)."""
+BINANCE_ALGO_FIELDS: Final[Mapping[str, str]] = MappingProxyType(
+    {"order": "o", "client": "caid", "symbol": "s", "status": "X"}
+)
+"""ALGO_UPDATE (the algo service's conditional orders): one of our stops' status."""
+ALGO_TERMINAL: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "CANCELED": "CANCELED",
+        "EXPIRED": "EXPIRED",
+        "REJECTED": "REJECTED",
+        "TRIGGERED_NOT_FILLED": "TRIGGERED_NOT_FILLED",
+    }
+)
+
+
+def _decimal_field(row: Mapping[str, object], name: str) -> Decimal | None:
+    value = row.get(name)
+    if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+        return None
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    return number if number.is_finite() else None
+
+
+def _unfilled_share(order: Mapping[str, object]) -> Decimal:
+    """(q - z) / q of an ORDER_TRADE_UPDATE; the whole order when either is missing (strict)."""
+    quantity, done = _decimal_field(order, "q"), _decimal_field(order, "z")
+    if quantity is None or done is None or quantity <= 0:
+        return Decimal(1)
+    return max(Decimal(0), (quantity - done) / quantity)
+
+
+def _binance_account(item: VenueRuntime, document: Mapping[str, object], at_ns: int) -> None:
+    """ACCOUNT_UPDATE: apply the changed balances and positions, each stamped with this push.
+
+    A row that does not decode leaves the whole push unapplied (the poll then decides)."""
+    names = BINANCE_ACCOUNT_FIELDS
+    account = document.get(names["account"])
+    if not isinstance(account, dict):
+        return
+    balances, positions = account.get(names["balances"], []), account.get(names["positions"], [])
+    if not isinstance(balances, list) or not isinstance(positions, list):
+        return
+    pooled = _pushed_balances(item, balances)
+    held = _pushed_positions(item, positions)
+    if pooled is None or held is None:
+        return
+    if balances:
+        item.pools, item.other_assets = pooled
+        item.equity_at_ns = at_ns
+    if positions:
+        item.positions = held
+        for symbol in list(item.ours):
+            if symbol not in held:
+                item.ours.discard(symbol)
+                item.grew_at.pop(symbol, None)
+        item.positions_at_ns = at_ns
+    if balances or positions:
+        item.stream_state(at_ns)
+
+
+def _pushed_balances(
+    item: VenueRuntime, balances: list[object]
+) -> tuple[tuple[PoolBalance, ...], frozenset[str]] | None:
+    names = BINANCE_ACCOUNT_FIELDS
+    pools = {pool.pool_id: pool for pool in item.pools}
+    others = set(item.other_assets)
+    for row in balances:
+        asset = row.get(names["asset"]) if isinstance(row, dict) else None
+        wallet = None if not isinstance(row, dict) else _decimal_field(row, names["wallet"])
+        if not isinstance(asset, str) or wallet is None:
+            return None
+        if asset not in STABLE_POOLS:
+            (others.add if wallet != 0 else others.discard)(asset)
+            continue
+        pool_id = f"{item.venue.value}.{asset}"
+        old = pools.get(pool_id)
+        unrealized = Decimal(0) if old is None else old.margin_balance_usd - old.wallet_usd
+        pools[pool_id] = PoolBalance(
+            pool_id=pool_id, wallet_usd=wallet, margin_balance_usd=wallet + unrealized
+        )
+    return tuple(pools.values()), frozenset(others)
+
+
+def _pushed_positions(
+    item: VenueRuntime, positions: list[object]
+) -> dict[str, PositionRead] | None:
+    names = BINANCE_ACCOUNT_FIELDS
+    held = dict(item.positions)
+    for row in positions:
+        if not isinstance(row, dict) or row.get(names["position_side"], "BOTH") != "BOTH":
+            return None
+        symbol, amount = row.get(names["symbol"]), _decimal_field(row, names["amount"])
+        entry = _decimal_field(row, names["entry"])
+        if not isinstance(symbol, str) or amount is None or entry is None:
+            return None
+        if amount == 0:
+            held.pop(symbol, None)
+            continue
+        side = Side.LONG if amount > 0 else Side.SHORT
+        old_read = held.get(symbol)
+        mode_text = str(row.get(names["margin_type"], "")).lower()
+        held[symbol] = PositionRead(
+            symbol=symbol,
+            side=side,
+            qty=abs(amount),
+            entry=entry,
+            liquidation=old_read.liquidation if old_read and old_read.side is side else None,
+            margin_usd=_decimal_field(row, names["isolated_wallet"]) or Decimal(0),
+            leverage=None,
+            margin_mode=MarginMode.ISOLATED if mode_text == "isolated" else MarginMode.CROSSED,
+        )
+    return held
+
+
+def _binance_algo(
+    item: VenueRuntime, document: Mapping[str, object], notices: list[Notice]
+) -> None:
+    """ALGO_UPDATE of one of OUR stops: a terminal status removes it from the stops and is B1's
+    trigger (b). A new stop is not added from a push (the protect poll adds it with its terms)."""
+    names = BINANCE_ALGO_FIELDS
+    order = document.get(names["order"])
+    if not isinstance(order, dict):
+        return
+    client, symbol, status = (
+        order.get(names["client"]),
+        order.get(names["symbol"]),
+        order.get(names["status"]),
+    )
+    if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(status, str)):
+        return
+    stops = item.stops.get(symbol, ())
+    if not any(stop.client_id == client for stop in stops):
+        return  # not one of our stops: foreign conditionals are never touched
+    terminal = ALGO_TERMINAL.get(status)
+    if terminal is None:
+        return
+    item.stops[symbol] = tuple(stop for stop in stops if stop.client_id != client)
+    notices.append(
+        Notice(
+            kind=NoticeKind.STOP_ENDED,
+            venue=item.venue,
+            symbol=symbol,
+            client_id=client,
+            status=terminal,
+        )
+    )
+
+
+# ---------------------------------------------------------------------------------------------
 # The runtime: every venue, assembled for rules.check, and the gate's seams
 # ---------------------------------------------------------------------------------------------
 
@@ -1130,18 +1685,27 @@ class GuardRuntime:
             v: WeightUse(used=0, core_reduce_used=0, hold_until_ms=None) for v in self.venues
         }
         self.cited: CitedLookup = _no_citation
+        self.notices: list[Notice] = []
         self._clock = clock
 
     # --- the view ------------------------------------------------------------------------------
 
+    def view_clock(self) -> CorrectedClock:
+        """The guard's one time base (exchange-corrected UTC)."""
+        return self._clock()
+
+    def locked(self) -> threading.RLock:
+        """The runtime's lock, for a shell applying a read to a venue's state."""
+        return self._lock
+
     def _freshness(self, item: VenueRuntime, symbol: str | None, now_ns: int) -> VenueFreshness:
         exposed = bool(item.ours or item.pending)
-        stream = item.stream_at_ns is not None and now_ns - item.stream_at_ns <= STREAM_FRESH_NS
+        # Each state's age is that of its own newest refresh: a poll, or a stream push that
+        # actually changed it (ACCOUNT_UPDATE for pools and positions). A live connection alone
+        # never makes a state fresh, and stops keep their poll age (no sequence on the stream).
         equity_age = _age_ms(item.equity_at_ns, now_ns)
         positions_age = _age_ms(item.positions_at_ns, now_ns)
         protect_age = _age_ms(item.protect_at_ns, now_ns)
-        if stream:
-            equity_age = positions_age = protect_age = 0
         mark, funding = self._venue_marks(item, symbol, now_ns)
         return VenueFreshness(
             equity_age_ms=equity_age,
@@ -1151,7 +1715,7 @@ class GuardRuntime:
             mark=mark,
             funding_age_ms=funding,
             needs_funding=True,
-            unrestored=item.unrestored,
+            unrestored=item.unrestored or item.day_unbuilt,
             journal_writable=item.journal_writable,
             kraken_margin_view_age_ms=_age_ms(item.kraken_margin_at_ns, now_ns),
         )
@@ -1196,6 +1760,7 @@ class GuardRuntime:
         # limits; otherwise its journaled snapshot (or nothing) stands in, never stale numbers.
         fresh = (
             not item.unrestored
+            and not item.day_unbuilt
             and item.equity_at_ns is not None
             and item.positions_at_ns is not None
             and freshness_refusal(item.venue, self._freshness(item, None, now)) is None
@@ -1218,7 +1783,7 @@ class GuardRuntime:
                 unified_wallet_clear=item.unified_wallet_clear,
                 unexpected_collateral=bool(item.other_assets),
                 fee_sample=item.fee_sample,
-                maker_protected_busy=item.maker_protected_busy,
+                maker_protected_busy=item.maker_protected_busy(now),
             )
         resting = frozenset(r.symbol for r in item.orders.values() if r.state in OPEN_ORDER_STATES)
         own = {
@@ -1396,6 +1961,80 @@ class GuardRuntime:
         )
         return self.judge(move, new_stop.envelope)
 
+    # --- the gate's SignedEntries (journal first, then this, then the signature) ----------------
+
+    def pending_of(
+        self, request: wire.WriteRequest, canonical: allow.CanonicalRequest
+    ) -> Pending | None:
+        """The PENDING term of an admitted RISK_INCREASING entry: W of the new leg at its
+        declared stop, F_next at the guard's own mark and rates, the entry notional. None for a
+        write that adds no pending entry (a reduce-only order, a stop, a cancel, a setting)."""
+        envelope = request.envelope
+        if envelope is None or envelope.effect is not GateEffect.RISK_INCREASING:
+            return None
+        with self._lock:
+            try:
+                ctx = self._context(request)
+                mapped = map_request(request, canonical, ctx)
+            except (MapGapError, GuardInputError):
+                return None
+            if mapped.action is not Action.ENTRY or mapped.reduce_only or mapped.side is None:
+                return None
+            if mapped.price is None or mapped.size is None or envelope.declared_stop is None:
+                return None
+            item = self.venues[request.venue]
+            meta = item.meta.get(mapped.symbol)
+            contract = None if meta is None else meta.instrument.contract_size
+            leg = Leg(price=mapped.price, size=mapped.size, contract_size=contract)
+            f_v = self.ceilings.f_v.get(request.venue, Decimal(0))
+            w = w_exact_legs(
+                (leg,),
+                stop=envelope.declared_stop,
+                f_v=f_v,
+                a=self.ceilings.slippage_allowance,
+            )
+            market = self.market.market(request.venue, mapped.symbol, self._clock().now_ns)
+            if market is None:
+                raise GuardInputError("no guard market view of the symbol")  # nothing is signed
+            notional = leg_notional(leg, Fraction(market.mark))
+            rate = adverse_rate_exact(mapped.side, market.predicted_rate, market.last_rate)
+            leverage = (
+                envelope.target_leverage
+                or self.leverage.in_force(request.venue, mapped.symbol).value
+                or 1
+            )
+            return Pending(
+                symbol=mapped.symbol,
+                side=mapped.side,
+                pool_id=item._pool_of(),  # noqa: SLF001 - the venue's own pool rule
+                w_usd=up(w),
+                f_next_usd=up(notional * rate),
+                notional_usd=up(notional),
+                leverage=leverage,
+                arming=envelope.authority_kind is AuthorityKind.ARMING,
+                declared_stop=envelope.declared_stop,
+                inverse=contract is not None,
+            )
+
+    def entry_signing(self, request: wire.WriteRequest, canonical: allow.CanonicalRequest) -> None:
+        """The gate journaled an admitted write and is about to sign it: an entry is PENDING in
+        A_v from now on (GV-0 "since" included), before any byte leaves."""
+        entry = self.pending_of(request, canonical)
+        if entry is None:
+            return
+        with self._lock:
+            self.venues[request.venue].entry_signed(request.client_id, entry)
+
+    def entry_answered(self, request: wire.WriteRequest, *, placed: bool | None) -> None:
+        """The signed write's answer: False (NOT_SENT or a venue refusal) drops the pending
+        entry; True or None (indeterminate) keeps it until sbox's own view resolves it."""
+        if placed is not False:
+            return
+        with self._lock:
+            item = self.venues.get(request.venue)
+            if item is not None:
+                item.entry_unsent(request.client_id)
+
     # --- the gate's OrderView ------------------------------------------------------------------
 
     def order(self, key: WriteKey) -> OrderFacts | None:
@@ -1460,8 +2099,19 @@ class GuardRuntime:
             if kind == "ACCOUNT_CONFIG_UPDATE":
                 return self._binance_config(document, at_ns)
             if kind == "ORDER_TRADE_UPDATE":
-                self._binance_order(item, document, at_ns)
+                self._binance_order(item, document, at_ns, self.notices)
+            elif kind == "ACCOUNT_UPDATE":
+                _binance_account(item, document, at_ns)
+            elif kind == "ALGO_UPDATE":
+                _binance_algo(item, document, self.notices)
         return None
+
+    def drain(self) -> tuple["Notice", ...]:
+        """The event view's notices for the guard shell (B1 triggers), oldest first."""
+        with self._lock:
+            found = tuple(self.notices)
+            self.notices.clear()
+            return found
 
     def _binance_config(self, document: Mapping[str, object], at_ns: int) -> LeverageEvent | None:
         config = document.get("ac")
@@ -1473,7 +2123,12 @@ class GuardRuntime:
         return self.leverage.push(Venue.BINANCE, symbol, value, at_ns)
 
     @staticmethod
-    def _binance_order(item: VenueRuntime, document: Mapping[str, object], at_ns: int) -> None:
+    def _binance_order(
+        item: VenueRuntime,
+        document: Mapping[str, object],
+        at_ns: int,
+        notices: list["Notice"],
+    ) -> None:
         order = document.get("o")
         if not isinstance(order, dict):
             return
@@ -1481,7 +2136,7 @@ class GuardRuntime:
         if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(state, str)):
             return
         known = item.orders.get(client)
-        if known is None and client not in item.pending:
+        if known is None and client not in item.pending_signed:
             return  # not one of ours: foreign orders are never adopted here
         reduce_only = order.get("R") is True or order.get("cp") is True
         record = OrderRecord(
@@ -1492,5 +2147,8 @@ class GuardRuntime:
         )
         filled = order.get("x") == "TRADE"
         if filled:
-            item.filled(client, symbol, grew=not reduce_only, at_ns=at_ns)
+            unfilled = _unfilled_share(order) if state == "PARTIALLY_FILLED" else None
+            item.filled(client, symbol, grew=not reduce_only, at_ns=at_ns, unfilled=unfilled)
+            if not reduce_only:
+                notices.append(Notice(kind=NoticeKind.GREW, venue=item.venue, symbol=symbol))
         item.order_state(client, record)

@@ -64,8 +64,9 @@ from trader_safebox.gate.stops import (
     latched,
 )
 from trader_safebox.gate.weight import WeightBook, WeightEvent
+from trader_safebox.guard.backstops import MAX_GAP_NS, ProtectionLocks, replace_holder
 from trader_safebox.guard.rules import Lane
-from trader_safebox.vault.clock import Clock
+from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.venues.common import AllowlistDataError, AllowlistRefusedError, Kind
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -346,18 +347,39 @@ def _kraken_placed(body: str) -> bool:
     return isinstance(status, dict) and status.get("status") == "placed"
 
 
-class ReplaceStop:
-    """gate.replace_stop: place new_stop first, then cancel the old stop (G14 (6))."""
+class ReplaceObserver(Protocol):
+    """SI6's B1 hears how each replace ended, before the position's lock is released (QR2-08)."""
 
-    def __init__(self, pipeline: GateWrite, guard: MoveGuard) -> None:
+    def replace_finished(
+        self,
+        venue: Venue,
+        symbol: str,
+        cancel_client_id: str,
+        new_stop: wire.WriteRequest,
+        placed: wire.GateOutcome | None,
+    ) -> None: ...
+
+
+class ReplaceStop:
+    """gate.replace_stop: place new_stop first, then cancel the old stop (G14 (6)), under the ONE
+    per-position protection lock that B1 and B4 also take (guard/backstops.ProtectionLocks)."""
+
+    def __init__(
+        self,
+        pipeline: GateWrite,
+        guard: MoveGuard,
+        *,
+        locks: ProtectionLocks | None = None,
+        observer: ReplaceObserver | None = None,
+        now_ns: Callable[[], int] | None = None,
+    ) -> None:
+        """``now_ns`` is the protection lock's time base, the one B1 and B4 use (the guard
+        shell's); without a shell, sbox's monotonic clock."""
         self._pipeline = pipeline
         self._guard = guard
-        self._lock = threading.Lock()
-        self._positions: dict[tuple[Venue, str], threading.Lock] = {}
-
-    def _position_lock(self, venue: Venue, symbol: str) -> threading.Lock:
-        with self._lock:
-            return self._positions.setdefault((venue, symbol), threading.Lock())
+        self._locks = locks if locks is not None else ProtectionLocks()
+        self._observer = observer
+        self._now_ns = now_ns or SystemClock().monotonic_ns
 
     def __call__(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -406,8 +428,20 @@ class ReplaceStop:
             intent_id=new_stop.intent_id,
             envelope=None,
         )
-        with self._position_lock(venue, symbol or cancel_id):
-            return self._move(lease.role, request_id, new_stop, cancel)
+        key = (venue, symbol or cancel_id)
+        holder = replace_holder(cancel_id)
+        if not self._locks.acquire(key, holder, self._now_ns(), hold_ns=MAX_GAP_NS):
+            # B1, B4 or another replace holds the position: a race, retried after max_gap.
+            outcome = refused(request_id, GuardCode.RATE, MAX_GAP_NS // _NS_PER_MS)
+            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}
+        placed: wire.GateOutcome | None = None
+        try:
+            answer, placed = self._move(lease.role, request_id, new_stop, cancel)
+            return answer
+        finally:
+            if self._observer is not None:
+                self._observer.replace_finished(venue, key[1], cancel_id, new_stop, placed)
+            self._locks.release(key, holder)
 
     def _move(
         self,
@@ -415,28 +449,31 @@ class ReplaceStop:
         request_id: str,
         new_stop: wire.WriteRequest,
         cancel: wire.WriteRequest,
-    ) -> Mapping[str, object]:
+    ) -> tuple[Mapping[str, object], wire.GateOutcome | None]:
         effect, code = self._guard.decide_move(new_stop, cancel.client_id)
         if code is not None:
             outcome = refused(request_id, code)
-            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}
+            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}, None
         placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)
         if not _sent_2xx(placed):
-            return {"cancel": None, "place": outcome_payload(placed), "result": "NOT_MOVED"}
+            answer = {"cancel": None, "place": outcome_payload(placed), "result": "NOT_MOVED"}
+            return answer, placed
         sent = placed.sent
         if new_stop.venue is Venue.KRAKEN and (sent is None or not _kraken_placed(sent.body)):
             # RS-KR: the placement is not verified; nothing is cancelled (both stops stay).
-            return {
+            unverified = {
                 "cancel": None,
                 "place": outcome_payload(placed),
                 "result": "REPLACE_UNVERIFIED",
             }
+            return unverified, placed
         cancelled = self._pipeline.handle_move(cancel, role=role, effect=effect)
-        return {
+        moved = {
             "cancel": outcome_payload(cancelled),
             "place": outcome_payload(placed),
             "result": "MOVED" if _sent_2xx(cancelled) else "CANCEL_FAILED",
         }
+        return moved, placed
 
 
 # ---------------------------------------------------------------------------------------------

@@ -973,10 +973,16 @@ class RootPolicy:
         required = frozenset(
             {"helper_mode", "provider", "kind", "model", "system", "prompt", "schema_id", "schema"}
         )
-        value = _mapping(value, required, frozenset({"timeout_ms"}))
-        kind, model = _text(value["kind"]), _token(value["model"])
-        if kind not in _KINDS or re.fullmatch(row.model_pattern, model) is None:
-            raise helper.HelperError("call kind or model refused")
+        if value.get("kind") == "VERSION" and "model" not in value:
+            # Local installation facts need no HUMAN model choice. Only this exact
+            # private frozen-command shape may omit the field; no fallback model.
+            value = _mapping(value, required - {"model"}, frozenset({"timeout_ms"}))
+            kind, model = "VERSION", ""
+        else:
+            value = _mapping(value, required, frozenset({"timeout_ms"}))
+            kind, model = _text(value["kind"]), _token(value["model"])
+            if kind not in _KINDS or re.fullmatch(row.model_pattern, model) is None:
+                raise helper.HelperError("call kind or model refused")
         system = _text(value["system"], _MAX_SYSTEM).encode("utf-8")
         prompt = _text(value["prompt"], _MAX_PROMPT).encode("utf-8")
         schema = _text(value["schema"], _MAX_SCHEMA).encode("utf-8")
@@ -984,6 +990,14 @@ class RootPolicy:
         if kind in {"STATUS", "VERSION"}:
             if system or prompt or schema or schema_id or kind not in dict(row.commands):
                 raise helper.HelperError("frozen probe carries data or lacks a command")
+            if kind == "VERSION" and any(
+                "model" in _SUBSTITUTION.findall(text)
+                for text in (
+                    *dict(row.commands)[kind],
+                    *(text for _name, text in row.env),
+                )
+            ):
+                raise helper.HelperError("frozen VERSION depends on a model")
         else:
             if not prompt or not system or schema_id not in self.schemas[kind]:
                 raise helper.HelperError("prompt or admitted schema absent")

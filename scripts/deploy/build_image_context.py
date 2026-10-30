@@ -65,6 +65,12 @@ _FILE_MODE: Final = 0o644
 _REPARSE_POINT: Final = 0x400
 _AT_FDCWD: Final = -100
 _RENAME_NOREPLACE: Final = 1
+_FILETIME_UNIX_EPOCH: Final = 116_444_736_000_000_000
+_FILETIME_NS: Final = 100
+_STAT_SIZE: Final = 4
+
+type WindowsBasic = tuple[int, int, int, int]
+type WindowsIdentity = tuple[tuple[int, ...], WindowsBasic]
 
 
 class ContextError(ValueError):
@@ -230,7 +236,7 @@ def _open_read(path: Path) -> int:
     return descriptor
 
 
-def _read(path: Path, maximum: int) -> bytes:
+def _read_posix(path: Path, maximum: int) -> bytes:
     before = path.lstat()
     if (
         not stat.S_ISREG(before.st_mode)
@@ -258,6 +264,136 @@ def _read(path: Path, maximum: int) -> bytes:
         return b"".join(chunks)
     finally:
         os.close(descriptor)
+
+
+class _FileBasicInfo(ctypes.Structure):
+    """Native FILE_BASIC_INFO: creation/access/write/change FILETIMEs and attributes."""
+
+    _fields_ = (
+        ("creation", ctypes.c_int64),
+        ("access", ctypes.c_int64),
+        ("write", ctypes.c_int64),
+        ("change", ctypes.c_int64),
+        ("attributes", ctypes.c_uint32),
+    )
+
+
+def _windows_basic(descriptor: int) -> WindowsBasic:
+    if sys.platform == "win32":
+        import msvcrt  # noqa: PLC0415 - Windows build tooling only.
+
+        query = ctypes.WinDLL("kernel32", use_last_error=True).GetFileInformationByHandleEx
+        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+        query.restype = ctypes.c_int
+        result = _FileBasicInfo()
+        if not query(msvcrt.get_osfhandle(descriptor), 0, ctypes.byref(result), ctypes.sizeof(result)):
+            raise ContextError("native Windows metadata unavailable")
+        basic = int(result.creation), int(result.write), int(result.change), int(result.attributes)
+    else:
+        raise ContextError("native Windows metadata unavailable")
+    return basic
+
+
+def _windows_stat(info: os.stat_result, maximum: int) -> tuple[int, ...]:
+    birth = getattr(info, "st_birthtime_ns", None)
+    attributes = getattr(info, "st_file_attributes", None)
+    tag = getattr(info, "st_reparse_tag", None)
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_nlink != 1
+        or _reparse(info)
+        or not 0 <= info.st_size <= maximum
+        or type(birth) is not int
+        or type(attributes) is not int
+        or type(tag) is not int
+        or tag != 0
+    ):
+        raise ContextError("complete regular Windows input required")
+    # CPython path/FD st_ctime meanings differ on Windows. Native ChangeTime
+    # below preserves real metadata-change detection; birth and write also bind.
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        birth,
+        attributes,
+        tag,
+    )
+
+
+def _windows_metadata(
+    info: os.stat_result, basic: WindowsBasic, maximum: int
+) -> WindowsIdentity:
+    identity = _windows_stat(info, maximum)
+    creation, written, changed, attributes = basic
+    if (
+        any(type(value) is not int for value in basic)
+        or min(creation, written, changed) <= 0
+        or attributes != getattr(info, "st_file_attributes", None)
+        or (creation - _FILETIME_UNIX_EPOCH) * _FILETIME_NS
+        != getattr(info, "st_birthtime_ns", None)
+        or (written - _FILETIME_UNIX_EPOCH) * _FILETIME_NS != info.st_mtime_ns
+    ):
+        raise ContextError("native Windows metadata correlation refused")
+    return identity, basic
+
+
+def _windows_identity(descriptor: int, maximum: int) -> WindowsIdentity:
+    before = os.fstat(descriptor)
+    basic = _windows_basic(descriptor)
+    after = os.fstat(descriptor)
+    if (
+        _windows_stat(before, maximum) != _windows_stat(after, maximum)
+        or basic != _windows_basic(descriptor)
+    ):
+        raise ContextError("Windows handle changed during metadata query")
+    return _windows_metadata(after, basic, maximum)
+
+
+def _windows_path_identity(path: Path, maximum: int) -> WindowsIdentity:
+    before = _windows_stat(path.lstat(), maximum)
+    descriptor = _open_read(path)
+    try:
+        identity = _windows_identity(descriptor, maximum)
+        if before != identity[0] or before != _windows_stat(path.lstat(), maximum):
+            raise ContextError("Windows path and handle identity differ")
+        return identity
+    finally:
+        os.close(descriptor)
+
+
+def _read_windows(path: Path, maximum: int) -> bytes:
+    before = _windows_path_identity(path, maximum)
+    descriptor = _open_read(path)
+    try:
+        if before != _windows_identity(descriptor, maximum):
+            raise ContextError("Windows frozen input identity changed")
+        chunks: list[bytes] = []
+        remaining = before[0][_STAT_SIZE]
+        while remaining:
+            chunk = os.read(descriptor, min(1024 * 1024, remaining))
+            if not chunk:
+                raise ContextError("Windows frozen input truncated")
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        if before != _windows_identity(descriptor, maximum) or before != _windows_path_identity(
+            path, maximum
+        ):
+            raise ContextError("Windows frozen input changed while reading")
+        return b"".join(chunks)
+    finally:
+        os.close(descriptor)
+
+
+def _read(path: Path, maximum: int) -> bytes:
+    if sys.platform == "win32":
+        reader = _read_windows
+    else:
+        reader = _read_posix
+    return reader(path, maximum)
 
 
 def _scan(root: Path) -> tuple[set[str], set[str]]:

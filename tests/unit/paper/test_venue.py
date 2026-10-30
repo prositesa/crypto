@@ -4,21 +4,31 @@ import asyncio
 from decimal import Decimal
 from pathlib import Path
 
-from tests.unit.paper import DEADLINE, order, rig
+import pytest
+
+from tests.unit.paper import DEADLINE, Intents, order, rig
+from trader.adapters.paper.settings import PaperSettings
+from trader.adapters.paper.venue import PaperVenue
+from trader_domain.clock import ClockOffsetEstimator
 from trader_domain.exchange_models import MarginType, Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin
+from trader_domain.market_quality import RestRttWindow
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoStatus,
     AlgoType,
     AmendRequest,
     CancelRequest,
+    OrderRequest,
     OrderStatus,
     OrderStore,
     RespType,
     SettingRequest,
     StpMode,
+    VenueScope,
     WorkingType,
 )
 from trader_domain.venue_ports import DispatchToken, VenueEvents, VenueReads, VenueWrites
@@ -237,5 +247,198 @@ def test_actual_normal_algo_and_setting_verbs_keep_native_store_identity(tmp_pat
             assert r.owner.call(
                 lambda writer: writer.query("SELECT kind,state FROM paper_order ORDER BY kind")
             ) == [("ALGO", "CANCELED"), ("ORDER", "CANCELED")]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("deadline_ns", "expected"),
+    [
+        pytest.param(10_000_000, OutcomeClass.INDETERMINATE, id="reply-after-deadline"),
+        pytest.param(20_000_000, OutcomeClass.INDETERMINATE, id="reply-at-deadline"),
+        pytest.param(20_000_001, OutcomeClass.ACCEPTED, id="reply-before-deadline"),
+    ],
+)
+def test_reply_at_or_after_the_deadline_is_indeterminate_after_its_commit(
+    tmp_path: Path, deadline_ns: int, expected: OutcomeClass
+) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            req = order(r.settings.profiles[0])
+            token = DispatchToken(req.dispatch_key)
+            assert r.clock.monotonic_ns() < deadline_ns
+            result = await r.venue.submit_order(token, req, deadline_ns=deadline_ns)
+            # The measured 20 ms round trip elapsed after the original FULL commit.
+            assert r.clock.monotonic_ns() == 20_000_000
+            assert result.outcome.outcome_class is expected
+            committed = r.repo.latest(r.settings.scope)
+            assert committed is not None
+            assert committed.transition.operation == "SUBMIT_ORDER"
+            assert committed.transition.wire_fault == "NONE"
+            if expected is OutcomeClass.INDETERMINATE:
+                assert result.snapshot is None
+                assert result.outcome.rule.endswith(":paper:committed_reply_lost")
+            else:
+                assert result.snapshot is not None
+            # The resend answers from the original commit; nothing executes twice.
+            again = await r.venue.submit_order(token, req, deadline_ns=DEADLINE)
+            assert again.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert again.snapshot is not None
+            assert again.snapshot.client_id == req.client_id
+            assert r.repo.latest(r.settings.scope) == committed
+
+    asyncio.run(scenario())
+
+
+def _live_envelope(symbol: str) -> GateEnvelope:
+    return GateEnvelope(
+        origin=GateOrigin.AI,
+        effect=GateEffect.RISK_INCREASING,
+        reference_symbol=symbol,
+        authority_ref=None,
+        authority_kind=None,
+        declared_stop=None,
+        worst_entry_price=None,
+        target_leverage=None,
+        margin_type=None,
+        ceiling_set_sha256="0" * 64,
+        guard_facts_sha256=None,
+        facts_seq=None,
+        mark_event_ms=None,
+        bracket_sha256=None,
+    )
+
+
+def test_live_envelope_or_live_scope_never_reaches_the_paper_core(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            p = r.settings.profiles[0]
+            envelope = _live_envelope(p.key.symbol)
+            req = order(p, price="99")
+            enveloped = OrderRequest.model_validate(
+                {**dict(req), "envelope": envelope}, strict=True
+            )
+            with pytest.raises(ValueError, match="LIVE envelope"):
+                await r.venue.submit_order(
+                    DispatchToken(req.dispatch_key), enveloped, deadline_ns=DEADLINE
+                )
+            dispatch = DispatchKey("ti_" + "0" * 25 + "2", DispatchPurpose.PROTECT_STOP, 0, 0)
+            stop = AlgoRequest(
+                scope=req.scope,
+                key=req.key,
+                dispatch_key=dispatch,
+                envelope=envelope,
+                client_id=client_id(dispatch, ClientIdRole.STP, BookLetter.PAPER, p.key.segment, 0),
+                side=Side.SELL,
+                stp=StpMode.NONE,
+                resp_type=RespType.RESULT,
+                algo_type=AlgoType.STOP_MARKET,
+                quantity=None,
+                trigger_price=Decimal(90),
+                limit_price=None,
+                tif=None,
+                good_till_date_ms=None,
+                working_type=WorkingType.MARK_PRICE,
+                reduce_only=False,
+                close_position=True,
+                price_protect=False,
+                callback_rate=None,
+                activation_price=None,
+            )
+            with pytest.raises(ValueError, match="LIVE envelope"):
+                await r.venue.submit_algo(DispatchToken(dispatch), stop, deadline_ns=DEADLINE)
+            amend_key = DispatchKey("ti_" + "0" * 25 + "3", DispatchPurpose.AMEND, 0, 0)
+            amend = AmendRequest(
+                scope=req.scope,
+                key=req.key,
+                dispatch_key=amend_key,
+                envelope=envelope,
+                client_id=req.client_id,
+                venue_order_id=None,
+                quantity=Decimal(2),
+                price=Decimal(98),
+            )
+            with pytest.raises(ValueError, match="LIVE envelope"):
+                await r.venue.amend_order(DispatchToken(amend_key), amend, deadline_ns=DEADLINE)
+            live_scope = VenueScope(
+                book=RiskBook.LIVE, venue_id=req.scope.venue_id, segment=req.scope.segment
+            )
+            live = OrderRequest.model_validate(
+                {
+                    **dict(req),
+                    "scope": live_scope,
+                    "client_id": client_id(
+                        req.dispatch_key, ClientIdRole.ENT, BookLetter.LIVE, p.key.segment, 0
+                    ),
+                },
+                strict=True,
+            )
+            with pytest.raises(ValueError, match="PAPER scope required"):
+                await r.venue.submit_order(
+                    DispatchToken(live.dispatch_key), live, deadline_ns=DEADLINE
+                )
+            # Nothing reached the Core, the Store or the native order table.
+            assert r.repo.latest(r.settings.scope) is None
+            assert r.owner.call(
+                lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+            ) == [(0,)]
+            plain = await r.venue.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert plain.outcome.outcome_class is OutcomeClass.ACCEPTED
+
+    asyncio.run(scenario())
+
+
+def test_local_failures_before_any_commit_are_not_sent_and_keep_the_identity(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            req = order(r.settings.profiles[0])
+            token = DispatchToken(req.dispatch_key)
+            exchange = r.market.exchange_time
+            # No recorded probe: the owned exchange-time correction is unusable.
+            r.market.exchange_time = ClockOffsetEstimator(r.clock)
+            refused = await r.venue.submit_order(token, req, deadline_ns=DEADLINE)
+            assert refused.outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert refused.outcome.rule == "write:local_refused:paper:exchange_time_unavailable"
+            assert refused.snapshot is None
+            assert r.repo.latest(r.settings.scope) is None
+            r.market.exchange_time = exchange
+            samples = r.wire.samples
+            # No measured REST round trip: never a zero-latency fallback.
+            r.wire.samples = RestRttWindow()
+            refused = await r.venue.submit_order(token, req, deadline_ns=DEADLINE)
+            assert refused.outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert refused.outcome.rule == "write:local_refused:paper:measured_rtt_unavailable"
+            assert refused.snapshot is None
+            genesis = r.repo.latest(r.settings.scope)
+            assert genesis is not None
+            assert genesis.transition.operation == "GENESIS"
+            r.wire.samples = samples
+            accepted = await r.venue.submit_order(token, req, deadline_ns=DEADLINE)
+            assert accepted.outcome.outcome_class is OutcomeClass.ACCEPTED
+            assert accepted.snapshot is not None
+
+    asyncio.run(scenario())
+
+
+def test_genesis_refusal_under_another_configuration_is_not_sent(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            other = PaperSettings.model_validate({**dict(r.settings), "seed": 2}, strict=True)
+            foreign = PaperVenue(other, r.market, r.wire, r.repo, Intents(), r.waiter)
+            await foreign.refresh()
+            req = order(r.settings.profiles[0])
+            refused = await r.venue.submit_order(
+                DispatchToken(req.dispatch_key), req, deadline_ns=DEADLINE
+            )
+            assert refused.outcome.outcome_class is OutcomeClass.NOT_SENT
+            assert refused.outcome.rule == "write:local_refused:paper:genesis_refused"
+            assert refused.snapshot is None
+            assert r.owner.call(
+                lambda writer: writer.query("SELECT COUNT(*) FROM paper_order")
+            ) == [(0,)]
 
     asyncio.run(scenario())

@@ -101,6 +101,8 @@ def test_complete_codec_roundtrip_and_unbound_mirror_refusal(tmp_path: Path) -> 
         pytest.param(Decimal("1e-1022"), 1024, id="fractional-sql1024"),
         pytest.param(Decimal("1e400"), 401, id="positive-exponent-normalization"),
         pytest.param(Decimal("1e1023"), 1024, id="integer-sql1024"),
+        pytest.param(Decimal("-1e1022"), 1024, id="negative-integer-sql1024"),
+        pytest.param(Decimal("-1e-1021"), 1024, id="negative-fractional-sql1024"),
     ],
 )
 def test_exact_derived_paper_text_preserves_value_at_actual_bounds(
@@ -125,6 +127,11 @@ def test_exact_derived_paper_text_preserves_value_at_actual_bounds(
         pytest.param(Decimal("1." + "1" * 400), id="coefficient401"),
         pytest.param(Decimal("1e10000000"), id="unbounded-integer-allocation"),
         pytest.param(Decimal("1e-10000000"), id="unbounded-fraction-allocation"),
+        # Exactly one character past the existing 1024-character SQL field.
+        pytest.param(Decimal("1e-1023"), id="fractional-sql1025"),
+        pytest.param(Decimal("1e1024"), id="integer-sql1025"),
+        pytest.param(Decimal("-1e1023"), id="negative-integer-sql1025"),
+        pytest.param(Decimal("-1e-1022"), id="negative-fractional-sql1025"),
     ],
 )
 def test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values(amount: object) -> None:
@@ -132,7 +139,9 @@ def test_derived_paper_text_refuses_foreign_nonfinite_or_unstorable_values(amoun
         paper_decimal_text(cast("Decimal", amount))
 
 
-@pytest.mark.parametrize("text", ["1e0", "1.0", "-0"])
+@pytest.mark.parametrize(
+    "text", ["1e0", "1.0", "-0", "1" + "0" * 1024, "-1" + "0" * 1023, "0." + "0" * 1022 + "1"]
+)
 def test_derived_paper_decode_cannot_change_noncanonical_wire_money(text: str) -> None:
     with pytest.raises(ValueError, match="derived PAPER"):
         paper_decimal_from_text(text)

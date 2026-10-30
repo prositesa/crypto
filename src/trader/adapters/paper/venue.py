@@ -117,6 +117,14 @@ def _model_json(value: BaseModel) -> str:
     )
 
 
+class _LocalRefusalError(Exception):
+    """A local failure before this operation's commit; E1 classifies it NOT_SENT."""
+
+    def __init__(self, cause: str) -> None:
+        super().__init__(cause)
+        self.cause = cause
+
+
 @dataclass(frozen=True, slots=True)
 class _Commit:
     operation: Operation
@@ -615,6 +623,31 @@ class PaperVenue:
         )
         return self._classified(outcome, cause, snapshot)
 
+    def _local_refusal[T](self, cause: str) -> VenueResult[T]:
+        """A local refusal before this operation's commit through E1: NOT_SENT, never raw."""
+        return self._classified(
+            classify_write_outcome(segment=self.scope.segment, local_refused=True), cause
+        )
+
+    def _local_clock(self, deadline_ns: int) -> PaperOperationClock:
+        try:
+            clock = self._clock()
+        except ValueError as error:
+            raise _LocalRefusalError("exchange_time_unavailable") from error
+        if clock.monotonic_ns() >= deadline_ns:
+            raise _LocalRefusalError("deadline")
+        return clock
+
+    async def _local_plan(self, clock: PaperOperationClock) -> tuple[PaperState, WirePlan]:
+        try:
+            before = await self._genesis(clock)
+        except ValueError as error:
+            raise _LocalRefusalError("genesis_refused") from error
+        try:
+            return before, self._plan(before, clock)
+        except ValueError as error:
+            raise _LocalRefusalError("measured_rtt_unavailable") from error
+
     def _wire_fault[T](self, cause: str, phase: TransportPhase) -> VenueResult[T]:
         """An injected wire fault through E1: CONNECT is NOT_SENT, a lost reply INDETERMINATE."""
         return self._classified(
@@ -713,33 +746,30 @@ class PaperVenue:
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("native monotonic deadline required")
         async with self._lock:
-            clock = self._clock()
-            if clock.monotonic_ns() >= deadline_ns:
-                return self._classified(
-                    classify_write_outcome(segment=self.scope.segment, local_refused=True),
-                    "deadline",
-                )
-            identity = self._dispatch_id(request.dispatch_key)
-            digest = sha256(
-                canonical_json((operation, _model_json(request))).encode("ascii")
-            ).hexdigest()
-            prior = self.store.operation(self.scope, identity)
-            if prior is not None:
-                if prior.transition.input_digest != digest:
-                    # Paper's own durable dispatch identity, not a venue answer: a changed
-                    # request under an identity that already has a durable outcome.
-                    return VenueResult(
-                        ClassifiedWriteOutcome(
-                            OutcomeClass.STATE_CONFLICT,
-                            "paper:dispatch_input_changed",
-                            segment=self.scope.segment,
-                            reason_code=RiskCode.STATE_CONFLICT,
-                        ),
-                        None,
-                    )
-                return self._duplicate(prior, reply_type)
-            before = await self._genesis(clock)
-            plan = self._plan(before, clock)
+            try:
+                clock = self._local_clock(deadline_ns)
+                identity = self._dispatch_id(request.dispatch_key)
+                digest = sha256(
+                    canonical_json((operation, _model_json(request))).encode("ascii")
+                ).hexdigest()
+                prior = self.store.operation(self.scope, identity)
+                if prior is not None:
+                    if prior.transition.input_digest != digest:
+                        # Paper's own durable dispatch identity, not a venue answer: a changed
+                        # request under an identity that already has a durable outcome.
+                        return VenueResult(
+                            ClassifiedWriteOutcome(
+                                OutcomeClass.STATE_CONFLICT,
+                                "paper:dispatch_input_changed",
+                                segment=self.scope.segment,
+                                reason_code=RiskCode.STATE_CONFLICT,
+                            ),
+                            None,
+                        )
+                    return self._duplicate(prior, reply_type)
+                before, plan = await self._local_plan(clock)
+            except _LocalRefusalError as refusal:
+                return self._local_refusal(refusal.cause)
             if plan.fault == "BEFORE_NOT_SENT":
                 cores = self._cores(before, clock)
                 records = {r.profile.key: r for r in before.engines}

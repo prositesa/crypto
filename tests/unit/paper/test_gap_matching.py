@@ -742,3 +742,35 @@ def test_derived_trailing_coordinate_never_becomes_frame_and_precedes_liquidatio
         next(row for row in result.snapshot.algos if row.algo_id == algo.algo_id).status
         is AlgoStatus.TRIGGERED
     )
+
+
+@pytest.mark.parametrize(
+    ("side", "limit", "ohlc", "filled"),
+    [
+        pytest.param(Side.BUY, "95", ("100", "105", "95", "100"), False, id="buy-touch-at-low"),
+        pytest.param(Side.BUY, "95", ("100", "105", "94.9", "100"), True, id="buy-through-low"),
+        pytest.param(Side.SELL, "105", ("100", "105", "95", "100"), False, id="sell-touch-high"),
+        pytest.param(Side.SELL, "105", ("100", "105.1", "95", "100"), True, id="sell-through"),
+    ],
+)
+def test_resting_limit_needs_a_strict_cross_and_a_touch_never_fills(
+    side: Side, limit: str, ohlc: tuple[str, str, str, str], filled: bool
+) -> None:
+    core, clock = engine()
+    accepted = core.accept(order(core.profile, price=limit, side=side))
+    assert accepted.executed_quantity == 0
+    history = bars(core, ohlc=ohlc, start=OPEN_MS + 60_000)
+    close_window(clock, history)
+    result = core.replay_gap(history)
+    row = next(row for row in result.snapshot.orders if row.order_id == accepted.order_id)
+    # The bar OPEN (100) does not cross, so the order rests before the extreme is reached.
+    assert row.resting
+    if filled:
+        # A resting maker fills at its own limit price, never at the source extreme.
+        assert [fill.price for fill in result.fills] == [D(limit)]
+        assert row.status is OrderStatus.FILLED
+    else:
+        assert result.fills == ()
+        assert row.status is OrderStatus.NEW
+        assert row.executed_quantity == 0
+        assert result.snapshot.quantity == 0

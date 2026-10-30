@@ -4,8 +4,65 @@ import asyncio
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
 from tests.unit.paper import DEADLINE, order, rig
+from trader.adapters.paper.settings import PaperSettings
+from trader.store.repos.base import RepositoryConflictError
+from trader_domain.paper_ports import PaperSaved, PaperTransition
 from trader_domain.venue_ports import DispatchToken
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"seed": 2}, id="seed"),
+        pytest.param({"fault_rate": Decimal("0.003")}, id="fault-rate"),
+        pytest.param({"rtt_max_age_ns": 10**12 - 1}, id="rtt-age"),
+        pytest.param({"market_max_age_ns": 10**12 + 1}, id="market-age"),
+    ],
+)
+def test_restart_under_changed_settings_is_refused(
+    tmp_path: Path, change: dict[str, object]
+) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            await r.venue.refresh()
+            original = r.settings
+            # Same scope and instrument set: only the complete GENESIS digest differs.
+            r.settings = PaperSettings.model_validate({**dict(original), **change}, strict=True)
+            with pytest.raises(ValueError, match="configuration changed across restart"):
+                r.restart()
+            r.settings = original
+            assert r.restart().scope == original.scope
+
+    asyncio.run(scenario())
+
+
+def test_store_refuses_a_transition_older_than_the_previous_one(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        with rig(tmp_path / "paper") as r:
+            latest = await r.venue.refresh()
+
+            def successor(operation_id: str, utc_ns: int) -> PaperTransition:
+                return latest.transition.model_copy(
+                    update={
+                        "operation_id": operation_id,
+                        "expected_revision": latest.revision,
+                        "utc_ns": utc_ns,
+                    }
+                )
+
+            older = successor("MARKET:older", latest.transition.utc_ns - 1)
+            with pytest.raises(RepositoryConflictError, match="PAPER_TIME_REGRESSION"):
+                await r.repo.commit(older)
+            assert r.repo.latest(r.settings.scope) == latest
+            same: PaperSaved = await r.repo.commit(
+                successor("MARKET:same-instant", latest.transition.utc_ns)
+            )
+            assert same.revision == latest.revision + 1
+
+    asyncio.run(scenario())
 
 
 def test_restart_keeps_consumed_liquidity_and_does_not_reapply_funding(tmp_path: Path) -> None:

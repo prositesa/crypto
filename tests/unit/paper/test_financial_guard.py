@@ -6,6 +6,7 @@ from dataclasses import replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from pydantic import ValidationError
@@ -29,6 +30,7 @@ from trader_domain.paper_cash import (
     PaperCashAmount,
     PaperCashError,
     PaperCashPart,
+    asset_dimensions,
     nav_dimensions,
 )
 from trader_domain.paper_financial import (
@@ -504,6 +506,48 @@ def test_exact_cash_graph_refuses_foreign_operations_units_and_original_metadata
     else:
         body["nodes"][0]["part"]["native_amount"] = "1" * 401
     with pytest.raises((ValidationError, PaperCashError)):
+        PaperCashAmount.model_validate_json(canonical_bytes(body), strict=True)
+
+
+def native_asset_component(amount: str, *, asset: str, identity: str) -> PaperCashAmount:
+    return PaperCashAmount.original(
+        PaperCashPart(
+            component_id=identity,
+            native_amount=D(amount),
+            sign=1,
+            unit=asset,
+            dimensions=asset_dimensions(asset),
+            source_id="PUBLIC-ORIGINAL-" + identity,
+            source_utc_ns=1,
+            prefix_sha256="a" * 64,
+        ),
+        root="b" * 64,
+        utc=1,
+    )
+
+
+@pytest.mark.parametrize("kind", ["ADD", "SUB"])
+def test_exact_cash_never_adds_or_subtracts_two_different_units(
+    kind: Literal["ADD", "SUB"],
+) -> None:
+    usdt = native_asset_component("7", asset="USDT", identity="USDT-WALLET")
+    fee = native_asset_component("3", asset="USDT", identity="USDT-FEE")
+    btc = native_asset_component("3", asset="BTC", identity="BTC-WALLET")
+    same = usdt.combine(fee, kind, unit="USDT", root="b" * 64, utc=1)
+    assert same.fraction() == (10 if kind == "ADD" else 4)
+    assert same.dimensions == asset_dimensions("USDT")
+    # The exact evaluator itself refuses, before any carrier model is validated.
+    with pytest.raises(PaperCashError, match="PAPER_CASH_ADDS_DIFFERENT_UNITS") as refused:
+        usdt.combine(btc, kind, unit="USDT", root="b" * 64, utc=1)
+    assert type(refused.value) is PaperCashError
+    # A stored graph is refused by its structural unit check, not by a later result-unit
+    # comparison, even when it declares the right-hand unit as its result.
+    body = json.loads(
+        usdt.combine(btc, "MUL", unit="USDT*BTC", root="b" * 64, utc=1).model_dump_json()
+    )
+    body["nodes"][-1]["kind"] = kind
+    body["dimensions"] = [list(row) for row in asset_dimensions("BTC")]
+    with pytest.raises(ValidationError, match="PAPER_CASH_ADDS_DIFFERENT_UNITS"):
         PaperCashAmount.model_validate_json(canonical_bytes(body), strict=True)
 
 

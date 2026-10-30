@@ -220,12 +220,6 @@ def _refuse(_text: str) -> object:
     raise JournalError("journal corrupt")
 
 
-def _seal(body: dict[str, object]) -> dict[str, object]:
-    sealed = dict(body)
-    sealed["sha"] = hashlib.sha256(_canonical(body)).hexdigest()
-    return sealed
-
-
 def _str(value: object) -> str:
     if type(value) is not str:
         raise JournalError("journal corrupt")
@@ -712,8 +706,12 @@ class Journal:
             "row": dict(fields),
             "seq": self._seq + 1,
         }
-        sealed = _seal(body)
-        line = _canonical(sealed)
+        # The canonical row is the canonical body with "sha" as its last key (sorted: "seq" <
+        # "sha"), so the body is serialised once: equal to the canonical row with its sha, which
+        # every read checks (_parse).
+        text = _canonical(body)
+        sha = hashlib.sha256(text).hexdigest()
+        line = text[:-1] + b',"sha":"' + sha.encode("ascii") + b'"}'
         if len(line) > MAX_ROW_BYTES:
             raise JournalError("journal row over the cap")
         offset = self._size
@@ -723,8 +721,9 @@ class Journal:
             data = data[written:]
             self._size += written
         self._seq += 1
-        self._sha = _str(sealed["sha"])
-        self._index(sealed, self._file, offset)
+        self._sha = sha
+        body["sha"] = sha
+        self._index(body, self._file, offset)
 
     def record(
         self,
@@ -755,9 +754,19 @@ class Journal:
 
     def sync(self) -> None:
         """fdatasync the open day file (the sbox process calls it every second), then fold the
-        closed day files into the index and move the anchor."""
+        closed day files into the index and move the anchor.
+
+        The flush runs on a duplicate of the open file's descriptor outside the journal lock: a
+        flush that waits on a busy disk never holds up the write(2) of a gate.write row (it
+        covers every row written before it started; a row written meanwhile is covered by the
+        next one). A day rollover closes only the journal's own descriptor."""
         with self._lock:
-            os.fdatasync(self._fd)
+            descriptor = os.dup(self._fd)
+        try:
+            os.fdatasync(descriptor)
+        finally:
+            os.close(descriptor)
+        with self._lock:
             if not self._closed:
                 return
             closed = self._closed[-1]

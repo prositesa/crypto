@@ -63,7 +63,11 @@ MAX_GAP_NS: Final = 2 * NS_PER_SECOND
 B2_AFTER_NS: Final = 120 * NS_PER_SECOND
 B2_EVERY_NS: Final = 5 * NS_PER_SECOND
 B4_APART_NS: Final = 10 * NS_PER_SECOND
+B4_LATCH_NS: Final = 60 * NS_PER_SECOND
+"""How long a B4 action stays in flight without an answer (a later read then decides again)."""
 BPS: Final = Decimal("0.0001")
+B1_HOLDER: Final = "B1"
+B4_HOLDER: Final = "B4"
 
 
 class Backstop(StrEnum):
@@ -128,6 +132,10 @@ class Answer(StrEnum):
     UNIQUENESS = "UNIQUENESS"
     """The U8 error: another closePosition stop already holds the side."""
     FAILED = "FAILED"
+    """Definitively not placed (a venue refusal, busy, rate, a connect failure): the form may be
+    sent again after the next confirming read."""
+    UNKNOWN = "UNKNOWN"
+    """Indeterminate delivery: stays in flight until its deadline, then a read decides."""
 
 
 class CoreStop(StrEnum):
@@ -303,7 +311,13 @@ class Protected:
     b1b_market: bool = False
     through_since_ns: int | None = None
     tried: set[Form] = field(default_factory=set)
+    """Forms that may not be sent again until the position grows: the U8 uniqueness error and
+    -4137/-4138 for closePosition. A FAILED placement is not here (it is sent again)."""
+    placing_until_ns: int | None = None
+    """A B1 stop placement in flight (or just ACKED and not yet in a read): no second one."""
     b4_first_ns: int | None = None
+    b4_until_ns: int | None = None
+    """A B4 action in flight until its answer (or B4_LATCH_NS)."""
     adds_blocked: bool = False
 
     @property
@@ -339,8 +353,21 @@ class B1Engine:
     # --- the event view ------------------------------------------------------------------------
 
     def track(self, item: Protected) -> None:
-        """An open position of OURS (foreign positions are never tracked, P5 N11)."""
+        """An open position of OURS (foreign positions are never tracked, P5 N11). Its s_star
+        row starts at the declared stop, so a restart knows the position is ours and where B1
+        protects it (listen after protect, QR2-09)."""
         self._positions[item.key] = item
+        if self._stars.get(*item.key) is None:
+            self._stars.put(*item.key, item.position.declared_stop)
+
+    def tracked_keys(self) -> tuple[Key, ...]:
+        return tuple(self._positions)
+
+    def refresh(self, key: Key, position: HeldPosition) -> None:
+        """A fresh read of the position (no growth): its terms, S*_pos kept."""
+        item = self._positions.get(key)
+        if item is not None:
+            item.position = replace(position, s_star=self.star(key))
 
     def forget(self, key: Key) -> None:
         """The position is flat: its s_star row goes with it."""
@@ -424,7 +451,9 @@ class B1Engine:
             return None
         if item.through_since_ns is None:
             item.through_since_ns = now_ns
-        if self.enabled and now_ns - item.through_since_ns >= B1_MARK_THROUGH_NS:
+        if not self.enabled or item.pending is not None or self._in_flight(item, now_ns):
+            return None  # ONE confirming read at a time; a close of ours is already in flight
+        if now_ns - item.through_since_ns >= B1_MARK_THROUGH_NS:
             item.pending = Trigger.B1_C
             return ConfirmRead(venue=key[0], symbol=key[1], trigger=Trigger.B1_C)
         return None
@@ -475,10 +504,14 @@ class B1Engine:
         if item is None:
             return ()
         if end is ReplaceEnd.WOULD_TRIGGER:
-            self.close_sent(key, now_ns)
-            return (self._close(item, Trigger.REPLACE, Attribution.MARKET_BACKSTOP),)
+            if self._in_flight(item, now_ns):
+                return ()
+            return (self._close(item, Trigger.REPLACE, Attribution.MARKET_BACKSTOP, now_ns),)
         if end in {ReplaceEnd.NEW_ACKED, ReplaceEnd.ADOPTED} and new_stop is not None:
-            kept = tuple(o for o in item.position.stops if o.client_id != new_stop.client_id)
+            gone = {new_stop.client_id}
+            if end is ReplaceEnd.NEW_ACKED:
+                gone.add(cancel_client_id)  # its cancel was sent: a late CANCELED never fires
+            kept = tuple(o for o in item.position.stops if o.client_id not in gone)
             item.position = replace(item.position, stops=(*kept, new_stop))
             trigger = new_stop.trigger
             side = item.position.side
@@ -520,13 +553,13 @@ class B1Engine:
         )
         if quiet or trigger is None:
             return ()
-        if self._locks.holder(key, now_ns) is not None:
+        if self._locks.holder(key, now_ns) not in {None, B1_HOLDER}:
             item.pending = trigger  # the lock's end re-runs the check (replace_ended)
             return ()
-        action = self._act(item, trigger)
+        action = self._act(item, trigger, now_ns)
         return () if action is None else (action,)
 
-    def _act(self, item: Protected, trigger: Trigger) -> Action | None:
+    def _act(self, item: Protected, trigger: Trigger, now_ns: int) -> Action | None:
         """B1's action after a confirming read: a reduce-only close, the stop, or nothing."""
         star = self.star(item.key)
         side = item.position.side
@@ -536,13 +569,14 @@ class B1Engine:
             if not through:
                 item.through_since_ns = None
                 return None
-            return self._close(item, trigger, self._attr_c(item, whole=whole))
+            return self._close(item, trigger, self._attr_c(item, whole=whole), now_ns)
         if whole:
+            item.placing_until_ns = None  # the read shows the cover: nothing is in flight
             return None  # stand down: not a firing (no URGENT e-mail, no S1)
         attribution = self._attribution(item, trigger)
         if through:
-            return self._close(item, trigger, attribution)
-        return self._stop(item, trigger, star, attribution)
+            return self._close(item, trigger, attribution, now_ns)
+        return self._stop(item, trigger, star, attribution, now_ns)
 
     @staticmethod
     def _uncovered(item: Protected, star: Decimal) -> Decimal:
@@ -553,10 +587,18 @@ class B1Engine:
         return exact_decimal(max(Fraction(0), Fraction(item.position.qty) - quantity))
 
     def _stop(
-        self, item: Protected, trigger: Trigger, star: Decimal, attribution: Attribution
+        self,
+        item: Protected,
+        trigger: Trigger,
+        star: Decimal,
+        attribution: Attribution,
+        now_ns: int,
     ) -> Action | None:
-        """The B1 stop at ``star``; None once every form of the venue was tried since the last
-        growth (B1 never resends the same form after a uniqueness error)."""
+        """The B1 stop at ``star``; None while a B1 placement is in flight (never a duplicate)
+        or once every form of the venue was ruled out since the last growth (B1 never resends
+        the same form after a uniqueness error)."""
+        if item.placing_until_ns is not None and now_ns < item.placing_until_ns:
+            return None
         venue = item.venue
         if venue is Venue.BINANCE and Form.STOP_CLOSE_POSITION not in item.tried:
             form, qty = Form.STOP_CLOSE_POSITION, None
@@ -566,7 +608,8 @@ class B1Engine:
             form, qty = Form.STOP_QUANTITY, self._uncovered(item, star)
         if form in item.tried:
             return None
-        item.tried.add(form)
+        item.placing_until_ns = now_ns + VERIFY_DEADLINE_NS
+        self._locks.acquire(item.key, B1_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
         return Action(
             backstop=Backstop.B1,
             trigger=trigger,
@@ -580,8 +623,15 @@ class B1Engine:
             attribution=attribution,
         )
 
-    def _close(self, item: Protected, trigger: Trigger, attribution: Attribution) -> Action:
+    def _close(
+        self, item: Protected, trigger: Trigger, attribution: Attribution, now_ns: int
+    ) -> Action:
+        """The whole-position reduce-only close, marked in flight as it is created (no second
+        close and no B1 firing until its answer or protect.verify_deadline_ms)."""
         kraken = item.venue is Venue.KRAKEN
+        item.close_until_ns = now_ns + VERIFY_DEADLINE_NS
+        item.placing_until_ns = None
+        self._locks.acquire(item.key, B1_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
         return Action(
             backstop=Backstop.B1,
             trigger=trigger,
@@ -614,27 +664,81 @@ class B1Engine:
             return Attribution.MARKET_BACKSTOP
         return self._attribution(item, Trigger.B1_A)
 
-    def answered(
+    def answered(  # noqa: PLR0911 - one outcome per answer of the venue
         self, key: Key, action: Action, answer: Answer, now_ns: int
     ) -> tuple[Action | ConfirmRead, ...]:
         """The venue's answer to a B1 placement."""
         item = self._positions.get(key)
         if item is None:
             return ()
+        close = action.form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}
+        if answer is Answer.UNKNOWN:
+            return ()  # in flight until its deadline; the next confirming read decides
+        self._locks.release(key, B1_HOLDER)
         if answer is Answer.ACKED:
-            if action.form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}:
+            if close:
                 self.close_sent(key, now_ns)
+            # A stop stays in flight until a read shows it (or the deadline): no duplicate.
             item.b1b_core = item.b1b_market = False
             return ()
+        if close:
+            item.close_until_ns = None  # a definitive refusal: the close is not in flight
+            return ()
+        item.placing_until_ns = None
         if answer is Answer.WOULD_TRIGGER:
-            return (self._close(item, action.trigger, action.attribution),)
+            if self._in_flight(item, now_ns):
+                return ()
+            return (self._close(item, action.trigger, action.attribution, now_ns),)
         if answer is Answer.CLOSE_POSITION_REFUSED:
-            stop = self._stop(item, action.trigger, self.star(key), action.attribution)
+            item.tried.add(Form.STOP_CLOSE_POSITION)  # definitive: reduceOnly with the quantity
+            stop = self._stop(item, action.trigger, self.star(key), action.attribution, now_ns)
             return () if stop is None else (stop,)
         if answer is Answer.UNIQUENESS:
+            item.tried.add(action.form)  # never the same form again (U8)
             item.pending = action.trigger  # one read: stand down, or the quantity form
             return (ConfirmRead(venue=key[0], symbol=key[1], trigger=action.trigger),)
-        return ()
+        return ()  # FAILED: not placed; the next confirming read places the same form again
+
+    # --- B4 on the same position (the lock, the latch, S*_pos moved to S') --------------------
+
+    def b4(
+        self, key: Key, *, liquidation_price: Decimal | None, buffer_mult: int, now_ns: int
+    ) -> Action | None:
+        """One sbox read for B4 under the position's protection lock (QR2-08)."""
+        item = self._positions.get(key)
+        if item is None:
+            return None
+        if self._locks.holder(key, now_ns) not in {None, B4_HOLDER}:
+            return None  # a replace or B1 holds the position: the next read decides
+        action = b4_read(
+            item,
+            liquidation_price=liquidation_price,
+            buffer_mult=buffer_mult,
+            now_ns=now_ns,
+            star=self.star(key),
+            enabled=self.enabled,
+        )
+        if action is not None:
+            self._locks.acquire(key, B4_HOLDER, now_ns, hold_ns=VERIFY_DEADLINE_NS)
+            if action.role is Role.GFL:
+                item.close_until_ns = now_ns + VERIFY_DEADLINE_NS
+        return action
+
+    def b4_answered(self, key: Key, action: Action, answer: Answer, now_ns: int) -> None:
+        """The venue's answer to a B4 action: an ACKED stop moves S*_pos to S'."""
+        item = self._positions.get(key)
+        if item is None or answer is Answer.UNKNOWN:
+            return
+        self._locks.release(key, B4_HOLDER)
+        item.b4_until_ns = None
+        item.b4_first_ns = None
+        close = action.form in {Form.CLOSE_MARKET, Form.CLOSE_IOC}
+        if answer is Answer.ACKED and close:
+            self.close_sent(key, now_ns)
+        elif answer is Answer.ACKED and action.price is not None:
+            self.set_star(key, action.price)
+        elif close:
+            item.close_until_ns = None
 
 
 # ---------------------------------------------------------------------------------------------
@@ -785,7 +889,7 @@ def b3_actions(  # noqa: PLR0913 - the fit's terms, each named by the plan
 # ---------------------------------------------------------------------------------------------
 
 
-def b4_read(
+def b4_read(  # noqa: PLR0911 - one answer per step of B4's order
     item: Protected,
     *,
     liquidation_price: Decimal | None,
@@ -798,6 +902,8 @@ def b4_read(
     the symbol and places a VALID_STOP at S' (role gps) when S' is tighter than S*_pos, or a
     reduce-only close when the mark is already through S'. Never margin, never leverage."""
     position = replace(item.position, s_star=star)
+    if item.b4_until_ns is not None and now_ns < item.b4_until_ns:
+        return None  # one action at a time: in flight until its answer
     if not enabled or liquidation_price is None or liquidation_price <= 0:
         item.b4_first_ns = None
         return None
@@ -822,6 +928,8 @@ def b4_read(
     if price is None:
         return None
     through = b4_mark_through(position, price)
+    item.b4_first_ns = None  # a later firing needs two new breached reads 10 s apart
+    item.b4_until_ns = now_ns + B4_LATCH_NS
     close = Form.CLOSE_IOC if item.venue is Venue.KRAKEN else Form.CLOSE_MARKET
     return Action(
         backstop=Backstop.B4,

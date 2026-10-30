@@ -40,6 +40,67 @@ class FakeVenue:
     unknown_token: bool = False
     ip_list: tuple[str, ...] = ("84.8.101.215",)
     sent: list[tuple[str, dict[str, str]]] = field(default_factory=list)
+    unified_balances: bool | None = False
+    usdt_usd: Decimal = Decimal(1)
+    maker_protected: dict[str, int] = field(default_factory=dict)
+    fills: list[dict[str, object]] = field(default_factory=list)
+    log: list[dict[str, object]] = field(default_factory=list)
+    pnl: dict[str, str] = field(default_factory=dict)
+    """Kraken's PnL currency per symbol (absent: the account default, not USD)."""
+
+    # --- Kraken's own reads and feed (6.D) -----------------------------------------------------
+
+    def balances_frame(self) -> str:
+        frame: dict[str, object] = {"feed": "balances", "flex_futures": {"currencies": {}}}
+        if self.unified_balances is not None:
+            frame["unified_balances"] = self.unified_balances
+        return json.dumps(frame)
+
+    def instruments_body(self) -> str:
+        rows = [
+            {"symbol": s, "tradeable": True, "makerProtectionMillis": self.maker_protected.get(s, 0)}
+            for s in sorted({*self.leverage, *self.maker_protected})
+        ]
+        return json.dumps({"result": "success", "instruments": rows})
+
+    def tickers_body(self) -> str:
+        rows = [{"symbol": "PF_USDTUSD", "indexPrice": str(self.usdt_usd)}]
+        return json.dumps({"result": "success", "tickers": rows})
+
+    def fill(self, client_id: str, fee_rate: str, *, at_ms: int, qty: str = "0.01",
+             price: str = "100") -> None:  # fmt: skip
+        """One execution of ``client_id`` at ``fee_rate`` (feeCalculationInfo.percentageFee)."""
+        fee = str(D(fee_rate) * D(qty) * D(price))
+        self.fills.append(
+            {
+                "uid": f"ex-{len(self.fills)}",
+                "timestamp": at_ms,
+                "event": {
+                    "execution": {
+                        "execution": {
+                            "uid": f"x-{len(self.fills)}",
+                            "timestamp": at_ms,
+                            "quantity": qty,
+                            "price": price,
+                            "fee": fee,
+                            "feeCalculationInfo": {"percentageFee": fee_rate},
+                            "takerOrder": {"clientId": client_id, "tradeable": "PF_XBTUSD"},
+                            "makerOrder": {"clientId": "someone-else"},
+                        }
+                    }
+                },
+            }
+        )
+
+    def pnl_body(self) -> str:
+        rows = [{"symbol": s, "pnlCurrency": c} for s, c in sorted(self.pnl.items())]
+        return json.dumps({"result": "success", "preferences": rows})
+
+    def executions_body(self) -> str:
+        return json.dumps({"elements": self.fills})
+
+    def account_log_body(self) -> str:
+        return json.dumps({"logs": self.log})
 
     # --- reads -------------------------------------------------------------------------------
 

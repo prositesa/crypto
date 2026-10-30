@@ -144,7 +144,7 @@ def test_mutation_a_deposit_is_held_back_until_classified_and_never_counted_as_p
     assert view.nav.units > nav_before.units
 
 
-def test_an_unclean_start_is_unrestored_until_the_first_fresh_reads() -> None:
+def test_an_unclean_start_is_unrestored_until_two_full_reads_10s_apart() -> None:
     rig = support.rig(unrestored=True)
     view = rig.runtime.view(SYM, Venue.BINANCE).venues[Venue.BINANCE]
     assert freshness_refusal(Venue.BINANCE, view.freshness) is GuardCode.UNRESTORED
@@ -155,9 +155,33 @@ def test_an_unclean_start_is_unrestored_until_the_first_fresh_reads() -> None:
     assert facts.entry_blocked
     assert GuardCode.UNRESTORED in facts.block_reasons
     assert rig.runtime.judge(support.entry(), rig.envelope())[1] is not None  # refused
-    rig.read_all()
-    assert not rig.runtime.venues[Venue.BINANCE].unrestored
+    item = rig.runtime.venues[Venue.BINANCE]
+    rig.read_all()  # the first full round (equity and positions)
+    assert item.unrestored
+    rig.clock.advance(9.9)
+    rig.feed_marks()
+    rig.read_all()  # a second round only 9.9 s later: still UNRESTORED (G3)
+    assert item.unrestored
+    rig.clock.advance(0.1)
+    rig.feed_marks()
+    rig.read_all()  # a full round 10 s after the first: restored
+    assert not item.unrestored
+    rig.publish()
     assert rig.runtime.judge(support.entry(size="0.1"), rig.envelope())[1] is None
+
+
+def test_mutation_one_of_the_two_reads_never_completes_a_round() -> None:
+    rig = support.rig(unrestored=True)
+    item = rig.runtime.venues[Venue.BINANCE]
+    fake = rig.fakes[Venue.BINANCE]
+    item.equity_read(parse_equity(Venue.BINANCE, fake.equity_body()), rig.clock.now_ns)
+    item.positions_read(parse_positions(Venue.BINANCE, fake.positions_body()), rig.clock.now_ns)
+    for _ in range(3):  # equity reads alone, 10 s apart: never a second full round
+        rig.clock.advance(10)
+        item.equity_read(parse_equity(Venue.BINANCE, fake.equity_body()), rig.clock.now_ns)
+    assert item.unrestored
+    item.positions_read(parse_positions(Venue.BINANCE, fake.positions_body()), rig.clock.now_ns)
+    assert not item.unrestored
 
 
 def test_a_snapshot_is_journaled_at_a_fresh_read_and_entries_signed_since_accumulate() -> None:
@@ -275,17 +299,30 @@ def _canonical(request: wire.WriteRequest) -> CanonicalRequest:
 
 
 def test_g6k_a_fee_at_0_0025_refuses_kraken_entries_and_a_drill_fill_at_0_0005_clears() -> None:
+    from tests.safebox.gate.fakes import own_id  # noqa: PLC0415
+
     rig = support.rig(Venue.KRAKEN)
-    item = rig.runtime.venues[Venue.KRAKEN]
-    item.p_last, item.p_at_ns = D(1), rig.clock.now_ns
+    fake = rig.fakes[Venue.KRAKEN]
     rig.runtime.leverage.write_acked(Venue.KRAKEN, SYM, 10, rig.clock.now_ns)
-    item.fee_sample = D("0.0025")  # sbox's own fill (never core's BLOCKED_FEES flag)
+    now_ms = rig.clock.now_ns // 1_000_000
+    fake.fill(own_id("ent", 1), "0.0025", at_ms=now_ms - 2_000)  # sbox's own fill (FakeKraken)
+    rig.read_all()  # the executions read: never core's BLOCKED_FEES flag
     kraken_entry = replace(support.entry(size="0.01"), venue=Venue.KRAKEN)
     _, code = rig.runtime.judge(kraken_entry, rig.envelope())
     assert code is GuardCode.FEE_ABOVE_CEILING
-    item.fee_sample = D("0.0005")
+    fake.fill(own_id("drl", 2), "0.0005", at_ms=now_ms - 1_000)  # a later DRILL fill
+    rig.read_all()
     _, code = rig.runtime.judge(kraken_entry, rig.envelope())
     assert code is not GuardCode.FEE_ABOVE_CEILING
+
+
+def test_mutation_kraken_fills_of_others_are_never_measured() -> None:
+    rig = support.rig(Venue.KRAKEN)
+    fake = rig.fakes[Venue.KRAKEN]
+    item = rig.runtime.venues[Venue.KRAKEN]
+    fake.fill("core-or-his-app-id", "0.0025", at_ms=rig.clock.now_ns // 1_000_000)
+    rig.read_all()
+    assert item.fee_sample is None  # only fills sbox signed are measured
 
 
 # --- GuardFacts ---------------------------------------------------------------------------------

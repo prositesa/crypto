@@ -1,0 +1,306 @@
+"""P5 E12 settings writes: isolated margin and leverage, each confirmed by a symbolConfig read.
+
+The order of one preparation (P5 E12; si-design E12 G15; P5 D6; readme :95):
+
+1. the leverage is at most min(target, family cap, bracket cap);
+2. H5-05 ``check_setting_change`` decides first (an injected port: the service composes the pure
+   trader_domain check with the current risk inputs and limits); any code ends with NOT_SENT;
+3. symbolConfig, the position mode and the asset mode are read; the position mode and the asset
+   mode are NEVER written (one-way and single-asset are required, not set);
+4. a write happens only while the symbol has no position and no working order of ours in BOTH
+   stores (whether algo orders count for -4047 is UNVERIFIED, so both count). So the leverage of
+   an open position is never lowered (or raised), and a margin type never changes under one;
+5. the margin type is written only toward ISOLATED, then the leverage; each write is one
+   ExecEngine.submit_system call with a SETTING envelope, and each is audited;
+6. symbolConfig is read back before the entry: anything but ISOLATED at exactly the planned
+   leverage makes the entry NOT_SENT. -4046 ("no need to change margin type") and -4059 ("no need
+   to change position side") count as success only after that read-back.
+
+Nothing here evaluates risk, opens a position or reaches the venue except through the engine.
+"""
+
+from dataclasses import dataclass, replace
+from enum import StrEnum
+from typing import Final, Protocol
+
+from trader.execution.system import SystemReport, SystemStatus, SystemWriter
+from trader_domain.clock import NS_PER_MS, Clock
+from trader_domain.contract_family import ContractFamily
+from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+from trader_domain.guard_wire import GateEffect, GateEnvelope, MarginMode
+from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_codes import RiskCode
+from trader_domain.venue_models import SettingRequest, VenueConfig, VenueScope
+from trader_domain.venue_ports import VenueReads
+from trader_domain.venue_write_binding import WriteOperation
+from trader_domain.venues import InstrumentKey
+
+NO_CHANGE_CODES: Final = frozenset({-4046, -4059})
+"""Binance "no need to change": success only after the symbolConfig read-back agrees."""
+_TERMINAL_ORDERS: Final = frozenset(
+    {OrderStatus.FILLED, OrderStatus.CANCELED, OrderStatus.EXPIRED, OrderStatus.REJECTED}
+)
+
+
+class SettingsError(ValueError):
+    """A composition or binding fault; never a venue outcome."""
+
+
+class SettingCheck(Protocol):
+    """H5-05: trader_domain.risk_evaluate.check_setting_change over the current inputs."""
+
+    def check(
+        self, key: InstrumentKey, *, leverage: int, margin_type: MarginType
+    ) -> tuple[RiskCode, ...]: ...
+
+
+@dataclass(frozen=True, slots=True)
+class SettingAuditEntry:
+    """One audited settings write: what was asked, the handoff status and the native code."""
+
+    key: InstrumentKey
+    operation: WriteOperation
+    leverage: int | None
+    margin_type: MarginType | None
+    status: SystemStatus
+    exchange_code: int | None
+
+
+class SettingAudit(Protocol):
+    def record(self, entry: SettingAuditEntry) -> None: ...
+
+
+class SettingsVerdict(StrEnum):
+    READY = "READY"
+    NOT_SENT = "NOT_SENT"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SettingTarget:
+    """The settings an entry needs: its instrument, the planned leverage and its caps, the
+    entry's intent id (the setting rows share it) and the entry's envelope (origin, reference
+    symbol, ceiling set)."""
+
+    scope: VenueScope
+    key: InstrumentKey
+    family: ContractFamily
+    leverage: int
+    family_cap: int
+    bracket_cap: int
+    intent_id: str
+    envelope: GateEnvelope
+
+    def __post_init__(self) -> None:
+        caps = (self.leverage, self.family_cap, self.bracket_cap)
+        if any(type(value) is not int or value < 1 for value in caps):
+            raise SettingsError("SETTINGS_TARGET_REFUSED")
+        if (type(self.envelope), type(self.scope)) != (GateEnvelope, VenueScope) or not (
+            self.family.is_known and self.scope.segment is self.key.segment
+        ):
+            raise SettingsError("SETTINGS_TARGET_REFUSED")
+        DispatchKey(self.intent_id, DispatchPurpose.SETTING_LEVERAGE, 0, 0)
+
+    @property
+    def planned_leverage(self) -> int:
+        return min(self.leverage, self.family_cap, self.bracket_cap)
+
+
+@dataclass(frozen=True, slots=True)
+class SettingsOutcome:
+    """READY only after the read-back agrees; NOT_SENT means the entry must not be sent."""
+
+    verdict: SettingsVerdict
+    code: RiskCode | None
+    leverage: int | None
+    writes: tuple[WriteOperation, ...] = ()
+
+
+class SettingsWriter:
+    """Leverage and margin-type writes with read-back, through the ExecEngine only."""
+
+    def __init__(
+        self,
+        *,
+        clock: Clock,
+        writer: SystemWriter,
+        reads: VenueReads,
+        check: SettingCheck,
+        audit: SettingAudit,
+        handoff_ms: int,
+    ) -> None:
+        if type(handoff_ms) is not int or handoff_ms <= 0:
+            raise SettingsError("SETTINGS_COMPOSITION_REFUSED")
+        self._clock = clock
+        self._writer = writer
+        self._reads = reads
+        self._check = check
+        self._audit = audit
+        self._handoff_ns = handoff_ms * NS_PER_MS
+
+    def _deadline(self) -> int:
+        return self._clock.monotonic_ns() + self._handoff_ns
+
+    async def prepare(self, target: SettingTarget) -> SettingsOutcome:  # noqa: PLR0911
+        """Make the symbol ISOLATED at the planned leverage, or say why the entry is NOT_SENT."""
+        if type(target) is not SettingTarget:
+            raise SettingsError("SETTINGS_TARGET_REFUSED")
+        leverage = target.planned_leverage
+        codes = self._check.check(target.key, leverage=leverage, margin_type=MarginType.ISOLATED)
+        if codes:
+            return SettingsOutcome(SettingsVerdict.NOT_SENT, codes[0], None)
+        modes = await self._modes_refused()
+        if modes is not None:
+            return SettingsOutcome(SettingsVerdict.NOT_SENT, modes, None)
+        config = await self._config(target.key)
+        if config is None:
+            return SettingsOutcome(SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None)
+        margin_ok = config.margin_type is MarginType.ISOLATED
+        if margin_ok and config.leverage == leverage:
+            return SettingsOutcome(SettingsVerdict.READY, None, leverage)
+        quiet = await self._quiet(target.key)
+        if quiet is not True:
+            # A position or a working order of ours (or facts we cannot read): never written.
+            code = RiskCode.STATE_NOT_RESTORED if quiet is None else RiskCode.POSITION_CONFLICT
+            return SettingsOutcome(SettingsVerdict.NOT_SENT, code, None)
+        writes: list[WriteOperation] = []
+        if not margin_ok:
+            writes.append(WriteOperation.MARGIN_TYPE)
+            if not await self._write(target, WriteOperation.MARGIN_TYPE, leverage):
+                return await self._read_back(target, leverage, tuple(writes))
+        if config.leverage != leverage:
+            writes.append(WriteOperation.LEVERAGE)
+            await self._write(target, WriteOperation.LEVERAGE, leverage)
+        return await self._read_back(target, leverage, tuple(writes))
+
+    async def _modes_refused(self) -> RiskCode | None:
+        """One-way position mode and single-asset mode are required, never written."""
+        position = await self._reads.position_mode(deadline_ns=self._deadline())
+        asset = await self._reads.asset_mode(deadline_ns=self._deadline())
+        for result, field in ((position, "dual_side_position"), (asset, "multi_assets_margin")):
+            snapshot = result.snapshot
+            if not result.outcome.data_trustworthy or snapshot is None:
+                return RiskCode.STATE_NOT_RESTORED
+            if getattr(snapshot, field) is not False:
+                return RiskCode.ACCOUNT_MODE_UNSUPPORTED
+        return None
+
+    async def _config(self, key: InstrumentKey) -> VenueConfig | None:
+        result = await self._reads.symbol_config(key, deadline_ns=self._deadline())
+        snapshot = result.snapshot
+        if not result.outcome.data_trustworthy or type(snapshot) is not VenueConfig:
+            return None
+        if snapshot.key != key:
+            return None
+        return snapshot
+
+    async def _quiet(self, key: InstrumentKey) -> bool | None:
+        """Flat, with no working order of ours in either store; None when a read failed."""
+        positions = await self._reads.positions(key, deadline_ns=self._deadline())
+        orders = await self._reads.working_orders(key, deadline_ns=self._deadline())
+        algos = await self._reads.working_algos(key, deadline_ns=self._deadline())
+        if any(
+            not result.outcome.data_trustworthy or result.snapshot is None
+            for result in (positions, orders, algos)
+        ):
+            return None
+        assert positions.snapshot is not None  # noqa: S101 - narrowed by the check above
+        assert orders.snapshot is not None  # noqa: S101
+        assert algos.snapshot is not None  # noqa: S101
+        if any(row.key == key and row.signed_quantity != 0 for row in positions.snapshot):
+            return False
+        if any(
+            row.ownership is Ownership.OWN and row.status not in _TERMINAL_ORDERS
+            for row in orders.snapshot
+        ):
+            return False
+        return not any(
+            row.ownership is Ownership.OWN and row.status is AlgoStatus.NEW
+            for row in algos.snapshot
+        )
+
+    async def _write(self, target: SettingTarget, operation: WriteOperation, leverage: int) -> bool:
+        """One audited settings write; True when the venue accepted it (or said no change)."""
+        margin = operation is WriteOperation.MARGIN_TYPE
+        purpose = DispatchPurpose.SETTING_MARGIN if margin else DispatchPurpose.SETTING_LEVERAGE
+        request = SettingRequest(
+            scope=target.scope,
+            key=target.key,
+            dispatch_key=DispatchKey(target.intent_id, purpose, 0, 0),
+            leverage=None if margin else leverage,
+            margin_type=MarginType.ISOLATED if margin else None,
+        )
+        envelope = replace(
+            target.envelope,
+            effect=GateEffect.SETTING,
+            target_leverage=None if margin else leverage,
+            margin_type=MarginMode.ISOLATED if margin else None,
+            declared_stop=None,
+            worst_entry_price=None,
+        )
+        report = await self._writer.submit_system(
+            request,
+            family=target.family,
+            envelope=envelope,
+            origin=envelope.origin,
+            trade_id=None,
+            safety_exit=False,
+            deadline_ns=self._deadline(),
+        )
+        code = _exchange_code(report)
+        self._audit.record(
+            SettingAuditEntry(
+                target.key,
+                operation,
+                None if margin else leverage,
+                MarginType.ISOLATED if margin else None,
+                report.status,
+                code,
+            )
+        )
+        if report.status is not SystemStatus.RECORDED or report.result is None:
+            return report.status is SystemStatus.DUPLICATE
+        outcome = report.result.outcome
+        return outcome.outcome_class is OutcomeClass.ACCEPTED or code in NO_CHANGE_CODES
+
+    async def _read_back(
+        self, target: SettingTarget, leverage: int, writes: tuple[WriteOperation, ...]
+    ) -> SettingsOutcome:
+        config = await self._config(target.key)
+        if config is None:
+            return SettingsOutcome(
+                SettingsVerdict.NOT_SENT, RiskCode.STATE_NOT_RESTORED, None, writes
+            )
+        if config.margin_type is not MarginType.ISOLATED:
+            return SettingsOutcome(
+                SettingsVerdict.NOT_SENT,
+                RiskCode.ACCOUNT_MODE_UNSUPPORTED,
+                config.leverage,
+                writes,
+            )
+        if config.leverage != leverage:
+            return SettingsOutcome(
+                SettingsVerdict.NOT_SENT, RiskCode.LIMIT_LEVERAGE, config.leverage, writes
+            )
+        return SettingsOutcome(SettingsVerdict.READY, None, leverage, writes)
+
+
+def _exchange_code(report: SystemReport) -> int | None:
+    result = report.result
+    if result is None:
+        return None
+    code = result.outcome.exchange_code
+    return code if type(code) is int else None
+
+
+__all__ = (
+    "NO_CHANGE_CODES",
+    "SettingAudit",
+    "SettingAuditEntry",
+    "SettingCheck",
+    "SettingTarget",
+    "SettingsError",
+    "SettingsOutcome",
+    "SettingsVerdict",
+    "SettingsWriter",
+)

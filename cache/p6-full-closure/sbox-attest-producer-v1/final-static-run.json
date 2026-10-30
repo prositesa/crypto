@@ -1,0 +1,54 @@
+[
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "src/trader_safebox/gate/attest.py",
+      "src/trader_safebox/attestd/sbox_client.py",
+      "tests/safebox/gate/test_attest.py",
+      "tests/safebox/attestd/test_sbox_client.py"
+    ],
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_safebox/gate/attest.py",
+      "src/trader_safebox/attestd/sbox_client.py",
+      "tests/safebox/gate/test_attest.py",
+      "tests/safebox/attestd/test_sbox_client.py"
+    ],
+    "exit_code": 0,
+    "stdout": "4 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+      "--follow-imports=silent",
+      "--strict",
+      "src/trader_safebox/gate/attest.py",
+      "src/trader_safebox/attestd/sbox_client.py",
+      "tests/safebox/gate/test_attest.py",
+      "tests/safebox/attestd/test_sbox_client.py"
+    ],
+    "exit_code": 0,
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+]

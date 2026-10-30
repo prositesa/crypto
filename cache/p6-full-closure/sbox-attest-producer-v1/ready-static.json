@@ -1,0 +1,290 @@
+{
+  "api": {
+    "begin": [
+      "op=begin",
+      "call_id",
+      "frame_bytes",
+      "frame_sha256"
+    ],
+    "charter_reply": [
+      "type=charter.core",
+      "format=1",
+      "approval_sha256",
+      "core_bytes",
+      "core_sha256",
+      "core_b64"
+    ],
+    "charter_request": [
+      "op=get",
+      "format=1",
+      "approval_sha256"
+    ],
+    "chunk": [
+      "op=chunk",
+      "call_id",
+      "frame_bytes",
+      "frame_sha256",
+      "offset",
+      "data_b64"
+    ],
+    "client": "SboxClient(trusted_release:Path,clock:Clock,*,peer_auth:uid|key); async submit(frame)->True only after exact durable ACK; async charter_core()->verified bytes",
+    "committed_ack": [
+      "type=attest.ack",
+      "format=1",
+      "call_id",
+      "episode_id",
+      "provider_id",
+      "call_kind",
+      "role",
+      "model",
+      "cli_version",
+      "answer_sha256",
+      "frame_bytes",
+      "frame_sha256",
+      "recv_ns",
+      "approval_sha256"
+    ],
+    "hello": {
+      "reply": [
+        "type=attest.hello",
+        "format=1",
+        "approval_sha256",
+        "transfer=chunks-v1",
+        "chunk_bytes=32768",
+        "max_call_bytes=MAX_CALL_BYTES"
+      ],
+      "request": [
+        "op=hello",
+        "format=1",
+        "approval_sha256",
+        "transfer=chunks-v1"
+      ]
+    },
+    "outer": "uint32BE length + canonical compact sorted ensure_ascii {payload,v:1,verb}; 1..65536 bytes; SI5 1000ms frame deadline, 2 connections",
+    "progress_not_success": [
+      "type=attest.progress",
+      "format=1",
+      "call_id",
+      "frame_bytes",
+      "frame_sha256",
+      "next_offset"
+    ],
+    "receiver": "Receiver(store,*,charter:CharterSource|None).handlers() -> existing SI5 Mapping[str,TableHandler]; CharterSource.read_core()->actual stored bytes",
+    "refusal": [
+      "type=attest.refused",
+      "format=1",
+      "code=closed constant"
+    ],
+    "store": "AttestStore(existing_sbox_db:Path,*,clock:Clock,approval:ApprovalKeyProducer|None); lookup(call_id); record(canonical_full_frame,*,approval_sha256); close()"
+  },
+  "ast": {
+    "imports": {
+      "src/trader_safebox/attestd/sbox_client.py": [
+        "__future__",
+        "asyncio",
+        "base64",
+        "json",
+        "os",
+        "pathlib",
+        "socket",
+        "stat",
+        "struct",
+        "trader_safebox",
+        "typing"
+      ],
+      "src/trader_safebox/gate/attest.py": [
+        "__future__",
+        "base64",
+        "binascii",
+        "collections",
+        "dataclasses",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "re",
+        "sqlite3",
+        "stat",
+        "threading",
+        "trader_safebox",
+        "types",
+        "typing",
+        "weakref"
+      ],
+      "tests/safebox/attestd/test_sbox_client.py": [
+        "__future__",
+        "asyncio",
+        "collections",
+        "contextlib",
+        "dataclasses",
+        "json",
+        "os",
+        "pathlib",
+        "pytest",
+        "socket",
+        "tests",
+        "trader_safebox",
+        "typing"
+      ],
+      "tests/safebox/gate/test_attest.py": [
+        "__future__",
+        "base64",
+        "collections",
+        "contextlib",
+        "dataclasses",
+        "os",
+        "pathlib",
+        "pytest",
+        "socket",
+        "sqlite3",
+        "tests",
+        "trader_safebox",
+        "typing"
+      ]
+    },
+    "parsed_files": 4,
+    "reserved_request_parameter": false,
+    "tests": {
+      "tests/safebox/attestd/test_sbox_client.py": {
+        "literal_expanded_cases": 23,
+        "selectors": [
+          "test_actual_chunk_pair_commit_and_closed_ack",
+          "test_ack_drop_is_unknown_then_retry_recovers_first_durable_row",
+          "test_identity_digest_type_or_extra_ack_field_never_success",
+          "test_last_progress_is_not_a_durable_ack",
+          "test_actual_pair_charter_bytes_hash_and_missing_si7_owner",
+          "test_charter_digest_mismatch_never_reaches_prompt",
+          "test_native_wrong_sbox_uid_is_refused_before_any_bytes",
+          "test_pa2_missing_real_key_owner_holds_before_identity_or_socket_bytes",
+          "test_generic_si5_reply_decoder_is_strict",
+          "test_codec_matches_exact_existing_si5_v1_outer_literal"
+        ],
+        "test_functions": 10
+      },
+      "tests/safebox/gate/test_attest.py": {
+        "literal_expanded_cases": 31,
+        "selectors": [
+          "test_actual_approval_public_fingerprint_matches_export_spki",
+          "test_missing_database_is_never_initialised",
+          "test_empty_or_corrupt_existing_file_is_preserved_never_initialised",
+          "test_unsafe_database_entry_is_refused",
+          "test_missing_approval_pair_never_created",
+          "test_commit_reopen_idempotency_own_recv_clock",
+          "test_conflicting_call_id_cannot_change_first_bytes_or_timestamp",
+          "test_failed_commit_rolls_back_and_emits_no_stored_evidence",
+          "test_approval_mismatch_precedes_any_row",
+          "test_invalid_full_frame_is_not_stored",
+          "test_large_escaped_answer_chunks_and_only_final_commit_ack",
+          "test_partial_wrong_order_chunk_never_acks",
+          "test_complete_chunk_bad_whole_hash_never_commits",
+          "test_recv_clock_is_sampled_only_after_complete_transfer",
+          "test_dropped_ack_begin_retry_returns_original_committed_identity",
+          "test_disconnected_partial_transfers_do_not_exhaust_two_lease_state",
+          "test_hello_fingerprint_mismatch_refuses_before_begin",
+          "test_actual_approval_owner_loss_on_live_lease_refuses_before_begin",
+          "test_charter_missing_owner_is_held_and_exact_stored_bytes_fit_frame",
+          "test_closed_hello_rejects_caller_trust_fields"
+        ],
+        "test_functions": 20
+      }
+    },
+    "tw2_import_allowlist_checked_from_frozen_source": true
+  },
+  "bounded_state": "One upload/actual lease, MAX_CALL_BYTES, canonical base64 chunks32768, exact offset/size/wholehash, <=2 weak leases; closed leases pruned before each admitted handler and GC releases weak state. No EOF/progress/partial ACK success. No automatic retry on ACK drop: caller repeats same frame, receiver returns existing committed ACK.",
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "src/trader_safebox/gate/attest.py",
+        "src/trader_safebox/attestd/sbox_client.py",
+        "tests/safebox/gate/test_attest.py",
+        "tests/safebox/attestd/test_sbox_client.py"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "src/trader_safebox/gate/attest.py",
+        "src/trader_safebox/attestd/sbox_client.py",
+        "tests/safebox/gate/test_attest.py",
+        "tests/safebox/attestd/test_sbox_client.py"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "4 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mypy",
+        "--follow-imports=silent",
+        "--strict",
+        "src/trader_safebox/gate/attest.py",
+        "src/trader_safebox/attestd/sbox_client.py",
+        "tests/safebox/gate/test_attest.py",
+        "tests/safebox/attestd/test_sbox_client.py"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "Success: no issues found in 4 source files\n"
+    }
+  ],
+  "claim": "f8dba2cff",
+  "custody": "Client revalidates actual installed interpreter/package/archive/receipt via runtime.release_identity, reads protected root0444 public approval metadata, fixed RO mount leaf1010:1010/0755 with rootprotected ancestors, fixed endpoint1010/0666 singlelink; native uid1010 before ANY hello bytes; pid0 allowed across PID namespaces; no actual target P0 acceptance inferred",
+  "durability": "Existing named sbox.db only mode=rw + actual SQLite header; own0700 parent/regular owned singlelink/no group-other write; own attest_v1 exact schema; WAL FULL checked each read/write; immutable first call_id; receiver UTC recv_ns only after complete validated frame; COMMIT before ACK; original recv_ns for exact retry; conflicts refused",
+  "effective_scope": "SI6A producer/client SI4 existing approval key; SI5 actual table extension; SI7 stored charter remains its owner; no authority.register or permission expansion",
+  "files_sha256": {
+    "src/trader_safebox/attestd/sbox_client.py": "1f93d043416add4de724273ee3cb7ac2479ba7044ecfdbd137d39e2c127e1f9c",
+    "src/trader_safebox/gate/attest.py": "595954a6c91393c7af5f3b334edda9ddd4054639101c8d51bf602ced06c81024",
+    "tests/safebox/attestd/test_sbox_client.py": "0294ad31567d72736ef78f158b12981a91faaec89dcb146b3b086df53c32ad94",
+    "tests/safebox/gate/test_attest.py": "b0f310e14fe71250210cb4dad09e40c758531221ca7eec83f6047ffe136efc85"
+  },
+  "frozen_startup_observed_sha256_no_edits": {
+    "src/trader_safebox/attestd/__main__.py": "09d9c8364a405b2c91ae0f1a04cae9342043ddb5e3a5a6e3ed35ffc07da67e41",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346"
+  },
+  "historical_static_repairs": [
+    "initial draft Ruff style findings repaired with no policy edits",
+    "initial test keyword-only AttestFrame constructor/type-only export errors repaired",
+    "own-recv-clock loop variable possibly-undefined fixed explicitly; original static command results retained in conversation, no native failure overwritten"
+  ],
+  "native_tests": "NOT_RUN_BY_THIS_WORKER; ROOT executes new scopes with source identity frozen. Test fixtures use isolated actual SI4 vault+SQLite; paired positive test bypasses ONLY install/custody/auth via explicit synthetic _open/role leases, not ACK/commit verification. WrongUID test uses actual native uid1000 server and proves zero requestbytes. No target/root/credentials/provider acceptance claim.",
+  "plan_sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+  "remaining": [
+    "ROOT integrate actual SI5 table dispatch/AcceptedConnection and factory registration on existing Seams.attest_handlers; no Claude5 source edited",
+    "Genuine SI7 stored charter producer absent: None remains CHARTER_UNAVAILABLE, no fabricated charter/human act",
+    "Actual IMAGE PA mode/P0 target acceptance and fixed RO link/attest owner/mode provisioning remain required; PA2 actual key owner absent -> explicit HELD before metadata/socket I/O, no fallback",
+    "ROOT full runtime factory still requires authoritative account binding producer and trusted local attestation/helper-cleanup time budgets; default __main__ still HELD78",
+    "SI5 bound-state/genesis initialization remains its existing startup responsibility; attest_v1 evidence table does not register authority, consume call_ids, or implement registration policy",
+    "Actual approval-mismatch SECURITY_EVENT/SI freeze integration belongs to SI5 composition; mismatch already refuses before any row/ACK",
+    "ROOT grants/MANIFEST/import checks, Linux native new controls, integrated review/gates/target/release/deploy/wholephase acceptance remain open"
+  ],
+  "si5_source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_cdbf6774-8c9-2",
+  "si5_source_sha256": {
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2",
+    "src/trader_safebox/gate/admission.py": "5bf7be1ff6deddccad50c03775326ccad2b9e8c6cbb8be6935030c9b938ac539",
+    "src/trader_safebox/gate/conn.py": "6863a614b9bcc6e6d8d52df80da4a292e0c7ebdfe60ea199088bd1e364d4d7d6",
+    "src/trader_safebox/gate/peerauth.py": "6cf092f7e4fa00f03f5d60c9562a5c2224ab1018f530714f838e9d46e6056d11",
+    "src/trader_safebox/gate/rootsock.py": "f0e6779de131316ae9adfc27c09b71f5d6a9dfd5d62badf0df24d931ed98d0fc",
+    "src/trader_safebox/sbx.py": "32c2b5e6d571509dfc6bdd3104ec0782bb6495e353db32794e2636755c56a484"
+  },
+  "status": "SCOPED_STATIC_READY_NATIVE_UNRUN_FULL_STARTUP_OPEN",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

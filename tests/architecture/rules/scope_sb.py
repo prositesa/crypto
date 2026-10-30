@@ -802,3 +802,22 @@ def pinned_safe_box_gate_stream_grants(
         and grant.rule == "SCOPE-STREAM"
         and (grant.path, grant.rule, grant.detail) in PINNED_SB_GATE_STREAM
     )
+
+
+PINNED_SB_CONSENT_STREAM: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
+)
+"""SI7 local SQLite mutation vocabulary; no exchange operation."""
+
+
+def pinned_safe_box_consent_stream_grants(
+    table: tuple[Grant, ...] | None = None,
+) -> tuple[Grant, ...]:
+    """Only the identity-owned SI7 local SQL row may exempt its exact finding."""
+    rows = SB_GRANTS if table is None else table
+    return tuple(
+        grant
+        for grant in rows
+        if any(grant is owned for owned in SB_GRANTS)
+        and (grant.path, grant.rule, grant.detail) in PINNED_SB_CONSENT_STREAM
+    )

@@ -57,12 +57,14 @@ from tests.architecture.rules.scope_kr import (
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     SB_PACKAGES,
     SB_PLAN,
+    pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
@@ -351,11 +353,15 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    )
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -1090,7 +1096,11 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
-    safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+    safe_box = (
+        pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
+    )
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -3177,3 +3187,58 @@ def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) ->
         script += '\nother = "LISTENKEY_EXPIRE"\n'
     with pytest.raises(AssertionError):
         _assert_e10_sim_expiry_data_context(exchange, script)
+
+
+def _assert_si7_local_sql_context(source: str) -> None:
+    tree = ast.parse(source)
+    literals = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value == "DELETE"]
+    assert len(literals) == 1
+    owner = next(
+        n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "LedgerTransaction"
+    )
+    method = next(n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == "change")
+    expected = ast.dump(
+        ast.parse(
+            'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}', mode="eval"
+        ).body
+    )
+    comparisons = [
+        n for n in ast.walk(method) if isinstance(n, ast.Compare) and ast.dump(n) == expected
+    ]
+    assert len(comparisons) == 1
+    assert any(n is literals[0] for n in ast.walk(comparisons[0]))
+
+
+def test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator() -> None:
+    owned = pinned_safe_box_consent_stream_grants()
+    assert len(owned) == 1
+    row = owned[0]
+    assert (row.path, row.rule, row.detail) == PINNED_SB_CONSENT_STREAM[0]
+    copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+    assert copied == row
+    assert copied is not row
+    assert pinned_safe_box_consent_stream_grants((copied,)) == ()
+    assert pinned_safe_box_consent_stream_grants((row,)) == (row,)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / row.path.removeprefix("src/")).read_text(encoding="utf-8")
+    )
+
+
+@pytest.mark.parametrize("fault", ["extra", "other_context", "reversed_guard", "moved_method"])
+def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> None:
+    source = (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    expression = 'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}'
+    assert expression in source
+    if fault == "extra":
+        changed = source + '\n_extra = "DELETE"\n'
+    elif fault == "other_context":
+        changed = (
+            source.replace('"UPDATE", "DELETE"', '"UPDATE", "SELECT"') + '\n_extra = "DELETE"\n'
+        )
+    elif fault == "reversed_guard":
+        changed = source.replace(expression, expression.replace("not in", "in"))
+    else:
+        changed = source.replace("def change(", "def other(")
+    assert changed != source
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_si7_local_sql_context(changed)

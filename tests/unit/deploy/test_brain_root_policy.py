@@ -12,6 +12,7 @@ import stat
 import sys
 import tempfile
 from pathlib import Path
+from typing import Self
 
 import pytest
 from deploy.router import brain_root_policy as policy
@@ -354,6 +355,85 @@ def test_unpinned_profiles_are_not_enumerated_as_installed(
     )
     _receipt(release, table)
     assert policy.RootPolicy.from_paths(release).installed_providers() == ()
+
+
+def test_tree_file_own_read_allows_access_time_update(tmp_path: Path) -> None:
+    # This is the descriptor/hash leaf, using a real tester-owned file, not root admission.
+    path = tmp_path / "immutable-tree-file"
+    payload = b"frozen CLI tree fixture\n"
+    path.write_bytes(payload)
+    path.chmod(0o444)
+    original = path.lstat()
+    os.utime(path, ns=(0, original.st_mtime_ns))
+    staged = path.lstat()
+    assert staged.st_atime_ns == 0
+    assert staged.st_mtime_ns == original.st_mtime_ns
+    assert stat.S_IMODE(staged.st_mode) == 0o444
+    assert staged.st_uid == os.geteuid()
+
+    measured = policy._tree_file(path)
+
+    assert measured == (len(payload), hashlib.sha256(payload).hexdigest())
+    after = path.lstat()
+    assert after.st_mtime_ns == staged.st_mtime_ns
+    assert after.st_mode == staged.st_mode
+    assert after.st_uid == staged.st_uid
+
+
+@pytest.mark.parametrize("mutation", ["content", "metadata"])
+def test_tree_file_mutation_during_actual_read_still_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+) -> None:
+    path = tmp_path / "changing-tree-file"
+    path.write_bytes(b"initial CLI fixture\n")
+    path.chmod(0o444)
+    before = path.lstat()
+    fdopen = os.fdopen
+    mutated = False
+
+    def reader(descriptor: int, mode: str, *, closefd: bool) -> object:
+        details = os.fstat(descriptor)
+        if (details.st_dev, details.st_ino) != (before.st_dev, before.st_ino):
+            return fdopen(descriptor, mode, closefd=closefd)
+        assert mode == "rb"
+        stream = fdopen(descriptor, "rb", closefd=closefd)
+
+        class MutatingReader:
+            def __enter__(self) -> Self:
+                return self
+
+            def __exit__(self, *_args: object) -> None:
+                stream.close()
+
+            def read(self, count: int) -> bytes:
+                nonlocal mutated
+                data = stream.read(count)
+                if data and not mutated:
+                    mutated = True
+                    if mutation == "content":
+                        path.chmod(0o644)
+                        with path.open("ab") as writer:
+                            writer.write(b"actual appended mutation\n")
+                        path.chmod(0o444)
+                    else:
+                        path.chmod(0o400)
+                return data
+
+        return MutatingReader()
+
+    monkeypatch.setattr(os, "fdopen", reader)
+    with pytest.raises(helper.HelperError, match=r"^CLI file changed$"):
+        policy._tree_file(path)
+    assert mutated is True
+    after = path.lstat()
+    assert after.st_ino == before.st_ino
+    assert after.st_uid == before.st_uid
+    if mutation == "content":
+        assert after.st_size > before.st_size
+        assert after.st_mode == before.st_mode
+    else:
+        assert stat.S_IMODE(after.st_mode) == 0o400
+        assert after.st_size == before.st_size
 
 
 def _native_policy_tree(root: Path) -> tuple[Path, Path]:

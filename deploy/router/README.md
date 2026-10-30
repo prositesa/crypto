@@ -340,3 +340,9 @@ and sign-in TTL are unchanged. The local 600s plan versus current CALL path
 ceiling of 300s remains explicit unqualified scope debt. Policy DATA alone
 supplies no charter, account binding, attestation ACK or READY. Actual model
 selection/helper readiness and RuntimeInputs composition remain required.
+
+## Installed provider projection
+
+IMAGE `brain_startup_coordinator.coordinate(release, selections)` requires explicit trusted model selections, actual VERSION/tree observations, the current verified release and the fixed writable shared mount `/run/trader-brain-installed`. It atomically publishes canonical `providers.json` as root:root 0444. Core `brain_installation.installed_specs(clock, max_age_ms=...)` requires the exact read-only mount, root file custody, freshness, actual matching kernel boot and time namespace. It changes only observed tree pins of supported specifications. The socket-only `/run/trader-brain` stays separate.
+
+The RouterOS mount, P0 mapping/time namespace, actual model-selection producer and startup ordering/callers remain unqualified integration requirements. Packaged modules alone do not activate providers. The current closed build context has 17 router files plus four pinned ARM wheels, the SafeBox lock and inventory (23 files total).

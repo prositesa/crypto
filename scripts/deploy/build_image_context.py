@@ -47,6 +47,7 @@ ROUTER_FILES: Final = (
     "brain_runtime_policy.py",
     "brain_spawn_helper.py",
     "brain_startup.py",
+    "brain_startup_coordinator.py",
     "entrypoint.sh",
     "health.sh",
     "profile.sh",

@@ -84,6 +84,12 @@ class AccountBindingPort(Protocol):
 
     async def for_call(self, call: BoundCall) -> AccountBinding: ...
 
+    async def revalidate(
+        self, binding: AccountBinding, profile: LaunchProfile, *, call: BoundCall | None = None
+    ) -> AccountBinding:
+        """Re-read with a still-fresh cached native proof; no helper CLOCK RPC."""
+        ...
+
 
 async def _writable(descriptor: int) -> None:
     loop = asyncio.get_running_loop()

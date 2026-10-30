@@ -1,0 +1,83 @@
+{
+  "head": "8a783df647604512daefe565ea9b6e6fd506400a",
+  "archive_sha256": "7a463c598cc75c2012ed2f80a48bdf679afecf08dfe57b9998f8934a946404b4",
+  "file_count": 1650,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? deploy/router/brain_release.py\n?? src/trader_safebox/attestd/export.py\n?? src/trader_safebox/attestd/helper_client.py\n?? tests/safebox/attestd/test_export.py\n?? tests/unit/deploy/test_brain_release.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-R10-FIRST-8a78",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain/test_specs.py::test_the_authoritative_decider_profile_bytes_are_pinned",
+    "tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+    "tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r10\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-R10-FIRST-8a78",
+    "--",
+    "tests/safebox/attestd/test_spawn_profile.py",
+    "tests/unit/brain/test_specs.py::test_the_authoritative_decider_profile_bytes_are_pinned",
+    "tests/unit/brain/test_specs.py::test_every_b5_execution_field_is_an_exact_subset_of_the_frozen_profile",
+    "tests/unit/brain/test_specs.py::test_the_canonical_execution_subset_is_pinned_independently",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 30.127752400003374,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-R10-FIRST-8a78",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T04:29:46.326154+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 87708,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.4,
+        "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}",
+        "files": 1650,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 180
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "fd278f2df56f175f93ce7e09cb10ec430e7096484100f391063d5cdda5a9de75"
+}

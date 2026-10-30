@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_export.py tests/unit/deploy/test_brain_release.py tests/safebox/frozen/test_boundary.py
+..........................F............................................. [ 86%]
+...........                                                              [100%]
+=================================== FAILURES ===================================
+_____________ test_exact_publisher_uses_sf1_and_keeps_source_bytes _____________
+
+world = World(directory=PosixPath('/scratch/basetemp/test_exact_publisher_uses_sf1_0/owner'), keys=***, clock=<tests.safebox.vault.writer_support.ManualClock object at 0x7be1f9bb5e50>, vault=<FileVault>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7be1f858c640>
+tmp_path = PosixPath('/scratch/basetemp/test_exact_publisher_uses_sf1_0')
+
+    def test_exact_publisher_uses_sf1_and_keeps_source_bytes(
+        world: World, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        result = signed(world, monkeypatch)
+        events: list[str] = []
+>       outcomes = owner.publish_export(tmp_path, result, nonce="a" * 32, security_event=events.append)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/safebox/attestd/test_export.py:183: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+folder = PosixPath('/scratch/basetemp/test_exact_publisher_uses_sf1_0')
+export = SignedExport(archive=b'src/trader_safebox/attestd/data/deciders.toml\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x...cHURo=\n-----END PUBLIC KEY-----\n', fingerprint=b'06e3fd8fda29bb60ab59557de61edb0aecdb231134be30e75b455f8e1b792fa9\n')
+nonce = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+security_event = <built-in method append of list object at 0x7be1f8548300>
+
+    def publish_export(
+        folder: Path,
+        export: SignedExport,
+        *,
+        nonce: str,
+        security_event: Callable[[str], None],
+    ) -> tuple[WriteOutcome, ...]:
+        """Publish bounded files via retained SF1 WRITE; never erase failed temporaries.
+    
+        The real supervisor must serialize its exports. Partial publication remains
+        a refusal for readers, and FsioWriteError retains exact durability truth.
+        The caller owns the sbox-only writable mount and its post-confirmation policy.
+        """
+        if type(export) is not SignedExport or re.fullmatch(r"[0-9a-f]{32}", nonce) is None:
+            raise ExportError(_REFUSED)
+        outcomes: list[WriteOutcome] = []
+        for name, content in export.files():
+            policy = WritePolicy(
+                re.compile(re.escape(name)),
+                re.compile(r"\.export-[0-9a-f]{32}-[A-Za-z_.]+"),
+                MAX_ARCHIVE_BYTES if name == "release.tar" else MAX_MANIFEST_BYTES,
+                0o644,
+            )
+            outcome = write_atomic(
+                folder,
+                name,
+                content,
+                policy=policy,
+                temp_name=f".export-{nonce}-{name}",
+                security_event=security_event,
+            )
+            if outcome is None or outcome.published is not True or not outcome.directory_synced:
+>               raise ExportError(_REFUSED)
+E               trader_safebox.attestd.export.ExportError: SAFEBOX_EXPORT_REFUSED
+
+src/trader_safebox/attestd/export.py:416: ExportError
+=========================== short test summary info ============================
+FAILED tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes
+1 failed, 82 passed in 3.43s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:31:25.941869+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82924, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1654, \"directories\": 165, \"skipped\": 0}", "files": 1654, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 5.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 82}, "deselected": 0, "failures": [{"id": "tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes", "kind": "failed", "fingerprint": "e31c60f0ce0826f583c1235865c64b4546376fb50b1b617d02606e85a5fe4d44", "lines": ["E               trader_safebox.attestd.export.ExportError: SAFEBOX_EXPORT_REFUSED"]}], "skips": {}}}}}

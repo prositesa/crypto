@@ -1,0 +1,99 @@
+{
+  "head": "7f99a1343ac532945f10077daf75bcc57c9e068f",
+  "archive_sha256": "bb51684a6827809e3de6d07e4cab0b2a4a43f8781337203887084aa3cc5b9430",
+  "file_count": 1647,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-HELPER-FIRST-7f99",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_root_policy.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-HELPER-FIRST-7f99",
+    "--",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_root_policy.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 26.731790099991485,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-HELPER-FIRST-7f99",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+      "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]"
+    ],
+    "started_utc": "2026-10-30T04:39:29.413401+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 76632,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.0,
+        "tail": "{\"files\": 1647, \"directories\": 165, \"skipped\": 0}",
+        "files": 1647,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.3,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 2,
+            "passed": 100
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+              "kind": "failed",
+              "fingerprint": "a5409a115be3e19a8a606b0a3ea2ee7424c2dca9f2dcfacb5135e486bb559fd7",
+              "lines": [
+                "E       TypeError: int() can't convert non-string with explicit base"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]",
+              "kind": "failed",
+              "fingerprint": "d587a9afe954d4ad7d9965815fdf793dad9183e41509c8eb5c5c9f4d10942c7f",
+              "lines": [
+                "E           deploy.router.brain_spawn_helper.HelperError: invalid raw waitpid status"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "95eb97d29b838b9e4af93387020a7f22e540919bead6464adda97f3f3fe94d12"
+}

@@ -1,0 +1,78 @@
+complex-structure: `_receive_first` is too complex (13 > 12)
+   --> src\trader_harness\supervisor\attest_client.py:657:11
+    |
+657 | async def _receive_first(
+    |           ^^^^^^^^^^^^^^
+658 |     writer: asyncio.StreamWriter, seconds: float
+659 | ) -> tuple[bytes, list[int], int]:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_attest_transport.py:163:101
+    |
+163 | @pytest.mark.parametrize("kind", [RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION])
+    |                                                                                                     ^^
+164 | def test_null_episode_and_probe_flag_stay_explicit_in_the_call_payload(kind: RunKind) -> None:
+165 |     native = call_request() if kind is RunKind.FORECASTER else probe_request()
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_attest_transport.py:260:32
+    |
+258 |                 await task
+259 |             assert len(received) == 1
+260 |             with pytest.raises(OSError):
+    |                                ^^^^^^^
+261 |                 os.fstat(received[0])
+262 |         finally:
+    |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\brain\test_invocation_session.py:76:101
+   |
+76 | @pytest.mark.parametrize("kind", [InvocationKind.FORECASTER, InvocationKind.PROBE, InvocationKind.BULL])
+   |                                                                                                     ^^^^
+77 | def test_adapter_keeps_original_request_schema_and_explicit_kind_without_aliases(
+78 |     kind: InvocationKind,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\brain\test_invocation_session.py:97:101
+   |
+97 | @pytest.mark.parametrize("kind", [RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION])
+   |                                                                                                     ^^
+98 | def test_null_episode_output_and_bound_refusal_roundtrip_only_for_nondiscussion_kind(
+99 |     kind: RunKind,
+   |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_invocation_session.py:136:101
+    |
+136 | @pytest.mark.parametrize("reason", [BrainReason.CANCELLED, BrainReason.TIMEOUT, BrainReason.SLOT_BUSY])
+    |                                                                                                     ^^^
+137 | def test_local_abstain_uses_actual_clock_and_keeps_process_and_usage_facts_unknown(
+138 |     reason: BrainReason,
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\brain\test_invocation_session.py:143:101
+    |
+141 |     started = (clock.now_utc_ns(), clock.monotonic_ns())
+142 |     clock.advance_ns(2_000_000)
+143 |     result = refusal_result(invocation(), hello(), AdmissionRefusal(reason, "local_refusal"), clock, started)
+    |                                                                                                     ^^^^^^^^^
+144 |     assert result.outcome is CallOutcome.ABSTAIN
+145 |     assert result.reason is reason
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\brain\test_invocation_session.py:160:101
+    |
+160 | @pytest.mark.parametrize("field", ["core_frame_timeout_ms", "attest_exchange_timeout_ms", "cancel_timeout_ms", "control_queue_size"])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+161 | @pytest.mark.parametrize("value", [0, -1, True])
+162 | def test_transport_requires_explicit_native_positive_bounds(field: str, value: int) -> None:
+    |
+
+Found 8 errors.
+

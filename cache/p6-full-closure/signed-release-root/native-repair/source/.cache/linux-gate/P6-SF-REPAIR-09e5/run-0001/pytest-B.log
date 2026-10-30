@@ -1,0 +1,123 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes tests/safebox/attestd/test_export.py::test_failed_publisher_stops_before_statement_marker_and_retains_partial_bytes tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256 tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_________ test_the_safe_box_adds_exactly_its_pinned_restricted_grants __________
+
+    def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
+        """The restricted rows SB_GRANTS adds (by identity against every earlier table) are exactly
+        PINNED_SB_RESTRICTED, in order: none after SI0 (types and codecs only)."""
+        earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS
+        added = new_restricted_grants(earlier, SB_GRANTS)
+>       assert PINNED_SB_RESTRICTED == (
+            ("src/trader_safebox/vault/entry_payload.py", "SCOPE-CRED", "imports cryptography"),
+            ("src/trader_safebox/vault/envelope.py", "SCOPE-CRED", "imports cryptography"),
+            ("src/trader_safebox/vault/subkeys.py", "SCOPE-CRED", "imports cryptography"),
+            ("src/trader_safebox/vault/vault.py", "SCOPE-LATER", "class Vault"),
+            ("src/trader_safebox/vault/keys.py", "SCOPE-CRED", "imports cryptography"),
+            ("src/trader_safebox/vault/intake.py", "SCOPE-CRED", "imports cryptography"),
+            ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+            ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+            ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+            ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+            ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+            ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+            ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+            ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+        )
+E       assert (('src/trader_safebox/vault/entry_payload.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/envelope.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/subkeys.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/vault.py', 'SCOPE-LATER', 'class Vault'), ('src/trader_safebox/vault/keys.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/intake.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'DELETE'"), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'PUT'"), ('src/trader_safebox/sign/bybit.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/auth/v1/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/history/v3/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/auth/v1'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/history/v3'"), ('src/trader_safebox/attestd/export.py', 'SCOPE-CRED', 'imports cryptography')) == (('src/trader_safebox/vault/entry_payload.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/envelope.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/subkeys.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/vault.py', 'SCOPE-LATER', 'class Vault'), ('src/trader_safebox/vault/keys.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/intake.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'DELETE'"), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader_safebox/sign/__init__.py', 'SCOPE-STREAM', "literal 'PUT'"), ('src/trader_safebox/sign/bybit.py', 'SCOPE-STREAM', "literal 'POST'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/derivatives/api/v3/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/auth/v1/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/history/v3/'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/auth/v1'"), ('src/trader_safebox/sign/kraken.py', 'SCOPE-STREAM', "literal '/api/history/v3'"))
+E         
+E         Left contains one more item: ('src/trader_safebox/attestd/export.py', 'SCOPE-CRED', 'imports cryptography')
+E         
+E         Full diff:
+E           (
+E               (
+E                   'src/trader_safebox/vault/entry_payload.py',
+E                   'SCOPE-CRED',
+E                   'imports cryptography',
+E               ),
+E               (
+E                   'src/trader_safebox/vault/envelope.py',
+E                   'SCOPE-CRED',
+E                   'imports cryptography',
+E               ),
+E               (
+E                   'src/trader_safebox/vault/subkeys.py',
+E                   'SCOPE-CRED',
+E                   'imports cryptography',
+E               ),
+E               (
+E                   'src/trader_safebox/vault/vault.py',
+E                   'SCOPE-LATER',
+E                   'class Vault',
+E               ),
+E               (
+E                   'src/trader_safebox/vault/keys.py',
+E                   'SCOPE-CRED',
+E                   'imports cryptography',
+E               ),
+E               (
+E                   'src/trader_safebox/vault/intake.py',
+E                   'SCOPE-CRED',
+E                   'imports cryptography',
+E               ),
+E               (
+E                   'src/trader_safebox/sign/__init__.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'DELETE'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/__init__.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'POST'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/__init__.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'PUT'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/bybit.py',
+E                   'SCOPE-STREAM',
+E                   "literal 'POST'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/kraken.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/derivatives/api/v3/'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/kraken.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/api/auth/v1/'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/kraken.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/api/history/v3/'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/kraken.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/api/auth/v1'",
+E               ),
+E               (
+E                   'src/trader_safebox/sign/kraken.py',
+E                   'SCOPE-STREAM',
+E                   "literal '/api/history/v3'",
+E               ),
+E         +     (
+E         +         'src/trader_safebox/attestd/export.py',
+E         +         'SCOPE-CRED',
+E         +         'imports cryptography',
+E         +     ),
+E           )
+
+tests/architecture/test_tripwires.py:743: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants
+1 failed, 4 passed in 0.84s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:38:02.150912+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 82516, "steps": {"snapshot": {"exit": 0, "seconds": 18.9, "tail": "{\"files\": 1654, \"directories\": 165, \"skipped\": 0}", "files": 1654, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants", "kind": "failed", "fingerprint": "7934e9df207a81d6d6f5dbf563f0ac9e3c3ad70ed9c90191fddd221648d251d9", "lines": ["E       assert (('src/trader_safebox/vault/entry_payload.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/envelope.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/subkeys.py', 'SCOPE-CRED', 'imports cryptography'), ('src/trader_safebox/vault/vault.py', 'SCOPE-LATER', 'class Vault'), ('src/trader_safebox/vault/keys.py', 'SCOPE-CRED', 'imports cryptograph", "E", "E         Left contains one more item: ('src/trader_safebox/attestd/export.py', 'SCOPE-CRED', 'imports cryptography')", "E", "E         Full diff:", "E           (", "E               (", "E                   'src/trader_safebox/vault/entry_payload.py',", "E                   'SCOPE-CRED',", "E                   'imports cryptography',", "E               ),", "E               (", "E                   'src/trader_safebox/vault/envelope.py',", "E                   'SCOPE-CRED',", "E                   'imports cryptography',", "E               ),", "E               (", "E                   'src/trader_safebox/vault/subkeys.py',", "E                   'SCOPE-CRED',", "E                   'imports cryptography',", "E               ),", "E               (", "E                   'src/trader_safebox/vault/vault.py',", "E                   'SCOPE-LATER',", "E                   'class Vault',", "E               ),", "E               (", "E                   'src/trader_safebox/vault/keys.py',", "E                   'SCOPE-CRED',", "E                   'imports cryptography',", "E               ),", "E               (", "E                   'src/trader_safebox/vault/intake.py',", "E                   'SCOPE-CRED',", "E                   'imports cryptography',", "E               ),", "E               (", "E                   'src/trader_safebox/sign/__init__.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'DELETE'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/__init__.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'POST'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/__init__.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'PUT'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/bybit.py',", "E                   'SCOPE-STREAM',", "E                   \"literal 'POST'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/kraken.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/derivatives/api/v3/'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/kraken.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/api/auth/v1/'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/kraken.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/api/history/v3/'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/kraken.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/api/auth/v1'\",", "E               ),", "E               (", "E                   'src/trader_safebox/sign/kraken.py',", "E                   'SCOPE-STREAM',", "E                   \"literal '/api/history/v3'\","]}], "skips": {}}}}}

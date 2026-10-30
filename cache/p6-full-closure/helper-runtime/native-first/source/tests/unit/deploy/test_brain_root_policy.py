@@ -1,0 +1,495 @@
+# ruff: noqa: INP001
+"""Pure IMAGE policy controls; fixture trust is explicitly injected, never vendor approval."""
+
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+from deploy.router import brain_root_policy as policy
+from deploy.router import brain_spawn_helper as helper
+
+
+@pytest.fixture
+def installed_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Path]:
+    root = tmp_path / "releases"
+    release = root / "sv_fixture"
+    table = release / "trader_safebox/attestd/data/deciders.toml"
+    table.parent.mkdir(parents=True)
+    for parent in table.parents:
+        if parent == root:
+            break
+        parent.chmod(0o755)
+    original = Path("src/trader_safebox/attestd/data/deciders.toml").read_bytes()
+    table.write_bytes(
+        original.replace(b'tree_sha256 = ""', b'tree_sha256 = "' + b"a" * 64 + b'"', 1)
+    )
+    _receipt(release, table)
+    monkeypatch.setattr(policy, "_RELEASE_ROOT", root)
+    # Only this pure table fixture replaces root custody. Native tests use the real checker.
+    monkeypatch.setattr(policy, "_protected_bytes", lambda path, _limit: path.read_bytes())
+    return release, table
+
+
+def _receipt(release: Path, table: Path) -> None:
+    (release / "root.trust.json").write_text(
+        json.dumps(
+            {
+                "format": 1,
+                "sv": release.name,
+                "seq": 1,
+                "bundle_sha256": "b" * 64,
+                "table_sha256": hashlib.sha256(table.read_bytes()).hexdigest(),
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+def _call(**changes: object) -> bytes:
+    value: dict[str, object] = {
+        "helper_mode": "CALL",
+        "provider": "claude_cli",
+        "kind": "FINAL",
+        "model": "sonnet",
+        "system": "actual charter\n\nrole",
+        "prompt": "actual prompt",
+        "schema_id": "brain.decision.v1",
+        "schema": '{"type":"object","properties":{"ratio":{"minimum":0.5}}}',
+    }
+    value.update(changes)
+    return json.dumps(value, ensure_ascii=True).encode("ascii")
+
+
+def test_real_protected_reader_refuses_non_root_or_writable_source(tmp_path: Path) -> None:
+    source = tmp_path / "root.trust.json"
+    source.write_text("{}", encoding="utf-8")
+    with pytest.raises(helper.HelperError):
+        policy._protected_bytes(source, 4096)
+
+
+def test_signed_installer_receipt_is_required_before_table_parse(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, _ = installed_table
+    (release / "root.trust.json").unlink()
+    with pytest.raises(helper.HeldError, match="approved installed release is absent"):
+        policy.RootPolicy.from_paths(release)
+
+
+def test_arbitrary_remote_receipt_path_cannot_select_a_table(tmp_path: Path) -> None:
+    with pytest.raises(helper.HelperError, match="installed release path"):
+        policy.RootPolicy.from_paths(tmp_path)
+
+
+def test_table_mutation_without_installer_receipt_refuses(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, table = installed_table
+    loaded = policy.RootPolicy.from_paths(release)
+    table.write_bytes(table.read_bytes() + b"\n# changed after install\n")
+    with pytest.raises(helper.HelperError, match="table digest changed"):
+        loaded.resolve(_call())
+
+
+def test_even_new_valid_receipt_cannot_replace_active_release(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, table = installed_table
+    loaded = policy.RootPolicy.from_paths(release)
+    table.write_bytes(table.read_bytes() + b"\n# installed successor\n")
+    _receipt(release, table)
+    with pytest.raises(helper.HelperError, match="release changed"):
+        loaded.resolve(_call())
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("uid", 0),
+        ("argv", ["/bin/sh"]),
+        ("env", {"LD_PRELOAD": "x"}),
+        ("home", "/"),
+        ("trusted", True),
+        ("protocol_version", 0),
+    ],
+)
+def test_request_never_supplies_privileged_fields(
+    installed_table: tuple[Path, Path], field: str, value: object
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    with pytest.raises(helper.HelperError, match="unknown policy field"):
+        loaded.resolve(_call(**{field: value}))
+
+
+def test_empty_cli_pin_never_becomes_a_trusted_launch(installed_table: tuple[Path, Path]) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    with pytest.raises(helper.HeldError, match="tree or timeout remains unknown"):
+        loaded.resolve(_call(provider="agy_cli", model="gemini-pro"))
+
+
+def test_final_timeout_can_only_narrow_trusted_role_limit(
+    installed_table: tuple[Path, Path],
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    assert loaded.resolve(_call(timeout_ms=300000)).timeout_ms == 210000
+    assert loaded.resolve(_call(timeout_ms=17)).timeout_ms == 17
+    with pytest.raises(helper.HelperError, match="bounded policy integer"):
+        loaded.resolve(_call(timeout_ms=True))
+
+
+def test_login_does_not_require_an_auth_file_and_cannot_override_home(
+    installed_table: tuple[Path, Path],
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    launch = loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli"}')
+    assert launch.account == ()
+    assert launch.home == Path("/home/ai/claude")
+    assert launch.timeout_ms == helper.SIGN_IN_TTL_MS
+    assert launch.cli_uid == 1101
+    assert launch.protocol_version == 1
+    assert loaded.protocol_version == 1
+    with pytest.raises(helper.HelperError):
+        loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli","timeout_ms":1}')
+
+
+def test_uncaptured_device_login_and_menu_logout_remain_held(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, table = installed_table
+    table.write_bytes(
+        table.read_bytes().replace(b'tree_sha256 = ""', b'tree_sha256 = "' + b"a" * 64 + b'"')
+    )
+    _receipt(release, table)
+    loaded = policy.RootPolicy.from_paths(release)
+    for provider_name, mode in (("codex_cli", "LOGIN"), ("agy_cli", "REMOVE")):
+        with pytest.raises(helper.HeldError, match="command is absent or uncaptured"):
+            loaded.resolve(
+                json.dumps({"helper_mode": mode, "provider": provider_name}).encode("ascii")
+            )
+
+
+def test_render_uses_frozen_rows_and_literal_json_braces(
+    installed_table: tuple[Path, Path], tmp_path: Path
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    launch = loaded.resolve(_call())
+    paths = helper.RunPaths(tmp_path, tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd")
+    rendered = loaded.render(launch, paths)
+    assert rendered.argv[rendered.argv.index("--tools") + 1] == ""
+    assert rendered.argv[rendered.argv.index("--disallowedTools") + 1] == "mcp__*"
+    assert (
+        rendered.argv[rendered.argv.index("--settings") + 1]
+        == '{"disableAllHooks":true,"disableClaudeAiConnectors":true}'
+    )
+    assert rendered.argv[rendered.argv.index("--system-prompt-file") + 1] == str(
+        paths.inputs / "system.txt"
+    )
+    assert "--bare" not in rendered.argv
+    assert dict(rendered.env)["HOME"] == "/home/ai/claude"
+    assert dict(rendered.env)["DISABLE_AUTOUPDATER"] == "1"
+    assert rendered.prompt == b"actual prompt"
+
+
+def test_login_render_uses_pty_term_and_frozen_command(
+    installed_table: tuple[Path, Path], tmp_path: Path
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    launch = loaded.resolve(b'{"helper_mode":"LOGIN","provider":"claude_cli"}')
+    rendered = loaded.render(
+        launch, helper.RunPaths(tmp_path, tmp_path / "in", tmp_path / "tmp", tmp_path / "cwd")
+    )
+    assert rendered.argv == ("auth", "login")
+    assert dict(rendered.env)["TERM"] == "xterm-256color"
+    assert rendered.system == rendered.prompt == rendered.schema == b""
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"schema_id": "brain.forecast.v1"},
+        {"schema": '{"x":1,"x":2}'},
+        {"schema": "{" * 33 + "}" * 33},
+        {"schema": '{"x":NaN}'},
+        {"system": "x" * (65538 + 1)},
+        {"schema": "x" * (32768 + 1)},
+    ],
+)
+def test_schema_and_rendered_byte_limits_refuse_before_spawn(
+    installed_table: tuple[Path, Path], changes: dict[str, object]
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    with pytest.raises(helper.HelperError):
+        loaded.resolve(_call(**changes))
+
+
+def test_version_never_receives_prompt_or_schema(installed_table: tuple[Path, Path]) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    with pytest.raises(helper.HelperError, match="frozen probe carries data"):
+        loaded.resolve(_call(kind="VERSION"))
+    launch = loaded.resolve(_call(kind="VERSION", system="", prompt="", schema_id="", schema=""))
+    assert launch.account == ()
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (b'DISABLE_AUTOUPDATER", "1"', b'DISABLE_AUTOUPDATER", "0"'),
+        (b"cli_uid = 1101", b"cli_uid = 1102"),
+        (b"max_concurrent = 3", b"max_concurrent = 4"),
+        (b'LANG", "C.UTF-8"', b'OPENAI_FORGED", "x"'),
+    ],
+)
+def test_unsafe_signed_table_still_refuses_image_constraints(
+    installed_table: tuple[Path, Path], old: bytes, new: bytes
+) -> None:
+    release, table = installed_table
+    assert old in table.read_bytes()
+    table.write_bytes(table.read_bytes().replace(old, new, 1))
+    _receipt(release, table)
+    with pytest.raises(helper.HelperError):
+        policy.RootPolicy.from_paths(release)
+
+
+def test_forged_launch_binary_never_passes_table_binding(
+    installed_table: tuple[Path, Path],
+) -> None:
+    loaded = policy.RootPolicy.from_paths(installed_table[0])
+    launch = loaded.resolve(_call())
+    with pytest.raises(helper.HelperError, match="approved profile"):
+        loaded.verify_tree(dataclasses.replace(launch, binary=Path("/bin/sh")))
+
+
+def test_tree_walk_refuses_foreign_ownership_before_reading(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(helper, "_root_parents", lambda _path: None)
+    tree = tmp_path / "cli"
+    tree.mkdir(mode=0o755)
+    (tree / "binary").write_bytes(b"fixture")
+    assert tree.stat().st_uid == os.geteuid() == 1000
+    with pytest.raises(helper.HelperError, match="foreign-owned"):
+        policy.tree_sha256(tree)
+
+
+@pytest.mark.parametrize("content", [b"[]", b'{"x":1,"x":2}', b'{"x":NaN}', b"x" * 65537])
+def test_settings_reader_refuses_malformed_or_oversized_object(
+    tmp_path: Path, content: bytes
+) -> None:
+    path = tmp_path / "settings.json"
+    path.write_bytes(content)
+    path.chmod(0o600)
+    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        with pytest.raises(helper.HelperError):
+            policy._settings_read(descriptor, "settings.json", os.geteuid())
+    finally:
+        os.close(descriptor)
+
+
+def test_settings_read_preserves_unicode_user_keys_and_finite_numbers(tmp_path: Path) -> None:
+    path = tmp_path / "settings.json"
+    path.write_text('{"user":"اختبار","ratio":0.5,"enableTelemetry":true}', encoding="utf-8")
+    path.chmod(0o600)
+    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        assert policy._settings_read(descriptor, "settings.json", os.geteuid()) == {
+            "user": "اختبار",
+            "ratio": 0.5,
+            "enableTelemetry": True,
+        }
+    finally:
+        os.close(descriptor)
+
+
+def test_settings_reader_never_follows_a_symlink_or_accepts_a_hardlink(tmp_path: Path) -> None:
+    target = tmp_path / "auth-fixture-do-not-read"
+    target.write_bytes(b"not JSON and not a real credential")
+    target.chmod(0o600)
+    path = tmp_path / "settings.json"
+    path.symlink_to(target)
+    descriptor = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        with pytest.raises(OSError, match="Too many levels"):
+            policy._settings_read(descriptor, "settings.json", os.geteuid())
+        path.unlink()
+        os.link(target, path)
+        with pytest.raises(helper.HelperError, match="SETTINGS_REFUSED"):
+            policy._settings_read(descriptor, "settings.json", os.geteuid())
+    finally:
+        os.close(descriptor)
+
+
+def test_agy_settings_metadata_requires_exact_paths_values_and_types() -> None:
+    row = {
+        "path": ".gemini/antigravity-cli/settings.json",
+        "overrides": {"enableTelemetry": False, "toolPermission": "strict", "useG1Credits": False},
+    }
+    assert policy._settings_row(row, "agy_cli") == row["path"]
+    for changed in (
+        {**row, "path": ".gemini/antigravity-cli/antigravity-oauth-token"},
+        {
+            **row,
+            "overrides": {"enableTelemetry": 0, "toolPermission": "strict", "useG1Credits": False},
+        },
+    ):
+        with pytest.raises(helper.HelperError):
+            policy._settings_row(changed, "agy_cli")
+
+
+def test_unpinned_profiles_are_not_enumerated_as_installed(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, table = installed_table
+    table.write_bytes(
+        table.read_bytes().replace(b'tree_sha256 = "' + b"a" * 64 + b'"', b'tree_sha256 = ""')
+    )
+    _receipt(release, table)
+    assert policy.RootPolicy.from_paths(release).installed_providers() == ()
+
+
+def _native_policy_tree(root: Path) -> tuple[Path, Path]:
+    binary = root / "bin/claude_cli/2.1.292/bin/claude"
+    binary.parent.mkdir(parents=True)
+    for path in (root / "bin", *binary.parents):
+        if path == root:
+            break
+        path.chmod(0o755)
+    binary.write_bytes(b"#!/bin/sh\nexit 0\n")
+    binary.chmod(0o555)
+    tree = binary.parent.parent
+    actual = policy.tree_sha256(tree)
+    (tree / "link").symlink_to(binary)
+    try:
+        with pytest.raises(helper.HelperError, match="CLI tree entry refused"):
+            policy.tree_sha256(tree)
+    finally:
+        (tree / "link").unlink()
+    os.link(binary, tree / "hardlink")
+    try:
+        with pytest.raises(helper.HelperError, match="CLI file identity refused"):
+            policy.tree_sha256(tree)
+    finally:
+        (tree / "hardlink").unlink()
+    os.chown(binary, 1102, 1102)
+    try:
+        with pytest.raises(helper.HelperError, match="foreign-owned"):
+            policy.tree_sha256(tree)
+    finally:
+        os.chown(binary, 0, 0)
+    assert policy.tree_sha256(tree) == actual
+    return binary, tree
+
+
+def _native_installed_policy(root: Path, binary: Path, tree: Path) -> None:
+    release = root / "releases/sv_fixture"
+    table = release / "trader_safebox/attestd/data/deciders.toml"
+    table.parent.mkdir(parents=True)
+    for parent in table.parents:
+        if parent == root:
+            break
+        parent.chmod(0o755)
+    source = Path("src/trader_safebox/attestd/data/deciders.toml").read_bytes()
+    source = source.replace(
+        b'tree_sha256 = ""', b'tree_sha256 = "' + policy.tree_sha256(tree).encode("ascii") + b'"', 1
+    )
+    source = source.replace(
+        b"/data/bin/claude_cli/2.1.292/bin/claude", str(binary).encode("utf-8"), 1
+    )
+    source = source.replace(b"/data/bin/", (str(root / "bin") + "/").encode("utf-8"))
+    table.write_bytes(source)
+    table.chmod(0o444)
+    _receipt(release, table)
+    (release / "root.trust.json").chmod(0o444)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(policy, "_RELEASE_ROOT", root / "releases")
+        patch.setattr(policy, "_BIN_ROOT", root / "bin")
+        loaded = policy.RootPolicy.from_paths(release)
+        launch = loaded.resolve(_call())
+        loaded.verify_tree(launch)
+        binary.write_bytes(b"#!/bin/sh\nexit 1\n")
+        with pytest.raises(helper.HelperError, match="differs from approved pin"):
+            loaded.verify_tree(launch)
+        table.write_bytes(table.read_bytes() + b"\n# tampered\n")
+        with pytest.raises(helper.HelperError, match="table digest changed"):
+            loaded.resolve(_call())
+
+
+def _native_settings(root: Path) -> None:
+    home = root / "homes/agy"
+    home.mkdir(parents=True, mode=0o700)
+    os.chown(home, 1102, 1102)
+    launch = helper.Launch("agy_cli", 1102, root / "unused-binary", home, "a" * 64, 1000)
+    relative = ".gemini/antigravity-cli/settings.json"
+    policy._write_settings(launch, relative)
+    path = home / relative
+    assert path.stat().st_uid == 1102
+    assert path.stat().st_mode & 0o777 == 0o600
+    value = json.loads(path.read_bytes())
+    assert value == {"enableTelemetry": False, "toolPermission": "strict", "useG1Credits": False}
+    value["user_key"] = "محفوظ"
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    policy._write_settings(launch, relative)
+    assert json.loads(path.read_bytes())["user_key"] == "محفوظ"
+    before = path.read_bytes()
+
+    def refuse_replace(*_args: object, **_kwargs: object) -> None:
+        raise OSError("synthetic rename failure")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(os, "replace", refuse_replace)
+        with pytest.raises(OSError, match="synthetic rename failure"):
+            policy._write_settings(launch, relative)
+    assert path.read_bytes() == before
+    assert not list(path.parent.glob(".settings-*"))
+    path.unlink()
+    sentinel = path.parent / "auth-fixture-do-not-read"
+    sentinel.write_bytes(b"synthetic authentication sentinel")
+    sentinel.chmod(0o600)
+    os.chown(sentinel, 1102, 1102)
+    path.symlink_to(sentinel)
+    with pytest.raises(OSError, match="Too many levels"):
+        policy._write_settings(launch, relative)
+    assert sentinel.read_bytes() == b"synthetic authentication sentinel"
+
+
+def _native_policy_main() -> None:
+    if sys.platform != "linux" or os.geteuid() != 0:
+        raise RuntimeError("ROOT_NATIVE_INFRA: actual Linux root required")
+    root = Path(tempfile.mkdtemp(prefix="brain-policy-fixture-", dir="/run"))
+    root.chmod(0o755)
+    try:
+        binary, tree = _native_policy_tree(root)
+        _native_installed_policy(root, binary, tree)
+        _native_settings(root)
+        print(  # noqa: T201 - explicit supplemental native report.
+            json.dumps(
+                {
+                    "status": "ROOT_POLICY_FIXTURE_PASS",
+                    "controls": [
+                        "actual_root_tree_positive",
+                        "actual_symlink_hardlink_foreign_uid_refused",
+                        "actual_tree_and_table_mutation_refused",
+                        "actual_agy_settings_private_chain_owner_mode_unicode_merge",
+                        "actual_rename_failure_keeps_previous_and_cleans_temp",
+                        "actual_settings_symlink_does_not_read_auth",
+                    ],
+                    "production_release_accepted": False,
+                }
+            )
+        )
+    finally:
+        shutil.rmtree(root)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--root-native-policy"]:
+        raise RuntimeError("explicit --root-native-policy fixture mode required")
+    _native_policy_main()

@@ -1,0 +1,86 @@
+{
+  "checks": {
+    "ast": {
+      "literal_expanded_case_count": 49,
+      "reserved_literal_parameter_request": "ABSENT",
+      "selectors": {
+        "tests/safebox/attestd/test_execution.py": [
+          "test_missing_charter_producer_holds_before_any_helper_request",
+          "test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned",
+          "test_live_prompt_cancels_before_eof_and_retains_actual_stop",
+          "test_cancellation_waits_for_helper_cleanup_before_propagating",
+          "test_pipe_eof_is_not_a_terminal_receipt",
+          "test_cleanup_failure_returns_no_output_and_holds_further_calls",
+          "test_only_typed_complete_admission_refusal_becomes_prespawn_code",
+          "test_missing_account_binding_holds_before_login_request",
+          "test_account_label_and_actual_selected_home_cannot_be_ignored",
+          "test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+        ],
+        "tests/safebox/attestd/test_helper_client.py": [
+          "test_native_peercred_nonroot_is_refused_without_sending_any_bytes",
+          "test_real_raw_waitpid_exit_and_signal_are_not_cooked_exit_codes",
+          "test_nonterminal_or_invalid_raw_status_is_refused",
+          "test_terminal_closed_fields_and_types",
+          "test_cleanup_failure_remains_typed_and_cannot_be_an_exit",
+          "test_real_three_pipe_handoff_is_directional_and_cloexec",
+          "test_bad_handoff_closes_every_received_descriptor",
+          "test_real_pty_master_accepted_and_slave_refused",
+          "test_handoff_refusal_is_typed_and_eof_never_succeeds",
+          "test_session_requires_real_receipt_after_eof_and_latches_unknown_cleanup",
+          "test_cancel_is_one_byte_and_waits_for_complete_cleanup",
+          "test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup",
+          "test_missing_cleanup_receipt_times_out_and_holds_client",
+          "test_receipt_json_refuses_duplicates_wrong_shape_and_nonfinite"
+        ]
+      },
+      "syntax": "PASS"
+    },
+    "mypy": {
+      "cache": "C:/Users/NSDAA/CRYPTO/.cache/mypy",
+      "exit_code": 0,
+      "follow_imports": "silent",
+      "stdout": "Success: no issues found in 4 source files"
+    },
+    "ruff_check": {
+      "exit_code": 0,
+      "scope": [
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/execution.py",
+        "tests/safebox/attestd/test_helper_client.py",
+        "tests/safebox/attestd/test_execution.py"
+      ],
+      "stdout": "All checks passed!"
+    }
+  },
+  "files_sha256": {
+    "src/trader_safebox/attestd/execution.py": "622ec67cc9b68b979ddfa2fdd11075864daf875c10efbf83cd7b28b00af14cb5",
+    "src/trader_safebox/attestd/helper_client.py": "a4dea2e55b7a0f076c39a69dad0b7dbfe2d3eea9920d689479e3df64935c7864",
+    "tests/safebox/attestd/test_execution.py": "a2761c459edd22372fdc58d4070cfb584092027ef292043e7bd39bae82036b5b",
+    "tests/safebox/attestd/test_helper_client.py": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a"
+  },
+  "historical_static_failures": {
+    "first_ruff": "format/style issues, retained original tool output, repaired",
+    "first_test_mypy": "2 arg-type findings for invalid AccountBinding fixture mutation, repaired by explicit hostile frozen-object mutation"
+  },
+  "lease": "canonical HANDOFF ffe583803 / ROOT01a187fc / p6_signed_release",
+  "native_pytest": "UNRUN; ROOT owns source freeze, native collection/results, official Linux and target acceptance",
+  "production_debt": [
+    "actual authenticated sbox charter.get bytes producer",
+    "actual account binding owner mapping supplied label to selected provider/uid/HOME",
+    "attest.sock receiver/ACK production composition",
+    "root endpoint and real1120/uid0/container/target checks",
+    "ROOT architecture grants/MANIFEST and integrated gates/review"
+  ],
+  "protocol": {
+    "client_health": "unknown or failed cleanup latches HELD; cancellation awaits real bounded cleanup receipt",
+    "endpoint": "/run/brain/helper.sock",
+    "handoff": "R+3directional pipes | P+actualPTYmaster | F+typedrefusalframe",
+    "peer": "SO_PEERCRED uid0 before any request byte, root0 protected endpoint gid1120 mode0660",
+    "receipt_cap_bytes": 1024,
+    "request_cap_bytes": 524288,
+    "terminal": "strict actual terminal POSIX raw waitpid and cleanup COMPLETE; EOF/failed/unknown cleanup never success",
+    "version": 1
+  },
+  "status": "SOURCE_READY_STATIC_ONLY",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

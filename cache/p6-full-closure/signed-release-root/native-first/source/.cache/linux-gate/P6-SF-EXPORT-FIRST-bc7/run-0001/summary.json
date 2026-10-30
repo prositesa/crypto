@@ -1,0 +1,52 @@
+{
+ "label": "P6-SF-EXPORT-FIRST-bc7",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes"
+ ],
+ "started_utc": "2026-10-30T04:31:25.941869+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 82924,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.1,
+   "tail": "{\"files\": 1654, \"directories\": 165, \"skipped\": 0}",
+   "files": 1654,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 82
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes",
+      "kind": "failed",
+      "fingerprint": "e31c60f0ce0826f583c1235865c64b4546376fb50b1b617d02606e85a5fe4d44",
+      "lines": [
+       "E               trader_safebox.attestd.export.ExportError: SAFEBOX_EXPORT_REFUSED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

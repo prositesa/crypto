@@ -78,7 +78,7 @@ def main() -> None:
     after = identity()
     if after != before:
         raise RuntimeError("source changed during static checks")
-    result = {"status": "STATIC_GREEN_NATIVE_NOTRUN", "base": BASE, "source": before, "results": results, "literal_selectors": selectors, "changed_old_test_functions": changed, "all_original_assertions_preserved": True, "native_commands": ["python -m tests.unit.deploy.test_brain_spawn_helper --root-native-pty", "python -m tests.unit.deploy.test_brain_root_policy --root-native-policy"], "phase6_accepted": False}
+    result = {"status": "STATIC_GREEN_NATIVE_NOTRUN", "base": BASE, "source": before, "results": results, "literal_selectors": selectors, "changed_old_test_functions": changed, "all_original_assertions_preserved": True, "native_commands": ["python -m tests.unit.deploy.test_brain_spawn_helper --root-native-pty", "python -m tests.unit.deploy.test_brain_spawn_helper --root-native-protocol", "python -m tests.unit.deploy.test_brain_root_policy --root-native-policy"], "phase6_accepted": False}
     (journal / "static-qualified.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     (EVIDENCE / "latest-qualified.json").write_text(json.dumps({"path": str(journal / "static-qualified.json"), "source": before}, indent=2), encoding="utf-8")
     print(json.dumps({"status": result["status"], "source": before, "changed_old_test_functions": changed, "literal_selectors": len(selectors)}))

@@ -1,0 +1,39 @@
+{
+ "label": "P6-R7-REPAIR3-209",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T04:25:39.594871+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 81392,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.1,
+   "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}",
+   "files": 1650,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

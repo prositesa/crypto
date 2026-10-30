@@ -1,0 +1,39 @@
+{
+ "label": "P6-R10-FIRST-8a78",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T04:29:46.326154+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 87708,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.4,
+   "tail": "{\"files\": 1650, \"directories\": 165, \"skipped\": 0}",
+   "files": 1650,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 180
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,52 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\safebox\attestd\test_nonattested_episode.py:3:1
+   |
+ 1 |   """Explicit Core cycle/probe scope has no fabricated discussion episode (P6-R8)."""
+ 2 |
+ 3 | / import asyncio
+ 4 | | import os
+ 5 | | from dataclasses import replace
+ 6 | |
+ 7 | | import pytest
+ 8 | |
+ 9 | | from tests.safebox.attestd.test_server_output import exchange, request, service, unframe
+10 | | from trader_safebox import wire
+11 | | from trader_safebox.attestd.output import read_sealed
+12 | | from trader_safebox.attestd.protocol import ProtocolError, decode_call, encode_call
+13 | | from trader_safebox.attestd.reply import (
+14 | |     PreSpawnCode,
+15 | |     decode_output,
+16 | |     decode_prespawn,
+17 | |     encode_prespawn,
+18 | |     prespawn_fault_for_call,
+19 | | )
+20 | | from trader_safebox.attestd.protocol import BoundCall
+21 | | from trader_safebox.attestd.spawn_profile import RunKind
+   | |________________________________________________________^
+22 |
+23 |   NULL_KINDS = (RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION)
+   |
+help: Organize imports
+   |
+11 | from trader_safebox.attestd.output import read_sealed
+   - from trader_safebox.attestd.protocol import ProtocolError, decode_call, encode_call
+12 + from trader_safebox.attestd.protocol import BoundCall, ProtocolError, decode_call, encode_call
+13 | from trader_safebox.attestd.reply import (
+--------------------------------------------------------------------------------
+19 | )
+   - from trader_safebox.attestd.protocol import BoundCall
+20 | from trader_safebox.attestd.spawn_profile import RunKind
+   |
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+  --> tests\safebox\attestd\test_nonattested_episode.py:39:34
+   |
+39 | @pytest.mark.parametrize("kind", (*wire.CallKind, RunKind.ADVISOR))
+   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 | def test_every_attested_kind_and_unimplemented_advisor_requires_its_actual_episode(
+41 |     kind: wire.CallKind | RunKind,
+   |
+help: Use `list` for parameter values
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

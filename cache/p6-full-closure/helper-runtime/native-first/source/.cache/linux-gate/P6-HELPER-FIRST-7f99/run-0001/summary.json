@@ -1,0 +1,61 @@
+{
+ "label": "P6-HELPER-FIRST-7f99",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+  "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]"
+ ],
+ "started_utc": "2026-10-30T04:39:29.413401+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76632,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.0,
+   "tail": "{\"files\": 1647, \"directories\": 165, \"skipped\": 0}",
+   "files": 1647,
+   "directories": 165,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 100
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact",
+      "kind": "failed",
+      "fingerprint": "a5409a115be3e19a8a606b0a3ea2ee7424c2dca9f2dcfacb5135e486bb559fd7",
+      "lines": [
+       "E       TypeError: int() can't convert non-string with explicit base"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]",
+      "kind": "failed",
+      "fingerprint": "d587a9afe954d4ad7d9965815fdf793dad9183e41509c8eb5c5c9f4d10942c7f",
+      "lines": [
+       "E           deploy.router.brain_spawn_helper.HelperError: invalid raw waitpid status"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

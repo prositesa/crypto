@@ -1,0 +1,81 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_spawn_helper.py tests/unit/deploy/test_brain_root_policy.py
+.....................F..........................F....................... [ 70%]
+..............................                                           [100%]
+=================================== FAILURES ===================================
+_______________________ test_account_entry_matrix_exact ________________________
+
+    def test_account_entry_matrix_exact() -> None:
+        matrix = json.loads(
+            Path("tests/unit/brain/data/account_entry_matrix.json").read_text(encoding="utf-8")
+        )
+        for row in matrix["rows"]:
+            kind = row["entry"]
+            if kind == "ancestor":
+                entry = helper.AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+                uid = 0
+            elif kind == "auth":
+                entry = helper.AccountEntry("file", "auth", frozenset({0o400, 0o600}))
+                uid = row["owner_uid"]
+            else:
+                entry = helper.AccountEntry("dir", "private", frozenset({0o700}))
+                uid = row["owner_uid"]
+>           actual = helper._entry_refusal(_matrix_stat(row), entry, uid, ancestor=kind == "ancestor")
+                                           ^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_spawn_helper.py:861: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+row = {'id': 'c-ancestor-unknown-mode', 'provider': 'claude_cli', 'entry': 'ancestor', 'owner_uid': 1101, ...}
+
+    def _matrix_stat(row: dict[str, Any]) -> os.stat_result | None:
+        state = row["state"]
+        if not state["exists"]:
+            return None
+        kind = state["kind"]
+        if state["symlink"]:
+            file_type = stat.S_IFLNK
+        elif kind == "dir":
+            file_type = stat.S_IFDIR
+        elif kind == "file":
+            file_type = stat.S_IFREG
+        else:
+            return None
+>       mode = int(state["mode"], 8)
+               ^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: int() can't convert non-string with explicit base
+
+tests/unit/deploy/test_brain_spawn_helper.py:841: TypeError
+______ test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9] ______
+
+raw_status = <Signals.SIGKILL: 9>
+
+    @pytest.mark.parametrize("raw_status", [0, 7 << 8, signal.SIGKILL, signal.SIGSEGV | 0x80])
+    def test_v1_exit_preserves_raw_status_and_requires_complete_cleanup(raw_status: int) -> None:
+        clock = SystemClock()
+        with _SocketPair() as (sender, receiver):
+>           helper._send_exit(sender, helper.Exit("EXITED", raw_status, 1234), protocol_version=1)
+
+tests/unit/deploy/test_brain_spawn_helper.py:1427: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/brain_spawn_helper.py:1391: in _send_exit
+    _raw_status(result.wait_status)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = <Signals.SIGKILL: 9>, optional = False
+
+    def _raw_status(value: object, *, optional: bool = False) -> int | None:
+        if optional and value is None:
+            return None
+        if type(value) is not int or not 0 <= value <= _WAIT_STATUS_MAX:
+>           raise HelperError("invalid raw waitpid status")
+E           deploy.router.brain_spawn_helper.HelperError: invalid raw waitpid status
+
+deploy/router/brain_spawn_helper.py:1543: HelperError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]
+2 failed, 100 passed in 2.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T04:39:29.413401+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 76632, "steps": {"snapshot": {"exit": 0, "seconds": 17.0, "tail": "{\"files\": 1647, \"directories\": 165, \"skipped\": 0}", "files": 1647, "directories": 165, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 100}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_account_entry_matrix_exact", "kind": "failed", "fingerprint": "a5409a115be3e19a8a606b0a3ea2ee7424c2dca9f2dcfacb5135e486bb559fd7", "lines": ["E       TypeError: int() can't convert non-string with explicit base"]}, {"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_v1_exit_preserves_raw_status_and_requires_complete_cleanup[9]", "kind": "failed", "fingerprint": "d587a9afe954d4ad7d9965815fdf793dad9183e41509c8eb5c5c9f4d10942c7f", "lines": ["E           deploy.router.brain_spawn_helper.HelperError: invalid raw waitpid status"]}], "skips": {}}}}}

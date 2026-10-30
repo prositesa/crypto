@@ -1,0 +1,92 @@
+{
+  "head": "bc7e364a6710abf8cb7988e3b42ce4a0067fd50c",
+  "archive_sha256": "4b14373b4396a15188a5f1e69e81d45017f52096451b7c1d1fe5be728e51d67e",
+  "file_count": 1654,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "?? src/trader_safebox/attestd/execution.py\n?? src/trader_safebox/attestd/helper_client.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-SF-EXPORT-FIRST-bc7",
+  "leg": "B",
+  "selectors": [
+    "tests/safebox/attestd/test_export.py",
+    "tests/unit/deploy/test_brain_release.py",
+    "tests/safebox/frozen/test_boundary.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\signed-release-root\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-SF-EXPORT-FIRST-bc7",
+    "--",
+    "tests/safebox/attestd/test_export.py",
+    "tests/unit/deploy/test_brain_release.py",
+    "tests/safebox/frozen/test_boundary.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 28.709383599983994,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-SF-EXPORT-FIRST-bc7",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes"
+    ],
+    "started_utc": "2026-10-30T04:31:25.941869+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 82924,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.1,
+        "tail": "{\"files\": 1654, \"directories\": 165, \"skipped\": 0}",
+        "files": 1654,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 5.1,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 82
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/safebox/attestd/test_export.py::test_exact_publisher_uses_sf1_and_keeps_source_bytes",
+              "kind": "failed",
+              "fingerprint": "e31c60f0ce0826f583c1235865c64b4546376fb50b1b617d02606e85a5fe4d44",
+              "lines": [
+                "E               trader_safebox.attestd.export.ExportError: SAFEBOX_EXPORT_REFUSED"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "bdee336e8c2b48a3f84671e3def68ab9fa3ce99c6f0a262a43cf0d65916c527a"
+}

@@ -17,6 +17,7 @@ from typing import Final
 from trader_domain.brain_catalog import UID_OF
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_invocation import InvocationKind
+from trader_domain.brain_specs import ProviderSpec
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
@@ -72,6 +73,26 @@ _CONTROL_TO_CORE: Final = frozenset(
 
 class InvocationSessionError(RuntimeError):
     """Fixed local refusal; no request, relay code, output or foreign error text."""
+
+
+@dataclass(frozen=True, slots=True)
+class RunnerInstallation:
+    """Installed provider only; no selected account or credential-binding claim.
+
+    Each eventual account comes from the exact authenticated Core invocation,
+    after Core's AccountBook admission and durable dispatch. A canary for an added
+    account never latches that account for later calls or selects another one.
+    """
+
+    spec: ProviderSpec
+    account_home: Path
+
+    def __post_init__(self) -> None:
+        if type(self.spec) is not ProviderSpec:
+            raise InvocationSessionError("native installed provider required")
+        expected = Path("/home/ai") / self.spec.provider.value.removesuffix("_cli")
+        if self.account_home != expected:
+            raise InvocationSessionError("fixed provider home required")
 
 
 def _positive(value: object) -> int:
@@ -211,9 +232,13 @@ class InvocationSession:
     """
 
     def __init__(
-        self, scope: RunnerScope, hello: RunnerHello, clock: Clock, transport: InvocationTransport
+        self,
+        scope: RunnerScope | RunnerInstallation,
+        hello: RunnerHello,
+        clock: Clock,
+        transport: InvocationTransport,
     ) -> None:
-        if type(scope) is not RunnerScope or type(hello) is not RunnerHello:
+        if type(scope) not in {RunnerScope, RunnerInstallation} or type(hello) is not RunnerHello:
             raise InvocationSessionError("native runner startup context required")
         if type(transport) is not InvocationTransport:
             raise InvocationSessionError("explicit invocation transport required")
@@ -226,7 +251,11 @@ class InvocationSession:
             native.tree_sha256,
         ):
             raise InvocationSessionError("startup scope and measured hello differ")
-        self._scope = RunnerScope(replace(scope.spec), scope.account_id, scope.account_home)
+        self._scope = (
+            RunnerScope(replace(scope.spec), scope.account_id, scope.account_home)
+            if type(scope) is RunnerScope
+            else RunnerInstallation(replace(scope.spec), scope.account_home)
+        )
         self._hello, self._clock, self._transport = native, clock, replace(transport)
         self._uid = UID_OF[native.provider_id] + 30
         self._link = BrainLinkClient(
@@ -359,7 +388,7 @@ class InvocationSession:
             frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
             cancel_timeout_ms=self._transport.cancel_timeout_ms,
         )
-        runner = BrainRunner(self._scope, self._clock, _WorkPort(client))
+        runner = BrainRunner(self._call_scope(invocation), self._clock, _WorkPort(client))
         try:
             async with asyncio.timeout(remaining / NS_PER_S):
                 result = await runner.run(
@@ -375,6 +404,18 @@ class InvocationSession:
             result = refusal_result(invocation, self._hello, result, self._clock, started)
         self._mark_reply(invocation)
         await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
+
+    def _call_scope(self, invocation: BrainInvocationV1) -> RunnerScope:
+        """Internal DATA adapter reached only after native receive and the guard.
+
+        This authenticates Core's requested account, not the official CLI login
+        stored in HOME. SAFE_BOX's separate account-binding owner still proves
+        that custody. Fixed-scope callers keep their original refusal semantics.
+        """
+        scope = self._scope
+        if type(scope) is RunnerScope:
+            return scope
+        return RunnerScope(scope.spec, invocation.request.account_id, scope.account_home)
 
     async def _cancel(self, request_id: str) -> bool:
         active = self._active

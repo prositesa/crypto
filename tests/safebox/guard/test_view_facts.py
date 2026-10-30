@@ -356,3 +356,73 @@ def test_the_guard_view_never_reads_core_db_or_imports_a_core_number() -> None:
             m for m in imported if m.startswith("trader") and not m.startswith("trader_safebox")
         }
         assert core == set()
+
+
+@pytest.mark.parametrize("venue", [Venue.BINANCE, Venue.KRAKEN])
+def test_a_held_position_of_ours_feeds_the_facts_and_the_gap(venue: Venue) -> None:
+    rig = support.rig(venue)
+    rig.fakes[venue].open(SYM, "0.5", "100", leverage=10, liq="90")
+    item = rig.runtime.venues[venue]
+    item.filled("ent-1", SYM, grew=True, at_ns=rig.clock.now_ns - 20 * S)
+    item.declared[SYM] = D(99)
+    item.stops[SYM] = (gs.stop_order(trigger="99"),)
+    rig.read_all()
+    facts = rig.publish().facts
+    fact = facts.venues[venue].positions[0]
+    assert (fact.symbol, fact.s_star, fact.whole_cover) == (SYM, D(99), True)
+    assert facts.open_count == 1
+    if venue is Venue.BINANCE:
+        # isolatedWallet 5 + entry fee 0.03 + liquidation fee 0.03 (f_v x the entry notional)
+        assert facts.gap_exposure_usd == D("5.06")
+
+
+def test_a_foreign_position_is_not_ours_and_never_held() -> None:
+    rig = support.rig()
+    rig.fakes[Venue.BINANCE].open(SYM, "0.5", "100", leverage=10)  # his own app's position
+    rig.read_all()
+    assert rig.publish().facts.open_count == 0
+
+
+OLD_STOP = "algL01" + "C" * 26
+
+
+def _held_rig() -> support.Rig:
+    rig = support.rig()
+    rig.fakes[Venue.BINANCE].open(SYM, "0.5", "100", leverage=10, liq="90")
+    item = rig.runtime.venues[Venue.BINANCE]
+    item.filled("ent-1", SYM, grew=True, at_ns=rig.clock.now_ns - 20 * S)
+    item.declared[SYM] = D(99)
+    item.stops[SYM] = (gs.stop_order(client_id=OLD_STOP, trigger="99"),)
+    rig.read_all()
+    return rig
+
+
+def _new_stop(trigger: str) -> wire.WriteRequest:
+    from tests.safebox.gate.fakes import own_id, write_request  # noqa: PLC0415
+
+    cid = own_id("stp")
+    params = {
+        "symbol": SYM,
+        "side": "SELL",
+        "algoType": "CONDITIONAL",
+        "type": "STOP_MARKET",
+        "closePosition": "true",
+        "triggerPrice": trigger,
+        "workingType": "MARK_PRICE",
+        "priceProtect": "FALSE",
+        "clientAlgoId": cid,
+        "selfTradePreventionMode": "EXPIRE_MAKER",
+    }
+    return write_request("BN-UM-ALGO-NEW", params, client_id=cid)
+
+
+def test_the_move_guard_admits_a_tighter_valid_stop_as_risk_reducing() -> None:
+    rig = _held_rig()
+    assert rig.runtime.decide_move(_new_stop("99.5"), OLD_STOP) == (GateEffect.RISK_REDUCING, None)
+
+
+def test_the_move_guard_judges_a_looser_stop_as_risk_increasing() -> None:
+    rig = _held_rig()
+    effect, code = rig.runtime.decide_move(_new_stop("98"), OLD_STOP)
+    assert effect is GateEffect.RISK_INCREASING
+    assert code is not None  # no envelope cites a snapshot for the loosening

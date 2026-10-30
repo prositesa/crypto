@@ -149,7 +149,7 @@ POSITION_FIELDS: Final[Mapping[Venue, PositionFields]] = MappingProxyType(
             sides=MappingProxyType({}),
             entry="entryPrice",
             liquidation="liquidationPrice",
-            margin="isolatedMargin",
+            margin="isolatedWallet",
             leverage=None,
             margin_mode=None,
             isolated=None,
@@ -706,7 +706,17 @@ class VenueRuntime:
         if record.state not in OPEN_ORDER_STATES:
             self.pending.pop(client_id, None)
 
-    def holdings(self, markets: Mapping[str, Decimal]) -> tuple[Holding, ...]:
+    def _pool_of(self) -> str:
+        """The pool a position draws on: KRAKEN's one flex pool, else the first USD pool."""
+        if self.flex is not None or self.venue is Venue.KRAKEN:
+            return "KRAKEN.FLEX"
+        return self.pools[0].pool_id if self.pools else f"{self.venue.value}.USD"
+
+    def holdings(self, markets: Mapping[str, Decimal], f_v: Decimal) -> tuple[Holding, ...]:
+        """Our positions with the terms the guard keeps beside them. The entry fee and the
+        liquidation fee are each booked at f_v x the entry notional (the 2 f_v x q x P of a
+        pending entry carried over), until sbox's own fill and the venue's clearance-fee read
+        replace them."""
         found: list[Holding] = []
         for symbol in sorted(self.ours):
             read = self.positions.get(symbol)
@@ -716,6 +726,7 @@ class VenueRuntime:
                 continue
             meta = self.meta.get(symbol)
             contract = None if meta is None else meta.instrument.contract_size
+            fee = f_v * read.qty * (contract if contract is not None else read.entry)
             position = HeldPosition(
                 symbol=symbol,
                 side=read.side,
@@ -727,17 +738,17 @@ class VenueRuntime:
                 stops=self.stops.get(symbol, ()),
                 mark=mark,
                 isolated_margin_usd=read.margin_usd,
-                liquidation_fee_usd=Decimal(0),
+                liquidation_fee_usd=fee,
                 grew_at_ns=self.grew_at.get(symbol, 0),
                 whole_close_in_flight=False,
             )
             found.append(
                 Holding(
                     position=position,
-                    pool_id=self.pools[0].pool_id if self.pools else f"{self.venue.value}.USD",
+                    pool_id=self._pool_of(),
                     arming=symbol in self.arming,
                     liquidation_price=read.liquidation,
-                    entry_fee_usd=Decimal(0),
+                    entry_fee_usd=fee,
                     funding_reserve_usd=Decimal(0),
                 )
             )
@@ -1234,7 +1245,10 @@ class GuardRuntime:
             nav=nav,
             reference_usd=item.reference_usd if item.reference_usd is not None else equity,
             arming_day=item.arming_day,
-            holdings=item.holdings({k: v.mark for k, v in markets.items()}),
+            holdings=item.holdings(
+                {k: v.mark for k, v in markets.items()},
+                self.ceilings.f_v.get(item.venue, Decimal(0)),
+            ),
             pending=tuple(item.pending.values()),
             markets=MappingProxyType(markets),
             instruments=MappingProxyType(instruments),
@@ -1366,8 +1380,14 @@ class GuardRuntime:
             return GateEffect.RISK_INCREASING, GuardCode.VIEW_STALE
         if placed.conditional is None:
             return GateEffect.RISK_INCREASING, GuardCode.FORM
+        # The move is judged with new_stop as it will stand: gate.replace_stop cancels the old
+        # stop only after the new one is ACKED (G14 (6)), so it counts as acknowledged here.
         move = replace(
-            placed, action=Action.REPLACE_STOP, target=cancel_client_id, side=ctx.holding_side
+            placed,
+            action=Action.REPLACE_STOP,
+            target=cancel_client_id,
+            side=ctx.holding_side,
+            conditional=replace(placed.conditional, acknowledged=True),
         )
         return self.judge(move, new_stop.envelope)
 

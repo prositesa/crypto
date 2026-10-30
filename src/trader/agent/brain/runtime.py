@@ -14,7 +14,7 @@ from __future__ import annotations
 import asyncio
 import heapq
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol
 from urllib.parse import urlsplit
@@ -93,6 +93,7 @@ if TYPE_CHECKING:
 
 _FAULT_TRIP = 3
 _MODEL_KEY_FIELDS = 2
+_TREE_SHA256_LENGTH: Final = 64
 _RELAY_VERBS: Final = frozenset(
     {LinkVerb.SIGNIN_START, LinkVerb.SIGNIN_CODE, LinkVerb.SIGNIN_CANCEL, LinkVerb.SIGNOUT}
 )
@@ -105,6 +106,22 @@ class RuntimeRefusedError(RuntimeError):
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+class InstallationHeldError(RuntimeRefusedError):
+    """Transient observed-installation admission hold; never runtime corruption."""
+
+    def __init__(self) -> None:
+        super().__init__("INSTALLATION_UNAVAILABLE")
+
+
+class InstallationAdmissionOwner(Protocol):
+    """Bound Core service; its actual protected reader rechecks every admission."""
+
+    @property
+    def clock(self) -> Clock: ...
+
+    def check(self, provider: ProviderId) -> None: ...
 
 
 class RunnerChannel(Protocol):
@@ -465,6 +482,129 @@ class BrainRuntime:
         self._broken = False
         self._login_contexts: LoginContextRetirer | None = None
         self._login_context_failed = False
+        self._installation_owner: InstallationAdmissionOwner | None = None
+        self._installation_holds: set[ProviderId] = set()
+        self._installation_waiting: set[ProviderId] = set()
+        self._sending: dict[ProviderId, int] = {}
+
+    def _bind_installation(self, owner: InstallationAdmissionOwner) -> None:
+        if (
+            owner.clock is not self.clock
+            or self._installation_owner is not None
+            or self._task is not None
+            or self._sessions
+            or self._queue
+            or self._pending
+            or self._closed
+        ):
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        self._installation_owner = owner
+        self._installation_holds.update(
+            provider for provider, spec in self._specs.items() if spec.tree_sha256 is None
+        )
+
+    def _installation_owned(self, owner: InstallationAdmissionOwner) -> None:
+        if owner is not self._installation_owner or self._closed:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+
+    def _installation_hold(
+        self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+    ) -> None:
+        self._installation_owned(owner)
+        if not providers <= self._specs.keys():
+            raise RuntimeRefusedError("CORE_INSTALLATION_PROVIDER_REFUSED")
+        if providers - self._installation_holds:
+            self._installation_holds.update(providers)
+            self._wake.set()
+
+    def _installation_stage(
+        self, owner: InstallationAdmissionOwner, specs: Mapping[ProviderId, ProviderSpec]
+    ) -> frozenset[ProviderId]:
+        self._installation_owned(owner)
+        if set(specs) != set(self._specs):
+            raise RuntimeRefusedError("CORE_INSTALLATION_CATALOG_REFUSED")
+        for provider, spec in specs.items():
+            if (
+                type(provider) is not ProviderId
+                or type(spec) is not ProviderSpec
+                or replace(self._specs[provider], tree_sha256=spec.tree_sha256) != spec
+                or (
+                    spec.tree_sha256 is not None
+                    and (
+                        type(spec.tree_sha256) is not str
+                        or len(spec.tree_sha256) != _TREE_SHA256_LENGTH
+                        or any(char not in "0123456789abcdef" for char in spec.tree_sha256)
+                    )
+                )
+            ):
+                raise RuntimeRefusedError("CORE_INSTALLATION_CATALOG_REFUSED")
+        changed = frozenset(
+            provider for provider in specs if specs[provider] != self._specs[provider]
+        )
+        missing = frozenset(
+            provider for provider, spec in specs.items() if spec.tree_sha256 is None
+        )
+        self._installation_hold(owner, changed | missing)
+        return changed
+
+    def _installation_quiescent(
+        self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+    ) -> bool:
+        self._installation_owned(owner)
+        return not (
+            any(row.session.provider_id in providers for row in self._pending.values())
+            or any(self._sending.get(provider, 0) for provider in providers)
+            or any(session.provider_id in providers for session, _frame in self._outbox)
+            or any(
+                view.provider_id in providers and view.state not in SIGNIN_FINAL_STATES
+                for view in self._signins.values()
+            )
+        )
+
+    def _installation_sessions(
+        self, owner: InstallationAdmissionOwner, providers: frozenset[ProviderId]
+    ) -> tuple[Session, ...]:
+        self._installation_owned(owner)
+        return tuple(
+            session for provider, session in self._sessions.items() if provider in providers
+        )
+
+    def _installation_commit(
+        self,
+        owner: InstallationAdmissionOwner,
+        specs: Mapping[ProviderId, ProviderSpec],
+        providers: frozenset[ProviderId],
+    ) -> None:
+        self._installation_stage(owner, specs)
+        if not self._installation_quiescent(owner, providers) or any(
+            provider in self._sessions for provider in providers
+        ):
+            raise InstallationHeldError
+        for provider in providers:
+            self._specs[provider] = specs[provider]
+            if specs[provider].tree_sha256 is not None:
+                self._installation_holds.discard(provider)
+            self._installation_waiting.add(provider)
+        self._wake.set()
+
+    def _installation_check(self, provider: ProviderId) -> None:
+        if self._installation_owner is not None:
+            self._installation_owner.check(provider)
+            if provider in self._installation_holds:
+                raise InstallationHeldError
+
+    async def _send(self, session: Session, frame: LinkFrame) -> None:
+        provider = session.provider_id
+        self._sending[provider] = self._sending.get(provider, 0) + 1
+        try:
+            await session.channel.send(frame)
+        finally:
+            remaining = self._sending[provider] - 1
+            if remaining:
+                self._sending[provider] = remaining
+            else:
+                del self._sending[provider]
+            self._wake.set()
 
     def bind_login_contexts(self, owner: LoginContextRetirer) -> None:
         """Bind before startup; publication remains the actual admin owner's effect."""
@@ -524,6 +664,10 @@ class BrainRuntime:
         self.book.rebuild()
         routes: dict[ProviderId, ForecastRoute] = {}
         for provider in sorted(self.settings.enabled, key=lambda p: p.value):
+            try:
+                self._installation_check(provider)
+            except InstallationHeldError:
+                continue
             session, report = self._sessions.get(provider), self._reports.get(provider)
             model, spec = self._models.get((provider, "forecaster")), self._specs.get(provider)
             if session is None or report is None or model is None or spec is None:
@@ -655,6 +799,7 @@ class BrainRuntime:
             {name: getattr(hello, name) for name in RunnerHello.model_fields}, strict=True
         )
         provider = native.provider_id
+        self._installation_check(provider)
         spec = self._specs.get(provider)
         if RUNNER_UID_OF.get(provider) != uid or provider in self._sessions:
             self.security(SecurityEventKind.PEER_REFUSED, uid=uid, provider=provider)
@@ -762,6 +907,7 @@ class BrainRuntime:
         self._wake.set()
 
     def check_signin_start(self, provider: ProviderId) -> Session:
+        self._installation_check(provider)
         session = self.runner_session(provider)
         if any(
             view.provider_id is provider and view.state not in SIGNIN_FINAL_STATES
@@ -898,12 +1044,23 @@ class BrainRuntime:
         view.needs_paste, view.expires_utc_ns = native.needs_paste, native.expires_utc_ns
 
     async def _flush(self) -> None:
-        while self._outbox:
+        for _index in range(len(self._outbox)):
             session, frame = self._outbox.popleft()
             if self._sessions.get(session.provider_id) is not session:
                 continue
+            if frame.verb is LinkVerb.SIGNIN_START:
+                if type(frame.body) is not SignInStart:
+                    raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+                view = self._signins.get(frame.body.session_id)
+                if view is None or view.state in SIGNIN_FINAL_STATES:
+                    continue
+                try:
+                    self._installation_check(session.provider_id)
+                except InstallationHeldError:
+                    self._outbox.append((session, frame))
+                    continue
             try:
-                await session.channel.send(frame)
+                await self._send(session, frame)
             except (OSError, RuntimeError, TimeoutError):
                 target = getattr(frame.body, "session_id", None)
                 view = None if target is None else self._signins.get(target)
@@ -943,6 +1100,7 @@ class BrainRuntime:
     def _prepare(self, queued: _Queued) -> tuple[Session, AiDispatchRecord, OutputCheck | None]:
         job, request = queued.job, queued.job.request
         provider = job.provider_id
+        self._installation_check(provider)
         session = self._sessions.get(provider)
         report = self._reports.get(provider)
         if session is None or report is None:
@@ -1064,7 +1222,11 @@ class BrainRuntime:
         request = queued.job.request
         try:
             session, debit, check = self._prepare(queued)
+            self._installation_check(queued.job.provider_id)
             debit = self.budget.reserve(debit)
+            self._installation_waiting.discard(queued.job.provider_id)
+        except InstallationHeldError:
+            return False
         except BudgetRefusedError as error:
             if error.retry_utc_ns is not None and error.retry_utc_ns <= request.deadline_utc_ns:
                 queued.retry_utc_ns = error.retry_utc_ns
@@ -1072,6 +1234,17 @@ class BrainRuntime:
             self._refuse(queued, error.reason.value)
             return True
         except (RuntimeRefusedError, ValueError) as error:
+            if (
+                queued.job.provider_id in self._installation_waiting
+                and isinstance(error, RuntimeRefusedError)
+                and error.code
+                in {
+                    "RUNNER_CONTEXT_UNAVAILABLE",
+                    "SIGNED_IN_CONTEXT_REQUIRED",
+                    "CURRENT_CANARY_REQUIRED",
+                }
+            ):
+                return False
             self._refuse(
                 queued,
                 error.code if type(error) is RuntimeRefusedError else "DISPATCH_CONTEXT_REFUSED",
@@ -1110,7 +1283,8 @@ class BrainRuntime:
                     self._invocations.produce(queued.job, session, debit),
                 )
             )
-            await session.channel.send(frame)
+            self._installation_check(queued.job.provider_id)
+            await self._send(session, frame)
         except (OSError, RuntimeError, TimeoutError):
             # No fabricated result/refund: keep uncertain debit and slot through its deadline.
             self._refuse(queued, "DELIVERY_UNCERTAIN")
@@ -1365,8 +1539,8 @@ class BrainRuntime:
     async def cancel(self, request_id: str) -> None:
         pending = self._pending.get(request_id)
         if pending is not None:
-            await pending.session.channel.send(
-                LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request_id))
+            await self._send(
+                pending.session, LinkFrame(LinkVerb.CALL_CANCEL, CallCancel(request_id=request_id))
             )
             self._refuse(pending.queued, "CANCEL_REQUESTED")
         else:

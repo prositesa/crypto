@@ -14,14 +14,17 @@ listener exists. No new manifest/environment knob is invented.
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import importlib.util
 import json
 import os
 import re
+import select
 import signal
 import socket
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -100,6 +103,10 @@ BRAIN_EXPORT_LOADER: Final = LIB / "brain_release.py"
 BRAIN_POLICY: Final = LIB / "brain_root_policy.py"
 BRAIN_RUNTIME_POLICY: Final = LIB / "brain_runtime_policy.py"
 BRAIN_STARTUP: Final = LIB / "brain_startup.py"
+BRAIN_COORDINATOR: Final = LIB / "brain_startup_coordinator.py"
+_BRAIN_POLICY_DATA: Final = Path("/run/brain/runtime-policy.json")
+_OPERATION_HEADER: Final = struct.Struct("!QQQI")
+_VERSION_RAW_STATUS_MAX: Final = 0xFFFF
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
@@ -123,6 +130,42 @@ class ImageError(ValueError):
     """A closed diagnostic that never contains input, key or subprocess output."""
 
 
+class VersionOperationalError(RuntimeError):
+    """Stable IMAGE type for completed local VERSION failures across held module loads."""
+
+    def __init__(self, code: str, wait_status: int, cleanup: str = "COMPLETE") -> None:
+        if (
+            type(code) is not str
+            or code not in {"CLI_EXIT_NONZERO", "CLI_VERSION_UNOBSERVED", "CLI_VERSION_MISMATCH"}
+            or type(wait_status) is not int
+            or not 0 <= wait_status <= _VERSION_RAW_STATUS_MAX
+            or not os.WIFEXITED(wait_status)
+            or (code == "CLI_EXIT_NONZERO") != (os.WEXITSTATUS(wait_status) != 0)
+            or cleanup != "COMPLETE"
+        ):
+            raise ImageError("IMAGE VERSION result refused")
+        super().__init__(code)
+        self.code, self.wait_status, self.cleanup = code, wait_status, cleanup
+
+
+class VersionFailure(Protocol):
+    code: str
+    wait_status: int
+    cleanup: str
+
+
+class OperationSpawn(Protocol):
+    def __call__(
+        self,
+        argv: tuple[str, ...],
+        cwd: Path,
+        env: dict[str, str],
+        incoming: int | None,
+        *,
+        track_pidfd: bool = False,
+    ) -> kernel_types.Child: ...
+
+
 class Kernel(Protocol):
     ServiceSpec: type[kernel_types.ServiceSpec]
     Supervisor: type[kernel_types.Supervisor]
@@ -130,6 +173,10 @@ class Kernel(Protocol):
     KeyPayload: type[kernel_types.KeyPayload]
     LogSink: type[kernel_types.LogSink]
     NativeClock: type[kernel_types.NativeClock]
+    InstallationLease: type[kernel_types.InstallationLease]
+    SupervisorError: type[kernel_types.SupervisorError]
+    _fork_exec: OperationSpawn
+    _helper_file_identity: Callable[[os.stat_result], tuple[int, ...]]
     take_root_key: Callable[[int], kernel_types.KeyPayload]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
@@ -146,6 +193,7 @@ class VerifiedBrainIdentity(Protocol):
 
 
 class BrainExportModule(Protocol):
+    ReleaseError: type[ValueError]
     load_verified_release: Callable[[], VerifiedBrainIdentity]
 
 
@@ -163,6 +211,10 @@ class BrainPolicyModule(Protocol):
 
 class TransportSettings(Protocol):
     helper_cleanup_timeout_ms: int
+    observation_max_age_ms: int
+    version_timeout_ms: int
+    version_frame_timeout_ms: int
+    version_cleanup_timeout_ms: int
 
     def runner_arguments(self) -> tuple[str, ...]: ...
 
@@ -177,6 +229,8 @@ class RuntimePolicyModule(Protocol):
 
 
 class BrainStartupModule(Protocol):
+    VersionOperationalError: type[RuntimeError]
+
     def observe(
         self,
         trusted_release: Path,
@@ -832,7 +886,411 @@ def observe_brain_version(release: BrainRelease, provider: str) -> Path:
     require_root()
     settings = _RUNTIME_POLICY.load()
     startup = cast("BrainStartupModule", _image_module(BRAIN_STARTUP, "_brain_startup"))
-    return startup.observe_version(release.path, provider, **settings.version_arguments())
+    try:
+        return startup.observe_version(release.path, provider, **settings.version_arguments())
+    except startup.VersionOperationalError as raised:
+        error = cast("VersionFailure", raised)
+        # The freshly held module has a distinct Python class identity. Copy only
+        # its closed completed-result fields; every other failure remains global.
+        raise VersionOperationalError(error.code, error.wait_status, error.cleanup) from None
+
+
+class InstallationCoordinator(Protocol):
+    InstallationHeldError: type[RuntimeError]
+
+    def _boot_id(self) -> str: ...
+    def _time_namespace(self) -> str: ...
+
+    def read_installed_projection(
+        self,
+        trusted_release: BrainRelease,
+        *,
+        generation_mono_ns: int,
+        started_mono_ns: int,
+        retained: bytes | None = None,
+        expected_sha256: str | None = None,
+    ) -> tuple[bytes, tuple[tuple[str, int], ...]]: ...
+
+
+@dataclass(frozen=True)
+class _InstallationAnchor:
+    path: Path
+    mode: int
+    stamp: tuple[int, ...]
+    parents: tuple[tuple[Path, tuple[int, ...]], ...]
+    digest: str
+
+
+def _installation_stamp(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _installation_parent_stamp(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_gid
+
+
+def _installation_directory(descriptor: int, path: Path) -> tuple[int, ...]:
+    info = os.fstat(descriptor)
+    stamp = _installation_parent_stamp(info)
+    if (
+        not stat.S_ISDIR(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or info.st_mode & 0o022
+        or stamp != _installation_parent_stamp(path.lstat())
+    ):
+        raise ImageError("IMAGE installation anchor parent refused")
+    return stamp
+
+
+def _installation_file(info: os.stat_result, mode: int) -> tuple[int, ...]:
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != 0
+        or info.st_gid != 0
+        or info.st_nlink != 1
+        or stat.S_IMODE(info.st_mode) != mode
+        or not 0 < info.st_size <= MAX_ENV
+    ):
+        raise ImageError("IMAGE installation anchor refused")
+    return _installation_stamp(info)
+
+
+def _installation_file_bytes(descriptor: int, path: Path, stamp: tuple[int, ...]) -> bytes:
+    if _installation_stamp(os.fstat(descriptor)) != stamp:
+        raise ImageError("IMAGE installation anchor changed")
+    data = bytearray()
+    while len(data) <= MAX_ENV:
+        part = os.read(descriptor, min(8192, MAX_ENV + 1 - len(data)))
+        if not part:
+            break
+        data.extend(part)
+    if (
+        len(data) != stamp[6]
+        or _installation_stamp(os.fstat(descriptor)) != stamp
+        or _installation_stamp(path.lstat()) != stamp
+    ):
+        raise ImageError("IMAGE installation anchor changed")
+    return bytes(data)
+
+
+def _installation_anchor(path: Path, mode: int) -> _InstallationAnchor:
+    """Retain actual immutable Root source identities, never a caller trust field."""
+    if not path.is_absolute() or path.resolve(strict=True) != path:
+        raise ImageError("IMAGE installation anchor path refused")
+    descriptors: list[int] = []
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+    try:
+        descriptors.append(os.open("/", flags))
+        paths = [Path("/")]
+        for component in path.parent.parts[1:]:
+            descriptors.append(os.open(component, flags, dir_fd=descriptors[-1]))
+            paths.append(paths[-1] / component)
+        parents = tuple(
+            (parent, _installation_directory(descriptor, parent))
+            for descriptor, parent in zip(descriptors, paths, strict=True)
+        )
+        before = os.stat(path.name, dir_fd=descriptors[-1], follow_symlinks=False)
+        stamp = _installation_file(before, mode)
+        descriptor = os.open(
+            path.name,
+            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=descriptors[-1],
+        )
+        try:
+            data = _installation_file_bytes(descriptor, path, stamp)
+        finally:
+            os.close(descriptor)
+        current_parents = tuple(
+            (parent, _installation_directory(descriptor, parent))
+            for descriptor, parent in zip(descriptors, paths, strict=True)
+        )
+        _installation_require(
+            condition=current_parents == parents, code="IMAGE installation anchor parent changed"
+        )
+        return _InstallationAnchor(path, mode, stamp, parents, hashlib.sha256(data).hexdigest())
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
+def _installation_require(*, condition: bool, code: str) -> None:
+    if not condition:
+        raise ImageError(code)
+
+
+def _installation_context(
+    ready: int,
+    now: int,
+    age_ms: int,
+    data: bytes,
+) -> bytes:
+    deadline = now + age_ms * 1_000_000
+    if (
+        type(now) is not int
+        or not ready <= now < 2**63
+        or deadline >= 2**63
+        or type(data) is not bytes
+        or len(data) > MAX_META
+    ):
+        raise ImageError("IMAGE installation operation context refused")
+    return _OPERATION_HEADER.pack(ready, now, deadline, len(data)) + data
+
+
+def _installation_write(descriptor: int, data: bytes) -> None:
+    view = memoryview(data)
+    while view:
+        count = os.write(descriptor, view)
+        if count <= 0:
+            raise ImageError("IMAGE installation context write refused")
+        view = view[count:]
+
+
+def _installation_receipt(ready: int, started: int, receipt: bytes, now: int) -> str | None:
+    if (
+        type(started) is not int
+        or type(now) is not int
+        or not ready <= started <= now
+        or type(receipt) is not bytes
+    ):
+        raise ImageError("IMAGE installation receipt clock refused")
+    if receipt == b"brain-installed-empty-v1\n":
+        return None
+    found = re.fullmatch(rb"brain-installed-v1 ([0-9a-f]{64})\n", receipt)
+    if found is None:
+        raise ImageError("IMAGE installation receipt refused")
+    return found[1].decode("ascii")
+
+
+def _installation_current(release: BrainRelease) -> tuple[int, ...]:
+    """The actual verifier admitted this slot; poll only its native current selector."""
+    parent = release.path.parent
+    if parent != BRAIN_INSTALL or parent.resolve(strict=True) != parent:
+        raise ImageError("IMAGE installation current root refused")
+    directory = parent.lstat()
+    if (
+        not stat.S_ISDIR(directory.st_mode)
+        or directory.st_uid != 0
+        or directory.st_gid != 0
+        or directory.st_mode & 0o022
+    ):
+        raise ImageError("IMAGE installation current root refused")
+    path = parent / "current"
+    before = path.lstat()
+    if (
+        not stat.S_ISLNK(before.st_mode)
+        or before.st_uid != 0
+        or before.st_gid != 0
+        or before.st_nlink != 1
+        or path.readlink() != Path(release.sv)
+        or _installation_stamp(path.lstat()) != _installation_stamp(before)
+    ):
+        raise ImageError("IMAGE installation current refused")
+    return (*_installation_parent_stamp(directory), *_installation_stamp(before))
+
+
+class BrainInstallationOwner:
+    """Concrete IMAGE admission/operation port bound once to an actually verified release.
+
+    The Kernel owns every returned process, pidfd, wait status and read end. This
+    owner never waits or reaps, and a file/path/process-success alone grants no lease.
+    """
+
+    def __init__(self, k: Kernel, specs: tuple[kernel_types.ServiceSpec, ...]) -> None:
+        require_root()
+        self._kernel = k
+        # Invoke the actual fixed protected verifier, once outside the poll path.
+        verifier = cast(
+            "BrainExportModule", _image_module(BRAIN_EXPORT_LOADER, "_brain_owner_release")
+        )
+        try:
+            identity = verifier.load_verified_release()
+        except verifier.ReleaseError:
+            raise ImageError("IMAGE installation signed release unavailable") from None
+        self._release = BrainRelease(
+            identity.path,
+            identity.sv,
+            identity.sequence,
+            identity.bundle_sha256,
+            identity.table_sha256,
+        )
+        helpers = [row for row in specs if row.name == "brain-helper"]
+        if (
+            len(helpers) != 1
+            or type(helpers[0]) is not k.ServiceSpec
+            or helpers[0].argv
+            != (
+                "/usr/local/bin/python3",
+                "-I",
+                "-B",
+                str(SPAWN_HELPER),
+                "--serve",
+                "--trusted-release",
+                str(self._release.path),
+                "--ready-fd",
+                "4",
+            )
+        ):
+            raise ImageError("IMAGE installation helper release differs")
+        settings = _RUNTIME_POLICY.load()
+        self.observation_max_age_ms = settings.observation_max_age_ms
+        self.version_timeout_ms = settings.version_timeout_ms
+        self.version_frame_timeout_ms = settings.version_frame_timeout_ms
+        self.version_cleanup_timeout_ms = settings.version_cleanup_timeout_ms
+        self.helper_cleanup_timeout_ms = settings.helper_cleanup_timeout_ms
+        self._coordinator = cast(
+            "InstallationCoordinator", _image_module(BRAIN_COORDINATOR, "_brain_owner_coordinator")
+        )
+        paths = (
+            (KERNEL, 0o644),
+            (LIB / "supervisor_image.py", 0o644),
+            (SPAWN_HELPER, 0o644),
+            (BRAIN_POLICY, 0o644),
+            (BRAIN_EXPORT_LOADER, 0o644),
+            (BRAIN_STARTUP, 0o644),
+            (BRAIN_RUNTIME_POLICY, 0o644),
+            (BRAIN_COORDINATOR, 0o644),
+            (LIB / "brain_clock_probe.py", 0o555),
+            (LIB / "brain_account_homes.py", 0o555),
+            (_BRAIN_POLICY_DATA, 0o444),
+            (self._release.path / "root.trust.json", 0o444),
+            (self._release.path / "trader_safebox/attestd/data/deciders.toml", 0o444),
+        )
+        self._anchors = tuple(_installation_anchor(path, mode) for path, mode in paths)
+        active = Path(__file__).absolute()
+        if active != LIB / "supervisor_image.py":
+            if active != Path("/usr/local/sbin/trader-release"):
+                raise ImageError("IMAGE installation active source refused")
+            entry = _installation_anchor(active, 0o755)
+            image = next(
+                anchor for anchor in self._anchors if anchor.path == LIB / "supervisor_image.py"
+            )
+            if entry.digest != image.digest:
+                raise ImageError("IMAGE installation entry source differs")
+            self._anchors = (*self._anchors, entry)
+        self._current = _installation_current(self._release)
+        try:
+            self._boot = self._coordinator._boot_id()  # noqa: SLF001 -- Reuse actual guarded native IMAGE clock.
+            self._domain = self._coordinator._time_namespace()  # noqa: SLF001 -- Same native clock/domain producer.
+        except self._coordinator.InstallationHeldError:
+            raise ImageError("IMAGE installation native clock unavailable") from None
+
+    def _common(self, generation: kernel_types.HelperGeneration) -> None:
+        require_root()
+        if (
+            generation.child.pid_fd is None
+            or select.select([generation.child.pid_fd], [], [], 0)[0]
+            or generation.ready_mono_ns <= 0
+            or self._kernel._helper_file_identity(os.fstat(generation.endpoint_fd))  # noqa: SLF001 -- Same held native helper endpoint identity.
+            != generation.endpoint_identity
+            or self._kernel._helper_file_identity(ATTESTD_SOCKET.with_name("helper.sock").lstat())  # noqa: SLF001 -- Recheck current fixed helper socket, not a caller path.
+            != generation.endpoint_identity
+            or _installation_current(self._release) != self._current
+            or self._coordinator._boot_id() != self._boot  # noqa: SLF001 -- Guarded native clock.
+            or self._coordinator._time_namespace() != self._domain  # noqa: SLF001 -- Guarded native clock.
+        ):
+            raise ImageError("IMAGE installation common identity changed")
+        for prior in self._anchors:
+            if _installation_anchor(prior.path, prior.mode) != prior:
+                raise ImageError("IMAGE installation immutable source changed")
+
+    def check(
+        self,
+        generation: kernel_types.HelperGeneration,
+        lease: kernel_types.InstallationLease,
+        now: int,
+    ) -> None:
+        del lease
+        try:
+            _installation_require(
+                condition=type(now) is int and now >= generation.ready_mono_ns,
+                code="IMAGE installation clock refused",
+            )
+            self._common(generation)
+        except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+            raise self._kernel.SupervisorError(
+                "IMAGE installation common custody refused"
+            ) from error
+
+    def start(
+        self,
+        generation: kernel_types.HelperGeneration,
+        retained: kernel_types.InstallationLease | None,
+        now: int,
+    ) -> kernel_types.Child:
+        try:
+            self._common(generation)
+            data = b"" if retained is None else retained.data
+            context = _installation_context(
+                generation.ready_mono_ns, now, self.observation_max_age_ms, data
+            )
+            descriptor = os.memfd_create(
+                "brain-installation-context", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING
+            )
+            try:
+                os.fchmod(descriptor, 0o600)
+                _installation_write(descriptor, context)
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                fcntl.fcntl(
+                    descriptor,
+                    fcntl.F_ADD_SEALS,
+                    fcntl.F_SEAL_WRITE
+                    | fcntl.F_SEAL_GROW
+                    | fcntl.F_SEAL_SHRINK
+                    | fcntl.F_SEAL_SEAL,
+                )
+                return self._kernel._fork_exec(  # noqa: SLF001 -- Fixed trusted Root operation, Kernel owns returned child/reaping.
+                    (
+                        "/usr/local/bin/python3",
+                        "-I",
+                        "-B",
+                        str(BRAIN_COORDINATOR),
+                        "--coordinate-installed",
+                    ),
+                    Path("/"),
+                    dict(_ENV),
+                    descriptor,
+                    track_pidfd=True,
+                )
+            finally:
+                os.close(descriptor)
+        except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+            raise self._kernel.SupervisorError("IMAGE installation operation refused") from error
+
+    def accept(
+        self,
+        generation: kernel_types.HelperGeneration,
+        retained: kernel_types.InstallationLease | None,
+        started: int,
+        receipt: bytes,
+        now: int,
+    ) -> kernel_types.InstallationLease:
+        try:
+            self._common(generation)
+            expected = _installation_receipt(generation.ready_mono_ns, started, receipt, now)
+            if expected is None:
+                return self._kernel.InstallationLease(b"", ())
+            data, providers = self._coordinator.read_installed_projection(
+                self._release,
+                generation_mono_ns=generation.ready_mono_ns,
+                started_mono_ns=started,
+                retained=None if retained is None or not retained.data else retained.data,
+                expected_sha256=expected,
+            )
+            self._common(generation)
+            return self._kernel.InstallationLease(data, providers)
+        except (OSError, ImageError, self._coordinator.InstallationHeldError) as error:
+            raise self._kernel.SupervisorError("IMAGE installation projection refused") from error
 
 
 def brain_declarations(k: Kernel) -> Services:
@@ -989,6 +1447,56 @@ def _brain_transport(
         return specs, listener, identity, budget
 
 
+@dataclass(frozen=True)
+class _BrainConfiguration:
+    specs: tuple[kernel_types.ServiceSpec, ...]
+    build: int = 0
+    listener: socket.socket | None = None
+    listener_identity: tuple[int, int] | None = None
+    helper_cleanup_timeout_ms: int | None = None
+    installation_owner: BrainInstallationOwner | None = None
+
+
+def _brain_listener_close(listener: socket.socket, identity: tuple[int, int] | None) -> None:
+    try:
+        with suppress(FileNotFoundError):
+            held = ATTESTD_SOCKET.lstat()
+            if (held.st_dev, held.st_ino) == identity:
+                ATTESTD_SOCKET.unlink()
+    finally:
+        listener.close()
+
+
+def _brain_configuration(k: Kernel, declarations: Services | None) -> _BrainConfiguration:
+    ssh = (k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),)
+    if declarations is not None:
+        specs = declarations.specs
+        if (
+            specs[0].name != "sshd"
+            or specs[0].argv != _brain_ssh_argv()
+            or declarations.watchdog_poll_s is not None
+            or any(spec.name in {"core", "portal"} for spec in specs)
+            or sum(spec.name == "attestd" for spec in specs) != 1
+            or sum(spec.name == "brain-helper" for spec in specs) != 1
+        ):
+            raise ImageError("IMAGE brain services refused")
+        listener: socket.socket | None = None
+        identity: tuple[int, int] | None = None
+        try:
+            specs, listener, identity, cleanup = _brain_transport(specs)
+            owner = BrainInstallationOwner(k, specs)
+        except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
+            if listener is not None:
+                _brain_listener_close(listener, identity)
+        else:
+            return _BrainConfiguration(
+                specs, declarations.built_utc_ns, listener, identity, cleanup, owner
+            )
+    sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
+    sys.stdout.flush()
+    return _BrainConfiguration(ssh)
+
+
 def run_brain_services(k: Kernel, declarations: Services | None) -> None:
     """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
     require_root()
@@ -1000,52 +1508,22 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
     try:
         handles.extend(k.SafeDirectory(path, 0) for path in (RUN, BRAIN_LOGS, BRAIN_STATE))
         run, logs, state = handles
-        specs: tuple[kernel_types.ServiceSpec, ...] = (
-            k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
-        )
-        build = 0
-        helper_cleanup_timeout_ms = None
-        if declarations is not None:
-            specs, build = declarations.specs, declarations.built_utc_ns
-            if (
-                specs[0].name != "sshd"
-                or specs[0].argv != _brain_ssh_argv()
-                or declarations.watchdog_poll_s is not None
-                or any(spec.name in {"core", "portal"} for spec in specs)
-            ):
-                raise ImageError("IMAGE brain services refused")
-            if (
-                sum(spec.name == "attestd" for spec in specs) != 1
-                or sum(spec.name == "brain-helper" for spec in specs) != 1
-            ):
-                raise ImageError("IMAGE attestd declaration required")
-            # Missing/unsafe protected inputs keep the exact SSH-only brain role.
-            # No default budget, helper or consumer is admitted by this fallback.
-            try:
-                specs, listener, listener_identity, helper_cleanup_timeout_ms = _brain_transport(
-                    specs
-                )
-            except (OSError, ImageError, _RUNTIME_POLICY.RuntimePolicyError):
-                specs = (k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),)
-                build = 0
-                sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
-                sys.stdout.flush()
-        else:
-            sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
-            sys.stdout.flush()
+        configuration = _brain_configuration(k, declarations)
+        listener, listener_identity = configuration.listener, configuration.listener_identity
         _, _, ticks = _proc(os.getpid())
         run.write("supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode())
         instance = k.Supervisor(
-            specs,
+            configuration.specs,
             clock=k.NativeClock(),
             keys=keys,
             run=run,
             logs=k.LogSink(logs, keys, sys.stdout),
             state=state,
             heartbeat=None,
-            build_utc_ns=build,
+            build_utc_ns=configuration.build,
             watchdog_poll_s=None,
-            helper_cleanup_timeout_ms=helper_cleanup_timeout_ms,
+            helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
+            installation_owner=configuration.installation_owner,
         )
         instance.listen(SUPCTL_GID)
         instance.serve()
@@ -1056,11 +1534,7 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
         finally:
             keys.close()
             if listener is not None:
-                listener.close()
-                with suppress(FileNotFoundError):
-                    held = ATTESTD_SOCKET.lstat()
-                    if (held.st_dev, held.st_ino) == listener_identity:
-                        ATTESTD_SOCKET.unlink()
+                _brain_listener_close(listener, listener_identity)
             for handle in reversed(handles):
                 handle.close()
 

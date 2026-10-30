@@ -1,0 +1,66 @@
+{
+  "status": "STATIC_GREEN_NATIVE_NOTRUN",
+  "claim": "34dcc9e27",
+  "original_source": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+  "original_test_sha256": "a549e261e5617832d3c837d8cc11aa38e01d6287b6a4d007021c447a337832a9",
+  "test_source_sha256": "69d9c883626b83a03126193387bc3ce51de8f3a5c8028d57cffb6412e1b90812",
+  "production_source_sha256_unchanged": "b8bd1dd138c01d128b130404d6df911ce0b1a8b8a3444e4b4210bf90b9e78b49",
+  "original_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\helper-runtime\\native-repair\\P6-ROOT-POLICY-c809\\result.json",
+  "original_result_sha256": "2ffa432f817df83b90b1ff4266bbb4bbe266a388ca2e2f78115503fa40d5557d",
+  "original_raw_sha256": "ff67e731a90a9657e717e28105e000dbc38a2aad5db3d0527b654dea33a00aa7",
+  "changed_functions": [
+    "_native_policy_tree"
+  ],
+  "ordinary_test_functions_all_exact": true,
+  "all_original_assertions_preserved": true,
+  "new_functions_or_tests": false,
+  "cause": "Actual root-owned Linux symlink lstat has mode0777; the preceding immutable-tree custody guard refuses before the later entry-kind guard. The old test expected an unreachable later classification.",
+  "repair": "Assert actual symlink kind, owner0 and0777 mode, then exact anchored custody refusal. No regex broadening or production change.",
+  "remainder_source_review": "Current four table versions/path replacements, hardlink nlink guard, foreignuid guard, installed table digest mutation and settings fixtures inspected; remaining native controls remain unrun, no claim of native success.",
+  "static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\source-69d9c883626b83a0\\0.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\ruff-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\source-69d9c883626b83a0\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\mypy-cache",
+        "tests/unit/deploy/test_brain_root_policy.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\root-policy-native-repair-v1\\source-69d9c883626b83a0\\2.txt",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "native_command": "python -m tests.unit.deploy.test_brain_root_policy --root-native-policy",
+  "expected_status": "ROOT_POLICY_FIXTURE_PASS",
+  "expected_control_count": 6,
+  "fixture_prefix": "/run/brain-policy-fixture-",
+  "phase6_accepted": false
+}

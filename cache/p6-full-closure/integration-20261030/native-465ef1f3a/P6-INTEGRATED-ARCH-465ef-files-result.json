@@ -1,0 +1,125 @@
+{
+  "head": "465ef1f3ab6b5acdc2fa766c6ab8c114a98d745d",
+  "archive_sha256": "29af67125dca3ca2f69a4c9af67dce660a23b3fd960e874db6257ea9824964e1",
+  "file_count": 1726,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-INTEGRATED-ARCH-465ef-files",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integration-20261030\\native-465ef1f3a\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-INTEGRATED-ARCH-465ef-files",
+    "--",
+    "tests/architecture/test_ctl_risk_scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_import_contracts_mv.py",
+    "tests/architecture/test_import_contracts_sb.py",
+    "tests/architecture/test_plans_static.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/architecture/test_risk_static.py",
+    "tests/architecture/test_source_text.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/architecture/test_working_limits_writers.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 305.91769930004375,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-INTEGRATED-ARCH-465ef-files",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "started_utc": "2026-10-30T05:55:22.238738+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 229880,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.4,
+        "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}",
+        "files": 1726,
+        "directories": 166,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 281.6,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1,
+            "passed": 1461
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+              "kind": "failed",
+              "fingerprint": "12670760bfd1d0ad461b8a351e183cf8c73b9dbb3bc137412b963a2d4d540c45",
+              "lines": [
+                "E       AssertionError: assert ['src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall', 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'] == []",
+                "E",
+                "E         Left contains 2 more items, first extra item: 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'",
+                "E",
+                "E         Full diff:",
+                "E         - []",
+                "E         + [",
+                "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '",
+                "E         +     'sock_sendall',",
+                "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '",
+                "E         +     'sock_sendall',",
+                "E         + ]"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "c081dffae876879ac013fc35bbf296cc5353f0ef5e68c2855bd1a95155a8f8e5"
+}

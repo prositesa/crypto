@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_root_policy.py:378:54
+    |
+376 |         # The actual Linux symlink's 0777 metadata fails the preceding custody
+377 |         # guard. The later entry-kind guard is not the branch this fixture reaches.
+378 |         with pytest.raises(helper.HelperError, match="^CLI tree is mutable or foreign-owned$"):
+    |                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+379 |             policy.tree_sha256(tree)
+380 |     finally:
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

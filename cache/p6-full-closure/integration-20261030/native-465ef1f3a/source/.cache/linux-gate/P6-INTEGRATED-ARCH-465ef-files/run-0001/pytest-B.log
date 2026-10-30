@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_source_text.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py tests/unit/scaffold/test_linux_gate.py tests/unit/scaffold/test_linux_gate_router.py
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+...............................................F........................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 98%]
+......................                                                   [100%]
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_safebox/attestd/helper_client.py:455 [SCOPE-NET] calls sock_sendall', 'src/trader_safebox/attestd/helper_client.py:520 [SCOPE-NET] calls sock_sendall'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_safebox/attestd/helper_client.py:455 [SCOPE-NET] calls sock_sendall'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_safebox/attestd/helper_client.py:455 [SCOPE-NET] calls '
+E         +     'sock_sendall',
+E         +     'src/trader_safebox/attestd/helper_client.py:520 [SCOPE-NET] calls '
+E         +     'sock_sendall',
+E         + ]
+
+tests/architecture/test_tripwires.py:248: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+1 failed, 1461 passed in 279.64s (0:04:39)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T05:55:22.238738+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 229880, "steps": {"snapshot": {"exit": 0, "seconds": 17.4, "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}", "files": 1726, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 281.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1461}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "12670760bfd1d0ad461b8a351e183cf8c73b9dbb3bc137412b963a2d4d540c45", "lines": ["E       AssertionError: assert ['src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall', 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '", "E         +     'sock_sendall',", "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '", "E         +     'sock_sendall',", "E         + ]"]}], "skips": {}}}}}

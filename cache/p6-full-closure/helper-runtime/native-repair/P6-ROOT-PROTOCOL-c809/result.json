@@ -1,0 +1,71 @@
+{
+  "head": "c809f41068f68c5acfcf277feddab7fb5e9b7d0e",
+  "archive_sha256": "2adac9f7b939fc26816e5e598960cb40c718fa48f44bd2050a50eeb848125cdb",
+  "file_count": 1647,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-ROOT-PROTOCOL-c809",
+  "case": "helper-protocol",
+  "state": "QUALIFIED_SUPPLEMENTAL_ROOT_ONLY",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "scope": "SUPPLEMENTAL_NATIVE_X86_ROOT_ONLY; no Router or phase/full-loader acceptance",
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys,tarfile,pathlib\nsys.dont_write_bytecode=True\nsys.path.insert(0,'/work')\nmodule,flag=sys.argv[1:3]\nsys.argv=[module,flag]\ntry:\n    runpy.run_module(module,run_name='__main__')\nfinally:\n    roots=[]\n    for prefix in ('trader-brain-release-recovery-','brain-image-fixture-','brain-root-policy-'):\n        roots.extend(pathlib.Path('/run').glob(prefix+'*'))\n    with tarfile.open('/evidence/retained-fixtures.tar','w',format=tarfile.PAX_FORMAT) as archive:\n        for root in sorted(roots):\n            archive.add(root,arcname=root.name,recursive=True)\n",
+    "tests.unit.deploy.test_brain_spawn_helper",
+    "--root-native-protocol"
+  ],
+  "runner_script_sha256": "dc91d3de26cd3a23307477dd603f8f5bff7196dae554f366289c9bb9d8fd91dd",
+  "exit": 0,
+  "timed_out": false,
+  "seconds": 27.821994099998847,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "native": {
+    "started_utc": "2026-10-30T05:52:40.265668+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 54108,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 18.6,
+        "tail": "{\"files\": 1647, \"directories\": 165, \"skipped\": 0}",
+        "files": 1647,
+        "directories": 165,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.6,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 1.5,
+        "tail": ""
+      }
+    }
+  },
+  "report": {
+    "status": "ROOT_PROTOCOL_FIXTURE_PASS",
+    "controls": [
+      "actual1120_CALL1101_v1_three_pipes_raw_exit7_after_cleanup",
+      "actual_missing_auth_NOT_SIGNED_IN",
+      "actual_bad_auth_mode_ACCOUNT_METADATA_REFUSED",
+      "actual_unknown_pin_PROFILE_HELD",
+      "actual_root_staging_failure_FAILED"
+    ],
+    "production_release_accepted": false
+  },
+  "qualified": true,
+  "log_sha256": "358a1db632a12a699d4b0827fa6f7b26ae95c823109d86fbe7218c17d08d0cc0",
+  "retained": {
+    "retained-fixtures.tar": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652"
+  }
+}

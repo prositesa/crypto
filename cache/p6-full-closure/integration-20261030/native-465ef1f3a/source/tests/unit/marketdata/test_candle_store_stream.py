@@ -1,0 +1,455 @@
+"""The candle store on the stream path (Phase 3, task T14): closed bars, forming bar, aggregation.
+
+What the stream hands the store, and what the store may say about it: a closed 1m bar is appended
+when it fits, a forming bar waits in its own slot and is never a bar, a coarser bar exists only when
+every one of its minutes does, and every refusal is counted. The market is the synthetic minute
+market of ``candlekit`` (a flat zero-volume minute every eleventh, like the exchange sends for a
+quiet symbol); the aggregates are checked against ``oracle``, which adds the minutes by plain loops.
+"""
+
+from decimal import Decimal
+
+import pytest
+
+from tests.unit.marketdata.candlekit import (
+    DAY,
+    DAY_START_MS,
+    HOUR,
+    MINUTE,
+    OTHER,
+    SYMBOL,
+    TICK,
+    Rig,
+    coarse_bar,
+    make_rig,
+    minute_bar,
+    minute_candle,
+    oracle,
+    stream_event,
+)
+from trader.marketdata.candle_store import (
+    M1_CAPACITY,
+    MAX_SERIES_BARS,
+    MAX_TRACKED_SYMBOLS,
+    frame_pages,
+    series_capacity,
+)
+from trader_domain.candles import Candle, CandleSource, Timeframe
+from trader_domain.contract_family import ContractVenue
+from trader_domain.market_models import KlineBar
+
+Q = DAY_START_MS + 8 * HOUR  # 08:00:00 UTC, a multiple of 1m, 3m, 5m, 15m, 30m, 1h and 4h
+
+
+def live(first_open: int = Q, minutes: int = 15) -> Rig:
+    """A rig whose clock starts at ``first_open`` with ``minutes`` live minutes already fed."""
+    rig = make_rig(start_ms=first_open)
+    rig.run_minutes(first_open, minutes)
+    return rig
+
+
+def check_against_oracle(candle: Candle, first_open: int, minutes: int) -> None:
+    expected = oracle(first_open, minutes)
+    assert candle.open_time_ms == first_open
+    assert candle.source is CandleSource.AGGREGATED
+    assert candle.closed
+    assert (candle.open, candle.high, candle.low, candle.close) == (
+        expected.open,
+        expected.high,
+        expected.low,
+        expected.close,
+    )
+    assert (candle.volume, candle.quote_volume, candle.trades) == (
+        expected.volume,
+        expected.quote_volume,
+        expected.trades,
+    )
+
+
+# --- closed bars ---------------------------------------------------------------------------------
+
+
+def test_contiguous_closed_minutes_are_kept_and_read_back_whole() -> None:
+    rig = live(minutes=5)
+    bars = rig.store.closed(SYMBOL, Timeframe.M1)
+    assert [b.open_time_ms for b in bars] == [Q + n * MINUTE for n in range(5)]
+    assert bars[0] == minute_candle(Q, source=CandleSource.STREAM)
+    assert all(b.closed and b.source is CandleSource.STREAM for b in bars)
+    assert rig.store.latest(SYMBOL, Timeframe.M1) == bars[-1]
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 5
+    counters = rig.store.counters
+    assert (counters.klines_seen, counters.closed_seen, counters.added) >= (5, 5, 5)
+    coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
+    assert coverage is not None
+    assert (coverage.count, coverage.gaps, coverage.incomplete) == (5, (), False)
+
+
+def test_closed_reads_the_newest_bars_oldest_first() -> None:
+    rig = live(minutes=10)
+    assert [b.open_time_ms for b in rig.store.closed(SYMBOL, Timeframe.M1, 3)] == [
+        Q + 7 * MINUTE,
+        Q + 8 * MINUTE,
+        Q + 9 * MINUTE,
+    ]
+    assert rig.store.closed(SYMBOL, Timeframe.M15) == ()
+    assert rig.store.latest(SYMBOL, Timeframe.M15) is None
+
+
+def test_a_flat_zero_volume_minute_is_a_bar_like_any_other() -> None:
+    flat_index = next(n for n in range(30) if minute_bar(Q + n * MINUTE).trades == 0)
+    rig = live(minutes=flat_index + 2)
+    flat = rig.store.closed(SYMBOL, Timeframe.M1)[flat_index]
+    assert flat.volume == 0
+    assert flat.open == flat.high == flat.low == flat.close
+    assert rig.store.coverage(SYMBOL, Timeframe.M1).gaps == ()  # type: ignore[union-attr]
+
+
+# --- the forming bar -----------------------------------------------------------------------------
+
+
+def test_a_forming_bar_waits_in_its_own_slot_and_is_never_a_closed_bar() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.feed_forming(Q)
+    forming = rig.store.forming(SYMBOL, Timeframe.M1)
+    assert forming is not None
+    assert not forming.closed
+    assert forming.open_time_ms == Q
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 0
+    assert rig.store.closed(SYMBOL, Timeframe.M1) == ()
+    assert rig.store.latest(SYMBOL, Timeframe.M1) is None
+    assert rig.store.counters.forming_seen == 1
+    facts = {f.timeframe: f for f in rig.store.series_facts(SYMBOL) or ()}
+    assert facts[Timeframe.M1].latest_closed_open_ms is None
+
+
+def test_the_forming_bar_is_replaced_by_a_newer_one_and_cleared_by_its_close() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.feed_forming(Q)
+    rig.feed_forming(Q)
+    rig.feed_forming(Q + MINUTE)
+    forming = rig.store.forming(SYMBOL, Timeframe.M1)
+    assert forming is not None
+    assert forming.open_time_ms == Q + MINUTE
+    rig.live_minute(Q)  # the close of the first minute does not clear the second minute's slot
+    still = rig.store.forming(SYMBOL, Timeframe.M1)
+    assert still is not None
+    assert still.open_time_ms == Q + MINUTE
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 1
+    rig.live_minute(Q + MINUTE)
+    assert rig.store.forming(SYMBOL, Timeframe.M1) is None
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 2
+
+
+def test_a_forming_message_for_a_minute_that_is_closed_already_is_ignored() -> None:
+    rig = live(minutes=3)
+    rig.feed_forming(Q + MINUTE)
+    assert rig.store.forming(SYMBOL, Timeframe.M1) is None
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 3
+
+
+# --- aggregation ---------------------------------------------------------------------------------
+
+
+def test_fifteen_minutes_make_the_coarser_bars_of_their_buckets() -> None:
+    rig = live(minutes=15)
+    threes = rig.store.closed(SYMBOL, Timeframe.M3)
+    fives = rig.store.closed(SYMBOL, Timeframe.M5)
+    quarters = rig.store.closed(SYMBOL, Timeframe.M15)
+    assert (len(threes), len(fives), len(quarters)) == (5, 3, 1)
+    for index, bar in enumerate(threes):
+        check_against_oracle(bar, Q + index * 3 * MINUTE, 3)
+    for index, bar in enumerate(fives):
+        check_against_oracle(bar, Q + index * 5 * MINUTE, 5)
+    check_against_oracle(quarters[0], Q, 15)
+    assert rig.store.closed(SYMBOL, Timeframe.M30) == ()
+
+
+def test_thirty_minutes_make_the_half_hour_bar_too() -> None:
+    rig = live(minutes=30)
+    assert len(rig.store.closed(SYMBOL, Timeframe.M15)) == 2
+    halves = rig.store.closed(SYMBOL, Timeframe.M30)
+    assert len(halves) == 1
+    check_against_oracle(halves[0], Q, 30)
+
+
+def test_a_partial_bucket_is_never_exposed_as_a_closed_bar() -> None:
+    rig = live(minutes=14)  # the fifteenth minute has not closed
+    assert rig.store.closed(SYMBOL, Timeframe.M15) == ()
+    assert rig.store.latest(SYMBOL, Timeframe.M15) is None
+    assert rig.store.forming(SYMBOL, Timeframe.M15) is None  # no forming bar is derived either
+    assert (
+        len(rig.store.closed(SYMBOL, Timeframe.M3)) == 4
+    )  # minutes 12 and 13 are a partial bucket
+    assert len(rig.store.closed(SYMBOL, Timeframe.M5)) == 2
+    rig.live_minute(Q + 14 * MINUTE)
+    assert len(rig.store.closed(SYMBOL, Timeframe.M15)) == 1
+    assert len(rig.store.closed(SYMBOL, Timeframe.M3)) == 5
+
+
+def test_a_bucket_with_a_hole_in_its_last_minute_is_not_built_from_the_next_bucket() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.run_minutes(
+        Q, 16, skip=[Q + 14 * MINUTE]
+    )  # the next quarter has begun; minute 14 is missing
+    assert len(rig.store.closed(SYMBOL, Timeframe.M15)) == 0
+    assert [b.open_time_ms for b in rig.store.closed(SYMBOL, Timeframe.M5)] == [
+        Q,
+        Q + 5 * MINUTE,
+    ]  # minutes 10 to 14 are not whole, minute 15 starts the next bucket
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 15
+    rig.feed(Q + 14 * MINUTE)  # the late closing message makes the bucket whole
+    quarters = rig.store.closed(SYMBOL, Timeframe.M15)
+    assert [b.open_time_ms for b in quarters] == [Q]
+    check_against_oracle(quarters[0], Q, 15)
+
+
+def test_a_late_minute_does_not_make_a_bucket_whole_when_another_minute_is_still_missing() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.run_minutes(Q, 16, skip=[Q + 12 * MINUTE, Q + 13 * MINUTE])  # the next quarter has begun
+    rig.feed(
+        Q + 13 * MINUTE
+    )  # a late closing message: the series now holds 15 bars, 14 in the bucket
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 15
+    assert rig.store.closed(SYMBOL, Timeframe.M15) == ()
+    assert rig.store.latest(SYMBOL, Timeframe.M15) is None
+    rig.feed(Q + 12 * MINUTE)  # and now it is whole
+    quarters = rig.store.closed(SYMBOL, Timeframe.M15)
+    assert [b.open_time_ms for b in quarters] == [Q]
+    check_against_oracle(quarters[0], Q, 15)
+
+
+def test_an_hour_makes_the_hour_bar() -> None:
+    rig = live(minutes=60)
+    hours = rig.store.closed(SYMBOL, Timeframe.H1)
+    assert len(hours) == 1
+    check_against_oracle(hours[0], Q, 60)
+    assert len(rig.store.closed(SYMBOL, Timeframe.M30)) == 2
+
+
+def test_four_hours_make_the_four_hour_bar() -> None:
+    rig = live(minutes=240)
+    fours = rig.store.closed(SYMBOL, Timeframe.H4)
+    assert len(fours) == 1
+    check_against_oracle(fours[0], Q, 240)
+    assert len(rig.store.closed(SYMBOL, Timeframe.H1)) == 4
+
+
+def test_a_whole_utc_day_makes_the_day_bar() -> None:
+    rig = live(DAY_START_MS, minutes=DAY // MINUTE)
+    days = rig.store.closed(SYMBOL, Timeframe.D1)
+    assert len(days) == 1
+    check_against_oracle(days[0], DAY_START_MS, DAY // MINUTE)
+    assert len(rig.store.closed(SYMBOL, Timeframe.H4)) == 6
+    assert rig.store.count(SYMBOL, Timeframe.M1) == DAY // MINUTE
+
+
+def test_a_day_that_starts_late_has_no_day_bar() -> None:
+    rig = live(DAY_START_MS + MINUTE, minutes=DAY // MINUTE - 1)  # the first minute is missing
+    assert rig.store.closed(SYMBOL, Timeframe.D1) == ()
+
+
+def test_aggregated_bars_follow_the_utc_epoch_buckets() -> None:
+    rig = live(Q + 4 * MINUTE, minutes=30)  # starts inside the first 15m bucket
+    quarters = rig.store.closed(SYMBOL, Timeframe.M15)
+    # the bucket at Q has 11 of its 15 minutes and the bucket at Q + 30m has 4: only one is whole
+    assert [b.open_time_ms for b in quarters] == [Q + 15 * MINUTE]
+    check_against_oracle(quarters[0], Q + 15 * MINUTE, 15)
+
+
+# --- repeats and conflicts -----------------------------------------------------------------------
+
+
+def test_the_same_closed_message_twice_changes_nothing() -> None:
+    rig = live(minutes=3)
+    before = rig.store.closed(SYMBOL, Timeframe.M1)
+    counters = rig.store.counters
+    rig.feed(Q + MINUTE)
+    assert rig.store.closed(SYMBOL, Timeframe.M1) == before
+    assert rig.store.counters.same == counters.same + 1
+    assert rig.store.counters.added == counters.added
+
+
+def test_a_different_stream_message_for_a_held_minute_replaces_it_and_its_aggregate() -> None:
+    rig = live(minutes=3)
+    changed = minute_bar(Q + MINUTE, shift=Decimal(5))
+    rig.feed(Q + MINUTE, bar=changed)
+    held = rig.store.closed(SYMBOL, Timeframe.M1)[1]
+    assert held.open == changed.open
+    assert rig.store.counters.replaced == 2  # the minute, and the 3m bar built from it
+    three = rig.store.closed(SYMBOL, Timeframe.M3)[0]
+    assert three.high >= changed.high  # the bucket was built again from the new minute
+    assert three.high == max(minute_bar(Q).high, changed.high, minute_bar(Q + 2 * MINUTE).high)
+
+
+def test_a_stream_message_never_replaces_a_rest_bar_that_differs() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.store.add_history(SYMBOL, Timeframe.M1, [minute_candle(Q, source=CandleSource.REST)])
+    rig.feed(Q, bar=minute_bar(Q, shift=Decimal(5)))
+    held = rig.store.closed(SYMBOL, Timeframe.M1)[0]
+    assert held.source is CandleSource.REST
+    assert held.open == minute_bar(Q).open
+    assert rig.store.counters.refused == 1
+
+
+def test_a_stream_message_within_one_tick_of_a_rest_bar_changes_nothing() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.store.add_history(SYMBOL, Timeframe.M1, [minute_candle(Q, source=CandleSource.REST)])
+    rig.feed(Q, bar=minute_bar(Q, shift=TICK))
+    assert rig.store.closed(SYMBOL, Timeframe.M1)[0].source is CandleSource.REST
+    assert rig.store.counters.same == 1
+    assert rig.store.counters.refused == 0
+
+
+# --- what is refused -----------------------------------------------------------------------------
+
+
+def test_a_symbol_that_is_not_tracked_is_counted_and_dropped() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.store.on_kline(stream_event(Q, symbol=OTHER), rig.receipt())
+    assert rig.store.counters.untracked == 1
+    assert rig.store.coverage(OTHER, Timeframe.M1) is None
+    assert rig.store.closed(OTHER, Timeframe.M1) == ()
+    assert rig.store.series_facts(OTHER) is None
+
+
+def test_an_interval_that_is_none_of_the_eight_is_counted_with_a_sample() -> None:
+    rig = make_rig(start_ms=Q)
+    rig.store.on_kline(stream_event(Q, interval="1s"), rig.receipt())
+    counters = rig.store.counters
+    assert counters.rejected_bars == 1
+    assert counters.reject_samples == (f"{SYMBOL} interval 1s",)
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 0
+
+
+def test_a_bar_that_does_not_fit_its_bucket_is_counted_and_dropped() -> None:
+    rig = make_rig(start_ms=Q)
+    misaligned = KlineBar(
+        open_time_ms=Q + 1_000,
+        close_time_ms=Q + 1_000 + MINUTE - 1,
+        open=Decimal(1),
+        high=Decimal(1),
+        low=Decimal(1),
+        close=Decimal(1),
+        volume=Decimal(0),
+        quote_volume=Decimal(0),
+        trades=0,
+        taker_buy_volume=Decimal(0),
+        taker_buy_quote_volume=Decimal(0),
+    )
+    rig.store.on_kline(stream_event(Q + 1_000, bar=misaligned), rig.receipt())
+    assert rig.store.counters.rejected_bars == 1
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 0
+
+
+def test_a_closed_bar_of_another_interval_is_kept_in_that_frame() -> None:
+    rig = make_rig(start_ms=Q + 15 * MINUTE)
+    rig.store.on_kline(
+        stream_event(Q, interval="15m", bar=coarse_bar(Timeframe.M15, Q)), rig.receipt()
+    )
+    kept = rig.store.closed(SYMBOL, Timeframe.M15)
+    assert len(kept) == 1
+    assert kept[0].source is CandleSource.STREAM
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 0
+
+
+# --- bounds --------------------------------------------------------------------------------------
+
+
+def test_a_full_series_drops_its_oldest_bars() -> None:
+    minutes = M1_CAPACITY + 100
+    rig = live(minutes=minutes)
+    coverage = rig.store.coverage(SYMBOL, Timeframe.M1)
+    assert coverage is not None
+    assert coverage.count == M1_CAPACITY
+    assert coverage.last_open_ms == Q + (minutes - 1) * MINUTE
+    assert coverage.first_open_ms == Q + 100 * MINUTE
+    assert coverage.gaps == ()
+    assert rig.store.counters.trimmed >= 100  # the 3m frame is over its capacity too
+
+
+@pytest.mark.parametrize(
+    ("timeframe", "min_days", "capacity", "pages"),
+    [
+        (Timeframe.M1, 30, M1_CAPACITY, 1),
+        (Timeframe.M3, 30, 499, 1),
+        (Timeframe.M5, 30, 499, 1),
+        (Timeframe.M15, 30, 2_994, 6),  # 30 days of 15m are 2,880 bars: 6 pages of 499
+        (Timeframe.M30, 30, 499, 1),
+        (Timeframe.H1, 30, 998, 2),  # 720 bars: 2 pages
+        (Timeframe.H4, 30, 499, 1),  # 180 bars: 1 page
+        (Timeframe.D1, 30, 499, 1),
+        (Timeframe.M15, 1, 499, 1),
+        (Timeframe.M15, 90, 8_982, 18),  # 8,640 bars: 18 pages
+    ],
+)
+def test_the_capacity_and_the_depth_of_a_frame_follow_the_days_asked_for(
+    timeframe: Timeframe, min_days: int, capacity: int, pages: int
+) -> None:
+    assert series_capacity(timeframe, min_days) == capacity
+    assert frame_pages(timeframe, min_days) == pages
+    assert capacity <= MAX_SERIES_BARS
+
+
+# --- tracking ------------------------------------------------------------------------------------
+
+
+def test_tracking_is_idempotent_and_keeps_the_bars() -> None:
+    rig = live(minutes=3)
+    rig.store.track(SYMBOL, ContractVenue.USD_M, Decimal("0.01"))
+    assert rig.store.count(SYMBOL, Timeframe.M1) == 3
+    assert rig.store.tracked == (SYMBOL,)
+
+
+def test_a_symbol_that_is_untracked_loses_its_bars() -> None:
+    rig = live(minutes=3)
+    rig.store.track(OTHER, ContractVenue.COIN_M, Decimal("0.1"))
+    assert rig.store.tracked == (SYMBOL, OTHER)
+    assert rig.store.venue_of(OTHER) is ContractVenue.COIN_M
+    assert rig.store.untrack(SYMBOL)
+    assert not rig.store.untrack(SYMBOL)
+    assert rig.store.closed(SYMBOL, Timeframe.M1) == ()
+    assert rig.store.venue_of(SYMBOL) is None
+    assert list(rig.store.tracked) == [OTHER]
+
+
+@pytest.mark.parametrize(
+    "tick", [Decimal(0), Decimal(-1), Decimal("NaN"), Decimal("Infinity"), 0.1, "0.1", None]
+)
+def test_a_tick_size_that_is_not_a_positive_decimal_is_refused(tick: object) -> None:
+    rig = make_rig(start_ms=Q)
+    with pytest.raises(ValueError, match="tick_size"):
+        rig.store.track("XRPUSDT", ContractVenue.USD_M, tick)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("symbol", ["", None, 5])
+def test_a_symbol_that_is_not_a_text_is_refused(symbol: object) -> None:
+    rig = make_rig(start_ms=Q)
+    with pytest.raises(ValueError, match="symbol"):
+        rig.store.track(symbol, ContractVenue.USD_M, TICK)  # type: ignore[arg-type]
+
+
+def test_the_number_of_tracked_symbols_is_bounded() -> None:
+    rig = make_rig(start_ms=Q, symbols=())
+    for number in range(MAX_TRACKED_SYMBOLS):
+        rig.store.track(f"S{number}USDT", ContractVenue.USD_M, TICK)
+    with pytest.raises(ValueError, match="too many"):
+        rig.store.track("ONEMOREUSDT", ContractVenue.USD_M, TICK)
+    rig.store.track("S0USDT", ContractVenue.USD_M, TICK)  # a known symbol is no new symbol
+
+
+def test_the_facts_of_a_tracked_symbol_cover_the_eight_frames_in_order() -> None:
+    rig = make_rig(start_ms=Q)
+    facts = rig.store.series_facts(SYMBOL)
+    assert facts is not None
+    assert [f.timeframe for f in facts] == list(Timeframe)
+    assert all(f.latest_closed_open_ms is None and f.hole_since_mono_ns is None for f in facts)
+
+
+def test_the_store_holds_the_whole_universe_of_the_bootstrap_with_room_to_spare() -> None:
+    # ``market bootstrap --scope universe`` tracks every TRADING symbol of both hosts in one store
+    # (819 on 2026-10-10); a bound below that would stop the run before its first page
+    assert MAX_TRACKED_SYMBOLS >= 819 + 100
+    rig = make_rig(start_ms=Q, symbols=())
+    for number in range(819):
+        rig.store.track(f"S{number}USDT", ContractVenue.USD_M, TICK)
+    assert len(rig.store.tracked) == 819

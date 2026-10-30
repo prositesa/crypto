@@ -1,0 +1,63 @@
+{
+ "label": "P6-INTEGRATED-ARCH-465ef-files",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-10-30T05:55:22.238738+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 229880,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.4,
+   "tail": "{\"files\": 1726, \"directories\": 166, \"skipped\": 0}",
+   "files": 1726,
+   "directories": 166,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 281.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1461
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "12670760bfd1d0ad461b8a351e183cf8c73b9dbb3bc137412b963a2d4d540c45",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall', 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls sock_sendall'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '",
+       "E         +     'sock_sendall',",
+       "E         +     'src/trader_safebox/attestd/helper_client.py:N [SCOPE-NET] calls '",
+       "E         +     'sock_sendall',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "claim": "42863674e",
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "scope": "frame deadline begins after first byte; no brain-link idle-timeout requirement or SI5 idle borrowing",
+    "sections": [
+      "5.3",
+      "AMENDMENT 6"
+    ],
+    "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+  },
+  "execution": "not run; ROOT owns causal native proof and production release",
+  "files": {
+    "src/trader_harness/supervisor/link.py": {
+      "bytes": 12811,
+      "functions": {
+        "BrainLinkClient": "9649f6c5dcb861319a73c300b285259ba5b9ce784da7e866921950ffd55a9f75",
+        "LinkRefusedError": "f7de5751926dfc074fdbfc79e62dd126ad8700d62b59815bf54c8dabe5836d4b",
+        "_FrameRate": "3e30c2c5ef47d0f6983a2e7dbeac7c37e246c71d56ef07e110431dc19f2d7d97",
+        "_PeerSocket": "1e3d5196b63bf3400a1e660e0325e1d71e9dbb0e7f04e0394cd5a61ef4de14ba",
+        "_check_hello_echo": "3676bfa6b20433565bdde1ee81fbfc9d5f78b7b24cd625ed953a96a22bfc1617",
+        "_close_writer": "cc93a37749bbb65cfa46709e12b465b830215e4a5e19f0cbece5a901cc7ff14e",
+        "_peer_stamp": "13ebfaf80a07921dd267a14345fd29405aa81421440da48bc61893434568490b",
+        "_read_frame": "55e7bcb478786d3f36b17402e4a53bbc5b4df11972b9dd8ad0074ffb46dd9827",
+        "_reject": "5c648629bd7b479a5904bc2a30a9754ce73536688b21139548d8e54d71f24d81",
+        "_seconds": "f2224cfc6cee2c31d5a7f52ca9e43fe2aa56bda4e741a747aabdbd8ca63e9d4a"
+      },
+      "sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8"
+    },
+    "tests/unit/brain/test_link_client.py": {
+      "bytes": 13457,
+      "functions": {
+        "FixtureClock": "b8c7655006018aec8c1cd69a0237c13bc1676872a03a2553e3c1815371ea123a",
+        "hello": "fbbbb3de7b45a6661843babd0e6982b0d06d6bfc297a6a88c73536180c9bc4d7",
+        "raw_unix_stream": "0cd6824540c5af53e56dc8abe20523d33bf80f77bc192206b53f5d29d67335c3",
+        "test_a_late_hello_remains_forbidden_by_the_application_direction": "0821e81286a6b3e2f125d7e21817685f346d673bac12d2332269eeeafd8b0fb8",
+        "test_a_native_application_request_is_not_a_hello_ack": "4415c2a80d097bf976dd7332bcdd52c45c8464456958fb22003c9440c44bb3c9",
+        "test_a_relative_endpoint_is_not_accepted": "dc86bd54d14766ed1771c6d1eb16ea66c4160f62f0755d98db2c4de05c328b8d",
+        "test_actual_partial_frame_has_one_bounded_deadline": "bf251e86891aba7913a9b9a68618650a7311cc096d3f2dfcaa7e9e6831863eb0",
+        "test_actual_unix_eof_and_truncation_never_make_a_frame": "0660dbd849798de9b54a4136820f28e64a648b2b23ef86dd9c3f1a6a10b218d0",
+        "test_actual_unix_framing_keeps_hello_data_untrusted": "c5c58eac8bbabe3e124ca5981583ca76af23cb3146d3891dee64804010366eb9",
+        "test_an_invalid_constructed_hello_is_refused_without_echoing_its_value": "45db4ba61452cea05e134dd33d2ccf7f53b6d5903ab9ba308e3c3046b17bf200",
+        "test_backwards_clock_refuses_a_frame": "fd6081c6738d558160199619c98d5958afdd8a6c2f60e5d964079fad33a499de",
+        "test_bool_clock_is_not_a_monotonic_measurement": "6d2cf6e291d3e8226d924307da7e61f367b6ef601614bc0ea6989292a88e8f72",
+        "test_bounded_close_aborts_actual_transport_and_closes_the_fd": "3a4c46a57156ffa83f5a56bfb92ff1a168978f36263e4528161f7c0bfa9e829d",
+        "test_constructor_exposes_no_peer_or_ack_authority_injection": "6c5eceb4611482cf98c1babebb7446d66619fb222a838a993413d909c3ecdf15",
+        "test_echo_requires_every_original_hello_coordinate": "2821138772f0558b5aba7c0822512e99071c5593e0ca128382ec10a9206821f1",
+        "test_frame_rate_enforces_ten_per_rolling_second_without_sleep_or_retry": "03a1d34139a33e0d5725866649000fd20ae6655ea015e1f7d9db0be003f27dc9",
+        "test_invalid_explicit_timeout_is_refused_without_io": "2e5ff37ce230e9fb2bcc869e79bfa17fbabcbca03ccf461b9a171bf5959a838b",
+        "test_missing_timeout_stays_held_and_does_not_retry": "bc052233076160a24cfef4c713d45263ffccc0598ae8bc8d984b20d79fab80ad",
+        "test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body": "2d05614c13897c1173314c2b8499653eec2b573a3e9eef0780df2293599a94f6",
+        "test_native_read_cancellation_is_not_converted_to_a_frame": "7592851d4ec73ada8cca598813d01e2e0ae251e392d85c33770903682b4c7947",
+        "test_pure_exact_echo_cannot_acknowledge_a_client": "d8202734aa695995c63e1243a2ca28471604b4e2e06faacff3ef670a7c045b59",
+        "test_real_wrong_uid_core_receives_zero_hello_and_only_one_connection": "89f377e3bf2d796a00159cd1c4e44dfd82a978779ec10c60b9e877e87fb809dd",
+        "test_send_receive_and_close_cannot_donate_a_pre_ack_call": "6c37991230502ad4589ec2de0e3371586522d435c499230a0fd61a9955f2f395"
+      },
+      "sha256": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df"
+    }
+  },
+  "owner": "/root/p6_signed_release",
+  "phase": "P6/B6",
+  "stage": "tests-only; production read-only",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

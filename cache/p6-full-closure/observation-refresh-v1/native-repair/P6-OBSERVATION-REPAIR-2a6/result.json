@@ -1,0 +1,277 @@
+{
+  "head": "2a6d90e919a54c1d316466c277162b9f68d6d189",
+  "archive_sha256": "44f92b45d6851448362798159d278b149c7269121f84d97c12094c760f4ff325",
+  "file_count": 1891,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "label": "P6-OBSERVATION-REPAIR-2a6",
+  "mode": "repair",
+  "state": "QUALIFIED_NATIVE_ROOT_REPAIR",
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "runner_sha256": "22933c9c97fbf6b3ce59f4361f35cbb22d18f6984befb8f9028450f96bcf2e05",
+  "scope": "Actual native x86 Linux ROOT observation refresh causal controls only; no provider call/production release/ARM acceptance",
+  "exit": 0,
+  "seconds": 41.633126300002914,
+  "timed_out": false,
+  "native": {
+    "started_utc": "2026-10-30T09:38:20.663598+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 53060,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 29.5,
+        "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}",
+        "files": 1891,
+        "directories": 173,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 1.2,
+        "tail": ""
+      }
+    }
+  },
+  "reports": [
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "read",
+      "controls": [
+        "actual_root_observation_refresh_read"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133414743562,
+          "ctime_ns": 1793353133438744904,
+          "atime_ns": 0
+        },
+        "reader_uid": 1131,
+        "reader_wait_status": 0,
+        "interleaved": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133414743562,
+          "ctime_ns": 1793353133438744904,
+          "atime_ns": 1793353133442745128
+        },
+        "refreshed": {
+          "dev": 92,
+          "ino": 341997,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 35,
+          "mtime_ns": 1793353133438744904,
+          "ctime_ns": 1793353133450745576,
+          "atime_ns": 1793353133458746022
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "content",
+      "controls": [
+        "actual_root_observation_refresh_content"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133466746470,
+          "ctime_ns": 1793353133494748036,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 35,
+          "mtime_ns": 1793353133494748036,
+          "ctime_ns": 1793353133494748036,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "mode",
+      "controls": [
+        "actual_root_observation_refresh_mode"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133514749154,
+          "ctime_ns": 1793353133550751168,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33024,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133514749154,
+          "ctime_ns": 1793353133550751168,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "inode",
+      "controls": [
+        "actual_root_observation_refresh_inode"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133562751839,
+          "ctime_ns": 1793353133590753405,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 92,
+          "ino": 341998,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133562751839,
+          "ctime_ns": 1793353133590753405,
+          "atime_ns": 0
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "symlink",
+      "controls": [
+        "actual_root_observation_refresh_symlink"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133602754076,
+          "ctime_ns": 1793353133630755642,
+          "atime_ns": 0
+        },
+        "interleaved": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 41471,
+          "nlink": 1,
+          "size": 69,
+          "mtime_ns": 1793353133630755642,
+          "ctime_ns": 1793353133630755642,
+          "atime_ns": 1793353133630755642
+        }
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    },
+    {
+      "status": "ROOT_OBSERVATION_REFRESH_PASS",
+      "case": "removed",
+      "controls": [
+        "actual_root_observation_refresh_removed"
+      ],
+      "evidence": {
+        "old_bytes_hex": "7b2266697874757265223a2270726576696f7573206f62736572766174696f6e227d",
+        "new_bytes_hex": "7b2266697874757265223a22726566726573686564206f62736572766174696f6e227d",
+        "before": {
+          "dev": 92,
+          "ino": 341996,
+          "uid": 0,
+          "gid": 0,
+          "mode": 33060,
+          "nlink": 1,
+          "size": 34,
+          "mtime_ns": 1793353133650756761,
+          "ctime_ns": 1793353133674758102,
+          "atime_ns": 0
+        },
+        "interleaved": null
+      },
+      "fixture_removed": true,
+      "production_release_accepted": false
+    }
+  ],
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "baseline_confirmed": false,
+  "repair_qualified": true,
+  "qualified": true,
+  "log_sha256": "ad5ff950e1d888a7007e879a86594e06b092270b053fbae39c5f9159b0985d36"
+}

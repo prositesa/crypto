@@ -1,0 +1,151 @@
+{
+  "status": "IR07_PRODUCTION_REPAIR_STATIC_GREEN_NATIVE_NOTRUN",
+  "claim": "c7bef1b87",
+  "production": {
+    "path": "deploy/router/brain_startup.py",
+    "before_sha256": "7944714223bdcc7500ce5428fe1c020d53edc1eef7b08e66d2a6ac256ae177c9",
+    "after_sha256": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679"
+  },
+  "tests_frozen_byte_exact": {
+    "path": "tests/unit/deploy/test_brain_startup.py",
+    "sha256": "207d1124a01b09f04f2abbe4e66c43faba60e2e6f063883a74e8ff590f7c016c"
+  },
+  "one_publish_comparison_only": true,
+  "all_other_production_functions_and_classes_imports_constants_AST_exact": true,
+  "new_helper": "_target_identity",
+  "stable_identity_fields": [
+    "st_dev",
+    "st_ino",
+    "st_uid",
+    "st_gid",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns"
+  ],
+  "only_atime_excluded": true,
+  "None_semantics": "None == None; any absent/present transition differs, exactly as the previous comparison",
+  "directory_ownership_modes_paths_limits_fsync_replace_cleanup_unchanged": true,
+  "original_confirmed_native_RED": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-OBSERVATION-BASELINE-7e9\\result.json",
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\dependency-integration-20261030\\native-first\\P6-OBSERVATION-BASELINE-7e9\\raw.log",
+    "raw_sha256": "0d8e16d6fec26f02c5cb3aaf7f848b07f2901f8ac4afd54dd6916395f91922ca",
+    "one_failed_read_five_passed_mutations": true,
+    "actual_uid1131_atime_only_proof_held": true
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\ruff-cache",
+        "deploy/router/brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\source-2e682ad0ba6b1ec7\\0.txt",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\ruff-cache",
+        "deploy/router/brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\source-2e682ad0ba6b1ec7\\1.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\mypy-cache",
+        "deploy/router/brain_startup.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\observation-refresh-v1\\repair-c7bef1b87\\source-2e682ad0ba6b1ec7\\2.txt",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "input_pins": {
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc"
+  },
+  "ordinary_selectors": [
+    "tests/unit/deploy/test_brain_startup.py::test_observation_publisher_refuses_actual_nonroot_ancestry_before_writing"
+  ],
+  "ordinary_note": "Only existing publication-specific ordinary selector; its ancestor-refusal branch/test AST are unchanged and was already qualified within B19. ROOT may retain that source-qualified result; no old parser/process cases affected.",
+  "literal_selector_AST_preflight": true,
+  "reserved_request_absent": true,
+  "native_commands": [
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "read"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "content"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "mode"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "inode"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "symlink"
+    ],
+    [
+      "python",
+      "-m",
+      "tests.unit.deploy.test_brain_startup",
+      "--root-native-observation-refresh",
+      "removed"
+    ]
+  ],
+  "native_control_count": 6,
+  "all_six_native_controls_genuinely_affected": "The changed comparison now judges read/content/mode/inode/symlink and absent-target transitions; all six must be current-source qualified.",
+  "native_expected_status": "ROOT_OBSERVATION_REFRESH_PASS",
+  "native_expected_controls": [
+    "actual_root_observation_refresh_read",
+    "actual_root_observation_refresh_content",
+    "actual_root_observation_refresh_mode",
+    "actual_root_observation_refresh_inode",
+    "actual_root_observation_refresh_symlink",
+    "actual_root_observation_refresh_removed"
+  ],
+  "native_expected_fixture_removed": true,
+  "native_fixture_prefix": "/run/brain-observation-fixture-",
+  "production_release_accepted": false,
+  "native": "NOTRUN_BY_WORKER",
+  "Git_HANDOFF_provider_CLI_network_credentials": "NOT_TOUCHED",
+  "remaining": "ROOT freeze/current ROOT6/minimal unit input qualification/SAME batch reviewer; full Phase6 remains OPEN",
+  "phase6_accepted": false
+}

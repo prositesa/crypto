@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_exec_static.py::test_the_real_tree_confines_execution_capabilities_and_venue_writes_to_their_owner tests/safebox/frozen/test_boundary.py::test_ar_sb_03_keeps_signing_and_mail_inside_the_safe_box
+.....                                                                    [100%]
+5 passed in 44.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T09:28:19.813759+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 107092, "steps": {"snapshot": {"exit": 0, "seconds": 18.3, "tail": "{\"files\": 1891, \"directories\": 173, \"skipped\": 0}", "files": 1891, "directories": 173, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 46.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 5}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P6-MAIN-INTEGRATION-ARCH-7e9: pytest-B

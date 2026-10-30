@@ -1,0 +1,107 @@
+{
+  "causal_control": {
+    "cleanup": "release sender; cancel/gather outstanding reader; close both native streams/listener with bounded wait; no retry",
+    "expected_old_source_result": "positive test should FAIL with TimeoutError before data arrives; not executed by author",
+    "fixed_silent_interval_seconds": 1.0,
+    "frame_budget_seconds": 0.25,
+    "reader_start": "task sets reading event and immediately awaits real _read_frame before caller resumes",
+    "transport": "actual AF_UNIX pathname server and real asyncio StreamReader; no feed_data or fake peer",
+    "wire": "canonical valid CALL_REQUEST, exact bytes and decoded native frame asserted after idle"
+  },
+  "claim": "42863674e",
+  "effective_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "scope": "frame deadline begins after first byte; no brain-link idle-timeout requirement or SI5 idle borrowing",
+    "sections": [
+      "5.3",
+      "AMENDMENT 6"
+    ],
+    "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+  },
+  "execution": "No pytest/native/Docker/router/Git/provider/auth/credential operations. ROOT owns old-source proof, any later production release, freeze and gates.",
+  "hello_handshake": {
+    "connect_ast_sha256": "47fa11f6c8d6f18d53ce0feb8afdb0cda699c7139f82d34955c62d4f75146c2f",
+    "connect_ast_unchanged": true,
+    "outer_asyncio_timeout_encloses_connect_read_and_echo": true,
+    "public_actual_uid1001_silent_hello": "UNRUN / remaining; no authorized existing positive UID fixture in this file, no synthetic custody substitution"
+  },
+  "limits": "No production source, wire/default/deadline/rate/custody/UID/permission changes; no SI5 idle limit borrowed.",
+  "new_test": "test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline",
+  "new_top_level_nodes": [
+    "test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline"
+  ],
+  "old_assertions_payloads_paramcases_preserved_by_full_module_prefix_ast": true,
+  "old_module_ast_preserved": true,
+  "old_top_level_nodes_preserved": 23,
+  "owner": "/root/p6_signed_release",
+  "parametrizations": [
+    {
+      "decorator_ast_sha256": "aea3730407dc8dc171566e0f74a0dc51f00e2dcd12cfadf52ff16b20db0e089b",
+      "names": [
+        "field",
+        "value"
+      ],
+      "node": "test_echo_requires_every_original_hello_coordinate"
+    },
+    {
+      "decorator_ast_sha256": "98e4a749127b544914db0e8e54bfb626a4c6b70fc018cb03f536e45804648366",
+      "names": [
+        "milliseconds"
+      ],
+      "node": "test_invalid_explicit_timeout_is_refused_without_io"
+    },
+    {
+      "decorator_ast_sha256": "608689ae10003b46de01d70c0e440c76d6e1b147ac0f625964a2cf2fb80502c2",
+      "names": [
+        "data",
+        "partial"
+      ],
+      "node": "test_actual_unix_eof_and_truncation_never_make_a_frame"
+    },
+    {
+      "decorator_ast_sha256": "85d6eb7c6ac495e72f89437cddde29b7dcd1a11105322355343bffbc2cad4fe6",
+      "names": [
+        "data"
+      ],
+      "node": "test_actual_partial_frame_has_one_bounded_deadline"
+    },
+    {
+      "decorator_ast_sha256": "ebadb8bf2dc130ce580df6622cea4d7b81be083404300a5f69b978bd7ac3473a",
+      "names": [
+        "cancel"
+      ],
+      "node": "test_bounded_close_aborts_actual_transport_and_closes_the_fd"
+    }
+  ],
+  "production_modified": false,
+  "reserved_parametrize_request_names": [],
+  "selectors_sha256": "572be3f16b22f1d0592c1cec4b9987012dfbd1d085c3a194fd10009efbda59d8",
+  "source_inputs_sha256": {
+    "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_domain/canonical_json.py": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "tests/unit/brain/test_link_client.py": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395",
+    "tests/unit/brain/test_wire.py": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88"
+  },
+  "source_sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+  "stage": "TESTS_ONLY_READY_FOR_OLD_SOURCE_CAUSAL_PROOF",
+  "static_results": [
+    {
+      "file": "static-1.json",
+      "sha256": "81abdd6c85334f41f484bebe2e4ef4706667d28427285d2a9860c237f55466eb"
+    },
+    {
+      "file": "static-2.json",
+      "sha256": "0f8ab9fdbee925cc5a3f3653e6d49daaa4a12ef2cf02bd694ef54045e8ad7005"
+    },
+    {
+      "file": "static-3.json",
+      "sha256": "ade7dbcd9d76ac68b94e4751776da8f136b51daf8eab0ea9ffb6287d7c4700ae"
+    }
+  ],
+  "test_preimage_sha256": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+  "test_sha256": "36ba9bce3dea673a5e8c97b21f60b23c86fca6e34610faef37d88915ab258395"
+}

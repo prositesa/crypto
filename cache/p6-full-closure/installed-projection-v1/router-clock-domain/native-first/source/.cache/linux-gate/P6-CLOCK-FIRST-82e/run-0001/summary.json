@@ -1,0 +1,39 @@
+{
+ "label": "P6-CLOCK-FIRST-82e",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T13:39:06.165019+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 76372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.6,
+   "tail": "{\"files\": 1949, \"directories\": 174, \"skipped\": 0}",
+   "files": 1949,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 143
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

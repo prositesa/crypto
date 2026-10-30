@@ -1,0 +1,81 @@
+{
+  "head": "4df8a60a249f7521d8bcb7faa4b040d3febfb24d",
+  "archive_sha256": "e5cb7bf8a47341112e5c97f0b7d47b3f775c49c1e52d5f6313850c8d70844b87",
+  "file_count": 1947,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-LIVE-COMPOSITION-ARCH-4df",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\live-composition-adoption\\native-first\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-LIVE-COMPOSITION-ARCH-4df",
+    "--",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 119.19117599999299,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-LIVE-COMPOSITION-ARCH-4df",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T13:27:45.889485+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 95520,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 34.9,
+        "tail": "{\"files\": 1947, \"directories\": 174, \"skipped\": 0}",
+        "files": 1947,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 73.0,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 4
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "921e94ad4c758edc4cdf68fd0fb020e46e70eb90e226a8ab6316a9b68f06a371"
+}

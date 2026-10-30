@@ -1,0 +1,172 @@
+{
+  "conclusion": {
+    "actual_owner": "Core BrainAdmin + SettingsFile + BRAIN_ADMIN journal, reached only by actual native portal uid1002.",
+    "missing_consumers": [
+      "IMAGE helper-ready/coordinator stage",
+      "VPS cold-start dependency ordering for observed specs or explicit later refresh/restart owner"
+    ],
+    "missing_producer": "No existing authenticated/protected projection of restored HUMAN model selections is visible to brain IMAGE before full Core/runner startup.",
+    "no_existing_input_to_reuse": "Do not read arbitrary Core private settings directly in brain IMAGE, import Core into IMAGE, or pass release/default/catalog models as HUMAN selection."
+  },
+  "effective_plans": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md": {
+      "bytes": 178170,
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md": {
+      "bytes": 83644,
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    }
+  },
+  "facts": [
+    {
+      "at": "brain PLAN448-464",
+      "fact": "HUMAN models arrive through brain.* verbs; provider role model keys have no default and must be set before enable. The plan does not require choosing a model before the first VERSION measurement or block all market Core startup until a model is selected."
+    },
+    {
+      "at": "brain PLAN1094-1136;1565-1568; linux PLAN789-800",
+      "fact": "B10 IMAGE owns brain role/helper/UID setup and verified official CLI installation. AMD6 gives CLI execution and frozen commands to uid1120 plus root helper. Per-provider runners are uid1131-1139; no brain Core/portal/vault service and no execution override from Core."
+    },
+    {
+      "at": "src/trader/config/brain_keys.py96-111",
+      "fact": "MODEL_KEYS is the actual class-H registry; forecaster/advisor/final are distinct explicitly selected role values with unset() defaults. A model regex is a validator, not a model selection."
+    },
+    {
+      "at": "src/trader/sys/service/server.py176-204; brain_admin.py701-778",
+      "fact": "The native portal uid1002 alone enters brain admin, including roles.set. BrainAdmin obtains exact changes, validates current settings digest and provider specs, appends BRAIN_ADMIN actor=HUMAN/device_id, then publishes the private settings file and configures runtime. uid0 health cannot call brain.status through this private branch."
+    },
+    {
+      "at": "src/trader/sys/service/brain_admin.py403-456;554-632;655-662",
+      "fact": "Actual durable HUMAN model source is SettingsFile in <bootstrap.data_path()>/brain/settings.json, file0600/parent0700 at Core owner, with exact journal record/hash/generation/base linkage and fsync. BrainAdmin restores runtime using files.preview(files.values). No actual runtime settings or journal bytes were read by this audit."
+    },
+    {
+      "at": "deploy/router/bootstrap.toml; src/trader/sys/service/app.py471-479",
+      "fact": "Tracked deployed bootstrap declares paths/dashboard/ipc/release/service, no models. Native main loads bootstrap with empty rows; generic Store history is explicitly not authenticated HUMAN configuration."
+    },
+    {
+      "at": "deploy/router/trader_release.py74-105; src/trader_safebox/attestd/data/deciders.toml33,56,76,96",
+      "fact": "Existing release command grammar has no model-selection command; signed decider table contains only allowed model patterns and immutable CLI rules. Neither artifact is an actual HUMAN selection producer."
+    },
+    {
+      "at": "deploy/router/brain_startup_coordinator.py980-1058",
+      "fact": "coordinate(verified_release,selections) has no production caller. It validates root/mount/signed release/policy and explicit selected provider/model values; performs real observations then atomic protected publication. Existing signature must not receive defaults, desired pins, arbitrary caller flags or invented HUMAN claims."
+    },
+    {
+      "at": "deploy/router/brain_startup.py428-501; brain_root_policy.py665-707",
+      "fact": "VERSION uses empty prompt/system/schema and the frozen probe command; current helper request still requires a nonempty pattern-valid model scalar. The observation output has no model or HUMAN approval field. No ABI relaxation is proposed by this audit."
+    },
+    {
+      "at": "deploy/router/supervisor_image.py816-907;943-999; supervisor.py829-847;1051-1068",
+      "fact": "Current declarations contain sshd, brain-helper, attestd, runners. Supervisor.tick starts all eligible entries in the same cycle; State.RUNNING is child fork bookkeeping. No helper-ready barrier, coordinate caller or ordered projection-before-runner stage exists."
+    },
+    {
+      "at": "deploy/router/brain_spawn_helper.py2056-2115; brain_startup.py168-218;235-293",
+      "fact": "Helper readiness must bind the actual protected root socket and live helper child generation. Only native uid1120 is accepted. Existing IMAGE VERSION mediator drops to uid1120, checks actual helper peer/root endpoint and obtains native handoff; a guessed RUNNING state, sleep or socket existence alone is not success."
+    },
+    {
+      "at": "src/trader/sys/service/brain.py255-294; app.py339-359; deploy/router/supervisor_image.py1033-1046",
+      "fact": "Core currently loads installed_specs only during production_brain construction and falls back to catalog with all tree pins absent. Brain startup failure is isolated from market Core. Brain and VPS use separate supervisors, so declaration-list ordering cannot impose cross-container ordering."
+    }
+  ],
+  "format": "p6.image-caller-preflight.v1",
+  "parent_adopted_input": "4df8a60a2 (parent-reported; this report is not gate evidence)",
+  "scope": "READ_ONLY_SOURCE_AUDIT; no source, Git, native, provider, network, credentials or user-data operation",
+  "single_reviewable_proposal_NOT_RELEASED": {
+    "goal": "Existing Core HUMAN selections -> narrow protected startup projection -> actual helper-gated coordinate -> normal observed-spec cold start; no new user policy or execution authority.",
+    "new_worker_paths": [
+      "src/trader/sys/service/brain_selections.py",
+      "tests/unit/service/test_brain_selections.py",
+      "deploy/router/brain_bootstrap.py",
+      "tests/unit/deploy/test_brain_bootstrap.py"
+    ],
+    "proposed_core_producer": "A fixed Core-owned bootstrap operation under actual uid1001, from the actual activated program release, opens the SAME real BrainJournal/SettingsFile owners, validates file/journal before and after, extracts only an explicitly present existing HUMAN role-model selection plus settings generation/digest/record hash, then closes both owners before full Core starts. No second settings/account book, actor flag, defaults, credential read or new runtime CLI flag. Exact role projection must be agreed before code; explicit forecaster is the existing before-enable key, not inferred from provider name.",
+    "proposed_image_consumer": "Standalone root IMAGE consumer accepts only the agreed fixed nonsecret Core projection after native ownership/custody/boot-source validation; holds the real helper generation and existing transport limits, invokes the existing coordinate API with only those actual values, and releases runner start only after actual observation publication. VERSION already proves real uid1120->root helper handoff; no fake READY or successful login prerequisite.",
+    "remaining_acceptance": [
+      "No evidence that any actual HUMAN model selection currently exists; no user data inspected.",
+      "Actual P0 mount/UID mapping and clock-domain qualification",
+      "Actual signed SB release/helper/CLI tree/VERSION input",
+      "Actual account HOME/STATUS/canary/charter/attestd factory producers remain separate",
+      "Source lease, native lifecycle tests, integrated review/full phase gates/release/deploy"
+    ],
+    "requires_amendment": "No new product decision identified for a nonsecret projection of already-HUMAN-owned settings or engineering lifecycle ordering. Any new trust path/mount/peer contract still needs explicit ROOT claim and reviewed concrete ABI before code. No existing port or schema is expanded here.",
+    "root_owned_existing_glue_needed_before_source_lease": [
+      "supervisor_image.py: launch the actual fixed prestart Core producer in VPS under uid1001 and exact verified active release, then coordinate the real brain bootstrap stage; no additional environment or model flags.",
+      "supervisor.py/supervisor_image.py: helper-first child lifecycle, actual readiness, projection-before-runners barrier, cleanup/restart invalidation and nonblocking SSH; do not treat helper fork as READY.",
+      "Explicit distinct Core-writable/brain-read-only selection projection mount/path/custody and native UID map contract. Existing installed-provider mount has opposite ownership direction; brain.sock folder is socket-only. No path/mount permission contract silently invented.",
+      "Explicit cold-start ordering across VPS/brain supervisors: the prestart Core producer runs before full Core installed_specs capture; on first-ever no HUMAN selection keep only brain invocation readiness HELD while preserving existing market Core isolation/portal ability to set values. Later role updates require actual projection+observe+Core refresh/restart owner, not stale in-memory specs."
+    ],
+    "why_not_held_only_factory": "Both real producer and cold-start consumer are in the proposed one-piece scope. Implementing only a Mapping argument adapter would leave the exact missing producer unchanged."
+  },
+  "source_pins": {
+    "deploy/router/README.md": {
+      "bytes": 23897,
+      "sha256": "7de2b6cec493f8b73d7609bf159f5b8bf534996df896f1a5963c4c7ace3c1810"
+    },
+    "deploy/router/bootstrap.toml": {
+      "bytes": 475,
+      "sha256": "eea4bf545dc8d9ef757c031d79cd400b40441e2b9b0eb9fd401bef283094a625"
+    },
+    "deploy/router/brain_root_policy.py": {
+      "bytes": 35330,
+      "sha256": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363"
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "bytes": 76772,
+      "sha256": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17"
+    },
+    "deploy/router/brain_startup.py": {
+      "bytes": 18043,
+      "sha256": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679"
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "bytes": 38399,
+      "sha256": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b"
+    },
+    "deploy/router/entrypoint.sh": {
+      "bytes": 30487,
+      "sha256": "2222c22cfae5cbe4fbc89dcc5e50584079b9db98201efc0e22d75ea0931a186d"
+    },
+    "deploy/router/supervisor.py": {
+      "bytes": 43883,
+      "sha256": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248"
+    },
+    "deploy/router/supervisor_image.py": {
+      "bytes": 44268,
+      "sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7"
+    },
+    "deploy/router/trader_release.py": {
+      "bytes": 33185,
+      "sha256": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e"
+    },
+    "src/trader/config/brain_keys.py": {
+      "bytes": 6447,
+      "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2"
+    },
+    "src/trader/sys/service/app.py": {
+      "bytes": 18438,
+      "sha256": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f"
+    },
+    "src/trader/sys/service/brain.py": {
+      "bytes": 12401,
+      "sha256": "edd0a67fcafeeb90c1da36cab869db28f1b94ad8c7fe284bfc3dfb2e557786c9"
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "bytes": 42884,
+      "sha256": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787"
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "bytes": 29217,
+      "sha256": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4"
+    },
+    "src/trader/sys/service/server.py": {
+      "bytes": 27664,
+      "sha256": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1"
+    },
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "bytes": 7322,
+      "sha256": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea"
+    }
+  },
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "validation": "Read-only source references and point-in-time SHA256 pins only; no test or acceptance claim."
+}

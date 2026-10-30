@@ -1,0 +1,39 @@
+{
+ "label": "P6-CLOCK-ARCH-FIRST-82e",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T13:37:49.820071+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95824,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.2,
+   "tail": "{\"files\": 1949, \"directories\": 174, \"skipped\": 0}",
+   "files": 1949,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 45.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

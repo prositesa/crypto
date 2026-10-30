@@ -1,0 +1,97 @@
+{
+  "source": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "ast_sha256": "90c3c43f08fa4261cb0c72005ab44bf2391a591b3474b34be09f9cbfbecc9762",
+      "bytes": 38399,
+      "sha256": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+      "utf8_lf": true
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "ast_sha256": "1847a3311e2eddfe2e3701a1382c3724e5ea1fd966a46bb1923ada7e21db0c5a",
+      "bytes": 29217,
+      "sha256": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+      "utf8_lf": true
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py": {
+      "ast_sha256": "1810e0dc69d39e0166e624156627f92802dd3f987ad5746024b15c60a2c61bec",
+      "bytes": 7068,
+      "sha256": "e7cef4711253934a7faca6c31ba026cf1adb1f92290ecaa3fcce86c446cce02d",
+      "utf8_lf": true
+    },
+    "tests/unit/service/test_brain_clock_domain.py": {
+      "ast_sha256": "65be8a6a8c499eec6a92d456022d03d671ce0ff777403e47dd2ebf7d043fc116",
+      "bytes": 10128,
+      "sha256": "7360dc18cedbd9f8118b5ede8810c59e954e9947465a0e1d4644164cf11139d9",
+      "utf8_lf": true
+    }
+  },
+  "ready_sha256": "9276e91a41a44abd4762c8a13a6c71fc521ed964422de9129e32b3123750e2bc",
+  "source_proof": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "old_function_class_AST_held": [
+        "InstallationHeldError",
+        "BrainRelease",
+        "Profile",
+        "InstalledPolicy",
+        "PolicyClass",
+        "PolicyModule",
+        "TransportSettings",
+        "TransportModule",
+        "ImageModule",
+        "_root",
+        "_mono",
+        "_canonical",
+        "_pairs",
+        "_object",
+        "_file_identity",
+        "_dir_identity",
+        "_directory",
+        "_check_parents",
+        "_parent",
+        "_file",
+        "_read_entry",
+        "_read",
+        "_image",
+        "_boot_id",
+        "shared_mount",
+        "_identity",
+        "_release_record",
+        "_observation",
+        "_projection_structure",
+        "_row_structure",
+        "_write_all",
+        "_rename_new",
+        "_replace_entry",
+        "_remove_temp",
+        "_publish",
+        "coordinate"
+      ],
+      "changed_old_function_only": "_time_namespace"
+    },
+    "src/trader/sys/service/brain_installation.py": {
+      "old_function_class_AST_held": [
+        "InstallationUnavailableError",
+        "_positive",
+        "_digest",
+        "_mapping",
+        "_release",
+        "_observation",
+        "decode_specs",
+        "_file_identity",
+        "_dir_identity",
+        "_directory",
+        "_check_parents",
+        "_parent",
+        "_file",
+        "_protected_projection",
+        "readonly_mount",
+        "_boot_id",
+        "installed_specs"
+      ],
+      "changed_old_function_only": "_time_namespace"
+    }
+  },
+  "prior_review_c902_at_4df_only": true,
+  "clock_native_status": "UNRUN",
+  "phase_ready": false
+}

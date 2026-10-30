@@ -1,0 +1,281 @@
+{
+  "actual_producer_and_consumer": {
+    "core_producer": {
+      "existing_api": "CoreInvocationProducer.produce(job: BrainJob, session: Session, debit: AiDispatchRecord) -> BrainInvocationV1",
+      "facts": [
+        "Checks exact job/debit/session/runner UID and actual durable journal debit.",
+        "call_id is actually invocation_id_of(debit_record_hash, request_sha256(native_request), kind).",
+        "AiInvocationRecord is appended/fsynced before produce returns; _one sends the returned frame only afterward.",
+        "Native request contains account_id; native context contains start_nonce, provider, runner_uid, request/debit/scope hashes, actual issued/deadline and kind.",
+        "STATUS/VERSION are explicitly excluded from this budgeted producer. Do not silently manufacture a STATUS invocation through it."
+      ],
+      "new_hook": "A concrete Core-owned publisher is called only after the actual AiInvocationRecord append and before returning/sending. A publication refusal leaves the genuine debit/context uncertain; it never refunds, sends an unbound frame or mints a retry identity.",
+      "source": "runtime.py:193-226,299-396,996-1046",
+      "type_constraint": "BrainRuntime.bind_invocations requires exact CoreInvocationProducer, so do not silently substitute a subclass/wrapper. Add a narrow publisher port/hook to that existing owner under its explicit lease."
+    },
+    "payload_digest": {
+      "facts": [
+        "Core composite already contains every value used by the runner encoder: kind/episode/call_id/role/model/system/user/schema.",
+        "Core publisher must encode independently without importing harness or SAFE_BOX; differential tests compare it with the actual existing runner encoder and SAFE_BOX encode_call.",
+        "attestd decode_call rejects any input that differs from encode_call(request), so digesting encode_call(bound.request) reconstructs the exact accepted wire bytes; no new raw-payload wire field is needed."
+      ],
+      "oracle": "SHA256 of exact canonical ASCII compact sorted six-field CallRun body bytes, excluding 4-byte stream length. No LF is appended to this existing payload.",
+      "source": "attest_client.py:395-420; protocol.py:243-298; invocation.py:134-149"
+    },
+    "safebox_consumer": {
+      "conditions": "Provider/runner UID/payload digest/call_id/boot-clock domain/freshness/lineage must match; missing, duplicate, stale, altered, foreign, already-consumed or partial contexts refuse before helper request. No last-login or provider-global active-account selection.",
+      "existing_slot": "server.py:_admitted_connection537-543 acquires existing provider/global SlotPool lease before _reply/HelperExecution.execute.",
+      "hook": "HelperExecution.execute validates the concrete account context after native profile binding and existing slot admission, before _render, charter side effects and helper.start_call. Then it passes only the selected opaque account/context reference through private helper v2.",
+      "suggested_api": "AccountBindings.for_call(call: BoundCall) -> AccountBinding; existing AccountBindings.bind(profile: LaunchProfile, account_id: str) -> AccountBinding remains the LOGIN consumer API."
+    }
+  },
+  "author": "/root/p6_helper_runtime",
+  "current_actual_gaps": [
+    {
+      "fact": "AccountBindingPort.bind(profile,account_id) is required before LOGIN, but has no actual producer. The local fixed /home/ai/provider check would reject the planned nested HOME.",
+      "source": "execution.py:59-76,276-299"
+    },
+    {
+      "fact": "RuntimeInputs requires accounts.bind, but HelperExecution currently receives no account owner. Supplying RuntimeInputs without a genuine binder remains HELD.",
+      "source": "attestd/runtime.py:91-120,421-427"
+    },
+    {
+      "fact": "LOGIN carries only mode/provider; CALL carries rendered fields but no account/context. RootPolicy chooses and verify_tree enforces fixed provider HOME for all modes.",
+      "source": "helper_client.py:361-390,576-585; brain_root_policy.py:635-719"
+    },
+    {
+      "fact": "Generic IMAGE ancestors require root-owned0711/0755. Planned nested HOME lies below ai-owned0700 provider/account ancestors, requiring a distinct fixed-chain account judge; do not broaden generic IMAGE ancestry.",
+      "source": "brain_spawn_helper.py:399-433,489-523"
+    },
+    {
+      "fact": "Current STATUS has no per-operation pending-context correlation; account.check/signout are explicitly refused. A socket, process exit or LOGIN cleanup is not ACCOUNT_CHECK or DONE_OK.",
+      "source": "runtime.py:624-642,876-889; control_worker.py:633-636"
+    }
+  ],
+  "format": "p6.home-account-producer-preflight.v2",
+  "handoff_sha256": "42952dcebfd94f117aea1dcff1d93d4105472debfe1c00b0ce4082ff476d4d76",
+  "input_sha256": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/p6-full-closure/parallel-closure-20261030/home-account-producer-preflight-v1.json": "e95cd9f9ad3836da5aad6352fcf875cda7e02de5b5c071385641c5b8e1b5ac5d",
+    ".cache/p6-full-closure/parallel-closure-20261030/ownership.json": "77a85ed3179f0e015b2beb2043148a7c39fa05c67212a46d7623bfcf94ddd003",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "bbccf89d0c09d9a9a68e287aa6147a9619b45e36c02f0600f8d67e5ffefbf4d1"
+  },
+  "meaningful_acceptance_proposal": [
+    "Real Core journal/Clock and actual CoreInvocationProducer create context only after debit+invocation fsync; publication fails before send; requested account/debit/callid/digest mismatch refuses.",
+    "Differential byte oracle: Core independent raw6 encoding equals actual existing runner encoder and attestd strict decoder across all admitted kinds/schema/Unicode boundaries; reserved pytest parameter request absent.",
+    "Actual protected export custody: wrong UID/mode/link/symlink/mount/changed inode/content/mtime/ctime, old boot/time domain, stale/duplicate/partial/replayed capability refused before helper/render.",
+    "R7 LOGIN for pending Core account A provisions actual empty A HOME; another label or missing Core login grant refuses; login cannot change Core active account B or C13 deferred activation.",
+    "Two real synthetic per-account CLI homes preserve A/B separation; same uid cannot substitute nested chain/catalogued inode; actual credential-content open audit remains zero.",
+    "Provider/global slot and IMAGE UID notice/lock precede provisioning/spawn; cancellation/disconnect/helper worker death/daemon restart preserve existing cleanup and one-shot debt.",
+    "Actual native root/uid1120/uid1001 and RO cross-container mount/P0 proofs are ROOT-owned and UNRUN. Fake CLI fixtures prove control mechanics only, never provider authentication or whole-phase readiness."
+  ],
+  "one_goal_and_disjoint_claim_split": {
+    "core_worker": {
+      "existing_under_explicit_lease": [
+        "src/trader/agent/brain/runtime.py"
+      ],
+      "new": [
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/service/test_brain_account_context.py"
+      ],
+      "scope": "Concrete protected context publisher and narrow CoreInvocationProducer publish-after-fsync hook; actual journaled sign-in context hook must be leased to this worker or performed by ROOT, never both."
+    },
+    "goal": "Implement actual Core-context -> SAFE_BOX AccountBindings -> IMAGE root per-account HOME selection for LOGIN and already-admitted CALL, with no new public wire fields and no active-account mutation.",
+    "image_helper_worker": {
+      "existing_under_explicit_lease": [
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_root_policy.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "new": [
+        "deploy/router/brain_account_homes.py",
+        "tests/unit/deploy/test_brain_account_homes.py"
+      ],
+      "scope": "Root persistent catalog/provision/custody plus strictly versioned private selector, leased preparation ordering, per-operation replay/cleanup; no Core/SB imports into IMAGE."
+    },
+    "root_only": [
+      "Exact ABI/custody/freshness/claim freeze",
+      "production brain.py and brain_admin.py glue",
+      "attestd/runtime.py RuntimeInputs factory and _OwnedServer composition",
+      "supervisor_image.py/Docker/mounts/install allowlist/MANIFEST/grants/shared docs",
+      "actual signed release approval/install, native tests, integrated review, gates and deployment"
+    ],
+    "runner_files": "No runner source change is required to send current LOGIN/CALL: existing R7 account_id and exact canonical six-field CallRun are sufficient with protected context lookup. A later account.check/STATUS owner is separate; do not touch active control_worker/startup leases for this goal.",
+    "signed_worker": {
+      "existing_under_explicit_lease": [
+        "src/trader_safebox/attestd/execution.py",
+        "src/trader_safebox/attestd/helper_client.py"
+      ],
+      "new": [
+        "src/trader_safebox/attestd/accounts.py",
+        "tests/safebox/attestd/test_accounts.py"
+      ],
+      "scope": "Independent protected Core context reader, actual AccountBindingPort bind/for_call, private v2 encoder and observed root HOME metadata consumer before side effects. ROOT wires RuntimeInputs and RuntimeInputs->HelperExecution accounts.",
+      "tests_under_explicit_lease": [
+        "tests/safebox/attestd/test_execution.py",
+        "tests/safebox/attestd/test_helper_client.py"
+      ]
+    }
+  },
+  "ownership_conflicts_and_dependencies": [
+    "Current signed worker clock4 owns/adopted coordinator caa55229 and Core installation reader571251ee plus two new clock tests. Do not edit these; qualify final clock-domain implementation before reusing it.",
+    "Core observed-pin factory brain.py edd0 and bootstrap/control startup11125/controlbed52 are adopted/frozen and actual first B50PASScc7243f1; do not replay or edit without a new lease. ROOT alone changes their production glue.",
+    "Current runtime.py and brain_admin.py are ROOT-reserved unless explicitly reassigned. Core publisher runtime hook and sign-in publisher hook must have one owner.",
+    "Helper RootPolicy/helper source leases are currently inactive/frozen. New IMAGE claim must explicitly release exact files before any change.",
+    "SAFE_BOX source edits require new claim after signed clock freeze, MANIFEST/source pin refresh and existing signed release process. They do not require waiting for all Phase5."
+  ],
+  "proposed_core_export_contract": {
+    "call_filename": "calls/<actual cal_id>.<sha256_of_actual_raw6>.json; both components use strict existing token/digest grammars, never caller path text.",
+    "call_lineage": "All values are extracted/measured by the actual CoreInvocationProducer and same owned Clock/journal. dispatch/invocation hashes refer to real appended records. start_nonce is from the authenticated current Core session. No caller-supplied lineage or ordinal interpreted as credential generation.",
+    "call_minimum_fields": [
+      "format=brain.account-call-context.v1",
+      "call_id",
+      "call_payload_sha256",
+      "provider_id",
+      "runner_uid",
+      "account_id",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "start_nonce",
+      "request_sha256",
+      "dispatch_record_hash",
+      "invocation_record_hash"
+    ],
+    "candidate_fixed_root": "/run/trader-brain-context",
+    "custody": "Fixed root-created mount root with dedicated Core-owned publication subdirectories; Core uid1001 is the only unprivileged writer. Atomic files Core1001-owned0444/nlink1; readers RO, no-follow/fd-path stable identity excluding only atime. Exact mount/dir modes and grants must be frozen by ROOT; absence or wrong mount/custody refuses.",
+    "freshness": "Use actual owned Clock readings and actual invocation deadline; an explicit ROOT engineering staging ceiling can only narrow it. Choose no new number in this audit. Reuse final qualified kernel-clock identity algorithm (same boot plus exact measured time:[inode] or genuinely measured kernel-global) and compare producer/consumer actual local domains. Clock4 static source is adopted, native/openat2/P0 still pending.",
+    "login_consumer": "Existing authenticated R7 SignInStart already carries account_id independently of CallRun. The binder matches it to the single actual pending Core login context, derives the actual Core session reference from that protected file and asks root for that account HOME. R7 runner SO_PEERCRED authenticates the provider process only; it is not by itself proof of a Core/HUMAN account-registration act.",
+    "login_filename": "login/<provider_id>.json, with exactly one current pending Core sign-in per provider as already enforced; reader matches the exact R7 account_id.",
+    "login_minimum_fields": [
+      "format=brain.account-login-context.v1",
+      "provider_id",
+      "runner_uid",
+      "account_id",
+      "core_signin_session_id",
+      "account_add_record_hash",
+      "signin_admin_record_hash",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "start_nonce"
+    ],
+    "login_producer": "Publish only from the actual Core journaled HUMAN AccountAdd/SignInStart effect, before the existing signin.start relay. account-add initial sign-in may use its actual ACCOUNT_ADD admin record as the initiating admin record; do not invent a second human approval. Revoke/retire on cancellation, terminal state, session loss or expiry.",
+    "mount": "A NEW separate CoreRW / attestdRO (and IMAGErootRO if it independently validates public context) export. Do not add files to socket-only /run/trader-brain or reuse installed-provider projection as an unrelated writable channel.",
+    "no_data": [
+      "credential contents",
+      "email",
+      "prompt or charter text",
+      "argv",
+      "env",
+      "caller HOME/path/UID",
+      "approval booleans"
+    ],
+    "status": "EXACT FIELD PROPOSAL FOR ROOT ABI FREEZE, NOT IMPLEMENTED"
+  },
+  "proposed_image_private_contract": {
+    "account_chain": "Dedicated account validator permits only exact fixed ai-owned0700 provider/accounts/account/home components and root protected outer ancestry. Do not widen _ancestor_refusal, IMAGE/release ancestry, ordinary HOME0700 or credential metadata modes.",
+    "call_fields": "Retain all existing bounded frozen/rendered CALL fields. Require the selector for credential-using CALL and STATUS; VERSION is the existing installation observation path, not a guessed account operation. No widening of original frame/argv/prompt/schema bounds.",
+    "catalog": "Persistent root-owned private catalog outside CLI-writable provider area; candidate /data/brain/account-homes. Exact path/schema/modes need ROOT ABI freeze. Only genuinely new owned empty dirs may be registered on LOGIN. Never silently adopt fixed-provider legacy credentials or pre-existing unmanaged account trees.",
+    "home_identity": "Measured provider/account_id/fixed cli_uid plus actual st_dev/st_ino of the provisioned HOME and protected catalog entry identity/digest. This is directory custody, not credential generation, login success, email identity or active-account authority.",
+    "important_existing_order": "Current _LeasedPolicy.resolve calls RootPolicy.resolve BEFORE acquiring its lock (helper1781-1801). Therefore provisioning must not be added inside present RootPolicy.resolve; add a clearly leased preparation phase after lock/UID ACK/sweep, while resolve remains validation-only.",
+    "login_fields": "LOGIN selector is matched to actual protected Core pending-login context and root provisioned HOME; it is unrelated to the last completed login or active account state.",
+    "ordering": [
+      "Authenticate uid1120 and parse strictly bounded request without side effects.",
+      "Validate fixed provider/approved release and public Core operation context.",
+      "Acquire the existing IMAGE per-provider UID lock and acknowledge exact UID notice before any account side effects/spawn authority.",
+      "Perform existing bounded orphan sweep; revalidate context, root catalog and exact fixed account chain.",
+      "LOGIN alone provisions new empty HOME if permitted; CALL/STATUS only open an existing catalogued HOME.",
+      "Stage frozen inputs/env; compare actual catalogued HOME/path/fd identity again immediately before fork.",
+      "Hold operation and provider lease through actual child/PTY teardown, orphan sweep and cleanup receipt."
+    ],
+    "peer": "Existing /run/brain/helper.sock; native uid1120 accepted before bytes; SAFE_BOX authenticates native root before bytes. No new socket row, peer, public brain verb or authority flag.",
+    "receipt_version": "Private account request version is separate from existing root-owned Launch.protocol_version/completion framing. Preserve bR three-pipe and bP PTY handoff and strict real waitpid/cleanup receipts. Any new account metadata reply must be bounded/typed and frozen together, never EOF-success.",
+    "replay": "A public context is not a secret bearer token. Private root-owned per-operation claims must bind real context_ref+digest+HOME identity under provider lock before spawn; repeated/crashed/uncertain operation cannot start a second CLI. Retire only after confirmed cleanup or retain HELD debt. Define durable restart behavior explicitly; an in-memory seen set alone is insufficient.",
+    "root_owner_api": [
+      "AccountHomes.prepare_login(provider, account_id) -> HomeIdentity",
+      "AccountHomes.open_existing(provider, account_id) -> HomeIdentity",
+      "AccountHomes.check(identity: HomeIdentity) -> None"
+    ],
+    "root_path": "/home/ai/<frozen provider suffix>/accounts/<strict actual acc_id>/home",
+    "selector_fields_minimum": [
+      "private request format/version",
+      "existing helper_mode/provider",
+      "account_id",
+      "operation_context_ref",
+      "operation_context_sha256"
+    ],
+    "status": "PROPOSAL ONLY; ROOT WILL FREEZE ABI BEFORE SOURCE"
+  },
+  "purpose": "One vertical Phase6 goal: genuine per-operation account HOME binding from actual Core-owned context to SAFE_BOX consumer and private IMAGE helper selector; no isolated dummy-ready binder.",
+  "remaining_after_this_bounded_goal": [
+    "Real account.check STATUS invocation/pending response correlation and official metadata extraction tied to selected HOME; unsupported remains UNKNOWN.",
+    "Post-login status then budgeted exact-nonce canary before DONE_OK; current LOGIN VERIFYING/exit is insufficient.",
+    "Official logout/remove HOME lifecycle and activation-at-next-call/C13 integration, without automatic rotation.",
+    "HUMAN selected model and genuinely stored approved charter, confirmed signed release/runtime factory inputs; no defaults invented.",
+    "Required source qualification/review/full gates/native ARM/P0/RO/deployment/release. This report does not claim full Phase6 closure."
+  ],
+  "scope_result": {
+    "private_helper_v2_explicitly_forbidden": false,
+    "proof": [
+      "Brain PLAN171/406/890-901 requires per-account HOME for sign-in/status/call and official logout; only the CLI writes credentials.",
+      "Brain AMENDMENT6:1565-1569 and SI4.7:784-797 move execution, PTY, staging and limits to attestd1120 plus IMAGE root helper; neither expressly removes PLAN171 per-account HOME.",
+      "SI4.7:786 names exactly six fields for runner->attestd call.run. SI4.7:792 specifies pinned root helper exec and SCM_RIGHTS but does not freeze private helper JSON fields.",
+      "SI4.9:922 LOCKED covers added safe-box data-table verbs/peers/recipients/domains, loosened ceilings and INVARIANT changes. A private IMAGE helper account selector with the existing native uid1120 peer is not an addition to peers.toml or CallRun.",
+      "SI4.9:923 still classifies attestd bytes/imports/tests/MANIFEST as SAFE_BOX. Exact source claims, native qualification, integrated review, signed release/install and applicable approval requirements remain; engineering ABI choice is not production approval.",
+      "readme-answers946-953 dedicates one router account per provider but explicitly preserves C13. It does not repeal per-account storage or allow automatic rotation.",
+      "SI9:2091-2104 is the deployment/vault/container switch-over slot. It does not own or defer the Phase6 AccountDirs/HOME execution producer to completion of all Phase5."
+    ],
+    "proposed_not_released": "Private helper account-request v2 plus protected Core account-context export are implementation proposals only. ROOT must publish exact ABI, custody/mounts and disjoint BEFORECODE claims first.",
+    "unchanged_closed_interfaces": [
+      "CallRun six fields",
+      "R7 signin.start/code/cancel and relay bodies",
+      "AttestFrame",
+      "brain.sock body schemas",
+      "peers.toml/MATRIX",
+      "C13 activation/quota/pacing",
+      "HUMAN model and charter choices"
+    ]
+  },
+  "source_sha256": {
+    "deploy/router/brain_root_policy.py": "1b7a75a06c23ce6b4c8cc1bf0101b19fc121a60cd012f14330d84018b2410363",
+    "deploy/router/brain_spawn_helper.py": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+    "deploy/router/brain_startup_coordinator.py": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b",
+    "src/trader/agent/brain/accounts.py": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+    "src/trader/agent/brain/runtime.py": "f4699ca2208d2f90d205ccd2c9001a7d0d75e565d4c8bf728b3069e4c7fe2db4",
+    "src/trader/sys/service/brain.py": "edd0a67fcafeeb90c1da36cab869db28f1b94ad8c7fe284bfc3dfb2e557786c9",
+    "src/trader/sys/service/brain_admin.py": "5c73f8f8b74171370846ee58ccc31e3a3b653c4f70b5f2702c6056e7d3341787",
+    "src/trader/sys/service/brain_installation.py": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_domain/brain_records.py": "34283768c811cabc9ad03709daf808e189b1643e0e83e17a85633aa49803e72e",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader_harness/supervisor/attest_client.py": "f95e1007c9d9ae8d5ad490f12e4eb858e4924cb812565d91bcf9dafcd7cb8877",
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "src/trader_safebox/attestd/execution.py": "92362cc0b37296ad2f24ec0df9f5e2183e3b76ab40ad0d3e899c5b0f629838b1",
+    "src/trader_safebox/attestd/helper_client.py": "a4dea2e55b7a0f076c39a69dad0b7dbfe2d3eea9920d689479e3df64935c7864",
+    "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94",
+    "src/trader_safebox/attestd/runtime.py": "757d48c725ee61df53e8a5f5b8eb1cb248f1129d41751e320ff95f2341b07d98",
+    "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809",
+    "src/trader_safebox/attestd/signin.py": "7d8d92793c1a76d065c216c03ee9132c21b6b24d7f674fc55f3df535e9d82d50",
+    "src/trader_safebox/data/peers.toml": "690db588526a20aeefd87435c19eb948a7ef197c8013a0cd1e020cbb9bd103f2"
+  },
+  "state": "READ_ONLY_PROPOSAL_NO_ABI_OR_SOURCE_RELEASE",
+  "verification_performed": {
+    "activity": "Read-only source/plan/hash inspection; report only in canonical ignored cache.",
+    "credential_files_opened": false,
+    "git_or_handoff_written": false,
+    "native": false,
+    "provider_or_service_calls": false,
+    "pytest": false,
+    "source_modified": false
+  },
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
+}

@@ -1,6 +1,7 @@
 {
  "backup_refs": [
   "sync-backup/win-naji/brain-stage-a",
+  "sync-backup/win-naji/c85-paper-delta-fix",
   "sync-backup/win-naji/c85-pr20",
   "sync-backup/win-naji/c85-pr41",
   "sync-backup/win-naji/c85-pr41-mut",
@@ -31,6 +32,7 @@
   "sync-backup/win-naji/p5-exit-names-fix6",
   "sync-backup/win-naji/p5-mv17-fix-16",
   "sync-backup/win-naji/p5-r5-fix",
+  "sync-backup/win-naji/p5-risk-delta-fix9",
   "sync-backup/win-naji/p6-s3-attestd",
   "sync-backup/win-naji/p6s1-pr25",
   "sync-backup/win-naji/p78-2-design-r2",
@@ -124,6 +126,8 @@
   "sync-backup/win-naji/worktree-wf_32849f24-5af-5",
   "sync-backup/win-naji/worktree-wf_32849f24-5af-6",
   "sync-backup/win-naji/worktree-wf_32849f24-5af-7",
+  "sync-backup/win-naji/worktree-wf_32849f24-5af-8",
+  "sync-backup/win-naji/worktree-wf_32849f24-5af-9",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-1",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-10",
   "sync-backup/win-naji/worktree-wf_3c971b1f-27b-12",
@@ -193,7 +197,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "a3d05ac5c3a366a84dea85235c583c6337b119c3",
+ "commit": "af47dd908108b34bab1906e75e0851314f183218",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -132712,6 +132716,181 @@
    "reason": "excluded suffix"
   },
   {
+   "bytes": 10410145,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 11727,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18672,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/native-first/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9164081,
+   "path": "cache/p6-full-closure/installed-projection-v1/router-clock-domain/official-router-first/expected-pack.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
    "bytes": 9438568,
    "path": "cache/p6-full-closure/integration-20261030/native-465ef1f3a/frozen.zip",
    "reason": "excluded suffix"
@@ -147917,11 +148096,6 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 87644,
-   "path": "wip/c85-pr52/tests/unit/ctl/test_risk_command.py",
-   "reason": "possible secret (private key)"
-  },
-  {
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
@@ -147953,23 +148127,20 @@
   }
  ],
  "wip_refs": [
-  "sync-wip/win-naji/c85-pr52",
-  "sync-wip/win-naji/claude/p6-attestd-runkinds",
+  "sync-wip/win-naji/c85-paper-delta-fix",
   "sync-wip/win-naji/claude/preserve-lanes-20261023",
   "sync-wip/win-naji/fix-e45-14",
   "sync-wip/win-naji/fix-e6e8-15",
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
-  "sync-wip/win-naji/wf_32849f24-5af-5",
-  "sync-wip/win-naji/wf_32849f24-5af-7",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
   "sync-wip/win-naji/work-p5e2e3"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "a3d05ac5c3a366a84dea85235c583c6337b119c3",
+   "commit": "af47dd908108b34bab1906e75e0851314f183218",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -148041,8 +148212,8 @@
   },
   {
    "branch": "c85-pr52",
-   "commit": "08123bba069b539d1c9250dff45aaf38181a9bb4",
-   "dirty": true,
+   "commit": "e0406d7d0ebd9468dda523d619b7e3df0ac97785",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pr52"
   },
   {
@@ -148558,7 +148729,7 @@
   {
    "branch": "",
    "commit": "d785c9982a6b34743145cf71bc840a3adf63499c",
-   "dirty": true,
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-5"
   },
   {
@@ -148570,8 +148741,20 @@
   {
    "branch": "",
    "commit": "087f942df1593f617e4ae008ca323a4c5a3c32e2",
-   "dirty": true,
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-7"
+  },
+  {
+   "branch": "c85-paper-delta-fix",
+   "commit": "d785c9982a6b34743145cf71bc840a3adf63499c",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-8"
+  },
+  {
+   "branch": "p5-risk-delta-fix9",
+   "commit": "087f942df1593f617e4ae008ca323a4c5a3c32e2",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_32849f24-5af-9"
   },
   {
    "branch": "p19-outage-work",
@@ -148857,8 +149040,8 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "4df8a60a249f7521d8bcb7faa4b040d3febfb24d",
-   "dirty": true,
+   "commit": "1d22b25058d006fb00684f28d1e457475525b248",
+   "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },
   {

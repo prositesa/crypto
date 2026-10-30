@@ -1,0 +1,14 @@
+{
+  "owner": "ROOT01a187fc / signedworker / win-naji",
+  "finding": "IR13 guarded Core native clock composition",
+  "write_paths": [
+    "tests/unit/service/test_brain_guarded_clock.py"
+  ],
+  "production_source_readonly_until_actual_baseline": {
+    "src/trader/sys/service/brain_installation.py": "571251ee3b0b9207a3db7b16141e1920553094464ebc25c7bf03f8cddc6d7dc4",
+    "deploy/router/brain_startup_coordinator.py": "caa55229c1c254d10e6aae400dc49a4a601731929815cd96fb1bcddce5d22c6b"
+  },
+  "test": "Actual isolated nonroot child: call real guard_process(); measure native PR_GET_DUMPABLE=0/umask077/RLIMIT_CORE(0,0); capture own ns uid/mode and actual O_RDONLY EACCES without changing protection; expect Core and IMAGE clock-domain measurement succeed. Initial implementation must fail causally; preserve report before minimal O_PATH directory change. No monkeypatch uid/protection/proc/backend; no skips.",
+  "readonly": "all old tests/proc guards/other source; no pytest/native/Git/MF/docs by worker",
+  "phase_ready": false
+}

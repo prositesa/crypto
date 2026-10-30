@@ -1,0 +1,394 @@
+{
+  "claim": "81947f3b6",
+  "function_selectors": [
+    "tests/unit/service/test_brain_clock_domain.py::test_absence_snapshot_is_data_only_and_present_child_may_differ",
+    "tests/unit/service/test_brain_clock_domain.py::test_partial_feature_presence_is_never_global",
+    "tests/unit/service/test_brain_clock_domain.py::test_feature_mutation_during_snapshot_is_held",
+    "tests/unit/service/test_brain_clock_domain.py::test_present_namespace_link_cannot_supply_a_global_literal_or_malformed_inode",
+    "tests/unit/service/test_brain_clock_domain.py::test_present_offset_file_requires_both_closed_kernel_rows",
+    "tests/unit/service/test_brain_clock_domain.py::test_mount_data_accepts_native_proc_root_and_unrelated_readonly_children",
+    "tests/unit/service/test_brain_clock_domain.py::test_mount_data_refuses_each_critical_override_even_on_same_proc_device",
+    "tests/unit/service/test_brain_clock_domain.py::test_malformed_partial_stacked_or_foreign_mount_data_is_held",
+    "tests/unit/service/test_brain_clock_domain.py::test_only_native_lookup_enoent_can_mean_absent",
+    "tests/unit/service/test_brain_clock_domain.py::test_enoent_after_successful_open_is_not_feature_absence",
+    "tests/unit/service/test_brain_clock_domain.py::test_global_projection_is_accepted_only_for_same_measured_consumer_context",
+    "tests/unit/service/test_brain_clock_domain.py::test_global_aliases_are_not_new_projection_formats",
+    "tests/unit/service/test_brain_clock_domain.py::test_global_mode_keeps_existing_boot_and_freshness_guards",
+    "tests/unit/service/test_brain_clock_domain.py::test_actual_native_kernel_context_matches_core_and_image_without_fallback_or_skips",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_actual_native_fstatfs_distinguishes_proc_from_ordinary_fixture_filesystem",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_actual_native_openat2_reads_owned_file_but_refuses_escape_and_symlink",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_synthetic_proc_tree_cannot_be_accepted_even_when_all_time_entries_absent",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_unknown_abi_refuses_before_loading_libc",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_unavailable_native_backend_or_syscall_is_held_and_never_global",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_changed_local_context_after_actual_native_reads_is_held",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_image_projection_syntax_allows_only_exact_explicit_global_literal",
+    "tests/unit/deploy/test_brain_clock_domain.py::test_mirrored_guard_functions_have_exact_ast_but_still_need_actual_kernel_control"
+  ],
+  "native_kernel_parity_selector": "tests/unit/service/test_brain_clock_domain.py::test_actual_native_kernel_context_matches_core_and_image_without_fallback_or_skips",
+  "no_test_skip_or_xfail_decorators": true,
+  "nodes": {
+    "tests/unit/deploy/test_brain_clock_domain.py::test_actual_native_fstatfs_distinguishes_proc_from_ordinary_fixture_filesystem": {
+      "ast_sha256": "17472f9e18452375737502f4aa084a9922313284f94131dff52aa20f005f096b",
+      "end_line": 45,
+      "line": 33,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_actual_native_openat2_reads_owned_file_but_refuses_escape_and_symlink": {
+      "ast_sha256": "012b2c540fc2180ef372eff119cfcb682288f302a1469f36d817c4bfc8b11244",
+      "end_line": 73,
+      "line": 49,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_changed_local_context_after_actual_native_reads_is_held": {
+      "ast_sha256": "5fb4936afc4beda2c2615c40688634b9f56f21db2f444f3f71fadf5082c6c012",
+      "end_line": 145,
+      "line": 130,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_image_projection_syntax_allows_only_exact_explicit_global_literal": {
+      "ast_sha256": "cdbcb012ebd65b97e01863c9fc1592f938143b8ec1e44d28cd3e2fd3fdb91ff1",
+      "end_line": 159,
+      "line": 148,
+      "parametrize": []
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_mirrored_guard_functions_have_exact_ast_but_still_need_actual_kernel_control": {
+      "ast_sha256": "f4ea138ff10cfec007717a15c9a021447f8fd3d4dc9a9d1a96fe8e3e68987f99",
+      "end_line": 175,
+      "line": 162,
+      "parametrize": []
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_synthetic_proc_tree_cannot_be_accepted_even_when_all_time_entries_absent": {
+      "ast_sha256": "491a01ef5e1e57d0138ec1b6204f85329be6f4ccb75ff957169a0daf8e9da2a2",
+      "end_line": 91,
+      "line": 77,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_unavailable_native_backend_or_syscall_is_held_and_never_global": {
+      "ast_sha256": "970c361d7cbbb29e580359625cad9f28dbb818b2f7e39773c160775953183daf",
+      "end_line": 126,
+      "line": 118,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "fault"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 4,
+          "values_expression": "[PermissionError(errno.EPERM, 'synthetic denial'), OSError(errno.ENOSYS, 'synthetic unavailable syscall'), ImportError('synthetic missing native backend'), AttributeError('synthetic missing native symbol')]"
+        }
+      ]
+    },
+    "tests/unit/deploy/test_brain_clock_domain.py::test_unknown_abi_refuses_before_loading_libc": {
+      "ast_sha256": "27f00769af305202ad6cc104b88353f5d2bbcd9772ff3f295f85cbd62bbef79d",
+      "end_line": 105,
+      "line": 96,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "machine"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 3,
+          "values_expression": "['armv7l', 'riscv64', 's390x']"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_absence_snapshot_is_data_only_and_present_child_may_differ": {
+      "ast_sha256": "ad7f242a8dc3917d76dab4b357b4d8b068339cf60f56a1ccb5fd20f7340afefd",
+      "end_line": 35,
+      "line": 32,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_actual_native_kernel_context_matches_core_and_image_without_fallback_or_skips": {
+      "ast_sha256": "28b474bcfe79987e9232a8859a6aa06530444e06b25651a096185399a9717e4d",
+      "end_line": 284,
+      "line": 263,
+      "parametrize": []
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_enoent_after_successful_open_is_not_feature_absence": {
+      "ast_sha256": "155ca2a4121e27576d22e7254de88323a336de3bae4b2069a2a00c071f94b6df",
+      "end_line": 200,
+      "line": 176,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_feature_mutation_during_snapshot_is_held": {
+      "ast_sha256": "8b846d327dd756a90df2bb1be2d3730c94c29a992085c3bd64cee7e4f9cff45a",
+      "end_line": 66,
+      "line": 62,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "after"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 2,
+          "values_expression": "[('time:[12]', 'time:[12]', OFFSETS), (None, 'time:[12]', None)]"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_global_aliases_are_not_new_projection_formats": {
+      "ast_sha256": "7121e42a3461771eb65f2b2a70f17e8ef7d682fbc7795262540ca2a0d881a05d",
+      "end_line": 238,
+      "line": 228,
+      "parametrize": [
+        {
+          "names": [
+            "context"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 4,
+          "values_expression": "['GLOBAL', 'kernel-global\\n', 'kernel-global:boot', 'kernel-global ']"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_global_mode_keeps_existing_boot_and_freshness_guards": {
+      "ast_sha256": "0d9215603cbd39a12a30fa5fdfb9a038ce931eb609ba40c1c341e2e775331d77",
+      "end_line": 260,
+      "line": 241,
+      "parametrize": []
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_global_projection_is_accepted_only_for_same_measured_consumer_context": {
+      "ast_sha256": "41300208d7892dbe6d94d214d25c977e8d8afc7e14b899b472c8306113833c67",
+      "end_line": 222,
+      "line": 203,
+      "parametrize": []
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_malformed_partial_stacked_or_foreign_mount_data_is_held": {
+      "ast_sha256": "788b33fcbe7482df314da21e35c6764740a29ed6cfcc3e866c17739d82247301",
+      "end_line": 150,
+      "line": 146,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "data"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 9,
+          "values_expression": "[b'', MOUNTS.rstrip(b'\\n'), MOUNTS + b'2 1 0:5 / /else rw - proc proc rw\\n', MOUNTS + b'3 2 0:5 / /proc rw - proc proc rw\\n', MOUNTS.replace(b'0:5 / /proc', b'0:5 /321 /proc'), MOUNTS.replace(b'- proc proc', b'- tmpfs none'), MOUNTS.replace(b'0:5 / /proc', b'0:6 / /proc'), MOUNTS.replace(b'/proc', b'/pr\\\\157c'), MOUNTS.replace(b'/proc', b'/proc/../proc')]"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_mount_data_accepts_native_proc_root_and_unrelated_readonly_children": {
+      "ast_sha256": "adc64ab00d9041a25989e1e7a5a147a64876c36ca1a9c2fa9f89a265c263f95b",
+      "end_line": 106,
+      "line": 99,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_mount_data_refuses_each_critical_override_even_on_same_proc_device": {
+      "ast_sha256": "ddc8259b320a15f51a9fb9d3dfc486157cc08858d03874ef56e67c7af7d94735",
+      "end_line": 128,
+      "line": 123,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "mountpoint"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 8,
+          "values_expression": "['/proc/321', '/proc/321/ns', '/proc/321/ns/time', '/proc/321/timens_offsets', '/proc/321/mountinfo', '/proc/321/status', '/proc/self', '/proc/self/ns']"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_only_native_lookup_enoent_can_mean_absent": {
+      "ast_sha256": "4f961ea96cbec0f81b962ed29fe25f3d75306034e387c2ce334558c1e0c5cc4f",
+      "end_line": 172,
+      "line": 166,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "error_number"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 7,
+          "values_expression": "[errno.EPERM, errno.EACCES, errno.ENOTDIR, errno.ELOOP, errno.EXDEV, errno.ENOSYS, errno.EINVAL]"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_partial_feature_presence_is_never_global": {
+      "ast_sha256": "cf45c5f525fca28b81b17e0bc0d54dd3a0ed76bb3bb1fc93ece9704d6fab4567",
+      "end_line": 54,
+      "line": 50,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "snapshot"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 6,
+          "values_expression": "[('time:[12]', None, None), (None, 'time:[12]', None), (None, None, OFFSETS), ('time:[12]', 'time:[12]', None), ('time:[12]', None, OFFSETS), (None, 'time:[12]', OFFSETS)]"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_present_namespace_link_cannot_supply_a_global_literal_or_malformed_inode": {
+      "ast_sha256": "6131d931ed09626c0e5ac2e579ae4e9e956981c160b19a723b7871bfc99567a1",
+      "end_line": 77,
+      "line": 73,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "value"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 5,
+          "values_expression": "['kernel-global', 'time:[0]', 'time:[-1]', 'mnt:[12]', 'time:[12]\\n']"
+        }
+      ]
+    },
+    "tests/unit/service/test_brain_clock_domain.py::test_present_offset_file_requires_both_closed_kernel_rows": {
+      "ast_sha256": "8ef21932d6bc90e57c341bfca1d18c00181e7007f78c77ace7744c7be6d289e0",
+      "end_line": 95,
+      "line": 91,
+      "parametrize": [
+        {
+          "names": [
+            "module"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": null,
+          "values_expression": "OWNERS"
+        },
+        {
+          "names": [
+            "value"
+          ],
+          "no_collection_or_value_evaluation": true,
+          "outer_list_rows_AST_only": 5,
+          "values_expression": "[b'', b'monotonic 0 0\\n', b'monotonic 0 1000000000\\nboottime 0 0\\n', b'monotonic 0 -1\\nboottime 0 0\\n', b'monotonic 0 0\\nmonotonic 0 0\\n']"
+        }
+      ]
+    }
+  },
+  "reserved_request_parameter_absent": true,
+  "selectors": [
+    "tests/unit/service/test_brain_clock_domain.py",
+    "tests/unit/deploy/test_brain_clock_domain.py"
+  ],
+  "validation": "literal source AST only, no imports/native collection/execution; no collected-count claim"
+}

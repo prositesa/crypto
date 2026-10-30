@@ -1,0 +1,39 @@
+{
+ "label": "P6-LIVE-COMPOSITION-FIRST-4df",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-30T13:29:47.115066+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 152928,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 28.7,
+   "tail": "{\"files\": 1947, \"directories\": 174, \"skipped\": 0}",
+   "files": 1947,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 21.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 50
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

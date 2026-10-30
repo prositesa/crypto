@@ -1,0 +1,85 @@
+{
+  "final": {
+    "commands": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache src/trader/sys/service/brain_installation.py deploy/router/brain_startup_coordinator.py tests/unit/service/test_brain_clock_domain.py tests/unit/deploy/test_brain_clock_domain.py",
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check src/trader/sys/service/brain_installation.py deploy/router/brain_startup_coordinator.py tests/unit/service/test_brain_clock_domain.py tests/unit/deploy/test_brain_clock_domain.py",
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict src/trader/sys/service/brain_installation.py deploy/router/brain_startup_coordinator.py tests/unit/service/test_brain_clock_domain.py tests/unit/deploy/test_brain_clock_domain.py"
+    ],
+    "results": [
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "2c5fc1",
+          "exit_code": 0,
+          "original_token_count": 5,
+          "output": "All checks passed!\n",
+          "wall_time_seconds": 0.8265777
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "939deb",
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "4 files already formatted\n",
+          "wall_time_seconds": 0.7353166
+        }
+      },
+      {
+        "status": "fulfilled",
+        "value": {
+          "chunk_id": "bdd8b3",
+          "exit_code": 0,
+          "original_token_count": 11,
+          "output": "Success: no issues found in 4 source files\r\n",
+          "wall_time_seconds": 4.4305259
+        }
+      }
+    ]
+  },
+  "initial": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "8728bb",
+        "exit_code": 1,
+        "original_token_count": 1628,
+        "output": "magic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:343:46\n    |\n341 |         sys.platform != \"linux\"\n342 |         or os.uname().machine not in {\"x86_64\", \"aarch64\"}\n343 |         or ctypes.sizeof(ctypes.c_void_p) != 8\n    |                                              ^\n344 |         or ctypes.sizeof(ctypes.c_long) != 8\n345 |     ):\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:344:44\n    |\n342 |         or os.uname().machine not in {\"x86_64\", \"aarch64\"}\n343 |         or ctypes.sizeof(ctypes.c_void_p) != 8\n344 |         or ctypes.sizeof(ctypes.c_long) != 8\n    |                                            ^\n345 |     ):\n346 |         raise _ClockDomainError\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:521:22\n    |\n519 | def _clock_mount_row(line: str) -> tuple[int, int, tuple[int, int], str, str, str]:\n520 |     fields = line.split()\n521 |     if len(fields) < 10 or fields.count(\"-\") != 1:\n    |                      ^^\n522 |         raise _ClockDomainError\n523 |     separator = fields.index(\"-\")\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `6` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:524:20\n    |\n522 |         raise _ClockDomainError\n523 |     separator = fields.index(\"-\")\n524 |     if separator < 6 or len(fields) != separator + 4:\n    |                    ^\n525 |         raise _ClockDomainError\n526 |     if (\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:586:22\n    |\n584 | def _clock_offsets(data: bytes) -> bytes:\n585 |     lines = [line.split() for line in data.splitlines()]\n586 |     if len(lines) != 2 or {line[0] for line in lines if line} != {b\"monotonic\", b\"boottime\"}:\n    |                      ^\n587 |         raise _ClockDomainError\n588 |     for line in lines:\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:590:26\n    |\n588 |     for line in lines:\n589 |         if (\n590 |             len(line) != 3\n    |                          ^\n591 |             or re.fullmatch(rb\"-?[0-9]+\", line[1]) is None\n592 |             or (re.fullmatch(rb\"[0-9]+\", line[2]) is None or not 0 <= int(line[2]) < 1_000_000_000)\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `1_000_000_000` with a constant variable\n   --> deploy\\router\\brain_startup_coordinator.py:592:86\n    |\n590 |             len(line) != 3\n591 |             or re.fullmatch(rb\"-?[0-9]+\", line[1]) is None\n592 |             or (re.fullmatch(rb\"[0-9]+\", line[2]) is None or not 0 <= int(line[2]) < 1_000_000_000)\n    |                                                                                      ^^^^^^^^^^^^^\n593 |         ):\n594 |             raise _ClockDomainError\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:387:46\n    |\n385 |         sys.platform != \"linux\"\n386 |         or os.uname().machine not in {\"x86_64\", \"aarch64\"}\n387 |         or ctypes.sizeof(ctypes.c_void_p) != 8\n    |                                              ^\n388 |         or ctypes.sizeof(ctypes.c_long) != 8\n389 |     ):\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:388:44\n    |\n386 |         or os.uname().machine not in {\"x86_64\", \"aarch64\"}\n387 |         or ctypes.sizeof(ctypes.c_void_p) != 8\n388 |         or ctypes.sizeof(ctypes.c_long) != 8\n    |                                            ^\n389 |     ):\n390 |         raise _ClockDomainError\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:565:22\n    |\n563 | def _clock_mount_row(line: str) -> tuple[int, int, tuple[int, int], str, str, str]:\n564 |     fields = line.split()\n565 |     if len(fields) < 10 or fields.count(\"-\") != 1:\n    |                      ^^\n566 |         raise _ClockDomainError\n567 |     separator = fields.index(\"-\")\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `6` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:568:20\n    |\n566 |         raise _ClockDomainError\n567 |     separator = fields.index(\"-\")\n568 |     if separator < 6 or len(fields) != separator + 4:\n    |                    ^\n569 |         raise _ClockDomainError\n570 |     if (\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:630:22\n    |\n628 | def _clock_offsets(data: bytes) -> bytes:\n629 |     lines = [line.split() for line in data.splitlines()]\n630 |     if len(lines) != 2 or {line[0] for line in lines if line} != {b\"monotonic\", b\"boottime\"}:\n    |                      ^\n631 |         raise _ClockDomainError\n632 |     for line in lines:\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:634:26\n    |\n632 |     for line in lines:\n633 |         if (\n634 |             len(line) != 3\n    |                          ^\n635 |             or re.fullmatch(rb\"-?[0-9]+\", line[1]) is None\n636 |             or (re.fullmatch(rb\"[0-9]+\", line[2]) is None or not 0 <= int(line[2]) < 1_000_000_000)\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `1_000_000_000` with a constant variable\n   --> src\\trader\\sys\\service\\brain_installation.py:636:86\n    |\n634 |             len(line) != 3\n635 |             or re.fullmatch(rb\"-?[0-9]+\", line[1]) is None\n636 |             or (re.fullmatch(rb\"[0-9]+\", line[2]) is None or not 0 <= int(line[2]) < 1_000_000_000)\n    |                                                                                      ^^^^^^^^^^^^^\n637 |         ):\n638 |             raise _ClockDomainError\n    |\n\nFound 14 errors.\n",
+        "wall_time_seconds": 1.2370859
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "e19200",
+        "exit_code": 0,
+        "original_token_count": 11,
+        "output": "Success: no issues found in 2 source files\r\n",
+        "wall_time_seconds": 2.2689105
+      }
+    }
+  ],
+  "interim": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "a4ba07",
+        "exit_code": 1,
+        "original_token_count": 955,
+        "output": "implicit-namespace-package: File `tests\\unit\\deploy\\test_brain_clock_domain.py` is part of an implicit namespace package. Add an `__init__.py`.\n--> tests\\unit\\deploy\\test_brain_clock_domain.py:1:1\n\ntyping-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> tests\\unit\\deploy\\test_brain_clock_domain.py:15:21\n   |\n13 | import os\n14 | import sys\n15 | from pathlib import Path\n   |                     ^^^^\n16 | from types import ModuleType\n17 | from typing import cast\n   |\nhelp: Move into type-checking block\n\ntyping-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block\n  --> tests\\unit\\deploy\\test_brain_clock_domain.py:16:19\n   |\n14 | import sys\n15 | from pathlib import Path\n16 | from types import ModuleType\n   |                   ^^^^^^^^^^\n17 | from typing import cast\n   |\nhelp: Move into type-checking block\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\deploy\\test_brain_clock_domain.py:61:28\n   |\n59 |         finally:\n60 |             os.close(descriptor)\n61 |         with pytest.raises(OSError) as escaped:\n   |                            ^^^^^^^\n62 |             open_at(parent, \"../outside\", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)\n63 |         assert escaped.value.errno == errno.EXDEV\n   |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n  --> tests\\unit\\deploy\\test_brain_clock_domain.py:64:28\n   |\n62 |             open_at(parent, \"../outside\", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)\n63 |         assert escaped.value.errno == errno.EXDEV\n64 |         with pytest.raises(OSError) as linked:\n   |                            ^^^^^^^\n65 |             open_at(parent, \"linked\", os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW)\n66 |         assert linked.value.errno == errno.ELOOP\n   |\n\ntyping-only-standard-library-import: Move standard library import `types.ModuleType` into a type-checking block\n  --> tests\\unit\\service\\test_brain_clock_domain.py:14:19\n   |\n12 | import sys\n13 | from pathlib import Path\n14 | from types import ModuleType\n   |                   ^^^^^^^^^^\n15 |\n16 | import pytest\n   |\nhelp: Move into type-checking block\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\service\\test_brain_clock_domain.py:167:24\n    |\n165 |         raise OSError(error_number, \"synthetic lookup refusal\")\n166 |\n167 |     with pytest.raises(OSError) as caught:\n    |                        ^^^^^^^\n168 |         module._clock_open_feature(99, \"time\", 0, refused)\n169 |     assert caught.value.errno == error_number\n    |\n\npytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\service\\test_brain_clock_domain.py:195:24\n    |\n193 |         module._clock_features(99, 100, (no_native_bypass, opened))\n194 |     assert len(descriptors) == 1\n195 |     with pytest.raises(OSError) as caught:\n    |                        ^^^^^^^\n196 |         os.fstat(descriptors[0])\n197 |     assert caught.value.errno == errno.EBADF\n    |\n\npytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead\n   --> tests\\unit\\service\\test_brain_clock_domain.py:271:13\n    |\n269 |             path.lstat()\n270 |         except OSError as error:\n271 |             assert error.errno == errno.ENOENT\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n272 |             present.append(False)\n273 |         else:\n    |\n\nFound 9 errors.\nNo fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+        "wall_time_seconds": 1.7328432
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "e5430d",
+        "exit_code": 1,
+        "original_token_count": 135,
+        "output": "tests\\unit\\deploy\\test_brain_clock_domain.py:138: error: Argument 1 to \"getsource\" has incompatible type \"object\"; expected Module | type[Any] | MethodType | FunctionType | TracebackType | FrameType | CodeType | Callable[..., Any]  [arg-type]\r\ntests\\unit\\deploy\\test_brain_clock_domain.py:139: error: Argument 1 to \"getsource\" has incompatible type \"object\"; expected Module | type[Any] | MethodType | FunctionType | TracebackType | FrameType | CodeType | Callable[..., Any]  [arg-type]\r\nFound 2 errors in 1 file (checked 4 source files)\r\n",
+        "wall_time_seconds": 2.8371141
+      }
+    }
+  ]
+}

@@ -25,6 +25,7 @@ from trader_domain.brain_specs import ProviderSpec, spec_of
 from trader_domain.brain_wire import RunnerHello
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_harness.supervisor.control_worker import ControlWorker, ControlWorkerError
 from trader_harness.supervisor.invocation import (
     InvocationSession,
     InvocationSessionError,
@@ -73,6 +74,8 @@ class StartupCode(StrEnum):
     CLI_OBSERVATION_UNAVAILABLE = "CLI_OBSERVATION_UNAVAILABLE"
     ACTIVE_ACCOUNT_UNAVAILABLE = "ACTIVE_ACCOUNT_UNAVAILABLE"
     CORE_LINK_UNAVAILABLE = "CORE_LINK_UNAVAILABLE"
+    CONTROL_WORKER_UNAVAILABLE = "CONTROL_WORKER_UNAVAILABLE"
+    SHUTDOWN_UNCONFIRMED = "SHUTDOWN_UNCONFIRMED"
 
 
 class StartupHeldError(RuntimeError):
@@ -354,12 +357,81 @@ def installed_cli(
     return decode_observation(data, spec, now_mono_ns=now_mono_ns, max_age_ms=max_age_ms)
 
 
+async def _shield_shutdown(task: asyncio.Task[None]) -> None:
+    """Repeated caller cancellation never cancels the owned shutdown task."""
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+        except Exception:  # noqa: BLE001 - fixed startup boundary consumes task failure below.
+            break
+    if task.cancelled() or task.exception() is not None:
+        raise StartupHeldError(StartupCode.SHUTDOWN_UNCONFIRMED) from None
+    if cancelled:
+        raise asyncio.CancelledError
+
+
+async def _shutdown_connected(
+    session: InvocationSession,
+    controls: ControlWorker,
+    tasks: tuple[asyncio.Task[None], asyncio.Task[None]],
+    cancel_timeout_ms: int,
+) -> None:
+    """Control/R7 cleanup first, then the existing idempotent Core session close."""
+    failed = False
+    controls.request_stop()
+    try:
+        await controls.shutdown()
+    except Exception:  # noqa: BLE001 - never turn an owned cleanup failure into normal exit.
+        failed = True
+    try:
+        await session.aclose()
+    except Exception:  # noqa: BLE001 - fixed failure, no native/foreign detail reaches stderr.
+        failed = True
+    for task in tasks:
+        if not task.done():
+            task.cancel()
+    done, pending = await asyncio.wait(set(tasks), timeout=cancel_timeout_ms / 1000)
+    for task in done:
+        if not task.cancelled():
+            task.exception()
+    if failed or pending:
+        raise StartupHeldError(StartupCode.SHUTDOWN_UNCONFIRMED)
+
+
+async def _serve_connected(
+    session: InvocationSession, controls: ControlWorker, *, cancel_timeout_ms: int
+) -> None:
+    """Exactly two owned service tasks; a child cannot silently stop the runner."""
+    pump = asyncio.create_task(session.run())
+    worker = asyncio.create_task(controls.run())
+    tasks = (pump, worker)
+    try:
+        done, _pending = await asyncio.wait(set(tasks), return_when=asyncio.FIRST_COMPLETED)
+        code = (
+            StartupCode.CORE_LINK_UNAVAILABLE
+            if pump in done
+            else StartupCode.CONTROL_WORKER_UNAVAILABLE
+        )
+        # Cancelled, failed and unexpectedly successful children all stop the
+        # composition. Retrieve every result during teardown, without an
+        # ExceptionGroup or a foreign exception escaping the fixed main boundary.
+        raise StartupHeldError(code)
+    finally:
+        closing = asyncio.create_task(
+            _shutdown_connected(session, controls, tasks, cancel_timeout_ms)
+        )
+        await _shield_shutdown(closing)
+
+
 async def bootstrap(settings: StartupSettings) -> None:
     """Real Linux composition, one SystemClock, one HELLO and one native session.
 
     This observes no account home and creates no account label. The existing Core
     admission supplies each requested account only after actual HELLO+guard.
-    Official credential/HOME binding and sign-in/canary producers stay separate.
+    Official credential/HOME binding, STATUS and canary producers stay separate.
     """
     guard_process()
     settings.__post_init__()
@@ -383,9 +455,19 @@ async def bootstrap(settings: StartupSettings) -> None:
     session = InvocationSession(installation, hello, clock, settings.transport)
     try:
         await session.connect()  # Actual uid1001 and exact HELLO echo before work.
-        await session.run()
+        controls = ControlWorker(
+            session,
+            spec,
+            frame_timeout_ms=settings.transport.core_frame_timeout_ms,
+            cancel_timeout_ms=settings.transport.cancel_timeout_ms,
+        )
+        await _serve_connected(
+            session, controls, cancel_timeout_ms=settings.transport.cancel_timeout_ms
+        )
+    except ControlWorkerError:
+        raise StartupHeldError(StartupCode.CONTROL_WORKER_UNAVAILABLE) from None
     finally:
-        await session.aclose()
+        await _shield_shutdown(asyncio.create_task(session.aclose()))
 
 
 def main(argv: Sequence[str] | None = None) -> int:

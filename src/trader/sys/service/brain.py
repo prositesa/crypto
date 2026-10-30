@@ -12,6 +12,7 @@ import grp
 import os
 import stat
 from contextlib import suppress
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -26,6 +27,7 @@ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_cycle import production_cycle
+from trader.sys.service.brain_installation import InstallationUnavailableError, installed_specs
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
@@ -37,6 +39,8 @@ if TYPE_CHECKING:
     from trader.agent.brain.cycle import BrainCycleEngine
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
+    from trader_domain.brain_catalog import ProviderId
+    from trader_domain.brain_specs import ProviderSpec
     from trader_domain.clock import Clock
     from trader_domain.clock_service import OwnedExchangeTime
 
@@ -54,6 +58,8 @@ _CORE_UID = 1001
 _BRAIN_SOCKET = Path("/run/trader-brain/brain.sock")
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _PRIVATE_MODE = 0o700
+# Same ROOT engineering startup freshness ceiling; not a HUMAN/provider budget.
+_INSTALLATION_MAX_AGE_MS = 300_000
 
 
 class BrainLog(Protocol):
@@ -246,9 +252,23 @@ class BrainService:
                         self._journal.close()
 
 
+def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]:
+    # The catalog validates existing HUMAN models. It supplies no installed tree,
+    # including if a future compiled catalog contains a desired release pin.
+    catalog = {provider: replace(spec, tree_sha256=None) for provider, spec in SPECS.items()}
+    try:
+        observed = installed_specs(clock, max_age_ms=_INSTALLATION_MAX_AGE_MS)
+    except InstallationUnavailableError:
+        log.emit("brain", state="INSTALLATION_UNAVAILABLE", provider_readiness="UNVERIFIED")
+    else:
+        catalog.update(observed)
+    return catalog
+
+
 def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
+    specs = _installation_specs(clock, log)
     brain_directory = _private_child(settings.bootstrap.data_path(), "brain")
     directory = _private_child(brain_directory, "journal")
     journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
@@ -260,7 +280,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             journal,
             clock,
             policy,
-            SPECS,
+            specs,
             models,
             prompt_guard=looks_like_secret,
             charter_hash=None,

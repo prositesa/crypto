@@ -435,7 +435,7 @@ class ControlWorker:
             raise ControlWorkerError("control_installation_binding_refused")
         self._session, self._spec = session, replace(spec)
         self._cancel_s = _seconds(cancel_timeout_ms)
-        _seconds(frame_timeout_ms)
+        self._frame_s = _seconds(frame_timeout_ms)
         self._transport = (
             transport
             if transport is not None
@@ -448,6 +448,9 @@ class ControlWorker:
         self._pair: _Pair | None = None
         self._next: asyncio.Task[LinkFrame] | None = None
         self._seen: set[str] = set()
+        self._stop = asyncio.Event()
+        self._runner: asyncio.Task[None] | None = None
+        self._shutdown_task: asyncio.Task[None] | None = None
         self._started = self._closed = False
         self.last_refusal: str | None = None
 
@@ -455,10 +458,12 @@ class ControlWorker:
         if self._started or self._closed:
             raise ControlWorkerError("control_worker_already_used")
         self._started = True
+        self._runner = asyncio.current_task()
         self._next = asyncio.create_task(self._session.next_control())
+        stop = asyncio.create_task(self._stop.wait())
         try:
             while True:
-                tasks: set[asyncio.Task[object]] = {self._next}
+                tasks: set[asyncio.Task[object]] = {self._next, stop}
                 pair = self._pair
                 if pair is not None:
                     if pair.stream is None:
@@ -466,6 +471,8 @@ class ControlWorker:
                     elif pair.event is not None:
                         tasks.add(pair.event)
                 done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                if stop in done:
+                    return
                 if self._next in done:
                     frame = self._next.result()
                     self._next = None
@@ -482,7 +489,104 @@ class ControlWorker:
         except InvocationSessionError:
             raise ControlWorkerError("core_control_session_closed") from None
         finally:
+            stop.cancel()
+            try:
+                await asyncio.gather(stop, return_exceptions=True)
+            finally:
+                await self.aclose()
+
+    def request_stop(self) -> None:
+        """Wake the consumer without cancelling a pending R7 start or reader."""
+        self._stop.set()
+
+    async def shutdown(self) -> None:
+        """One shielded composition owner; an uncertain close never becomes clean.
+
+        Standalone aclose() retains its existing diagnostic/debt semantics. The
+        production composition additionally retires local transports/tasks after
+        failure, while preserving the unconfirmed helper-cleanup diagnostic.
+        """
+        self.request_stop()
+        if self._shutdown_task is None:
+            self._shutdown_task = asyncio.create_task(self._shutdown_owned())
+        await asyncio.shield(self._shutdown_task)
+
+    async def _shutdown_owned(self) -> None:
+        uncertain = False
+        runner = self._runner
+        if runner is not None and runner is not asyncio.current_task():
+            done, _ = await asyncio.wait({runner}, timeout=self._cancel_s)
+            if not done:
+                uncertain = True
+                # Cooperative stop did not finish. Cancel only the consumer;
+                # its finally still owns the shielded genuine R7 cleanup.
+                runner.cancel()
+                done, _ = await asyncio.wait({runner}, timeout=self._cancel_s)
+                if not done:
+                    uncertain = True
+        try:
             await self.aclose()
+        except (OSError, ValueError, RuntimeError, TimeoutError):
+            uncertain = True
+        if self._pair is not None:
+            uncertain = True
+            self.last_refusal = "signin_cleanup_unconfirmed"
+            await self._retire_failed_pair(self._pair)
+        if self._next is not None:
+            if not await self._retire_task(self._next, self._cancel_s):
+                uncertain = True
+            self._next = None
+        if (
+            runner is not None
+            and runner is not asyncio.current_task()
+            and not await self._retire_task(runner, self._cancel_s)
+        ):
+            uncertain = True
+        if uncertain:
+            self.last_refusal = "signin_cleanup_unconfirmed"
+            raise ControlWorkerError("signin_cleanup_unconfirmed")
+
+    async def _retire_task(self, task: asyncio.Task[object], seconds: float) -> bool:
+        if not task.done():
+            done, _ = await asyncio.wait({task}, timeout=seconds)
+            if not done:
+                # Failure-only local abandonment, never a clean R7 receipt.
+                task.cancel()
+                done, _ = await asyncio.wait({task}, timeout=self._cancel_s)
+                if not done:
+                    return False
+        if not task.cancelled():
+            task.exception()  # Consume failure without echoing foreign details.
+        return True
+
+    async def _retire_failed_pair(self, pair: _Pair) -> None:
+        """Close owned IO as UNCONFIRMED so readers can observe real EOF.
+
+        A transport close/abort says nothing about the helper's process group.
+        That debt remains in last_refusal and the retained pair even after all
+        local tasks settle. No account replacement or model retry is performed.
+        """
+        settled = await self._retire_task(pair.opening, self._frame_s + self._cancel_s)
+        stream = pair.stream
+        if (
+            stream is None
+            and pair.opening.done()
+            and not pair.opening.cancelled()
+            and pair.opening.exception() is None
+        ):
+            stream = pair.opening.result()
+            pair.stream = stream
+        if stream is not None:
+            try:
+                async with asyncio.timeout(self._cancel_s):
+                    await stream.aclose()
+            except (OSError, ValueError, RuntimeError, TimeoutError):
+                settled = False
+        for task in (pair.event, pair.closing):
+            if task is not None and not await self._retire_task(task, self._cancel_s):
+                settled = False
+        if not settled:
+            raise ControlWorkerError("signin_cleanup_unconfirmed")
 
     async def _dispatch(self, frame: LinkFrame) -> None:
         if type(frame) is not LinkFrame:

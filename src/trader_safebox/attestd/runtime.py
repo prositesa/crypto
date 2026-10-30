@@ -4,10 +4,10 @@ This checks the ACTUAL interpreter, isolated module/package bytes, pinned table,
 privilege state and root-prebound listener. UID1120 relistens and measures its
 own kernel peer credentials before serving. No caller 'verified' flag exists.
 
-SI5's real extension is sbx.Seams.attest_handlers -> rootsock.serve_table. Its
-charter storage/attest handler/ACK/account owner are not present yet. Therefore
-the executable stays HELD until trusted composition supplies RuntimeInputs;
-there is no guessed wire schema, success receiver or implicit timeout default.
+The default composition uses the protected transport policy, the real sbox
+client and the Core-context account owner over the Root-authenticated helper.
+Missing approved state, account context, native clock or receiver still refuses
+the operation. Listening is never account, canary or provider readiness.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from trader_safebox.attestd.accounts import AccountBindings
 from trader_safebox.attestd.execution import (
     AccountBindingPort,
     CharterPort,
@@ -43,13 +44,18 @@ from trader_safebox.attestd.export import (
 )
 from trader_safebox.attestd.helper_client import HelperClient
 from trader_safebox.attestd.server import AttestationPort, AttestServer
+from trader_safebox.attestd.sbox_client import SboxClient
 from trader_safebox.attestd.signin import SignInRelay
 from trader_safebox.attestd.slots import SlotPool
 from trader_safebox.attestd.spawn_profile import ProfileTable, load_profiles
+from trader_safebox.attestd.transport_policy import load as load_transport_budgets
+from trader_safebox.gate.peerauth import PEER_AUTH
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from trader_safebox.vault.clock import Clock
 
 ATTESTD_UID: Final = 1120
 BRAINRUN_GID: Final = 1110
@@ -115,6 +121,8 @@ class RuntimeInputs:
                 (self.charter, "charter_core"),
                 (self.attestation, "submit"),
                 (self.accounts, "bind"),
+                (self.accounts, "for_call"),
+                (self.accounts, "revalidate"),
             )
         ):
             raise StartupHeldError(StartupCode.INPUTS)
@@ -129,6 +137,36 @@ class ReleaseIdentity:
     bundle_sha256: str
     table_sha256: str
     profiles: ProfileTable
+
+
+@dataclass(frozen=True, slots=True)
+class _RuntimeComposition:
+    inputs: RuntimeInputs
+    helper: HelperClient
+
+
+def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _RuntimeComposition:
+    """One owned Clock and helper; all production ports are actual implementations."""
+    budgets = load_transport_budgets()
+    helper = HelperClient(
+        clock,
+        frame_timeout_ms=budgets.frame_timeout_ms,
+        cleanup_timeout_ms=budgets.helper_cleanup_timeout_ms,
+    )
+    try:
+        backend = SboxClient(identity.path, clock, peer_auth=PEER_AUTH)
+        accounts = AccountBindings(clock, identity.profiles, identity=helper)
+        inputs = RuntimeInputs(
+            frame_timeout_ms=budgets.frame_timeout_ms,
+            helper_cleanup_timeout_ms=budgets.helper_cleanup_timeout_ms,
+            charter=backend,
+            attestation=backend,
+            accounts=accounts,
+        )
+        return _RuntimeComposition(inputs, helper)
+    except BaseException:
+        helper.close_identity()
+        raise
 
 
 def require_identity() -> None:
@@ -421,7 +459,13 @@ class _OwnedServer(AttestServer):
         super().__init__(
             profiles,
             slots,
-            execution=HelperExecution(profiles, helper, helper.clock, charter=inputs.charter),
+            execution=HelperExecution(
+                profiles,
+                helper,
+                helper.clock,
+                charter=inputs.charter,
+                accounts=inputs.accounts,
+            ),
             attestation=inputs.attestation,
             frame_timeout_ms=inputs.frame_timeout_ms,
             signin=SignInRelay(slots, HelperSignInPort(helper, accounts=inputs.accounts)),
@@ -460,16 +504,24 @@ async def run(
 ) -> None:
     identity = release_identity(release)
     listener = adopt_listener(descriptor)
+    helper: HelperClient | None = None
     try:
+        clock = SystemClock()
+        if inputs is None:
+            try:
+                composition = _production_composition(identity, clock)
+            except (OSError, ValueError, RuntimeError, TypeError):
+                raise StartupHeldError(StartupCode.INPUTS) from None
+            inputs, helper = composition.inputs, composition.helper
         if type(inputs) is not RuntimeInputs:
             raise StartupHeldError(StartupCode.INPUTS)
         inputs.__post_init__()
-        clock = SystemClock()
-        helper = HelperClient(
-            clock,
-            frame_timeout_ms=inputs.frame_timeout_ms,
-            cleanup_timeout_ms=inputs.helper_cleanup_timeout_ms,
-        )
+        if helper is None:
+            helper = HelperClient(
+                clock,
+                frame_timeout_ms=inputs.frame_timeout_ms,
+                cleanup_timeout_ms=inputs.helper_cleanup_timeout_ms,
+            )
         slots = SlotPool(identity.profiles)
         owner = _OwnedServer(identity.profiles, slots, inputs=inputs, helper=helper)
         await relisten(listener, timeout_ms=inputs.frame_timeout_ms)
@@ -498,7 +550,11 @@ async def run(
                     for signum in (signal.SIGTERM, signal.SIGINT):
                         loop.remove_signal_handler(signum)
     finally:
-        listener.close()
+        try:
+            if helper is not None:
+                helper.close_identity()
+        finally:
+            listener.close()
 
 
 def main(argv: Sequence[str] | None = None, *, inputs: RuntimeInputs | None = None) -> int:

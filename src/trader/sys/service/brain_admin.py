@@ -55,6 +55,7 @@ from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
 from trader.config.registry import DefaultKind
 from trader.config.settings import Settings
 from trader.config.vocab import AiReach, KeyClass
+from trader.sys.service.brain_account_context import AccountContextPublisher
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import API_KEY_PROVIDERS, ProviderId, TermsStatus, terms_of
 from trader_domain.brain_ids import MAX_INT64, Sha256Hex
@@ -67,6 +68,7 @@ from trader_domain.brain_records import (
     SwitchReason,
     read_entry,
 )
+from trader_domain.brain_wire import SignInStart
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 
 if TYPE_CHECKING:
@@ -75,6 +77,7 @@ if TYPE_CHECKING:
 
     from trader.agent.brain.accounts import AccountRow
     from trader.config.registry import AnyKey, Key, Registry
+    from trader_domain.brain_records import JournalEntry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _READ = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -121,6 +124,8 @@ _RUNTIME_CODES: MappingProxyType[str, aw.RefusalCodeV2] = MappingProxyType(
         "CONFIGURATION_CALLS_BUSY": "CALLS_BUSY",
         "RUNNER_UNAVAILABLE": "RUNNER_UNAVAILABLE",
         "SIGNIN_REFUSED": "SIGNIN_REFUSED",
+        "ACCOUNT_CONTEXT_UNAVAILABLE": "PENDING_OR_BROKEN",
+        "LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED": "PENDING_OR_BROKEN",
     }
 )
 _LEGACY_CYCLE_KEYS = (
@@ -652,10 +657,24 @@ def _shown_terms(row: AccountRow) -> TermsStatus | None:
 class BrainAdmin:
     """Synchronous event-loop transaction: native portal listener is its sole IPC caller."""
 
-    def __init__(self, base: Settings, runtime: BrainRuntime, files: SettingsFile) -> None:
+    def __init__(
+        self,
+        base: Settings,
+        runtime: BrainRuntime,
+        files: SettingsFile,
+        *,
+        contexts: AccountContextPublisher | None = None,
+    ) -> None:
         if type(runtime) is not BrainRuntime or type(files) is not SettingsFile:
             raise SettingsRefusedError
+        if contexts is not None and (
+            type(contexts) is not AccountContextPublisher
+            or contexts.clock is not runtime.clock
+            or contexts.journal is not runtime.journal
+        ):
+            raise SettingsRefusedError
         self._runtime, self._files = runtime, files
+        self._contexts = contexts
         self._cycle_wake: Callable[[], None] | None = None
         files.validate_base(base)
         files.check()
@@ -859,6 +878,49 @@ class BrainAdmin:
             session_id = signin_session_id_of(provider, account, runtime.journal.tip)
         return account, terms, session_id
 
+    def _publish_signin_context(
+        self,
+        native: aw.AdminActionV2,
+        entry: JournalEntry,
+        *,
+        session_id: str,
+        mint_tip: str,
+    ) -> None:
+        contexts, runtime = self._contexts, self._runtime
+        if contexts is None:
+            # Component-only compositions cannot launch an account through
+            # production attestd, which independently requires this context.
+            return
+        provider, account = native.provider_id, native.account_id
+        if account is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        row = AccountBook.of(runtime.journal).account(provider, account)
+        account_add = (
+            None
+            if row is None
+            else next(
+                (
+                    record
+                    for record in runtime.journal.replay()
+                    if record.record_hash == row.added_hash
+                ),
+                None,
+            )
+        )
+        if account_add is None:
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE")
+        try:
+            contexts.publish_login(
+                SignInStart(session_id=session_id, account_id=account),
+                runtime.check_signin_start(provider),
+                account_add,
+                entry,
+                mint_tip=mint_tip,
+            )
+        except (OSError, ValueError, RuntimeError):
+            runtime.refuse_configuration()
+            raise RuntimeRefusedError("ACCOUNT_CONTEXT_UNAVAILABLE") from None
+
     def _action(self, native: aw.AdminActionV2) -> aw.AdminReply:
         if native.verb is AdminVerb.ACCOUNT_ACTIVATE:
             return self._activate(native)
@@ -868,6 +930,9 @@ class BrainAdmin:
         runtime, provider = self._runtime, native.provider_id
         now = runtime.clock.now_utc_ns()
         book = AccountBook.of(runtime.journal)
+        if native.verb is not AdminVerb.SIGNIN_CANCEL:
+            runtime.check_context_retirement()
+        mint_tip = runtime.journal.tip
         account, terms, session_id = self._action_target(native, book, now)
         candidate: BrainAdminRecord | BrainAdminRecordV2 = BrainAdminRecord(
             at_utc_ns=now,
@@ -901,9 +966,11 @@ class BrainAdmin:
         elif native.verb is AdminVerb.ACCOUNT_SIGNOUT:
             runtime.signout(provider, account)
         elif native.verb is AdminVerb.SIGNIN_START and session_id is not None:
+            self._publish_signin_context(native, entry, session_id=session_id, mint_tip=mint_tip)
             runtime.signin_start(session_id, provider, account)
         elif native.verb is AdminVerb.SIGNIN_CANCEL and session_id is not None:
             runtime.signin_cancel(provider, session_id)
+        runtime.check_context_retirement()
         return self._action_reply(
             native,
             native.verb,

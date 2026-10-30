@@ -18,11 +18,12 @@ from tests.unit.brain.pack_builders import ACCOUNT
 from tests.unit.brain.test_admin_accounts import CODE, event
 from tests.unit.brain.test_budget import policy
 from tests.unit.brain.test_runtime import TREE, Channel
-from trader.agent.brain.accounts import signin_session_id_of
+from trader.agent.brain.accounts import account_id_of, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader_domain.brain_catalog import UID_OF, ProviderId
+from trader_domain.brain_records import GENESIS_HASH
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import (
     LinkFrame,
@@ -42,7 +43,7 @@ if TYPE_CHECKING:
 
 _A = ProviderId.AGY_CLI
 _B = ProviderId.CLAUDE_CLI
-_ACCOUNT_A = "a" * 64
+_ACCOUNT_A = account_id_of(_A, GENESIS_HASH)
 
 
 class SelectiveRetirer:

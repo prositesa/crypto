@@ -27,7 +27,7 @@ import sys
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Final, cast
+from typing import Final, Protocol, cast
 
 
 def _load_kernel() -> None:
@@ -84,6 +84,12 @@ else:
 _RELEASE_ROOT: Final = Path("/opt/brain-sb")
 _BIN_ROOT: Final = Path("/data/bin")
 _HOME_ROOT: Final = Path("/home/ai")
+_PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+_PRODUCTION_HOME_SHA: Final = "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08"
+_PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+_PRODUCTION_PROBE_SHA: Final = "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428"
+_PRODUCTION_MODULE_MODE: Final = 0o555
+_PRODUCTION_MODULE_CAP: Final = 1024 * 1024
 _TABLE: Final = Path("trader_safebox/attestd/data/deciders.toml")
 _MAX_TABLE: Final = 64 * 1024
 _MAX_RECEIPT: Final = 4096
@@ -549,6 +555,179 @@ def _settings_row(value: object, provider: str) -> str | None:
     return _text(row["path"])
 
 
+class _NativeStamp(Protocol):
+    boot_id: str
+    time_namespace: str
+    monotonic_ns: int
+
+
+class _NativePeerStamp(_NativeStamp, Protocol):
+    peer_pid: int
+    peer_uid: int
+    peer_start_ticks: int
+    peer_proc_dev: int
+    peer_proc_ino: int
+    peer_ns_dev: int
+    peer_ns_ino: int
+
+
+class _NativeProbe(Protocol):
+    def measure(self) -> _NativeStamp: ...
+
+    def observe_peer(self, pid: int, uid: int, gid: int) -> _NativePeerStamp: ...
+
+
+def _factory_module_bytes(path: Path, expected_sha256: str) -> bytes:
+    """Read fixed IMAGE code once; compile these held verified bytes, never re-open it."""
+    descriptors: list[int] = []
+    identities: list[tuple[int, ...]] = []
+    paths = [Path("/")]
+    try:
+        descriptors.append(
+            os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        )
+        for name in path.parent.parts[1:]:
+            descriptors.append(
+                os.open(
+                    name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=descriptors[-1],
+                )
+            )
+            paths.append(paths[-1] / name)
+        for descriptor, named in zip(descriptors, paths, strict=True):
+            info = os.fstat(descriptor)
+            identity = (info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid != 0
+                or info.st_gid != 0
+                or info.st_mode & 0o022
+                or identity != _factory_directory_identity(named.lstat())
+            ):
+                raise helper.HeldError("protected IMAGE factory ancestor refused")
+            identities.append(identity)
+        data = _factory_file_bytes(descriptors[-1], path.name)
+        if hashlib.sha256(data).hexdigest() != expected_sha256:
+            raise helper.HeldError("protected IMAGE factory source differs")
+        for descriptor, named, expected_identity in zip(
+            descriptors, paths, identities, strict=True
+        ):
+            if (
+                _factory_directory_identity(os.fstat(descriptor)) != expected_identity
+                or _factory_directory_identity(named.lstat()) != expected_identity
+            ):
+                raise helper.HeldError("protected IMAGE factory ancestor changed")
+        return data
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
+
+def _factory_directory_identity(info: os.stat_result) -> tuple[int, ...]:
+    return info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode
+
+
+def _factory_file_bytes(parent: int, name: str) -> bytes:
+    before = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or before.st_uid != 0
+        or before.st_gid != 0
+        or stat.S_IMODE(before.st_mode) != _PRODUCTION_MODULE_MODE
+        or before.st_nlink != 1
+        or not 0 < before.st_size <= _PRODUCTION_MODULE_CAP
+    ):
+        raise helper.HeldError("protected IMAGE factory module refused")
+    descriptor = os.open(
+        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent
+    )
+    try:
+        identity = _file_identity(before)
+        if _file_identity(os.fstat(descriptor)) != identity:
+            raise helper.HeldError("protected IMAGE factory module changed")
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            data = stream.read(_PRODUCTION_MODULE_CAP + 1)
+        if (
+            len(data) != before.st_size
+            or _file_identity(os.fstat(descriptor)) != identity
+            or _file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity
+        ):
+            raise helper.HeldError("protected IMAGE factory module changed")
+        return data
+    finally:
+        os.close(descriptor)
+
+
+def _production_probe() -> _NativeProbe:
+    # Use the existing already-loaded Home module. Loading another copy would
+    # create distinct AccountHomes/KernelStamp identities at the root boundary.
+    if Path(accounts.__file__).absolute() != _PRODUCTION_HOME_FILE:
+        raise helper.HeldError("fixed IMAGE account module required")
+    _factory_module_bytes(_PRODUCTION_HOME_FILE, _PRODUCTION_HOME_SHA)
+    data = _factory_module_bytes(_PRODUCTION_PROBE_FILE, _PRODUCTION_PROBE_SHA)
+    name = "_brain_root_account_clock_probe"
+    specification = importlib.util.spec_from_file_location(name, _PRODUCTION_PROBE_FILE)
+    if specification is None or specification.loader is None:
+        raise helper.HeldError("native IMAGE clock probe loader unavailable")
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[name] = module
+    exec(compile(data, str(_PRODUCTION_PROBE_FILE), "exec"), module.__dict__)  # noqa: S102 -- Fixed protected hash-pinned IMAGE bytes only.
+    return cast("_NativeProbe", module.ClockProbe())
+
+
+class _AccountMeasurements:
+    """One actual ClockProbe; retain native values and the Home module's exact types."""
+
+    def __init__(self) -> None:
+        self.probe = _production_probe()
+
+    def measure(self) -> accounts.KernelStamp:
+        accounts.require_root()
+        try:
+            stamp = self.probe.measure()
+            return accounts.KernelStamp(stamp.boot_id, stamp.time_namespace, stamp.monotonic_ns)
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            AttributeError,
+            ImportError,
+            OverflowError,
+        ):
+            raise accounts.AccountHeldError("ACCOUNT_NATIVE_CLOCK_UNAVAILABLE") from None
+
+    def observe_peer(self, pid: int, uid: int, gid: int) -> accounts.PeerKernelStamp:
+        accounts.require_root()
+        try:
+            # The pinned native owner proves own/peer domain equality and liveness.
+            # No second clock or caller namespace is substituted by this adapter.
+            stamp = self.probe.observe_peer(pid, uid, gid)
+            return accounts.PeerKernelStamp(
+                stamp.boot_id,
+                stamp.time_namespace,
+                stamp.monotonic_ns,
+                stamp.peer_pid,
+                stamp.peer_uid,
+                stamp.peer_start_ticks,
+                stamp.peer_proc_dev,
+                stamp.peer_proc_ino,
+                stamp.peer_ns_dev,
+                stamp.peer_ns_ino,
+            )
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            AttributeError,
+            ImportError,
+            OverflowError,
+        ):
+            raise accounts.AccountHeldError("ACCOUNT_NATIVE_PEER_CLOCK_UNAVAILABLE") from None
+
+
 class RootPolicy:
     """Concrete IMAGE policy; a protected installed receipt is its sole table authority."""
 
@@ -603,6 +782,16 @@ class RootPolicy:
     ) -> RootPolicy:
         """Load only the IMAGE installer's fixed receipt/table inside its immutable release."""
         return cls(trusted_release, account_homes=account_homes)
+
+    @classmethod
+    def production_from_paths(cls, trusted_release: Path) -> RootPolicy:
+        """Actual helper composition; no caller-selectable probe, clock or HOME owner."""
+        try:
+            accounts.require_root()
+            owner = accounts.AccountHomes(_AccountMeasurements())
+            return cls.from_paths(trusted_release, account_homes=owner)
+        except (accounts.AccountError, OSError, RuntimeError, ImportError):
+            raise helper.HeldError("production IMAGE account factory unavailable") from None
 
     def _approved_bytes(self) -> tuple[bytes, bytes]:
         try:

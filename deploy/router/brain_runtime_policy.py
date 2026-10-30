@@ -10,6 +10,8 @@ models, accounts, identities, argv, environment or approval through this schema.
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import json
 import os
 import stat
@@ -31,6 +33,7 @@ _FILE_MODE: Final = 0o444
 _TEMP_MODE: Final = 0o600
 _TEMP_PREFIX: Final = ".runtime-policy-"
 _RANDOM_BYTES: Final = 16
+_RENAME_NOREPLACE: Final = 1
 _BOUNDED_FIELDS: Final = frozenset(
     {
         "attestd_frame_timeout_ms",
@@ -301,6 +304,29 @@ def _remove_temporary(directory: int, name: str, descriptor: int) -> None:
     os.unlink(name, dir_fd=directory)
 
 
+def _rename_new(directory: int, name: str) -> None:
+    """Linux atomic no-replace; no public hard-link alias or overwrite fallback."""
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError:
+        raise RuntimePolicyError("RUNTIME_POLICY_ATOMIC_PUBLISH_UNAVAILABLE") from None
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if (
+        rename(
+            directory,
+            name.encode("ascii"),
+            directory,
+            PUBLIC_PATH.name.encode("ascii"),
+            _RENAME_NOREPLACE,
+        )
+        != 0
+    ):
+        if ctypes.get_errno() == errno.EEXIST:
+            raise FileExistsError(errno.EEXIST, "RUNTIME_POLICY_TARGET_EXISTS")
+        raise RuntimePolicyError("RUNTIME_POLICY_ATOMIC_PUBLISH_REFUSED")
+
+
 def _publish_absent(directory: int, data: bytes) -> None:
     name = _TEMP_PREFIX + os.urandom(_RANDOM_BYTES).hex()
     descriptor = os.open(
@@ -322,16 +348,12 @@ def _publish_absent(directory: int, data: bytes) -> None:
             raise RuntimePolicyError("RUNTIME_POLICY_TEMP_CHANGED")
         # A concurrent IMAGE root winner is checked below, never replaced.
         with suppress(FileExistsError):
-            os.link(
-                name,
-                PUBLIC_PATH.name,
-                src_dir_fd=directory,
-                dst_dir_fd=directory,
-                follow_symlinks=False,
-            )
+            _rename_new(directory, name)
+            name = ""
     finally:
         try:
-            _remove_temporary(directory, name, descriptor)
+            if name:
+                _remove_temporary(directory, name, descriptor)
         finally:
             os.close(descriptor)
     os.fsync(directory)

@@ -10,6 +10,8 @@ module supplies neither a model default nor approval or runtime readiness.
 
 from __future__ import annotations
 
+import ctypes
+import errno
 import hashlib
 import importlib.util
 import json
@@ -39,6 +41,7 @@ _MODULE_CAP: Final = 1024 * 1024
 _MAX_INT: Final = 2**63 - 1
 _MS_NS: Final = 1_000_000
 _MOUNT_FIELDS: Final = 10
+_RENAME_NOREPLACE: Final = 1
 _DIR_MODE: Final = 0o755
 _FILE_MODE: Final = 0o444
 _SUPPORTED: Final = frozenset({"claude_cli", "agy_cli", "codex_cli", "grok_cli"})
@@ -465,6 +468,29 @@ def _write_all(descriptor: int, data: bytes) -> None:
         remaining = remaining[count:]
 
 
+def _rename_new(directory: int, name: str) -> None:
+    """Linux atomic no-replace; never expose a linked public temporary alias."""
+    try:
+        rename = ctypes.CDLL(None, use_errno=True).renameat2
+    except AttributeError:
+        raise InstallationHeldError("INSTALLATION_ATOMIC_PUBLISH_UNAVAILABLE") from None
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if (
+        rename(
+            directory,
+            name.encode("ascii"),
+            directory,
+            PUBLIC_PATH.name.encode("ascii"),
+            _RENAME_NOREPLACE,
+        )
+        != 0
+    ):
+        if ctypes.get_errno() == errno.EEXIST:
+            raise FileExistsError(errno.EEXIST, "INSTALLATION_TARGET_EXISTS")
+        raise InstallationHeldError("INSTALLATION_ATOMIC_PUBLISH_REFUSED")
+
+
 def _replace_entry(directory: int, name: str, prior: os.stat_result | None) -> str:
     try:
         current = os.stat(PUBLIC_PATH.name, dir_fd=directory, follow_symlinks=False)
@@ -475,14 +501,8 @@ def _replace_entry(directory: int, name: str, prior: os.stat_result | None) -> s
     ):
         raise InstallationHeldError("INSTALLATION_TARGET_CHANGED")
     if prior is None:
-        os.link(
-            name,
-            PUBLIC_PATH.name,
-            src_dir_fd=directory,
-            dst_dir_fd=directory,
-            follow_symlinks=False,
-        )
-        return name
+        _rename_new(directory, name)
+        return ""
     os.replace(name, PUBLIC_PATH.name, src_dir_fd=directory, dst_dir_fd=directory)
     return ""
 

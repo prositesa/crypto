@@ -21,13 +21,18 @@ time, so a clock jump cannot reorder the record):
   resolved by id, closures in the gap classified, orphans adopted, the durability sentinel (D14)
   and N13;
 * S7 PROTECT FIRST: every position's three-way join, then place, verify or emergency-close,
-  before any other dispatch;
-* S8 ENTRY_GATE_CANCEL of our working entries on the LIVE book, after their fills are protected;
-* S9 the Phase 4 RiskState of every durable book restored from its chained record and the
-  reconciled state (UNRESTORED, RISK.STATE_NOT_RESTORED, until here);
+  before any other dispatch (per venue, in parallel across venues);
+* S8 ENTRY_GATE_CANCEL of our working entries on the LIVE book, after their fills are protected
+  (per venue, in parallel);
+* S9 the Phase 4 RiskState of every durable book restored from its chained record and a
+  reconciled state read AFTER S7 and S8 (UNRESTORED, RISK.STATE_NOT_RESTORED, until a consistent
+  read; S10 and ``retry_restore`` try again on each new read);
 * S10 the buffered events released, two stable reads, an outbox notice;
-* S11 RUNNING, DEGRADED or HALTED. Nothing here sets live authority: ``live_resumes`` only says
-  that a durable LiveAuthorization may resume LIVE (the authority module's decision).
+* S11 RUNNING, DEGRADED or HALTED per (book, venue). Nothing here sets live authority:
+  ``live_resumes`` only says that a durable LiveAuthorization may resume LIVE (the authority
+  module's decision). The safe box holds only the keyed books (AMENDMENT 5): keyless PAPER and
+  SIMULATION resume by themselves whatever its state, and an UNRESTORED venue blocks only that
+  venue. Entry refusals after S11 follow each (book, venue)'s live Recon and clock state.
 """
 
 import asyncio
@@ -37,7 +42,7 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Final, Protocol
 
-from trader.recon.recon import Recon, ReconPass
+from trader.recon.recon import PassKind, Recon, ReconPass
 from trader.recon.repairs import RepairExecutor, RepairOutcome, working_entries
 from trader_domain.clock import NS_PER_MS, Clock, ClockOffsetState, OffsetEstimate
 from trader_domain.risk_codes import RiskCode
@@ -381,6 +386,11 @@ class RecoveryPorts:
     entry_gate_books: frozenset[RiskBook] = frozenset({RiskBook.LIVE})
     """S8 cancels our working entries on these books (the LIVE book, RC-09, BK-07); PAPER and
     SIMULATION resume by themselves."""
+    keyed_books: frozenset[RiskBook] = frozenset({RiskBook.LIVE})
+    """The books that sign with a key held by the safe box (AMENDMENT 5): only they wait for its
+    READY state or are held by an UNRESTORED venue; keyless books never are."""
+    clock_skew_now: Callable[[], bool] | None = None
+    """The live clock state (NTC.CLOCK_SKEW now; it clears itself). None: the S2 round's."""
 
 
 @dataclass(slots=True)
@@ -392,12 +402,15 @@ class RecoveryReport:
     protected: list[RepairOutcome] = field(default_factory=list)
     cancelled: list[RepairOutcome] = field(default_factory=list)
     restored: dict[RiskBook, StateStatus] = field(default_factory=dict)
+    states: dict[tuple[RiskBook, VenueId], StartState] = field(default_factory=dict)
+    """S11 per (book, venue); ``state`` is the worst of them (HALTED, DEGRADED, RUNNING)."""
     live_resumes: bool = False
     reasons: list[str] = field(default_factory=list)
 
 
 class RecoverySequence:
-    """S0-S11 of PLAN 7.6 over the injected ports; one run per process start."""
+    """S0-S11 of PLAN 7.6 over the injected ports; one run per process start. Its outcome is
+    kept per (book, venue): one venue that is not ready never holds another one."""
 
     def __init__(self, ports: RecoveryPorts) -> None:
         if type(ports) is not RecoveryPorts or not ports.recons:
@@ -406,6 +419,8 @@ class RecoverySequence:
         self._sequence = 0
         self._done: set[StartStep] = set()
         self._unrestored: frozenset[VenueId] = frozenset()
+        self._box = SafeBoxState.READY
+        self._active: tuple[Recon, ...] = ()
         self.report = RecoveryReport()
 
     def _record(self, step: StartStep, outcome: str) -> None:
@@ -418,26 +433,83 @@ class RecoverySequence:
     def done(self, step: StartStep) -> bool:
         return step in self._done
 
+    def _skew(self) -> bool:
+        live = self._ports.clock_skew_now
+        return self.report.clock_skew if live is None else live()
+
     def entry_refusal(self, book: RiskBook, venue: VenueId) -> RiskCode | None:
         """Why a risk-increasing intent of ``book`` on ``venue`` is refused now (None: recovery
-        does not refuse it). Reductions, cancels and protection never ask this."""
+        does not refuse it). Reductions, cancels and protection never ask this. After S11 the
+        answer is that (book, venue)'s own live state (its Recon and the clock now), never the
+        start's overall state."""
         if book in self._ports.durable_books and (
             StartStep.S9 not in self._done
             or self.report.restored.get(book) is not StateStatus.RESTORED
         ):
             return RiskCode.STATE_NOT_RESTORED
-        if venue in self._unrestored:
+        if book in self._ports.keyed_books and (
+            self._box is not SafeBoxState.READY or venue in self._unrestored
+        ):
             # AMENDMENT 5 for E13: an UNRESTORED venue in the safe box blocks only that venue's
-            # risk-increasing requests; its reads and reductions are never held by it.
+            # risk-increasing requests of the keyed books; reads and reductions never wait.
             return RiskCode.GUARD_BLOCKED
-        if self.report.clock_skew:
+        if self._skew():
             return RiskCode.CLOCK_SKEW
-        if StartStep.S11 not in self._done or self.report.state is not StartState.RUNNING:
+        if StartStep.S11 not in self._done:
             return RiskCode.RECONCILIATION_PENDING
-        recon = next((r for r in self._ports.recons if (r.book, r.venue_id) == (book, venue)), None)
-        if recon is None or not recon.entries_allowed():
+        recon = next((r for r in self._active if (r.book, r.venue_id) == (book, venue)), None)
+        if recon is None:
             return RiskCode.RECONCILIATION_PENDING
-        return None
+        return recon.entry_code()
+
+    async def retry_restore(self) -> dict[RiskBook, StateStatus]:
+        """S9 again for every durable book not yet RESTORED, on each of its venues' latest
+        FULL read (the service calls it after a FULL run; S10 calls it between its reads)."""
+        now = self._ports.corrected_utc_ns()
+        for book, restore in self._ports.restores.items():
+            if self.report.restored.get(book) is StateStatus.RESTORED:
+                continue
+            reconciled = self._reconciled(book)
+            self.report.restored[book] = (
+                StateStatus.UNRESTORED
+                if now is None
+                else await restore.restore(reconciled=reconciled, corrected_now_ns=now)
+            )
+        return dict(self.report.restored)
+
+    def _reconciled(self, book: RiskBook) -> bool:
+        """A book is reconciled when every venue it runs on has a latest FULL read that is
+        consistent and not halted (``ReconPass.consistent``: no hold, nothing blocked, every
+        verdict MATCH), taken after S7 protected and S8 cancelled."""
+        recons = [r for r in self._active if r.book is book]
+        return bool(recons) and all(
+            r.last is not None
+            and r.last.kind is PassKind.FULL
+            and r.last.consistent
+            and not r.halted
+            for r in recons
+        )
+
+    def _venue_state(self, recon: Recon, *, opened: bool, unread: bool) -> StartState:
+        book = recon.book
+        if recon.halted:
+            return StartState.HALTED
+        if (
+            not recon.stable()
+            or unread
+            or not opened
+            or self.report.clock_skew
+            or (
+                book in self._ports.durable_books
+                and self.report.restored.get(book) is not StateStatus.RESTORED
+            )
+            or (
+                book in self._ports.keyed_books
+                and (self._box is not SafeBoxState.READY or recon.venue_id in self._unrestored)
+            )
+        ):
+            return StartState.DEGRADED
+        return StartState.RUNNING
 
     async def run(self) -> RecoveryReport:  # noqa: C901, PLR0912, PLR0915 - S0..S11 in order
         ports = self._ports
@@ -447,17 +519,25 @@ class RecoverySequence:
         gate = ports.clock_gate.state(estimate)
         box = ports.safebox()
         self._unrestored = box.unrestored
+        self._box = box.state
         if gate is not ClockGateState.READY:
             self._record(StartStep.S0, f"CLOCK_{gate.value}")
             report.reasons.append(f"S0:{gate.value}")
             return report
-        if box.state is not SafeBoxState.READY:
-            self._record(StartStep.S0, f"SAFEBOX_{box.state.value}")
+        # The safe box holds the keyed books only: keyless PAPER and SIMULATION resume by
+        # themselves whatever its state (7.6 S11).
+        keyless_only = box.state is not SafeBoxState.READY
+        self._active = tuple(
+            r for r in ports.recons if not keyless_only or r.book not in ports.keyed_books
+        )
+        if keyless_only:
             report.reasons.append(f"S0:SAFEBOX_{box.state.value}")
-            if box.state is SafeBoxState.HALT:
-                report.state = StartState.HALTED
-            return report
-        self._record(StartStep.S0, "READY")
+            if not self._active:
+                self._record(StartStep.S0, f"SAFEBOX_{box.state.value}")
+                if box.state is SafeBoxState.HALT:
+                    report.state = StartState.HALTED
+                return report
+        self._record(StartStep.S0, "READY" if not keyless_only else f"KEYLESS_{box.state.value}")
         # S1: the store; on failure a HALTED start (emergency configuration, listing only).
         if not ports.store_check():
             self._record(StartStep.S1, "STORE_FAILED")
@@ -483,82 +563,103 @@ class RecoverySequence:
         if not opened:
             report.reasons.append("S4:STREAMS_DOWN")
         # S5/S6: FULL per book and venue, in parallel across venues; nothing dispatched yet.
+        active = self._active
         runs = await asyncio.gather(
-            *(recon.full("S5_BOOT", boot=True, execute=False) for recon in ports.recons)
+            *(recon.full("S5_BOOT", boot=True, execute=False) for recon in active)
         )
-        for recon, result in zip(ports.recons, runs, strict=True):
+        for recon, result in zip(active, runs, strict=True):
             if result is not None:
                 report.passes[(recon.book, recon.venue_id)] = result
-        unread = [r for r, result in zip(ports.recons, runs, strict=True) if result is None]
+        unread = {
+            (r.book, r.venue_id) for r, result in zip(active, runs, strict=True) if result is None
+        }
         self._record(StartStep.S5, "READ" if not unread else f"UNREAD={len(unread)}")
         sentinel = sum(1 for result in runs if result is not None and result.durability_violation)
         self._record(StartStep.S6, f"DURABILITY_VIOLATIONS={sentinel}")
-        # S7: PROTECT FIRST, before any other dispatch (checked on the request log).
-        for (book, venue), result in report.passes.items():
-            executor = ports.executors.get((book, venue))
-            if executor is not None:
-                report.protected.extend(await executor.protect_first(result.verdicts, result.read))
-        self._record(StartStep.S7, f"PROTECTIVE={len(report.protected)}")
-        # S8: ENTRY_GATE_CANCEL of our working entries on the LIVE book, then the other repairs.
-        for (book, venue), result in report.passes.items():
+        # S7: PROTECT FIRST, before any other dispatch (checked on the request log); every
+        # venue in parallel.
+        boot_passes = list(report.passes.items())
+
+        async def protect(book: RiskBook, venue: VenueId, result: ReconPass) -> list[RepairOutcome]:
             executor = ports.executors.get((book, venue))
             if executor is None:
-                continue
+                return []
+            return list(await executor.protect_first(result.verdicts, result.read))
+
+        for outcomes in await asyncio.gather(
+            *(protect(book, venue, result) for (book, venue), result in boot_passes)
+        ):
+            report.protected.extend(outcomes)
+        self._record(StartStep.S7, f"PROTECTIVE={len(report.protected)}")
+
+        # S8: ENTRY_GATE_CANCEL of our working entries on the LIVE book, then the other
+        # repairs; every venue in parallel.
+        async def cancel(book: RiskBook, venue: VenueId, result: ReconPass) -> list[RepairOutcome]:
+            executor = ports.executors.get((book, venue))
+            if executor is None:
+                return []
+            outcomes: list[RepairOutcome] = []
             if book in ports.entry_gate_books:
-                report.cancelled.extend(await executor.cancel_entries(working_entries(result.read)))
-            report.cancelled.extend(
+                outcomes.extend(await executor.cancel_entries(working_entries(result.read)))
+            outcomes.extend(
                 await executor.others(result.verdicts, result.read, trigger=result.report_id)
             )
+            return outcomes
+
+        for outcomes in await asyncio.gather(
+            *(cancel(book, venue, result) for (book, venue), result in boot_passes)
+        ):
+            report.cancelled.extend(outcomes)
         self._record(StartStep.S8, f"REPAIRS={len(report.cancelled)}")
-        # S9: the RiskState of every durable book, from its record and the reconciled state.
-        now = ports.corrected_utc_ns()
-        for book, restore in ports.restores.items():
-            reconciled = all(
-                result.verdicts.halted is False
-                and not result.verdicts.blocked_keys
-                and RiskCode.RECONCILIATION_FAILED not in result.verdicts.ntc
-                for (owner, _venue), result in report.passes.items()
-                if owner is book
-            ) and any(owner is book for owner, _ in report.passes)
-            status = (
-                StateStatus.UNRESTORED
-                if now is None
-                else await restore.restore(reconciled=reconciled, corrected_now_ns=now)
+        # S9: the RiskState of every durable book, from its record and a reconciled state read
+        # AFTER S7 protected and S8 cancelled (a FULL read of every venue; no dispatch).
+        await asyncio.gather(
+            *(
+                recon.full("S9_RECONCILE", execute=False)
+                for recon in active
+                if (recon.book, recon.venue_id) not in unread
             )
-            report.restored[book] = status
+        )
+        await self.retry_restore()
         self._record(
             StartStep.S9,
             ";".join(f"{book.value}={status.value}" for book, status in report.restored.items())
             or "NONE",
         )
-        # S10: release the buffered events, two stable reads, an outbox notice.
-        for recon in ports.recons:
+        # S10: release the buffered events, two stable reads, an outbox notice; a book still
+        # UNRESTORED is restored again on each new reconciled read.
+        for recon in active:
             recon.release_streams()
         for _ in range(STABLE_ATTEMPTS):
-            if all(recon.stable() or recon.halted for recon in ports.recons):
+            if all(recon.stable() or recon.halted for recon in active) and all(
+                status is StateStatus.RESTORED for status in report.restored.values()
+            ):
                 break
             await ports.pause()
-            for recon in ports.recons:
+            for recon in active:
                 if not recon.stable() and not recon.halted:
                     await recon.full("S10_STABLE")
-        stable = all(recon.stable() for recon in ports.recons)
+            await self.retry_restore()
+        stable = all(recon.stable() for recon in active)
         self._record(StartStep.S10, "STABLE" if stable else "NOT_STABLE")
-        # S11: RUNNING, DEGRADED or HALTED.
-        if any(recon.halted for recon in ports.recons):
-            report.state = StartState.HALTED
-        elif (
-            not stable
-            or report.clock_skew
-            or not opened
-            or unread
-            or box.unrestored
-            or any(status is not StateStatus.RESTORED for status in report.restored.values())
-        ):
-            report.state = StartState.DEGRADED
-        else:
-            report.state = StartState.RUNNING
+        # S11: RUNNING, DEGRADED or HALTED per (book, venue); the start's state is the worst.
+        for recon in active:
+            key = (recon.book, recon.venue_id)
+            report.states[key] = self._venue_state(recon, opened=opened, unread=key in unread)
+        states = set(report.states.values())
+        held_back = len(active) < len(ports.recons)
+        report.state = (
+            StartState.HALTED
+            if StartState.HALTED in states
+            else StartState.DEGRADED
+            if StartState.DEGRADED in states or held_back
+            else StartState.RUNNING
+        )
+        keyed = [state for (book, _), state in report.states.items() if book in ports.keyed_books]
         report.live_resumes = (
-            report.state is StartState.RUNNING and ports.live_authorization_valid()
+            bool(keyed)
+            and all(state is StartState.RUNNING for state in keyed)
+            and ports.live_authorization_valid()
         )
         self._record(StartStep.S11, report.state.value)
         ports.notify(f"RECOVERY_{report.state.value}")

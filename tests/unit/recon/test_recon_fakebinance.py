@@ -75,6 +75,9 @@ class Belief:
     def surviving_intents(self) -> tuple[()]:
         return ()
 
+    def adopt_algos(self, rows: object) -> None:
+        del rows
+
 
 class Corrected:
     def __init__(self, clock: ManualClock) -> None:

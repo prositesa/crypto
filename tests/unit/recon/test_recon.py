@@ -31,35 +31,48 @@ from typing import TYPE_CHECKING
 
 from tests.unit.execution.e12_support import TRADE_ID
 from tests.unit.recon.e13_support import (
+    COIN_KEY,
     ReconRig,
     foreign_like,
     not_match,
+    own_resting,
     recon_rig,
     resting_entry,
     stream_state,
 )
+from tests.unit.sim import order as sim_order
+from tests.unit.sim import profile
 from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
-from trader.execution.protection import ProtectionStatus
-from trader.recon.recon import LinkState, PassKind, classify_closure
+from trader.execution.protection import CloseRole, ProtectionStatus, close_request
+from trader.recon.recon import LinkState, PassKind, ReconPass, classify_closure
 from trader.recon.repairs import RepairResult
 from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import OrderStatus, Side
 from trader_domain.exec_ids import Ownership
 from trader_domain.recon_model import (
     ClientBinding,
     DriftRule,
     QuarantineSeed,
+    ReadSet,
     ReconKind,
     RepairAction,
     RepairKind,
+    quarantine_pre_entry,
     start_quarantine,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_inputs import PoolBalance, ReconciliationStatus
-from trader_domain.risk_intent import IntentEffect
+from trader_domain.risk_inputs import (
+    BracketSource,
+    PoolBalance,
+    ReconciliationStatus,
+    best_bracket_table,
+)
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_money import cum_continuity_report
 from trader_domain.user_events import AccountBalanceUpdate, AccountEvent, EventStamp
 from trader_domain.venue_models import OrderStore, VenueFill
-from trader_domain.venues import InstrumentKey
+from trader_domain.venue_ports import DispatchToken
+from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -575,3 +588,399 @@ def test_rc_ft30_v2_the_quarantine_releases_only_after_60_s_and_two_stable_reads
     released = rig.full()
     assert (cid, "RELEASE") in released.quarantine_effects
     assert rig.key not in rig.recon.quarantined_keys
+
+
+# --- a QUICK judges only what it read (E13 "never treat a failed read as empty") ----------------
+
+
+def test_a_quick_of_the_other_segment_never_judges_the_usd_m_position() -> None:
+    """A QUICK of the COIN-M instrument alone leaves the USD-M segment out of the packet: the
+    held BTCUSDT position it did not read is never flat, closed, a fault or frozen."""
+    rig = recon_rig()
+    rig.local.track_coin = True
+    settled(rig)
+    rig.advance_s(1)
+    result = asyncio.run(rig.recon.quick(frozenset({COIN_KEY}), "L-A"))
+    assert result is not None
+    assert [p.scope.segment for p in result.read.segments] == [ContractVenue.COIN_M]
+    assert all(v.key != rig.key for v in result.verdicts.verdicts)
+    assert result.closures == ()
+    assert not result.exchange_fault
+    assert rig.key not in result.verdicts.blocked_keys
+    assert result.changes == ()
+    assert rig.recon.entry_code(rig.key) is None
+
+
+def test_a_quick_of_one_held_symbol_never_judges_another_held_symbol() -> None:
+    """Two held symbols: an order event on BTCUSDT reads BTCUSDT only; the other held position
+    (ETHUSDT, not read) gets no verdict, no closure and no EXCHANGE_FAULT."""
+    rig = recon_rig()
+    settled(rig)
+    rig.local.extra_held.add(ETH)
+    rig.local.positions.append(rig.local.positions[0].model_copy(update={"key": ETH}))
+    rig.advance_s(1)
+    rig.recon.after_action(rig.key)
+    (result,) = rig.tick()
+    assert result.kind is PassKind.QUICK
+    assert all(v.key != ETH for v in result.verdicts.verdicts)
+    assert result.closures == ()
+    assert not result.exchange_fault
+    assert ETH not in rig.recon.frozen_keys
+    assert ("D2", "MISMATCH", "RC-O06", "ETHUSDT") not in not_match(result)
+
+
+# --- freezes, L-B and the 120 s HALT from a QUICK ---------------------------------------------
+
+
+def _hidden_resting(rig: ReconRig) -> str:
+    """An own resting entry the venue's queries do not show (the REST query lag)."""
+    cid = own_resting(rig)
+    rig.reader().hidden = {cid}
+    return cid
+
+
+def test_an_unknown_found_by_a_quick_freezes_the_symbol_and_l_b_halts_at_max_resolve() -> None:
+    """N6, L-B: the UNKNOWN a QUICK finds freezes its symbol at once (SYMBOL_FROZEN, not only
+    at the next FULL run); L-B rechecks it and at recon.max_resolve_s (120 s) the venue goes
+    HALTED, latched, with protection untouched."""
+    rig = recon_rig()
+    settled(rig)
+    _hidden_resting(rig)
+    rig.advance_s(1)
+    rig.recon.after_action(rig.key)
+    (quick,) = rig.tick()
+    assert quick.kind is PassKind.QUICK
+    assert rig.key in quick.verdicts.blocked_keys
+    assert rig.recon.entry_code(rig.key) is RiskCode.SYMBOL_FROZEN
+    writes = rig.writes()
+    halted_at = None
+    for second in range(1, 131):
+        rig.advance_s(1)
+        rig.tick()
+        if halted_at is None and rig.recon.halted:
+            halted_at = second
+    assert halted_at is not None
+    assert 119 <= halted_at <= 121
+    assert rig.recon.state() is LinkState.HALTED
+    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_FAILED
+    assert rig.writes() == writes  # a HALT writes nothing; the stop stays
+    assert asyncio.run(rig.rig.desk.verify(TRADE_ID)) is ProtectionStatus.VERIFIED
+
+
+def test_l_b_rechecks_every_recheck_ms_and_never_on_every_tick() -> None:
+    """PLAN 7.2 L-B, M66: a blocked symbol is read again every exec.indeterminate.recheck_ms
+    (1000 ms), not on every 100 ms tick (no probe storm)."""
+    rig = recon_rig()
+    settled(rig)
+    _hidden_resting(rig)
+    rig.advance_s(1)
+    rig.recon.after_action(rig.key)
+    rig.tick()
+    passes: list[ReconPass] = []
+    for _ in range(30):
+        rig.rig.advance_ms(100)
+        passes.extend(rig.tick())
+    rechecks = [p for p in passes if p.trigger == "L-B"]
+    assert 2 <= len(rechecks) <= 4
+
+
+# --- the history cursors ----
+
+
+class _LateClock:
+    """The exchange-corrected time, usable for ``usable`` calls and then not (K3)."""
+
+    def __init__(self, rig: ReconRig, usable: int) -> None:
+        self.rig = rig
+        self.left = usable
+
+    def corrected_utc_ns(self) -> int | None:
+        self.left -= 1
+        return self.rig.clock.now_utc_ns() if self.left >= 0 else None
+
+
+def test_the_history_cursors_move_only_with_a_judged_read_and_keep_the_resolve_horizon() -> None:
+    """A FULL run thrown away (no usable corrected time after its reads) moves no cursor; an
+    accepted one keeps an overlap of recon.max_resolve_s, so a fill lagging up to that long
+    is still inside the next window."""
+    rig = recon_rig()
+    settled(rig)
+    cursors = dict(rig.recon._cursor_ms)
+    income = rig.recon._income_since_ms
+    rig.advance_s(300)
+    rig.recon._corrected = _LateClock(rig, usable=2)  # both segments read, then K3 fails
+    assert asyncio.run(rig.recon.full("TEST")) is None
+    assert rig.recon._cursor_ms == cursors
+    assert rig.recon._income_since_ms == income
+    rig.recon._corrected = rig.corrected
+    rig.full()
+    now_ms = rig.clock.now_utc_ns() // 1_000_000
+    horizon = rig.recon.keys.max_resolve_s * 1000
+    assert rig.recon._cursor_ms[rig.key] == now_ms - horizon
+    assert rig.recon._income_since_ms == now_ms - horizon
+
+
+# --- N13 ----
+
+
+def test_n13_finds_a_lost_commit_close_judges_it_and_holds_dispatch_meanwhile() -> None:
+    """N13: an emergency close was sent but its journal commit was lost. When D14 flags the
+    symbol, the candidate ids are read by id before any dispatch on it (the symbol is held
+    meanwhile); the close found is in the read's by_id (judged and handed to the OMS) and no
+    second close is written."""
+    rig = recon_rig(wrap=True)
+    resting_entry(rig.venue, serial=7, price="80000.00")  # the D14 trigger (an old backup)
+    close = close_request(rig.rig.binding, CloseRole.EMERGENCY, D("0.010"), long=True, attempt=0)
+    sent = asyncio.run(
+        rig.venue.submit_order(
+            DispatchToken(close.dispatch_key), close, deadline_ns=rig.clock.monotonic_ns() + NS
+        )
+    )
+    assert sent.outcome.data_trustworthy
+    held: list[frozenset[InstrumentKey]] = []
+
+    def watch(name: str, cid: str | None) -> None:
+        if name == "order_by_client_id" and cid == close.client_id:
+            held.append(rig.recon.n13_pending)
+
+    rig.reader().on_read = watch
+    result = rig.full(boot=True)
+    assert close.client_id in result.n13_found
+    assert held == [frozenset({rig.key})]
+    assert rig.recon.n13_pending == frozenset()
+    found = [o for p in result.read.segments for o in p.by_id if o.client_id == close.client_id]
+    assert len(found) == 1
+    snapshot = found[0].result.snapshot
+    assert snapshot is not None
+    assert snapshot.status is OrderStatus.FILLED
+    closes = [cid for op, cid in rig.writes() if op == "submit_order" and cid and cid[:3] == "emg"]
+    assert closes == [close.client_id]
+    # a later pass of the same D14 episode does not sweep again
+    rig.advance_s(1)
+    assert rig.full().n13_queries == ()
+
+
+# --- S6: a stop that left the open store while core was down ----
+
+
+def test_a_stop_triggered_in_a_gap_is_resolved_by_id_and_the_account_converges() -> None:
+    """S6 "resolve every UNKNOWN by id" for stops, L-E allAlgoOrders and forceOrders: the stop
+    that triggered while nothing read is found by its client id and handed to the OMS, so it
+    is not UNKNOWN (RC-D06) in the next reads and the account converges."""
+    rig = recon_rig()
+    settled(rig)
+    stop_cid = rig.local._algos()[0].request.client_id
+    rig.rig.mark("81000.00")
+    rig.advance_s(1)
+    assert rig.rig.position().signed_quantity == 0
+    first = rig.full()
+    assert first.closures == ((TRADE_ID, "STOP_LOSS_HIT"),)
+    names = {name for _, name, _ in rig.reader().calls}
+    assert {"algos_since", "liquidations_since"} <= names
+    assert ("algo_by_client_id", stop_cid) in {(name, cid) for _, name, cid in rig.reader().calls}
+    assert stop_cid in rig.local.archived_algos
+    later = []
+    for _ in range(3):
+        rig.advance_s(1)
+        later.append(rig.full())
+    assert all(("D1", "UNKNOWN", "RC-D06", "BTCUSDT") not in not_match(p) for p in later)
+    assert later[-1].consistent, not_match(later[-1])
+
+
+# --- D5 WITHDRAW: HALTED and the void latched ----
+
+
+def test_rc_ft21_a_withdraw_stays_halted_on_later_reads_until_resolved() -> None:
+    """D5 WITHDRAW (PLAN 7.5, AMENDMENT 3): HALTED and WITHDRAWAL_PERMISSION_DETECTED stay
+    after later FULL reads; the durable LiveAuthorization void is handed to the authority
+    once; only recon.resolve clears the HALT, and only after the condition is gone."""
+    rig = recon_rig()
+    settled(rig)
+    rig.advance_s(1)
+    rig.recon.on_event(_account_event(rig, "WITHDRAW", "-100"))
+    (withdrawn,) = rig.tick()
+    assert rig.voids.calls == [(VenueId.BINANCE, withdrawn.report_id, "RC-O09:withdraw")]
+    assert not rig.recon.resolve()  # the latest FULL read is itself the withdrawal
+    rig.advance_s(1)
+    later = rig.full()
+    assert not later.verdicts.halted
+    assert rig.recon.state() is LinkState.HALTED
+    assert rig.recon.withdrawal_detected
+    assert rig.recon.entry_code() is RiskCode.RECONCILIATION_FAILED
+    facts = rig.recon.venue_facts(as_of_utc_ns=1, clock_usable=True, live_lock_passed=False)
+    assert facts.withdrawal_permission_detected
+    assert facts.reconciliation is ReconciliationStatus.FAILED
+    assert len(rig.voids.calls) == 1
+    assert rig.recon.resolve()
+    assert rig.recon.state() is LinkState.RUNNING
+    assert not rig.recon.withdrawal_detected
+
+
+# --- the stable-read rule ----
+
+
+def test_an_inconsistent_full_read_resets_the_stable_count() -> None:
+    """M5-46: consistent, inconsistent, consistent is not two agreeing reads in a row."""
+    rig = recon_rig()
+    assert rig.full(boot=True).consistent
+    rig.venue.faults = FaultScript((Fault(FaultKind.REFUSE_503, "positions", 0, None),))
+    rig.advance_s(1)
+    assert not rig.full().consistent
+    rig.venue.faults = FaultScript(())
+    rig.advance_s(1)
+    assert rig.full().consistent
+    assert not rig.recon.stable()
+    assert not rig.recon.entries_allowed()
+
+
+# --- repairs: N12, guard orders, the duplicate stop ----
+
+
+def test_rc_ft30_v2_after_the_release_a_late_fill_is_closed_reduce_only_for_its_excess() -> None:
+    """RC-FT30 v2 continued (N12, RC-O11): the quarantine releases at 60 s; the new ENTER of the
+    same intent passes Q05 and fills; then the late original order and its fill appear: the
+    intent holds twice its approval, and exactly the excess is closed by one reduce-only xsc."""
+    rig, cid, lagging = _quarantined_rig(90)
+    rig.advance_s(6)
+    lagging()
+    rig.full(boot=True)
+    rig.advance_s(24)
+    lagging()
+    rig.full()
+    rig.advance_s(31)
+    lagging()
+    released = rig.full()
+    assert (cid, "RELEASE") in released.quarantine_effects
+    released_q = rig.local.quarantines[0]
+    rig.advance_s(1)
+    fresh = asyncio.run(rig.recon.quick(frozenset({rig.key}), "Q05"))
+    assert fresh is not None
+    assert quarantine_pre_entry(released_q, fresh.read).entries_allowed  # Q05 on a fresh QUICK
+    retry = sim_order(profile(), serial=8, quantity=str(rig.local.entry_quantity))
+    placed = asyncio.run(
+        rig.venue.submit_order(
+            DispatchToken(retry.dispatch_key), retry, deadline_ns=rig.clock.monotonic_ns() + NS
+        )
+    )
+    assert placed.outcome.data_trustworthy
+    rig.local.extra_clients.add(ClientBinding(rig.venue.scope, rig.key, retry.client_id))
+    rig.local.exposure_clients.add(retry.client_id)
+    rig.advance_s(30)
+    lagging()  # the lag ends at 90 s: the late order and its fill are visible
+    late = rig.full()
+    excess = [a for a in late.verdicts.actions if a.kind is RepairKind.REDUCE_EXCESS]
+    assert [a.quantity for a in excess] == [rig.local.entry_quantity], not_match(late)
+    closes = [c for op, c in rig.writes() if op == "submit_order" and c and c[:3] == "xsc"]
+    assert len(closes) == 1
+    row = asyncio.run(
+        rig.venue.order_by_client_id(rig.key, closes[0], deadline_ns=rig.clock.monotonic_ns() + NS)
+    ).snapshot
+    assert row is not None
+    assert row.reduce_only
+    assert row.side is Side.SELL
+    assert row.quantity == rig.local.entry_quantity
+
+
+def _guard_cid() -> str:
+    """A guard-minted protective stop id (gps; sbox mints it, core never can)."""
+    return "gpsS00" + "1" * 26
+
+
+def _renamed_stop(read: ReadSet, old: str, new: str) -> ReadSet:
+    """The read with the stop ``old`` shown under client id ``new`` (a guard-minted order)."""
+    segments = []
+    for packet in read.segments:
+        algos = packet.algos
+        if algos is not None and algos.result.snapshot is not None:
+            rows = tuple(
+                r.model_copy(update={"client_id": new}) if r.client_id == old else r
+                for r in algos.result.snapshot
+            )
+            algos = replace(algos, result=replace(algos.result, snapshot=rows))
+        segments.append(replace(packet, algos=algos))
+    return replace(read, segments=tuple(segments))
+
+
+def test_a_guard_minted_order_is_never_cancelled_by_recon() -> None:
+    """AMENDMENT 5: gps, gfl and gfd orders are sbox's own: a CANCEL_BY_ID proposal for one is
+    REFUSED and no cancel leaves."""
+    rig = recon_rig()
+    result = rig.full(boot=True)
+    stop_cid = rig.local._algos()[0].request.client_id
+    guard = _guard_cid()
+    read = _renamed_stop(result.read, stop_cid, guard)
+    action = RepairAction(RepairKind.CANCEL_BY_ID, rig.venue.scope, rig.key, guard, None)
+    verdicts = replace(result.verdicts, actions=(action,))
+    writes = rig.writes()
+    (outcome,) = asyncio.run(rig.executor.others(verdicts, read, trigger="t"))
+    assert outcome.result is RepairResult.REFUSED
+    assert outcome.detail == "GUARD_ORDER"
+    assert rig.writes() == writes
+
+
+def test_rc_p07_a_duplicate_stop_is_cancelled_only_after_protection_is_verified() -> None:
+    """D9 RC-P07: keep one stop, cancel the rest by id, but never before the position's
+    protection is VERIFIED (else the only working stop could go)."""
+    rig = recon_rig(protect=True, restart=True)
+    result = rig.full(boot=True, execute=False)
+    stop_cid = rig.local._algos()[0].request.client_id
+    action = RepairAction(
+        RepairKind.CANCEL_BY_ID,
+        rig.venue.scope,
+        rig.key,
+        stop_cid,
+        None,
+        after_protection_verified=True,
+    )
+    verdicts = replace(result.verdicts, actions=(action,))
+    writes = rig.writes()
+    (held,) = asyncio.run(rig.executor.others(verdicts, result.read, trigger="t"))
+    assert held.result is RepairResult.HELD
+    assert held.detail == "PROTECTION_UNVERIFIED"
+    assert rig.writes() == writes
+    asyncio.run(rig.executor.adopt_and_verify(rig.venue.scope, rig.key))
+    assert any(c.status is ProtectionStatus.VERIFIED for c in rig.executor.desk.covers())
+    (done,) = asyncio.run(rig.executor.others(verdicts, result.read, trigger="t"))
+    assert done.result is RepairResult.DONE
+    assert ("cancel_algo", stop_cid) in rig.writes()
+
+
+# --- L-D light polls and H5-09 --------------------------------------------------------------------
+
+
+def test_light_polls_follow_their_own_cadence_and_owe_a_full_run_on_a_change() -> None:
+    """L-D: balance every recon.poll_s.balance (60 s), apiTradingStatus every 300 s and
+    symbolConfig every 600 s between FULL runs; a balance change owes a FULL run."""
+    rig = recon_rig()
+    settled(rig)
+    for _ in range(58):
+        rig.advance_s(1)
+        rig.tick()
+    assert sum(1 for _, name, _ in rig.reader().calls if name == "balances") == 2  # the FULLs
+    rig.advance_s(1)
+    rig.tick()
+    assert sum(1 for _, name, _ in rig.reader().calls if name == "balances") == 3
+    rig.venue.funding(rig.key, "fund-9", D("0.50"), utc_ns=rig.clock.now_utc_ns())
+    rig.advance_s(60)
+    rig.tick()  # the balance poll sees the change
+    rig.advance_s(1)
+    (owed,) = rig.tick()
+    assert owed.kind is PassKind.FULL
+    assert owed.trigger == "L-D:balance"
+
+
+def test_h5_09_brackets_and_commission_are_reloaded_on_contract_info() -> None:
+    """H5-09: a !contractInfo push reloads the instrument's brackets and commission; the
+    cum-continuity check travels with the table; a SYNTHETIC table is never handed on for the
+    LIVE book, where the P4 bracket rule then answers CALC_FAILURE."""
+    rig = recon_rig()
+    settled(rig)
+    rig.recon.on_contract_info(rig.key)
+    rig.advance_s(1)
+    rig.tick()
+    assert [t.key for t, _ in rig.terms.brackets_seen] == [rig.key]
+    assert rig.terms.commissions == [rig.key]
+    (table, continuous) = rig.terms.brackets_seen[0]
+    assert continuous is cum_continuity_report(table).continuous
+    assert table.source is BracketSource.SYNTHETIC_PAPER  # SimExchange's own table
+    assert best_bracket_table(RiskBook.LIVE, (table,)) is None  # CALC_FAILURE on LIVE

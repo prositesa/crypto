@@ -40,12 +40,13 @@ from trader_domain.recon_model import (
     ReconVerdicts,
     RepairKind,
 )
-from trader_domain.risk_inputs import PoolBalance
+from trader_domain.risk_inputs import BracketTable, PoolBalance
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import EventStamp, StreamState, StreamStateCause
 from trader_domain.venue_keys import KeyPermissions
 from trader_domain.venue_models import (
     OrderRequest,
+    VenueAlgo,
     VenueConfig,
     VenueFill,
     VenueOrder,
@@ -125,6 +126,31 @@ class Reports:
         self.rows.append((identity.report_id, identity.trigger, verdicts))  # type: ignore[attr-defined]
 
 
+class Voids:
+    """The authority's durable LiveAuthorization void (journalled there before effect)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[VenueId, str, str]] = []
+
+    def void(self, *, venue_id: VenueId, report_id: str, reason: str) -> None:
+        self.calls.append((venue_id, report_id, reason))
+
+
+class Terms:
+    """H5-09: the bracket and commission reloads Recon hands on."""
+
+    def __init__(self) -> None:
+        self.brackets_seen: list[tuple[BracketTable, bool]] = []
+        self.commissions: list[InstrumentKey] = []
+
+    def brackets(self, table: BracketTable, *, continuous: bool) -> None:
+        self.brackets_seen.append((table, continuous))
+
+    def commission(self, key: InstrumentKey, config: VenueConfig) -> None:
+        del config
+        self.commissions.append(key)
+
+
 class SentStatus:
     def __init__(self, venue: SimExchange) -> None:
         self.venue = venue
@@ -177,6 +203,12 @@ class RigLocal:
     saved_trade: TradeRecord | None = None
     """The journal's records of the trade and its stop across a restart (the new desk has
     no in-memory cover until recovery protects or verifies the trade)."""
+    archived_algos: set[str] = field(default_factory=set)
+    extra_held: set[InstrumentKey] = field(default_factory=set)
+    exposure_clients: set[str] = field(default_factory=set)
+    """Further own entry client ids the dispatch owner bound to the trade's intent."""
+    """Own algos the OMS archived after a read found them out of the open store."""
+    algo_rows: list[VenueAlgo] = field(default_factory=list)
 
     @property
     def scope(self) -> VenueScope:
@@ -206,8 +238,10 @@ class RigLocal:
         try:
             cover = self.rig.desk.cover(TRADE_ID)
         except ProtectionError:
-            return self.saved_algos
-        return () if cover.algo is None else (cover.algo,)
+            algos = self.saved_algos
+        else:
+            algos = () if cover.algo is None else (cover.algo,)
+        return tuple(a for a in algos if a.request.client_id not in self.archived_algos)
 
     def _trade(self) -> tuple[TradeRecord, ...]:
         try:
@@ -248,7 +282,7 @@ class RigLocal:
             else frozenset((self.key, f.trade_id) for f in self.rig.fills),
             journal_clients=self.journal_clients(),
             tracked_keys=keys,
-            held_keys=frozenset({self.key}),
+            held_keys=frozenset({self.key, *self.extra_held}),
             positions=tuple(self.positions),
             stop_facts=stop_facts(self._algos()),
             expected_pools=self.expected_pools,
@@ -265,7 +299,7 @@ class RigLocal:
                     key=self.key,
                     side=Side.BUY,
                     approved_quantity=self.entry_quantity,
-                    client_ids=frozenset({trade.entry_client_id}),
+                    client_ids=frozenset({trade.entry_client_id, *self.exposure_clients}),
                 ),
             ),
         )
@@ -298,6 +332,11 @@ class RigLocal:
     def update_quarantines(self, quarantines: tuple[Quarantine, ...]) -> None:
         self.stepped.append(quarantines)
         self.quarantines = list(quarantines)
+
+    def adopt_algos(self, rows: tuple[VenueAlgo, ...]) -> None:
+        """The OMS archives an own algo a read found out of the open store."""
+        self.algo_rows.extend(rows)
+        self.archived_algos.update(row.client_id for row in rows if row.client_id)
 
     def believe_venue(self) -> None:
         """The journal's belief is the venue's current position (a settled OMS)."""
@@ -366,6 +405,8 @@ class ReconRig:
     perms: Permissions
     account: ReconAccountReader
     sent: SentStatus
+    voids: Voids
+    terms: Terms
 
     @property
     def clock(self) -> ManualClock:
@@ -420,6 +461,7 @@ class Wrapped:
         self.hide_position = False
         self.calls: list[tuple[int, str, str | None]] = []
         """(the venue's write-log length at the call, the read, its client id argument)."""
+        self.on_read: Callable[[str, str | None], None] | None = None
 
     @property
     def scope(self) -> VenueScope:
@@ -433,6 +475,8 @@ class Wrapped:
         async def read(*args: object, **kwargs: object) -> object:
             cid = args[1] if len(args) > 1 and isinstance(args[1], str) else None
             self.calls.append((len(self.venue.log), name, cid))
+            if self.on_read is not None:
+                self.on_read(name, cid)
             if self.down:
                 return VenueResult(classify_read_outcome(fault_phase=TransportPhase.CONNECT), None)
             result = await attribute(*args, **kwargs)
@@ -515,6 +559,30 @@ def resting_entry(
     return request
 
 
+def own_resting(rig: ReconRig, *, serial: int = 9) -> str:
+    """Our resting LIMIT entry with its journal row (an order core knows, ACKED)."""
+    request = resting_entry(rig.venue, serial=serial, price="80000.00")
+    rows = asyncio.run(rig.venue.working_orders(rig.key, deadline_ns=rig.clock.monotonic_ns() + NS))
+    assert rows.snapshot is not None
+    (native,) = (r for r in rows.snapshot if r.client_id == request.client_id)
+    rig.local.extra_clients.add(ClientBinding(rig.venue.scope, rig.key, request.client_id))
+    rig.local.extra_orders.append(
+        OrderRecord(
+            scope=rig.venue.scope,
+            key=rig.key,
+            family=native.family,
+            client_id=request.client_id,
+            quantity=request.quantity,
+            settle_window_ns=KEYS.settle_window_ms * NS_PER_MS,
+            fills_cursor=None,
+            pre_dispatch_position=None,
+            state=OrderState.ACKED,
+            order_id=native.order_id,
+        )
+    )
+    return request.client_id
+
+
 def stream_state(scope: VenueScope, clock: ManualClock, *, connected: bool) -> StreamState:
     return StreamState(
         kind="STREAM_STATE",
@@ -584,6 +652,8 @@ def recon_rig(
         handoff_ms=KEYS.handoff_ms,
     )
     sent = SentStatus(rig.venue)
+    voids = Voids()
+    terms = Terms()
     recon = Recon(
         book=RiskBook.SIMULATION,
         venue_id=VenueId.BINANCE,
@@ -604,9 +674,24 @@ def recon_rig(
         rate=rate,
         account=account,
         history_start_ms=rig.clock.now_utc_ns() // NS_PER_MS - 3_600_000,
+        live_void=voids,
+        terms=terms,
     )
     made = ReconRig(
-        rig, coin, local, recon, executor, corrected, streams, rate, reports, perms, account, sent
+        rig,
+        coin,
+        local,
+        recon,
+        executor,
+        corrected,
+        streams,
+        rate,
+        reports,
+        perms,
+        account,
+        sent,
+        voids,
+        terms,
     )
     for stream in streams.values():
         stream.probe = made.reads

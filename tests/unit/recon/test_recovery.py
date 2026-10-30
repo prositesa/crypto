@@ -8,16 +8,22 @@ exercised on the SIMULATION book by naming it in ``entry_gate_books``.
 """
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
+from typing import cast
 
-from tests.unit.execution.e12_support import KEYS
-from tests.unit.recon.e13_support import ReconRig, not_match, recon_rig, resting_entry
+from tests.unit.recon.e13_support import ReconRig, not_match, own_resting, recon_rig
 from trader.execution.system import SystemStatus
+from trader.recon.recon import Recon, ReconPass
 from trader.recon.recovery import (
+    BookFacts,
+    BookRestore,
     BootClockGate,
     ClockGateState,
     JournalScan,
+    RecordBookRestore,
     RecoveryPorts,
     RecoverySequence,
     SafeBoxState,
@@ -33,11 +39,17 @@ from trader_domain.clock import (
     OffsetEstimate,
     utc_datetime_from_ns,
 )
-from trader_domain.exec_machine import OrderRecord, OrderState
-from trader_domain.recon_model import ClientBinding
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_state import StateStatus
+from trader_domain.risk_state import (
+    RiskState,
+    StateStatus,
+    StateTransition,
+    establish_restored,
+    restore_state,
+    to_record,
+)
 from trader_domain.venues import VenueId
 
 NS = 1_000_000_000
@@ -52,11 +64,12 @@ class Restore:
     reconciled: list[bool] = field(default_factory=list)
 
     async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
+        """RESTORED only on a reconciled state, like the real ``RecordBookRestore``."""
         assert self.sequence is not None
         assert corrected_now_ns > 0
         self.seen.append(self.sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE))
         self.reconciled.append(reconciled)
-        return StateStatus.RESTORED
+        return StateStatus.RESTORED if reconciled else StateStatus.UNRESTORED
 
 
 @dataclass
@@ -69,6 +82,11 @@ class Boot:
     notices: list[str]
     store_ok: bool = True
     box: SafeBoxStatus = field(default_factory=lambda: SafeBoxStatus(SafeBoxState.READY))
+    keyed: frozenset[RiskBook] = frozenset({RiskBook.SIMULATION})
+    """The SIMULATION book stands in for the keyed LIVE book (module docstring)."""
+    restores: dict[RiskBook, BookRestore] | None = None
+    others: tuple[Recon, ...] = ()
+    skew_now: Callable[[], bool] | None = None
 
     def ports(self) -> RecoveryPorts:
         rig = self.rig
@@ -98,15 +116,17 @@ class Boot:
             store_check=lambda: self.store_ok,
             journal_scan=journal_scan,
             open_streams=open_streams,
-            recons=(rig.recon,),
+            recons=(rig.recon, *self.others),
             executors={(RiskBook.SIMULATION, VenueId.BINANCE): rig.executor},
-            restores={RiskBook.SIMULATION: self.restore},
+            restores=self.restores or {RiskBook.SIMULATION: self.restore},
             durable_books=frozenset({RiskBook.SIMULATION}),
             corrected_utc_ns=rig.corrected.corrected_utc_ns,
             live_authorization_valid=lambda: True,
             notify=self.notices.append,
             pause=pause,
             entry_gate_books=frozenset({RiskBook.SIMULATION}),
+            keyed_books=self.keyed,
+            clock_skew_now=self.skew_now,
         )
 
     def sequence(self) -> RecoverySequence:
@@ -151,36 +171,12 @@ def boot(
     return Boot(rig, estimator, source, gate, Restore(), [])
 
 
-def resting_owned(rig: ReconRig) -> str:
-    """Our resting LIMIT entry with its journal row (the order core knew when it died)."""
-    request = resting_entry(rig.venue, serial=9, price="80000.00")
-    rows = asyncio.run(rig.venue.working_orders(rig.key, deadline_ns=rig.clock.monotonic_ns() + NS))
-    assert rows.snapshot is not None
-    (native,) = (r for r in rows.snapshot if r.client_id == request.client_id)
-    rig.local.extra_clients.add(ClientBinding(rig.venue.scope, rig.key, request.client_id))
-    rig.local.extra_orders.append(
-        OrderRecord(
-            scope=rig.venue.scope,
-            key=rig.key,
-            family=native.family,
-            client_id=request.client_id,
-            quantity=request.quantity,
-            settle_window_ns=KEYS.settle_window_ms * NS_PER_MS,
-            fills_cursor=None,
-            pre_dispatch_position=None,
-            state=OrderState.ACKED,
-            order_id=native.order_id,
-        )
-    )
-    return request.client_id
-
-
 def test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_before_running() -> None:
     """RC-FT31 e1-e5 and protect-first on the request log: the fill made while core was down
     is protected (S7) before any other write; the resting entry is cancelled by its own id
     (S8) before RUNNING; no new entry is sent; the durable LiveAuthorization resumes."""
     rig = recon_rig(protect=False, restart=True)
-    resting = resting_owned(rig)
+    resting = own_resting(rig)
     started = boot(rig)
     sequence = started.sequence()
     entries_before = [op for op, _ in rig.writes()].count("submit_order")
@@ -200,7 +196,11 @@ def test_rc_ft31_fills_are_protected_first_and_the_resting_entry_cancelled_befor
     rows = asyncio.run(rig.venue.working_orders(None, deadline_ns=rig.clock.monotonic_ns() + NS))
     assert rows.snapshot is not None
     assert not any(r.client_id == resting for r in rows.snapshot)
-    assert started.restore.seen == [RiskCode.STATE_NOT_RESTORED]
+    # S9 decides on a read taken after S7 protected and S8 cancelled, and is tried again
+    # until the book is RESTORED; every entry before that is STATE_NOT_RESTORED.
+    assert set(started.restore.seen) == {RiskCode.STATE_NOT_RESTORED}
+    assert started.restore.reconciled[-1] is True
+    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}
     assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is None
     assert started.notices == ["RECOVERY_RUNNING"]
 
@@ -215,8 +215,8 @@ def test_risk_state_not_restored_until_s9() -> None:
     )
     report = asyncio.run(sequence.run())
     assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))
-    assert started.restore.seen == [RiskCode.STATE_NOT_RESTORED]
-    assert started.restore.reconciled == [True]
+    assert set(started.restore.seen) == {RiskCode.STATE_NOT_RESTORED}
+    assert started.restore.reconciled[-1] is True
     assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}
     assert sequence.done(StartStep.S9)
 
@@ -313,3 +313,147 @@ def test_an_unrestored_venue_in_the_safe_box_blocks_only_its_entries() -> None:
     assert "submit_algo" in [op for op, _ in rig.writes()]
     assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is RiskCode.GUARD_BLOCKED
     assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BYBIT) is not RiskCode.GUARD_BLOCKED
+
+
+class OtherVenue:
+    """A second venue of the SIMULATION book for the per-venue rules: it reports the rig's own
+    reads as its reads (SimExchange serves Binance only) and is always settled."""
+
+    book = RiskBook.SIMULATION
+    venue_id = VenueId.BYBIT
+    halted = False
+
+    def __init__(self, source: Recon) -> None:
+        self.source = source
+
+    @property
+    def last(self) -> ReconPass | None:
+        return self.source.last
+
+    async def full(
+        self, trigger: str, *, boot: bool = False, execute: bool = True
+    ) -> ReconPass | None:
+        del trigger, boot, execute
+        while self.source.last is None:  # noqa: ASYNC110 - the rig's own S5 read first
+            await asyncio.sleep(0)
+        return self.source.last
+
+    def stable(self) -> bool:
+        return True
+
+    def entry_code(self, key: object = None) -> RiskCode | None:
+        del key
+        return None
+
+    def release_streams(self) -> tuple[object, ...]:
+        return ()
+
+
+def test_one_unrestored_venue_never_holds_another_venue() -> None:
+    """AMENDMENT 5 / si-design: one UNRESTORED venue in the safe box blocks only that venue;
+    the other venue of the same book is RUNNING and its entries are not refused at all."""
+    rig = recon_rig(protect=False, restart=True)
+    started = boot(rig)
+    started.box = SafeBoxStatus(SafeBoxState.READY, frozenset({VenueId.BINANCE}))
+    started.others = (cast("Recon", OtherVenue(rig.recon)),)
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    assert report.states[(RiskBook.SIMULATION, VenueId.BINANCE)] is StartState.DEGRADED
+    assert report.states[(RiskBook.SIMULATION, VenueId.BYBIT)] is StartState.RUNNING
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is RiskCode.GUARD_BLOCKED
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BYBIT) is None
+
+
+def test_a_brief_clock_skew_at_s2_clears_by_itself() -> None:
+    """7.8: CLOCK_SKEW is an auto-clearing gate: once the live clock is usable again the
+    refusal follows it, not the S2 snapshot of the boot."""
+    rig = recon_rig(restart=True)
+    started = boot(rig, offset_ms=1500)
+    skewed = [True]
+    started.skew_now = lambda: skewed[0]
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    assert report.clock_skew
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is RiskCode.CLOCK_SKEW
+    skewed[0] = False
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is None
+
+
+def test_keyless_books_resume_while_the_safe_box_has_no_key() -> None:
+    """7.6 S11: PAPER and SIMULATION resume by themselves; the safe box (KEY_MISSING, LIVE_OFF)
+    holds only the keyed books."""
+    rig = recon_rig(restart=True)
+    started = boot(rig)
+    started.keyed = frozenset({RiskBook.LIVE})
+    started.box = SafeBoxStatus(SafeBoxState.KEY_MISSING)
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    assert rig.reads() > 0
+    assert report.states[(RiskBook.SIMULATION, VenueId.BINANCE)] is StartState.RUNNING
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is None
+    assert sequence.entry_refusal(RiskBook.LIVE, VenueId.BINANCE) is RiskCode.GUARD_BLOCKED
+    assert not report.live_resumes
+
+
+def test_rc_ft31_the_real_record_restore_restores_the_book_after_protection() -> None:
+    """S9 on the real RecordBookRestore (R8 restore_state and restore_book): the S5 read shows
+    the fill made while core was down without its stop (D9 RC-P01), S7 protects it, and S9
+    decides on a read taken after S7/S8: the book comes back RESTORED, the start RUNNING."""
+    rig = recon_rig(protect=False, restart=True)
+    own_resting(rig)
+    started = boot(rig)
+    scope = RiskScope.of_venue(VenueId.BINANCE)
+    saved_at = rig.clock.now_utc_ns() - 60 * NS
+    begun = RiskState.start(
+        book=RiskBook.SIMULATION, scope=scope, equity=Decimal(1000), durable=True, now_ns=saved_at
+    )
+    saved = establish_restored(
+        begun, ledger=begun.ledger, day=begun.day, now_ns=saved_at, reconciled=True
+    ).state
+    record = to_record(saved, at_utc_ns=saved_at)
+    committed: list[StateTransition] = []
+
+    async def facts(at: int) -> BookFacts:
+        return BookFacts(
+            corrected_now_ns=at,
+            reconciled=True,
+            equity_asset="USDT",
+            equity_now=Decimal(1000),
+            unrealized_now=Decimal(0),
+            unrealized_at_midnight=None,
+            income=(),
+        )
+
+    def load(at: int) -> StateTransition:
+        fallback = RiskState.start(
+            book=RiskBook.SIMULATION, scope=scope, equity=Decimal(1000), durable=True, now_ns=at
+        )
+        return restore_state(record, fallback=fallback, now_ns=at)
+
+    started.restores = {
+        RiskBook.SIMULATION: RecordBookRestore(load=load, facts=facts, commit=committed.append)
+    }
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    boot_read = report.passes[(RiskBook.SIMULATION, VenueId.BINANCE)]
+    assert ("D9", "MISMATCH", "RC-P01", "BTCUSDT") in not_match(boot_read)
+    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, report.steps
+    assert committed[-1].state.status is StateStatus.RESTORED
+    assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is None
+
+
+def test_an_unreconciled_book_stays_unrestored_and_refuses_entries() -> None:
+    """S9 restores a book only on a consistent read: an unexplained position (D2, frozen) leaves
+    it UNRESTORED (RISK.STATE_NOT_RESTORED) however often S9 is tried; nothing guesses it."""
+    rig = recon_rig(restart=True)
+    rig.local.positions = []  # the journal believes flat; the exchange holds 0.030
+    started = boot(rig)
+    sequence = started.sequence()
+    report = asyncio.run(sequence.run())
+    assert started.restore.reconciled
+    assert not any(started.restore.reconciled)
+    assert report.restored == {RiskBook.SIMULATION: StateStatus.UNRESTORED}
+    assert sequence.entry_refusal(RiskBook.SIMULATION, VenueId.BINANCE) is (
+        RiskCode.STATE_NOT_RESTORED
+    )

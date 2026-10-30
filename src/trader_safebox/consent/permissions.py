@@ -385,7 +385,7 @@ class PermissionBook:
         """A read that never left (no route, no answer): READ_FAILED."""
         return self.observe(venue, PermissionRead(outcome=Outcome.READ_FAILED), at_ns)
 
-    def withdraw_event(self, venue: Venue) -> tuple[Notice, ...]:
+    def risky_permission_event(self, venue: Venue) -> tuple[Notice, ...]:
         """A WITHDRAW event on the venue's stream: ON at once (SG5)."""
         slot = self._slots[venue]
         return tuple(self._on(venue, slot)) if slot.connected else ()

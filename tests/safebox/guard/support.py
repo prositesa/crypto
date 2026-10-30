@@ -11,6 +11,7 @@ from tests.safebox.guard.fakes import (
     okx_extra_frames,
 )
 from trader_safebox.consent.permissions import PermissionBook, classify
+from trader_safebox.guard.accounting import TIER_BASIS
 from trader_safebox.guard.canary import CanaryBook
 from trader_safebox.guard.facts import FactsPublisher, Published
 from trader_safebox.guard.latches import LatchMachine
@@ -21,8 +22,8 @@ from trader_safebox.guard.rules import GuardRequest
 from trader_safebox.guard.staleness import CorrectedClock
 from trader_safebox.guard.view import (
     GuardRuntime,
-    SymbolMeta,
     Switches,
+    SymbolMeta,
     VenueRuntime,
     parse_equity,
     parse_leverage,
@@ -121,7 +122,7 @@ def rig(
         item.meta[SYMBOL] = SymbolMeta(
             family=Family.CRYPTO_PERPETUAL,
             coin="BTC",
-            instrument=gs.instrument(table=gs.tiers(basis=gs.TIER_BASIS[venue])),
+            instrument=gs.instrument(table=gs.tiers(basis=TIER_BASIS[venue])),
         )
         item.margin_modes[SYMBOL] = MarginMode.ISOLATED
         items[venue] = item

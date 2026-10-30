@@ -8,6 +8,7 @@ ON"). The G2 decision itself is rules._g2_permissions, run here on the states th
 """
 
 from dataclasses import replace
+
 import pytest
 
 from tests.safebox import guard_support as gs
@@ -16,6 +17,7 @@ from trader_safebox.codes import GuardCode
 from trader_safebox.consent.permissions import (
     FAST_RETRY_NS,
     NORMAL_NS,
+    Notice,
     Outcome,
     PermissionBook,
     PermissionRead,
@@ -176,7 +178,7 @@ def test_a_bybit_401_blocks_bybit_only_with_venue_key_invalid() -> None:
 
 def test_all_four_rejecting_for_ten_minutes_gives_relay_path_and_resumes_by_itself() -> None:
     permissions = book()
-    notices = []
+    notices: list[Notice] = []
     for step in range(20):
         at = T0 + (step + 1) * 30 * S
         for venue in ALL:
@@ -185,7 +187,7 @@ def test_all_four_rejecting_for_ten_minutes_gives_relay_path_and_resumes_by_itse
     assert [n.kind for n in notices].count("RELAY_PATH") == 1
     assert permissions.reason(Venue.OKX, T0 + 600 * S) is Reason.RELAY_PATH
     later = T0 + 601 * S
-    cleared = []
+    cleared: list[Notice] = []
     for venue in ALL:
         cleared.extend(permissions.observe(venue, OFF, later))
     assert [n.kind for n in cleared].count("RELAY_PATH_CLEARED") == 1
@@ -228,9 +230,9 @@ def test_a_second_on_after_the_tap_blocks_all_again() -> None:
     assert all(g2(permissions, v, T0 + 3 * S) is GuardCode.PERMISSION for v in ALL)
 
 
-def test_a_withdraw_event_is_on_at_once() -> None:
+def test_a_risky_permission_event_is_on_at_once() -> None:
     permissions = book()
-    permissions.withdraw_event(Venue.BINANCE)
+    permissions.risky_permission_event(Venue.BINANCE)
     assert permissions.state(Venue.BINANCE, T0 + S) is PermissionState.ON
     assert all(g2(permissions, v, T0 + S) is GuardCode.PERMISSION for v in ALL)
 
@@ -280,7 +282,7 @@ def test_fake_okx_503_on_account_config_for_2h_blocks_only_okx_and_resumes() -> 
 def test_unknown_mails_once_after_3600s_and_every_6h_and_is_never_human_only() -> None:
     permissions = book()
     permissions.observe(Venue.BYBIT, REFUSED, T0 + S)
-    mails = []
+    mails: list[Notice] = []
     for minute in range(1, 60 * 13 + 2):
         notices = permissions.tick(T0 + minute * 60 * S)
         mails.extend(n for n in notices if "MAIL" in n.kind and n.venue is Venue.BYBIT)
@@ -291,8 +293,8 @@ def test_unknown_mails_once_after_3600s_and_every_6h_and_is_never_human_only() -
 
 def test_key_rejected_after_3600s_while_the_others_read_fine_and_clears_by_itself() -> None:
     permissions = book()
-    notices = []
-    for minute in range(0, 62):
+    notices: list[Notice] = []
+    for minute in range(62):
         at = T0 + minute * 60 * S
         notices.extend(permissions.observe(Venue.BYBIT, REFUSED, at))
     assert any(n.kind == "KEY_REJECTED" and n.venue is Venue.BYBIT for n in notices)

@@ -12,6 +12,7 @@ from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, probe_
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_wire import BrainCallRequest, BrainReason
 from trader_domain.clock import ManualClock
+from trader_harness.supervisor import attest_client
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
     CallContext,
@@ -59,6 +60,7 @@ def test_probe_run_kind_is_explicit_but_status_and_version_stay_unmapped() -> No
         "episode1",
         RunKind.PROBE,
         probe_request(),
+        probe_only=True,
     )
     assert probe.kind is RunKind.PROBE
     for kind in (RunKind.STATUS, RunKind.VERSION):
@@ -156,3 +158,113 @@ def test_a_foreign_prespawn_identity_cannot_be_mapped() -> None:
     fault = PreSpawnFault("claude_cli", 1133, PreSpawnCode.SLOT_BUSY)
     with pytest.raises(ClientHeldError, match="not bound"):
         context().require_prespawn(fault)
+
+
+@pytest.mark.parametrize(
+    "kind", [RunKind.FORECASTER, RunKind.PROBE, RunKind.STATUS, RunKind.VERSION]
+)
+def test_null_episode_and_probe_flag_stay_explicit_in_the_call_payload(kind: RunKind) -> None:
+    native = call_request() if kind is RunKind.FORECASTER else probe_request()
+    ctx = CallContext(
+        ProviderId.CLAUDE_CLI,
+        1131,
+        "actual-call",
+        None,
+        kind,
+        native,
+        probe_only=kind is not RunKind.FORECASTER,
+    )
+    assert json.loads(encode_call_payload(ctx, native))["episode_id"] is None
+    assert ctx.kind is kind
+    if kind is RunKind.PROBE:
+        with pytest.raises(ClientHeldError, match="STATUS/VERSION"):
+            asyncio.run(AttestCallClient(ctx, ManualClock(STARTED_NS)).execute_probe(native))
+
+
+@pytest.mark.parametrize("kind", [*CallKind, RunKind.ADVISOR])
+def test_attested_or_advisor_context_never_accepts_a_null_episode(kind: CallKind | RunKind) -> None:
+    with pytest.raises(ClientHeldError, match="requires its episode"):
+        CallContext(ProviderId.CLAUDE_CLI, 1131, "call1", None, kind, call_request())
+
+
+def test_fragmented_reply_resumes_the_stream_after_receiving_the_real_descriptor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+        reader, writer = await asyncio.open_unix_connection(sock=left)
+        descriptor = seal_output(b"out", b"")
+        fault = PreSpawnFault("claude_cli", 1131, PreSpawnCode.SLOT_BUSY)
+        payload = encode_prespawn(fault)
+        first_seen = asyncio.Event()
+        original = attest_client._receive_first
+
+        async def observed(
+            stream: asyncio.StreamWriter, seconds: float
+        ) -> tuple[bytes, list[int], int]:
+            value = await original(stream, seconds)
+            first_seen.set()
+            return value
+
+        monkeypatch.setattr(attest_client, "_receive_first", observed)
+        received: list[int] = []
+        try:
+            frame = len(payload).to_bytes(4, "big") + payload
+            assert socket.send_fds(right, [frame[:1]], [descriptor]) == 1
+            task = asyncio.create_task(_read_reply(reader, writer, 1.0))
+            await asyncio.wait_for(first_seen.wait(), 1)
+            right.sendall(frame[1:])
+            body, received = await asyncio.wait_for(task, 1)
+            assert body == payload
+            assert len(received) == 1
+            assert read_sealed(received[0], 3, 0) == (b"out", b"")
+        finally:
+            for fd in received:
+                os.close(fd)
+            os.close(descriptor)
+            right.close()
+            writer.close()
+            await writer.wait_closed()
+
+    asyncio.run(run())
+
+
+def test_cancelled_fragmented_reply_closes_its_received_descriptor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def run() -> None:
+        left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+        reader, writer = await asyncio.open_unix_connection(sock=left)
+        descriptor = seal_output(b"out", b"")
+        payload = encode_prespawn(PreSpawnFault("claude_cli", 1131, PreSpawnCode.SLOT_BUSY))
+        first_seen = asyncio.Event()
+        original = attest_client._receive_first
+        received: list[int] = []
+
+        async def observed(
+            stream: asyncio.StreamWriter, seconds: float
+        ) -> tuple[bytes, list[int], int]:
+            value = await original(stream, seconds)
+            received.extend(value[1])
+            first_seen.set()
+            return value
+
+        monkeypatch.setattr(attest_client, "_receive_first", observed)
+        try:
+            frame = len(payload).to_bytes(4, "big") + payload
+            assert socket.send_fds(right, [frame[:5]], [descriptor]) == 5
+            task = asyncio.create_task(_read_reply(reader, writer, 1.0))
+            await asyncio.wait_for(first_seen.wait(), 1)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert len(received) == 1
+            with pytest.raises(OSError, match=r"\[Errno 9\]"):
+                os.fstat(received[0])
+        finally:
+            os.close(descriptor)
+            right.close()
+            writer.close()
+            await writer.wait_closed()
+
+    asyncio.run(run())

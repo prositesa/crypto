@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Final, Protocol, cast
 from weakref import WeakSet
 
-from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallPurpose
 from trader_domain.clock import Clock
@@ -217,7 +217,7 @@ class CallContext:
     provider_id: ProviderId
     runner_uid: int
     call_id: str
-    episode_id: str
+    episode_id: str | None
     kind: CallKind | RunKind
     request: BrainCallRequest = field(repr=False)
     schema_json: str | None = field(default=None, repr=False)
@@ -228,7 +228,7 @@ class CallContext:
     def __post_init__(self) -> None:
         self._check_invocation()
         _token(self.call_id)
-        _token(self.episode_id)
+        self._check_episode()
         snapshot = _request_digest(self.request)
         object.__setattr__(self, "_snapshot", snapshot)
         object.__setattr__(self, "_stamp", self._current_stamp())
@@ -236,13 +236,21 @@ class CallContext:
     def _check_invocation(self) -> None:
         if type(self.provider_id) is not ProviderId or type(self.kind) not in (CallKind, RunKind):
             raise ClientHeldError("invalid explicit invocation context")
-        if _uid(self.runner_uid) not in _RUNNER_UIDS or type(self.probe_only) is not bool:
+        if (
+            _uid(self.runner_uid) not in _RUNNER_UIDS
+            or self.runner_uid != UID_OF[self.provider_id] + 30
+            or type(self.probe_only) is not bool
+        ):
             raise ClientHeldError("invalid explicit invocation context")
-        probe_kind = type(self.kind) is RunKind and self.kind in (RunKind.STATUS, RunKind.VERSION)
+        probe_kind = type(self.kind) is RunKind and self.kind in (
+            RunKind.PROBE,
+            RunKind.STATUS,
+            RunKind.VERSION,
+        )
         if probe_kind and (not self.probe_only or self.request.purpose is not CallPurpose.PROBE):
-            raise ClientHeldError("STATUS/VERSION requires explicit probe_only")
+            raise ClientHeldError("PROBE/STATUS/VERSION requires explicit probe_only")
         if self.probe_only and not probe_kind:
-            raise ClientHeldError("probe_only requires STATUS/VERSION")
+            raise ClientHeldError("probe_only requires STATUS/VERSION or PROBE")
         decision_kind = type(self.kind) is CallKind or self.kind in (
             RunKind.FORECASTER,
             RunKind.ADVISOR,
@@ -263,6 +271,18 @@ class CallContext:
             if type(schema) is not dict:
                 raise ClientHeldError("schema must be an object")
 
+    def _check_episode(self) -> None:
+        if self.episode_id is None:
+            if type(self.kind) is not RunKind or self.kind not in (
+                RunKind.FORECASTER,
+                RunKind.PROBE,
+                RunKind.STATUS,
+                RunKind.VERSION,
+            ):
+                raise ClientHeldError("a discussion or attested invocation requires its episode")
+        else:
+            _token(self.episode_id)
+
     def _current_stamp(self) -> tuple[object, ...]:
         return (
             self.provider_id,
@@ -277,7 +297,7 @@ class CallContext:
     def require(self, request: BrainCallRequest) -> None:
         self._check_invocation()
         _token(self.call_id)
-        _token(self.episode_id)
+        self._check_episode()
         if (
             self._current_stamp() != self._stamp
             or _request_digest(self.request) != self._snapshot
@@ -332,6 +352,14 @@ class CallContext:
             self.request.model_id,
         ):
             raise ClientHeldError("output is not bound to this invocation")
+        output.__post_init__()
+        expected = (
+            None
+            if self.schema_json is None
+            else hashlib.sha256(self.schema_json.encode("ascii")).hexdigest()
+        )
+        if output.schema_sha256 != expected:
+            raise ClientHeldError("output schema differs from this invocation")
 
     def require_prespawn(self, fault: attest_output.PreSpawnFault) -> None:
         self.require(self.request)
@@ -474,7 +502,7 @@ async def _close_writer(writer: asyncio.StreamWriter, seconds: float) -> None:
         async with asyncio.timeout(seconds):
             await writer.wait_closed()
         closed = True
-    except OSError:
+    except (OSError, RuntimeError, TimeoutError):
         return
     finally:
         if not closed:
@@ -614,6 +642,18 @@ def _reply_type(data: bytes) -> str:
     return cast("str", value["type"])
 
 
+def _discard_descriptors(descriptors: list[int]) -> None:
+    for descriptor in descriptors:
+        with suppress(OSError):
+            os.close(descriptor)
+
+
+def _discard_ready_reply(future: asyncio.Future[tuple[bytes, list[int], int]]) -> None:
+    if future.done() and not future.cancelled() and future.exception() is None:
+        _chunk, received, _flags = future.result()
+        _discard_descriptors(received)
+
+
 async def _receive_first(
     writer: asyncio.StreamWriter, seconds: float
 ) -> tuple[bytes, list[int], int]:
@@ -648,16 +688,19 @@ async def _receive_first(
     try:
         async with asyncio.timeout(seconds):
             chunk, descriptors, flags = await future
+    except BaseException:
+        # A ready callback may already have received SCM_RIGHTS when cancellation
+        # wins before the awaiting coroutine resumes. That ownership stays here.
+        _discard_ready_reply(future)
+        raise
     finally:
         loop.remove_reader(duplicate.fileno())
         duplicate.close()
     if not chunk:
-        for descriptor in descriptors:
-            os.close(descriptor)
+        _discard_descriptors(descriptors)
         raise ClientHeldError("reply ended before its frame")
     if flags & socket.MSG_CTRUNC:
-        for descriptor in descriptors:
-            os.close(descriptor)
+        _discard_descriptors(descriptors)
         raise ClientHeldError("reply descriptor control data was truncated")
     return chunk, descriptors, flags
 
@@ -666,26 +709,39 @@ async def _read_reply(
     reader: asyncio.StreamReader, writer: asyncio.StreamWriter, seconds: float
 ) -> tuple[bytes, list[int]]:
     cast("_PauseTransport", writer.transport).pause_reading()
+    descriptors: list[int] = []
+    complete = False
+    paused = True
     try:
         first, descriptors, _ = await _receive_first(writer, seconds)
+        cast("_PauseTransport", writer.transport).resume_reading()
+        paused = False
         frame = first
         if len(frame) < _LENGTH_BYTES:
             frame += await reader.readexactly(_LENGTH_BYTES - len(frame))
         length = int.from_bytes(frame[:_LENGTH_BYTES], "big")
         if not 0 < length <= MAX_CALL_BYTES:
-            for descriptor in descriptors:
-                os.close(descriptor)
             raise ClientHeldError("invalid reply frame length")
         if len(frame) > length + _LENGTH_BYTES:
-            for descriptor in descriptors:
-                os.close(descriptor)
             raise ClientHeldError("reply has bytes beyond its frame")
         body = frame[_LENGTH_BYTES:]
         if len(body) < length:
             body += await reader.readexactly(length - len(body))
+        complete = True
         return body, descriptors
     finally:
-        cast("_PauseTransport", writer.transport).resume_reading()
+        if not complete:
+            _discard_descriptors(descriptors)
+        if paused:
+            cast("_PauseTransport", writer.transport).resume_reading()
+
+
+async def _close_exchange(
+    writer: asyncio.StreamWriter | None, descriptors: list[int], seconds: float
+) -> None:
+    _discard_descriptors(descriptors)
+    if writer is not None:
+        await _close_writer(writer, seconds)
 
 
 class AttestCallClient(AttestFaultClient):
@@ -698,9 +754,11 @@ class AttestCallClient(AttestFaultClient):
         *,
         endpoint: Path | None = None,
         frame_timeout_ms: int | None = None,
+        cancel_timeout_ms: int | None = None,
     ) -> None:
         super().__init__(context, endpoint=endpoint, frame_timeout_ms=frame_timeout_ms)
         self._clock = clock
+        self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
 
     async def execute(
         self, request: BrainCallRequest
@@ -721,7 +779,10 @@ class AttestCallClient(AttestFaultClient):
     async def execute_probe(
         self, request: BrainCallRequest
     ) -> ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault:
-        if not self._context.probe_only:
+        if not self._context.probe_only or self._context.kind not in (
+            RunKind.STATUS,
+            RunKind.VERSION,
+        ):
             raise ClientHeldError("explicit STATUS/VERSION probe context required")
         value = await self.execute(request)
         if isinstance(value, ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault):
@@ -734,6 +795,7 @@ class AttestCallClient(AttestFaultClient):
         context = self._context
         writer: asyncio.StreamWriter | None = None
         descriptors: list[int] = []
+        cancelled = False
         try:
             async with asyncio.timeout(seconds):
                 reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
@@ -757,7 +819,7 @@ class AttestCallClient(AttestFaultClient):
                     finally:
                         os.close(descriptors[0])
                     descriptors.clear()
-                    if context.probe_only:
+                    if context.kind in (RunKind.STATUS, RunKind.VERSION):
                         return ProbeOutput(output, stdout, stderr)
                     return result_from_output(request, output, stdout, stderr, self._clock)
                 if descriptors:
@@ -771,11 +833,13 @@ class AttestCallClient(AttestFaultClient):
                     context.require_fault(fault)
                     return self._mint_fault(fault, peer)
                 raise ClientHeldError("unknown reply type")
+        except asyncio.CancelledError:
+            cancelled = True
+            raise
         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
-            for descriptor in descriptors:
-                with suppress(OSError):
-                    os.close(descriptor)
             raise ClientHeldError("authenticated call exchange unavailable") from None
         finally:
-            if writer is not None:
-                await _close_writer(writer, seconds)
+            cleanup_seconds = (
+                self._cancel_seconds if cancelled and self._cancel_seconds is not None else seconds
+            )
+            await _close_exchange(writer, descriptors, cleanup_seconds)

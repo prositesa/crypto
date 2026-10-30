@@ -1913,7 +1913,7 @@ def _stat_fields(pid: int) -> list[str] | None:
     """The fields of /proc/<pid>/stat after the command name; None when there is no such process
     or it has ended (a zombie)."""
     try:
-        text = Path(f"/proc/{pid}/stat").read_text(encoding="ascii", errors="replace")
+        text = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return None
     fields = text[text.rfind(")") + 2 :].split()

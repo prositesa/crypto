@@ -34,6 +34,7 @@
   "sync-backup/win-naji/p5-mv17-fix-16",
   "sync-backup/win-naji/p5-r5-fix",
   "sync-backup/win-naji/p5-risk-delta-fix9-334ea663",
+  "sync-backup/win-naji/p5si5fix",
   "sync-backup/win-naji/p6-s3-attestd",
   "sync-backup/win-naji/p6s1-pr25",
   "sync-backup/win-naji/p78-2-design-r2",
@@ -71,6 +72,7 @@
   "sync-backup/win-naji/work9",
   "sync-backup/win-naji/worktree-agent-a15a1020deff3b318",
   "sync-backup/win-naji/worktree-agent-aa4e87b59b7782929",
+  "sync-backup/win-naji/worktree-agent-ab75704756c399869",
   "sync-backup/win-naji/worktree-wf_0aba0553-eb5-1",
   "sync-backup/win-naji/worktree-wf_0aba0553-eb5-2",
   "sync-backup/win-naji/worktree-wf_120dfeab-490-1",
@@ -190,6 +192,7 @@
   "sync-backup/win-naji/worktree-wf_b78590f8-3f1-4",
   "sync-backup/win-naji/worktree-wf_b78590f8-3f1-6",
   "sync-backup/win-naji/worktree-wf_b78590f8-3f1-7",
+  "sync-backup/win-naji/worktree-wf_b78590f8-3f1-8",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-1",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-2",
   "sync-backup/win-naji/worktree-wf_cdbf6774-8c9-3",
@@ -128188,6 +128191,21 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 18096,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/failed-peer-diagnostic-owned-slots-v1/P6-ROOT-CLOCK-PEER-DIAG-934-SLOT/owned-container.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/failed-peer-diagnostic-owned-slots-v1/P6-ROOT-CLOCK-PEER-DIAG-934-SLOT/raw.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 18472,
+   "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/failed-peer-diagnostic-owned-slots-v1/P6-ROOT-CLOCK-PEER-DIAG-934-SLOT/result.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
    "bytes": 10760086,
    "path": "cache/p6-full-closure/account-custody-v1/clock-probe-root-first/failed-peer-diagnostic/frozen-934-clean/frozen.zip",
    "reason": "excluded suffix"
@@ -153151,6 +153169,7 @@
   "sync-wip/win-naji/kimi/p17-portal-view",
   "sync-wip/win-naji/kimi/p18-secret-sinks",
   "sync-wip/win-naji/kimi/p19-outage-model",
+  "sync-wip/win-naji/p5si5fix",
   "sync-wip/win-naji/wf_cdbf6774-8c9-8",
   "sync-wip/win-naji/work-p5e2e3"
  ],
@@ -153214,6 +153233,12 @@
    "commit": "384f4cee56a5aca9e6e89037cb399b9e52dc6f0e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-aa4e87b59b7782929"
+  },
+  {
+   "branch": "p5si5fix",
+   "commit": "159b8a737ae508c7a0412b4079b5d97cf68eb766",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-ab75704756c399869"
   },
   {
    "branch": "claude/fix-enc3-linux-gate",
@@ -154081,7 +154106,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+   "commit": "66fd9e1c0f5f551e7de5585b42707064cf8b3f30",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },
@@ -154129,9 +154154,15 @@
   },
   {
    "branch": "si7-fix",
-   "commit": "667ef698a7c7189201f3ca0a62766e9949eba3f5",
+   "commit": "0b78cac3db5e034cf3de7ceb76cfdeefd1aca434",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_b78590f8-3f1-7"
+  },
+  {
+   "branch": "",
+   "commit": "4b3546a861cd62dbe05fd75c7fd6f76af651e07a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_b78590f8-3f1-8"
   },
   {
    "branch": "claude/p5-e11-engine",

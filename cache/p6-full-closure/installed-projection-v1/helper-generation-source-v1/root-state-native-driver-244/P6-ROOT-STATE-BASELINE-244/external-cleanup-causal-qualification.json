@@ -1,0 +1,42 @@
+{
+  "format": "p6.root-state-causal-external-cleanup-bridge.v1",
+  "causal_baseline_proof_qualified": true,
+  "verdict": "RED",
+  "native_desired_failures": [
+    "brain",
+    "brain-ssh"
+  ],
+  "native_denial_passes": [
+    "vps",
+    "core"
+  ],
+  "actual_root_controls": 4,
+  "native_replays": 0,
+  "original_files_unchanged": {
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\result.json": "de0ea415afbbc52231bda0ada2aab3260813c352ee2c79af1c51bd6be26155f7",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\owned-container.json": "8caea980cd2ab4c5757ce47d495a2043bb247c938235e27d7151fb6c080fad94",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\raw.log": "1ebffa322f237d211b3117e58ae6fddef4e1c1cf1b83ee216d79b846cf98317a"
+  },
+  "original_wrapper_state": "INTERRUPTED_OR_INFRA_PRESERVED/qualifiedFalse/removedFalse kept unchanged",
+  "metadata_failure": "Case-sensitive 'No such' missed actual Docker lowercase 'error: no such object: <owned full ID>' after own successful rm exit0.",
+  "owned_id": "69d95b489eb723b0adcc534ca67a9f9c5d1e31111ff7f0b7996cbe79d7cb3a31",
+  "own_remove_exit": 0,
+  "external_absence": {
+    "argv": [
+      "docker",
+      "inspect",
+      "69d95b489eb723b0adcc534ca67a9f9c5d1e31111ff7f0b7996cbe79d7cb3a31"
+    ],
+    "exit": 1,
+    "stdout": "[]\n",
+    "stderr": "error: no such object: 69d95b489eb723b0adcc534ca67a9f9c5d1e31111ff7f0b7996cbe79d7cb3a31\n",
+    "exact_ID_filtered_list_exit": 0,
+    "exact_ID_filtered_list_empty": true
+  },
+  "source_all2018_ZIP_image_nativeRoot_caps_FDs_children_fixture_held": true,
+  "only_metadata_predicate_replaced": "Exact created/inspected/removed own64hexID independently absent with exact recognized daemon response and successful empty listing. No execution/source/cap/scope/gate predicate relaxed.",
+  "production_pass": false,
+  "phase_ready": false,
+  "P0_or_deployment_acceptance": false,
+  "next": "Independent same-batch qualification then release narrow exact brain-root state custody predicate repair; retain Core/VPS refusals."
+}

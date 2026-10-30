@@ -1,0 +1,90 @@
+{
+  "controls": [
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "actual_lowercase",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "title_case_phrase",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "upper_phrase_exact_ID",
+      "expected": true,
+      "observed": true
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "upper_ID_not_byteexact",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "wrong_ID",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "short_ID",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "permission",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "daemon",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "wrong_exit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "zero_exit",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "wrong_stdout",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "suffix",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "extra_line",
+      "expected": false,
+      "observed": false
+    },
+    {
+      "authority": "synthetic parser DATA only",
+      "case": "wrong_phrase",
+      "expected": false,
+      "observed": false
+    }
+  ],
+  "format": "p6.owned-container-absence-parser-DATA.v1",
+  "native": false
+}

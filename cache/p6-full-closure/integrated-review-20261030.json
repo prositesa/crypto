@@ -1,6 +1,6 @@
 {
-  "status": "IR01_IR15_REVIEWED_SOURCE_FINDINGS_CLOSED_PHASE_ACCEPTANCE_OPEN_ROOT_CLOCK_RED",
-  "at_utc": "2026-10-30T19:03:10.922370+00:00",
+  "status": "IR01_IR15_CLOSED_IN_REVIEWED_SOURCE_IR16_OPEN_CAUSAL_RED_PHASE_ACCEPTANCE_OPEN",
+  "at_utc": "2026-10-30T19:31:11.122552+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME independent continuing Phase6 integrated batch. IR01-15 causal source findings individually CLOSED on exact boundedproof. IR15 currentA27fixture-only source/input qualification complete with freshx86affected25, actualARM20+retained5 and original934causal8 retained. AllRED/staticfailures preserved. SeparateIMAGEbarrierWIP/rootstatebaseline-only guard unreviewed, RootCLOCKpositive actualRED and genuine runtime/fullphase obligations remainOPEN. No self-independent authoredcleanup898a approval, merge/release/fullphase acceptance.",
@@ -801,6 +801,70 @@
         "sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835"
       },
       "scope_note": "CLOSED bounded IR15 source/caller and affected-input finding, not wholePhase6/authoritativefullgate/Root/Core1001/1120/P0/RO/provider/credential/CLIcleanup/merge/release acceptance. Future IMAGEbarrierWIP and rootstate baseline-only guard are excluded."
+    },
+    {
+      "id": "P6-IR-16",
+      "severity": "MAJOR",
+      "status": "OPEN_ACTUAL_CAUSAL_RED",
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        1085,
+        1087,
+        1091,
+        1092,
+        1093,
+        1095,
+        1101
+      ],
+      "reviewed_source_sha256": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "finding": "Generic Supervisor.serve requires Core-owned state UID1001 for every role, while trusted IMAGE run_brain_services constructs Root-owned brain state UID0. Normal brain services and held SSH-only brain both fail before the first scheduling tick.",
+      "causal_composition": [
+        {
+          "path": "deploy/router/supervisor_image.py",
+          "sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+          "lines": [
+            943,
+            952,
+            953,
+            983,
+            989,
+            990,
+            994,
+            995
+          ],
+          "effect": "Actual IMAGE brain caller uses SafeDirectory(...,0) for RUN/BRAIN_LOGS/BRAIN_STATE and supplies that state to generic Supervisor.serve with no heartbeat. Its Root0 state cannot satisfy generic Core UID1001 predicate."
+        }
+      ],
+      "actual_baseline": {
+        "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+        "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+        "original_wrapper_qualified": false,
+        "original_wrapper_and_raw_preserved": true,
+        "external_cleanup_bridge_qualified_only_for_causal_RED": true,
+        "native_desired_admission_failures": [
+          "brain",
+          "brain-ssh"
+        ],
+        "native_expected_denial_passes": [
+          "vps",
+          "core"
+        ],
+        "tick_after_guard_all4": [],
+        "native_replays": 0
+      },
+      "minimal_safe_contract": [
+        "Owner must distinguish trusted IMAGE brain state custody from VPS/Core state custody using a genuine narrow IMAGE composition boundary. Brain normal and held SSH-only both require actual Root-owned brain state.",
+        "Retain Core/VPS state UID1001, heartbeat UID1001, Root run/log, real control socket, existing nofollow/native-directory and hardening checks. No global uid in {0,1001} weakening or role derived from arbitrary service names/caller booleans.",
+        "No reviewer source repair/release performed. Existing unchanged production guard remains RED until owner claims/implements and actual affected controls qualify."
+      ],
+      "required_checks": [
+        "After the claimed narrow fix, same original4 actualRoot controls: brain/brain-ssh reach scheduling cut; VPS/Core Root0 state remain HELD. Preserve original causalRED and strict native/source/image/cleanup identities.",
+        "Meaningfully affected existing valid Core/VPS1001 paths and malformed/unknown/mixed-role custody/control negatives must retain their contract. Test new authorized role boundary rather than accepting arbitrary flags.",
+        "This guard repair does not prove helper readiness barrier, child startup/cleanup, targetARM, Root CLOCK positive/P0, whole authoritative gates or wholePhase6/release readiness."
+      ],
+      "owner": "ROOT owns source claim, adoption/native/gates/HANDOFF; same reviewer read-only.",
+      "distinction": "Availability/composition bug, no demonstrated privilege bypass. New independent finding beyond IR01-15; no reopening of closed findings."
     }
   ],
   "new_confirmed_source_findings": [
@@ -1105,6 +1169,70 @@
         "sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835"
       },
       "scope_note": "CLOSED bounded IR15 source/caller and affected-input finding, not wholePhase6/authoritativefullgate/Root/Core1001/1120/P0/RO/provider/credential/CLIcleanup/merge/release acceptance. Future IMAGEbarrierWIP and rootstate baseline-only guard are excluded."
+    },
+    {
+      "id": "P6-IR-16",
+      "severity": "MAJOR",
+      "status": "OPEN_ACTUAL_CAUSAL_RED",
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        1085,
+        1087,
+        1091,
+        1092,
+        1093,
+        1095,
+        1101
+      ],
+      "reviewed_source_sha256": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "finding": "Generic Supervisor.serve requires Core-owned state UID1001 for every role, while trusted IMAGE run_brain_services constructs Root-owned brain state UID0. Normal brain services and held SSH-only brain both fail before the first scheduling tick.",
+      "causal_composition": [
+        {
+          "path": "deploy/router/supervisor_image.py",
+          "sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+          "lines": [
+            943,
+            952,
+            953,
+            983,
+            989,
+            990,
+            994,
+            995
+          ],
+          "effect": "Actual IMAGE brain caller uses SafeDirectory(...,0) for RUN/BRAIN_LOGS/BRAIN_STATE and supplies that state to generic Supervisor.serve with no heartbeat. Its Root0 state cannot satisfy generic Core UID1001 predicate."
+        }
+      ],
+      "actual_baseline": {
+        "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+        "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+        "original_wrapper_qualified": false,
+        "original_wrapper_and_raw_preserved": true,
+        "external_cleanup_bridge_qualified_only_for_causal_RED": true,
+        "native_desired_admission_failures": [
+          "brain",
+          "brain-ssh"
+        ],
+        "native_expected_denial_passes": [
+          "vps",
+          "core"
+        ],
+        "tick_after_guard_all4": [],
+        "native_replays": 0
+      },
+      "minimal_safe_contract": [
+        "Owner must distinguish trusted IMAGE brain state custody from VPS/Core state custody using a genuine narrow IMAGE composition boundary. Brain normal and held SSH-only both require actual Root-owned brain state.",
+        "Retain Core/VPS state UID1001, heartbeat UID1001, Root run/log, real control socket, existing nofollow/native-directory and hardening checks. No global uid in {0,1001} weakening or role derived from arbitrary service names/caller booleans.",
+        "No reviewer source repair/release performed. Existing unchanged production guard remains RED until owner claims/implements and actual affected controls qualify."
+      ],
+      "required_checks": [
+        "After the claimed narrow fix, same original4 actualRoot controls: brain/brain-ssh reach scheduling cut; VPS/Core Root0 state remain HELD. Preserve original causalRED and strict native/source/image/cleanup identities.",
+        "Meaningfully affected existing valid Core/VPS1001 paths and malformed/unknown/mixed-role custody/control negatives must retain their contract. Test new authorized role boundary rather than accepting arbitrary flags.",
+        "This guard repair does not prove helper readiness barrier, child startup/cleanup, targetARM, Root CLOCK positive/P0, whole authoritative gates or wholePhase6/release readiness."
+      ],
+      "owner": "ROOT owns source claim, adoption/native/gates/HANDOFF; same reviewer read-only.",
+      "distinction": "Availability/composition bug, no demonstrated privilege bypass. New independent finding beyond IR01-15; no reopening of closed findings."
     }
   ],
   "input_qualification": {
@@ -1364,6 +1492,22 @@
       "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
       "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
       "report": {}
+    },
+    "IR16_original_ROOT4_causal_RED": {
+      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+      "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "source_pins": {
+        "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+        "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+        "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+        "tests/unit/deploy/test_brain_helper_barrier.py": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+        "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+      },
+      "verdict": "OPEN_ACTUAL_CAUSAL_RED",
+      "old15_closed_preserved": true,
+      "live_helper_barrier_WIP_reviewed": false,
+      "phase_or_P0_acceptance": false
     }
   },
   "composition_review": [
@@ -1386,7 +1530,8 @@
     "IMAGEhelpergenerationbarrier source3+newtest is ROOT/helperworker disjointWIP and excludedA27freeze/currentreview. Reviewactualfrozenproducer+consumer later in SAMEbatch. Broader genuineCoreHUMANselection/protectedprojection/coordinate/coldstartrefresh remainsOPEN; no inventedmodel or HUMANact.",
     "KeeppriorARM28fB29 and934/A27 externalidentitybridges scopedtoexactinputs; originalheadunknown/UNQUAL/raws retained. Authoredcleanup898a remains excluded from thisreviewer self-independenttestapproval.",
     "Genuine charter/globalHUMANapproval/modelselection/maxbytes/accountSTATUS/canary/logout/remove/liveSI5-SI7/fullSI9 andactualCore1001/attestd1120/root crosscontainerP0/proc/domain/RO-RW/export/HOME/startup acceptance remainOPEN.",
-    "Current signedpayload/runtimeclosure/programwheels/context/image, actualRouterOScurrentfullscope, authoritativefullgates/mutations/phaseacceptance/currentmain/dependencies/finalintegratedproof/verifiedmerges/release/deploy remainOPEN; merge_readyfalse. NoPhase6closure/deployment inferred from thesefocused checks."
+    "Current signedpayload/runtimeclosure/programwheels/context/image, actualRouterOScurrentfullscope, authoritativefullgates/mutations/phaseacceptance/currentmain/dependencies/finalintegratedproof/verifiedmerges/release/deploy remainOPEN; merge_readyfalse. NoPhase6closure/deployment inferred from thesefocused checks.",
+    "IR16: narrow trusted IMAGE brain Root0 state-custody composition repair and actual affected native controls; generic Core/VPS custody must remain strict. Helper readiness barrier remains separate unaccepted WIP."
   ],
   "historical_failures_preserved": {
     "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
@@ -1401,7 +1546,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "IR15 frozenA27test4/934product manifests/READY6205, independentwholeAST andliteralcaseinventory, actualARM20/sourcepack bridge andfinalx86affected25, retained934x86failed8. No livebarrier/rootstateWIP reads or source/docs/Git/native actions.",
+    "source_reads": "Added frozen244 original supervisor/IMAGE/test3386/native drivers and complete preservedRoot4 artifacts/externalcleanup d251; static all2018 source/ZIP equality and predicate verification only. No helperbarrier3 WIP source reads, no self-independent review of authored cleanup898a.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -1428,6 +1573,9 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-a27-closure-a5a70dc3.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir16-rootstate-fb950cf3.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
@@ -2026,6 +2174,15 @@
         "protected_coordinator2449_held": true
       },
       "diagnostic_limit": "No exact errno or failed native operation inferred from broad fixed HELD exception. ROOT owns causal bounded diagnosis; no permission/capability/guard waiver by reviewer."
+    },
+    {
+      "id": "P6-IR-16",
+      "status": "OPEN_ACTUAL_CAUSAL_RED",
+      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+      "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "original_wrapper_and_ownership_UNQUALIFIED_preserved": true,
+      "outcome": "brain+brain-ssh desired admission failed beforetick; VPS+Core Root0 state intended denials pass. Direct nativeRoot controls only; no pytest/GREEN/P0."
     }
   ],
   "resolved_actual_failures": [
@@ -2320,6 +2477,17 @@
       "status": "IR01_IR15_REVIEWED_SOURCE_FINDINGS_CLOSED_PHASE_ACCEPTANCE_OPEN_ROOT_CLOCK_RED",
       "IR15_closed_bounded": true,
       "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+      "whole_phase6_closed": false
+    },
+    {
+      "at_utc": "2026-10-30T19:31:11.122552+00:00",
+      "prior_sha256": "fb950cf3a4c0cec84e41db282828e8c1726c284bf0a9a3244338cd14ba5fcc3c",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir16-rootstate-fb950cf3.json",
+      "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+      "status": "IR01_IR15_CLOSED_IN_REVIEWED_SOURCE_IR16_OPEN_CAUSAL_RED_PHASE_ACCEPTANCE_OPEN",
+      "IR16_OPEN": true,
+      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+      "qualification_sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
       "whole_phase6_closed": false
     }
   ],
@@ -4598,5 +4766,22 @@
       "inputs_to_A27": "Product and causaltest3a7/TEMP5bc plus helper functions/fixtures unchanged across934->A27; actual class/testbody inputs held, no replay."
     },
     "scope": "IR15 and actualfixture/profile repairs only. Livebarrier source3+newtest WIP/rootstate3386baseline-only not read or accepted. No Root/P0/wholephase inference."
+  },
+  "current_reviewed_scope_source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+  "IR16_Root_state_causal_review_244": {
+    "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
+    "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
+    "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+    "source_pins": {
+      "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+      "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "tests/unit/deploy/test_brain_helper_barrier.py": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+      "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+    },
+    "verdict": "OPEN_ACTUAL_CAUSAL_RED",
+    "old15_closed_preserved": true,
+    "live_helper_barrier_WIP_reviewed": false,
+    "phase_or_P0_acceptance": false
   }
 }

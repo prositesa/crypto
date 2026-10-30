@@ -1,0 +1,366 @@
+"""Prepared four-control Root state causal baseline. ROOT alone executes it.
+
+No source freeze, Git, router, extra capability, native substitute or provider
+operation is performed. The supplied frozen directory must already be qualified.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import importlib.util
+import json
+import re
+import stat
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PROJECT = Path("C:/Users/NSDAA/CRYPTO")
+CACHE = PROJECT / ".cache/p6-full-closure"
+HERE = CACHE / "installed-projection-v1/helper-generation-source-v1/root-state-native-driver-244"
+TAG = "trader-linux-test:c4c2f8cdce5c"
+IMAGE = "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+PINS = {'deploy/router/supervisor.py': '9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248', 'deploy/router/supervisor_image.py': '93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7', 'scripts/linux_gate.py': 'd51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67', 'tests/unit/deploy/test_brain_helper_barrier.py': '33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8', 'tests/unit/deploy/test_supervisor.py': 'aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6'}
+CASES = ("brain", "brain-ssh", "vps", "core")
+MANIFEST_TARGET = "/root-state-frozen-manifest.json"
+
+CONTAINER_DRIVER = '\nfrom pathlib import Path\nimport errno,hashlib,json,os,runpy,stat,sys\nsys.dont_write_bytecode=True\nsys.path.insert(0,\'/work\')\ndef closed_hook(_kind,error,_tb):\n    name=type(error).__name__\n    allowed={\'AssertionError\',\'RuntimeError\',\'OSError\',\'PermissionError\',\'FileNotFoundError\',\'ValueError\',\'TypeError\',\'KeyError\',\'ImportError\',\'AttributeError\',\'KeyboardInterrupt\'}\n    print(json.dumps({\'status\':\'ROOT_STATE_DRIVER_EXCEPTION\',\'exception_class\':name if name in allowed else \'UNLISTED_EXCEPTION\',\'provider_calls\':0,\'phase_ready\':False}),flush=True)\nsys.excepthook=closed_hook\nexpected_manifest,expected_head,expected_archive=sys.argv[1:]\nmanifest_path=Path(\'/root-state-frozen-manifest.json\')\nmanifest_raw=manifest_path.read_bytes()\nassert hashlib.sha256(manifest_raw).hexdigest()==expected_manifest\nmanifest=json.loads(manifest_raw.decode(\'utf-8\'))\nassert manifest[\'head\']==expected_head and manifest[\'archive_sha256\']==expected_archive and manifest[\'file_count\']==2018\nassert sys.version.split()[0]==\'3.14.8\' and os.uname().machine==\'x86_64\'\nwork=Path(\'/work\')\nPINS={\'deploy/router/supervisor.py\': \'9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248\', \'deploy/router/supervisor_image.py\': \'93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7\', \'scripts/linux_gate.py\': \'d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67\', \'tests/unit/deploy/test_brain_helper_barrier.py\': \'33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8\', \'tests/unit/deploy/test_supervisor.py\': \'aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6\'}\ndef digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()\ndef identity():\n    changed=[name for name,pin in manifest[\'files\'].items() if digest(work/name)!=pin]\n    assert not changed\n    assert hashlib.sha256(manifest_path.read_bytes()).hexdigest()==expected_manifest\n    for name,pin in PINS.items():assert digest(work/name)==pin and digest(Path(\'/src\')/name)==pin\ndef root_identity():\n    fields={line.split(\':\',1)[0]:line.split(\':\',1)[1].strip() for line in Path(\'/proc/self/status\').read_text(encoding=\'ascii\').splitlines() if \':\' in line}\n    assert os.getresuid()==(0,0,0) and os.getresgid()==(0,0,0)\n    assert fields.get(\'CapEff\')==fields.get(\'CapBnd\')==\'00000000a80425fb\'\n    return {\'pid\':os.getpid(),\'uid\':list(os.getresuid()),\'gid\':list(os.getresgid()),\'cap_eff\':fields[\'CapEff\'],\'cap_bnd\':fields[\'CapBnd\']}\ndef children():\n    raw=Path(f\'/proc/self/task/{os.getpid()}/children\').read_text(encoding=\'ascii\')\n    return tuple(int(value) for value in raw.split())\ndef no_owned_waitable_children():\n    try:observed=os.waitpid(-1,os.WNOHANG)\n    except ChildProcessError:return\n    raise AssertionError(\'owned waitable child remains\')\ndef descriptor_identity():\n    result={}\n    vanished=[]\n    for name in os.listdir(\'/proc/self/fd\'):\n        assert name.isascii() and name.isdecimal()\n        fd=int(name)\n        try:info=os.fstat(fd)\n        except OSError as error:\n            assert error.errno==errno.EBADF\n            vanished.append(fd)\n        else:result[str(fd)]=[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_rdev]\n    assert len(vanished)<=1  # the closed directory stream used by listdir itself\n    return result\ndef protected_identity():\n    # The input is a real read-only /src mount. /work is the original gate\'s\n    # disposable snapshot, never represented as product installation custody.\n    assert os.statvfs(\'/src\').f_flag & os.ST_RDONLY\n    result={}\n    for top in (Path(\'/src\'),work):\n        for name,pin in PINS.items():\n            path=top/name\n            assert path.resolve(strict=True)==path\n            before=path.lstat()\n            assert stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<before.st_size<=1024*1024\n            fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n            try:\n                held=os.fstat(fd)\n                key=lambda info:[info.st_dev,info.st_ino,info.st_mode,info.st_uid,info.st_gid,info.st_nlink,info.st_size,info.st_mtime_ns,info.st_ctime_ns]\n                assert key(held)==key(before)\n                chunks=[]\n                remaining=before.st_size\n                while remaining:\n                    part=os.read(fd,min(8192,remaining))\n                    assert part\n                    chunks.append(part)\n                    remaining-=len(part)\n                assert not os.read(fd,1)\n                assert hashlib.sha256(b\'\'.join(chunks)).hexdigest()==pin\n                assert key(os.fstat(fd))==key(before)==key(path.lstat())\n                result[str(path)]=key(before)\n            finally:os.close(fd)\n    return result\nidentity()\nroot_before=root_identity()\nprotected_before=protected_identity()\nassert children()==()\nno_owned_waitable_children()\nfixture=Path(f"/run/brain-state-barrier-fixture-{os.getpid()}")\nassert not os.path.lexists(fixture)\nfd_before=descriptor_identity()\nprint(json.dumps({\'status\':\'ROOT_STATE_PRECONDITIONS\',\'root\':root_before,\'python\':sys.version.split()[0],\'machine\':os.uname().machine,\'source_head\':expected_head,\'source_archive\':expected_archive,\'test_sha256\':PINS[\'tests/unit/deploy/test_brain_helper_barrier.py\'],\'kernel_sha256\':PINS[\'deploy/router/supervisor.py\'],\'source_readonly\':bool(os.statvfs(\'/src\').f_flag & os.ST_RDONLY),\'protected_source_identity\':protected_before,\'fixture_path\':str(fixture),\'fixture_preexisting\':False,\'provider_calls\':0}),flush=True)\nauthored_returned=False\nhad_failure=False\nmodule=\'tests.unit.deploy.test_brain_helper_barrier\'\ntry:\n    try:\n        namespace=runpy.run_module(module,run_name=\'p6_frozen_root_state_control\')\n        control=namespace[\'_native_root_state_control\']\n        assert callable(control) and control.__code__.co_filename==\'/work/tests/unit/deploy/test_brain_helper_barrier.py\'\n        assert Path(namespace[\'sup\'].__file__).resolve()==work/\'deploy/router/supervisor.py\'\n        assert Path(namespace[\'image\'].__file__).resolve()==work/\'deploy/router/supervisor_image.py\'\n        identity()\n        control()  # exactly the original closed four-case function, not pytest\n        authored_returned=True\n    except BaseException:\n        had_failure=True\n        raise\nfinally:\n    complete=False\n    after_children=None\n    fd_after=None\n    root_after=None\n    protected_after=None\n    source_held=False\n    fixture_absent=False\n    try:\n        after_children=children()\n        no_owned_waitable_children()\n        fixture_absent=not os.path.lexists(fixture)\n        identity()\n        source_held=True\n        protected_after=protected_identity()\n        root_after=root_identity()\n        fd_after=descriptor_identity()\n        complete=(after_children==() and fixture_absent and source_held and protected_after==protected_before and root_after==root_before and fd_after==fd_before)\n    except BaseException as cleanup_error:\n        closed_hook(type(cleanup_error),cleanup_error,None)\n    print(json.dumps({\'status\':\'ROOT_STATE_DRIVER_FINAL\',\'authored_returned\':authored_returned,\'original_failure_reraised\':had_failure,\'controls_requested\':4,\'root_before\':root_before,\'root_after\':root_after,\'children_before\':[],\'children_after\':None if after_children is None else list(after_children),\'actual_child_wait_complete\':complete,\'fd_before\':fd_before,\'fd_after\':fd_after,\'fd_identity_held\':fd_before==fd_after,\'source_identity_held\':source_held,\'protected_source_identity_before\':protected_before,\'protected_source_identity_after\':protected_after,\'protected_source_identity_held\':protected_after==protected_before,\'fixture_removed\':fixture_absent,\'native_cleanup_complete\':complete,\'service_children_acceptance\':False,\'provider_calls\':0,\'phase_ready\':False,\'target_or_P0_acceptance\':False}),flush=True)\n    if not had_failure and not complete:raise RuntimeError(\'ROOT_STATE_CLEANUP_UNCONFIRMED\')\n'
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def image_id() -> str:
+    return subprocess.check_output(
+        ["docker", "image", "inspect", TAG, "--format", "{{.Id}}"], encoding="utf-8"
+    ).strip()
+
+
+def validate_source(frozen: Path, manifest: dict[str, object], expected_head: str) -> None:
+    source = frozen / "source"
+    assert not source.is_symlink() and source.resolve().parent == frozen
+    for name in ("manifest.json", "frozen.zip"):
+        item = frozen / name
+        assert stat.S_ISREG(item.lstat().st_mode) and not item.is_symlink()
+    assert manifest["head"] == expected_head and re.fullmatch(r"[0-9a-f]{40}", expected_head)
+    assert manifest["all_git_blobs_match"] is True
+    files = manifest["files"]
+    assert type(files) is dict and len(files) == manifest["file_count"]
+    actual = set()
+    for entry in source.rglob("*"):
+        assert not entry.is_symlink() and not entry.is_junction()
+        details = entry.lstat()
+        assert stat.S_ISDIR(details.st_mode) or stat.S_ISREG(details.st_mode)
+        if stat.S_ISREG(details.st_mode):
+            actual.add(entry.relative_to(source).as_posix())
+    assert actual == set(files), (sorted(actual - set(files)), sorted(set(files) - actual))
+    for name, pin in files.items():
+        assert type(name) is str and not name.startswith("/") and "\\" not in name
+        assert all(part not in {"", ".", ".."} for part in name.split("/"))
+        path = source / name
+        assert source.resolve() in path.resolve().parents
+        for parent in path.parents:
+            if parent == source:
+                break
+            assert stat.S_ISDIR(parent.lstat().st_mode) and not parent.is_symlink()
+        assert stat.S_ISREG(path.lstat().st_mode) and not path.is_symlink()
+        assert sha(path) == pin, name
+    assert sha(frozen / "frozen.zip") == manifest["archive_sha256"]
+    for name, pin in PINS.items():
+        assert files.get(name) == pin and sha(source / name) == pin, name
+    test = ast.parse((source / "tests/unit/deploy/test_brain_helper_barrier.py").read_text(encoding="utf-8"))
+    names = {n.name for n in test.body if isinstance(n, ast.FunctionDef)}
+    assert {"_native_root_state_control", "_root_state_case", "_root_state_child", "_root_state_specs"} <= names
+
+
+def run_owned_slot(spec, log: Path, timeout_s: int, gate, label: str):
+    """Same six semaphore names; create/start/cleanup ONLY our returned full ID."""
+    assert gate.SLOT_COUNT == 6 and gate.SLOT_PREFIX == "trader-linux-slot-"
+    assert gate.SLOT_WAIT_S == 7200 and gate.SLOT_POLL_S == 10
+    expected_owner = label
+    inspect_format = ('{"id":{{json .Id}},"name":{{json .Name}},"image":{{json .Image}},'
+                      '"state":{{json .State.Status}},"running":{{json .State.Running}},'
+                      '"exit_code":{{json .State.ExitCode}},"oom":{{json .State.OOMKilled}},'
+                      '"user":{{json .Config.User}},"owner":{{json (index .Config.Labels "trader.root-audit.owner")}},'
+                      '"label":{{json (index .Config.Labels "trader.linux-gate.label")}},'
+                      '"step":{{json (index .Config.Labels "trader.linux-gate.step")}},'
+                      '"network":{{json .HostConfig.NetworkMode}},"memory":{{json .HostConfig.Memory}},'
+                      '"privileged":{{json .HostConfig.Privileged}},"cap_add":{{json .HostConfig.CapAdd}},'
+                      '"security_opt":{{json .HostConfig.SecurityOpt}},"auto_remove":{{json .HostConfig.AutoRemove}}}')
+    ownership = {"owner":expected_owner,"owned_id":None,"slot":None,"created":False,
+                 "started_immediately":False,"removed":False,"cleanup_completed":False,
+                 "foreign_touches":0,"same_official_slots":6,"native_timeout_s":timeout_s,
+                 "slot_wait_bound_s":gate.SLOT_WAIT_S,"auto_remove":False}
+    report = log.parent / "owned-container.json"
+    started = time.monotonic()
+    deadline = started + gate.SLOT_WAIT_S
+    owned_id = None
+    slot = None
+    process = None
+    exit_code = None
+    timed_out = False
+    stdout_handle = None
+
+    def docker(argv, timeout=30):
+        return subprocess.run(argv,capture_output=True,text=True,encoding="utf-8",
+                              errors="replace",check=False,timeout=timeout)
+
+    def inspect_owned():
+        assert owned_id is not None and re.fullmatch(r"[0-9a-f]{64}",owned_id)
+        done = docker(["docker","inspect","--format",inspect_format,owned_id])
+        if done.returncode != 0:
+            raise RuntimeError("OWNED_CONTAINER_INSPECT_UNAVAILABLE")
+        row = json.loads(done.stdout)
+        assert row["id"] == owned_id and row["name"] == "/" + slot
+        assert row["owner"] == expected_owner and row["label"] == label
+        assert row["step"] == "native-root-state-baseline"
+        assert row["image"] == IMAGE and row["user"] == "0:0"
+        assert row["network"] == "none" and row["memory"] == 4*1024**3
+        assert row["privileged"] is False and row["auto_remove"] is False
+        assert row["cap_add"] in (None,[]) and row["security_opt"] in (None,[])
+        return row
+
+    try:
+        # Docker create is the atomic semaphore; busy foreign names are never
+        # inspected, stopped, removed, or passed to a stale-lock sweeper here.
+        stdout_handle = log.open("wb")
+        while owned_id is None:
+            for index in range(6):
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("ROOT_AUDIT_ALL_SLOTS_BUSY_WINDOW_EXHAUSTED")
+                candidate = "trader-linux-slot-" + str(index)
+                argv = gate.create_args(spec,candidate)
+                assert argv.count("--rm") == 1
+                argv.remove("--rm")  # retain for immediate exited-ID inspect+rm
+                created = docker(argv)
+                if created.returncode == 0:
+                    value = created.stdout.strip()
+                    if re.fullmatch(r"[0-9a-f]{64}",value) is None:
+                        raise RuntimeError("ROOT_AUDIT_CREATE_ID_UNAVAILABLE")
+                    owned_id,slot = value,candidate
+                    # Start immediately, before receipt writes or other probes.
+                    process = subprocess.Popen(["docker","start","--attach",owned_id],
+                                               stdout=stdout_handle,stderr=subprocess.STDOUT)
+                    ownership.update(owned_id=owned_id,slot=slot,created=True,
+                                     started_immediately=True,create_argv=argv)
+                    report.write_text(json.dumps(ownership,indent=2)+"\n",encoding="utf-8",newline="\n")
+                    break
+                if "already in use" not in created.stderr:
+                    raise RuntimeError("ROOT_AUDIT_CREATE_REFUSED")
+            if owned_id is None:
+                elapsed = int((time.monotonic()-started)*1000)
+                (log.parent/"slot-progress.json").write_text(json.dumps({"status":"WAITING_SAME_SIX_OFFICIAL_SLOTS","elapsed_ms":elapsed,"wait_bound_s":7200,"foreign_touches":0})+"\n",encoding="utf-8",newline="\n")
+                time.sleep(min(10,max(0,deadline-time.monotonic())))
+        try:
+            exit_code = process.wait(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            row = inspect_owned()
+            ownership["timeout_observation"] = row
+            if row["running"]:
+                docker(["docker","kill",owned_id])
+            try:exit_code = process.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                process.terminate()
+                try:process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill();process.wait(timeout=5)
+                raise RuntimeError("OWNED_ATTACH_DID_NOT_FINISH") from None
+    finally:
+        # Capture/inspect/remove our full ID immediately, BEFORE caller's slow
+        # all-source/ZIP hashes. A foreign stale sweeper race is not success.
+        if owned_id is not None:
+            try:
+                observed = inspect_owned()
+                ownership["immediate_inspect"] = observed
+                if observed["running"]:
+                    docker(["docker","kill",owned_id])
+                    if process is not None:
+                        try:process.wait(timeout=30)
+                        except subprocess.TimeoutExpired:
+                            process.terminate()
+                            try:process.wait(timeout=5)
+                            except subprocess.TimeoutExpired:
+                                process.kill();process.wait(timeout=5)
+                    observed = inspect_owned()
+                    ownership["after_owned_kill_inspect"] = observed
+                assert observed["state"] in {"created","exited","dead"} and not observed["running"]
+                removed = docker(["docker","rm","--volumes",owned_id])
+                ownership["remove_exit"] = removed.returncode
+                assert removed.returncode == 0
+                absent = docker(["docker","inspect",owned_id])
+                ownership["removed"] = (
+                    absent.returncode == 1
+                    and absent.stdout.strip() == "[]"
+                    and absent.stderr.strip().casefold()
+                    == ("error: no such object: " + owned_id).casefold()
+                )
+                ownership["cleanup_completed"] = ownership["removed"]
+            except BaseException as cleanup_error:
+                ownership["cleanup_error_type"] = type(cleanup_error).__name__
+                ownership["cleanup_completed"] = False
+        if stdout_handle is not None:
+            stdout_handle.close()
+        ownership["attach_exit"] = exit_code
+        ownership["timed_out"] = timed_out
+        ownership["slot_wait_elapsed_ms"] = int((time.monotonic()-started)*1000)
+        report.write_text(json.dumps(ownership,indent=2)+"\n",encoding="utf-8",newline="\n")
+    if not ownership["cleanup_completed"]:
+        raise RuntimeError("OWNED_ROOT_AUDIT_CLEANUP_UNCONFIRMED")
+    text = log.read_text(encoding="utf-8",errors="replace")
+    try:result = gate.find_result(text)
+    except ValueError:result = None
+    return gate.ContainerOutcome(slot,exit_code,log,result,timed_out),ownership
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--frozen", type=Path, required=True)
+    parser.add_argument("--expected-head", required=True)
+    parser.add_argument("--label", required=True)
+    args = parser.parse_args()
+    frozen = args.frozen.resolve(strict=True)
+    assert CACHE.resolve() in frozen.parents and (frozen / "source").is_dir()
+    assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", args.label)
+    manifest_raw = (frozen / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_raw.decode("utf-8"))
+    validate_source(frozen, manifest, args.expected_head)
+    assert args.expected_head == "244c7c41ec97184ce8a8f82efbf2f42ab79e2525"
+    assert manifest["file_count"] == 2018
+    assert manifest["archive_sha256"] == "5efabfc8835cbdaa1abdf5469bf7d0cc2f608f6897cb324efad9f174ccb6bcc8"
+    assert hashlib.sha256(manifest_raw).hexdigest() == "a44eeb1d45f15a6d5871493c83c6c191513a56cec4f6283a01b40c76a5fca11b"
+    manifest_sha = hashlib.sha256(manifest_raw).hexdigest()
+    image_before = image_id()
+    assert image_before == IMAGE
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("p6_clock_probe_frozen_gate", frozen / "source/scripts/linux_gate.py")
+    assert spec is not None and spec.loader is not None
+    gate = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = gate
+    spec.loader.exec_module(gate)
+    gate.validate_label(args.label)
+    out = HERE / args.label
+    out.mkdir()  # Exclusive evidence: never overwrite another attempt or its failure.
+    container = gate.ContainerSpec(
+        image=TAG,
+        command=gate.inner_command("run", rest=(gate.VENV_PYTHON, "-I", "-B", "-c", CONTAINER_DRIVER,
+                                              manifest_sha, args.expected_head, manifest["archive_sha256"])),
+        user="0:0", network=False,
+        mounts=(gate.source_mount(frozen / "source"), gate.Mount(target=gate.SCRATCH),
+                gate.Mount(target=MANIFEST_TARGET, source=str(frozen / "manifest.json"), kind="bind", readonly=True)),
+        labels=((gate.LABEL_KEY,"1"),(gate.LABEL_KEY+".label",args.label),(gate.LABEL_KEY+".step","native-root-state-baseline"),("trader.root-audit.owner",args.label)),
+    )
+    argv = gate.create_args(container, "trader-linux-slot-0")
+    assert argv.count("--rm") == 1
+    argv.remove("--rm")
+    assert container.platform == "linux/amd64" and container.user == "0:0" and not container.network
+    assert "--privileged" not in argv and "--cap-add" not in argv and "--security-opt" not in argv
+    assert argv[argv.index("--network") + 1] == "none"
+    receipt = {
+        "state":"RUNNING", "qualified":False, "head":args.expected_head,
+        "archive_sha256":manifest["archive_sha256"], "file_count":manifest["file_count"],
+        "manifest_sha256":manifest_sha, "image_before":image_before, "runner_sha256":sha(Path(__file__)),
+        "label":args.label, "cases":list(CASES), "docker_create_argv_template":argv, "extra_capabilities":[],
+        "scope":"Actual Root four-control state guard causal baseline only. Synthetic release/fixture paths, no service launch/provider/deployment/phase/P0 acceptance.",
+    }
+    result_path = out / "result.json"
+    result_path.write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8",newline="\n")
+    completed = None
+    ownership = None
+    try:
+        completed,ownership = run_owned_slot(container,out / "raw.log",300,gate,args.label)
+    finally:
+        owned_path = out / "owned-container.json"
+        if owned_path.exists():
+            receipt["owned_container"] = json.loads(owned_path.read_text(encoding="utf-8"))
+            receipt["docker_create_argv"] = receipt["owned_container"].get("create_argv")
+        try:
+            validate_source(frozen, manifest, args.expected_head)
+            assert (frozen / "manifest.json").read_bytes() == manifest_raw
+            receipt["source_zip_manifest_before_after_held"] = True
+        except BaseException:
+            receipt["source_zip_manifest_before_after_held"] = False
+        try:
+            receipt["image_after"] = image_id()
+        except BaseException:
+            receipt["image_after"] = None
+        if completed is None:
+            receipt["state"] = "INTERRUPTED_OR_INFRA_PRESERVED"
+        result_path.write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8",newline="\n")
+    raw = (out / "raw.log").read_text(encoding="utf-8",errors="replace")
+    objects=[]
+    for line in raw.splitlines():
+        if line.startswith("{"):
+            try:objects.append(json.loads(line))
+            except ValueError:pass
+    proofs=[]
+    for line in raw.splitlines():
+        if line.startswith("BRAIN_ROOT_STATE_PROOF "):
+            try:proofs.append(json.loads(line[len("BRAIN_ROOT_STATE_PROOF "):]))
+            except ValueError:pass
+    finals=[v for v in objects if v.get("status")=="ROOT_STATE_DRIVER_FINAL"]
+    preconditions=[v for v in objects if v.get("status")=="ROOT_STATE_PRECONDITIONS"]
+    native=completed.result or {}
+    snapshot=native.get("steps",{}).get("snapshot",{})
+    resources_held=bool(
+        not completed.timed_out and ownership is not None and ownership["cleanup_completed"] and ownership["removed"]
+        and ownership["created"] and ownership["started_immediately"] and ownership["foreign_touches"]==0
+        and ownership["immediate_inspect"]["exit_code"]==completed.exit_code and not ownership["immediate_inspect"]["oom"]
+        and ownership["immediate_inspect"]["state"]=="exited" and "after_owned_kill_inspect" not in ownership and "timeout_observation" not in ownership
+        and receipt["source_zip_manifest_before_after_held"]
+        and receipt["image_after"]==image_before and native.get("python")=="3.14.8"
+        and native.get("machine")=="x86_64" and snapshot.get("files")==2018 and snapshot.get("skipped")==0
+        and len(preconditions)==1 and preconditions[0]["root"]["uid"]==preconditions[0]["root"]["gid"]==[0,0,0]
+        and preconditions[0]["root"]["cap_eff"]==preconditions[0]["root"]["cap_bnd"]=="00000000a80425fb"
+        and preconditions[0]["source_readonly"] and not preconditions[0]["fixture_preexisting"]
+        and len(finals)==1 and finals[0]["controls_requested"]==4 and finals[0]["native_cleanup_complete"]
+        and finals[0]["root_before"]==finals[0]["root_after"]==preconditions[0]["root"]
+        and finals[0]["children_before"]==finals[0]["children_after"]==[]
+        and finals[0]["actual_child_wait_complete"] and finals[0]["fd_identity_held"]
+        and finals[0]["source_identity_held"] and finals[0]["protected_source_identity_held"]
+        and finals[0]["fixture_removed"] and not finals[0]["target_or_P0_acceptance"]
+    )
+    rows=proofs[0].get("rows",{}) if len(proofs)==1 else {}
+    actual_four=bool(
+        len(proofs)==1 and proofs[0].get("controls")==4
+        and not proofs[0].get("fixed_production_paths_or_deployment_proof",True)
+        and set(rows)==set(CASES) and all(type(rows[k]) is dict for k in CASES)
+        and all(rows[k].get("actual_uid")==0 and type(rows[k].get("pid")) is int and rows[k]["pid"]>0 for k in CASES)
+        and len({rows[k]["pid"] for k in CASES})==4
+        and all(rows[k]["pid"]!=preconditions[0]["root"]["pid"] for k in CASES) if resources_held else False
+    )
+    actual_four=bool(actual_four and all(rows[k].get("state_uid")==0 and rows[k].get("control_is_real_socket") is True and rows[k].get("no_service_children") is True for k in CASES)
+                     and rows["core"].get("heartbeat_uid")==1001
+                     and all(rows[k].get("heartbeat_uid") is None for k in ("brain","brain-ssh","vps")))
+    desired_failures=[k for k in ("brain","brain-ssh") if rows.get(k,{}).get("outcome")!="ADMITTED"]
+    denied_passes=[k for k in ("vps","core") if rows.get(k,{}).get("outcome")=="HELD"]
+    causal_red=bool(resources_held and actual_four and completed.exit_code==1
+        and native.get("steps",{}).get("run",{}).get("exit")==1 and proofs[0].get("status")=="ROOT_STATE_RED"
+        and desired_failures==["brain","brain-ssh"] and denied_passes==["vps","core"]
+        and all(rows[k].get("outcome")=="HELD" and rows[k].get("code")=="IMAGE ownership/control integration required" and rows[k].get("tick_after_ownership")==[] for k in CASES)
+        and finals[0]["original_failure_reraised"] and not finals[0]["authored_returned"])
+    try:
+        left = subprocess.check_output(["docker","ps","--all","--quiet","--filter",f"label={gate.LABEL_KEY}.label={args.label}"],encoding="utf-8").strip()
+        container_check=True
+    except (OSError, subprocess.CalledProcessError) as error:
+        left=""
+        container_check=False
+        receipt["container_postcheck_error_type"]=type(error).__name__
+    causal_red=bool(causal_red and container_check and not left)
+    receipt.update(state="CAUSAL_BASELINE_ROOT_GUARD_RED_ONLY" if causal_red else "ROOT_BASELINE_INCOMPLETE_OR_UNEXPECTED",
+                   qualified=False, causal_red=causal_red, desired_failed=desired_failures, denied_passed=denied_passes, exit=completed.exit_code, timed_out=completed.timed_out,
+                   native=native, authored_proofs=proofs, driver_final_reports=finals, preconditions=preconditions, resources_held=resources_held, actual_four_controls=actual_four,
+                   container_auto_remove_requested=False, owned_container_removed_immediately_before_host_hashes=ownership["cleanup_completed"], matching_container_ids_after=left.splitlines(),
+                   container_postcheck_completed=container_check,
+                   log_sha256=sha(out / "raw.log"),phase_ready=False)
+    result_path.write_text(json.dumps(receipt,indent=2)+"\n",encoding="utf-8",newline="\n")
+    print(json.dumps({k:receipt[k] for k in ("state","qualified","exit","log_sha256")}),flush=True)
+    return 1  # Causal RED retention is never gate/product acceptance.
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

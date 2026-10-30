@@ -1,0 +1,126 @@
+{
+  "format": "p6.independent-root-state-causal-review.v1",
+  "at_utc": "2026-10-30T19:31:11.122552+00:00",
+  "reviewer": "same independent integrated batch /root/p7_integrated_review",
+  "scope": "Four native Root state-custody controls; independent read-only qualification of preserved artifacts and external cleanup bridge only.",
+  "source_head": "244c7c41ec97184ce8a8f82efbf2f42ab79e2525",
+  "file_count": 2018,
+  "manifest_sha256": "a44eeb1d45f15a6d5871493c83c6c191513a56cec4f6283a01b40c76a5fca11b",
+  "archive_sha256": "5efabfc8835cbdaa1abdf5469bf7d0cc2f608f6897cb324efad9f174ccb6bcc8",
+  "all2018_frozen_source_files_and_ZIP_file_members_byte_exact": true,
+  "ZIP_unique_entries": 2192,
+  "ZIP_directory_entries": 174,
+  "source_basis": "Committed frozen tree only; owned helper-barrier3 WIP excluded and unread.",
+  "source_pins": {
+    "deploy/router/supervisor.py": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+    "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+    "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+  },
+  "evidence": {
+    "original_wrapper": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\result.json",
+      "sha256": "de0ea415afbbc52231bda0ada2aab3260813c352ee2c79af1c51bd6be26155f7",
+      "state": "INTERRUPTED_OR_INFRA_PRESERVED",
+      "qualified": false,
+      "unchanged": true
+    },
+    "original_ownership": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\owned-container.json",
+      "sha256": "8caea980cd2ab4c5757ce47d495a2043bb247c938235e27d7151fb6c080fad94",
+      "removed": false,
+      "cleanup_completed": false,
+      "unchanged": true
+    },
+    "original_raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\raw.log",
+      "sha256": "1ebffa322f237d211b3117e58ae6fddef4e1c1cf1b83ee216d79b846cf98317a",
+      "unchanged": true
+    },
+    "external_cleanup": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\external-cleanup-causal-qualification.json",
+      "sha256": "d251c55b6bde4c76bdbb97de0a08d6a36cca4409c7f66964fe40e040c13a5e2f"
+    },
+    "external_proof_script": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\qualify_rootstate_causal_cleanup_bridge.py",
+      "sha256": "eaaca626c6e2bc2bdb8bb067682f10b327fdfd69c1eaacc609194152e82e3f44",
+      "reviewed_not_executed": true
+    },
+    "original_driver": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\runner.py",
+      "sha256": "e14862510f9515d18906df8a5e8db23fac01ac925f749816dd856c0f9ae2fc49"
+    },
+    "inner_driver": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\container_driver.py",
+      "sha256": "c7d5b5822a4a06dbac7656cb1e79cd176d1d4155b9c00b0d088902c85eb247f0",
+      "embedded_driver_byte_exact": true
+    }
+  },
+  "native_context": {
+    "architecture": "x86_64",
+    "python": "3.14.8",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "user": [
+      0,
+      0,
+      0
+    ],
+    "group": [
+      0,
+      0,
+      0
+    ],
+    "effective_and_bounding_caps": "00000000a80425fb",
+    "extra_capabilities": [],
+    "network": "none",
+    "parent_pid": 14,
+    "distinct_child_pids": {
+      "brain": 15,
+      "brain-ssh": 16,
+      "vps": 17,
+      "core": 18
+    }
+  },
+  "independently_verified_predicates": [
+    "Original result/ownership/raw hashes match external receipt and remain unchanged; wrapper qualified=false/removed=false unchanged.",
+    "All2018 source files and ZIP file members match exact manifest; before/after frozen identity and image proof held. ZIP also contains174 unique directory entries.",
+    "Original host runner e148 and embedded container driver c7d5 exact; original source/steps arguments and read-only mounts preserved.",
+    "Exact full created owned69d9 ID matches immediate inspected ID/name/owner/label/step/image/default native flags. Exited1, noOOM, no kill/timeout, successful owned rm exit0, no foreign touches.",
+    "External receipt exact-ID inspect exit1/stdout[]/recognized lowercase no-such-object response plus successful empty exact-ID filtered listing establishes absence. This replaces only the case-sensitive absence parser predicate.",
+    "Exactly one pre/proof/final/native marker; snapshot2018 skipped0 and install exit0, actual run/attach/container exit1 correlated.",
+    "Actual parentRoot0/defaultcaps held;4 distinct realRoot0 fork controls, genuineUnixcontrol socket and no service children. Core heartbeat actually1001, other heartbeat absent.",
+    "All4 fail before tick with exact IMAGE ownership/control integration required; brain and brain-ssh desired admission fail, vps and core intended denials pass.",
+    "Original AssertionError reraised; parent UID/caps/FD identities protected source files held; children reaped, fixture removed, original native cleanup complete."
+  ],
+  "causal_baseline_qualified": true,
+  "causal_verdict": "RED",
+  "desired_admission_failures": [
+    "brain",
+    "brain-ssh"
+  ],
+  "expected_denial_passes": [
+    "vps",
+    "core"
+  ],
+  "classification_limit": "Four direct native Root controls, not pytest pass/fail counts. Scheduling tick replaced after the real serve guard to prevent service launch. Synthetic release/fixture directories; no actual production deployment custody or service lifecycle acceptance.",
+  "first_static_validation_correction": {
+    "result": "UNQUALIFIED_REVIEWER_ARCHIVE_SHAPE_ASSERTION",
+    "cause": "Reviewer initial static assertion counted all2192 ZIP entries as2018 files;174 explicit directory entries caused failure. Corrected file-only inventory matches2018 manifest exactly; no source/native/artifact change.",
+    "recheck": "All static artifact predicates subsequently held."
+  },
+  "original_wrapper_upgraded": false,
+  "production_pass": false,
+  "gate_GREEN": false,
+  "P0_or_target_acceptance": false,
+  "whole_phase6_closed": false,
+  "merge_ready": false,
+  "reviewer_actions": {
+    "native_runs": 0,
+    "Docker_commands": 0,
+    "source_or_docs_edits": 0,
+    "Git_actions": 0,
+    "new_reviewers": 0,
+    "cache_only_writes": true
+  }
+}

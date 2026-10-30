@@ -39,10 +39,11 @@ for prefix, value in values.items():
 at = next(i for i, line in enumerate(lines) if line.startswith("| Phase 6 full closure ("))
 lines[at] = (
     "| Phase 6 full closure (then 7, then 8) | ROOT Codex01a187fc / win-naji; explicit user Kimi takeover | "
-    f"Whole6 OPEN/sourcePR48{head[:9]} pending acceptance/release/deploy. ActualCoreIR15new8 PASS ARM5fd7+x867e39; "
-    "oldARM17FAIL5PASS preserved thenfixture4 repaired/staticGREEN/ARM20PASS210e withprior5retained. "
-    "X86affectedold25 pending; sameindependentbatch review pending currentaffectedproof. "
-    "Helpergenerationbarrier source3/newtest1 WIP disjoint; Rootstate4nativebaseline test244 adopted/guardunchanged. "
+    f"Whole6 OPEN/sourcePR48{head[:9]} pending acceptance/release/deploy. BoundedCoreIR15 COMPLETE/SAMEfb950+2706: "
+    "new8 PASS ARM5fd7+x867e39; ARM20PASS210e+retained5/exactinputs and x86fresh25PASSb637. OriginalallREDheld. "
+    "Helpergenerationbarrier source3/newtest1 WIP disjoint. NewIR16 Rootstate: actual244Root4 desired2FAIL/deny2PASS "
+    "qualifiedcausalRED via d251 externalcleanupbridge; originalwrapperUNQUAL byteheld/no replay. "
+    "ExactBrainRoot0state/defaultCoreVPS1001 guardrepair released66fd; currentSAMEreport17dd IR16OPEN. "
     "Core1001/Root1120/crosscontainerRO/P0/HUMANselection/SI9/fullgates/mutations/mainmerge/release/deploy OPEN. "
     "Claude85437152 owns5/linux_gate.py, Kimiusage-stopped/no messages; 7then8aftercomplete6. |"
 )

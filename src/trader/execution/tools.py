@@ -559,6 +559,10 @@ class TwapRunner:
         if report.status is ExecStatus.DUPLICATE:
             return replace(run, end=TwapEnd.UNRESOLVED, code=report.code)
         run = replace(run, sent=(*run.sent, (key, quantity)))
+        if report.status is ExecStatus.RECORDED and report.order_state is OrderState.REJECTED:
+            # A refused slice (a G12 PRICE_BAND race or a venue reject) filled nothing and is
+            # never retried under its key; the next slice reprices from a fresh reference.
+            return run
         record = self._journal.record(key)
         if type(record) is not DispatchRecord:
             return replace(run, end=TwapEnd.UNRESOLVED)

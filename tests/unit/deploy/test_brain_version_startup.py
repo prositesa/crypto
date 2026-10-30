@@ -226,7 +226,7 @@ def test_model_free_apis_require_real_root_before_any_release_read(
                 missing, "claude_cli", timeout_ms=1, frame_timeout_ms=1, cleanup_timeout_ms=1
             )
     else:
-        release = image.BrainRelease(missing, "fixture", 1, "a" * 64, "b" * 64)
+        release = image.BrainRelease(missing, missing.name, 1, "a" * 64, "b" * 64)
         with pytest.raises(image.ImageError, match="IMAGE root required"):
             image.observe_brain_version(release, "claude_cli")
     assert not missing.exists()

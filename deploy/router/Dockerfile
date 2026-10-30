@@ -94,6 +94,9 @@ RUN set -eux; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_startup.py /usr/local/lib/trader-vps/
+# The generated frozen context admits only the four hash-locked SafeBox wheels.
+# Its lock stays audit DATA; the loader reads the signed release's own lock.
+COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
 COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl

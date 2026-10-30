@@ -2,9 +2,11 @@
 
 This local source integrates the frozen stdlib supervisor while retaining the0.1.2
 PID1 shell, strict SSH validation, base digest, packages and Node/npm environment.
-Build context is ONLY deploy/router. No project cache, home, secret or credentials
-belongs in that context. No new image build, router transfer or C1-C7 acceptance
-is claimed by this source packet.
+Build context is the new directory produced by `scripts/deploy/build_image_context.py`
+from a frozen tracked snapshot and the four existing hash-locked ARM SafeBox wheels.
+It admits only the reviewed router files and those wheel bytes. No project cache,
+home, secret or credentials enters the context. This source and context DATA do
+not establish a built image, router transfer or C1-C7 acceptance.
 
 Without an activated release the image runs supervised SSH with state
 HELD_RELEASE_DECLARATION_UNAVAILABLE. Activation is L10's /data/releases/current
@@ -119,7 +121,31 @@ Files: `Dockerfile` (base `python:3.14-slim-trixie` pinned by its linux/arm64 di
 stop), `sshd_config`, `profile.sh` (login shell environment), `.dockerignore`, and
 `to_docker_archive.py` (the fallback archive below; it is not part of the image).
 
-## Build and export (from the project root, Docker Desktop with buildx)
+## Prepare the current offline image context
+
+Use an already frozen, verified tracked source directory and its JSON inventory
+(`head` and `files`, optionally `archive_sha256`, as in the L10 bundle snapshot).
+The wheelhouse must contain exactly the four approved `deps/locks/safebox.lock`
+ARM wheels. Context preparation executes no wheel or ARM binary and installs
+nothing. It rechecks every frozen file and wheel before and after copying;
+an existing output directory, a link, a changed input or an extra wheel refuses.
+
+    C:/Python314/python.exe -I scripts/deploy/build_image_context.py --source <frozen-source> --inventory <frozen-inventory.json> --wheelhouse <locked-arm-wheelhouse> --output <new-image-context> --platform manylinux_2_41_aarch64
+
+`context-manifest.json` records the source identity and exact output hashes.
+The Dockerfile copies only the four `.whl` files into root-owned
+`/opt/wheels/safebox` as 0444. It keeps the audit lock outside that runtime
+directory: the SafeBox loader installs offline from the signed release's own
+verified lock, and refuses any non-wheel entry in its wheel directory.
+
+After the required image and phase checks qualify the exact source, build with
+that generated directory as the context. Product ARM tests run on `trader-test`;
+this preparation step supplies no emulated test or deployment acceptance.
+
+## Historical 0.1.2 build and export (2026-10-15)
+
+The following commands and hashes document the old image. The current 0.2.1
+source requires the generated offline context described above.
 
     docker buildx build --platform linux/arm64 --provenance=false --sbom=false --load -t trader-vps:0.1.2 deploy/router
     docker save trader-vps:0.1.2 -o .cache/router/trader-vps-0.1.2-arm64.tar

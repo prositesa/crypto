@@ -1,4 +1,4 @@
-# Build context MUST be deploy/router, never the project/cache/home.
+# Build only the validated generated context, never the project/cache/home.
 *
 !entrypoint.sh
 !sshd_config
@@ -12,3 +12,6 @@
 !brain_root_policy.py
 !brain_release.py
 !brain_startup.py
+!safe-box-wheels/
+!safe-box-wheels/*.whl
+!safe-box-wheels/safebox.lock

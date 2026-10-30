@@ -38,6 +38,7 @@ from trader_safebox.attestd.spawn_profile import (
     ProfileHeldError,
     ProfileTable,
     RunKind,
+    SettingsRow,
     env_name_refused,
     load_profiles,
 )
@@ -644,3 +645,74 @@ def test_loading_supplied_bytes_never_opens_a_path_or_reads_parent_environment(
     monkeypatch.setattr("os.getenv", forbidden)
     table = load_profiles(supplied)
     assert len(table.profiles) == 4
+
+
+# P78-2 R10 is trusted IMAGE policy, outside the L0 execution subset.
+def test_settings_row_pins_only_the_three_agy_overrides() -> None:
+    profiles = load_profiles(data()).profiles
+    agy = next(item for item in profiles if item.provider == "agy_cli")
+    assert agy.settings == SettingsRow(
+        ".gemini/antigravity-cli/settings.json",
+        (("enableTelemetry", False), ("toolPermission", "strict"), ("useG1Credits", False)),
+    )
+    assert all(item.settings is None for item in profiles if item.provider != "agy_cli")
+    with pytest.raises(ProfileError):
+        replace(profile(), settings=agy.settings)
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        (),
+        (("enableTelemetry", False), ("toolPermission", "strict")),
+        (("enableTelemetry", 0), ("toolPermission", "strict"), ("useG1Credits", False)),
+        (("enableTelemetry", False), ("toolPermission", "all"), ("useG1Credits", False)),
+        (("enableTelemetry", False), ("toolPermission", "strict"), ("useG1Credits", True)),
+        (("enableTelemetry", False), ("useG1Credits", False), ("toolPermission", "strict")),
+    ],
+)
+def test_native_settings_cannot_widen_or_substitute_switch_types(overrides: object) -> None:
+    with pytest.raises(ProfileError):
+        SettingsRow(
+            ".gemini/antigravity-cli/settings.json",
+            cast("tuple[tuple[str, bool | str], ...]", overrides),
+        )
+
+
+@pytest.mark.parametrize("path", ["../settings.json", "/outside/settings.json", ".codex/auth.json"])
+def test_settings_path_cannot_point_at_an_auth_file_or_escape_home(path: str) -> None:
+    with pytest.raises(ProfileError):
+        SettingsRow(
+            path,
+            (("enableTelemetry", False), ("toolPermission", "strict"), ("useG1Credits", False)),
+        )
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (b"enableTelemetry = false", b"enableTelemetry = 0"),
+        (b"useG1Credits = false", b"useG1Credits = true"),
+        (b'toolPermission = "strict"', b'toolPermission = "all"'),
+        (b"enableTelemetry = false, ", b""),
+        (b"overrides = {", b"extra = true, overrides = {"),
+        (
+            b".gemini/antigravity-cli/settings.json",
+            b".gemini/antigravity-cli/antigravity-oauth-token",
+        ),
+    ],
+)
+def test_settings_table_rejects_missing_extra_unsafe_or_ambiguous_facts(
+    old: bytes, new: bytes
+) -> None:
+    assert old in data()
+    with pytest.raises(ProfileError):
+        load_profiles(data().replace(old, new))
+
+
+def test_settings_revalidates_even_a_mutated_frozen_native_row() -> None:
+    agy = next(item for item in load_profiles(data()).profiles if item.provider == "agy_cli")
+    assert agy.settings is not None
+    object.__setattr__(agy.settings, "overrides", (("enableTelemetry", True),))
+    with pytest.raises(ProfileError):
+        replace(agy)

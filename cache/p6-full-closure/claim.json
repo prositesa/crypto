@@ -65,10 +65,12 @@
   },
   "preservation": "All4 existing worktrees clean; continue them in place. Kimi118A/B and PR25history50A/B source-bound evidence retained, current inputs still need qualification. No full cache restore or provider memory.",
   "leases": {
-    "ROOT": "PR51 harness/supervisor + Core invocation contract dependency + coordination/gates/merge. Core source lease separately before edit.",
+    "ROOT": "PR51 harness/supervisor + Core invocation contract dependency + coordination/gates/merge. Core source lease separately before edit.; R10 spawn_profile.py/deciders.toml and coupled brain_specs hash pins explicitly reassigned from finished R7 worker; actual attestd __main__/ExecutionPort/runner composition.",
     "/root/p6_helper_runtime": "existing helper-policy-work worktree wf_4fe4177d-746-2: deploy/router/brain_spawn_helper.py and new brain_root_policy.py, helper/root-policy tests only; R5/R9 retained, concrete R11/R6.",
     "/root/p6_attestd_signin": "existing PR48 worktree wf_9d669769-6a3-9: src/trader_safebox/attestd/* and matching tests/safebox/attestd/*; brain_specs only coupled table/SUBSET hash pin lines when necessary.",
-    "/root/p6_image_runtime": "existing PR25 worktree wf_9d669769-6a3-8: deploy/router image/supervisor/release files excluding brain_* helper files, scripts/container_checks.py and scripts/deploy/build_bundle.py, their deploy tests excluding helper tests; existing brain_work.py/bootstrap.py only relevant image contract.; deploy/router/.dockerignore specifically leased for necessary image copy allow-list only"
+    "/root/p6_image_runtime": "existing PR25 worktree wf_9d669769-6a3-8: deploy/router image/supervisor/release files excluding brain_* helper files, scripts/container_checks.py and scripts/deploy/build_bundle.py, their deploy tests excluding helper tests; existing brain_work.py/bootstrap.py only relevant image contract.; deploy/router/.dockerignore specifically leased for necessary image copy allow-list only",
+    "/root/p6_signed_release": "PR48 existing worktree wf_9d669769-6a3-9: NEW src/trader_safebox/attestd/export.py, NEW deploy/router/brain_release.py, NEW tests/safebox/attestd/test_export.py, NEW tests/unit/deploy/test_brain_release.py; no R7/profile files. Signed export producer+IMAGE SF1 verifier/installer as ONE concrete P6/B10 bridge. ROOT integrates exact completed module into PR25 later.",
+    "/root/p6_core_invocation": "Existing PR31 codex/p9-ensemble worktree wf_2d4b76c0-7a4-1: ONLY P6-R8 trusted Core invocation context producer, L0 brain_wire/brain_records if genuinely required plus new brain_invocation, Core runtime/sys service brain and targeted tests. Reuse saved B7 fix62dedaae branch via root ordinary integration first; no B8/B9/ensemble expansion, fullP9 stays saved owner."
   },
   "p8_preserved": {
     "PR": 53,

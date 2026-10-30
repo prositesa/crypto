@@ -1,0 +1,67 @@
+E11 VERIFICATION-PLAN CLARIFICATION, E11-d REVISION (Claude 85437152, review fixes on PR #52, 2026-10-30)
+It REPLACES these rows of r4/E11-c/ADOPTED-E11-CLARIFICATION.txt (for insertion after PLAN.md line 1504;
+the isolated worktree agent may not edit the shared plan). Every other E11-c row stands.
+
+Why: tx2_boot_id is the KERNEL boot id (PLAN.md 2163, the signing gate's write path, step 2). The
+E11-c definitions treated it as the engine-instance id, so a supervisor restart of core without a
+host reboot left every CREATED row CREATED (no O2, reservation never released) and SENT rows were
+never reported. Evidence: mutants-legA-2.log (M5-04b, the restored defect, KILLED by the
+same-kernel-boot CP-1 case).
+
+Crash points (restart line replaced):
+- In-process: SimulatedCrash (BaseException); restart = new ExecEngine INSTANCE over the same
+  durable Store, tested both with the same kernel boot id (supervisor restart, the common case) and
+  with a new one (host reboot); the real SIGKILL form stays E19's.
+
+DP invariants (DP-1..DP-8 unchanged except where named; DP-10, DP-11 new):
+- DP-1 at most one gate frame per dispatch key and one venue POST per client id;
+- DP-4 a CREATED row has no gate frame and no venue request;
+- DP-8 no gate frame at or after the row's stored send cutoff;
+- DP-9 an engine instance sends only rows it stored itself, under its own kernel boot id, and its
+  restart scan leaves no CREATED row: O2 for every CREATED row of an earlier instance, whether the
+  kernel boot changed or not;
+- DP-10 one-way netting: at most one row per instrument holds its reservation (CREATED or SENT),
+  and a decision on an owned instrument (row, working order or position) is refused
+  POSITION_CONFLICT without a row;
+- DP-11 the venue's user stream speaks only of orders whose rows left CREATED and were handed to
+  the gate, never fills above the row's quantity or above its BUY limit, and per order its
+  cumulative quantity never decreases.
+
+Mutations (replaced or added rows; all KILLED by a named AssertionError, control 19/19 GREEN before
+and after, byte-exact restore; mutants-legA-2.log 20/20, mutants-legA-lock.log 1/1):
+- M5-02 write-ahead reversed -> test_dispatch_properties.py::test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2
+- M5-04 (REDEFINED) resume runs after this instance's first submit (a row of this instance in
+  flight) -> test_crash_points.py::test_resume_is_refused_while_a_row_of_this_instance_is_in_flight
+- M5-04b (NEW, the reviewed defect) resume skips rows of the current kernel boot ->
+  test_crash_points.py::test_crash_at_every_journal_state_restarts_without_a_duplicate_or_a_lost_reservation[CP-1-same-kernel-boot]
+- M5-INTAKE (NEW) an intent the intake never answered reaches the admission (prepare_entry would
+  run the RiskEngine decision outside the intake) ->
+  test_engine_preconditions.py::test_an_intent_the_intake_never_answered_is_refused_before_the_admission
+- M5-17 one-way netting off -> test_engine_preconditions.py::test_manual_entry_on_an_ai_symbol_and_a_second_own_entry_are_position_conflicts
+  (the P-file 2 walk test is a second oracle)
+- M5-20 unestablished ownership facts pass (the mutant now continues with vacant facts) -> unchanged oracle
+- the manual lock ignored -> unchanged oracle (the intake now holds a REJECTED gate answer for that
+  intent, so the kill is the test's own assertion, not the spy's; mutants-legA-lock.log)
+- re-verified on the changed rigs, same oracles: M5-01, M5-03, M5-05, M5-06, M5-09, M5-10, M5-11,
+  M5-16, M5-19, M5-68, M5-69, M5-79, M5-80. Not re-run (inputs unchanged): M5-07 (E4), M5-08,
+  M5-12 (test_dispatch_runtime), M5-90 (Timers).
+
+P-file 2 deviation (replaced): over the REAL BinanceTradeFace (production parts: pinned WRITE_TABLE,
+core RateGovernor through GovernorRateSource, pinned registry row) in front of the in-memory
+FakeBinance through FakeBinanceGate (sbox's gate.write role), with its durable context from the
+in-memory sink under the StoreDispatchContexts rules (MemoryDispatchContexts); two USD-M instruments
+(BTCUSDT, ETHUSDT captured E6 rows); ownership facts from the sink and the venue. Rules: submit
+new / same decision again / late, venue faults (refused, dropped, indeterminate, connect) and gate
+answers (refused, NOT_READY), fills, stream events, clock advance and trust, crash_at, restart
+(same kernel boot or reboot). stateful_step_count 20, 2.24 s at dev (100 examples).
+Deferred, each with its component:
+- the real OMS: OMS.__init__ refuses any journal but DbJournal and its outcome/fill publication
+  needs the risk durable publication; the plan line's in-memory sink and 3 s budget cannot carry
+  it. The recording E2 publisher stands in (it now keeps an UNKNOWN row SENT, as oms.py does); the
+  real OMS on the real Store is test_crash_points' and test_engine's;
+- stream events reaching the OMS: no Binance user-stream decoder to OrderEvent exists in src
+  (src/trader/adapters/binance has no ORDER_TRADE_UPDATE parser; sbox stream.attach is SI work);
+  the stream rule checks the venue's events against the sink (DP-11);
+- recon tick and query lag (E13 Recon: only reconciliation reads orders back; the face's
+  VenueResult carries no snapshot, so an accepted entry stays SENT for it);
+- cancel entry (E12 Guard), TWAP slice (E14), foreign order (E13).

@@ -54,6 +54,7 @@ MANIFEST: Final = "manifest.json"
 RELEASE_FILE_MODE: Final = 0o640
 # release_manifest.release_version and flat_name (MAX_NAME 100), plus FORMAT and epochs.
 _RELEASE_VERSION: Final = re.compile(r"[0-9][A-Za-z0-9.!+_]{0,99}")
+_SAFEBOX_SLOT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _RELEASE_DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 MANIFEST_FORMAT: Final = 1
 MIN_EPOCH: Final = 315532800
@@ -694,7 +695,7 @@ class BrainRelease:
             not self.path.is_absolute()
             or ".." in self.path.parts
             or self.path.name != self.sv
-            or _RELEASE_VERSION.fullmatch(self.sv) is None
+            or _SAFEBOX_SLOT.fullmatch(self.sv) is None
             or type(self.sequence) is not int
             or not 1 <= self.sequence <= 2**63 - 1
             or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None

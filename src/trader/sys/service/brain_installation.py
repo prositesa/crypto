@@ -43,7 +43,7 @@ _MOUNT_FIELDS: Final = 10
 _DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 _TIME_NAMESPACE: Final = re.compile(r"time:\[[1-9][0-9]{0,19}\]")
 _BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
-_VERSION: Final = re.compile(r"[0-9][A-Za-z0-9.!+_]{0,99}")
+_VERSION: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _FIELDS: Final = frozenset(
     {
         "format",

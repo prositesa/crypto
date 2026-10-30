@@ -114,6 +114,9 @@ class RelayEvent:
         try:
             if self.url is not None:
                 _URL.validate_python(self.url, strict=True)
+                if "@" in urlsplit(self.url).netloc:
+                    # R7 mirrors SafeBox check_login_url's USERINFO refusal.
+                    raise ControlWorkerError("signin_event_refused")
             if self.user_code is not None:
                 _DEVICE.validate_python(self.user_code, strict=True)
         except ValueError:
@@ -283,12 +286,18 @@ class AttestSignInClient:
                     first.state is not SignInState.STARTING
                     or attest_client._peer_stamp(writer) != peer  # noqa: SLF001 - same native connection.
                 ):
-                    raise ControlWorkerError("signin_start_event_required")
+                    raise ControlWorkerError("signin_start_event_required")  # noqa: TRY301 - refuse within this writer's ownership fence.
                 return _Connection(self, reader, writer, peer, first)
         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
             if writer is not None:
                 await attest_client._close_writer(writer, self._cancel_s)  # noqa: SLF001 - bounded owner.
             raise ControlWorkerError("signin_start_unavailable") from None
+        except BaseException:
+            # Until return transfers this writer to _Connection, every unwind
+            # owns its bounded close/abort. This is not a helper cleanup receipt.
+            if writer is not None:
+                await attest_client._close_writer(writer, self._cancel_s)  # noqa: SLF001 - bounded owner.
+            raise
 
     async def _command(
         self, payload: bytes, session_id: str, owner_peer: tuple[int, ...]

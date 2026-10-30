@@ -441,6 +441,7 @@ class CharterStore:
                 "FROM charter_request WHERE request_id = ?",
                 (request_id,),
             )
+            proposal: CharterProposal | None = None
             if replay:
                 answer = self._replay(transaction, replay[0], request_sha, device.sha256)
             else:
@@ -453,8 +454,11 @@ class CharterStore:
                     args,
                     _Decision(request_sha, device.sha256, head, proposal, now),
                 )
-            self._devices.require_in(transaction, cookie, self._now(transaction))
+            final_now = self._now(transaction)
+            self._devices.require_in(transaction, cookie, final_now)
             require_web_lease(lease, verb)
+            if proposal is not None and not proposal.created_ns <= final_now < proposal.expires_ns:
+                raise CharterError("EXPIRED")
             return answer
 
     @staticmethod

@@ -310,7 +310,7 @@ def test_pa2_admission_reads_only_the_signed_hello_then_binds_the_role() -> None
     core = ed25519.Ed25519PrivateKey.generate()
     table = peerauth.PinTable({"core": peerauth.Pin("trader-vps", public_hex(core))}, 1)
     path = "/run/trader-sbox/sbox.sock"
-    admission = Admission("sbox.sock", peer_auth="key", pins=table, address=path)
+    admission = Admission("sbox.sock", peer_auth="key", pins=table, address=path, clock=CLOCK)
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     address = "\0si5c-pa2-" + os.urandom(6).hex()
     listener.bind(address)
@@ -331,8 +331,60 @@ def test_pa2_admission_reads_only_the_signed_hello_then_binds_the_role() -> None
     lease.close()
     client.close()
     listener.close()
-    with pytest.raises(AdmissionError):
-        Admission("web.sock", peer_auth="key", pins=table, address="/run/sbox-local/web.sock")
+    with pytest.raises(AdmissionError, match="SO_PEERCRED"):
+        Admission(
+            "web.sock",
+            peer_auth="key",
+            pins=table,
+            address="/run/sbox-local/web.sock",
+            clock=CLOCK,
+        )
+    with pytest.raises(AdmissionError, match="clock"):
+        Admission("sbox.sock", peer_auth="key", pins=table, address=path)
+
+
+@pytest.mark.skipif(not hasattr(socket, "SO_PEERCRED"), reason="Linux sockets")
+def test_pa2_a_hello_trickled_a_byte_at_a_time_is_refused_at_one_frame_deadline() -> None:
+    """One absolute deadline for the whole hello: a byte every 0.1 s (inside any per-read
+    timeout) is refused once the frame deadline is over, never admitted 8 s later."""
+    core = ed25519.Ed25519PrivateKey.generate()
+    table = peerauth.PinTable({"core": peerauth.Pin("trader-vps", public_hex(core))}, 1)
+    path = "/run/trader-sbox/sbox.sock"
+    admission = Admission("sbox.sock", peer_auth="key", pins=table, address=path, clock=CLOCK)
+    deadline_ns = socket_policy("sbox.sock").frame_deadline_ms * 1_000_000
+    listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    address = "\0si5c-pa2-" + os.urandom(6).hex()
+    listener.bind(address)
+    listener.listen(1)
+    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    done = threading.Event()
+
+    def trickle() -> None:
+        client.connect(address)
+        nonce = client.recv(peerauth.NONCE_BYTES)
+        for byte in peerauth.hello(core.private_bytes_raw(), nonce, path, "core"):
+            if done.wait(0.1):
+                return
+            try:
+                client.send(bytes([byte]))
+            except OSError:
+                return
+
+    thread = threading.Thread(target=trickle)
+    thread.start()
+    raw, _ = listener.accept()
+    started = CLOCK.monotonic_ns()
+    try:
+        with pytest.raises(AdmissionError):
+            admission.accept(raw)
+        elapsed = CLOCK.monotonic_ns() - started
+    finally:
+        done.set()
+        thread.join(5)
+        client.close()
+        listener.close()
+    assert elapsed < deadline_ns + 500_000_000, elapsed  # 1 s, plus scheduling slack
+    assert admission.connection_count == 0
 
 
 def test_sictl_refuses_a_bad_signature_or_a_lower_seq() -> None:

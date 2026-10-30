@@ -11,11 +11,25 @@ from pathlib import Path
 
 import pytest
 
-from tests.safebox.gate.fakes import BOOT_A, FakeClock, own_id
-from trader_safebox import sbx, selftest
+from tests.safebox.gate.fakes import (
+    BOOT_A,
+    FakeClock,
+    RecordingDispatcher,
+    known_clocks,
+    limit_entry,
+    own_id,
+    reduce_close,
+)
+from tests.safebox.gate.test_server import peer, wait_until
+from tests.safebox.gate.test_verbs import LooseMove, replace
+from tests.safebox.gate.wirepeer import request_frame, write_frame
+from trader_safebox import sbx, selftest, venues, wire
+from trader_safebox.codes import GuardCode
+from trader_safebox.gate.clock import ExchangeClocks
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
 from trader_safebox.gate.server import ProtectError, UnreachableVenues
 from trader_safebox.ledger import Ledger, LedgerError, LedgerKind
+from trader_safebox.wire import GateEffect, Venue
 
 MINUTE = 60_000_000_000
 
@@ -160,6 +174,86 @@ def test_serve_composes_listens_after_protect_and_stops_clean() -> None:
     assert [fields for _, fields in ledger.rows(LedgerKind.SBOX_STOP)] == [{"clean": True}]
     ledger.close()
     assert (layout.state / "journal").is_dir()
+
+
+class ByReduceOnly:
+    """A guard (SI6 stand-in) admitting every order: reduce-only RISK_REDUCING, else increasing."""
+
+    def decide(
+        self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
+    ) -> tuple[GateEffect, GuardCode | None]:
+        del canonical
+        if request.params.get("reduceOnly") == "true":
+            return GateEffect.RISK_REDUCING, None
+        return GateEffect.RISK_INCREASING, None
+
+
+def latch_row(latch: GuardCode, clock: FakeClock) -> tuple[LedgerKind, dict[str, str | int]]:
+    """The ledger row a former run left for ``latch`` (restored at start, never re-asked)."""
+    if latch is GuardCode.HALT:
+        return LedgerKind.HALT, {"actor": "HUMAN", "peer": "portal", "verb": "halt"}
+    if latch is GuardCode.VENUE_STOPPED:
+        return LedgerKind.VENUE_STOP, {
+            "venue": "BINANCE", "actor": "HUMAN", "peer": "portal", "verb": "venue.stop",
+        }  # fmt: skip
+    return LedgerKind.SBOX_UNSTABLE, {"until_ns": clock.now_utc_ns() + 60 * MINUTE, "exits": 2}
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+@pytest.mark.parametrize("latch", [GuardCode.HALT, GuardCode.VENUE_STOPPED, GuardCode.LATCHED])
+def test_serve_puts_every_latch_before_gate_write_and_gate_replace_stop(
+    latch: GuardCode, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Core's risk-increasing gate.write and a loosening gate.replace_stop send zero bytes under
+    a latch of the ledger; a reduce-only close behind them on the same connection is sent."""
+    root = Path(tempfile.mkdtemp(prefix="si5-sbx-"))
+    (root / "state").mkdir()
+    (root / "run").mkdir()
+    layout = sbx.Layout(
+        state=root / "state",
+        local_run=root / "run",
+        gate_address="\0si5-peer-" + uuid.uuid4().hex,
+        root_address="\0si5-peer-" + uuid.uuid4().hex,
+    )
+    clock = FakeClock()
+    ledger = Ledger(layout.state / "sbox.db", clock=clock)
+    ledger.record(*latch_row(latch, clock))
+    ledger.close()
+
+    def synced(_clock: object, _probe: object) -> ExchangeClocks:
+        return known_clocks(clock)  # every offset known: only a latch can stop a send
+
+    monkeypatch.setattr(sbx, "ExchangeClocks", synced)
+    dispatcher = RecordingDispatcher()
+    seams = dataclasses.replace(
+        sbx.default_seams(), dispatcher=dispatcher, guard=ByReduceOnly(), move_guard=LooseMove()
+    )
+    stop = threading.Event()
+    codes: list[int] = []
+    runner = threading.Thread(
+        target=lambda: codes.append(
+            sbx.serve(layout, clock=clock, boot_id=BOOT_A, stop=stop, seams=seams)
+        )
+    )
+    runner.start()
+    close = reduce_close(own_id("cls", 1))
+    frames = (
+        write_frame(limit_entry())
+        + request_frame("gate.replace_stop", replace(own_id("stp", 2), own_id("stp", 1)))
+        + write_frame(close)
+    )
+    try:
+        assert wait_until((layout.local_run / "status.json").exists)
+        with peer(1001, layout.gate_address, frames):
+            assert wait_until(lambda: len(dispatcher.sent) > 0)
+    finally:
+        stop.set()
+        runner.join(10)
+    assert codes == [sbx.EXIT_OK]
+    sent = [(venue, request.query) for venue, request, _, _ in dispatcher.sent]
+    assert len(sent) == 1, sent  # the close only: zero bytes for the entry and the move
+    assert sent[0][0] is Venue.BINANCE
+    assert sent[0][1].startswith("newClientOrderId=" + close.client_id)
 
 
 class NoB2(UnreachableVenues):

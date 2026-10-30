@@ -68,6 +68,7 @@ from trader_safebox.gate.venueio import TlsContext, VenueIo
 from trader_safebox.gate.verbs import (
     GateRead,
     Halt,
+    LatchMoveGuard,
     MoveGuard,
     ReplaceStop,
     Status,
@@ -223,15 +224,17 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     pipeline: GateWrite,
     reads: GateRead,
     stops: Stops,
+    unstable: UnstableLatch,
     word: Callable[[], str],
     seams: Seams,
     ledger: Ledger,
     clock: Clock,
 ) -> dict[str, VerbHandler]:
+    move_guard = LatchMoveGuard(seams.move_guard, stops, unstable)  # a move skips LatchGuard
     table: dict[str, VerbHandler] = {
         "write.status": WriteStatus(journal),
         "gate.read": reads,
-        "gate.replace_stop": ReplaceStop(pipeline, seams.move_guard),
+        "gate.replace_stop": ReplaceStop(pipeline, move_guard),
         "halt": Halt(stops),
         "venue.stop": VenueStop(stops),
         "status": Status(stops, word),
@@ -290,6 +293,7 @@ def _run(
         pipeline=pipeline,
         reads=reads,
         stops=stops,
+        unstable=unstable,
         word=word,
         seams=seams,
         ledger=ledger,

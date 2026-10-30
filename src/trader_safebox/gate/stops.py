@@ -16,7 +16,9 @@ Owner document: .cache/si-design/PLAN.md 4.4 (the halt and venue.stop rows of sb
 - ``LatchGuard`` wraps the guard: a request the guard classifies RISK_INCREASING (admitted, or
   refused only for LIVE_OFF) is refused GUARD.HALT, GUARD.VENUE_STOPPED or GUARD.LATCHED (the
   SBOX_UNSTABLE latch, all venues, until its until_ns); risk-reducing requests pass untouched and
-  a categorical refusal of the guard keeps its own code.
+  a categorical refusal of the guard keeps its own code. ``latched`` is that one rule; gate/verbs.py
+  ``LatchMoveGuard`` applies it to the whole move of gate.replace_stop, whose steps never reach
+  the guard (G14 (6)), so a move that loosens a stop is refused by the same latches.
 All state is restored from the ledger at start (``Stops.load``), so a restart never forgets a
 HALT or a STOPPED venue.
 """
@@ -157,12 +159,26 @@ class LatchGuard:
         self, request: wire.WriteRequest, canonical: venues.CanonicalRequest
     ) -> tuple[GateEffect, GuardCode | None]:
         effect, code = self._inner.decide(request, canonical)
-        if effect is GateEffect.RISK_REDUCING or code not in (None, GuardCode.LIVE_OFF):
-            return effect, code
-        if self._stops.halted:
-            return effect, GuardCode.HALT
-        if self._stops.switch(request.venue) is VenueSwitchState.STOPPED:
-            return effect, GuardCode.VENUE_STOPPED
-        if self._unstable.active():
-            return effect, GuardCode.LATCHED
-        return effect, code
+        return effect, latched(effect, code, request.venue, self._stops, self._unstable)
+
+
+def latched(
+    effect: GateEffect,
+    code: GuardCode | None,
+    venue: Venue,
+    stops: Stops,
+    unstable: UnstableLatch,
+) -> GuardCode | None:
+    """The guard's code after HALT, the venue switch and SBOX_UNSTABLE (4.4, 4.5).
+
+    A RISK_REDUCING decision and a categorical refusal keep their code; anything else (admitted,
+    or refused only for LIVE_OFF) is refused by the first latch that is set."""
+    if effect is GateEffect.RISK_REDUCING or code not in (None, GuardCode.LIVE_OFF):
+        return code
+    if stops.halted:
+        return GuardCode.HALT
+    if stops.switch(venue) is VenueSwitchState.STOPPED:
+        return GuardCode.VENUE_STOPPED
+    if unstable.active():
+        return GuardCode.LATCHED
+    return code

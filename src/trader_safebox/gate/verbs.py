@@ -19,7 +19,9 @@ Every payload is a closed schema: exactly the named keys, of the named types.
   capped by G18's CORE lane; at most 4 reads in flight per peer; the answer is a GateOutcome.
 - gate.replace_stop {request_id, venue, cancel_client_id, new_stop}: new_stop is a gate.write
   request (its envelope inside). The ``MoveGuard`` decides the whole move once (G14 (6): until
-  SI6 the stub refuses every move it cannot prove, GUARD.LIVE_OFF); then sbox places new_stop
+  SI6 the stub refuses every move it cannot prove, GUARD.LIVE_OFF), behind ``LatchMoveGuard``:
+  a move it does not decide RISK_REDUCING is refused GUARD.HALT, GUARD.VENUE_STOPPED or
+  GUARD.LATCHED like any risk increase (stops.py ``latched``); then sbox places new_stop
   FIRST and cancels the old stop only after the placement is acknowledged (Kraken: sendStatus
   placed in sbox's own signed answer, else REPLACE_UNVERIFIED and nothing is cancelled). Both
   steps cost the BACKSTOP lane of G18 and run under one lock per (venue, symbol). The U8
@@ -58,6 +60,8 @@ from trader_safebox.gate.stops import (
     FORWARDED_HALT,
     FORWARDED_VENUE_STOP,
     Stops,
+    UnstableLatch,
+    latched,
 )
 from trader_safebox.gate.weight import WeightBook, WeightEvent
 from trader_safebox.guard.rules import Lane
@@ -313,6 +317,24 @@ class MoveGuard:
         """SI5's stub: no move can be proven to keep whole cover at S*_pos without SI6's view."""
         del new_stop, cancel_client_id
         return GateEffect.RISK_INCREASING, GuardCode.LIVE_OFF
+
+
+class LatchMoveGuard(MoveGuard):
+    """The move guard with HALT, the venue switch and SBOX_UNSTABLE in front (4.4, 4.5).
+
+    The steps of a move skip the gate's LatchGuard (the guard decided the whole move once), so
+    the latches apply here, to the venue of new_stop; a RISK_REDUCING move passes untouched."""
+
+    def __init__(self, inner: MoveGuard, stops: Stops, unstable: UnstableLatch) -> None:
+        self._inner = inner
+        self._stops = stops
+        self._unstable = unstable
+
+    def decide_move(
+        self, new_stop: wire.WriteRequest, cancel_client_id: str
+    ) -> tuple[GateEffect, GuardCode | None]:
+        effect, code = self._inner.decide_move(new_stop, cancel_client_id)
+        return effect, latched(effect, code, new_stop.venue, self._stops, self._unstable)
 
 
 def _kraken_placed(body: str) -> bool:

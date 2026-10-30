@@ -551,6 +551,7 @@ def test_retirement_failure_never_discards_actual_cancel_detach_or_close(
             retirer = Retirer(clock, fail=fail)
             runtime, channel, current, start = login_runtime(journal, clock, retirer)
             if event == "cancel":
+                await runtime._flush()
                 runtime.signin_cancel(P, start.session_id)
                 await runtime._flush()
                 frames = [channel.sent.get_nowait(), channel.sent.get_nowait()]

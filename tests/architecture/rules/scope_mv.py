@@ -99,7 +99,78 @@ MV_GRANTS: tuple[Grant, ...] = (
 )
 """The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
 added the six SCOPE-URL rows of the pinned API-management and help pages, task MV7 the three
-production origins of the Bybit read adapter (no restricted rule)."""
+production origins of the Bybit read adapter (no restricted rule); tasks MV17 and MV18 the exact
+rows of the two keyless trade faces (``_TRADE_FACE_ROWS``)."""
 
-PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
-"""The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail). Empty after task MV0."""
+_MV17 = f"{MV_PLAN} task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)"
+_MV18 = f"{MV_PLAN} task MV18 (the OKX trade face, its write table; P5 AMENDMENT 5)"
+_FACE_REASON = (
+    "the keyless VenueWrites face: every verb mints VenueLicence(v) first (NOT_SENT VENUE_LOCKED "
+    "without it) and sends one structured gate.write frame through the shared base core; no HTTP, "
+    "signing, credential or default authority"
+)
+_TABLE_REASON = (
+    "exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a "
+    "registry approval or a signing input: the SafeBox builds and signs the request itself"
+)
+_BYBIT_TABLE = "src/trader/adapters/bybit/trade_endpoints.py"
+_BYBIT_FACE = "src/trader/adapters/bybit/trade_face.py"
+_OKX_TABLE = "src/trader/adapters/okx/trade_endpoints.py"
+_OKX_FACE = "src/trader/adapters/okx/trade_face.py"
+_FACE_VERBS = ("submit_order", "cancel_order", "amend_order", "set_leverage", "set_margin_type")
+_TRADE_FACE_ROWS: tuple[Grant, ...] = (
+    Grant(_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'", _MV17, _TABLE_REASON),
+    *(
+        Grant(_BYBIT_TABLE, "SCOPE-STREAM", f"literal '{path}'", _MV17, _TABLE_REASON)
+        for path in (
+            "/v5/order/create",
+            "/v5/order/cancel",
+            "/v5/position/trading-stop",
+            "/v5/position/set-leverage",
+        )
+    ),
+    Grant(_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace", _MV17, _FACE_REASON),
+    *(Grant(_BYBIT_FACE, "SCOPE-TRADE", f"defines {v}", _MV17, _FACE_REASON) for v in _FACE_VERBS),
+    Grant(_OKX_TABLE, "SCOPE-STREAM", "literal 'POST'", _MV18, _TABLE_REASON),
+    *(
+        Grant(_OKX_TABLE, "SCOPE-STREAM", f"literal '{path}'", _MV18, _TABLE_REASON)
+        for path in (
+            "/api/v5/trade/order",
+            "/api/v5/trade/cancel-order",
+            "/api/v5/trade/order-algo",
+            "/api/v5/trade/cancel-algos",
+            "/api/v5/account/set-leverage",
+        )
+    ),
+    Grant(_OKX_FACE, "SCOPE-LATER", "class OkxTradeFace", _MV18, _FACE_REASON),
+    *(Grant(_OKX_FACE, "SCOPE-TRADE", f"defines {v}", _MV18, _FACE_REASON) for v in _FACE_VERBS),
+)
+MV_GRANTS += _TRADE_FACE_ROWS
+
+PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/create'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/cancel'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/trading-stop'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/set-leverage'"),
+    (_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines submit_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines cancel_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines amend_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines set_leverage"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-order'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order-algo'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-algos'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/account/set-leverage'"),
+    (_OKX_FACE, "SCOPE-LATER", "class OkxTradeFace"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines submit_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines cancel_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines amend_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines set_leverage"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+)
+"""The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail): empty after task MV0; the
+exact rows of the MV17 and MV18 trade faces, written out literally (not derived from the table)."""

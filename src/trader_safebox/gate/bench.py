@@ -294,6 +294,10 @@ def run(directory: Path, *, writes: int = WRITES, clock: Clock | None = None) ->
     times: list[float] = []
     core_end.settimeout(10)
     try:
+        # sbx's start self-test reads every venue's allow-list (selftest.py) before sbx settles
+        # its heap, so no write of sbox ever builds one; the bench's writes must not either.
+        for venue in Venue:
+            venues.table(venue)
         settle_heap()  # as sbx does once its composition is done
         with _Load(directory / "sbox.db") as load:
             for number in range(writes):

@@ -162,7 +162,7 @@ class VenueSwitches:
         if peer != WEB_PEER:
             raise SwitchPeerError("key.activate only through web.sock")
         record = self.record(venue)
-        if not first or record.reason is not SwitchReason.NOT_CONNECTED:
+        if first and record.reason is not SwitchReason.NOT_CONNECTED:
             return []
         return self._set(
             tx, venue, VenueSwitchState.STARTED, None, actor=ACTOR_CONNECT, verb="key.activate"

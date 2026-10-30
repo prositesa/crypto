@@ -47,7 +47,7 @@ def test_the_verifier_rows_are_the_plan_rows() -> None:
     [
         (None, RowsData(("MV-V-BY",))),
         (SoftwareData(), None),
-        (SoftwareData(False), RowsData(("MV-V-BY",))),
+        (SoftwareData(value=False), RowsData(("MV-V-BY",))),
         (SoftwareData(1), RowsData(("MV-V-BY",))),
         (SoftwareData("True"), RowsData(("MV-V-BY",))),
         (SoftwareData(RuntimeError("producer")), RowsData(("MV-V-BY",))),
@@ -66,16 +66,19 @@ def test_every_missing_or_wrong_producer_is_venue_locked(software: object, rows:
 
 def test_kraken_has_no_verifier_row_and_is_never_licensed() -> None:
     with pytest.raises(VenueLockedError):
-        mint(VenueLicensing(SoftwareData(), RowsData(tuple(VENUE_VERIFIER_ROWS.values()))), VenueId.KRAKEN)
+        mint(
+            VenueLicensing(SoftwareData(), RowsData(tuple(VENUE_VERIFIER_ROWS.values()))),
+            VenueId.KRAKEN,
+        )
 
 
 def test_the_row_is_not_read_while_the_lock_is_closed() -> None:
     class Never(RowsData):
-        async def verifier_rows(self, *, deadline_ns: int) -> tuple[str, ...] | None:
+        async def verifier_rows(self, *, deadline_ns: int) -> tuple[str, ...] | None:  # noqa: ARG002
             raise AssertionError("read while closed")
 
     with pytest.raises(VenueLockedError):
-        mint(VenueLicensing(SoftwareData(False), Never(None)))
+        mint(VenueLicensing(SoftwareData(value=False), Never(None)))
 
 
 def test_a_licence_cannot_be_constructed_outside_the_mint() -> None:
@@ -90,8 +93,10 @@ def test_only_the_licence_module_constructs_a_venue_licence() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
             if isinstance(node, ast.Call):
-                name = node.func.id if isinstance(node.func, ast.Name) else getattr(
-                    node.func, "attr", None
+                name = (
+                    node.func.id
+                    if isinstance(node.func, ast.Name)
+                    else getattr(node.func, "attr", None)
                 )
                 if name == "VenueLicence":
                     callers.append(path.relative_to(ROOT).as_posix())

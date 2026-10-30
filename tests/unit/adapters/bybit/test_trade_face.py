@@ -9,13 +9,13 @@ the recon tests, M17-2, M17-3, M17-4) each have a named killing test here.
 import asyncio
 from dataclasses import replace
 from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from tests.unit.adapters.gate_face_support import (
     BYBIT,
     DEADLINE,
-    RID,
     BandData,
     LoopbackVenue,
     Rig,
@@ -77,6 +77,9 @@ from trader_domain.venues import VenueId
 from trader_safebox.venues import table
 from trader_safebox.wire import Venue
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Coroutine
+
 type Native = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
 
 
@@ -92,7 +95,7 @@ def make(
 def send(data: Rig, operation: WriteOperation, request: Native) -> VenueResult[object]:
     face = data.face
     assert isinstance(face, BybitTradeFace)
-    verbs = {
+    verbs: dict[WriteOperation, Callable[..., Coroutine[Any, Any, VenueResult[Any]]]] = {
         WriteOperation.ORDER_NEW: face.submit_order,
         WriteOperation.ALGO_NEW: face.submit_algo,
         WriteOperation.ORDER_CANCEL: face.cancel_order,
@@ -102,7 +105,7 @@ def send(data: Rig, operation: WriteOperation, request: Native) -> VenueResult[o
         WriteOperation.MARGIN_TYPE: face.set_margin_type,
     }
     verb = verbs[operation]
-    return asyncio.run(verb(data.token, request, deadline_ns=DEADLINE))  # type: ignore[arg-type]
+    return asyncio.run(verb(data.token, request, deadline_ns=DEADLINE))
 
 
 def test_an_entry_is_limit_ioc_with_cancel_taker_and_is_only_acknowledged() -> None:
@@ -166,7 +169,6 @@ def test_mv_m45_an_acknowledgement_is_accepted_pending_never_filled() -> None:
     )
     after, _ = apply_evidence(record, evidence)
     assert after.state is OrderState.ACCEPTED_PENDING
-    assert after.state is not OrderState.FILLED
 
 
 def test_a_reduce_market_is_reduce_only_with_cancel_maker_and_no_price() -> None:
@@ -303,7 +305,9 @@ def test_m17_4_every_create_carries_its_smp_type() -> None:
         protect(BYBIT, AlgoType.TAKE_PROFIT_MARKET),
     ):
         operation = (
-            WriteOperation.ALGO_NEW if isinstance(request, AlgoRequest) else WriteOperation.ORDER_NEW
+            WriteOperation.ALGO_NEW
+            if isinstance(request, AlgoRequest)
+            else WriteOperation.ORDER_NEW
         )
         wire = frame_for(BYBIT, operation, request)
         assert wire.params["smpType"] in {"CancelTaker", "CancelMaker"}
@@ -315,7 +319,7 @@ def test_m17_4_every_create_carries_its_smp_type() -> None:
 )
 def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
     """MV17 acceptance: every write is NOT_SENT without VenueLicence(BYBIT), before any I/O."""
-    request: Native = {
+    requests: dict[WriteOperation, Native] = {
         WriteOperation.ORDER_NEW: entry(BYBIT),
         WriteOperation.ALGO_NEW: protect(BYBIT),
         WriteOperation.ORDER_CANCEL: cancel(BYBIT, OrderStore.ORDER),
@@ -332,7 +336,8 @@ def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOpera
         ),
         WriteOperation.LEVERAGE: leverage(BYBIT, 5)[0],
         WriteOperation.MARGIN_TYPE: leverage(BYBIT, 5)[0],
-    }[operation]
+    }
+    request = requests[operation]
     for licence in (
         None,
         VenueLicensing(None, None),
@@ -361,10 +366,16 @@ def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOpera
         ),
         ("increasing_reduce_only", entry(BYBIT, reduce_only=True)),
         ("maker_stp_on_entry", entry(BYBIT, stp=StpMode.EXPIRE_MAKER)),
-        ("close_position_stop", protect(BYBIT, close_position=True, quantity=None, reduce_only=False)),
+        (
+            "close_position_stop",
+            protect(BYBIT, close_position=True, quantity=None, reduce_only=False),
+        ),
         ("limit_stop", protect(BYBIT, AlgoType.STOP, limit_price=Decimal(89), tif=Tif.GTC)),
         ("contract_price_trigger", protect(BYBIT, working_type=WorkingType.CONTRACT_PRICE)),
-        ("trailing_without_activation", protect(BYBIT, AlgoType.TRAILING_STOP_MARKET, activation_price=None)),
+        (
+            "trailing_without_activation",
+            protect(BYBIT, AlgoType.TRAILING_STOP_MARKET, activation_price=None),
+        ),
     ],
 )
 def test_a_shape_the_gate_or_plan_refuses_is_refused_before_rpc(
@@ -405,7 +416,7 @@ def test_an_entry_outside_or_without_the_price_band_is_not_sent(
     data = make(WriteOperation.ORDER_NEW, request)
     data.bands.value = band
     if band is None:
-        data.face._core._bands = None  # type: ignore[attr-defined]  # noqa: SLF001
+        data.face._core._bands = None  # type: ignore[attr-defined]
     result = send(data, WriteOperation.ORDER_NEW, request)
     assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
     assert data.gate.calls == []
@@ -472,7 +483,7 @@ def _classes() -> list[tuple[int, OutcomeClass]]:
 
 @pytest.mark.parametrize(("code", "expected"), _classes())
 def test_the_write_outcome_table(code: int, expected: OutcomeClass) -> None:
-    body = '{"retCode":%d,"retMsg":"x","result":{}}' % code
+    body = f'{{"retCode":{code},"retMsg":"x","result":{{}}}}'
     outcome = classify_bybit_write(WriteOperation.ORDER_NEW, 200, body)
     assert outcome.outcome_class is expected
     assert outcome.exchange_code == code
@@ -489,7 +500,7 @@ def test_the_table_groups_are_disjoint_and_name_the_plan_codes() -> None:
         WRITE_NOOP_CODES,
     ]
     assert sum(len(group) for group in groups) == len(frozenset().union(*groups))
-    assert WRITE_NOOP_CODES == {110025, 110026, 110043}
+    assert {110025, 110026, 110043} == WRITE_NOOP_CODES
     assert 110079 in WRITE_INDETERMINATE_CODES
 
 
@@ -528,10 +539,9 @@ def test_a_gate_refusal_and_a_foreign_reply_keep_the_typed_l0_classes() -> None:
         reply = await original(wire, deadline_ns=deadline_ns)  # type: ignore[arg-type]
         return replace(reply, request_id="FOREIGN")
 
-    gate.write = foreign  # type: ignore[method-assign]
+    gate.write = foreign  # type: ignore[method-assign,assignment]
     result = send(data, WriteOperation.ORDER_NEW, request)
     assert result.outcome.outcome_class is OutcomeClass.INDETERMINATE
-    assert RID != "FOREIGN"
 
 
 def test_the_write_lanes_reserve_half_of_create_for_reduce_only_writes() -> None:
@@ -539,15 +549,15 @@ def test_the_write_lanes_reserve_half_of_create_for_reduce_only_writes() -> None
     lanes = UidWriteLanes(clock, WRITE_LANES)
     create = WRITE_TABLE[0]
 
-    async def take(reducing: bool) -> bool:
+    async def take(*, reducing: bool) -> bool:
         return await lanes.acquire(create, reducing=reducing, deadline_ns=DEADLINE)
 
-    entries = [asyncio.run(take(False)) for _ in range(6)]
+    entries = [asyncio.run(take(reducing=False)) for _ in range(6)]
     assert entries == [True] * 5 + [False]
-    reduces = [asyncio.run(take(True)) for _ in range(6)]
+    reduces = [asyncio.run(take(reducing=True)) for _ in range(6)]
     assert reduces == [True] * 5 + [False]
     clock.advance_ns(1_000_000_001)
-    assert asyncio.run(take(False)) is True
+    assert asyncio.run(take(reducing=False)) is True
 
 
 def test_the_effect_binding_refuses_a_reducing_envelope_on_an_entry() -> None:

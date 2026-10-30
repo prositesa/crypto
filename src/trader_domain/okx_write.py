@@ -30,7 +30,6 @@ from decimal import ROUND_DOWN, Decimal
 from typing import Final
 
 from trader_domain.contract_family import ContractVenue
-
 from trader_domain.guard_wire import GateEnvelope, WriteRequest
 from trader_domain.linear_write import (
     NativeRequest,
@@ -223,7 +222,7 @@ def build_params(
     raise WriteBuildError("TRADE_OPERATION_NOT_BUILT")
 
 
-def build_write_request(  # noqa: PLR0913 - every frame input explicit
+def build_write_request(
     operation: WriteOperation,
     request: NativeRequest,
     *,

@@ -40,7 +40,6 @@ from trader.adapters.base.sbox_client import (
 )
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractVenue
-
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.guard_wire import (
     GateEffect,
@@ -184,7 +183,7 @@ class VenueCodec:
     latch: LatchRule
 
 
-def write_result(  # noqa: PLR0913 - the fields of one classified answer, explicit
+def write_result(
     kind: OutcomeClass,
     rule: str,
     segment: ContractVenue,
@@ -405,8 +404,10 @@ class GateFaceCore:
         if not isinstance(request, OrderRequest) or request.order_type is not OrderType.LIMIT:
             return
         price = request.price
-        band = None if self._bands is None else await self._bands.band(
-            request.key, deadline_ns=deadline_ns
+        band = (
+            None
+            if self._bands is None
+            else await self._bands.band(request.key, deadline_ns=deadline_ns)
         )
         if price is None or not _inside(band, request.side, price):
             raise GateFaceRefusedError("TRADE_PRICE_OUTSIDE_BAND")

@@ -102,7 +102,9 @@ added the six SCOPE-URL rows of the pinned API-management and help pages, task M
 production origins of the Bybit read adapter (no restricted rule); tasks MV17 and MV18 the exact
 rows of the two keyless trade faces (``_TRADE_FACE_ROWS``)."""
 
-_MV17 = f"{MV_PLAN} task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)"
+_MV17 = (
+    f"{MV_PLAN} task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)"
+)
 _MV18 = f"{MV_PLAN} task MV18 (the OKX trade face, its write table; P5 AMENDMENT 5)"
 _FACE_REASON = (
     "the keyless VenueWrites face: every verb mints VenueLicence(v) first (NOT_SENT VENUE_LOCKED "
@@ -115,6 +117,12 @@ _TABLE_REASON = (
 )
 _BYBIT_TABLE = "src/trader/adapters/bybit/trade_endpoints.py"
 _BYBIT_FACE = "src/trader/adapters/bybit/trade_face.py"
+_BYBIT_RECON = "src/trader/adapters/bybit/recon_reads.py"
+_RECON_REASON = (
+    "an exact signed READ path of the Bybit recon (DOC v5); the K5 rule catches v5/order/* and "
+    "the write tables share that prefix, so each read gets its own row; sent only as gate.read "
+    "(GET under a listed SafeBox prefix), never written"
+)
 _OKX_TABLE = "src/trader/adapters/okx/trade_endpoints.py"
 _OKX_FACE = "src/trader/adapters/okx/trade_face.py"
 _FACE_VERBS = ("submit_order", "cancel_order", "amend_order", "set_leverage", "set_margin_type")
@@ -128,6 +136,10 @@ _TRADE_FACE_ROWS: tuple[Grant, ...] = (
             "/v5/position/trading-stop",
             "/v5/position/set-leverage",
         )
+    ),
+    *(
+        Grant(_BYBIT_RECON, "SCOPE-STREAM", f"literal '{path}'", _MV17, _RECON_REASON)
+        for path in ("/v5/order/realtime", "/v5/order/history", "/v5/execution/list")
     ),
     Grant(_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace", _MV17, _FACE_REASON),
     *(Grant(_BYBIT_FACE, "SCOPE-TRADE", f"defines {v}", _MV17, _FACE_REASON) for v in _FACE_VERBS),
@@ -153,6 +165,9 @@ PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/cancel'"),
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/trading-stop'"),
     (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/set-leverage'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/order/history'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/execution/list'"),
     (_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace"),
     (_BYBIT_FACE, "SCOPE-TRADE", "defines submit_order"),
     (_BYBIT_FACE, "SCOPE-TRADE", "defines cancel_order"),
@@ -183,6 +198,6 @@ def pinned_mv_stream_grants() -> tuple[Grant, ...]:
     pinned = [row for row in PINNED_MV_RESTRICTED if row[1] == "SCOPE-STREAM"]
     if [(grant.path, grant.rule, grant.detail) for grant in rows] != pinned:
         raise AssertionError("the MV17/MV18 stream rows differ from their pins")
-    if any(not grant.path.endswith("/trade_endpoints.py") for grant in rows):
-        raise AssertionError("an MV stream row outside a write table")
+    if any(not grant.path.endswith(("/trade_endpoints.py", "/recon_reads.py")) for grant in rows):
+        raise AssertionError("an MV stream row outside a write table or the recon reads")
     return rows

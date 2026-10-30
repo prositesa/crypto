@@ -29,7 +29,6 @@ from decimal import ROUND_DOWN, Decimal
 from typing import Final
 
 from trader_domain.contract_family import ContractVenue
-
 from trader_domain.exec_ids import ClientIdRole
 from trader_domain.guard_wire import GateEnvelope, WriteRequest
 from trader_domain.linear_write import (
@@ -79,7 +78,8 @@ _TRAILING_ROLE: Final = ClientIdRole.TRL.value
 _ROLE_LENGTH: Final = 3
 _PERCENT: Final = Decimal(100)
 TRAILING_CANCEL: Final = "0"
-"""trading-stop ``trailingStop`` "0" removes the position's trailing stop (DOC; allow-list extra)."""
+"""trading-stop ``trailingStop`` "0" removes the position's trailing stop (DOC; allow-list
+extra)."""
 
 
 def _role(client_id: str | None) -> str | None:
@@ -242,10 +242,7 @@ def build_write_request(
     """The gate.write frame of one Bybit write (TX1 storage and the face both call this)."""
     proposed = native(request, request_kind(operation))
     require_segment(proposed, SEGMENT)
-    if (
-        isinstance(proposed, (OrderRequest, AlgoRequest))
-        and proposed.envelope != envelope
-    ):
+    if isinstance(proposed, (OrderRequest, AlgoRequest)) and proposed.envelope != envelope:
         raise WriteBuildError("TRADE_ENVELOPE_BINDING_REFUSED")
     endpoint_id = endpoint_for(operation, proposed)
     params = build_params(operation, proposed, envelope, endpoint_id)

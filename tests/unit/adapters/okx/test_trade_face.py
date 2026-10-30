@@ -7,6 +7,7 @@ M18-4; M18-2 is in the recon tests) each have a named killing test here.
 import asyncio
 from dataclasses import replace
 from decimal import Decimal
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -42,7 +43,7 @@ from trader_domain.exec_ids import ClientIdRole
 from trader_domain.guard_wire import GateEnvelope
 from trader_domain.linear_write import WriteBuildError
 from trader_domain.okx_write import contracts_from_base
-from trader_domain.outcomes import OutcomeClass
+from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
@@ -61,6 +62,9 @@ from trader_domain.venues import VenueId
 from trader_safebox.venues import table
 from trader_safebox.wire import Venue
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Coroutine
+
 type Native = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
 
 
@@ -76,7 +80,7 @@ def make(
 def send(data: Rig, operation: WriteOperation, request: Native) -> VenueResult[object]:
     face = data.face
     assert isinstance(face, OkxTradeFace)
-    verbs = {
+    verbs: dict[WriteOperation, Callable[..., Coroutine[Any, Any, VenueResult[Any]]]] = {
         WriteOperation.ORDER_NEW: face.submit_order,
         WriteOperation.ALGO_NEW: face.submit_algo,
         WriteOperation.ORDER_CANCEL: face.cancel_order,
@@ -85,7 +89,7 @@ def send(data: Rig, operation: WriteOperation, request: Native) -> VenueResult[o
         WriteOperation.LEVERAGE: face.set_leverage,
         WriteOperation.MARGIN_TYPE: face.set_margin_type,
     }
-    return asyncio.run(verbs[operation](data.token, request, deadline_ns=DEADLINE))  # type: ignore[arg-type,operator]
+    return asyncio.run(verbs[operation](data.token, request, deadline_ns=DEADLINE))
 
 
 def test_an_entry_is_ioc_isolated_tagged_with_cancel_taker_and_exp_time() -> None:
@@ -252,7 +256,7 @@ def test_set_leverage_is_isolated() -> None:
 @pytest.mark.parametrize("operation", list(WriteOperation))
 def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOperation) -> None:
     """MV18 acceptance: every write is NOT_SENT without VenueLicence(OKX)."""
-    request = {
+    requests: dict[WriteOperation, Native] = {
         WriteOperation.ORDER_NEW: entry(OKX),
         WriteOperation.ALGO_NEW: protect(OKX),
         WriteOperation.ORDER_CANCEL: cancel(OKX, OrderStore.ORDER),
@@ -260,10 +264,11 @@ def test_every_write_is_not_sent_without_the_venue_licence(operation: WriteOpera
         WriteOperation.ORDER_AMEND: cancel(OKX, OrderStore.ORDER),
         WriteOperation.LEVERAGE: leverage(OKX, 5)[0],
         WriteOperation.MARGIN_TYPE: leverage(OKX, 5)[0],
-    }[operation]
+    }
+    request = requests[operation]
     for licence in (None, licensing(VenueId.BYBIT), licensing(VenueId.OKX, software=False)):
         data = make(operation, request, licence=licence)
-        result = send(data, operation, request)  # type: ignore[arg-type]
+        result = send(data, operation, request)
         assert result.outcome.outcome_class is OutcomeClass.NOT_SENT
         assert result.outcome.rule == "write:venue_locked"
         assert data.gate.calls == []
@@ -298,6 +303,7 @@ def test_an_auth_or_clock_code_halts_every_later_write(code: int) -> None:
     data = make(WriteOperation.ORDER_NEW, request, answer=okx_answer("1", str(code)))
     first = send(data, WriteOperation.ORDER_NEW, request)
     assert first.outcome.outcome_class is OutcomeClass.AUTH_OR_CLOCK
+    assert isinstance(first.outcome, ClassifiedWriteOutcome)
     assert first.outcome.needs_clock_resync is (code == 50102)
     data.gate.answer = okx_answer()
     later = send(data, WriteOperation.ORDER_NEW, request)
@@ -316,11 +322,11 @@ def _classes() -> list[tuple[int, OutcomeClass]]:
 
 @pytest.mark.parametrize(("code", "expected"), _classes())
 def test_the_item_s_code_decides_a_failed_single_order(code: int, expected: OutcomeClass) -> None:
-    body = '{"code":"1","msg":"","data":[{"clOrdId":"x","sCode":"%d","sMsg":""}]}' % code
+    body = f'{{"code":"1","msg":"","data":[{{"clOrdId":"x","sCode":"{code}","sMsg":""}}]}}'
     outcome = classify_okx_write(WriteOperation.ORDER_NEW, 200, body)
     assert outcome.outcome_class is expected
     assert outcome.exchange_code == code
-    top = '{"code":"%d","msg":"","data":[]}' % code
+    top = f'{{"code":"{code}","msg":"","data":[]}}'
     assert classify_okx_write(WriteOperation.ORDER_NEW, 200, top).outcome_class is expected
 
 
@@ -343,7 +349,11 @@ def test_the_okx_groups_are_disjoint() -> None:
         (200, '{"code":"0","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.ACCEPTED),
         (200, '{"code":"0","msg":"","data":[{"lever":"5"}]}', OutcomeClass.ACCEPTED),
         (200, '{"code":"0","msg":"","data":[{"sCode":"51000"}]}', OutcomeClass.INDETERMINATE),
-        (200, '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}', OutcomeClass.INDETERMINATE),
+        (
+            200,
+            '{"code":"0","msg":"","data":[{"sCode":"0"},{"sCode":"0"}]}',
+            OutcomeClass.INDETERMINATE,
+        ),
         (200, '{"code":"1","msg":"","data":[]}', OutcomeClass.INDETERMINATE),
         (200, '{"code":"1","msg":"","data":[{"sCode":"0"}]}', OutcomeClass.INDETERMINATE),
         (200, '{"code":0,"msg":"","data":[]}', OutcomeClass.INDETERMINATE),

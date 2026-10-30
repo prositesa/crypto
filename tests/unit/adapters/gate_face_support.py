@@ -1,7 +1,7 @@
 """MV17/MV18 test rig: DATA ports and a loopback fake venue behind the gate seam.
 
 ``LoopbackVenue`` stands where sbox.sock stands. Every frame the face sends goes through the REAL
-SafeBox allow-list builder (``trader_safebox.venues.build``: the row's ParamSchema, rules and roles);
+SafeBox allow-list builder (``trader_safebox.venues.build``: the row ParamSchema, rules, roles);
 a frame it refuses is answered REFUSED ALLOWLIST (categorical), as the gate would. An accepted frame
 is answered as the venue answers a write (Bybit retCode / OKX code + sCode) and kept in the fake's
 order book by its client id, so the recon tests can read it back. These are synthetic DATA
@@ -112,7 +112,7 @@ def entry(segment: ContractVenue, **changes: object) -> OrderRequest:
         "side": OrderSide.BUY,
         "order_type": OrderType.LIMIT,
         "quantity": Decimal("0.125"),
-        "price": Decimal("100"),
+        "price": Decimal(100),
         "tif": Tif.IOC,
         "stp": StpMode.EXPIRE_TAKER,
         "resp_type": RespType.RESULT,
@@ -158,7 +158,7 @@ def protect(
         "envelope": envelope(GateEffect.RISK_REDUCING, segment),
         "algo_type": algo_type,
         "quantity": Decimal("0.125"),
-        "trigger_price": None if trailing else Decimal("90"),
+        "trigger_price": None if trailing else Decimal(90),
         "limit_price": None,
         "tif": None,
         "good_till_date_ms": None,
@@ -290,7 +290,9 @@ class LanesData:
 
 class BandData:
     def __init__(self, band: PriceBand | None = None) -> None:
-        self.value = band if band is not None else PriceBand(Decimal(50), Decimal(150))
+        self.value: PriceBand | None = (
+            band if band is not None else PriceBand(Decimal(50), Decimal(150))
+        )
 
     async def band(self, value: InstrumentKey, *, deadline_ns: int) -> PriceBand | None:
         assert deadline_ns > 0
@@ -402,7 +404,7 @@ def rig(  # noqa: PLR0913 - a test rig with explicit overrides
     given: GateEnvelope | None = None,
     *,
     answer: Answer | None = None,
-    licence: VenueLicensing | None | str = "open",
+    licence: VenueLicensing | str | None = "open",
 ) -> Rig:
     venue = venue_of(segment)
     clock = ManualClock(0)

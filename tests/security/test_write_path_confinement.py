@@ -140,6 +140,27 @@ PLAN_4_4_ROWS = frozenset(
     }
 )
 TRADE_ENDPOINTS = "src/trader/adapters/binance/trade_endpoints.py"
+# .cache/mv-design/PLAN.md MV17 and MV18, exact: the Bybit and OKX keyless write tables (each row
+# is a WRITE row of that venue's SafeBox allow-list; no mode, asset, account, batch or cancel-all).
+BYBIT_TRADE_ENDPOINTS = "src/trader/adapters/bybit/trade_endpoints.py"
+OKX_TRADE_ENDPOINTS = "src/trader/adapters/okx/trade_endpoints.py"
+MV17_ROWS = (
+    ("BY-ORDER-CREATE", "POST", "/v5/order/create"),
+    ("BY-ORDER-CREATE", "POST", "/v5/order/create"),
+    ("BY-TRADING-STOP", "POST", "/v5/position/trading-stop"),
+    ("BY-ORDER-CANCEL", "POST", "/v5/order/cancel"),
+    ("BY-ORDER-CANCEL", "POST", "/v5/order/cancel"),
+    ("BY-TRADING-STOP", "POST", "/v5/position/trading-stop"),
+    ("BY-SET-LEVERAGE", "POST", "/v5/position/set-leverage"),
+)
+MV18_ROWS = (
+    ("OK-ORDER", "POST", "/api/v5/trade/order"),
+    ("OK-CANCEL", "POST", "/api/v5/trade/cancel-order"),
+    ("OK-ALGO", "POST", "/api/v5/trade/order-algo"),
+    ("OK-CANCEL-ALGOS", "POST", "/api/v5/trade/cancel-algos"),
+    ("OK-SET-LEVERAGE", "POST", "/api/v5/account/set-leverage"),
+)
+MV_TABLES = {BYBIT_TRADE_ENDPOINTS: MV17_ROWS, OKX_TRADE_ENDPOINTS: MV18_ROWS}
 
 
 def _source_tables() -> dict[str, tuple[tuple[str | None, str, str], ...]]:
@@ -156,7 +177,9 @@ def test_the_core_write_builder_table_equals_exactly_the_plan_4_4_rows() -> None
     """PLAN 4.1(d). This replaces E0's empty-before-E8 pin; its original RED on PR20 (the E8
     WriteRow table, review 2026-10-29) is kept in the review evidence."""
     tables = {label: rows for label, rows in _source_tables().items() if rows}
-    assert set(tables) == {TRADE_ENDPOINTS}
+    assert set(tables) == {TRADE_ENDPOINTS, *MV_TABLES}
+    for label, expected in MV_TABLES.items():
+        assert tables[label] == expected
     rows = tables[TRADE_ENDPOINTS]
     assert len(rows) == len(PLAN_4_4_ROWS)
     assert set(rows) == PLAN_4_4_ROWS
@@ -360,16 +383,25 @@ def test_every_gate_allow_list_file_is_checked_and_core_builders_are_subsets() -
         for path in python_files("src/trader")
         for pair in core_builder_pairs(parse_source(path.read_bytes(), label_of(path)))
     )
-    # Not vacuous: the 14 PLAN 4.4 rows are 14 distinct (method, path) pairs.
-    assert builders == {(method, path) for _id, method, path in PLAN_4_4_ROWS}
-    assert len(builders) == len(PLAN_4_4_ROWS)
+    # Not vacuous: the 14 PLAN 4.4 rows are 14 distinct (method, path) pairs; MV17 and MV18 add
+    # their 4 and 5 distinct pairs.
+    mv_pairs = {(method, path) for rows in MV_TABLES.values() for _id, method, path in rows}
+    assert builders == {(method, path) for _id, method, path in PLAN_4_4_ROWS} | mv_pairs
+    assert len(builders) == len(PLAN_4_4_ROWS) + 4 + 5
     assert builders <= approved
-    # Row identity too: each builder row names a WRITE row of the gate, same method and path.
-    binance = json.loads((directory / "binance.json").read_text(encoding="utf-8"))
-    gate_rows = {row["id"]: (row["kind"], row["method"], row["path"]) for row in binance["rows"]}
-    for endpoint_id, method, path in _source_tables()[TRADE_ENDPOINTS]:
-        assert endpoint_id is not None
-        assert gate_rows[endpoint_id] == ("WRITE", method, path)
+    # Row identity too: each builder row names a WRITE row of its venue's gate, same method/path.
+    for label, venue_file in (
+        (TRADE_ENDPOINTS, "binance.json"),
+        (BYBIT_TRADE_ENDPOINTS, "bybit.json"),
+        (OKX_TRADE_ENDPOINTS, "okx.json"),
+    ):
+        document = json.loads((directory / venue_file).read_text(encoding="utf-8"))
+        gate_rows = {
+            row["id"]: (row["kind"], row["method"], row["path"]) for row in document["rows"]
+        }
+        for endpoint_id, method, path in _source_tables()[label]:
+            assert endpoint_id is not None
+            assert gate_rows[endpoint_id] == ("WRITE", method, path)
 
 
 @pytest.mark.parametrize(

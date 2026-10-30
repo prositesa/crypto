@@ -1,7 +1,8 @@
 """MV17: the per-UID write lanes of one venue account, with a share reserved for reducing writes.
 
 Owner document: .cache/mv-design/PLAN.md task MV17 ("Budget lanes per UID (DOC rate-limit):
-    create, amend and cancel 10/s each; 50% is reserved for reduce-only and cancels; settings 10/s").
+    create, amend and cancel 10/s each; 50% is reserved for reduce-only and cancels; settings
+    10/s").
 Filled in: multi-venue task MV17.
 
 Each lane counts the writes admitted in the last window (a sliding window over the injected
@@ -64,7 +65,6 @@ class UidWriteLanes:
         now = self._clock.monotonic_ns()
         if (
             spec is None
-            or type(reducing) is not bool
             or type(now) is not int
             or now < self._last
             or type(deadline_ns) is not int

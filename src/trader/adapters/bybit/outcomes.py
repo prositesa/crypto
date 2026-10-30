@@ -286,7 +286,7 @@ def classify_bybit_write(
         )
     if HTTP_SERVER_ERROR_FIRST <= http_status <= HTTP_SERVER_ERROR_LAST:
         return unknown_write(_SEGMENT, http_status)
-    code = _ret_code(body) if isinstance(body, str) else None
+    code = _ret_code(body)
     if code is None or http_status != HTTP_OK:
         return unknown_write(_SEGMENT, http_status)
     return _write_code(operation, http_status, code)
@@ -303,13 +303,6 @@ def bybit_write_latch(outcome: ClassifiedWriteOutcome) -> Latch | None:
 
 __all__ = [
     "HTTP_IP_BAN",
-    "WRITE_CONFLICT_CODES",
-    "WRITE_HALT_CODES",
-    "WRITE_INDETERMINATE_CODES",
-    "WRITE_NOOP_CODES",
-    "WRITE_REJECTED_CODES",
-    "bybit_write_latch",
-    "classify_bybit_write",
     "REGION_CODES",
     "RET_CODES",
     "RET_CODE_OK",
@@ -318,9 +311,16 @@ __all__ = [
     "RULE_OK",
     "RULE_THROTTLED",
     "RULE_UNKNOWN_CODE",
+    "WRITE_CONFLICT_CODES",
+    "WRITE_HALT_CODES",
+    "WRITE_INDETERMINATE_CODES",
+    "WRITE_NOOP_CODES",
+    "WRITE_REJECTED_CODES",
     "CodeRow",
     "CodeSource",
     "ErrorKind",
+    "bybit_write_latch",
     "classify_bybit_read",
+    "classify_bybit_write",
     "code_row",
 ]

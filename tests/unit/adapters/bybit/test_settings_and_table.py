@@ -200,6 +200,9 @@ _MV17_ROWS = [
     (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/order/cancel'"),
     (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/position/trading-stop'"),
     (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/position/set-leverage'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/order/history'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/execution/list'"),
     (_FACE_LABEL, "SCOPE-LATER", "class BybitTradeFace"),
     (_FACE_LABEL, "SCOPE-TRADE", "defines submit_order"),
     (_FACE_LABEL, "SCOPE-TRADE", "defines cancel_order"),
@@ -217,7 +220,8 @@ def test_the_only_scope_findings_of_the_package_are_the_origins_and_the_mv17_fac
     findings = []
     for path in python_files("src/trader/adapters/bybit"):
         findings += scan_scope_law(parse_source(path.read_bytes(), label_of(path)), label_of(path))
-    assert sorted((finding.path, finding.rule, finding.detail) for finding in findings) == sorted(
+    # One row per distinct finding: a table literal (POST, a shared path) occurs on several rows.
+    assert sorted({(finding.path, finding.rule, finding.detail) for finding in findings}) == sorted(
         [
             (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bybit.com'"),
             (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bytick.com'"),

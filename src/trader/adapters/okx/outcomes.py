@@ -116,7 +116,7 @@ def _by_code(status: int, code: int) -> ClassifiedWriteOutcome:
     return write_result(OutcomeClass.INDETERMINATE, "write:indeterminate", _SEGMENT, status, code)
 
 
-def classify_okx_write(
+def classify_okx_write(  # noqa: PLR0911 - one return per row of the MV18 decision order
     operation: WriteOperation, http_status: int, body: str
 ) -> ClassifiedWriteOutcome:
     """Classify one SENT OKX write answer (the MV18 table, per-item sCode for orders).

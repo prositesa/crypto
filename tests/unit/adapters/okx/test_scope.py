@@ -7,7 +7,6 @@ from tests.architecture.rules.scope import scan_scope_law
 from tests.architecture.rules.sources import label_of, parse_source, python_files
 from tests.unit.adapters.okx.support import DATA
 
-
 _TABLE = "src/trader/adapters/okx/trade_endpoints.py"
 _FACE = "src/trader/adapters/okx/trade_face.py"
 
@@ -20,9 +19,14 @@ def test_okx_package_has_only_the_two_origins_and_the_mv18_face_findings() -> No
             parse_source(path.read_bytes(), label_of(path)), label_of(path)
         )
     ]
-    assert sorted((item.path, item.rule, item.detail) for item in findings) == sorted(
+    # One row per distinct finding: the table literal POST occurs on every row.
+    assert sorted({(item.path, item.rule, item.detail) for item in findings}) == sorted(
         [
-            ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'https://openapi.okx.com'"),
+            (
+                "src/trader/adapters/okx/settings.py",
+                "SCOPE-URL",
+                "literal 'https://openapi.okx.com'",
+            ),
             ("src/trader/adapters/okx/settings.py", "SCOPE-URL", "literal 'wss://ws.okx.com:443'"),
             (_TABLE, "SCOPE-STREAM", "literal 'POST'"),
             (_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order'"),

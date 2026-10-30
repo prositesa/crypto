@@ -114,6 +114,10 @@ def _scalar(value: object) -> object:
 
 def _plain(value: object, depth: int) -> object:
     """``value`` as plain JSON-ready Python (dict, list, str, int, bool, None), checked."""
+    if value is None or type(value) is bool or type(value) is int:
+        return value
+    if type(value) is str:
+        return _text(value)
     if isinstance(value, Mapping):
         if depth >= MAX_NESTING:
             raise CanonicalJsonError(f"nested deeper than {MAX_NESTING} levels")

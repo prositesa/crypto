@@ -278,12 +278,23 @@ ARM64_SPOT_TESTS: Final = (
     "tests/safebox/sign/test_wsauth.py",
     "tests/safebox/vault/test_atomic_batch.py",
     "tests/safebox/vault/test_intake.py",
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_risk_publication.py",
+    "tests/unit/execution/test_native_tx1.py",
+    "tests/unit/execution/test_native_oms_outcome.py",
+    "tests/unit/execution/test_dispatch_runtime.py",
+    "tests/unit/transport/test_sbox_client.py",
+    "tests/unit/adapters/binance/test_trade_face.py",
 )
 
 # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------
 # A whole leg took 3093-3365 s on its own (gates P4-R11-B2/B3) and was killed at 3600 s when other
-# slots were busy (P4-R11 run-0001, 2026-10-23), so the budget is twice that.
-PYTEST_TIMEOUT_S: Final = 7200
+# slots were busy (P4-R11 run-0001, 2026-10-23). With the Phase 5 suite both legs reached 86 % at
+# 7200 s beside another gate (PR20-foundation-90ab47820 run-0001, 2026-10-30), so the budget is 3 h.
+PYTEST_TIMEOUT_S: Final = 10800
 TOOLS_TIMEOUT_S: Final = 2400
 ARM64_TIMEOUT_S: Final = 5400
 BUILD_TIMEOUT_S: Final = 5400

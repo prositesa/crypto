@@ -1525,3 +1525,12 @@ Codex succeeds Kimi on the SAME unfinished Phase6 branches/worktrees/evidence an
 ## 2026-10-30: التوازي داخل المرحلة السادسة
 
 طلب المستخدم تكثيف العمل بالتوازي داخل المرحلة 6 لتسريع إغلاقها. يُقسّم المتبقي إلى مهام مستقلة داخل السادسة مع فصل ملكية الملفات، ويتولى ROOT التكامل والفحوص والإصدار والنشر. يبقى الترتيب: إغلاق 6 بالكامل، ثم 7 بالكامل، ثم 8 بالكامل؛ لا يُسمى إنجاز المكوّن إقفالًا للمرحلة، ولا تُتجاوز بوابات القبول أو أفعال الإنسان المطلوبة. كيمي متوقف بحد الاستخدام ولا يُراسل.
+
+
+## 2026-10-31 — SafeBox gate latency target p99 raised to 5 ms
+
+On the router (trader-test, the target hardware) the SI5 gate write path measured p50 2.20 ms, p99 4.34 ms,
+p99.9 4.69 ms against the plan's p99 3 ms target (si-design PLAN 4.4 "Latency targets on the router"). Told
+this, the user decided: «طيب نزيد الوقت إلى ٥ ملي ثانيه». The gate's p99 target becomes 5 ms; the p99.9
+target stays 6 ms. This amends the si-design latency line for p99 only; no other limit changes, and the
+check stays strict (a run over 5 ms p99 or 6 ms p99.9 is RED).

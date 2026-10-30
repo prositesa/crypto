@@ -2504,6 +2504,9 @@ def _assert_e8_face_context(source: str) -> None:
         "fractions",
         "typing",
         "pydantic",
+        # MV17/MV18 review: the face records shared with the Bybit/OKX gate faces; data only,
+        # pinned by _assert_shared_face_records below.
+        "trader.adapters.base.face_context",
         "trader.adapters.base.sbox_client",
         "trader.adapters.binance.parse_trade",
         "trader_domain.clock",
@@ -2598,7 +2601,65 @@ def _assert_e8_face_context(source: str) -> None:
     )
 
 
+_SHARED_FACE_RECORDS = (
+    "RegistryBinding",
+    "RegistrySource",
+    "RegistryInput",
+    "DispatchContext",
+    "DispatchContextSource",
+    "GateWriter",
+)
+
+
+def _assert_shared_face_records(source: str) -> None:
+    """The face records every face shares hold data and seams only: no plain import, no I/O or
+    client module, no function body other than a Protocol stub, nothing else defined."""
+    tree = ast.parse(source)
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    allowed = {
+        "dataclasses",
+        "typing",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.venue_amend",
+        "trader_domain.venue_models",
+        "trader_domain.venue_write_binding",
+        "trader_domain.venues",
+    }
+    assert all(
+        node.level == 0 and node.module in allowed
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    )
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    assert tuple(node.name for node in classes) == _SHARED_FACE_RECORDS
+    assert all(
+        isinstance(node, (ast.ImportFrom, ast.ClassDef))
+        or (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        )
+        for node in tree.body
+    )
+    decorators = {id(item) for node in classes for item in node.decorator_list}
+    assert all(
+        id(node) in decorators and isinstance(node.func, ast.Name) and node.func.id == "dataclass"
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+    )
+    for function in (node for node in ast.walk(tree) if isinstance(node, ast.AsyncFunctionDef)):
+        assert len(function.body) == 1
+        assert isinstance(function.body[0], ast.Expr)
+        assert isinstance(function.body[0].value, ast.Constant)
+        assert function.body[0].value.value is Ellipsis
+    assert not any(isinstance(node, ast.FunctionDef) for node in ast.walk(tree))
+
+
 def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
+    _assert_shared_face_records(
+        (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    )
     _assert_e8_table_context(
         (PROJECT_ROOT / "src/trader/adapters/binance/trade_endpoints.py").read_text(
             encoding="utf-8"
@@ -2607,6 +2668,23 @@ def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:
     _assert_e8_face_context(
         (PROJECT_ROOT / "src/trader/adapters/binance/trade_face.py").read_text(encoding="utf-8")
     )
+
+
+@pytest.mark.parametrize(
+    "addition",
+    [
+        "import socket\n",
+        "from trader.adapters.base.sbox_client import SbxClient\n",
+        "def send() -> None:\n    pass\n",
+        "class Sender:\n    pass\n",
+        "open('foreign', 'w')\n",
+    ],
+)
+def test_the_shared_face_records_cannot_grow_io_or_behaviour(addition: str) -> None:
+    source = (PROJECT_ROOT / "src/trader/adapters/base/face_context.py").read_text(encoding="utf-8")
+    _assert_shared_face_records(source)
+    with pytest.raises(AssertionError):
+        _assert_shared_face_records(source + "\n" + addition)
 
 
 @pytest.mark.parametrize("fault", ["path", "verb", "stream", "execute", "alias"])

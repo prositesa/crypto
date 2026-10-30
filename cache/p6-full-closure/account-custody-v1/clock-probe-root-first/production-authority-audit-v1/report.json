@@ -1,0 +1,252 @@
+{
+  "actual_exec_vs_fixture": {
+    "attestd_current_guard": "runtime.require_identity171-189 requires actual UID/GID1120, groups1110, NoNewPrivs1 and CapEff/Prm/Inh/Amb/Bnd0. No PR_SET_DUMPABLE or dumpable check found in implemented attestd package/runtime/entry path. This source observation is not a native dumpable=1 receipt. Supervisor.harden_root840-847 sets dumpable0 for Root supervisor; normal exec semantics can reset it, so inheritance alone cannot establish final attestd value.",
+    "fixture": "test_brain_clock_probe._native_child231-242 clears groups,setgid/setuid then connects, NO exec. This remains an actual native workload, but is not the production exec launch.",
+    "implication": "Changing fixture to exec can identify a real workload mismatch but is not a demonstrated product fix. Filesystem UID/GID access and other ptrace/LSM checks remain independent of dumpable.",
+    "production": "supervisor.ServiceSpec.command282-308 -> setpriv --reuid1120 --regid1120 --groups1110 --no-new-privs --bounding-set=-all --inh-caps=-all --ambient-caps=-all -> prlimit core0/nproc -> approved isolated Python -I -B -m trader_safebox.attestd; _child_exec737-765 execs that fixed command. supervisor_image1345-1360 selects actual signed safe-box interpreter/release/listener."
+  },
+  "at_utc": "2026-10-30T22:47:11.559803+00:00",
+  "effective_normative": [
+    {
+      "constraint": "AMENDMENT6: runners1131-1139, SAFE_BOX attestd1120, only IMAGE root helper starts official CLI as1101-1109; no bot code as ai UID, no new public peer/verb.",
+      "lines": "1565-1569",
+      "path": ".cache/brain-design/PLAN.md"
+    },
+    {
+      "constraint": "B6 process_guard dumpable0 is runner startup requirement. Do not treat an IMAGE observer as a runner or remove this guard.",
+      "lines": "869-875",
+      "path": ".cache/brain-design/PLAN.md"
+    },
+    {
+      "constraint": "Approved active SAFE_BOX attestd code starts under IMAGE; absolute pinned binary/tree helper route and UID split; same immutable trusted code provenance applies to any internal IMAGE observer.",
+      "lines": "784-798",
+      "path": ".cache/si-design/PLAN.md"
+    },
+    {
+      "constraint": "SI6A C-AT1 requires actual brn refusal against CLI/attestd proc/signal/ptrace/home/run/attest.sock; actual Yama value U27 remains measured target debt. Nothing permits a rights bypass.",
+      "lines": "1982-1992,3400",
+      "path": ".cache/si-design/PLAN.md"
+    },
+    {
+      "constraint": "SI9 dumpable0/C-SB3 apply sbox/sbgk/sbweb in trader-sbox. They are not an explicit requirement that attestd1120 in trader-brain be dumpable0.",
+      "lines": "2091-2095,2127,2154-2156",
+      "path": ".cache/si-design/PLAN.md"
+    },
+    {
+      "constraint": "IMAGE fixed setpriv/no-new-privs/cap drop/prlimit launches; no new capability/RouterOS act implied by this audit.",
+      "lines": "445-453",
+      "path": ".cache/linux-design/PLAN.md"
+    },
+    {
+      "constraint": "Current private CLOCKv2 requires Root actual socket peer1120, native PID/start/proc+ns fences and Root-current == peer-current BEFORE Root monotonic stamp, matching postchecks and client ownPID/start/anchors/nonce/domain/bracket. All3 features must be actually ENOENT twice for global; EACCES/partial/unknown never fallback. No public raw6/R7/AttestFrame/FD shape change.",
+      "path": "account-custody-v1/clock-v2-contract.json",
+      "sha256": "401bea460d2eeb9871f4031d9fa64b5b33a6c1bbe8df7e283afdae4775a69027"
+    }
+  ],
+  "format": "p6.clock-peer.production-authority.readonly-preflight.v1",
+  "guard_identity": {
+    "current_coordinator_all_original_clock_functions_AST_held": true,
+    "frozen_coordinator2449_sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+    "note": "Current coordinator may include separately owned installed-caller additions; frozen observed exception cites2449 lines. No coordinator edits made here."
+  },
+  "implementation_workspace": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "input_bytes_before_after_held": true,
+  "meaningful_acceptance_after_claim": [
+    "New Root-native observer returns actual original exec-peer PID/start/proc/ns anchors and Root-domain stamp only with real permissions, exact parent/child generation/pipe identity and PRE/stamp/POST ordering.",
+    "Actual noexec drop child that measures nondumpable0 remains HELD; keep original old positive RED unchanged rather than reclassifying its historical receipt. No PR_SET_DUMPABLE used to force either branch.",
+    "Source/runtime UID1120 is real approved SAFE_BOX release under actual IMAGE launcher on CCR2116 with same helper connection. Record real UID/fsuid/caps/nnp/dumpable/current-domain/proc mount facts without credentials; actual CLOCK client matches current own identity and no credential/helper CALL bytes on failure.",
+    "Process exit/reuse/namespace mismatch/partial or denied feature/pipe replay/foreign child receipt/timeout/cleanup-unconfirmed cannot return a stamp. Unit DATA tests do not substitute for actual rights/owned child lifecycle.",
+    "Existing C-AT1/U27 remains independent: brn cannot ptrace/open attestd or CLI metadata, signal or read homes/outputs. No PID/UID privilege broadening, Cap increase, Rootbroker or router setting change.",
+    "Actual P0 UID maps/proc visibility and router nativeRoot dispatcher/tool ownership remain separate; current official router test callerUID1000 cannot be silently relabeledRoot. This audit requests no new user permission, secret, operator act, credential or paid/model call."
+  ],
+  "minimum_next_diagnostic": {
+    "judging": "Capture exact denied operation/errno and real final attributes. If still EACCES with observed dumpable1, no claim that exec solves it. If it returns, count only a synthetic exec-workload native control; actual installed attestd and target remain separate. Keep source/ZIP/image/Rootdefaultcaps/no network/owned slots/ownedPID+FD+fixture+container cleanup beforeafter proof. Missing actual prerequisites fail, never skip/fake.",
+    "measure": "Child reports read-only PR_GET_DUMPABLE plus actual own UID/GID quartet, PID/start ticks/held process+ns anchors, caps/nnp/seccomp and native current-time features as closed diagnostic DATA. Root records own actual UID/GID quartet including filesystem IDs/caps/kernel release and actual SO_PEERCRED tuple matched to owned pidfd/start generation. No PR_SET_DUMPABLE/setfsuid/setfsgid/setns/unshare/cap changes.",
+    "operation": "Then call unchanged actual ClockProbe.observe_peer on THAT connected authenticated child once. On failure, external bounded closed __context__/errno wrapper re-raises the same exception. No syscall replacement or predicate suppression. A child self-report is diagnostic DATA, not a production PeerStamp.",
+    "proposed_test_path": "NEW tests/unit/deploy/test_brain_clock_peer_exec.py; existing authored clock test and production source stay byteheld for first diagnostic.",
+    "scope": "ONE new production-shaped peer-only diagnostic, after explicit TEST/cache runner claim. Do not rerun original passed exit/wrongUID or repeat old forkdrop positive for a new GREEN label. Original CLOCK3 and87593672 diagnostic raw preserved. No diagnostic implemented or run here.",
+    "shape": "Use actual fixed ServiceSpec attestd launch wrapper to exec a frozen root-owned synthetic metadata-only Python child under1120 with groups1110/nnp1/caps0/prlimit0, not actual fake attestation/charter/account factory. Verify protected interpreter/fixture custody. Child opens only its own fixed proc metadata and the one actual AF_UNIX fixture; no HOME/auth/user data."
+  },
+  "no_source_test_doc_git_native_provider_credentials_changes_or_actions": true,
+  "observed": {
+    "classification": "Actual failed peer only. Diagnostic captured HELD; qualified=false/phase_ready=false. Original peer positive remains RED; old exit/wrongUID negatives preserved.",
+    "diagnostic_raw_sha256": "875936724028388b100d5941657625784f48c5267b66ac455f33ffab435b8e9e",
+    "exact_frozen_operation": "Probe9141 observe_peer359 -> _PeerView.snapshot310 -> protected coordinator2449 _clock_features625 -> _clock_link_fd464 os.readlink(empty path,held namespace symlink fd).",
+    "exception": "ClockProbeHeldError with existing PermissionError context actual errno13",
+    "not_proven": "No unique ptrace/capability/dumpable/LSM/seccomp cause. Failed feature name was not emitted; first time link follows source loop, not a separate measured feature label. Peer dumpable, FSUID quartet and actual deployed attestd exec attributes were not measured in this receipt.",
+    "root": "Actual0:0, CapEff=CapBnd00000000a80425fb, same source/ZIP/image and FD identity; owned child reaped/private abstract fixture absent/owned container removed."
+  },
+  "owner": "ROOT01a187fc / p6_core_invocation",
+  "primary_sources": [
+    {
+      "supports": "Namespace readlink uses READ_FSCREDS. Matching caller filesystem IDs or capability, dumpable and LSM checks are separate requirements; this explains a candidate mechanism, not the actual kernel cause.",
+      "url": "https://www.man7.org/linux/man-pages/man2/ptrace.2.html"
+    },
+    {
+      "supports": "Example upstream proc_ns_readlink returns EACCES if ptrace read access fails or task is unavailable. Actual running kernel build was not captured, so do not identify its exact rejecting branch from this example.",
+      "url": "https://github.com/torvalds/linux/blob/v6.12/fs/proc/namespaces.c"
+    },
+    {
+      "supports": "Ordinary exec generally resets dumpable, subject to executable privilege rules. Actual post-exec value needs observation.",
+      "url": "https://man7.org/linux/man-pages/man2/execve.2.html"
+    },
+    {
+      "supports": "Credential changes can reset dumpable according to kernel policy; no setting of dumpable is proposed.",
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_DUMPABLE.2const.html"
+    },
+    {
+      "supports": "FSUID can differ from effective UID; the call returns prior FSUID on success and failure. Avoid introducing this mutation into the Root request owner.",
+      "url": "https://man7.org/linux/man-pages/man2/setfsuid.2.html"
+    },
+    {
+      "supports": "A newly forked child may enter the parent time_for_children namespace. A delegated observer must measure its actual current domain; inheriting Root current domain cannot be assumed.",
+      "url": "https://man7.org/linux/man-pages/man7/time_namespaces.7.html"
+    }
+  ],
+  "production_options": {
+    "A_short_lived_IMAGE_observer": {
+      "authority": "Existing Root dispatcher authenticates actual original SO_PEERCRED1120 first, holds original peer pidfd/proc/ns directory anchors/start ticks. Fork only fixed protected IMAGE code; parent owns separate child pidfd and private pipe/socketpair. Drop child UID/GID to that exact closed1120 identity, clear groups and all caps, set existing nnp, retain no unrelated FDs. Child never connects as attestd, signs, opens HOME or reads credentials.",
+      "before_source_questions": "Root must finalize existing-budget injection and process-side-effect/grant/hash/MANIFEST ownership before claim. If this needs brain_spawn_helper.py only to carry an existing actual remaining request deadline, lease that exact function separately; do not introduce a fallback budget or quietly broaden ABI.",
+      "classification": "IMAGE internal process capability/permission widening requiring Root claim and integrated review; no LOCKED/MATRIX/public raw6/R7/new human act inherently required. Private implementation contract401bea needs explicit addendum identifying delegated native owner, not silent guard removal.",
+      "lifecycle": "One bounded owned child per CLOCK operation, private bounded closed facts only, no CLI capacity/UID launch lease. Use existing actual protected frame/cleanup budget owner, no guessed timeout; close all FDs and actually kill/reap exact owned child on timeout/cancel/error before any successful return. Unknown cleanup -> HELD.",
+      "minimum_lease_proposal": [
+        "deploy/router/brain_clock_probe.py: internal protected delegated native observation and exact owned lifecycle; public measure/observe_peer semantics and guards preserved",
+        "deploy/router/brain_root_policy.py: narrowly supply actual existing protected finite frame/cleanup budget to probe factory and refresh protected module pin; no profile/CallRun/account policy change",
+        "NEW tests/unit/deploy/test_brain_clock_peer_observer.py: declared DATA controls + explicit actualRoot closed exec-peer worker cases"
+      ],
+      "native_proof": "Child reads the ORIGINAL peer held proc view (not its own PID as a substitute), including all current guard status/start/mount/openat2/fstatfs/path-fd/time feature checks. It measures its own actual domain and proves equality to retained Root native current domain; fork time_for_children difference is a real refusal. Parent binds result to exact owned child, original peer start/anchors, same proc view and socket credentials. No caller PID/path/domain or verified flag.",
+      "ordering": "Three-phase private handshake: child PRE snapshot/domain equality while all peer FDs/pidfd held -> parent rechecks Root actual current domain and stamps Root monotonic -> child POST snapshot after parent acknowledgement must equal PRE with live pidfd/start/path and peer current domain. Parent also rechecks own boot/domain/socket peer and exact anchors before returning unchanged CLOCKv2 reply. Client ownPID/start/anchor/domain/nonce/bracket validation remains mandatory. Do not accept a receipt detached from this lifecycle.",
+      "permissions": "MatchingUID child is NOT automatically sufficient. Legitimate peer dumpable/current fscredentials/usernamespace/LSM permissions must permit reads; otherwise EACCES -> HELD. No setting dumpable1, capabilities, proc permissions, namespace entry or global fallback. Nondumpable peer stays HELD.",
+      "recommendation": "Preferred conditional design for explicit review after causal diagnostic, not implemented/approved by this report. No new daemon/broker/public endpoint or accepted peer UID. Same IMAGE Root observe_peer remains Root-only orchestrator; do not weaken _root to allow1120 on Root APIs."
+    },
+    "B_thread_local_fsuid": {
+      "assessment": "Temporary setfsuid/setfsgid could align filesystem credentials in the existing Root worker, but getresuid/getresgid Root guards would not observe that divergence. Correct design would need actual FSUID/GID quartet/capability verification, restoration in every signal/cancellation/exception path and exclusion of all unrelated file operations during the changed interval. It still cannot bypass nondumpable/LSM restrictions. Credential changes may affect dumpable/capabilities. This adds subtle shared-owner state and an unreviewed effective access identity; a wrapper alone is not native authority proof.",
+      "recommendation": "Not recommended; do not implement or mutate credentials in this audit.",
+      "scope_if_ever_reconsidered": "Separate explicit reviewed IMAGE native-credential lease/contract with complete restoration and failure predicates; not an authorized fallback if delegated observer is refused."
+    }
+  },
+  "source6_test_repair_READY_preserved": {
+    "factory": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42",
+    "refresh": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+  },
+  "source_and_evidence_pins": [
+    {
+      "bytes": 178170,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa"
+    },
+    {
+      "bytes": 572746,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    },
+    {
+      "bytes": 83644,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    {
+      "bytes": 14947,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\docs\\spec\\RULES-PRECEDENCE.md",
+      "sha256": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    },
+    {
+      "bytes": 243763,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\docs\\spec\\readme-answers.md",
+      "sha256": "fb02fe7db1c171f3ce044d1f6c6713ab2d448f64ead8273ac71e904243bd700b"
+    },
+    {
+      "bytes": 4559,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-v2-contract.json",
+      "sha256": "401bea460d2eeb9871f4031d9fa64b5b33a6c1bbe8df7e283afdae4775a69027"
+    },
+    {
+      "bytes": 13378,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\readonly-diagnostic-preflight-v1\\report.json",
+      "sha256": "423324f74519bb412e9ae79221b88d2c92b9f34e14374f2bf6950dacfb0f6a2d"
+    },
+    {
+      "bytes": 61678,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\failed-peer-diagnostic-owned-slots-v1\\P6-ROOT-CLOCK-PEER-DIAG-934-SLOT\\result.json",
+      "sha256": "4d9477010356bd9e84f210752b16bdc97e8829946dc7991a806c75f48bd79af8"
+    },
+    {
+      "bytes": 4033,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\failed-peer-diagnostic-owned-slots-v1\\P6-ROOT-CLOCK-PEER-DIAG-934-SLOT\\raw.log",
+      "sha256": "875936724028388b100d5941657625784f48c5267b66ac455f33ffab435b8e9e"
+    },
+    {
+      "bytes": 15057,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_clock_probe.py",
+      "sha256": "2d6ea58a91e03fb6a45d9b0b7eefd9885876b53f640680d5c32cb3200bd829cc"
+    },
+    {
+      "bytes": 52061,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_startup_coordinator.py",
+      "sha256": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210"
+    },
+    {
+      "bytes": 31632,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_account_homes.py",
+      "sha256": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08"
+    },
+    {
+      "bytes": 50638,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_root_policy.py",
+      "sha256": "529876db8b24548e957274ad4b2cf1de73110e0ad2c7cbcd06b9713b75f07ca3"
+    },
+    {
+      "bytes": 90932,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_spawn_helper.py",
+      "sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f"
+    },
+    {
+      "bytes": 80592,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor.py",
+      "sha256": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688"
+    },
+    {
+      "bytes": 65037,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor_image.py",
+      "sha256": "568090c3641cca80238d87661238363fd82358c3580187655e48b3e9ca877396"
+    },
+    {
+      "bytes": 13201,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_runtime_policy.py",
+      "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59"
+    },
+    {
+      "bytes": 22821,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader_safebox\\attestd\\runtime.py",
+      "sha256": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36"
+    },
+    {
+      "bytes": 45348,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\src\\trader_safebox\\attestd\\helper_client.py",
+      "sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+    },
+    {
+      "bytes": 12244,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_clock_probe.py",
+      "sha256": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87"
+    },
+    {
+      "bytes": 14827,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\service\\test_brain_installation_factory.py",
+      "sha256": "790ce9953b9397ebf0e634278c29a1fc140c96f5aaa89602f510cf1cc457ea42"
+    },
+    {
+      "bytes": 42815,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\service\\test_brain_installation_refresh.py",
+      "sha256": "c7136ddcea68dcf81e774bc9ea0c360c639d4d1bae388c443efc964dab502d47"
+    }
+  ],
+  "status": "READONLY_DESIGN_AND_DIAGNOSTIC_PROPOSAL_NO_SOURCE_OR_NATIVE",
+  "unknowns": [
+    "Actual peer dumpable value after real installed attestd exec and any native downstream hardening",
+    "Exact kernel build/LSM/security policy and actual filesystem credentials at EACCES; no unique cause established",
+    "Whether actual deployed protected UID1120 reader has permissions to original peer held proc namespace under current product profiles",
+    "Exact existing finite-budget injection/private handshake and resource accounting for an internal observer child; requires reviewed contract before production",
+    "Native target/container/P0 same-proc-view validation and actual safe-box release/startup preconditions, not synthetic metadata fixtures"
+  ]
+}

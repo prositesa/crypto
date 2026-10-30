@@ -1,0 +1,88 @@
+{
+  "head": "c35e597dfe33ce4ed9754d8345da6905488045db",
+  "archive_sha256": "f77a6becf32a336c8a29c4a3ae64dc3bbc19b5c1b5fa0344824cf58909702e0d",
+  "file_count": 2022,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-IR17-ZERO-CAUSAL-c35",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\native-source6-ir17-zero-causal\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR17-ZERO-CAUSAL-c35",
+    "--",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 28.62453779997304,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR17-ZERO-CAUSAL-c35",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission"
+    ],
+    "started_utc": "2026-10-30T22:54:04.443205+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79552,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 20.5,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 2.7,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission",
+              "kind": "failed",
+              "fingerprint": "6d342816d5d6ce6376dd2610232a9bc694c59c98cc7cdd7ebe9638bbf33e766a",
+              "lines": [
+                "E       Failed: DID NOT RAISE InstallationUnavailableError"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "ea946579cca930811e3ab0cf2576c1954c8e7f9b02f824c4fb7514fb550429b0"
+}

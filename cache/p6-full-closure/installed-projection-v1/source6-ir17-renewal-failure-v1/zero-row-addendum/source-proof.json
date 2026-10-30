@@ -1,0 +1,28 @@
+{
+  "before_sha256": "578adae80bc29be02e2a5bcfe99f95a1689b50c58d8b5200fd1608ed25e14960",
+  "after_sha256": "5efe68396c3e1026c037fdbb4d07700bfbd2c0cf1df56434a0b70ba3b5724862",
+  "all_prior_24_test_functions_and_helpers_ast_exact": true,
+  "whole_prior_module_ast_exact_except_two_new_functions_three_new_imports": true,
+  "added_functions": [
+    "_publication_data_profile",
+    "test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission"
+  ],
+  "new_imports": [
+    "ImportFrom(module='trader.sys.service', names=[alias(name='brain_installation', asname='installation')], level=0)",
+    "ImportFrom(module='trader_domain.brain_catalog', names=[alias(name='ProviderId')], level=0)",
+    "ImportFrom(module='trader_domain.clock', names=[alias(name='ManualClock')], level=0)"
+  ],
+  "production_preimages_held": true,
+  "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission",
+  "cases": 1,
+  "literal_selector_ast_exists": true,
+  "reserved_request_clear": true,
+  "pytest_imports_used": false,
+  "source_inputs": {
+    "tests/unit/deploy/test_brain_version_cold_start.py": "578adae80bc29be02e2a5bcfe99f95a1689b50c58d8b5200fd1608ed25e14960",
+    "deploy/router/brain_startup_coordinator.py": "92857db2ffa058a6bb980681b6aaeab7baa8f68f3c86b53b2943459d5a3ad210",
+    "deploy/router/supervisor_image.py": "568090c3641cca80238d87661238363fd82358c3580187655e48b3e9ca877396",
+    "src/trader/sys/service/brain_installation.py": "55ae3f2eb211cd13dcafc876a34a6b47fd62f2836048762fd5f5c1e3aff62536"
+  },
+  "utf8_lf": true
+}

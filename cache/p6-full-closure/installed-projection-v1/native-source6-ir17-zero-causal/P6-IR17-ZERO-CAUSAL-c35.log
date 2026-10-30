@@ -1,0 +1,57 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission __
+
+coordinated = (['verified', 'observe:codex_cli', 'verified', 'publish'], PosixPath('/scratch/basetemp/test_confirmed_failed_sole_pro...ion test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission.<locals>.<lambda> at 0x71e53b9ce8d0>)))
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x71e53bb115b0>
+
+    def test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission(
+        coordinated: tuple[list[str], Path, SimpleNamespace],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Real public reader/copy over explicit tester custody, mount and clock DATA."""
+        events, public, state = coordinated
+        _publication_data_profile(public, monkeypatch)
+        state.policy.profiles = tuple(row for row in state.policy.profiles if row.provider == _P)
+        monkeypatch.setattr(state.policy, "installed_providers", lambda: (_P,))
+        coor.coordinate_installed(_release(), generation_mono_ns=0)
+        retained = public.read_bytes()
+        clock = ManualClock(0, 100)
+        initial = installation.installed_snapshot(clock, max_age_ms=300000)
+        assert initial.data == retained
+        assert list(initial.specs) == [ProviderId.CODEX_CLI]
+        assert initial.specs[ProviderId.CODEX_CLI].tree_sha256 == "d" * 64
+        clock.advance_ns(165 * sup.NS)
+        state.now = clock.monotonic_ns()
+        assert state.now - 100 < 300000 * 1_000_000
+        status = _completed_status(7)
+        events.clear()
+    
+        def failed_observation(_trusted: object, provider: str) -> Path:
+            assert provider == _P
+            events.append("observe:" + provider)
+            raise RowFailureError("CLI_EXIT_NONZERO", status)
+    
+        monkeypatch.setattr(coor._image(), "observe_brain_version", failed_observation)
+        # Always inspect Core afterward, including the future pop-only/EMPTY path.
+        with suppress(coor.NoQualifiedProviderError):
+            coor.coordinate_installed(_release(), generation_mono_ns=0, retained=retained, due=(_P,))
+        assert events.count("observe:" + _P) == 1
+>       with pytest.raises(
+            installation.InstallationUnavailableError, match=r"^BRAIN_INSTALLATION_UNAVAILABLE$"
+        ):
+E       Failed: DID NOT RAISE InstallationUnavailableError
+
+tests/unit/deploy/test_brain_version_cold_start.py:358: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission
+1 failed in 0.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T22:54:04.443205+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 79552, "steps": {"snapshot": {"exit": 0, "seconds": 20.5, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission", "kind": "failed", "fingerprint": "6d342816d5d6ce6376dd2610232a9bc694c59c98cc7cdd7ebe9638bbf33e766a", "lines": ["E       Failed: DID NOT RAISE InstallationUnavailableError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_brain_version_cold_start.py::test_confirmed_failed_sole_provider_renewal_withdraws_public_core_admission
+RED P6-IR17-ZERO-CAUSAL-c35: pytest-B: 3 finding(s)

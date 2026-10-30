@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\zero-row-addendum\\ruff",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit_code": 1,
+    "log_sha256": "2433a9aaca2bd596364de88370d75b1b5abb8dd0e630d0e499191155fe7af40b",
+    "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:359:58\n    |\n357 |     assert events.count(\"observe:\" + _P) == 1\n358 |     with pytest.raises(\n359 |         installation.InstallationUnavailableError, match=\"^BRAIN_INSTALLATION_UNAVAILABLE$\"\n    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n360 |     ):\n361 |         installation.installed_snapshot(clock, max_age_ms=300000)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit_code": 0,
+    "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "output": "1 file already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\zero-row-addendum\\mypy",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit_code": 0,
+    "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "output": "Success: no issues found in 1 source file\r\n"
+  }
+]

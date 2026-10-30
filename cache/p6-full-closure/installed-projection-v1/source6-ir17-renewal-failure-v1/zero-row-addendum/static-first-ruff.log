@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_version_cold_start.py:359:58
+    |
+357 |     assert events.count("observe:" + _P) == 1
+358 |     with pytest.raises(
+359 |         installation.InstallationUnavailableError, match="^BRAIN_INSTALLATION_UNAVAILABLE$"
+    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+360 |     ):
+361 |         installation.installed_snapshot(clock, max_age_ms=300000)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

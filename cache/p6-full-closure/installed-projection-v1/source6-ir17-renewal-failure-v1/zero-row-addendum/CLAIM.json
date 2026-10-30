@@ -1,0 +1,26 @@
+{
+  "id": "P6-IR-17",
+  "state": "ZERO_ROW_ADDENDUM_CLAIMED_BEFORE_EDIT",
+  "source": "32c6987131bb59bddb179ce2fd984796d44f52bb /2022/ZIPc23e2a92f6d2ac8cc5123af3a9b828ddbaf0dcb684f31e2353a353fbaa72467c",
+  "actual_causal_baseline": {
+    "label": "P6-IR17-CAUSAL-BASELINE-32c",
+    "sha256": "b4c78a441138bca77896fe8b8b45aea021de40a43ee2e2bba1d8f4f9b8fa8615",
+    "outcomes": {
+      "failed": 3,
+      "passed": 5
+    },
+    "qualified": false
+  },
+  "fixed_original_inputs": {
+    "label": "P6-SOURCE6-CORE-FAILED10-32c",
+    "sha256": "4426aae826c554178c6a687e5439b0b86b84173ef9fdc7079d75d0c30b3c6fd8",
+    "outcomes": {
+      "passed": 10
+    },
+    "qualified": true
+  },
+  "cause": "After removing failed retained P, zero rows raises NoQualifiedProviderError/EMPTY without withdrawing old PUBLIC_PATH; actual Core snapshot may still read a formerly-fresh P until its own expiry. Dropping dict row alone is insufficient.",
+  "owner": "helperworker coordinator and NEWcoldtest; ROOT literalcoor->probe->RootPolicy companions; reviewer independently assesses exact CAS design",
+  "scope": "First add NEWcausal retained-only-provider confirmedfailed due renewal case with actual public-reader refusal oracle (same real file DATA, no fake nativeauthority), source still unchanged. Freeze/run onlynewcausal before production repair. Repair must remove failed provider row and protected compare-and-withdraw only exact retained canonical bytes+native fileidentity under Rootheld fixed parent; no accepted empty schema/tombstone, arbitrary path, foreign/symlink/mode/hardlink removal. Missing idempotent, changed target HELD/untouched, fsync parent before EMPTY, later genuine publication recovers existing atomic path. Exact CAS/cleanup proof reviewed before source; unknown/common failures keep prior contract, not guessedoperational failure.",
+  "remaining": "Actualnativezero-rowcausalRED, minimal source+literalclosure, positive+negative custody/recovery checks, existing3IR17RED->PASS, directaffectedARM/Root/concreteOwner/currentartifacts/gates/review/merge/release/deploy/whole6OPEN."
+}

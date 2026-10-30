@@ -823,6 +823,44 @@ def _native_main() -> None:
         shutil.rmtree(fixture.root)
 
 
+def _finish_process(process: subprocess.Popen[bytes]) -> None:
+    if process.poll() is None:
+        process.kill()
+    process.wait()
+
+
+def test_uid_sweep_kills_a_setsid_grandchild_and_reaps_it() -> None:
+    process = subprocess.Popen(
+        [sys.executable, "-c", "import os,select; os.setsid(); select.select([],[],[],60)"]
+    )
+    try:
+        helper._sweep_orphans(os.geteuid(), SystemClock())
+        with pytest.raises(ChildProcessError):
+            os.waitpid(process.pid, os.WNOHANG)
+    finally:
+        _finish_process(process)
+
+
+def test_uid_sweep_does_not_touch_another_uid() -> None:
+    process = subprocess.Popen([sys.executable, "-c", "import select; select.select([],[],[],60)"])
+    try:
+        helper._sweep_orphans(1101, SystemClock())
+        os.kill(process.pid, 0)
+    finally:
+        _finish_process(process)
+
+
+def test_uid_sweep_revalidates_identity_before_a_signal() -> None:
+    process = subprocess.Popen([sys.executable, "-c", "import select; select.select([],[],[],60)"])
+    try:
+        identity = helper._proc_identity(process.pid)
+        assert identity is not None
+        assert not helper._signal_orphan(process.pid, identity[0], identity[1] + 1, signal.SIGKILL)
+        os.kill(process.pid, 0)
+    finally:
+        _finish_process(process)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] != ["--root-native"]:
         raise RuntimeError("explicit --root-native fixture mode required")

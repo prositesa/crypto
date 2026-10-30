@@ -50,13 +50,22 @@ class AuditDownError(RuntimeError):
 
 @dataclass
 class RecordingAudit:
+    """core.db's audit: durable across an AuthorityState restart when the same object is reused.
+    ``unreadable`` makes the history read fail (the restore must then refuse)."""
+
     rows: list[tuple[str, dict[str, object], str]] = field(default_factory=list)
     down: bool = False
+    unreadable: bool = False
 
     def append(self, action: str, payload: Mapping[str, object], actor: str) -> None:
         if self.down:
             raise AuditDownError("core.db unwritable")
         self.rows.append((action, dict(payload), actor))
+
+    def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        if self.unreadable:
+            raise AuditDownError("core.db unreadable")
+        return tuple((action, payload) for action, payload, _actor in self.rows)
 
     def actions(self) -> list[str]:
         return [row[0] for row in self.rows]
@@ -64,13 +73,21 @@ class RecordingAudit:
 
 @dataclass
 class RecordingFallback:
+    """The EmergencyJournal fallback: durable across a restart when the same object is reused."""
+
     rows: list[tuple[str, dict[str, object], str]] = field(default_factory=list)
     down: bool = False
+    unreadable: bool = False
 
     def note(self, action: str, payload: Mapping[str, object], actor: str) -> None:
         if self.down:
             raise AuditDownError("emergency journal unwritable")
         self.rows.append((action, dict(payload), actor))
+
+    def control_rows(self) -> tuple[tuple[str, Mapping[str, object]], ...]:
+        if self.unreadable:
+            raise AuditDownError("emergency journal unreadable")
+        return tuple((action, payload) for action, payload, _actor in self.rows)
 
 
 @dataclass
@@ -92,12 +109,15 @@ def clock() -> ManualClock:
 
 
 def authority(
-    audit: RecordingAudit | None = None, fallback: RecordingFallback | None = None
+    audit: RecordingAudit | None = None,
+    fallback: RecordingFallback | None = None,
+    *,
+    at: ManualClock | None = None,
 ) -> AuthorityState:
     return AuthorityState(
         audit=audit if audit is not None else RecordingAudit(),
         fallback=fallback if fallback is not None else RecordingFallback(),
-        clock=clock(),
+        clock=at if at is not None else clock(),
     )
 
 

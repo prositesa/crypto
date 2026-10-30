@@ -51,7 +51,7 @@ class Facts:
                         asset=row.asset,
                         wallet_balance=row.wallet_balance,
                         margin_balance=row.wallet_balance,
-                        available_balance=row.wallet_balance,
+                        available_balance=row.available_balance or row.wallet_balance,
                     )
                     for row in rows
                 )

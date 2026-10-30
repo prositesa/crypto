@@ -322,7 +322,7 @@ class Loop(StrEnum):
     LIGHT_POLL = "L-D"
     PERIODIC_FULL = "L-E"
     STREAM_GAP = "L-F"
-    LISTEN_KEY = "L-G"
+    KEY_RENEWAL = "L-G"
     ACCOUNT_EVENT = "L-H"
     QUARANTINE = "L-I"
     SENTINEL = "L-J"
@@ -967,14 +967,13 @@ class Recon:
         return tuple(passes)
 
     def _light_interval_s(self) -> int:
-        intervals = [
+        """L-D: the shortest of the positions, working-orders and algo-orders polls. COIN-M
+        protection is polled by the Guard every recon.poll_s.coinm_algo (E12, BX-CFG-11)."""
+        return min(
             self._keys.poll_positions_s,
             self._keys.poll_working_orders_s,
             self._keys.poll_algo_orders_s,
-        ]
-        if ContractVenue.COIN_M in self._reads:
-            intervals.append(self._keys.poll_coinm_algo_s)
-        return min(intervals)
+        )
 
     # --- the runs -----------------------------------------------------------------------------
 

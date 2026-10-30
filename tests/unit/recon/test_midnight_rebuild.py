@@ -29,6 +29,7 @@ from trader_domain.risk_state import (
     StateTransition,
     TripKind,
     establish_restored,
+    restore_state,
     to_record,
 )
 from trader_domain.venue_models import VenueIncome, VenueScope
@@ -107,7 +108,9 @@ def test_the_day_start_is_rebuilt_from_income_by_time_window() -> None:
 
 def test_a_midnight_spanning_outage_counts_the_loss_after_midnight() -> None:
     record = to_record(saved_state(), at_utc_ns=SAVED)
-    transition = restore_book(record, fallback=fallback(), facts=facts())
+    transition = restore_book(
+        restore_state(record, fallback=fallback(), now_ns=RESTART), facts=facts()
+    )
     state = transition.state
     assert state.status is StateStatus.RESTORED
     assert state.day.day_key == DAY + 1
@@ -126,7 +129,8 @@ def test_without_the_rebuild_the_book_stays_unrestored() -> None:
         {"income": (*ROWS, income("REALIZED_PNL", "-1", MIDNIGHT + S, "b-1", asset="BTC"))},
         {"reconciled": False},
     ):
-        state = restore_book(record, fallback=fallback(), facts=facts(**changes)).state
+        restored = restore_state(record, fallback=fallback(), now_ns=RESTART)
+        state = restore_book(restored, facts=facts(**changes)).state
         assert state.status is StateStatus.UNRESTORED, changes
         assert state.blocks(IntentEffect.RISK_INCREASING)
         assert not state.blocks(IntentEffect.RISK_REDUCING)
@@ -135,9 +139,8 @@ def test_without_the_rebuild_the_book_stays_unrestored() -> None:
 def test_a_transfer_after_midnight_is_a_flow_not_a_loss() -> None:
     record = to_record(saved_state(), at_utc_ns=SAVED)
     rows = (*ROWS, income("TRANSFER", "100", MIDNIGHT + 5 * 60 * S, "t-1"))
-    state = restore_book(
-        record, fallback=fallback(), facts=facts(income=rows, equity_now=D(1057))
-    ).state
+    restored = restore_state(record, fallback=fallback(), now_ns=RESTART)
+    state = restore_book(restored, facts=facts(income=rows, equity_now=D(1057))).state
     assert state.status is StateStatus.RESTORED
     assert day_start_equity(facts(income=rows, equity_now=D(1057))) == D(1003)
     assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
@@ -146,10 +149,9 @@ def test_a_transfer_after_midnight_is_a_flow_not_a_loss() -> None:
 def test_a_same_day_restart_keeps_the_day_and_marks_the_reconciled_equity() -> None:
     record = to_record(saved_state(), at_utc_ns=SAVED)
     same_day = SAVED + 5 * 60 * S
+    restored = restore_state(record, fallback=fallback(same_day), now_ns=same_day)
     state = restore_book(
-        record,
-        fallback=fallback(same_day),
-        facts=facts(corrected_now_ns=same_day, equity_now=D(990), income=ROWS[:1]),
+        restored, facts=facts(corrected_now_ns=same_day, equity_now=D(990), income=ROWS[:1])
     ).state
     assert state.status is StateStatus.RESTORED
     assert state.day == saved_state().day
@@ -159,7 +161,8 @@ def test_a_same_day_restart_keeps_the_day_and_marks_the_reconciled_equity() -> N
 def test_an_unreadable_record_engages_engine_fault() -> None:
     record = to_record(saved_state(), at_utc_ns=SAVED)
     forged = record.model_copy(update={"state": {**record.state, "book": "PAPER"}})
-    state = restore_book(forged, fallback=fallback(), facts=facts()).state
+    restored = restore_state(forged, fallback=fallback(), now_ns=RESTART)
+    state = restore_book(restored, facts=facts()).state
     assert state.trip(TripKind.ENGINE_FAULT) is not None
     assert state.blocks(IntentEffect.RISK_INCREASING)
 
@@ -181,17 +184,16 @@ def test_record_book_restore_commits_the_transition_and_answers_its_status() -> 
     async def book_facts(now: int) -> BookFacts:
         return facts(corrected_now_ns=now)
 
-    restore = RecordBookRestore(
-        load=lambda: record, fallback=fallback(), facts=book_facts, commit=committed.append
-    )
+    def load(now: int) -> StateTransition:
+        return restore_state(record, fallback=fallback(now), now_ns=now)
+
+    restore = RecordBookRestore(load=load, facts=book_facts, commit=committed.append)
     status = asyncio.run(restore.restore(reconciled=True, corrected_now_ns=RESTART))
     assert status is StateStatus.RESTORED
     assert committed[0].state.day.day_key == DAY + 1
     unreconciled = asyncio.run(restore.restore(reconciled=False, corrected_now_ns=RESTART))
     assert unreconciled is StateStatus.UNRESTORED
-    empty = RecordBookRestore(
-        load=lambda: None, fallback=fallback(), facts=book_facts, commit=committed.append
-    )
+    empty = RecordBookRestore(load=lambda _now: None, facts=book_facts, commit=committed.append)
     assert asyncio.run(empty.restore(reconciled=True, corrected_now_ns=RESTART)) is (
         StateStatus.UNRESTORED
     )

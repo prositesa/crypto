@@ -460,6 +460,15 @@ class Wrapped:
             if self.duplicate_fills:
                 rows = (*rows, *rows)
             return VenueResult(result.outcome, rows)
+        if name == "balances":
+            # the exchange reports an available balance (SimExchange leaves it unknown)
+            rows = tuple(
+                row
+                if row.available_balance is not None
+                else row.model_copy(update={"available_balance": row.wallet_balance})
+                for row in snapshot
+            )
+            return VenueResult(result.outcome, rows)
         if name == "positions":
             # the exchange reports its liquidation estimate at the price tick
             rows = tuple(

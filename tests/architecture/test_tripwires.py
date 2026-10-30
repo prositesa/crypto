@@ -1987,7 +1987,7 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 8
+    assert len(grants) == 9
     for name, owned in (
         ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Bus", "src/trader/bus/outbox.py"),
@@ -1997,6 +1997,7 @@ def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> N
         ("Guard", "src/trader/execution/guard.py"),
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
+        ("Recon", "src/trader/recon/recon.py"),
     ):
         fixture = ast.parse(f"class {name}: pass")
         own = scan_scope_law(fixture, owned)

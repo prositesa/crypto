@@ -42,7 +42,6 @@ from trader.recon.repairs import RepairExecutor, RepairOutcome, working_entries
 from trader_domain.clock import NS_PER_MS, Clock, ClockOffsetState, OffsetEstimate
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import RiskStateRecord
 from trader_domain.risk_state import (
     DAY_NS,
     DayLedger,
@@ -52,7 +51,6 @@ from trader_domain.risk_state import (
     StateTransition,
     TripKind,
     establish_restored,
-    restore_state,
 )
 from trader_domain.venue_models import VenueIncome
 from trader_domain.venues import VenueId
@@ -225,18 +223,21 @@ def _marked_then_flows(ledger: NavLedger, equity: Decimal, rows: list[VenueIncom
     return _flows(ledger.mark(equity - flows), rows)
 
 
-def restore_book(
-    record: RiskStateRecord, *, fallback: RiskState, facts: BookFacts
-) -> StateTransition:
-    """S9 for one durable book: the chained record, then the reconciled state.
+def restore_book(restored: StateTransition, *, facts: BookFacts) -> StateTransition:  # noqa: PLR0911
+    """S9 for one durable book: the risk owner's restore of its chained record (R8's
+    restore_state: an unreadable or foreign record engages ENGINE_FAULT; a record of an earlier
+    UTC day comes back UNRESTORED), then the reconciled state.
 
-    Unreadable or foreign records engage ENGINE_FAULT (restore_state). Without a clean
-    reconciliation the book stays UNRESTORED. A same-day restart re-marks the ledger; an outage
-    across 00:00 rebuilds today's day-start NAV from the income windows (a loss after 00:00 never
-    vanishes into a new baseline) or stays UNRESTORED when that cannot be done exactly."""
+    Recon never reads or rebuilds the record itself (the R8 writer rule, WLW-3): it supplies the
+    reconciled ledgers. Without a clean reconciliation the book stays UNRESTORED. A same-day
+    restart re-marks the ledger; an outage across 00:00 rebuilds today's day-start NAV from the
+    income windows (a loss after 00:00 never vanishes into a new baseline) or stays UNRESTORED
+    when that cannot be done exactly."""
     now = facts.corrected_now_ns
-    transition = restore_state(record, fallback=fallback, now_ns=now)
+    transition = restored
     state = transition.state
+    if now < state.last_observed_ns:
+        return _unrestored(state)
     if transition.events or any(trip.kind is TripKind.ENGINE_FAULT for trip in state.trips):
         return transition
     if not facts.reconciled:
@@ -271,34 +272,31 @@ class BookRestore(Protocol):
 
 
 class RecordBookRestore:
-    """``BookRestore`` of a durable book whose last RiskStateRecord and reconciled facts the
-    service supplies (LIVE from the reconciled account; PAPER from its paper ledger)."""
+    """``BookRestore`` of a durable book: ``load`` is the risk owner's restore of its last
+    chained record at the corrected time (R8 restore_state), ``facts`` the reconciled facts
+    the service supplies (LIVE from the reconciled account; PAPER from its paper ledger)."""
 
     def __init__(
         self,
         *,
-        load: Callable[[], RiskStateRecord | None],
-        fallback: RiskState,
+        load: Callable[[int], StateTransition | None],
         facts: Callable[[int], Awaitable[BookFacts | None]],
         commit: Callable[[StateTransition], None],
     ) -> None:
-        if not fallback.durable:
-            raise ValueError("RECOVERY_RESTORE_NEEDS_DURABLE_BOOK")
         self._load = load
-        self._fallback = fallback
         self._facts = facts
         self._commit = commit
 
     async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
-        record = self._load()
-        if record is None:
+        restored = self._load(corrected_now_ns)
+        if restored is None:
             return StateStatus.UNRESTORED  # no chained record: never a guessed baseline
+        if not restored.state.durable:
+            raise ValueError("RECOVERY_RESTORE_NEEDS_DURABLE_BOOK")
         facts = await self._facts(corrected_now_ns)
         if facts is None:
             return StateStatus.UNRESTORED
-        transition = restore_book(
-            record, fallback=self._fallback, facts=replace(facts, reconciled=reconciled)
-        )
+        transition = restore_book(restored, facts=replace(facts, reconciled=reconciled))
         self._commit(transition)
         return transition.state.status
 

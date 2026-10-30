@@ -1,0 +1,85 @@
+superfluous-else-return: [*] Unnecessary `else` after `return` statement
+   --> scripts\deploy\build_image_context.py:205:5
+    |
+203 |     if sys.platform == "win32":
+204 |         return _windows_read(path)
+205 |     else:
+    |     ^^^^
+206 |         return os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    |
+help: Remove unnecessary `else`
+    |
+204 |         return _windows_read(path)
+    -     else:
+    -         return os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+205 +     return os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+206 |
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> scripts\deploy\build_image_context.py:212:15
+    |
+210 |     import msvcrt  # noqa: PLC0415 - Windows tooling only, never product runtime.
+211 |
+212 |     library = getattr(ctypes, "WinDLL")("kernel32", use_last_error=True)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^
+213 |     create = library.CreateFileW
+214 |     create.argtypes = [
+    |
+help: Replace `getattr` with attribute access
+    |
+211 |
+    -     library = getattr(ctypes, "WinDLL")("kernel32", use_last_error=True)
+212 +     library = ctypes.WinDLL("kernel32", use_last_error=True)
+213 |     create = library.CreateFileW
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> scripts\deploy\build_image_context.py:228:28
+    |
+226 |         raise ContextError("frozen input open refused")
+227 |     try:
+228 |         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     except OSError:
+230 |         close = library.CloseHandle
+    |
+help: Replace `getattr` with attribute access
+    |
+227 |     try:
+    -         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+228 +         return cast("int", msvcrt.open_osfhandle(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+229 |     except OSError:
+    |
+
+get-attr-with-constant: [*] Do not call `getattr` with a constant attribute value. It is not any safer than normal property access.
+   --> scripts\deploy\build_image_context.py:228:84
+    |
+226 |         raise ContextError("frozen input open refused")
+227 |     try:
+228 |         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+    |                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+229 |     except OSError:
+230 |         close = library.CloseHandle
+    |
+help: Replace `getattr` with attribute access
+    |
+227 |     try:
+    -         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+228 +         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | os.O_BINARY))
+229 |     except OSError:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> scripts\deploy\build_image_context.py:228:101
+    |
+226 |         raise ContextError("frozen input open refused")
+227 |     try:
+228 |         return cast("int", getattr(msvcrt, "open_osfhandle")(handle, os.O_RDONLY | getattr(os, "O_BINARY")))
+    |                                                                                                     ^^^^^^^^
+229 |     except OSError:
+230 |         close = library.CloseHandle
+    |
+
+Found 5 errors.
+[*] 4 fixable with the `--fix` option.

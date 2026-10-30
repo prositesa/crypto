@@ -1,0 +1,17 @@
+usage: build_image_context.py [-h] --source SOURCE --inventory INVENTORY
+                              --wheelhouse WHEELHOUSE --output OUTPUT
+                              --platform {manylinux_2_41_aarch64}
+
+B10 deterministic offline Docker context DATA, never a build/install/deploy
+tool. Only a verified frozen tracked inventory, the reviewed router allowlist,
+and the four existing hash-locked SafeBox wheels enter the output. A snapshot
+is not release approval or image/target acceptance. No Git metadata is needed
+inside it.
+
+options:
+  -h, --help            show this help message and exit
+  --source SOURCE
+  --inventory INVENTORY
+  --wheelhouse WHEELHOUSE
+  --output OUTPUT
+  --platform {manylinux_2_41_aarch64}

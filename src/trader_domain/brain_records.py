@@ -157,6 +157,7 @@ from trader_domain.brain_wire import (
     CallOutcome,
     CallPurpose,
     Count,
+    InvocationMetadataV1,
     SchemaId,
     UtcNs,
     WireCode,
@@ -223,6 +224,7 @@ class RecordKind(StrEnum):
     CHECKPOINT = "CHECKPOINT"
     AI_DISPATCH = "AI_DISPATCH"
     CYCLE_FINISHED = "CYCLE_FINISHED"
+    AI_INVOCATION = "AI_INVOCATION"
 
 
 class AbortReason(StrEnum):
@@ -647,6 +649,33 @@ class AiDispatchRecord(BrainRecord):
             raise ValueError("dispatch pack differs")
         if self.deadline_utc_ns < self.at_utc_ns:
             raise ValueError("dispatch deadline elapsed")
+        return self
+
+
+class AiInvocationRecord(JournalRecord):
+    """P6 invocation context fsynced after its unchanged budget debit, before send.
+
+    New kind/version2 leaves every historical record's bytes and meaning intact.
+    Only metadata/digests are persisted; prompts and schema bytes stay on wire.
+    The producer verifies the referenced native debit and lifecycle entries.
+    """
+
+    kind: Literal[RecordKind.AI_INVOCATION] = RecordKind.AI_INVOCATION
+    v: Literal[2] = TERMINAL_RECORD_VERSION
+    request_id: RequestId
+    context: InvocationMetadataV1
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_v2(cls, value: object) -> object:
+        if type(value) is not int or value != TERMINAL_RECORD_VERSION:
+            raise ValueError("native invocation record version2 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.at_utc_ns != self.context.issued_utc_ns:
+            raise ValueError("invocation record envelope differs")
         return self
 
 
@@ -1487,14 +1516,16 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.CHECKPOINT: CheckpointRecord,
         RecordKind.AI_DISPATCH: AiDispatchRecord,
         RecordKind.CYCLE_FINISHED: CycleFinishedRecord,
+        RecordKind.AI_INVOCATION: AiInvocationRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
 
 
-RECORD_READER_REVISION: Final = 4
+RECORD_READER_REVISION: Final = 5
 """Closed-kind reader revision, not a native release/readiness fact.
 
+Revision5 also reads AI_INVOCATION/version2, the explicit P6 Core context.
 Revision4 also reads BRAIN_ADMIN/version2 (brain.account.add with its vendor plan).
 Revision3 also reads CYCLE_STARTED/version2 with original pool policy.
 Revision2 reads the18old kind/version1 pairs, CYCLE_FINISHED/version2 and CHECKPOINT/version2.

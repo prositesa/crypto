@@ -20,6 +20,7 @@ from trader_domain.brain_catalog import Role
 from trader_domain.brain_context import PreparedGroundedContext
 from trader_domain.brain_grounding import GroundingContractError
 from trader_domain.brain_ids import MAX_ATTEMPT, MAX_INT64, cycle_id_of, request_id_of
+from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_outputs import Abstain, ForecastV1, Parsed
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
@@ -460,7 +461,17 @@ class BrainCycleEngine:
             )
             self._requests.add(request_id)
             future = self.runtime.submit(
-                BrainJob(route.provider_id, request, None, None, 0, attempt, pack, None)
+                BrainJob(
+                    route.provider_id,
+                    request,
+                    None,
+                    None,
+                    0,
+                    attempt,
+                    pack,
+                    None,
+                    InvocationIntent.forecast(),
+                )
             )
             remaining = self._remaining_ns(deadline)
             async with asyncio.timeout(remaining / NS_PER_S):

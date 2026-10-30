@@ -500,7 +500,10 @@ GOLDEN_TIP: Final = "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46
 def test_dispatch_kind_is_appended_without_replacing_old_v1_corpus() -> None:
     legacy_kinds = tuple(RecordKind)[: LEGACY_KIND_COUNT + 1]
     assert legacy_kinds[-1] is RecordKind.AI_DISPATCH
-    assert tuple(RecordKind)[LEGACY_KIND_COUNT + 1 :] == (RecordKind.CYCLE_FINISHED,)
+    assert tuple(RecordKind)[LEGACY_KIND_COUNT + 1 :] == (
+        RecordKind.CYCLE_FINISHED,
+        RecordKind.AI_INVOCATION,
+    )
     assert tuple(kind for kind, version in RECORD_PAIRS if version == 1) == legacy_kinds
     assert len(entries()) == LEGACY_KIND_COUNT
     assert len(legacy_kinds) == LEGACY_KIND_COUNT + 1

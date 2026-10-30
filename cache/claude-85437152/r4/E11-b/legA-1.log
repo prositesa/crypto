@@ -1,0 +1,78 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_engine.py tests/unit/execution/test_dispatch.py tests/unit/transport/test_sbox_client.py
+................................F....................................... [ 62%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+______ test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_context_is_served_up_to_o0')
+
+    def test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff(tmp_path: Path) -> None:
+        with context_rig(tmp_path) as current:
+            current.journal.reserve(current.record)
+            current.journal.mark_sent(current.record.key)
+            cutoff, _ = send_window(current.record, BOUNDS)
+            current.clock.advance_ns(cutoff - 1)
+>           served = asyncio.run(current.source.context(current.record.key, deadline_ns=cutoff + 10))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_dispatch.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.sys.service.production_ports.StoreDispatchContexts object at 0x764a27873f50>
+key = DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0)
+deadline_ns = 2500000010
+
+    async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None:
+        text = key_text(key)
+        started = self._reading()
+        if type(deadline_ns) is not int or deadline_ns <= started:
+            raise DispatchContextError("DISPATCH_CONTEXT_DEADLINE_REFUSED")
+        wait_ns = min(deadline_ns - started, self._timeout_ms * 1_000_000)
+        routed = self._journaled(key)
+    
+        def read(writer: WriterConnection) -> tuple[DispatchContext, int] | None:
+            before = self._reading()
+            if before < started or before >= deadline_ns:
+                raise DispatchContextError("DISPATCH_CONTEXT_DEADLINE_REFUSED")
+            row = load_row(writer, DispatchRow, (text,), self._clock)
+            if row is None or row.state != "SENT":
+                return None
+            if row.sent_utc_ns is None or row.revision < MIN_SENT_REVISION:
+                raise DispatchContextError("DISPATCH_CONTEXT_TX2_MISSING")
+            return self._bound(_bound_record(row), before)
+    
+        if routed is not None:
+            before = self._reading()
+            if before < started or before >= deadline_ns:
+                raise DispatchContextError("DISPATCH_CONTEXT_DEADLINE_REFUSED")
+            result: tuple[DispatchContext, int] | None = self._bound(routed, before)
+        else:
+            try:
+                result = await asyncio.wait_for(
+                    self._owner.run(read), timeout=wait_ns / 1_000_000_000
+                )
+            except TimeoutError:
+>               raise DispatchContextError("DISPATCH_CONTEXT_DEADLINE_REFUSED") from None
+E               trader.sys.service.production_ports.DispatchContextError: DISPATCH_CONTEXT_DEADLINE_REFUSED
+
+src/trader/sys/service/production_ports.py:195: DispatchContextError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_dispatch.py::test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff
+1 failed, 114 passed in 56.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:25:30.615043+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 148768, "steps": {"snapshot": {"exit": 0, "seconds": 36.2, "tail": "{\"files\": 1717, \"directories\": 168, \"skipped\": 0}", "files": 1717, "directories": 168, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 58.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 114}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_dispatch.py::test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff", "kind": "failed", "fingerprint": "4c2a7146a32f269ba12490d877ef54027700eefc0a03d42c08361202a91a5384", "lines": ["E               trader.sys.service.production_ports.DispatchContextError: DISPATCH_CONTEXT_DEADLINE_REFUSED"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_dispatch.py::test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff
+RED E11-b-A-1: pytest-A: 2 finding(s)

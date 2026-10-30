@@ -1,0 +1,57 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_si5c_system.py tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py -q
+................F.................F..................................... [ 35%]
+........................................................................ [ 71%]
+.........................................................                [100%]
+=================================== FAILURES ===================================
+______________ test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 _______________
+
+    @LINUX
+    def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999() -> None:
+        """The plan's entry point in its own process (as sbox runs: its own heap and threads,
+        switch interval 0.001), never inside the test runner's process."""
+        done = subprocess.run(
+            [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
+            capture_output=True,
+            text=True,
+            cwd=ROOT,
+            timeout=600,
+            check=False,
+        )
+        words = dict(item.split("=", 1) for item in done.stdout.split() if "=" in item)
+        assert int(words["documents"]) >= 3, done.stdout  # 1 Hz markPrice and both reloads
+        assert float(words["p99_ms"]) <= bench.P99_MS, done.stdout
+>       assert float(words["p999_ms"]) <= bench.P999_MS, done.stdout
+E       AssertionError: writes=3000 p50_ms=0.861 p99_ms=1.778 p999_ms=14.734 max_ms=48.676 documents=5 OVER
+E         
+E       assert 14.734 <= 6.0
+E        +  where 14.734 = float('14.734')
+E        +  and   6.0 = bench.P999_MS
+
+tests/safebox/gate/test_si5c_system.py:660: AssertionError
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       AssertionError: assert ['tests/safebox/gate/test_si5c_system.py:649 [ENC-4] subprocess.run(text=True) without encoding'] == []
+E         
+E         Left contains one more item: 'tests/safebox/gate/test_si5c_system.py:649 [ENC-4] subprocess.run(text=True) without encoding'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/safebox/gate/test_si5c_system.py:649 [ENC-4] '
+E         +     'subprocess.run(text=True) without encoding',
+E         + ]
+
+tests/architecture/test_tripwires.py:285: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:16:23.161859+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 123220, "steps": {"snapshot": {"exit": 0, "seconds": 244.1, "tail": "{\"files\": 10136, \"directories\": 8505, \"skipped\": 0}", "files": 10136, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 149.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 199}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "failed", "fingerprint": "1cde6c615d3bdace844d11eb5151d63f858b3af07e64c06fa28a57c628069116", "lines": ["E       AssertionError: writes=3000 p50_ms=0.861 p99_ms=1.778 p999_ms=14.734 max_ms=48.676 documents=5 OVER", "E", "E       assert 14.734 <= 6.0", "E        +  where 14.734 = float('14.734')", "E        +  and   6.0 = bench.P999_MS"]}, {"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "9793ba46bfe5bd05ad39ca9d4b1b854a94d67bc125bbbe76e7384106bfe97430", "lines": ["E       AssertionError: assert ['tests/safebox/gate/test_si5c_system.py:N [ENC-4] subprocess.run(text=True) without encoding'] == []", "E", "E         Left contains one more item: 'tests/safebox/gate/test_si5c_system.py:N [ENC-4] subprocess.run(text=True) without encoding'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/safebox/gate/test_si5c_system.py:N [ENC-4] '", "E         +     'subprocess.run(text=True) without encoding',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+  - failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+RED SI5c-A4: pytest-A: 3 finding(s)

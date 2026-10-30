@@ -1,0 +1,122 @@
+﻿===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/gate/test_si5c_system.py tests/safebox/gate/test_web_pins_leaf.py tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py -q
+.....F..........F....................................................... [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+=================================== FAILURES ===================================
+_________ test_halt_and_venue_stop_work_while_2000_connections_arrive __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_halt_and_venue_stop_work_0')
+
+    @LINUX
+    def test_halt_and_venue_stop_work_while_2000_connections_arrive(  # noqa: PLR0915
+        tmp_path: Path,
+    ) -> None:
+        clock = FakeClock()
+        ledger = Ledger(tmp_path / "sbox.db", clock=clock)
+        stops = Stops(ledger, clock)
+        gate = make_gate(
+            tmp_path / "j",
+            clock=clock,
+            guard=LatchGuard(RiskIncreasingRefused(), stops, UnstableLatch(None, clock)),
+        )
+        verbs: dict[str, VerbHandler] = {"halt": Halt(stops), "venue.stop": VenueStop(stops)}
+        sbox_at, web_at = address(), address()
+        sbox_listener = Listener(
+            "sbox.sock", sbox_at, handler=serve_sbox(gate.pipeline, Relay(), CLOCK, verbs),
+            events=ledger, clock=CLOCK,
+        )  # fmt: skip
+        devices = Devices(tmp_path / "sbox.db")
+        devices.add(COOKIE, "iphone", clock.now_utc_ns())
+        acts = WebActs(stops, UnstableLatch(None, clock), pass_freeze=lambda: None)
+        web_listener = Listener(
+            "web.sock", web_at, handler=serve_web(acts.handlers(), devices, ledger, CLOCK),
+            events=ledger, clock=CLOCK,
+        )  # fmt: skip
+        proof = protect(empty_journal(tmp_path / "e"), UnreachableVenues())
+        sbox_listener.start(proof)
+        web_listener.start(proof)
+        pool = SenderPool("flood", threads=12, per_host=3, reserved=2)
+        holders: list[socket.socket] = []
+        try:
+            # Core holds its whole quota of 6 connections, each streaming a partial frame.
+            for _ in range(6):
+                core_end, gate_end = socket.socketpair()
+                policy = sbox_listener._admission.policy.peers[1001]
+                lease = sbox_listener._admission._reserve(gate_end, policy, os.getpid())
+                sbox_listener._spawn(lease)
+                core_end.sendall(b"\x00\x00")
+                holders.append(core_end)
+            threads_before = threading.active_count()
+            fds_before = len(list(Path("/proc/self/fd").iterdir()))
+            rss_before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            stop_flood = threading.Event()
+            peaks = {"connections": 0, "threads": 0}
+    
+            def flood() -> None:
+                for _ in range(2_000):
+                    client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                    try:
+                        client.connect(sbox_at)
+                        client.sendall(b"\x00\x00\x00\x10")
+                    except OSError:
+                        pass
+                    finally:
+                        client.close()
+                    peaks["connections"] = max(peaks["connections"], sbox_listener.connection_count)
+                    peaks["threads"] = max(peaks["threads"], threading.active_count())
+                stop_flood.set()
+    
+            flooder = threading.Thread(target=flood)
+            flooder.start()
+            halt_frame = request_frame("halt", {})
+            stop_frame = request_frame("venue.stop", {"args": {"v": "OKX"}, "cookie": COOKIE})
+            web_halt = request_frame("halt", {"args": {}, "cookie": COOKIE})
+            with peer(1002, sbox_at, halt_frame), peer(1012, web_at, stop_frame + web_halt):
+                assert wait_until(lambda: len(ledger.rows(LedgerKind.HALT)) == 2, 20)
+            backstop = pool.run("fapi.binance.com", protect=True, work=lambda: "left")
+            assert backstop == "left"  # a backstop write still leaves during the flood
+            flooder.join(120)
+            assert stop_flood.is_set()
+            assert peaks["connections"] <= 12  # sbox.sock's total quota
+            assert peaks["threads"] <= threads_before + 16
+            assert len(list(Path("/proc/self/fd").iterdir())) <= fds_before + 16
+            rss_after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            assert rss_after - rss_before < 64 * 1024  # KiB: bounded, nothing kept per connection
+            actors = sorted(str(fields["actor"]) for _, fields in ledger.rows(LedgerKind.HALT))
+            assert actors == ["HUMAN", "HUMAN_SAFEBOX"]
+            assert stops.switch(Venue.OKX).value == "STOPPED"
+            refusals = sbox_listener.refusals._windows
+>           assert refusals[os.getuid()][1] >= 2_000
+E           assert 1997 >= 2000
+
+tests/safebox/gate/test_si5c_system.py:225: AssertionError
+______________ test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999 _______________
+
+tmp_path = PosixPath('/scratch/basetemp/test_the_gate_adds_at_most_3_m0')
+
+    @LINUX
+    @pytest.mark.usefixtures("earlier_garbage_collected")
+    def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999(tmp_path: Path) -> None:
+        sys.setswitchinterval(0.001)
+        report = bench.run(tmp_path)
+        assert report.decoded_documents >= 3  # markPrice at 1 Hz plus both reloads in the window
+        assert report.p99_ms <= bench.P99_MS, report
+>       assert report.p999_ms <= bench.P999_MS, report
+E       AssertionError: Report(writes=3000, p50_ms=0.809133, p99_ms=1.713947, p999_ms=28.739737, max_ms=44.705187, decoded_documents=5)
+E       assert 28.739737 <= 6.0
+E        +  where 28.739737 = Report(writes=3000, p50_ms=0.809133, p99_ms=1.713947, p999_ms=28.739737, max_ms=44.705187, decoded_documents=5).p999_ms
+E        +  and   6.0 = bench.P999_MS
+
+tests/safebox/gate/test_si5c_system.py:654: AssertionError
+=========================== short test summary info ============================
+FAILED tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+FAILED tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T00:08:19.209195+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125284, "steps": {"snapshot": {"exit": 0, "seconds": 252.3, "tail": "{\"files\": 10135, \"directories\": 8505, \"skipped\": 0}", "files": 10135, "directories": 8505, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 146.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 218}, "deselected": 0, "failures": [{"id": "tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive", "kind": "failed", "fingerprint": "5dbae194f78c2844cb8dd0be43974ae6768e8e6b91a1065e464e3a6fd012afbe", "lines": ["E           assert 1997 >= 2000"]}, {"id": "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999", "kind": "failed", "fingerprint": "79bc0937f98967a76720145271407cec806e0edb9d9563c5cd647c4dbd4832bd", "lines": ["E       AssertionError: Report(writes=3000, p50_ms=0.809133, p99_ms=1.713947, p999_ms=28.739737, max_ms=44.705187, decoded_documents=5)", "E       assert 28.739737 <= 6.0", "E        +  where 28.739737 = Report(writes=3000, p50_ms=0.809133, p99_ms=1.713947, p999_ms=28.739737, max_ms=44.705187, decoded_documents=5).p999_ms", "E        +  and   6.0 = bench.P999_MS"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/safebox/gate/test_si5c_system.py::test_halt_and_venue_stop_work_while_2000_connections_arrive
+  - failed: tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999
+RED SI5c-A3: pytest-A: 3 finding(s)

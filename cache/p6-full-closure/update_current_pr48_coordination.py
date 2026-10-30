@@ -28,6 +28,7 @@ for prefix in (
     "| P6 helper-generation old input fixtures |",
     "| P6 model-independent local VERSION observer |",
     "| P6 observed-install cold startup and Core live refresh |",
+    "| P6 IR18 source withdrawal during real signin |",
 ):
     values[prefix] = next(line for line in source if line.startswith(prefix))
 for prefix, value in values.items():
@@ -50,7 +51,7 @@ assert path.read_bytes() == original
 path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 for args in (
     ["git", "add", "docs/HANDOFF.md"],
-    ["git", "commit", "-m", "docs(p6): synchronize qualified helper results and current VERSION ownership"],
+    ["git", "commit", "-m", "docs(p6): synchronize current closure evidence and ownership"],
     ["git", "push", "origin", "main"],
 ):
     subprocess.run(args, cwd=root, check=True)

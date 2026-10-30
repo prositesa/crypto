@@ -1,0 +1,43 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\fixture-repair\\ruff",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\fixture-repair\\ruff",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\fixture-repair\\mypy",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\r\n"
+  }
+]

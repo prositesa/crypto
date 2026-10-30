@@ -1,0 +1,9 @@
+{
+  "state": "CLAIMED_TEST_LITERAL_INPUT_REPAIR_AFTER_ACTUAL_RED",
+  "owner": "ROOT01a187fc / win-naji",
+  "result_sha256": "5aa27465b58ea2a3b6e748f4addd396661a9cba11fed6468f8c6085f826f294b",
+  "source": "114dc7082558629604d410261e73b3d06291af5d/2022/ZIP6564",
+  "cause": "Exact context pin witness expects historical ClockProbe91416e3f but actual qualified Source6+IR17 literal-only chain produces25e0bbd1. Actual digest equality fails before context production; not relaxed collector/production acceptance.",
+  "scope": "Only ONE expected literal in tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels: 91416e3f... ->actual25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d. Whole moduleAST otherwise exact; keep originaltestfunction/allassertions and otherHome55fc/modulecount25/manifestcopy/wheels/originalalltests held. No production/rootguard/clockpredicate/wheels changes.",
+  "next": "Source proof/Ruff/mypy, failed1only native on frozenrepairedsource; retain originalRED. No broader passed context replay."
+}

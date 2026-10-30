@@ -1,0 +1,19 @@
+{
+  "state": "FUTURE_ONLY_STATIC_HOST_BYTECODE_CONTRACT_NOT_EXECUTABLE_BINDING",
+  "applies_to_original_runner_sha256": "ddb9df0e88527d3499787a7f055e3b6fb70657267a30dddfe70c6e7bb5c719e1",
+  "exact_host_invocation_prefix": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B"
+  ],
+  "guard_before_any_project_load": "assert sys.dont_write_bytecode is True",
+  "alternative_only_if_launcher_uncontrolled": "sys.dont_write_bytecode = True before any spec.loader.exec_module/load call",
+  "minimal_effect": "Suppress only host automatic .pyc writes; keep all source/ZIP/inventory/native/resource/control predicates unchanged.",
+  "environment_flag_not_sufficient": "-I ignores Python environment configuration; do not rely on PYTHONDONTWRITEBYTECODE alone.",
+  "unchanged_old_artifacts": true,
+  "old_source_controls_must_not_be_replayed_for_wrapper_GREEN": true,
+  "future_source_binding": "A new source/changed/failed scope must be separately claimed, exported and rebound; current old source12 remains UNQUALIFIED.",
+  "executed": false,
+  "source_or_runner_mutated": false,
+  "native_actions": 0
+}

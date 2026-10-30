@@ -1,0 +1,603 @@
+{
+  "state": "NATIVE_ROOT_WITHDRAWAL_RED_OR_UNQUALIFIED",
+  "qualified": false,
+  "phase_ready": false,
+  "binding": {
+    "format": "p6.ir17.root-withdrawal-bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalized-114dc7082558-v2\\pure-frozen",
+    "head": "114dc7082558629604d410261e73b3d06291af5d",
+    "archive_sha256": "6564a247ca63237ff480508b76075d2a31a886fd39bc784e276162967b77ac3d",
+    "manifest_sha256": "15c6cb0e6e003c806e5dabff8848e8b6d4e7b817b2a38f94684d855bdcae1ba1",
+    "owner_test_sha256": "6604594c7cf7f793bf5c45a8229ad3ad6d354ea70e093e931bc6a253c1c1d2b6",
+    "native_ast": {
+      "_native_projection_value": "322b10e11b3952a3bdd10646f6d91e4f7651b201daef0efcf988fd983a71e6b6",
+      "_native_stamp": "2642776c66bdaf7b19666fb470c999739da140d834b504efb64e85b4853cd968",
+      "_native_publication_cycle": "436e85729fbac919ec8a952b342bd3f135563ec49f19e61078dd965763ea2786",
+      "_native_newer_publication": "bd24b366df50ee1c4dcc11d4b0d58d08cfcb25b78735dbbf13ae6d677fe56f5b",
+      "_native_unsafe_targets": "4d8b1e3a734590ce3ae430b07946610114c570b07801fc40e8071297f624ae34",
+      "_native_hold_lock": "f6ca201d5742ded0060f223d635a5a81b6bc1c2759661c80043cb85db14c2a8c",
+      "_native_killed_writer": "894fd67c7e54a3b86826d8f9e0ce5d6338bc6c6c615f99b9998eafe96e606c60",
+      "_native_withdraw_controls": "62562f3f9c9c42dd41b8442d0bcbe9143a38e99e56873254f2784acc9739a8bb"
+    },
+    "file_count": 2022,
+    "critical_pins": {
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+      "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+      "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+      "deploy/router/supervisor_image.py": "056fd946d7cca08e16747c5e7178e8964c3dd6a5de52539a9dd5997f276262ae",
+      "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+      "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "tests/unit/deploy/test_brain_installation_owner.py": "6604594c7cf7f793bf5c45a8229ad3ad6d354ea70e093e931bc6a253c1c1d2b6"
+    }
+  },
+  "label": "P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "resource_inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "native_controls": 12,
+  "old_root2_replayed": false,
+  "owned_container": {
+    "owner": "P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+    "owned_id": "9ea8c3cf00fcfcf9716553c6f8bc20c875694c0fd9c09a7ef4e186ac0be2e336",
+    "slot": "trader-linux-slot-0",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-0",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+      "--label",
+      "trader.linux-gate.step=native-root-projection-withdrawal",
+      "--label",
+      "trader.root-audit.owner=P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalized-114dc7082558-v2\\pure-frozen\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,target=/scratch",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalized-114dc7082558-v2\\pure-frozen\\manifest.json,target=/root-withdrawal-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode('eNq1O9ty3Day7/oKrh/OzGykEe8X7WqrZEtOVOtILkmOsyVNsUAAlBhxyFmSI1nr438/3QBBgjMcx07OOqlkiEt3o+/dgF+9evXh4vXlh4tToyBN9sSNq7JsjOeseWAVeSa5UdNyxf9mJFnBjISnZcUN/onTdZMV9/vG1eXljVEW+cv81atXe9lyVVaNwauqKNXHA6kf8ixRn7/VZaF+l7X6Va2L1Yv6qBvSdL9f6r20KpfGijQIxmjH38Pn3uvzi9Pzix+NY+PzBAhbkmZyZExW/jyrrGBewUEO+oMcJOW6YPMna7JvTADkf3iBq98c3d19qHlV391dXJ+enNzdvbn61/uby7u7OSX0gd/drfyDdJ3nBzQv63UFA1kBFOY5ZwerqvyN0yYri4Mn6+6uLtcV5f4Boj+oeMERbUqyHLaJBYIkyecDVsF/q7u7NCtInv0HoFmWy2hghrbnhQdPNmDGfS2pQPQDJwxJ1tf5duSbLnMt0/YtHjiJw0wYs0jqMdxDKvoAeOL6gdiej7t9z3eJ7QaU+I7tBGnqhqZnhkngm4HHbOJYJAz9lDlRQoPQ5XbgW4glSIKAUEdAXZIiS3ndaGAtj/o0MbnPTdOhoelzj5EkTcPQDXmY+MzlQRJaQQIYwjRy/dBloecljBJuJURIpXwueBU3Q8A+nM+LXBrQNEiDyElSj7oeCW07IswhzGeO53ISmNyMHB45VkJ92OtQi1rMTnwELFkekxoV5PMkbr978cVPJF9zROfYdmKZ3LISJ/KA1oQxy/RdP/VZZHE3DXzPSmzTYoSnJk9pGoVhyqLQIYHFfYlOwQc1Wa4QqO27dhD41PcTRtIgsSLf99PEDUwaRVHgRIxYrslCx0080+Vp4rs89BI3hGOwyA91oKt1kmeUCKrpC80F1a7jw4bAjtKE0MiKOA0JkJ84rp0wJ7Ucz/MdTt0ohTnfMoOQAVwvgEFiB+GAalBbkIKGBhEkzHYTx/dZ6pmcWxQ0kFoWcxOTeSEzQ5rSxPaSIAwcjyUJYCTcZ34QpNzzUy/REayLmqQ8bkh1z5takM/CxOLAQgdEbVL4xV3HTMwA9ASoBYWnXoDfoWml1DV5aAaWHQWpb7uEO64O/aHMWZyX9BEBpz4lKCwvcG3GmWn6ZmrbDvMdj4AOWYmfgJ7YgQcCsUBrTdehSQgnAIw2CakO+DFDm4+fq6zhFQIPIzeFI9KAey4oSuiHts9AtzmcwAMUTgiqiP9YXhpFCUg65HDwyOe+CaOmDlz5qZiWRVOVuWCLDyZgp04a0YgC/WDlSejCDzOhCY8s1wFT4lEEHAa2256bgihdQilqFAmTZPIFXV2Wc4C6LlD3bdO2YYzCGUC4ebwCXyZMgvFVXr4cVuUaDneYVCQrUH2rZr2CzWXFwEs1ZTVfvQhjB5PzwygNuQkHB4O3gpRaAVgbTyIXDN80wUhI4oGtAtUkpSxwIzsBhkSma6V48jGMFOWGZpnwFpPtcTNJwAQDM2Ug8Sjlls05oZ4VmTwJHJM6HrA7SsHp8CDkTuoExKN2SoFhIduFCbiELAFtWfK6xeV5KaU0oS51ORgJ6IkdAk4GKg6O1gMbA7WxPRaC5bgpJ4ljg37S0AMRRNQMd+FCrx+vSjCnlxYTcie1WOgGcIAQtDPg4FioaVMLXKadgB92QwDsR4mXAPcCFjmu7yZpSG3wsSP8q9crXj1ldVnF2ZLcK/aZYHwMiGQBpcQMueUH4Pk9HljAKjiHCw6d+cRjHA4GShMxBqcJQJF827cJ/xqiFgWSbVIPXFuYktC3QmBXEEYmYCVWZKe+E4ZO5Pig/qnpcS8JqROYHiiuFVl+uJNr9Yo8F/EDzwFfiypkFjhHME3fdgiJQJGS0AFdTBLLJ0B4EFKQlusk3CNRZHppYrswa3JwJxCJBNtq0P1VUx/mWbH+FN+TRrGKeZbpROCqXLDqxAdNiwJGmO0BTgdCK3gGJ3HRlwY0csEFWsAzELsJNJiwHoFj6KoP10XWHLZHEsFMHqhNG6TnFqFOcfDPRrgvX/Y+Xl79E/IgTIumk8PnsnqczPZ+Prk4f3t2fdNPbOZEMrk4UPF8jtkZbHx/dfb2/FfYBslUt1wlLpO9Gwnzjxx37/L19dnVL2ensP92sff2/N3ZNfy8KAu+t8d4amCWBV72oSwfp+ByC7aP6WRZ7RtxUxHKIb49zo72DPhTkCWHvc3Lik/Fmtk8jnEwjsU8YC+fORPp4UkNOR6ScoYLUVZXYP7Zknffl9fdz18wGei+bgB+9/FP/tL9PhepaPd50jRVloAGdyPvebXM6lrH+ha88UXZvMVctBt885Dl7H1VUl7XPVogDuxBx5yUpGLnBdhItV41ky/ilKsqK5opCm7O1stVPf08wQR6LSLIx/Obn06vTj6evItPr85/ObuKz359c/b+5vzyAmHyT5SvZCaRkxp3CJ5mafv/ouMhz2tuTD5cvDu/vjk7HUL59xoS2DTjmJy+JbAQxlaQ9vO4goz1RY1+me0bab6uH45vqjWfSXGz7B5UZorZfSvVijfrqlBlw1wmgmLBHMHFyQso2XQ2mz/wT+3uFlbGOIi0eZkqdW4hEiF7hUoZxcw4PjbaCuJ2K6NdiJ1QVBgJHAQ5MW1NqK7oBE6CBtfCVysrngsL2TcgrOIWBfRWBOF6sphD6rAE4vt92/QJfIcdMEEmwNNPUtZzFPFTWit65mmc5uTe+B+cu76Jr04vL979S7JFhJ+ON4rL5Ln3ChBw6WHN8/Sw1ZzZgNU66pwXU9g7M/5+bPie5/iSTxnPWY2GBm6Vz+tVnjXTyREohzW7NRdHxsiwtYBDgC+ezgTzcAXyDIDPGacl49MJqWmWATFiIy4AYlA5AQQuxZEvG3yBjLLi9TpjU8G4buRejUzNfQP/HZxK0n87eUNWZ2k6WeBCbex1weTYxGz/kNB0bYgvE11lP09WGdqARLpCjGAJazGWZyDaIX04eT8yea8mKVnFHMg52qKvnUwKNpwUhH5pHSk6FShCRySe6iJvSP14+Fmj+cuh2vqNeuCaka/z4RYdkiiopGjFTyVbqQSzhSSyKONnkjUkwRx1g+CmeuntBOjDhUjggbWPnx8vLn86ufhRUiUdmbHlSHsAkraWExmY2DAiTCeXHy/Asb356fzdaXx19vPJ+cX1RDkpLrOGsupsF4WYN6jxUgOfwNTrBxFsbhdddEKTAFJRviyrBpaWsskWQ8UWwVIo593OAylfLKb7E7UbcXSe1cJWQMUJtGnaITAjyAXzVnD4pz8IEIZSwpX99IDj+Ccr0lIeIUXPMO3395ta1rfhE6iS8XrUxYmZuWgPoTmJH/Oz1yenbwerFTPnZLXiBRtHCxFliEOK5BaPtEAxIPHgYmLGn/YN9ZEVZf+xBC/Tf4FR9h/3+kcBnuax/6wA4mJTdopmKT7dHCRdUpNEMSbaAlOENgx5/z2Ka+gvaUAw74mLuh+h7UhrlaClDfRFIA2THa1dSv8nw2MXfIfl6I4oiRkAoN4Ij2Na1uYKdZk/8SnGGNrIlEOEUmwc6pvanqacmedCz2djYHFmfh2fX1+d/TiVu5RIpNn1Y4L9iM0aABqYHxgVNFYLkdkIh3bZRm3jf+XXxeXby3fvLj+q7zfvLs9+PXszpG3LZAdRrVO2MQueySjXrZHkz3ZB0zM1PSf5f0O8MaqLY5uo1thBupIitPjfOYtotOYj7AIaRdWx5WdGDBiaE9kTFI2iqE/r+Cnjz3r2Oipi3e8vse2Adjf5fqHTh3XxWPchpimhwoJPcztePkMk5AZq/fC8jDREUoaRXTsx5GRQqbtDlmEhALcBuGmbbQlAeBwqo6Dnh2PhEHHTqB3JVeAlPdu1w3CwRJ6w8/sdiC3Z7ZaZSHOSyWT+W5kVUwlQTokMEib1FHPdpAfhRoq56drF8DDTeSZQhWGw7xRQCgjcQAZUc01IqCjap57rCsCak1RZtJYtzzbDPRIkF86Mf2CiIFzP5EBkxHKi21LzFamI1EU5NYeCmn+awvItwP1iAOsLqBu4+hU/GG63fQVsbjoEt+5ib0N7pu0KSJ8PJwbsVsw7bvd2Q3PRcayx4SA3zStZIsDGGSDF/21EBWyXQieH7225IEGNudhIjfTxLj/SZ6wdO6zFaEa1JRUALVMAe4OFAEGfmGoztpxx7C24Ous0PYFi8qWGINmzXZeNtdgEYxp/bylRO2UB57YnVKMbRweTm8pEHifyYr2ECT2hn8xjULxBjq+hmO0QirPQBY1C7c1adCPq/lzeQpWN+9sqO6mehdqrXcISqnIi1K4f12oACp1s0Q8SbjgW1Rfmwb3ssHdBoArZnrTEJORmGeV92WVjMSY7vOAG+nurjf5Ff3ReDDzPoI+BV2tImBA79m8OJ20HX7JUoFUfMIN3EVg7wTi6+i/dSXtHpHypPPtMN05duTZSafRZYzv16g/XiKCNXz1CMWQJWYglwFQc6RfAQOcYMVw3fSMCHLGegEmOyhVb2ZnYLqXR+mGICUvyG9RyHeQ2mZ4J5wFNgx+6dZBVj63TD6mov1UyF+fQ0eIZOxpbGN0abWzYJBCzy/ZCRiHBir6E++BuYsAvpWISXLtNxyC0VhDSLtgkCzvf2BkdIEedQdBw7dSlJTs1GKt9XVfbNkOZALPgAivNPsH5oBH7BLazb8Dd3noJv+rWX4O6iRnjL6BuGLwfIG8W0QBttVuNA1NhvbXoHxdQfHSTghGY0IvMCVXmXfbIZ3pI0Kr8tl4QmqWDmCl6hEZJW0eqVId8DW0PRZdYIqppzWHJ5vg4Us0+ur3C1eJIuxG0sHW8OKj64cJsTB1IT7QlNM+NnL2vFyzfV1+cnl+dvbm5vPq23HOQXcKtDPu9vsB2LYC7/kzuv1mHwQEEzGEVpkagOEao6vNefpqb0NR8a7q6FigKtqe35jqoSpzKeX4WdgnW1CWK/XMEaAlBlV1WL/LUseRFLE3jaItzaKn832swPijM8bywBnRCt2woSLr4JALC92TPwpxlwY/g1zmvv1b4yyUYZuGOOIdC+wXcqtw2F9kANul7lO1lDTQZCdyTTOVKvACPxTljCHR4CTQIUOJmR5pQVguDBC5+W/6HizcNVzQn9GyjvecYrsG7M1i02VuS7QblUARRczUaN+VUNDzmpIaL3jr7NN5B6KAA08TN11euAXo0wjjE8lsFYDHW+OomjfHlKmn6jqt+0bSV1e8ghKnnBCIPEPMydUGZxkvoTO8KIto1ldy3DxpXNfEjf6mPZTjqMtn6GJO+fQzckCWptKm9ExgLRUs4idLY+7xMoMrsuayKT1SptvEktIpBd0j4ja4b1b4kkw3/331MpgNHEwCv/XRrHYndt7uvl/Z7fOJZlz6w8WYLptB59PT1DzoWMylaRMzAEuTjFNGvR26BIiBPuyWyVYtXqzCjXbRungHyELy0VCVom8FNnLnlzsOJ4BZ4kDVqJ3jAJTyTw4IWl3wK/dh3B0xBRZ7T5/b6Bc2kowf94e2RKbq1eERhQ/K04j77EFwbthMXWmWvru923kz8TtryDbd+ahSwCX3NS8Lq6UjXYIB32t/2KYn2I9siHd4NdvIUV1TfoxrjaiEIU5frW9eQm6mKWDjkjA5tkJRgSbjhXdpu4B9r8s60bL7LbDauLGXGtnW7215/q151nxdtta+lWEXJ160a7eTp4X8gXYwn4ppukCCgl2nTOqww/rqxqb/REt6gvRcavfKSYVU7xODO6Y9c9ANZby6B93hLfz1pKwhVOkg0mDrIeI/GhK94+6Jgk4lYU2ywGmGui66a0PkrqlZREACbOf8EnIPnwtr7AHAIor4VL1UGmY32AM6yv+0lgfInhDGyZpnwcNONwkTv6IrOHb7LFT8EyO0cd6uz3nn3o4HDAi+F72EwAB4c6A98+2gxGcZrcY+3IqJuFQ+f55KNGD2n8lHNHB/VzGWknn/1UQ0wD3cjzGNIpjAGQjI120qSgKWArkN9+5WXh4uxtKSdhRc26ALjeE5LkbnJvO7Y2GTHGIwup2lJ0LINcAgqE5x1dzddxMBI8B1py1BsGxntRurU6UMXKbVLzdegemfqjcxQGzr1GezrrpfH825aLiFVbvhA62Tfm1PR2f/85Su3seMecAjjVpm0Wo1P6MTzhW1K1Y5NW++3bLtS4ew3HMEoUOFnSIpvZRc7XProlm26xyEe655sFJzyrhoVGw63s8jdPnkTKPjoHty2kx5ZvvtAOqzj3vuP80Z5Wg39N4aw3aC+wuttdMcDDz8KufW5TDndWsBUNfE4g9owUfEl9L8kEd8XbEda8YOmijW2ClEI6GqpaPSJWn0BxQYGrHq8iBtsGKm8F6PHxBxSlu3rvGXLVx2T5ilEytXCgTppIfIs+CFu3cetfSR+dxMjRobRmm2P7dITLbgrqUEaJ8qC3abX5T+73OuOlyP6e1DtpWf3KnTYNPjOHOnt+cXJO/HXZNaQNFSARwUETJTan/gXU6rsHn153P5lHlgmvLxo04hA0Hd14G9kkELEJClB7OW2P0WTVwbZuEt4VJ7TmT/C1FIsyVKEIn5I0T6BRKoYHnvX2T3gRZLgRTswEjumWpol/44FLnxvjq/4xvRKu89rI5+4xMJvdbrNlol4ZaW/sp3qErg4uQERQI/x7OTiw/v4wwUkq2/Pr34+O4XkBTCpl7yirOzymqO2QMNCf+//AOCrFPk='));assert hashlib.sha256(d).hexdigest()=='d5e3fbb65ddc8a1aeb16521193e8a0c244ef0c9c807573fd7da334e7193a5e65';exec(compile(d,'<owned-withdrawal-driver>','exec'),{'__name__':'__main__'})",
+      "15c6cb0e6e003c806e5dabff8848e8b6d4e7b817b2a38f94684d855bdcae1ba1",
+      "114dc7082558629604d410261e73b3d06291af5d",
+      "6564a247ca63237ff480508b76075d2a31a886fd39bc784e276162967b77ac3d",
+      "2022"
+    ],
+    "immediate_inspect": {
+      "id": "9ea8c3cf00fcfcf9716553c6f8bc20c875694c0fd9c09a7ef4e186ac0be2e336",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 0,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+      "label": "P6-IR17-ROOT-WITHDRAWAL-114dc7082558",
+      "step": "native-root-projection-withdrawal",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false,
+      "mounts": [
+        {
+          "destination": "/root-withdrawal-frozen-manifest.json",
+          "type": "bind",
+          "rw": false
+        },
+        {
+          "destination": "/scratch",
+          "type": "volume",
+          "rw": true
+        },
+        {
+          "destination": "/src",
+          "type": "bind",
+          "rw": false
+        }
+      ],
+      "tmpfs": {},
+      "configured_volumes": {},
+      "readonly_rootfs": false,
+      "optional_nulls_normalized": [
+        "tmpfs",
+        "configured_volumes"
+      ]
+    },
+    "remove_exit": 0,
+    "attach_exit": 0,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 49718
+  },
+  "source_zip_manifest_before_after_held": false,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "bounded_only": true,
+  "exit": 0,
+  "timed_out": false,
+  "resources_held": false,
+  "driver_held": true,
+  "authored_proof_held": true,
+  "native": {
+    "started_utc": "2026-10-30T23:25:41.807204+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 55816,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.6,
+        "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+        "files": 2022,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.5,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 23.0,
+        "tail": ""
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "status": "WITHDRAWAL_DRIVER_PRECONDITIONS",
+      "root": {
+        "pid": 15,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "source_readonly": true,
+      "protected_source": {
+        "/src/deploy/router/brain_startup_coordinator.py": [
+          67,
+          562949956468447,
+          33279,
+          0,
+          0,
+          1,
+          57908,
+          1793402473101557600,
+          1793402473101557600
+        ],
+        "/src/deploy/router/brain_clock_probe.py": [
+          67,
+          562949956468441,
+          33279,
+          0,
+          0,
+          1,
+          15057,
+          1793402473097550300,
+          1793402473097550300
+        ],
+        "/src/deploy/router/brain_account_homes.py": [
+          67,
+          562949956468440,
+          33279,
+          0,
+          0,
+          1,
+          31632,
+          1793402473095948100,
+          1793402473095948100
+        ],
+        "/src/deploy/router/brain_root_policy.py": [
+          67,
+          562949956468443,
+          33279,
+          0,
+          0,
+          1,
+          50638,
+          1793402473098559000,
+          1793402473098559000
+        ],
+        "/src/deploy/router/supervisor_image.py": [
+          67,
+          281474979757798,
+          33279,
+          0,
+          0,
+          1,
+          65213,
+          1793402473106041000,
+          1793402473106041000
+        ],
+        "/src/deploy/router/supervisor.py": [
+          67,
+          281474979757797,
+          33279,
+          0,
+          0,
+          1,
+          80592,
+          1793402473106041000,
+          1793402473106041000
+        ],
+        "/src/deploy/router/brain_spawn_helper.py": [
+          67,
+          562949956468445,
+          33279,
+          0,
+          0,
+          1,
+          90932,
+          1793402473100556700,
+          1793402473100556700
+        ],
+        "/src/scripts/linux_gate.py": [
+          67,
+          281474979757892,
+          33279,
+          0,
+          0,
+          1,
+          129786,
+          1793402473183489400,
+          1793402473183489400
+        ],
+        "/src/tests/unit/deploy/test_brain_installation_owner.py": [
+          67,
+          281474979759412,
+          33279,
+          0,
+          0,
+          1,
+          22850,
+          1793402474361257400,
+          1793402474361257400
+        ],
+        "/work/deploy/router/brain_startup_coordinator.py": [
+          84,
+          337030,
+          33188,
+          0,
+          0,
+          1,
+          57908,
+          1793402473101557600,
+          1793402742043207120
+        ],
+        "/work/deploy/router/brain_clock_probe.py": [
+          84,
+          337024,
+          33188,
+          0,
+          0,
+          1,
+          15057,
+          1793402473097550300,
+          1793402741983204263
+        ],
+        "/work/deploy/router/brain_account_homes.py": [
+          84,
+          337023,
+          33188,
+          0,
+          0,
+          1,
+          31632,
+          1793402473095948100,
+          1793402741975203883
+        ],
+        "/work/deploy/router/brain_root_policy.py": [
+          84,
+          337026,
+          33188,
+          0,
+          0,
+          1,
+          50638,
+          1793402473098559000,
+          1793402742007205407
+        ],
+        "/work/deploy/router/supervisor_image.py": [
+          84,
+          337037,
+          33188,
+          0,
+          0,
+          1,
+          65213,
+          1793402473106041000,
+          1793402742127211119
+        ],
+        "/work/deploy/router/supervisor.py": [
+          84,
+          337036,
+          33188,
+          0,
+          0,
+          1,
+          80592,
+          1793402473106041000,
+          1793402742115210549
+        ],
+        "/work/deploy/router/brain_spawn_helper.py": [
+          84,
+          337028,
+          33188,
+          0,
+          0,
+          1,
+          90932,
+          1793402473100556700,
+          1793402742023206168
+        ],
+        "/work/scripts/linux_gate.py": [
+          84,
+          337124,
+          33188,
+          0,
+          0,
+          1,
+          129786,
+          1793402473183489400,
+          1793402743255264821
+        ],
+        "/work/tests/unit/deploy/test_brain_installation_owner.py": [
+          84,
+          338669,
+          33188,
+          0,
+          0,
+          1,
+          22850,
+          1793402474361257400,
+          1793402758723438147
+        ]
+      },
+      "run_mount": {
+        "root_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "7b3b9f13c676ce4a37cc04bfad0cc5c984dcb1c4ce51c2aadfcd379fb277d103"
+      },
+      "fixture_preexisting": false,
+      "cwd": "/work",
+      "requested_controls": 12,
+      "phase_ready": false
+    }
+  ],
+  "final_reports": [
+    {
+      "status": "WITHDRAWAL_DRIVER_FINAL",
+      "authored_returned": true,
+      "original_failure_reraised": false,
+      "native_cleanup_complete": true,
+      "controls_requested": 12,
+      "fd_before": {
+        "0": [
+          98,
+          5,
+          8630,
+          0,
+          0,
+          1,
+          259
+        ],
+        "1": [
+          14,
+          81298,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ],
+        "2": [
+          14,
+          81299,
+          4480,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "checks": {
+        "source_identity_held": true,
+        "protected_source_held": true,
+        "root_after": {
+          "pid": 15,
+          "uid": [
+            0,
+            0,
+            0
+          ],
+          "gid": [
+            0,
+            0,
+            0
+          ],
+          "cap_eff": "00000000a80425fb",
+          "cap_bnd": "00000000a80425fb"
+        },
+        "root_identity_held": true,
+        "children_after": [],
+        "fd_after": {
+          "0": [
+            98,
+            5,
+            8630,
+            0,
+            0,
+            1,
+            259
+          ],
+          "1": [
+            14,
+            81298,
+            4480,
+            0,
+            0,
+            1,
+            0
+          ],
+          "2": [
+            14,
+            81299,
+            4480,
+            0,
+            0,
+            1,
+            0
+          ]
+        },
+        "fd_identity_held": true,
+        "run_mount_after": {
+          "root_mount": {
+            "mount_id": 568,
+            "parent_id": 336,
+            "device": "0:84",
+            "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+            "mountpoint": "/",
+            "filesystem": "overlay",
+            "writable": true
+          },
+          "cover_mount": {
+            "mount_id": 568,
+            "parent_id": 336,
+            "device": "0:84",
+            "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+            "mountpoint": "/",
+            "filesystem": "overlay",
+            "writable": true
+          },
+          "root_st_dev": 84,
+          "path_st_dev": 84,
+          "same_root_mount": true,
+          "raw_mountinfo_sha256": "7b3b9f13c676ce4a37cc04bfad0cc5c984dcb1c4ce51c2aadfcd379fb277d103"
+        },
+        "run_mount_identity_held": true,
+        "observed_fixtures": [
+          {
+            "path": "/run/p6-withdraw-native-mj3fyhsn",
+            "native_directory_stamp_before_chmod": [
+              84,
+              339314,
+              16832,
+              0,
+              0,
+              2,
+              4096,
+              1793402778040284417,
+              1793402778040284417
+            ],
+            "requested_mode": 493,
+            "same_rootfs_device": true
+          }
+        ],
+        "fixture_removed": true,
+        "loaded_modules": {
+          "count": 32,
+          "module_map_sha256": "2aa62e30c3ce10ef45fd69c62b78355de2b69504c4ee9ce68d0bb407ce2fe2be"
+        }
+      },
+      "provider_or_signature_acceptance": false,
+      "target_or_P0_acceptance": false,
+      "phase_ready": false
+    }
+  ],
+  "root_proofs": [
+    {
+      "cases": [
+        "empty-proof-refuses-present-root-file",
+        "no-retained-token-cannot-delete",
+        "malformed-token-cannot-delete",
+        "withdraw-absence-idempotence-genuine-recovery",
+        "publish-and-withdraw-share-native-directory-lock",
+        "actual-newer-replacement-before-final-fence-preserved",
+        "actual-killed-holder-reaped-and-lock-released",
+        "symlink-target-refused-untouched",
+        "wrong-mode-target-refused-untouched",
+        "hardlink-target-refused-untouched",
+        "foreign-uid-target-refused-untouched",
+        "different-data-target-refused-untouched"
+      ],
+      "cross_container_or_router_acceptance": false,
+      "fixture_removed": true,
+      "native_UID_stat_lock_io": true,
+      "provider_or_signature_acceptance": false,
+      "root_uid": [
+        0,
+        0,
+        0
+      ],
+      "status": "NATIVE_ROOT_WITHDRAWAL_PASS"
+    }
+  ],
+  "log_sha256": "7bce95764e16526373d0e283814e5cee090a14ec06f0063330772e26b83cf72a",
+  "provider_or_signature_acceptance": false,
+  "target_or_P0_acceptance": false
+}

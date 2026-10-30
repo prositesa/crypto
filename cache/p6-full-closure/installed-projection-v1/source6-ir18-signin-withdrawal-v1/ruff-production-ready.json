@@ -1,0 +1,24 @@
+{
+  "after": {
+    "src/trader/agent/brain/runtime.py": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  },
+  "argv": [
+    "ruff",
+    "check",
+    "--no-cache",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/brain_admin.py",
+    "tests/unit/service/test_brain_installation_refresh.py"
+  ],
+  "before": {
+    "src/trader/agent/brain/runtime.py": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3"
+  },
+  "identity_held": true,
+  "returncode": 0,
+  "stderr": "",
+  "stdout": "All checks passed!\n"
+}

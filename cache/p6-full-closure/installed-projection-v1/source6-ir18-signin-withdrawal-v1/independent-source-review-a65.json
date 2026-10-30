@@ -1,0 +1,156 @@
+{
+  "state": "CLOSED0_NARROW_REPAIR_SOURCE_REVIEW_ACTUAL_NATIVE_AND_AFFECTED_INPUTS_PENDING",
+  "finding": "P6-IR-18",
+  "finding_status": "OPEN_REPAIR_SOURCE_REVIEWED_NATIVE_PENDING",
+  "source_head": "a65a8706fd93253d5a132323507e38b3d9155056",
+  "archive_sha256": "9cc73ccfbf08a266051f5f56fa8f2dc70af4bb49ef1d81b8f5f08c5404b872b7",
+  "file_count": 2022,
+  "manifest_sha256": "5bb095bf387d0fd8f097185b7fde020f8b50fd3604b4b5eb9d3e3c02ae36e247",
+  "independent_all2022_source_and_ZIP_members_exact": true,
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "7507cf348cf122c4f44b2b7c103fa1b8dcd7efc8425f66cf0f9b3278307e830d",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "tests/unit/service/test_brain_installation_refresh.py": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+    "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+  },
+  "READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir18-signin-withdrawal-v1\\PRODUCTION-READY.json",
+    "sha256": "69ea7502e06d9bc9e9e3fcb1939667a05aea9cf8e13cec12d3fcc3682151b0c1"
+  },
+  "original_causal_failure_preserved": {
+    "receipt_sha256": "888ef3e70f66060b5bcc2a8fbb70a7f6f1f3fcfe51b66b6239c04c34772260c4",
+    "raw_sha256": "302989fae0080d323ce29a37458750231266637ef2a6c820d293e76b75ae2ac8",
+    "actual": {
+      "failed": 2
+    },
+    "source_head": "d52030f83d72d3880659c55ac6063c507d95b555"
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "lines": [
+        912,
+        913,
+        914,
+        922,
+        923
+      ],
+      "result": "Actual signin freshness/session check is evaluated before the publication I/O try. Typed transient installation refusal no longer enters genuine publication failure handler; real OSError/ValueError/RuntimeError from actual mint still irreversibly refuses configuration as before."
+    },
+    {
+      "path": "src/trader/sys/service/brain_admin.py",
+      "lines": [
+        970,
+        971,
+        972,
+        973,
+        974,
+        977,
+        978,
+        979
+      ],
+      "result": "After actual publication returns, only InstallationHeldError from unchanged final signin_start check invokes bound exact provider/SID retirement and then rethrows the hold. No fake START/cancel/complete/refund or retry action is minted."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        673,
+        676,
+        677,
+        679,
+        680,
+        682,
+        684,
+        686,
+        694,
+        695,
+        697,
+        700,
+        701,
+        703,
+        704
+      ],
+      "result": "Existing genuine retirement/debt behavior extracted exactly. New compensation refuses any runtime-owned/delivery/outbox SID, requires same bound owner, retires only exact native document and rechecks the unconfirmed retirement latch. Actual I/O/custody/foreign-SID failure remains permanently held; no broken reset."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        655,
+        658,
+        666,
+        979,
+        980,
+        989,
+        990,
+        994,
+        995,
+        999
+      ],
+      "result": "Same-clock one-time real context owner binding unchanged. Final actual installation freshness remains unchanged and runs before volatile SID state/START outbox mutation, which justifies unstarted-only compensation."
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": [
+        713,
+        715,
+        723,
+        729,
+        730,
+        731,
+        732,
+        734,
+        735,
+        736,
+        737,
+        739,
+        740
+      ],
+      "result": "Publisher source68907 unchanged: fixed protected provider path, strict canonical matching SID/provider, same inode/directory fence, unlink/fsync; any ambiguity latches its actual _failed debt."
+    }
+  ],
+  "AST_proof_independent": {
+    "Runtime_changed_old": [
+      "_retire_signin"
+    ],
+    "Runtime_added": [
+      "_retire_login_context",
+      "retire_unstarted_signin"
+    ],
+    "Admin_changed_old": [
+      "_publish_signin_context",
+      "_action"
+    ],
+    "Admin_added": [],
+    "entire_module_remainders_exact_after_only_these_nodes_and_typed_import": true,
+    "original_causal2_and_all_old_test_functions_AST_exact": true,
+    "ContextPublisher_byteexact": true
+  },
+  "new_test_source_review": {
+    "genuine_factory_journal_publisher_flow": true,
+    "cases": [
+      "Actual unprivileged directory000 after real mint causes retirement permission failure and preserves bytes/inode, latches Runtime+publisher debt, emits no START; fresh source cannot heal debt.",
+      "Already runtime-owned SID cannot be internally compensated. Different genuine syntactically valid SID cannot delete the actual permit; uncertainty latches debt and real correct-SID CANCEL cleanup still works."
+    ],
+    "bounds": "Linux tester DATA mount/clock/session fixtures explicit; no stat/UID/error fake in the new OS-denial branch. No target/Core1001/P0 proof inferred."
+  },
+  "meaningfully_affected_native_scope": {
+    "failed": 2,
+    "new": 2,
+    "old_retirement_extraction": 10,
+    "total": 14,
+    "ordinary_native_status": "UNRUN_OR_RUNNING_AT_THIS_SOURCE_REVIEW",
+    "legacy_factory_fixture_debt": "No wholesale old63 replay; unchanged old production factory tests that omit real live installed projection need input qualification before using as acceptance."
+  },
+  "independence": "Reviewer wrote neither production repair nor new/causal IR18 tests. Existing authored tests/unit/brain/test_account_context_cleanup.py SHA898a is only unchanged affected regression identity, explicitly not independently source-reviewed by its author here.",
+  "additional_source_findings": [],
+  "closure_requires": [
+    "Actual original causal2 repair and new2/affected10 outcomes with exactsource+ZIP+image proof",
+    "Any failed concrete input scope repaired under owner with original failure preserved",
+    "Applicable current affected targetARM/architecture input qualification",
+    "Same integrated report update; no wholePhase6 or merge inference"
+  ],
+  "IR17_other_source_status": "Remains OPEN; ownership-token/test-first Kernel WIP excluded. Actual Root12 primitive passes do not qualify original strict-inventory-failed run.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "reviewer_native_source_git_mutations": false
+}

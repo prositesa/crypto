@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels _
+
+synthetic = SyntheticData(source={'deploy/router/.dockerignore': b'synthetic .dockerignore\n', 'deploy/router/Dockerfile': b'synth...0\x00websockets-17.2.dist-info/WHEELPK\x05\x06\x00\x00\x00\x00\x04\x00\x04\x00\'\x01\x00\x00\xc0\x02\x00\x00\x00\x00'})
+
+    def test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels(
+        synthetic: SyntheticData,
+    ) -> None:
+        pins = {
+            "brain_account_homes.py": (
+                "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08"
+            ),
+            "brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
+        }
+        source = dict(synthetic.source)
+        for name, expected in pins.items():
+            data = (PROJECT_ROOT / "deploy/router" / name).read_bytes()
+>           assert rm.digest(data) == expected
+E           AssertionError: assert '25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d' == '91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428'
+E             
+E             - 91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428
+E             + 25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d
+
+tests/unit/deploy/test_image_context.py:163: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels
+1 failed in 0.14s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T23:22:15.363626+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 63728, "steps": {"snapshot": {"exit": 0, "seconds": 22.7, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels", "kind": "failed", "fingerprint": "d667cd8053be31d2c49872e550af7369a6bdc86716961a6365645c00b22f2ce9", "lines": ["E           AssertionError: assert '25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d' == '91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428'", "E", "E             - 91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428", "E             + 25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels
+RED P6-CONTEXT-PROBE-INPUT-114: pytest-B: 3 finding(s)

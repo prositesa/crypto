@@ -1,0 +1,56 @@
+{
+  "state": "STATIC_TEMPLATE_READY_NATIVE_UNRUN",
+  "checks": [
+    {
+      "name": "ruff",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--select",
+        "F,E9",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\ruff",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\frozen_inputs.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\container_driver.template.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\runner.template.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalize.py"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\ruff",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\frozen_inputs.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\container_driver.template.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\runner.template.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalize.py"
+      ],
+      "exit": 0,
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    }
+  ],
+  "template_pins": {
+    "frozen_inputs.py": "aee58d40a11386cae4b1b0079bdc29106e20c81f19e391043603083fd2b84fe6",
+    "container_driver.template.py": "a7f49ecef5a4fe8d646e5848ea90d7835bca30231a10514a73f975c2580b32f6",
+    "runner.template.py": "891981bbf46f2ead9cfa179956d7c022b6de9789cc6dc103ecfebfc8c5ca44ae",
+    "requirements.json": "7b47c9803d7f304aefcd8fe9c44dd457fa985139dc92715d3945e812f13d0f35"
+  },
+  "finalizer_sha256": "f42ee6c5f67a94bbe61f5427b5d0e957e0e268d110bd857d5b89f31664163e84",
+  "inspector_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+  "resource_function_ast_sha256": "505522863a33237aa3a0d9655f96c2697266f36978f21642a1d3ebd2a8e97ee9",
+  "resource_logic": "Exact retained V5 imported by SHA; no copied/replaced executor; expected_step changes only call argument",
+  "mount_function_AST_exact_to_retained_v4": true,
+  "one_authored_module_cli_call": true,
+  "control_count": 12,
+  "native_UID_stat_are_actual": true,
+  "source_uid_root_acceptance_not_assumed": true,
+  "driver_syscall_observer": "Immutable chmod audit hook, actual lstat/open/fstat, no syscall replacement; fixture device equals actual /run/rootfs",
+  "no_native_or_Docker_or_Git_executed": true,
+  "historical_tool_warning": "First cache-only formatter invocation omitted cache-dir and defaulted to readonly app cwd cache; access denied, no validation/source edit. Corrected subsequent invocations use explicit canonical cache +PR48 cwd. Only four canonical cache files reformatted."
+}

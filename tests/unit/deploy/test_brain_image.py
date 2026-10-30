@@ -69,8 +69,10 @@ def test_pid1_builtin_gate_refuses_before_copy_or_external_command(name: str) ->
     text = (ROOT / "deploy/router/entrypoint.sh").read_text(encoding="utf-8")
     prefix = text[: text.index("unset _trader_current _trader_next")]
     result = subprocess.run(
-        ("/bin/dash", "-c", prefix + "\nexit 0\n"),
-        env={"ROLE": "brain", name: "synthetic-only"},
+        # This witness starts at the shell-builtin gate. Ingesting LD_PRELOAD
+        # in the dynamic loader before dash starts is a separate trust boundary.
+        ("/bin/dash", "-c", f"{name}=synthetic-only\nexport {name}\n" + prefix + "\nexit 0\n"),
+        env={"ROLE": "brain"},
         capture_output=True,
         check=False,
     )

@@ -20,6 +20,8 @@ CASES = {
     'helper-cleanup': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-cleanup'),
     'helper-lifecycle': ('tests.unit.deploy.test_brain_spawn_helper', '--root-native-lifecycle'),
     'root-policy': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
+    'root-policy-ir06': ('tests.unit.deploy.test_brain_root_policy', '--root-native-policy'),
+    'attestd-listener': ('tests.safebox.attestd.test_runtime', '--root-listener'),
 }
 module_name, flag = CASES[case]
 source=target/'source'
@@ -88,7 +90,18 @@ qualified=(completed.exit_code==0 and not completed.timed_out and not after and 
            and native.get('steps',{}).get('snapshot',{}).get('files')==manifest['file_count']
            and native.get('steps',{}).get('snapshot',{}).get('skipped')==0
            and native.get('steps',{}).get('run',{}).get('exit')==0 and bool(report))
-if case=='release-recovery':
+if case=='attestd-listener':
+    qualified = (qualified and len(reports)==2
+                 and reports[0].get('control')=='UID1120_LISTENER_ONLY'
+                 and reports[0].get('status')=='PASS'
+                 and reports[0].get('uid')==1120 and reports[0].get('gid')==1120
+                 and reports[0].get('groups')==[1110]
+                 and type(reports[0].get('listener_inode')) is int
+                 and reports[0]['listener_inode']>0
+                 and reports[1].get('control')=='ROOT_PREBIND_DROP_RELISTEN'
+                 and reports[1].get('status')=='PASS'
+                 and reports[1].get('scope')=='native_listener_kernel_only_no_release_or_producer_acceptance')
+elif case=='release-recovery':
     qualified=qualified and report.get('status')=='PASS' and report.get('count')==26 and report.get('runtime_build')=='UNRUN'
 else:
     expected = {
@@ -97,6 +110,7 @@ else:
         'helper-protocol': ('ROOT_PROTOCOL_FIXTURE_PASS', 5, 'production_release_accepted'),
         'helper-pty': ('ROOT_PTY_FIXTURE_PASS', 4, 'production_backend_accepted'),
         'root-policy': ('ROOT_POLICY_FIXTURE_PASS', 6, 'production_release_accepted'),
+        'root-policy-ir06': ('ROOT_POLICY_FIXTURE_PASS', 10, 'production_release_accepted'),
         'helper-core': ('ROOT_KERNEL_FIXTURE_PASS', None, 'production_SF1_or_IMAGE_backend_accepted'),
     }
     status, count, denial = expected[case]

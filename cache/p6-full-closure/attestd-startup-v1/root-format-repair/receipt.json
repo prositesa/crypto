@@ -1,0 +1,14 @@
+{
+  "tests/architecture/rules/scope_sb.py": {
+    "before": "da7be08a969ba640044165dd4d5339b76b263c1b12ed2132a35ce84b9eceeb96",
+    "after": "8f0ccf235ac9da61dd20c7a963623295cec57cf93b3097aa32379d37cb49605c",
+    "AST_exact": true
+  },
+  "tests/safebox/attestd/test_runtime.py": {
+    "before": "727e7f76632dac8f237476a87c15dbac07b5cb08abd72ad7980ff556fe0fb9cc",
+    "after": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+    "AST_exact": true
+  },
+  "manifest_update": "Only test_runtime FILE hash follows canonical LF bytes; all old rows/kinds held",
+  "native_before": "6279/1729/ZIPece49668 B45PASS1FAIL(raw8e65418f): only test_runtime hash CRLF-vs-Git-LF. SourceIR0613/runtime24/affected8 PASS. ROOTpolicy10/e41a4f68 andUID1120listener/0affc9d4 PASS, no ARM/full-runtime acceptance"
+}

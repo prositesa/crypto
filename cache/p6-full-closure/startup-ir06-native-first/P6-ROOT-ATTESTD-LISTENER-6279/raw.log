@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+{"control": "UID1120_LISTENER_ONLY", "gid": 1120, "groups": [1110], "listener_inode": 1564965, "root_entry_inode": 345976, "status": "PASS", "uid": 1120}
+{"control": "ROOT_PREBIND_DROP_RELISTEN", "scope": "native_listener_kernel_only_no_release_or_producer_acceptance", "status": "PASS"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T06:39:43.639765+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 52448, "steps": {"snapshot": {"exit": 0, "seconds": 14.1, "tail": "{\"files\": 1729, \"directories\": 166, \"skipped\": 0}", "files": 1729, "directories": 166, "skipped": 0}, "install": {"exit": 0, "seconds": 2.0, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 0, "seconds": 1.6, "tail": ""}}}

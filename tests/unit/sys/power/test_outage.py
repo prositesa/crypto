@@ -19,9 +19,10 @@ def _alive() -> CoreHealth:
 
 
 def test_outage_bounds_are_closed_utc_milliseconds_with_explicit_precision() -> None:
-    assert outage_bounds(
-        _alive(), 130 * NS_PER_S, 70 * NS_PER_S, same_boot=True
-    ) == (100_000, 130_000)
+    assert outage_bounds(_alive(), 130 * NS_PER_S, 70 * NS_PER_S, same_boot=True) == (
+        100_000,
+        130_000,
+    )
 
 
 def test_host_reboot_does_not_compare_monotonic_epochs() -> None:

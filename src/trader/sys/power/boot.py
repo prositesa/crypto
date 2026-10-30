@@ -6,9 +6,7 @@ from typing import Final
 
 BOOT_ID_PATH: Final = Path("/proc/sys/kernel/random/boot_id")
 MAX_BOOT_ID_BYTES: Final = 128
-_BOOT_ID: Final = re.compile(
-    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
-)
+_BOOT_ID: Final = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 
 def valid_boot_id(value: object) -> str:

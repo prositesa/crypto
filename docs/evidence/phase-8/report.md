@@ -47,7 +47,7 @@ The large vendor archive/binary stay local under canonical cache: the existing s
 and25MiB limits exclude them. Small provenance/receipts are eligible for sync; no filters are
 overridden and no binary is split to evade them.
 
-## Repeatable local qualifier
+## Repeatable local qualifier — historical implementation checkpoint
 
 The exclusively claimed `scripts/qualify_agy_artifact.py` checks a supplied manifest and
 download without networking, installation, extraction to the filesystem or process execution.
@@ -72,7 +72,7 @@ No whole-gate pass or merge readiness is claimed for this new tool. Original45 i
 - Required complete gates, integrated review, verified merges, qualified release/deployment,
   current shared handoff/memory and the existing formal phase-acceptance requirements.
 
-### Review repair checkpoint
+### Historical RED-first and repair checkpoint
 
 Frozen d4d5226c4 ran the five new cases: **3 failed + 2 passed**, rawd9136644, with all source/ZIP/image identities held. The ABA case and both malformed-tail cases reproduce the original defects. Extra-member and corrupt-deflate cases passed already; the latter is not described as a reproduced old failure. Original failures remain unchanged in the saved receipt.
 
@@ -82,6 +82,20 @@ The repair hashes and inspects one bounded immutable compressed snapshot. It par
 
 Frozen1c672 passed native x86 B50 (rawc1f03ff2), trader-test aarch64 B50 (raw2d9aceec), and the actual official1.4.10 archive through the repaired qualifier. All1636 source files/ZIPeb0882d3 held, and the remote run directory was removed. The same integrated review is CLOSED0.
 
-The architecture precheck preserved **1234 passed + 1 failed** (rawe878813b). The only failure is ENC-3 at the previously merged router runner: proc-stat read with `encoding="ascii"`. A narrow prerequisite changes that single argument to UTF-8; `errors="replace"`, field parsing and every other file byte remain unchanged. The failed scanner and two existing process-cleanup controls are next; the other1234 successes are not replayed. The complete authoritative gate has not started.
+The architecture precheck preserved **1234 passed + 1 failed** (rawe878813b). The only failure is ENC-3 at the previously merged router runner: proc-stat read with `encoding="ascii"`. A narrow prerequisite changes that single argument to UTF-8; `errors="replace"`, field parsing and every other file byte remain unchanged. The failed scanner and two existing process-cleanup controls are next; the other1234 successes are not replayed. At that historical checkpoint the complete authoritative gate had not started; current state follows below.
 
 The first router attempt packed zero files from the ignored export (INFRA, rawf5ee8a36; no tests). The qualified retry bound the real existing worktree HEAD/index to the byte-exact frozen source for tracked inventory; no Git metadata was fabricated. Initial architecture directory-selector rejection was preflight only; both are retained separately.
+
+## Current merge qualification
+
+Frozen source **09aeaf8179aaa4627215edabb919594da19a57dc**,1636 files, ZIP
+`7a26c7d787a5e103a23179898b634c23842289564867a57e0af0ccbd64076d90`.
+The sole encoding scanner plus two existing process-cleanup controls passed **B3**, zero
+other outcomes, raw`ac7b0112…`, with all source/archive/image identities held. The previous1234
+passing architecture cases are input-qualified retained evidence, not a new1235-case run.
+The qualifier/tests remain byte-exact1c672, retaining qualified x86B50, routerB50 and the
+actual Google artifact result. Final integrated review on09a is **CLOSED0**.
+
+**Authoritative gate P8-ARTIFACT-GATE-09a: RUNNING**, not a passing result or merge readiness.
+PR53 remains DRAFT until the complete gate and final source checks finish. Whole Phase8
+runtime, pin migration, release/deployment and formal acceptance remain OPEN.

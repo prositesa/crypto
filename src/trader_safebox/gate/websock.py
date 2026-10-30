@@ -68,8 +68,15 @@ BYBIT_TOPICS: Final = ("order", "execution", "position", "wallet")
 OKX_CHANNELS: Final = (
     (("channel", "orders"), ("instType", "SWAP")),
     (("channel", "positions"), ("instType", "SWAP")),
+    (("channel", "balance_and_position"),),
     (("channel", "account"),),
 )
+"""The OKX private session's channels (mv-design MV19: orders, positions, balance_and_position,
+account; core's trader.adapters.okx.user_stream.PRIVATE_CHANNELS names the same, a test pins it)."""
+OKX_BUSINESS_CHANNELS: Final = ((("channel", "orders-algo"), ("instType", "SWAP")),)
+"""The OKX business session's channel (MV19 "orders-algo on business"; it needs its own login,
+M19-3: without it no algo update arrives)."""
+OKX_BUSINESS: Final = "OKX_BUSINESS"
 KRAKEN_FEEDS: Final = (
     "open_orders",
     "open_orders_verbose",
@@ -116,11 +123,14 @@ STREAMS: Final = (
     StreamSpec(Venue.BINANCE, "COIN_M", "dstream.binance.com", "/ws/"),
     StreamSpec(Venue.BYBIT, "BYBIT_LINEAR", "stream.bybit.com", "/v5/private"),
     StreamSpec(Venue.OKX, "OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
+    StreamSpec(Venue.OKX, OKX_BUSINESS, "ws.okx.com", "/ws/v5/business"),
     StreamSpec(Venue.KRAKEN, "KRAKEN_PF", "futures.kraken.com", "/ws/v1"),
 )
 """The private streams of 4.4 (Binance's path is completed by its listenKey). Binance USD-M is
 /private/ws/<listenKey> and COIN-M /ws/<listenKey> (p5 PLAN E9, DOC: the USD-M /ws path stopped
-after 2026-04-23; no COIN-M /private route is documented)."""
+after 2026-04-23; no COIN-M /private route is documented). OKX has two sessions, each with its own
+login: /ws/v5/private and /ws/v5/business (the algo orders; si 4.4 "WebSockets private and
+business: relay only", egress.toml); both relay on the one OKX subscription."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -132,8 +142,9 @@ def _dump(value: object) -> str:
     return json.dumps(value, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
-def _okx_args() -> list[dict[str, str]]:
-    return [dict(channel) for channel in OKX_CHANNELS]
+def _okx_args(segment: str | None = None) -> list[dict[str, str]]:
+    channels = OKX_BUSINESS_CHANNELS if segment == OKX_BUSINESS else OKX_CHANNELS
+    return [dict(channel) for channel in channels]
 
 
 def bybit_auth(key: VenueKey, *, expires_ms: int) -> str:
@@ -172,12 +183,24 @@ def _kraken_frames(api_key: str, challenge: str, signed: str) -> tuple[str, ...]
 
 
 def subscribe_frames(venue: Venue) -> tuple[str, ...]:
-    """The fixed topic list of a venue (Kraken's need its challenge: ``kraken_subscribe``)."""
+    """The fixed topic list of a venue (Kraken's need its challenge: ``kraken_subscribe``; the
+    OKX business session's: ``business_subscribe_frames``)."""
     if venue is Venue.BYBIT:
         return (_dump({"op": "subscribe", "args": list(BYBIT_TOPICS)}),)
     if venue is Venue.OKX:
         return (_dump({"op": "subscribe", "args": _okx_args()}),)
     return ()
+
+
+def business_subscribe_frames() -> tuple[str, ...]:
+    """The fixed channel list of the OKX business session (orders-algo)."""
+    return (_dump({"op": "subscribe", "args": _okx_args(OKX_BUSINESS)}),)
+
+
+def _session_subscribe_frames(spec: StreamSpec) -> tuple[str, ...]:
+    if spec.venue is Venue.OKX and spec.segment == OKX_BUSINESS:
+        return business_subscribe_frames()
+    return subscribe_frames(spec.venue)
 
 
 def ping_frame(venue: Venue) -> str | None:
@@ -218,12 +241,12 @@ def _bybit_allowed(value: dict[str, object]) -> bool:
     return False
 
 
-def _okx_allowed(value: dict[str, object]) -> bool:
+def _okx_allowed(value: dict[str, object], segment: str | None) -> bool:
     if set(value) != {"op", "args"}:
         return False
     args = value["args"]
     if value["op"] == "subscribe":
-        return args == _okx_args()
+        return args == _okx_args(segment)
     if value["op"] == "login" and isinstance(args, list) and len(args) == 1:
         (fields,) = cast("list[object]", args)
         return (
@@ -245,10 +268,11 @@ def _kraken_allowed(value: dict[str, object]) -> bool:
     )
 
 
-def outbound_allowed(venue: Venue, frame: object) -> bool:
+def outbound_allowed(venue: Venue, frame: object, *, segment: str | None = None) -> bool:
     """True only for a login, a subscribe with the fixed topic list, or a ping of ``venue``.
 
     Never an order operation, an unsubscribe or any other frame; never any frame on Binance.
+    ``segment`` names the session (``OKX_BUSINESS``: its own fixed list, and only that one).
     """
     if type(frame) is not str or venue is Venue.BINANCE:
         return False
@@ -260,8 +284,11 @@ def outbound_allowed(venue: Venue, frame: object) -> bool:
         value = None
     if not isinstance(value, dict):
         return False
-    check = {Venue.BYBIT: _bybit_allowed, Venue.OKX: _okx_allowed, Venue.KRAKEN: _kraken_allowed}
-    return check[venue](cast("dict[str, object]", value))
+    document = cast("dict[str, object]", value)
+    if venue is Venue.OKX:
+        return _okx_allowed(document, segment)
+    check = {Venue.BYBIT: _bybit_allowed, Venue.KRAKEN: _kraken_allowed}
+    return check[venue](document)
 
 
 def _document(text: str) -> dict[str, object] | None:
@@ -374,7 +401,7 @@ class PrivateSession:
             path = listen.stream_path(self._spec.path)
         with self._open(path) as session:
             secrets = self._logon(session, key)
-            for frame in subscribe_frames(venue):
+            for frame in _session_subscribe_frames(self._spec):
                 self._send(session, frame)
             self._relay_until(session, stop, listen, secrets)
 
@@ -446,7 +473,7 @@ class PrivateSession:
             raise
 
     def _send(self, session: ClientConnection, frame: str) -> None:
-        if not outbound_allowed(self._spec.venue, frame):
+        if not outbound_allowed(self._spec.venue, frame, segment=self._spec.segment):
             raise SessionError("outbound frame refused")
         session.send(frame)
 

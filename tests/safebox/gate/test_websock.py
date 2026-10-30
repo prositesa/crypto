@@ -42,11 +42,13 @@ from trader_safebox.gate.senders import read_pool
 from trader_safebox.gate.websock import (
     BYBIT_TOPICS,
     KRAKEN_FEEDS,
+    OKX_BUSINESS,
     STREAMS,
     PrivateSession,
     SessionError,
     Streams,
     StreamSpec,
+    business_subscribe_frames,
     bybit_auth,
     kraken_challenge,
     kraken_subscribe,
@@ -572,3 +574,54 @@ def test_a_refused_okx_login_ends_the_session_before_any_subscribe(
         assert [json.loads(frame)["op"] for frame in ws.received] == ["login"]
     finally:
         ws.stop()
+
+
+# --- MV19: the OKX business session (orders-algo) ------------------------------------------------
+
+
+def test_each_okx_session_may_send_only_its_own_fixed_channel_list() -> None:
+    (business,) = business_subscribe_frames()
+    (private,) = subscribe_frames(Venue.OKX)
+    assert json.loads(business)["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    assert [arg["channel"] for arg in json.loads(private)["args"]] == [
+        "orders", "positions", "balance_and_position", "account",
+    ]  # fmt: skip
+    assert outbound_allowed(Venue.OKX, business, segment=OKX_BUSINESS)
+    assert not outbound_allowed(Venue.OKX, business)
+    assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+    assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+    assert outbound_allowed(Venue.OKX, "ping", segment=OKX_BUSINESS)
+    for operation in ORDER_OPS:
+        refused = json.dumps({"op": operation, "args": []})
+        assert not outbound_allowed(Venue.OKX, refused, segment=OKX_BUSINESS)
+    okx = [(spec.segment, spec.host, spec.path) for spec in STREAMS if spec.venue is Venue.OKX]
+    assert okx == [
+        ("OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
+        (OKX_BUSINESS, "ws.okx.com", "/ws/v5/business"),
+    ]
+
+
+def test_m19_3_the_okx_business_session_logs_in_then_subscribes_orders_algo(
+    certs: Certs, relay: Relay
+) -> None:
+    """M19-3: without the business login no algo update arrives; sbox logs in on the business
+    session as on the private one, subscribes orders-algo and relays it on the OKX subscription."""
+    spec = next(spec for spec in STREAMS if spec.segment == OKX_BUSINESS)
+    ws = WsFake(certs, Venue.OKX)
+    collected = Collected(relay.attach(Venue.OKX))
+    stop, thread = running(session(certs, spec, ws, relay, ping_s=0.2))
+    try:
+        assert ws.subscribed.wait(10)
+        event = '{"arg":{"channel":"orders-algo","instType":"SWAP"},"data":[]}'
+        ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert wait_until(lambda: "ping" in ws.received)
+    finally:
+        stop.set()
+        thread.join(10)
+        ws.stop()
+    assert ws.paths == ["/ws/v5/business"]
+    assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+    assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+    assert collected.has(None)  # its end is a gap of the venue (core runs FULL again)

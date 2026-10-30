@@ -36,24 +36,23 @@ core of every such break as a GAP. What core does here:
   wallet, the income and the transfers), never a guess at one segment's wallet balance.
 """
 
-from collections import deque
-from collections.abc import AsyncIterator, Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
-from hashlib import sha256
 from types import MappingProxyType
 from typing import Final
 
 from pydantic import ValidationError
 
-from trader.adapters.base.sbox_verbs import (
-    HubSignal,
-    HubSubscription,
-    LinkEnd,
-    StreamHub,
-    StreamItem,
-    StreamItemKind,
+from trader.adapters.base.sbox_verbs import StreamHub
+from trader.adapters.base.user_stream import (
+    BUFFER_CAP,
+    DEDUPE_WINDOW,
+    DecodedKind,
+    FrameVerdict,
+    RelayedUserStream,
+    StreamCounters,
 )
 from trader.adapters.binance.parsing import JsonError, decode_json
 from trader_domain.clock import Clock
@@ -77,8 +76,6 @@ from trader_domain.user_events import (
     EventStamp,
     MarginCallEvent,
     OrderEvent,
-    StreamState,
-    StreamStateCause,
     SymbolConfigUpdate,
     TradeLiteHint,
     UserEvent,
@@ -87,27 +84,18 @@ from trader_domain.venue_models import VenueScope
 from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 __all__ = (
+    "BUFFER_CAP",
     "DEDUPE_WINDOW",
     "Attribution",
     "BinanceUserStream",
     "Decoded",
     "DecodedKind",
+    "StreamCounters",
     "decode_user_frame",
 )
 
-DEDUPE_WINDOW: Final = 4_096
-BUFFER_CAP: Final = 10_000
-"""Events held while a FULL run is pending; beyond it the buffer is dropped as a new gap."""
 BALANCE_ONLY: Final = "ACCOUNT_UPDATE:balance_only"
 """The UNATTRIBUTED reason of a balance-only ACCOUNT_UPDATE (a gap on both segments)."""
-
-
-class DecodedKind(StrEnum):
-    EVENT = "EVENT"
-    OTHER_SEGMENT = "OTHER_SEGMENT"
-    IGNORED = "IGNORED"
-    UNATTRIBUTED = "UNATTRIBUTED"
-    MALFORMED = "MALFORMED"
 
 
 @dataclass(frozen=True, slots=True)
@@ -542,24 +530,10 @@ def decode_user_frame(  # noqa: PLR0911 - one answer per decoded kind
 # ---------------------------------------------------------------------------------------------
 
 
-@dataclass(frozen=True, slots=True)
-class StreamCounters:
-    frames: int
-    duplicates: int
-    other_segment: int
-    ignored: int
-    refused: int
-    gaps: int
-
-
-_CAUSES: Final = MappingProxyType(
-    {LinkEnd.DISCONNECTED: StreamStateCause.DISCONNECTED, LinkEnd.SILENCE: StreamStateCause.SILENCE}
-)
-
-
-class BinanceUserStream:
+class BinanceUserStream(RelayedUserStream):
     """VenueEvents of one Binance segment, a consumer of the service's one ``StreamHub``
-    connection (sbox's stream.attach relay; core holds no key)."""
+    connection (sbox's stream.attach relay; core holds no key). The stream machinery (epochs,
+    the buffer, dedupe, gaps) is ``RelayedUserStream``; this class decodes and attributes."""
 
     def __init__(
         self,
@@ -574,178 +548,16 @@ class BinanceUserStream:
         require_binance_segment(scope.segment)
         if not isinstance(hub, StreamHub):
             raise TypeError("BinanceUserStream consumes the service's StreamHub")
-        self._scope = scope
-        self._hub = hub
-        self._clock = clock
+        super().__init__(scope, hub=hub, clock=clock, venue=VenueId.BINANCE)
         self._attribution = attribution
-        self._epoch = 0
-        self._held = True
-        self._buffer: deque[UserEvent] = deque()
-        self._seen: deque[bytes] = deque()
-        self._seen_set: set[bytes] = set()
-        self._closed = False
-        self._subscription: HubSubscription | None = None
-        self._counts = dict.fromkeys(
-            ("frames", "duplicates", "other_segment", "ignored", "refused", "gaps"), 0
-        )
 
-    @property
-    def scope(self) -> VenueScope:
-        return self._scope
-
-    @property
-    def epoch(self) -> int:
-        """The current gap epoch; events after its start wait for ``release(epoch)``."""
-        return self._epoch
-
-    @property
-    def counters(self) -> StreamCounters:
-        return StreamCounters(**self._counts)
-
-    def release(self, epoch: int) -> bool:
-        """The consumer's FULL run for ``epoch`` completed: buffered events may flow (in order).
-
-        A release of an older epoch does nothing (a newer gap needs its own FULL run)."""
-        if type(epoch) is not int or epoch != self._epoch:
-            return False
-        self._held = False
-        if self._subscription is not None:
-            self._subscription.wake()
-        return True
-
-    def close(self) -> None:
-        self._closed = True
-        if self._subscription is not None:
-            self._subscription.wake()
-
-    @property
-    def closed(self) -> bool:
-        return self._closed
-
-    def _state(self, *, connected: bool, cause: StreamStateCause) -> StreamState:
-        return StreamState(
-            kind="STREAM_STATE",
-            stamp=EventStamp(
-                scope=self._scope,
-                received_mono_ns=self._clock.monotonic_ns(),
-                received_utc_ns=self._clock.now_utc_ns(),
-                event_time_ms=None,
-                transaction_time_ms=None,
-            ),
-            connected=connected,
-            cause=cause,
-            fault_reason=None,
-            close_info=None,
-        )
-
-    def _new_epoch(self) -> None:
-        """Buffering starts: every later event waits for ``release`` of this new epoch."""
-        self._epoch += 1
-        self._held = True
-        self._buffer.clear()
-
-    def _duplicate(self, text: str) -> bool:
-        digest = sha256(text.encode("utf-8", "surrogatepass")).digest()
-        if digest in self._seen_set:
-            return True
-        self._seen.append(digest)
-        self._seen_set.add(digest)
-        if len(self._seen) > DEDUPE_WINDOW:
-            self._seen_set.discard(self._seen.popleft())
-        return False
-
-    def _drain(self) -> list[UserEvent]:
-        """The released buffer, in arrival order (nothing while held)."""
-        if self._held or not self._buffer:
-            return []
-        items = list(self._buffer)
-        self._buffer.clear()
-        return items
-
-    async def events(self) -> AsyncIterator[UserEvent]:
-        """Every event of this segment, and a StreamState at each open and each break.
-
-        Protocol for the consumer (L-F, L-G): ``connected=False`` makes the venue STALE;
-        ``connected=True`` (OPENED) means buffering has started, so the FULL run may begin; after
-        it completes, ``release(stream.epoch)`` read at that OPENED lets the buffered events flow,
-        in arrival order, before any later one. The hub receives, pings and judges silence in its
-        own tasks, so they continue while the consumer is busy with its FULL run. Never ends until
-        ``close``; a lost connection is reopened by the hub after its next reconnect pause."""
-        subscription = self._hub.subscribe(VenueId.BINANCE)
-        self._subscription = subscription
-        self._hub.start()
-        try:
-            while not self._closed:
-                for event in self._drain():
-                    yield event
-                got = await subscription.get()
-                if got is None:
-                    continue  # a release or a close: drain at the top, or end
-                for event in self._on_item(got):
-                    yield event
-        finally:
-            self._subscription = None
-            subscription.close()
-
-    def _on_signal(self, signal: HubSignal) -> tuple[UserEvent, ...]:
-        """The connection opened (a new epoch buffers) or was lost (the venue goes STALE)."""
-        released = self._drain()
-        if signal.opened:
-            self._new_epoch()
-            return (*released, self._state(connected=True, cause=StreamStateCause.OPENED))
-        self._counts["gaps"] += 1
-        self._held = True
-        cause = _CAUSES.get(signal.end or LinkEnd.DISCONNECTED, StreamStateCause.DISCONNECTED)
-        return (*released, self._state(connected=False, cause=cause))
-
-    def _on_item(self, item: StreamItem | HubSignal) -> tuple[UserEvent, ...]:
-        """What one hub item delivers now. A released buffer always goes first: an item taken
-        from the queue before the wake that ``release`` queued must not overtake it."""
-        if isinstance(item, HubSignal):
-            return self._on_signal(item)
-        if item.kind is StreamItemKind.GAP:
-            return self._inline_gap()
-        if item.kind is not StreamItemKind.FRAME or item.text is None:
-            return ()  # the hub keeps PING, PONG and ATTACHED for itself
-        usable, event = self._frame(item.text)
-        if not usable or (event is not None and self._held and len(self._buffer) >= BUFFER_CAP):
-            return self._inline_gap()
-        if event is not None and self._held:
-            self._buffer.append(event)
-        if event is None or self._held:
-            return ()
-        return (*self._drain(), event)
-
-    def _inline_gap(self) -> tuple[UserEvent, ...]:
-        """A relay GAP (sbox's session ended, the key expired or rotated) or a frame that cannot
-        be used: the subscription stays, the venue goes STALE and a new epoch buffers. Events
-        released before the gap are delivered first."""
-        released = self._drain()
-        self._counts["gaps"] += 1
-        lost = self._state(connected=False, cause=StreamStateCause.DISCONNECTED)
-        self._new_epoch()
-        return (*released, lost, self._state(connected=True, cause=StreamStateCause.OPENED))
-
-    def _frame(self, text: str) -> tuple[bool, UserEvent | None]:
-        """(usable, event): an unusable frame is a gap, never a guess."""
-        self._counts["frames"] += 1
-        if self._duplicate(text):
-            self._counts["duplicates"] += 1
-            return True, None
+    def decode(self, text: str, *, received_mono_ns: int, received_utc_ns: int) -> FrameVerdict:
         decoded = decode_user_frame(
             text,
             scope=self._scope,
             attribution=self._attribution,
-            received_mono_ns=self._clock.monotonic_ns(),
-            received_utc_ns=self._clock.now_utc_ns(),
+            received_mono_ns=received_mono_ns,
+            received_utc_ns=received_utc_ns,
         )
-        if decoded.kind is DecodedKind.EVENT:
-            return True, decoded.event
-        if decoded.kind is DecodedKind.OTHER_SEGMENT:
-            self._counts["other_segment"] += 1
-            return True, None
-        if decoded.kind is DecodedKind.IGNORED:
-            self._counts["ignored"] += 1
-            return True, None
-        self._counts["refused"] += 1
-        return False, None
+        events = () if decoded.event is None else (decoded.event,)
+        return FrameVerdict(decoded.kind, events, decoded.reason)

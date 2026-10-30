@@ -376,7 +376,9 @@ def _publish(provider: str, value: dict[str, object]) -> Path:
         finally:
             os.close(descriptor)
         current = _target(directory, name)
-        if current != old or _directory_identity(info) != _directory_identity(OBSERVATIONS.lstat()):
+        if _target_identity(current) != _target_identity(old) or _directory_identity(
+            info
+        ) != _directory_identity(OBSERVATIONS.lstat()):
             raise StartupHeldError("OBSERVATION_TARGET_CHANGED")
         os.replace(temporary, name, src_dir_fd=directory, dst_dir_fd=directory)
         os.fsync(directory)
@@ -397,6 +399,23 @@ def _create_observations() -> bool:
 
 def _directory_identity(info: os.stat_result) -> tuple[int, int, int, int, int]:
     return info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode
+
+
+def _target_identity(info: os.stat_result | None) -> tuple[int, ...] | None:
+    """Readers may advance atime; every custody/content identity field still binds."""
+    if info is None:
+        return None
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
 
 
 def _target(directory: int, name: str) -> os.stat_result | None:

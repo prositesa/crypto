@@ -1,0 +1,55 @@
+{
+  "owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+  "branch": "claude/p6-attestd-runkinds / PR48 SAME implementation worktree",
+  "source_preflight_sha256": "9708be4b07ae95eb310b081578210a3363d2dfb9341571dd584c7b2268bd9b3f",
+  "scope": {
+    "title": "IMAGE starts and restarts attestd/runners only after readiness from its current owned root-helper generation",
+    "production_producer": "Existing brain_spawn_helper actual _daemon_startup -> protected bind/chown/chmod/listen emits one fixed bounded acknowledgment on an inherited private pipe from its actual IMAGE parent. No fake readiness flag, CLI call, CLOCK RPC or model selection.",
+    "production_consumer": "Actual IMAGE/kernel supervisor consumes the per-child pipe, binds acknowledgment to its still-owned live helper Child generation and protected endpoint, gates attestd/runner start, and revokes dependent generations when helper dies/restarts. SSH/control stays independent and responsive.",
+    "bounded_completion": "This closes only missing helper-first lifecycle producer/consumer. It does not wire coordinate, choose models, make installation observed, create approved charter/account/SI9 authority or complete Phase6."
+  },
+  "plans": {
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "bytes": 178170
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "bytes": 572746
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "bytes": 83644
+    }
+  },
+  "exact_files": [
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_helper_barrier.py"
+  ],
+  "fixed_contract": {
+    "channel": "New private IMAGE-only per-helper-generation anonymous FIFO pipe, fixed inherited FD4 for helper, parent readend nonblocking+CLOEXEC. FD3 remains exactly Core key / attestd listener according to existing roles, never helper readiness. No env-based or caller-path endpoint.",
+    "argv": "If needed, exact internal --ready-fd 4 accepted only with --serve in helper. Missing private readiness channel remains legacy standalone helper operation without a readiness claim; actual IMAGE declaration must supply it. No new HUMAN/portal/core command or schema.",
+    "producer_guards": "Validate supplied FD is the actual inherited writable FIFO, fixednumber/no special-file fallback. Emit one fixed nonsecret marker then close ONLY after exclusivehelperlock/startup orphan sweep/subreaper and protected endpoint root0:1120/0660/listen have succeeded. On every failure close without success. Close descriptor before any workerfork; no child/CLI rights leak.",
+    "consumer_guards": "Pipe must be created/owned by this exact Child fork, not imported by PID/path/flag from outside. Require exact marker+clean EOF, actual current live unreaped/pidfd-bound helper generation and protected endpointidentity; partial/wrong/trailing/timeout/oldgeneration/refusedcleanup yields HELD. RUNNING or socket existence/sleep alone never releases dependents.",
+    "budget": "Use existing protected RuntimePolicy.helper_cleanup_timeout_ms finite120000 default, injected mono clock and nonblocking supervisor poll/selector; no new HUMAN key, delay loop or enlarged retry budget. Validate existing bound before use.",
+    "invalidation": "Helper exit/restart or endpoint/generation mismatch clears barrier before consumer start; stop and boundedly reap owned attested/runner consumers, retain unconfirmed cleanup HELD. A new helper generation must perform its real startup sweep and produce a new channel acknowledgment; no old readiness carried forward. Recheck liveness immediately before launch, invalidate nexttick on later death.",
+    "authority_limit": "Acknowledgment means that this actual helper completed startup cleanup and bound its protected listener; it is not successful VERSION/CLOCK/login/charter/P0/installed-source readiness. Existing helper/attestd per-call strict authority/custody/cleanup checks stay mandatory."
+  },
+  "exclusions": {
+    "Claude5_PR49": "Exclude every SI5 box/gate/listener/venue/latch source and P5 engine/service seam.",
+    "Claude5_PR56": "Exclude SI6 permissions/reconciliation/publicWebSocket/seams and SAFE_BOX source.",
+    "Claude5_PR66": "Parent explicitly reservesPR66. Current canonical Now names active claude/p5-si7 fromPR56 but does not record exactPR66 number/head. This preflight assumes no ownership over SI7/charter/ledger/web/SI9 and excludes ALL SAFE_BOX files; no exactPR66 diff/head invented.",
+    "current_ROOT_IR15": "Do not edit brain.py/brain_admin.py/brain_account_context.py or oldfactory fixture/tests; current leases/source93409 evidence stay held.",
+    "current_ROOT_CLOCK": "Do not edit brain_clock_probe.py/brain_startup_coordinator.py/runtime policy or alter native guards/capabilities; RootCLOCK positiveRED remains separate.",
+    "forbidden_changes": [
+      "scripts/linux_gate.py (Claude owner)",
+      "MF/grants/import contracts/HUMAN or publicCallRun6/R7/AttestFrame ABI",
+      "provider/credential/network/RouterOS files or actions",
+      "Phase7/8 expansion",
+      "Docker/context allowlist expansion: these3 IMAGE modules already included"
+    ]
+  },
+  "native": "UNRUN; ROOT qualifies committed source only"
+}

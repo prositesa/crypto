@@ -1,0 +1,95 @@
+{
+  "head": "a27ba466df87857004180125a2b9dd595f58e83c",
+  "archive_sha256": "dce05ecca68541efb484b50970b54a54df6c39dfa0b120c77c95ba382869794c",
+  "file_count": 2017,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M deploy/router/brain_spawn_helper.py\n M deploy/router/supervisor.py\n M deploy/router/supervisor_image.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-X86-FACTORY-A27-FIRST",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-fixture-repair-a27\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-X86-FACTORY-A27-FIRST",
+    "--",
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners",
+    "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen",
+    "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage",
+    "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 763.4219457000145,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-X86-FACTORY-A27-FIRST",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T18:57:08.045128+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 161144,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 72.8,
+        "tail": "{\"files\": 2017, \"directories\": 175, \"skipped\": 0}",
+        "files": 2017,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 32.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 25
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "b637d8354efc891d1f276441feca8770e897f7d4ac20a105cc7c97763c0dde6e"
+}

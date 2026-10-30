@@ -1,0 +1,79 @@
+{
+  "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+  "archive_sha256": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989",
+  "file_count": 2017,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-CORE-RECOVERY-FAILED8-934",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary",
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-repair-934\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CORE-RECOVERY-FAILED8-934",
+    "--",
+    "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary",
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+    "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 688.0693322999869,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CORE-RECOVERY-FAILED8-934",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T18:39:46.558262+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 161912,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 69.0,
+        "tail": "{\"files\": 2017, \"directories\": 175, \"skipped\": 0}",
+        "files": 2017,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 4.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 21.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 8
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "7e391f42e4d0400ace1b01377a9d2a6b33350d071d0201356cabf0e8a4a9ef19"
+}

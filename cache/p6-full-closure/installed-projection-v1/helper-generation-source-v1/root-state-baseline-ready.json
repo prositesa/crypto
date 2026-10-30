@@ -1,0 +1,39 @@
+{
+  "Git": 0,
+  "claim": "a27ba466d",
+  "expected_native_controls": 4,
+  "expected_rows": [
+    "brain ADMITTED",
+    "brain-ssh ADMITTED",
+    "vps HELD",
+    "core HELD"
+  ],
+  "guard_production_edit": 0,
+  "kernel_preimage_sha256": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+  "native_closed_driver": "_native_root_state_control",
+  "native_root_fixture": "real Root0 /run/brain-state-barrier-fixture-<pid>, native Root dirs/socket/guard, actual isolated child harden_root; synthetic releases/temp path profile and stop-only tick after custody guard; no services launched",
+  "native_runs": 0,
+  "ordinary_nonroot_branch": "ROOT_REQUIRED only, no skip/fakeRoot/nativepositive claim",
+  "prior_static_failure_retained": "root-state-baseline-static-failure.json",
+  "requires_no_new_kernel_API": true,
+  "result_marker": "BRAIN_ROOT_STATE_PROOF",
+  "root_positive_not_deployment_or_fixed_production_path_proof": true,
+  "ruff": "PASS",
+  "selectors": [
+    {
+      "cases": 2,
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_brain_role_root_state_admission_uses_existing_kernel_api"
+    },
+    {
+      "cases": 2,
+      "selector": "tests/unit/deploy/test_brain_helper_barrier.py::test_normal_vps_or_core_root_state_remains_refused"
+    }
+  ],
+  "serve_AST_current_exact_preimage": true,
+  "serve_AST_sha256": "bb193c699a3d241663d8042dd2c70b1a816c54a48a6f1a1b2e586461149db0a5",
+  "snapshot_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\test_brain_helper_barrier.root-state-baseline.py",
+  "source_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\tests\\unit\\deploy\\test_brain_helper_barrier.py",
+  "source_sha256": "33863808fb9ac0b019ece31fbe9c2045f7e950899a93ebcfc7d85affe40e62e8",
+  "state": "NEW_TEST_ROOT_STATE_BASELINE_READY_GUARD_UNCHANGED_NATIVE_UNRUN",
+  "strict_mypy": "PASS"
+}

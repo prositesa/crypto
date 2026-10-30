@@ -1,0 +1,206 @@
+redefined-while-unused: Redefinition of unused `account_context_files` from line 25
+   --> tests\unit\brain\test_admin.py:604:5
+    |
+603 | def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
+604 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+605 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+606 | ) -> None:
+    |
+   ::: tests\unit\brain\test_admin.py:25:14
+    |
+ 23 | from tests.unit.service.test_app import make_ports, settings_at
+ 24 | from tests.unit.service.test_brain_account_context import (
+ 25 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 26 | )
+ 27 | from tests.unit.service.test_server import FakePublicHub, health
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\brain\test_admin.py:604:5
+    |
+603 | def test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners(
+604 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+605 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+606 | ) -> None:
+    |
+
+redefined-while-unused: Redefinition of unused `account_context_files` from line 16
+   --> tests\unit\brain\test_pack_store.py:233:5
+    |
+231 | @pytest.mark.parametrize("failure", [False, True])
+232 | def test_production_factory_binds_single_real_pack_owner_and_releases_on_failure(
+233 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+234 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, failure: bool
+235 | ) -> None:
+    |
+   ::: tests\unit\brain\test_pack_store.py:16:14
+    |
+ 14 | from tests.unit.service.test_app import settings_at
+ 15 | from tests.unit.service.test_brain_account_context import (
+ 16 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 17 | )
+ 18 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\brain\test_pack_store.py:233:5
+    |
+231 | @pytest.mark.parametrize("failure", [False, True])
+232 | def test_production_factory_binds_single_real_pack_owner_and_releases_on_failure(
+233 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+234 |     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, failure: bool
+235 | ) -> None:
+    |
+
+unused-function-argument: Unused function argument: `files`
+   --> tests\unit\service\test_brain_account_production.py:138:5
+    |
+137 | def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
+138 |     files: Path,
+    |     ^^^^^
+139 |     tmp_path: Path,
+140 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+unused-function-argument: Unused function argument: `files`
+   --> tests\unit\service\test_brain_account_production.py:176:5
+    |
+174 | )
+175 | def test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners(
+176 |     files: Path,
+    |     ^^^^^
+177 |     tmp_path: Path,
+178 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+redefined-while-unused: Redefinition of unused `account_context_files` from line 22
+   --> tests\unit\service\test_brain_installation_factory.py:101:5
+    |
+100 | def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
+101 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+102 |     tmp_path: Path,
+103 |     monkeypatch: pytest.MonkeyPatch,
+    |
+   ::: tests\unit\service\test_brain_installation_factory.py:22:14
+    |
+ 20 | from tests.unit.service.test_app import settings_at
+ 21 | from tests.unit.service.test_brain_account_context import (
+ 22 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 23 | )
+ 24 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\service\test_brain_installation_factory.py:101:5
+    |
+100 | def test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners(
+101 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+102 |     tmp_path: Path,
+103 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+redefined-while-unused: Redefinition of unused `account_context_files` from line 22
+   --> tests\unit\service\test_brain_installation_factory.py:170:5
+    |
+168 | )
+169 | def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+170 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+171 |     tmp_path: Path,
+172 |     monkeypatch: pytest.MonkeyPatch,
+    |
+   ::: tests\unit\service\test_brain_installation_factory.py:22:14
+    |
+ 20 | from tests.unit.service.test_app import settings_at
+ 21 | from tests.unit.service.test_brain_account_context import (
+ 22 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 23 | )
+ 24 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\service\test_brain_installation_factory.py:170:5
+    |
+168 | )
+169 | def test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration(
+170 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+171 |     tmp_path: Path,
+172 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+redefined-while-unused: Redefinition of unused `account_context_files` from line 22
+   --> tests\unit\service\test_brain_installation_factory.py:206:5
+    |
+205 | def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation(
+206 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+207 |     tmp_path: Path,
+208 |     monkeypatch: pytest.MonkeyPatch,
+    |
+   ::: tests\unit\service\test_brain_installation_factory.py:22:14
+    |
+ 20 | from tests.unit.service.test_app import settings_at
+ 21 | from tests.unit.service.test_brain_account_context import (
+ 22 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 23 | )
+ 24 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\service\test_brain_installation_factory.py:206:5
+    |
+205 | def test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation(
+206 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+207 |     tmp_path: Path,
+208 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+redefined-while-unused: Redefinition of unused `account_context_files` from line 22
+   --> tests\unit\service\test_brain_installation_factory.py:239:5
+    |
+238 | def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
+239 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^ `account_context_files` redefined here
+240 |     tmp_path: Path,
+241 |     monkeypatch: pytest.MonkeyPatch,
+    |
+   ::: tests\unit\service\test_brain_installation_factory.py:22:14
+    |
+ 20 | from tests.unit.service.test_app import settings_at
+ 21 | from tests.unit.service.test_brain_account_context import (
+ 22 |     files as account_context_files,  # noqa: F401 -- Non-autouse actual-files DATA fixture.
+    |              --------------------- previous definition of `account_context_files` here
+ 23 | )
+ 24 | from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+    |
+help: Remove definition: `account_context_files`
+
+unused-function-argument: Unused function argument: `account_context_files`
+   --> tests\unit\service\test_brain_installation_factory.py:239:5
+    |
+238 | def test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness(
+239 |     account_context_files: Path,
+    |     ^^^^^^^^^^^^^^^^^^^^^
+240 |     tmp_path: Path,
+241 |     monkeypatch: pytest.MonkeyPatch,
+    |
+
+Found 14 errors.

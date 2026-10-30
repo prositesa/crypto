@@ -1,0 +1,197 @@
+{
+  "at_utc": "2026-10-30T18:25:41.705587+00:00",
+  "format": "p6.image-helper-generation-barrier-readiness.v1",
+  "status": "READY_FOR_ROOT_DISJOINT_SOURCE_CLAIM_NOT_IMPLEMENTED_OR_ACCEPTED",
+  "reviewer": "/root/p7_integrated_review SAME integrated batch; read-only bounded preflight only",
+  "source_workspace": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "coordination_cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure",
+  "plans": {
+    ".cache/brain-design/PLAN.md": {
+      "sha256": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "bytes": 178170
+    },
+    ".cache/si-design/PLAN.md": {
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "bytes": 572746
+    },
+    ".cache/linux-design/PLAN.md": {
+      "sha256": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "bytes": 83644
+    }
+  },
+  "handoff_inputs": {
+    "coordination": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\HANDOFF.md",
+      "sha256": "6692806c56eb7a30977b0d013ed1892a801c52fb55660242ece9e1e3a10f2a08",
+      "basis": "Point-in-time Now/workboard and Phase5 owner notes, not historical completion claims"
+    },
+    "implementation": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\docs\\HANDOFF.md",
+      "sha256": "646d836dbc3dc06fb2ad0deebcf7a82de46ccddc9b37b081065d61bad6088a36",
+      "basis": "Point-in-time Now/workboard and Phase5 owner notes, not historical completion claims"
+    }
+  },
+  "shared_memory_inputs": {
+    "MEMORY.md": "698789aade6330671cb26e0a10ee74642679cc47ebfbf0ae4798a6f5c0c2c17a",
+    "project_pr-workflow.md": "b0013f73c0ca6c056e151da4ad42ebd8abd44ceaa450556abf6fc91ad509b11e"
+  },
+  "precedence": {
+    "Brain_AMENDMENT6": "BrainPLAN1565-1569 supersedes original B6/B10 runner-spawns-CLI architecture: UID1120 attestd owns calls through IMAGE root helper; runners1131-1139, no AI UID botcode.",
+    "IMAGE_ownership": "BrainB10 1094-1136 +AMEND6; SI4.7 784-797 and SI6A1982-1987 explicitly assign root helper, UID split, signed source and orchestration to IMAGE. LinuxAMEND6 789-800 refines process topology.",
+    "native_gate": "Brain standinglaws504-510/B10 acceptance1130 require authoritative(a,b,c), targetARM/container where applicable. Later userAGENTS forbids emulated ARM; target trader-test only. No gates run or waived by preflight.",
+    "human_authority": "BrainPLAN434-465/965 and actual model keys use explicit authenticated HUMAN role-model selections, no default. This goal changes neither those acts nor selection ABI.",
+    "owner": "Latest user/memory index assigns whole6 toROOT01a187fc, Claude85437152 retains5, then7then8. Oldownership notes are historical."
+  },
+  "retained_prior_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\report.json",
+    "sha256": "6b6137f29a026b5faaaba29fc268d05df09171b72281e699aed086ec4ef327c5",
+    "plans_hashes_still_equal": true,
+    "facts_requalified": "Actual model authority still Core BrainAdmin/SettingsFile/BRAIN_ADMIN reached via nativeportalUID1002. Existing coordinate(release,selections) has no production caller and consumes explicit selections; no protected prestart HUMAN projection/current cold-start refresh producer exists. No actual settings/user data were read.",
+    "scope_choice": "Do not implement only a Mapping adapter or populate defaults. A full HUMAN producer+IMAGE consumer needs a new reviewed fixed export/mount/custody/cold-start contract and current Core leases. Closest disjoint concrete producer+consumer is the existing IMAGE helper-generation readiness dependency."
+  },
+  "one_goal": {
+    "title": "IMAGE starts and restarts attestd/runners only after readiness from its current owned root-helper generation",
+    "production_producer": "Existing brain_spawn_helper actual _daemon_startup -> protected bind/chown/chmod/listen emits one fixed bounded acknowledgment on an inherited private pipe from its actual IMAGE parent. No fake readiness flag, CLI call, CLOCK RPC or model selection.",
+    "production_consumer": "Actual IMAGE/kernel supervisor consumes the per-child pipe, binds acknowledgment to its still-owned live helper Child generation and protected endpoint, gates attestd/runner start, and revokes dependent generations when helper dies/restarts. SSH/control stays independent and responsive.",
+    "bounded_completion": "This closes only missing helper-first lifecycle producer/consumer. It does not wire coordinate, choose models, make installation observed, create approved charter/account/SI9 authority or complete Phase6."
+  },
+  "exact_candidate_source_lease": {
+    "existing_edit_after_ROOT_claim": {
+      "deploy/router/supervisor.py": "ROOT P6 L9 kernel: own per-helper readiness pipe/generation, nonblocking finite consumption, launch dependency and loss/reap/FD lifecycle. Existing VPS/core/portal/FD3/key behavior must remain exact by default.",
+      "deploy/router/supervisor_image.py": "ROOT P6 B10 IMAGE caller: declare/wire the actual helper barrier only for brain-helper ->attestd/runners in run_brain_services; preserve sshd-first, signed release/CLI-tree/runtime-policy prerequisites.",
+      "deploy/router/brain_spawn_helper.py": "ROOT P6 helper: private fixed ready-fd grammar/custody and acknowledgment only after _daemon_startup+protected listener.listen; close write end before worker fork. All call/clock/handoff/cleanup/UID lease logic remains untouched."
+    },
+    "new_edit_after_ROOT_claim": {
+      "tests/unit/deploy/test_brain_helper_barrier.py": "One new causal producer/consumer/real-FD lifecycle test module. No old tests edited before an actual new failed precondition justifies a separate narrow lease."
+    },
+    "not_a_claim": "ROOT must record this exact disjoint task/files in current HANDOFF before source; this audit made no claim or permission request. Root already owns integration and ordinary engineering scope.",
+    "no_new_worktree": "Continue SAME implementationWT/PR48. Canonical cache/memory only; validation reviewcopy is not an implementation checkout."
+  },
+  "non_overlap": {
+    "Claude5_PR49": "Exclude every SI5 box/gate/listener/venue/latch source and P5 engine/service seam.",
+    "Claude5_PR56": "Exclude SI6 permissions/reconciliation/publicWebSocket/seams and SAFE_BOX source.",
+    "Claude5_PR66": "Parent explicitly reservesPR66. Current canonical Now names active claude/p5-si7 fromPR56 but does not record exactPR66 number/head. This preflight assumes no ownership over SI7/charter/ledger/web/SI9 and excludes ALL SAFE_BOX files; no exactPR66 diff/head invented.",
+    "current_ROOT_IR15": "Do not edit brain.py/brain_admin.py/brain_account_context.py or oldfactory fixture/tests; current leases/source93409 evidence stay held.",
+    "current_ROOT_CLOCK": "Do not edit brain_clock_probe.py/brain_startup_coordinator.py/runtime policy or alter native guards/capabilities; RootCLOCK positiveRED remains separate.",
+    "forbidden_changes": [
+      "scripts/linux_gate.py (Claude owner)",
+      "MF/grants/import contracts/HUMAN or publicCallRun6/R7/AttestFrame ABI",
+      "provider/credential/network/RouterOS files or actions",
+      "Phase7/8 expansion",
+      "Docker/context allowlist expansion: these3 IMAGE modules already included"
+    ]
+  },
+  "concrete_private_FD_contract_for_claim": {
+    "channel": "New private IMAGE-only per-helper-generation anonymous FIFO pipe, fixed inherited FD4 for helper, parent readend nonblocking+CLOEXEC. FD3 remains exactly Core key / attestd listener according to existing roles, never helper readiness. No env-based or caller-path endpoint.",
+    "argv": "If needed, exact internal --ready-fd 4 accepted only with --serve in helper. Missing private readiness channel remains legacy standalone helper operation without a readiness claim; actual IMAGE declaration must supply it. No new HUMAN/portal/core command or schema.",
+    "producer_guards": "Validate supplied FD is the actual inherited writable FIFO, fixednumber/no special-file fallback. Emit one fixed nonsecret marker then close ONLY after exclusivehelperlock/startup orphan sweep/subreaper and protected endpoint root0:1120/0660/listen have succeeded. On every failure close without success. Close descriptor before any workerfork; no child/CLI rights leak.",
+    "consumer_guards": "Pipe must be created/owned by this exact Child fork, not imported by PID/path/flag from outside. Require exact marker+clean EOF, actual current live unreaped/pidfd-bound helper generation and protected endpointidentity; partial/wrong/trailing/timeout/oldgeneration/refusedcleanup yields HELD. RUNNING or socket existence/sleep alone never releases dependents.",
+    "budget": "Use existing protected RuntimePolicy.helper_cleanup_timeout_ms finite120000 default, injected mono clock and nonblocking supervisor poll/selector; no new HUMAN key, delay loop or enlarged retry budget. Validate existing bound before use.",
+    "invalidation": "Helper exit/restart or endpoint/generation mismatch clears barrier before consumer start; stop and boundedly reap owned attested/runner consumers, retain unconfirmed cleanup HELD. A new helper generation must perform its real startup sweep and produce a new channel acknowledgment; no old readiness carried forward. Recheck liveness immediately before launch, invalidate nexttick on later death.",
+    "authority_limit": "Acknowledgment means that this actual helper completed startup cleanup and bound its protected listener; it is not successful VERSION/CLOCK/login/charter/P0/installed-source readiness. Existing helper/attestd per-call strict authority/custody/cleanup checks stay mandatory."
+  },
+  "acceptance": {
+    "new_proposed_selectors": [
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_real_helper_ack_follows_cleanup_and_protected_listener",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_or_stale_ack_never_releases_consumers",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_revokes_barrier_and_reaps_old_dependents_before_restart",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_ssh_control_remains_responsive_while_helper_is_pending_or_times_out",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_ready_pipe_ends_close_on_exec_error_shutdown_and_worker_fork",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_image_wires_only_brain_consumers_to_helper_barrier",
+      "tests/unit/deploy/test_brain_helper_barrier.py::test_barrier_never_calls_clock_version_login_or_selects_a_model"
+    ],
+    "new_selector_status": "Names are proposed for authoring, not falsely claimed existing/collected. ROOT AST-validates final literal names/reservedrequest before first native.",
+    "existing_affected_selectors_AST_verified": [
+      "tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+      "tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+      "tests/unit/deploy/test_supervisor.py::test_service_refuses_invalid_supplementary_groups",
+      "tests/unit/deploy/test_brain_image.py::test_brain_service_table_uses_only_trusted_entries_and_real_uid_domains",
+      "tests/unit/deploy/test_brain_image.py::test_extra_descriptor_cannot_be_granted_to_any_other_service",
+      "tests/unit/deploy/test_brain_image.py::test_attestd_inherited_descriptor_must_be_explicit_native_fd",
+      "tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe",
+      "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_refusal_precedes_any_socket_advertisement",
+      "tests/unit/deploy/test_brain_spawn_helper.py::test_startup_cleanup_attempts_only_every_fixed_image_cli_uid_on_failure",
+      "tests/unit/deploy/test_brain_account_composition.py::test_actual_helper_entry_calls_production_factory_before_listener"
+    ],
+    "existing_selector_scope": "Only actually changed defaultFD/startup/callgraph/lifecycle inputs. Preserve unrelated GREEN and directNoReplace priorPASS; no blanket replay or count union as freshwholegreen.",
+    "native_controls": "After source freeze, ROOT owns meaningful x86 real Root/UID1120/owned child+FIFO/listener delayedready/refusal/death/restart cleanup controls in throwaway runtime. Synthetic fixture leaves explicitlyDATA, no provider/credential/actualmodel. Real native Core/Root/P0/RouterOS tests remain later required acceptance.",
+    "later_gates": "Affected architecture+exactsource/ZIP/image beforeafter, same integrated batch source review, applicable authoritativefullgate/ARM/container/mutations/release gates before phase closure; no per-slice review blocking or native result inferred now."
+  },
+  "source_pins": {
+    "deploy/router/supervisor.py": {
+      "sha256": "9e17fd5e932b574fad5d7f9736bdc7f832dbc142781f25e2a0772f462fa4d248",
+      "bytes": 43883
+    },
+    "deploy/router/supervisor_image.py": {
+      "sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+      "bytes": 44268
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "5c1133b2388f3efe648e2c880a72ad0b7404ee20287aac42b39a08cb24972292",
+      "bytes": 87576
+    },
+    "deploy/router/brain_runtime_policy.py": {
+      "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "bytes": 13201
+    },
+    "deploy/router/brain_startup.py": {
+      "sha256": "2e682ad0ba6b1ec7c9279e6cbdd5d4f07e188ce719c1ec2f55058dedaf3b3679",
+      "bytes": 18043
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "sha256": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "bytes": 38411
+    },
+    "src/trader/sys/service/brain.py": {
+      "sha256": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+      "bytes": 13159
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "sha256": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
+      "bytes": 45421
+    },
+    "src/trader/config/brain_keys.py": {
+      "sha256": "fa91902075683379d5a9be5d00581479a0047d5fb80c2ec8a16ffcebc4c79dc2",
+      "bytes": 6447
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
+      "bytes": 27664
+    },
+    "deploy/router/Dockerfile": {
+      "sha256": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
+      "bytes": 8390
+    },
+    "scripts/deploy/build_image_context.py": {
+      "sha256": "389fdb80574cd348cf1f6b41011affee15ca725450b605d34806eb83c7403c39",
+      "bytes": 22894
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "bytes": 31595
+    },
+    "tests/unit/deploy/test_brain_image.py": {
+      "sha256": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "bytes": 13455
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "sha256": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "bytes": 102806
+    },
+    "tests/unit/deploy/test_brain_account_composition.py": {
+      "sha256": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
+      "bytes": 11217
+    }
+  },
+  "operations": {
+    "source_edits": 0,
+    "Git_actions": 0,
+    "test_gate_native_launches": 0,
+    "new_reviewers": 0,
+    "provider_network_or_credential_actions": 0,
+    "actual_HUMAN_data_reads": 0,
+    "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\helper-barrier-readiness-20261030.json"
+  },
+  "next_step_for_ROOT": "Publish one exact IMAGE helper-barrier claim over production3+newtest1 with this plan hashes and fixedFD contract, then implement real helper producer and actual supervisor consumer together while Linux queue runs. Do not implement HUMANselection scaffolding or change authority contracts to make the barrier pass."
+}

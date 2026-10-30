@@ -1,0 +1,7 @@
+{
+  "state": "VERIFIER_ASSUMPTION_FAILURE_NO_NATIVE_NO_COMMIT",
+  "attempt": "apply_actual_factory_fixture4.py exit1 at line49",
+  "cause": "Verifier incorrectly required newly added fixture argument to be last. Leased proposal inserts named fixture among existing arguments; no last-position requirement exists.",
+  "source_state": "Exact proposed patch was already applied; backups retained; not reapplied or reverted.",
+  "fix": "Check uniquely named fixture argument then remove it for complete module AST comparison. Remaining arguments/defaults/annotations/bodies/decorators/payload/assertions must match original exactly."
+}

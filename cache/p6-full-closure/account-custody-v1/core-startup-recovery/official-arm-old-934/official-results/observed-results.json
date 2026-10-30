@@ -1,0 +1,184 @@
+{
+ "label": "P6-ARM-CORE-OLD-934",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "b76f0b9e91249fa17b81d61acc75935f145f3d11f239c32b043776b6d58caa10",
+   "lines": [
+    "E               AssertionError: assert False",
+    "E                +  where False = exists()",
+    "E                +    where exists = (PosixPath('<tmp>') / 'brain.sock').exists"
+   ]
+  },
+  {
+   "id": "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6f91d425c362a2512f657671cdad966803039bed9f790734699cb63ee0f71216",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'synthetic-factory-construction-cut'",
+    "E         Actual message: 'ACCOUNT_CONTEXT_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6f91d425c362a2512f657671cdad966803039bed9f790734699cb63ee0f71216",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'synthetic-factory-construction-cut'",
+    "E         Actual message: 'ACCOUNT_CONTEXT_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6f91d425c362a2512f657671cdad966803039bed9f790734699cb63ee0f71216",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'synthetic-factory-construction-cut'",
+    "E         Actual message: 'ACCOUNT_CONTEXT_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6f91d425c362a2512f657671cdad966803039bed9f790734699cb63ee0f71216",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'synthetic-factory-construction-cut'",
+    "E         Actual message: 'ACCOUNT_CONTEXT_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "6f91d425c362a2512f657671cdad966803039bed9f790734699cb63ee0f71216",
+   "lines": [
+    "E       AssertionError: Regex pattern did not match.",
+    "E         Expected regex: 'synthetic-factory-construction-cut'",
+    "E         Actual message: 'ACCOUNT_CONTEXT_UNAVAILABLE'"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  },
+  {
+   "id": "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "55b4831701577cd30a520fc5be31594f83f6b98aca5cab274692578dbf134344",
+   "lines": [
+    "E           trader.agent.brain.runtime.RuntimeRefusedError: ACCOUNT_CONTEXT_UNAVAILABLE"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "B": {}
+ },
+ "step_exits": {
+  "install-B": 0,
+  "pytest-B": 1,
+  "router:snapshot": 0,
+  "tree-B": 0,
+  "venv": 0
+ }
+}

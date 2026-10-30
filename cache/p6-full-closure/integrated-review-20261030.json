@@ -1,11 +1,11 @@
 {
-  "status": "OPEN_IR15_FACTORY_LIFECYCLE_AND_ROOT_CLOCK_NATIVE_POSITIVE_RED",
-  "at_utc": "2026-10-30T17:22:06.968262+00:00",
+  "status": "IR01_IR15_REVIEWED_SOURCE_FINDINGS_CLOSED_PHASE_ACCEPTANCE_OPEN_ROOT_CLOCK_RED",
+  "at_utc": "2026-10-30T19:03:10.922370+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
-  "scope": "SAME independent continuing Phase6 integrated batch. IR01-14 source findings individually CLOSED on bounded exact evidence; IR15 actual factory orphan lifecycle OPEN/provisional native, RootCLOCK actual positive RED unclosed. Separate external source bridge qualifies actual28fARM29 without rewriting original UNQUAL wrapper or raw. No self-independent cleanup898a test approval; no whole6/merge/release acceptance.",
-  "reviewed_source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
-  "observed_tip": "Immutablee282 atomic source reviewed;28fARM source bridge independently qualified separately. Any current owner IR15/clock WIP excluded.",
+  "scope": "SAME independent continuing Phase6 integrated batch. IR01-15 causal source findings individually CLOSED on exact boundedproof. IR15 currentA27fixture-only source/input qualification complete with freshx86affected25, actualARM20+retained5 and original934causal8 retained. AllRED/staticfailures preserved. SeparateIMAGEbarrierWIP/rootstatebaseline-only guard unreviewed, RootCLOCKpositive actualRED and genuine runtime/fullphase obligations remainOPEN. No self-independent authoredcleanup898a approval, merge/release/fullphase acceptance.",
+  "reviewed_source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+  "observed_tip": "FrozenA27 IR15 source/tests only; liveimplementationbarrierWIP androotstatebaseline-only source excluded. Reviewer ran noGit/native/tests.",
   "source_pins": {
     "deploy/router/.dockerignore": "5db703916bd6afa6b9c2fdc865b4428adeb63a0d14afa669b5205015f8b19187",
     "deploy/router/Dockerfile": "bab574a3ea2e05f5711c8b58ecadc92d281549628d96d55eb673d4ea4ef566cc",
@@ -22,7 +22,7 @@
     "scripts/deploy/build_image_context.py": "389fdb80574cd348cf1f6b41011affee15ca725450b605d34806eb83c7403c39",
     "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
     "src/trader/sys/service/app.py": "5466ad928e8dab2ff2349f1a96a8cf0a3ff43afbe38c315659c78eb329fb110f",
-    "src/trader/sys/service/brain.py": "97cf49ce5daa261e7ea5fa84fa3eb36f8cba879db6b2366693fef9c4a0530f5a",
+    "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
     "src/trader/sys/service/brain_installation.py": "47c676cbf7a8b830247d2bd2587863f23592300ddfddba50d286bc2c85f44b84",
     "src/trader/sys/service/server.py": "011f35695dbe5ccce94beb00440a1727108b0406594a6845ca684d7441d4bee1",
     "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
@@ -77,7 +77,7 @@
     "tests/unit/deploy/test_entrypoint_static.py": "d9bb417fec406cc5ef4d4e531fa887e09e96e4c51d54e121e7bf2374d9733e1f",
     "tests/unit/deploy/test_image_context.py": "49de1340499e92c9d575fa1a66a232693a106d889b34c60c7660ed71eb90ebf0",
     "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90",
-    "tests/unit/service/test_brain_installation_factory.py": "86bee8960e9383294792c1fe4a4b0bf0a2e303e283f594f846ad27ddcbd86bdc",
+    "tests/unit/service/test_brain_installation_factory.py": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
     "tests/unit/deploy/test_brain_clock_domain.py": "e7cef4711253934a7faca6c31ba026cf1adb1f92290ecaa3fcce86c446cce02d",
     "tests/unit/service/test_brain_clock_domain.py": "7360dc18cedbd9f8118b5ede8810c59e954e9947465a0e1d4644164cf11139d9",
     "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
@@ -85,15 +85,17 @@
     "tests/unit/service/test_brain_guarded_clock.py": "34ea79a798c3e1bee77435555f32cf8183b39220ee807bd74990e9d86127702e",
     "src/trader/sys/service/brain_admin.py": "2c469481796a863e042f153fcddcb7a4f6aacd12bf234b7358a46758b5e42201",
     "src/trader/agent/brain/runtime.py": "7bff476bddaa80d05ef37d2f2eac2e244f1e924a2fb799c584e502f257308197",
-    "src/trader/sys/service/brain_account_context.py": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+    "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
     "deploy/router/brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
     "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
     "src/trader_safebox/attestd/identity.py": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
     "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
-    "tests/unit/service/test_brain_account_production.py": "21fd41e3222d20d00992c2828343e2ffbaecf1ca28b80e53556e75a9a4e7e103",
+    "tests/unit/service/test_brain_account_production.py": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
     "tests/unit/deploy/test_brain_account_composition.py": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
     "tests/safebox/attestd/test_production_inputs.py": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f",
-    "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6"
+    "tests/unit/service/test_brain_context_crash.py": "1872c2e7601941271c3021d420ab983a4b62f271847deb48ff86dbf7354f60a6",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "tests/unit/brain/test_pack_store.py": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729"
   },
   "issues": [
     {
@@ -659,7 +661,7 @@
     {
       "id": "P6-IR-15",
       "severity": "MAJOR",
-      "status": "OPEN_PROVISIONAL_SOURCE_LIFECYCLE_FINDING_NATIVE_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain.py",
       "lines": [
         291,
@@ -736,7 +738,69 @@
         "Mismatching genuine journal/provider/account/SID/add hash, malformed/symlink/hardlink/changed-inode candidates remain HELD unchanged. Expired/oldboot revocation semantics explicit.",
         "Source+actual causal/native proof required before closure. Until then keep explicit lifecycle debt OPEN; focused component acceptance cannot close wholePhase6."
       ],
-      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only."
+      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only.",
+      "proposed_repaired_source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "source_review": "No additional sourcefinding in e551/68907. ActualARM7 causal factory recovery/refusal cases nowPASS on exact93409; original7FAILb08f retained. Requiredgenuinelyaffectedoldfactory22 notyet qualified; no fullgoal closure inferred.",
+      "original_actual_baseline": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-baseline-4e0\\P6-IR15-FACTORY-BASELINE-4e0-result.json",
+        "sha256": "751d5ccf0a19a832436d9c5848be6fea52424bd523d5aac8164cef4e0f62db17",
+        "head": "4e068b947470514513e82330eba927c9e83c5902",
+        "archive_sha256": "92690decfb54d0deda8e1c35db286315c84b6b40f8c4a8dacbeb10dacd2ab60c",
+        "files": 2016,
+        "state": "RED_OR_UNQUALIFIED",
+        "outcomes": {
+          "failed": 7
+        },
+        "raw_sha256": "b08f56dca5cfafe54b6168cce5156a6965262154621538dab5fd477cac9a8269",
+        "source_ZIP_image_held": true
+      },
+      "test_status": "Actualcausal sevenPASS on exact934 retained; A27 does not change product/causaltests. Currentaffected25 x86firstPASS withARM20+retained5 separatelyqualified; no NoReplace/new8 replay.",
+      "temporary_residual": "Nonce-only legacy filename collision repaired in68907; actualfailedTEMP1PASS within9348. PriorNoReplacePASS retained unchanged, unknownprivatefile preserved. No actualPIDreuse/productionCore1001 proof claimed.",
+      "current_native_evidence": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+        "sha256": "eb4c5fee406e256a8c6dec0a3adca309d9fec69fa8bb8b4d50a49eff34e0d11d",
+        "architecture5_ARM": true,
+        "repaired_causal7_with_TEMP1_passed": true,
+        "raw_sha256": "5fd796d8ff1bb471eae835ca1896de2b28967e908ffb5404b9a2ede7cb2e0c85",
+        "old22": "PENDING"
+      },
+      "repaired_source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "repaired_lines": {
+        "src/trader/sys/service/brain.py": [
+          305,
+          306,
+          307
+        ],
+        "src/trader/sys/service/brain_account_context.py": [
+          308,
+          325,
+          346,
+          378,
+          386,
+          417,
+          433,
+          441,
+          446,
+          450,
+          451,
+          452,
+          454,
+          456
+        ]
+      },
+      "reason": "Actual production factory invokes verified durable-owned recovery before binding/Admin/server. Closed canonical proof correlates genuine SIGNIN_START+ACCOUNT_ADD+original live account prefix+SID mint tip, crossing only owned rollovers; all candidates/custody/replay checked before effects, same inode rechecked before unlink/fsync/absence. Unknown artifacts untouched, historical expiry/boot supports revocation only, no state/admission/CLI success fabricated. Actual934 IR15seven+TEMPone repaired on x86B8/ARM8, actualcurrentA27ARM20 repairs17oldprofilefailures+3newinput with5unchangedpasses retained on exactinputs; firstcurrentx86affected25PASS confirms entire required affected scope. Original7FAILb08f, TEMP1FAIL1PASS35f0 andARM17FAIL5PASS7159 preserved. Four testfixtures change only8explicitmarks+3aliasimports; all original bodies/signatures/assertions/params held.",
+      "closure_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "qualified_receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+        "sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835"
+      },
+      "scope_note": "CLOSED bounded IR15 source/caller and affected-input finding, not wholePhase6/authoritativefullgate/Root/Core1001/1120/P0/RO/provider/credential/CLIcleanup/merge/release acceptance. Future IMAGEbarrierWIP and rootstate baseline-only guard are excluded."
     }
   ],
   "new_confirmed_source_findings": [
@@ -901,7 +965,7 @@
     {
       "id": "P6-IR-15",
       "severity": "MAJOR",
-      "status": "OPEN_PROVISIONAL_SOURCE_LIFECYCLE_FINDING_NATIVE_BASELINE_PENDING",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "path": "src/trader/sys/service/brain.py",
       "lines": [
         291,
@@ -978,7 +1042,69 @@
         "Mismatching genuine journal/provider/account/SID/add hash, malformed/symlink/hardlink/changed-inode candidates remain HELD unchanged. Expired/oldboot revocation semantics explicit.",
         "Source+actual causal/native proof required before closure. Until then keep explicit lifecycle debt OPEN; focused component acceptance cannot close wholePhase6."
       ],
-      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only."
+      "owner": "ROOT notified; ROOT assigns actual test-first/source ownership. Reviewer read-only.",
+      "proposed_repaired_source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "source_review": "No additional sourcefinding in e551/68907. ActualARM7 causal factory recovery/refusal cases nowPASS on exact93409; original7FAILb08f retained. Requiredgenuinelyaffectedoldfactory22 notyet qualified; no fullgoal closure inferred.",
+      "original_actual_baseline": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-baseline-4e0\\P6-IR15-FACTORY-BASELINE-4e0-result.json",
+        "sha256": "751d5ccf0a19a832436d9c5848be6fea52424bd523d5aac8164cef4e0f62db17",
+        "head": "4e068b947470514513e82330eba927c9e83c5902",
+        "archive_sha256": "92690decfb54d0deda8e1c35db286315c84b6b40f8c4a8dacbeb10dacd2ab60c",
+        "files": 2016,
+        "state": "RED_OR_UNQUALIFIED",
+        "outcomes": {
+          "failed": 7
+        },
+        "raw_sha256": "b08f56dca5cfafe54b6168cce5156a6965262154621538dab5fd477cac9a8269",
+        "source_ZIP_image_held": true
+      },
+      "test_status": "Actualcausal sevenPASS on exact934 retained; A27 does not change product/causaltests. Currentaffected25 x86firstPASS withARM20+retained5 separatelyqualified; no NoReplace/new8 replay.",
+      "temporary_residual": "Nonce-only legacy filename collision repaired in68907; actualfailedTEMP1PASS within9348. PriorNoReplacePASS retained unchanged, unknownprivatefile preserved. No actualPIDreuse/productionCore1001 proof claimed.",
+      "current_native_evidence": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+        "sha256": "eb4c5fee406e256a8c6dec0a3adca309d9fec69fa8bb8b4d50a49eff34e0d11d",
+        "architecture5_ARM": true,
+        "repaired_causal7_with_TEMP1_passed": true,
+        "raw_sha256": "5fd796d8ff1bb471eae835ca1896de2b28967e908ffb5404b9a2ede7cb2e0c85",
+        "old22": "PENDING"
+      },
+      "repaired_source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "repaired_lines": {
+        "src/trader/sys/service/brain.py": [
+          305,
+          306,
+          307
+        ],
+        "src/trader/sys/service/brain_account_context.py": [
+          308,
+          325,
+          346,
+          378,
+          386,
+          417,
+          433,
+          441,
+          446,
+          450,
+          451,
+          452,
+          454,
+          456
+        ]
+      },
+      "reason": "Actual production factory invokes verified durable-owned recovery before binding/Admin/server. Closed canonical proof correlates genuine SIGNIN_START+ACCOUNT_ADD+original live account prefix+SID mint tip, crossing only owned rollovers; all candidates/custody/replay checked before effects, same inode rechecked before unlink/fsync/absence. Unknown artifacts untouched, historical expiry/boot supports revocation only, no state/admission/CLI success fabricated. Actual934 IR15seven+TEMPone repaired on x86B8/ARM8, actualcurrentA27ARM20 repairs17oldprofilefailures+3newinput with5unchangedpasses retained on exactinputs; firstcurrentx86affected25PASS confirms entire required affected scope. Original7FAILb08f, TEMP1FAIL1PASS35f0 andARM17FAIL5PASS7159 preserved. Four testfixtures change only8explicitmarks+3aliasimports; all original bodies/signatures/assertions/params held.",
+      "closure_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "qualified_receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+        "sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835"
+      },
+      "scope_note": "CLOSED bounded IR15 source/caller and affected-input finding, not wholePhase6/authoritativefullgate/Root/Core1001/1120/P0/RO/provider/credential/CLIcleanup/merge/release acceptance. Future IMAGEbarrierWIP and rootstate baseline-only guard are excluded."
     }
   ],
   "input_qualification": {
@@ -1255,12 +1381,12 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
-    "IR01-14 causal source closures retained, including exact atomic07b8/e282B16. IR15 actual factory ordinary nlink1 orphan recovery and private deterministic PID/sequence temp residue lifecycle remain OPEN; no direct saved-SID shortcut can prove factory recovery.",
-    "Diagnose actual RootCLOCK peer positive RED b557 with bounded owner-controlled causal proof. Exit/wrongUID negatives and cleanup are qualified controls only; no exact errno or successful Root1120/P0 native clock inferred. No capability or proc guard waiver.",
-    "ARM actual28f failed29 cases qualified through separate explicit external source bridge417a. Original wrapper553f remains UNQUAL and raw35dc preserved. This evidence does not apply automatically to later e282 or IR15 changes.",
-    "Core witness failed2 qualified B2; original firstRED preserved. This reviewer excludes authored cleanup898a test from self-independent approval. Actual25 source caller/context and final post-freeze metadata inputs require their actual qualification without limit waiver.",
-    "Genuine confirmed charter/global approval/HUMAN model selection/maxbytes, same-account STATUS/canary/logout/remove, live SI5/SI7 registrations/full SI9 confirmedpublisher remain OPEN/expected HELD where absent. Actual Core1001/attestd1120/root cross-container P0/proc/domain/RO-RW/export/HOME startup acceptance still required.",
-    "Current signed payload/runtime closure/program wheels/context/image, native RouterOS ARM current-source checks, authoritative full gates/mutation/phase acceptance, current-main/dependency integration, final same-batch proof, verified merges and release/deploy remain OPEN; merge_readyfalse."
+    "IR01-15 sourcefindings andprivateTEMPrepair are CLOSED in boundedreviewedinputs. PreservealloriginalREDs includingb08f/35f/7159/static14 and all receipts. IR15 fullrequiredcausal+affectedscope satisfied throughcurrentA27x86fresh25/ARM20+retained5 with934new8 retained; no replay.",
+    "RootCLOCKpositive actualREDb557 remainsOPEN. Negativeexit/wrongUID/cleanup do not prove positiveRoot1120/P0. Newrootstatecausaltest3386 is reportedbaseline-only; guard/source not released or reviewed here. No exacterrno/capabilitywaiver inferred.",
+    "IMAGEhelpergenerationbarrier source3+newtest is ROOT/helperworker disjointWIP and excludedA27freeze/currentreview. Reviewactualfrozenproducer+consumer later in SAMEbatch. Broader genuineCoreHUMANselection/protectedprojection/coordinate/coldstartrefresh remainsOPEN; no inventedmodel or HUMANact.",
+    "KeeppriorARM28fB29 and934/A27 externalidentitybridges scopedtoexactinputs; originalheadunknown/UNQUAL/raws retained. Authoredcleanup898a remains excluded from thisreviewer self-independenttestapproval.",
+    "Genuine charter/globalHUMANapproval/modelselection/maxbytes/accountSTATUS/canary/logout/remove/liveSI5-SI7/fullSI9 andactualCore1001/attestd1120/root crosscontainerP0/proc/domain/RO-RW/export/HOME/startup acceptance remainOPEN.",
+    "Current signedpayload/runtimeclosure/programwheels/context/image, actualRouterOScurrentfullscope, authoritativefullgates/mutations/phaseacceptance/currentmain/dependencies/finalintegratedproof/verifiedmerges/release/deploy remainOPEN; merge_readyfalse. NoPhase6closure/deployment inferred from thesefocused checks."
   ],
   "historical_failures_preserved": {
     "prior_review_sha256": "4cedecbbabe3636940663a863de22de14825d818e019cb0881acf3ce0b2b7744",
@@ -1275,7 +1401,7 @@
     "tests_launched": 0,
     "network_or_provider_actions": "Read-only publicprimaryLinuxdocumentation only; no provider, credential, router orapplicationnetworkactions.",
     "new_reviewers": 0,
-    "source_reads": "Immutablee282 atomic+unchanged-test AST proof, actualB16; immutable28f official runner/source/ZIP/pack/job/locks/summary/raw and externalwrapper bridge; actualRootCLOCK3defaultcapsRED. No Git commands/native/test/source edits.",
+    "source_reads": "IR15 frozenA27test4/934product manifests/READY6205, independentwholeAST andliteralcaseinventory, actualARM20/sourcepack bridge andfinalx86affected25, retained934x86failed8. No livebarrier/rootstateWIP reads or source/docs/Git/native actions.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
@@ -1293,16 +1419,25 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-atomic-arm-bridge-57e6b3e6.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-source2-95177c48.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-arm934-results-760ba55b.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\helper-barrier-readiness-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-a27-closure-a5a70dc3.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
   "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
-  "reviewed_production_source_head": "e282b282fb19cfe057b09b313e06303ef57eb27b",
+  "reviewed_production_source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
   "prior_review": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-atomic-arm-bridge-57e6b3e6.json",
-    "sha256": "57e6b3e63c5dd52d5a7d1c3748e9af67708d68b3c22472a9d06a0d20d6dab817",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-a27-closure-a5a70dc3.json",
+    "sha256": "a5a70dc3ec1b68bbd1419b7a8449d500f65b0a250201f876f1ef44360e3fafcb",
     "preserved_exact": true
   },
   "continuation_evidence": {
@@ -2014,6 +2149,52 @@
       },
       "original_RED_raw_sha256": "86f27c9b738b6bcb7b5c8f6b8c4d3bc069a17a7e2ceb94b05b1453f0562d838f",
       "limit": "Atomic scope only; IR15/factory/gates/whole6 open"
+    },
+    {
+      "id": "CORE_PRIVATE_TEMP_COLLISION",
+      "status": "CLOSED_IN_REVIEWED_SOURCE_AND_ACTUAL_FOCUSED_ARM_TEMP1",
+      "source_before": "07b8/e282 base, deterministic temp PID+sequence",
+      "repair_source_sha256": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497",
+      "causal_receipt": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\temporary-collision\\native-baseline-dd7\\P6-TEMP-COLLISION-BASELINE-dd7-result.json",
+        "sha256": "f3418bd6cc3a61078201db1bfffda80e1cd6e09db3950714d12fde3b62b44700",
+        "head": "dd700ffe2010997c51bb1f63578029d6965f3b3f",
+        "archive_sha256": "2c5bfdd91a20b4d79d373f9e2710289a386ab82ae2c5f5a859c5897c985e06f2",
+        "files": 2017,
+        "state": "RED_OR_UNQUALIFIED",
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "raw_sha256": "35f0cc3fd826edc9f2dea5b4a0285bae349171207e1ef6b6d38c77676a80fac4",
+        "source_ZIP_image_held": true
+      },
+      "minimal_fix_reviewed": "os.urandom16 suffix only, no unknown artifact handling or fallback",
+      "native_limit": "Actualnative UID1000 synthetic collisionDATA, not actualCore1001/P0/PIDreuse/pastSIGKILL. Whole-phase and oldfactory22 remainOPEN.",
+      "repair_native": {
+        "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+        "archive_sha256": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989",
+        "receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+        "receipt_sha256": "eb4c5fee406e256a8c6dec0a3adca309d9fec69fa8bb8b4d50a49eff34e0d11d",
+        "raw_sha256": "5fd796d8ff1bb471eae835ca1896de2b28967e908ffb5404b9a2ede7cb2e0c85",
+        "scope": "TEMPfailed1 is one of actualchanged8; actualnonce source68907. Not8 TEMPtests."
+      }
+    },
+    {
+      "id": "P6-IR-15",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+      "qualification_sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835",
+      "original_causal_raw_sha256": "b08f56dca5cfafe54b6168cce5156a6965262154621538dab5fd477cac9a8269",
+      "original_affected_ARM_RED_raw_sha256": "71597bcd4058a6cb4d14cfe588609c65d0c83298454a3141955716c02452e58f",
+      "current_X86_affected25_raw_sha256": "b637d8354efc891d1f276441feca8770e897f7d4ac20a105cc7c97763c0dde6e",
+      "current_ARM20_raw_sha256": "210e16f77ce4a22aa1936eaafd0b29a94a292062cf5978acf5680e1e86204b08",
+      "no_phase_acceptance": true
     }
   ],
   "review_history": [
@@ -2108,6 +2289,38 @@
         "ROOT_CLOCK_PEER_POSITIVE_FIRST"
       ],
       "external_ARMbridge": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json"
+    },
+    {
+      "at_utc": "2026-10-30T18:12:02.099841+00:00",
+      "prior_sha256": "95177c481cf04b2c86535e9a04f5af1022eb3a7c0c5caae3d5d13a5b6515c23f",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-source2-95177c48.json",
+      "source_head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+      "source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "status": "OPEN_IR15_AND_TEMP_NATIVE_QUALIFICATION_ROOT_CLOCK_POSITIVE_RED",
+      "new_source_findings": [],
+      "IR15_closed": false
+    },
+    {
+      "at_utc": "2026-10-30T18:29:36.293255+00:00",
+      "prior_sha256": "760ba55bab045893e2a200e45351288442631ba09a037a2b0a7d90122ed43474",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-arm934-results-760ba55b.json",
+      "status": "OPEN_IR15_AFFECTED_FACTORY22_AND_ROOT_CLOCK_POSITIVE_RED",
+      "actual934ARM5_and8": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+      "B10preflight": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\helper-barrier-readiness-20261030.json",
+      "IR15overallclosed": false
+    },
+    {
+      "at_utc": "2026-10-30T19:03:10.922370+00:00",
+      "prior_sha256": "a5a70dc3ec1b68bbd1419b7a8449d500f65b0a250201f876f1ef44360e3fafcb",
+      "prior_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir15-a27-closure-a5a70dc3.json",
+      "source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "status": "IR01_IR15_REVIEWED_SOURCE_FINDINGS_CLOSED_PHASE_ACCEPTANCE_OPEN_ROOT_CLOCK_RED",
+      "IR15_closed_bounded": true,
+      "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+      "whole_phase6_closed": false
     }
   ],
   "current_continuation_evidence": {
@@ -2521,7 +2734,31 @@
       "native_B16": "qualifiedfocusedonly",
       "IR15_owner_WIP_excluded": true
     },
-    "actual_ARM29_metadata_bridge": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json"
+    "actual_ARM29_metadata_bridge": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\target-validation-976\\official-failed29-28f\\external-source-qualification.json",
+    "latest_IR15_SOURCE2": {
+      "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+      "source_pins": {
+        "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+        "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+      },
+      "functional_native": "Completed: exact934x86B8/ARM8 causal7+TEMP1 retained; A27sourceproduct unchanged, ARM20(17repaired+3newfixtureinputs)+5exactretained passes, freshx86affected25PASS. No new8/NoReplace replay.",
+      "architecture": "Actual934x86B5+ARM B5 qualified separately; no fresh10/allarchitecture claim",
+      "immutable_readypackets": "cc0b13c2e0ba79c6bead76d03564a7e7b72a94d5d2bc0fb96847f5540ccf5b91 / 1140e15ba7256cd83800cb19a5c133936178b8e0c368e5e05a885ce2c7869879"
+    },
+    "IR15_current_fixture_only_delta_A27": {
+      "head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "archive_sha256": "dce05ecca68541efb484b50970b54a54df6c39dfa0b120c77c95ba382869794c",
+      "files": 2017,
+      "changed_paths_only": [
+        "docs/HANDOFF.md",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/brain/test_pack_store.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_installation_factory.py"
+      ],
+      "all_product_grants_fixture_helpers_causal_tests_held": true,
+      "qualified_inputs": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json"
+    }
   },
   "new11_review_evidence": {
     "IR08_repaired_B8": {
@@ -3025,7 +3262,7 @@
     "input_qualification": "Retain firstprojection/contextB112 only for exact47fe inputs93aa. IR11B18 qualifies1e640source56b/931 and actualtests; 1e640->40a changes onlyHANDOFF, controlworker, charter and SafeBoxMANIFEST, none are imports/data inputs of the slotcodec/BrainRelease constructor cases. CurrentIR09/10B34 qualifies40a/ecc/4ec includingmanifest. Original109PASS3FAIL,8FAIL10PASS androot2FAIL4PASS remainRED. OldSI5B54 is not automatically inherited across changedLedger/Web.",
     "native_limit": "Final actual repaired receipts read after transition: IR11B18PASS on1e640/b663 raw5914561d, andIR09/10/USERINFOB34PASS on40a/928a raw3f7854f8. Source/ZIP/image held before/after, nofailure/skip/deselection. Only bounded causal findings closed."
   },
-  "source_pins_basis": "Newest bounded source review is frozene282 Core atomic07b8/test1872. Other retained source-pin entries reflect their prior reviewed sources; current owners WIP and final full integration not preapproved. External ARMbridge applies only exact28f.",
+  "source_pins_basis": "LatestIR15 boundedreviewA27, producte551/68907exact934 andfourtests exactREADY6205. Otherhistoricalpins retain their ownsource evidence; livebarrier/currententiretree not blanketaccepted.",
   "ir12_and_live_composition_4df": {
     "reviewed_source_head": "4df8a60a249f7521d8bcb7faa4b040d3febfb24d",
     "native_frozen_files": 1947,
@@ -3859,7 +4096,7 @@
         "src/trader/sys/service/brain_admin.py:924"
       ],
       "assessment": "Factory owns shared actual journal/Clock/native identity reader/publisher, binds invocation and retirement owners. Admin record is durable before publication, then real runner relay; publication refusal latches runtime with no START. Cancellation may clean an existing owned session under global admission debt; post-effect debt prevents APPLIED. No genuine charter/account readiness fabricated.",
-      "open": "IR14 atomic source now CLOSED at07b8/e282B16. IR15 actual factory orphan-login recovery remains OPEN. Core witness21fd native B2 qualified; original RED retained."
+      "open": "IR14atomic andIR15actualfactory recovery nowCLOSED in reviewedsource and boundedcurrentinputs; whole6 stillrequiresRootCLOCKpositive/genuineHUMANselection/IMAGEbarrier/otherdeclaredruntimeproducers and full acceptance. Causal/allnativefailedresults retained."
     },
     "IMAGE": {
       "paths": [
@@ -3981,5 +4218,385 @@
     "metadata_literal_retained": "summary.head=unknown",
     "justification": "All original non-head predicates independently hold. Immutable git_head1465 assumes .git directory and returnsunknown for linked .git file; external executed clean40HEAD+alltrackedSHA+GitZIP before/after assertions plus independently exact ZIP/source/2014-member expectedpack/job/locks close only that metadata gap. Actual official CLI0/strictGREEN/B29/noother/aarch64/3.14.8/testhost.3/cleanuptrue remain unchanged.",
     "limits": "Exact28f15selectors/29 actual uid1000 synthetic-role cases only. Not e282 atomic/sourceWIP/Root1120/P0/wholephase/merge/release. No rerun or raw rewrite."
+  },
+  "IR15_source2_review_934": {
+    "status": "CLOSED_IN_REVIEWED_SOURCE_WITH_CAUSAL_AND_AFFECTED_INPUT_EVIDENCE",
+    "head_supplied_by_ROOT": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+    "workspace_only": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+    "source_pins": {
+      "src/trader/sys/service/brain.py": "e5512412e47972bb5a9a3e8ebb2958fd7a35599106478ec54a31ed34c9de49ea",
+      "src/trader/sys/service/brain_account_context.py": "68907dc10cc0cb15b8bb17aa86c5d989dccd4a06cc8d4b5611cf74b04b3d5497"
+    },
+    "test_pins": {
+      "tests/unit/service/test_brain_context_startup_recovery.py": "3a7fee5069c9fbca0bc3b61178750ff3f22989c4a688f32deb2464075be0b1e5",
+      "tests/unit/service/test_brain_context_temporary.py": "5bc103b7ab7a7e01dd7ca257e05c24acd90ca9b87600c18189e2e5c9645f315e"
+    },
+    "receipts": {
+      "recovery_READY": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\ready-static.json",
+        "sha256": "cc0b13c2e0ba79c6bead76d03564a7e7b72a94d5d2bc0fb96847f5540ccf5b91"
+      },
+      "nonce_READY": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\temporary-collision\\nonce-source-repair\\ready-static.json",
+        "sha256": "1140e15ba7256cd83800cb19a5c133936178b8e0c368e5e05a885ce2c7869879"
+      },
+      "IR15_causal_7FAIL": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-baseline-4e0\\P6-IR15-FACTORY-BASELINE-4e0-result.json",
+        "sha256": "751d5ccf0a19a832436d9c5848be6fea52424bd523d5aac8164cef4e0f62db17",
+        "head": "4e068b947470514513e82330eba927c9e83c5902",
+        "archive_sha256": "92690decfb54d0deda8e1c35db286315c84b6b40f8c4a8dacbeb10dacd2ab60c",
+        "files": 2016,
+        "state": "RED_OR_UNQUALIFIED",
+        "outcomes": {
+          "failed": 7
+        },
+        "raw_sha256": "b08f56dca5cfafe54b6168cce5156a6965262154621538dab5fd477cac9a8269",
+        "source_ZIP_image_held": true
+      },
+      "temporary_causal_1FAIL1PASS": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\temporary-collision\\native-baseline-dd7\\P6-TEMP-COLLISION-BASELINE-dd7-result.json",
+        "sha256": "f3418bd6cc3a61078201db1bfffda80e1cd6e09db3950714d12fde3b62b44700",
+        "head": "dd700ffe2010997c51bb1f63578029d6965f3b3f",
+        "archive_sha256": "2c5bfdd91a20b4d79d373f9e2710289a386ab82ae2c5f5a859c5897c985e06f2",
+        "files": 2017,
+        "state": "RED_OR_UNQUALIFIED",
+        "outcomes": {
+          "failed": 1,
+          "passed": 1
+        },
+        "raw_sha256": "35f0cc3fd826edc9f2dea5b4a0285bae349171207e1ef6b6d38c77676a80fac4",
+        "source_ZIP_image_held": true
+      }
+    },
+    "independent_AST_proof": {
+      "base_atomic_source": "07b8e0237bfc800bdf8849f620d83681d37c600e4967a81b588106cd22dc5bb7",
+      "publisher_whole_module_AST_exact_after_removing_only_new_recovery_constant_helpers_method_and_nonce_constant_value": true,
+      "factory_whole_module_AST_exact_after_removing_one_recover_logins_call": true,
+      "atomic_rename_existing_decoder_all_other_publish_guards_AST_held": true,
+      "no_tests_or_project_imports_needed": true
+    },
+    "actual_startup_caller": {
+      "path": "src/trader/sys/service/brain.py",
+      "line": 306,
+      "assessment": "Factory invokes actual recover_logins immediately after concrete publisher construction with exclusive actual BrainJournal already open; before bind_login/bind_invocations/SettingsFile/BrainAdmin/BrainServer. Failure propagates typed HELD through existing owner release nestedfinally; no admin/server admission fallback."
+    },
+    "historical_lineage": {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "lines": [
+        346,
+        352,
+        356,
+        362,
+        369,
+        378,
+        386,
+        399
+      ],
+      "assessment": "Existing closed canonical LOGIN decoder plus held native file identity precede actual journal correlation. SIGNIN_START exact BrainAdminRecord/HUMAN/provider/account/hash, earlier ACCOUNT_ADD V1orV2/HUMAN/provider/account/hash/order; AccountBook over actual pre-SIGNIN prefix proves live original account+add ownership. SID derives from exactly one actual prior verified journal tip, crossing exclusively owned rollover records. Later legitimate removal/cancel/administration and old boot/expiry do not create present launch authority; they may permit revocation of proven historical orphan. No native measurement/signedin/readiness or session restoration fabricated."
+    },
+    "custody_and_effect_order": {
+      "lines": [
+        308,
+        325,
+        417,
+        430,
+        433,
+        441,
+        446,
+        447,
+        450,
+        451,
+        452,
+        454,
+        456,
+        457
+      ],
+      "assessment": "Six closed fixed provider names only, no listing/adoption/removal of unknown filenames/private temps. Each existing candidate retains actual FD and exact bytes+full identity, validates Core0444/nlink1/ancestor/mount/path correlation. All candidates and absent names rechecked with replay equality before first unlink; each same held inode rechecked immediately before removal; fsync/native directory check+nlink0+absence after. Return verifies replay and every fixed target still absent. Any failure latches publisher failed and returns fixed HELD. No rollback/completion claim after partial OS failure; no old CLI cleanup inferred."
+    },
+    "nonce_only": {
+      "lines": [
+        56,
+        505
+      ],
+      "assessment": "Only16-byte os.urandom hex suffix appended to original PID+sequence private name. Existing O_EXCL/nofollow ownership, native no-replace atomic rename, fsync/FD/path checks and finally retained. RNG or actual collision stays typed HELD; no retry/fallback/unknown existing-file read/unlink/adoption. Distinct old deterministic private filename survives unchanged."
+    },
+    "test_review_boundaries": {
+      "IR15": "Actual factory+fullydurable singlelink publication+real SIGKILL and distinct restarted owner, positive pre-admission absence/new explicit HUMAN start and invalid lineage/SID/alias/malformed guard cases. Explicit synthetic UID/mount/native identity/runner/HUMAN leaves; no Core1001/P0/RO/credentials or oldCLIcleanup claim. Same source tests retained after actual original7FAIL.",
+      "temporary": "Actual pre-existing owned metadata private filename and realO_EXCL/publication/native no-replace outcomes; witness forwards operations and asserts unknown file unchanged/unopened. Synthetic currentPID name is collisionDATA, not actual PIDreuse/oldSIGKILL proof. Earlier directnativeNoReplace PASS is retained unchanged, not replayed."
+    },
+    "concrete_new_source_findings": [],
+    "native_status": {
+      "architecture_x86_B5": {
+        "qualified_focused": true,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-repair-934\\P6-CORE-RECOVERY-ARCH-934-result.json",
+        "sha256": "de953dfb36e909c82856d7ea9d4152d167c08b5755da94733db1f270e3fc4b3b",
+        "raw_sha256": "0487f4124571f5601daaff55026324897a79dca94413cc7beb36b1804401d4ab"
+      },
+      "ARM_arch5_and_changed8": {
+        "qualified_focused_by_independent_external_source_bridge": true,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+        "sha256": "eb4c5fee406e256a8c6dec0a3adca309d9fec69fa8bb8b4d50a49eff34e0d11d",
+        "arch_raw_sha256": "00409737360a6203e6a53c8cb5a03f1d44896903d07c6aa7aea11890db44ecb2",
+        "changed_raw_sha256": "5fd796d8ff1bb471eae835ca1896de2b28967e908ffb5404b9a2ede7cb2e0c85",
+        "scope": "architecture5 + originalIR15seven/TEMPfailedone; not22oldfactory"
+      },
+      "old_affected_factory22": "Satisfied by exactA27 ARM20(17failed+3newinput)+5retained oldnativepasses, and freshcurrentx86affected25PASS. Original17FAIL5PASS remainsRED; no freshARM25 claim.",
+      "retainedNoReplace": "PriorPASS unchanged and explicitly excluded from both ARM selectors; no replay.",
+      "current_A27_final_qualification": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+        "sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835",
+        "source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+        "actual_x86_25": true,
+        "ARM20_plus_retained5": true,
+        "same_case_inventory": true
+      }
+    },
+    "scope_limit": "Source review only; no Phase6/P0/Root1120/target/fullgate/MF/grant/INVARIANT waiver or production capability approval. Actual factory now deliberately requires genuine existing provisioned RWcontext mount even when empty; missing producer stays HELD, never fixture-based fallback."
+  },
+  "official_ARM934_current_review": {
+    "status": "QUALIFIED_FOCUSED_NATIVE_ARM_ARCH5_AND_CHANGED8_BY_EXTERNAL_SOURCE_BRIDGE",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-arm-934-qualification.json",
+    "sha256": "eb4c5fee406e256a8c6dec0a3adca309d9fec69fa8bb8b4d50a49eff34e0d11d",
+    "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+    "archive_sha256": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989",
+    "files": 2017,
+    "runner_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "driver_sha256": "72c6d1cb94b9433e74c911725921a60ddae94ecdf8debb7e08227468bd5f8e3d",
+    "runs": {
+      "arch": {
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-arch-934\\result.json",
+        "result_sha256": "da03279c5bf1cc42db54519adafd21874b5f0a7eddabf20b78c87b174ea6584b",
+        "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-arch-934\\official-results\\summary.json",
+        "summary_sha256": "6a27c68eb93a941a3b642a0868717771e967567372315ac6a7967a271bb1e3af",
+        "raw_sha256": "00409737360a6203e6a53c8cb5a03f1d44896903d07c6aa7aea11890db44ecb2",
+        "expected_pack_sha256": "e904667fac68540701a9d949c24fce16354da3a27e411446ae1e94482794f7af",
+        "all2016_payload_member_hashes_exact": true,
+        "job_label_args_B_and_venv_exact": true,
+        "actual_outcomes": {
+          "passed": 5
+        },
+        "no_other_outcomes": true,
+        "actual_architecture": "aarch64",
+        "actual_Python": "3.14.8",
+        "test_host": "trader@172.31.0.3",
+        "removed": true,
+        "summary_head_literal_retained": "unknown",
+        "external_HEAD_all2017SHA_ZIP_beforeafter_attested_by_completed_driver": true,
+        "selectors": [
+          "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+          "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+          "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+          "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+        ]
+      },
+      "changed": {
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-changed-934\\result.json",
+        "result_sha256": "73aafcd0b6496c9b24854472d017c7191907f5802c65297e3e2c36593d5a82cf",
+        "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-changed-934\\official-results\\summary.json",
+        "summary_sha256": "7434dd4440809fbd9a8e20ed0826c09df4b55bf7e3ebb125be18c60ff7201cb9",
+        "raw_sha256": "5fd796d8ff1bb471eae835ca1896de2b28967e908ffb5404b9a2ede7cb2e0c85",
+        "expected_pack_sha256": "701b618b80674248f6a52aca3324b918f1dff148bb01388a2389b2610af92263",
+        "all2016_payload_member_hashes_exact": true,
+        "job_label_args_B_and_venv_exact": true,
+        "actual_outcomes": {
+          "passed": 8
+        },
+        "no_other_outcomes": true,
+        "actual_architecture": "aarch64",
+        "actual_Python": "3.14.8",
+        "test_host": "trader@172.31.0.3",
+        "removed": true,
+        "summary_head_literal_retained": "unknown",
+        "external_HEAD_all2017SHA_ZIP_beforeafter_attested_by_completed_driver": true,
+        "selectors": [
+          "tests/unit/service/test_brain_context_temporary.py::test_fresh_login_publication_preserves_unknown_colliding_private_temporary",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_restart_revokes_durable_login_before_admission_and_new_human_start",
+          "tests/unit/service/test_brain_context_startup_recovery.py::test_factory_startup_holds_unproven_login_without_admission_or_file_mutation"
+        ]
+      }
+    },
+    "source_qualification": "All2017 saved source/ZIP hashes and both2016-member expectedpacks/job/args/venv independently verified; original completed external HEAD/clean/allSHA/ZIP beforeafter proof closes linked.gitfile metadata only. Raw summary.head unknown/result flags unchanged.",
+    "initial_loader_failure": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\arm-driver-loader-failure.json",
+      "sha256": "ee8caa0d3015b71c7661077b823708dd7b61f29358a3c1bcdb9eb5ee747c2c44",
+      "scope": "InitialcachedCLIloaderdispatch assert before anySSH/pack/native. Preserved, no nativepass/fail counted. Currentdriver extracts only exactASTpreflight FunctionDef; no tests imported."
+    },
+    "old22": "Historical934old22 actual17FAIL5PASS7159 preserved; fourmissing-profile fixtures repairedtest-only atA27, ARM20+retained5 andcurrentx8625 nowqualified; seeIR15_fixture4_A27_final_review.",
+    "whole_phase6": "OPEN"
+  },
+  "B10_helper_barrier_preflight": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\image-caller-preflight\\helper-barrier-readiness-20261030.json",
+    "sha256": "9708be4b07ae95eb310b081578210a3363d2dfb9341571dd584c7b2268bd9b3f",
+    "status": "HISTORICAL_READY_PREFLIGHT_ROOT_NOW_REPORTS_DISJOINT_SOURCE3_NEWTEST_WIP_NOT_REVIEWED",
+    "goal": "Actual helper per-generation inheritedFIFO readiness producer -> actual IMAGE/kernel supervisor consumer/invalidation; SSH independent",
+    "files": [
+      "deploy/router/supervisor.py",
+      "deploy/router/supervisor_image.py",
+      "deploy/router/brain_spawn_helper.py",
+      "NEW tests/unit/deploy/test_brain_helper_barrier.py"
+    ],
+    "no_source_claim_or_edits_by_reviewer": true,
+    "not_HUMAN_selection_or_whole_phase_acceptance": true,
+    "source_claim_note": "ROOT reports helperworker WIP under own disjointlease. A27freeze excludes that WIP. CurrentIR15 review neither reads nor accepts it."
+  },
+  "IR15_fixture4_A27_final_review": {
+    "status": "CLOSED_BOUNDED_SOURCE_AND_REQUIRED_AFFECTED_INPUTS",
+    "source_head": "a27ba466df87857004180125a2b9dd595f58e83c",
+    "archive_sha256": "dce05ecca68541efb484b50970b54a54df6c39dfa0b120c77c95ba382869794c",
+    "files": 2017,
+    "qualification_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\independent-fixture-a27-qualification.json",
+    "qualification_sha256": "2706e6b127cb76e42280c2066f9b5626d999606a0a00c5fce6b5af9d07a7e835",
+    "source_and_case_inventory_proof": {
+      "changed_paths": [
+        "docs/HANDOFF.md",
+        "tests/unit/brain/test_admin.py",
+        "tests/unit/brain/test_pack_store.py",
+        "tests/unit/service/test_brain_account_production.py",
+        "tests/unit/service/test_brain_installation_factory.py"
+      ],
+      "added_or_deleted": [],
+      "all_product_src_deploy_scripts_grants_manifest_lock_and_causal_tests_held": true,
+      "only_test4_and_HANDOFF_changed": true
+    },
+    "fixture_AST_proof": {
+      "READY": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\actual-fixture4-repair\\declarative-ready.json",
+      "sha256": "620576101c93f9dc55014ccb0f3f4d99d3517345d58ef7401847753ea0632bf8",
+      "claim": "ROOT85233; declarativeamendment3b7e21aa0",
+      "independent_AST_proofs": {
+        "tests/unit/brain/test_admin.py": {
+          "before": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4",
+          "after": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+          "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+        },
+        "tests/unit/brain/test_pack_store.py": {
+          "before": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4",
+          "after": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729",
+          "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+        },
+        "tests/unit/service/test_brain_installation_factory.py": {
+          "before": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850",
+          "after": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+          "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+        },
+        "tests/unit/service/test_brain_account_production.py": {
+          "before": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27",
+          "after": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+          "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+        }
+      },
+      "new_usefixtures_marks": 8,
+      "new_fixture_alias_imports": 3,
+      "all_original_signatures_decorators_params_bodies_assertions_payloads_held": true,
+      "mechanism": "Explicit existing non-autouse files fixture only. It installs existing synthetic FileDirectories/nativeUID1000 data profile for actual file mechanics; it is not production Core1001/P0/mount authority. Missing real production profile still HELD; no product guard changed.",
+      "lint_note": "Three alias imports retain narrow F401 fixture-registration annotations from released proposal. The14F811/ARG001 first-staticRED is preserved and repaired declaratively; no F811/ARG001 suppression or Ruff config weakening.",
+      "source_preimage_static_failures_preserved": [
+        "applied-proof-first-red.json",
+        "applied-proof-first-statics-red.json",
+        "ruff-first-red.log"
+      ]
+    },
+    "original_ARM17FAIL5PASS": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-old-934\\result.json",
+      "sha256": "1adfb4fda45bff2495afeccb1a66938e2b6b56d1de5ac2d9eab9c06ac494cc14",
+      "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+      "raw_sha256": "71597bcd4058a6cb4d14cfe588609c65d0c83298454a3141955716c02452e58f",
+      "actual_outcomes": {
+        "failed": 17,
+        "passed": 5
+      },
+      "state_preserved": "RED_OR_UNQUALIFIED_TARGET",
+      "cause": "Actual old factories lacked existing synthetic file/profile fixture after production began requiring recovery. Typed refusal occurs before intended bodies/admission; exact errno/path absence is not inferred from fixed diagnostic.",
+      "rewritten": false
+    },
+    "current_ARM20": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-fixture-a27\\result.json",
+      "sha256": "3be271c1865131b7aad97131ac31b371f2deaa2a346831a184906eea771998e6",
+      "summary_sha256": "590fdf4d9da61c8a95ea367b6cba73a5812bbd0db4a7f46512d8036f44a2576d",
+      "raw_sha256": "210e16f77ce4a22aa1936eaafd0b29a94a292062cf5978acf5680e1e86204b08",
+      "outcomes": {
+        "passed": 20
+      },
+      "no_other_outcomes": true,
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "host": "trader@172.31.0.3",
+      "removed": true,
+      "summary_head_literal_preserved": "unknown",
+      "expected_pack_sha256": "8c6061b27632c2e96a1827c8dc2d8d9c9d71ae8290411cd60837ceb8a80289bf",
+      "all2016_payload_hashes_exact": true,
+      "job_args_label_leg_venv_count_exact": true,
+      "driver_sha256": "0d5e7dd91b173c75d0869010fb875fd18a8d78f67931c8cf26593042f3bca0dd",
+      "driver_all_function_AST_exact_to72c6": true,
+      "source_qualification": "Same417a/eb4c externalHEAD/clean/all2017SHA/ZIP beforeafter plus unchanged officialrunner and exact savedpack/job/strictreport. No raw/result rewrites; expectedpack not claimed actual-upload hash."
+    },
+    "retained_ARM5": [
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]"
+    ],
+    "new_input3": [
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]"
+    ],
+    "current_X86_affected25": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-fixture-repair-a27\\P6-X86-FACTORY-A27-FIRST-result.json",
+      "receipt_sha256": "c6663b52fb70d3c847d2af3644e53270132f713407fcd63a9a7be69bf3047fee",
+      "state": "QUALIFIED_FOCUSED_ONLY",
+      "qualified": true,
+      "head": "a27ba466df87857004180125a2b9dd595f58e83c",
+      "archive_sha256": "dce05ecca68541efb484b50970b54a54df6c39dfa0b120c77c95ba382869794c",
+      "outcomes": {
+        "passed": 25
+      },
+      "no_other_outcomes": true,
+      "raw_sha256": "b637d8354efc891d1f276441feca8770e897f7d4ac20a105cc7c97763c0dde6e",
+      "source_before_after_held": true,
+      "image_before_after_held": true,
+      "actual_scope_expanded_from_frozen_AST": [
+        "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+        "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+        "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+        "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+        "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+        "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+        "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+        "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+        "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+        "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+        "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+      ],
+      "same_unique_scope_as_ARM20_plus_retained5": true,
+      "acceptance": "This satisfies original affected25 native source/input obligation. IR15 bounded source/caller integration finding can close with source review760/934causal8 and this currentA27 proof. No phase/gate/RootP0/merge acceptance."
+    },
+    "retained_X86_failed8": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-repair-934\\P6-CORE-RECOVERY-FAILED8-934-result.json",
+      "sha256": "f826ab289e770407d5f2369eb641962e6103c1030bb8111ec3cd90a8cc52af0a",
+      "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+      "raw_sha256": "7e391f42e4d0400ace1b01377a9d2a6b33350d071d0201356cabf0e8a4a9ef19",
+      "actual_outcomes": {
+        "passed": 8
+      },
+      "qualified": true,
+      "inputs_to_A27": "Product and causaltest3a7/TEMP5bc plus helper functions/fixtures unchanged across934->A27; actual class/testbody inputs held, no replay."
+    },
+    "scope": "IR15 and actualfixture/profile repairs only. Livebarrier source3+newtest WIP/rootstate3386baseline-only not read or accepted. No Root/P0/wholephase inference."
   }
 }

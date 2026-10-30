@@ -1,0 +1,41 @@
+{
+  "owner": "ROOT01a187fc / win-naji / oldfactory test fixture only",
+  "source_commit": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+  "zip": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989",
+  "actual_original": "ARM17FAIL5PASS raw71597bcd, all source before/after held, no skip/deselection, product strict refusal retained",
+  "proposal_sha256": "5e58df82859a9f4de5d776d7f7d2144b5dbacce4f06ccc2877a1bcb3f45ad235",
+  "patch_sha256": "cd050dab88a6ebac7bf48e3c69d8ee2cad6b2030be5a0fc431589de34bedfbd3",
+  "allowed": [
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/service/test_brain_installation_factory.py",
+    "tests/unit/service/test_brain_account_production.py"
+  ],
+  "changes": "Only 8 fixture parameter additions and 3 alias imports requesting existing non-autouse real-file synthetic custody profile; all bodies/assertions/payloads/parameter tables/decorators held. No production/path/mount/UID guard fallback.",
+  "failed_ids": [
+    "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+    "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+    "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+    "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+    "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+    "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+  ],
+  "newly_affected_pre_cuts": [
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+    "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]"
+  ],
+  "next": "ARM failed17 plus newly changed fixture-dependency3 =20 only; prior5 unchanged successes retained. X86 current affected old25 first after existing source934 changed8 completion; no ARMchanged8/directNoReplace replay.",
+  "exclusions": "Barrier worker owns disjoint production3/newtest1, no stage of that WIP. No MF/SafeBox/docs by worker, no human/authority/native production acceptance inferred."
+}

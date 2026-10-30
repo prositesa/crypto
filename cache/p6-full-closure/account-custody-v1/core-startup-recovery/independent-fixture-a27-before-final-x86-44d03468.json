@@ -1,0 +1,196 @@
+{
+  "at_utc": "2026-10-30T18:59:20.417669+00:00",
+  "status": "QUALIFIED_ARM20_FIXTURE_REPAIR_AND_RETAINED_INPUTS_X86_AFFECTED25_PENDING",
+  "reviewer": "/root/p7_integrated_review SAME batch IR15 only",
+  "head": "a27ba466df87857004180125a2b9dd595f58e83c",
+  "archive_sha256": "dce05ecca68541efb484b50970b54a54df6c39dfa0b120c77c95ba382869794c",
+  "files": 2017,
+  "manifest_sha256": "1259468c7cc30847565346853490fdf9f8909072397065b745c6af1d9c7eca27",
+  "all2017_saved_source_and_ZIP_hashes_exact": true,
+  "delta_vs934": {
+    "changed_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_pack_store.py",
+      "tests/unit/service/test_brain_account_production.py",
+      "tests/unit/service/test_brain_installation_factory.py"
+    ],
+    "added_or_deleted": [],
+    "all_product_src_deploy_scripts_grants_manifest_lock_and_causal_tests_held": true,
+    "only_test4_and_HANDOFF_changed": true
+  },
+  "fixture_source_review": {
+    "READY": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\source-repair\\actual-fixture4-repair\\declarative-ready.json",
+    "sha256": "620576101c93f9dc55014ccb0f3f4d99d3517345d58ef7401847753ea0632bf8",
+    "claim": "ROOT85233; declarativeamendment3b7e21aa0",
+    "independent_AST_proofs": {
+      "tests/unit/brain/test_admin.py": {
+        "before": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4",
+        "after": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+        "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+      },
+      "tests/unit/brain/test_pack_store.py": {
+        "before": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4",
+        "after": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729",
+        "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+      },
+      "tests/unit/service/test_brain_installation_factory.py": {
+        "before": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850",
+        "after": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+        "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+      },
+      "tests/unit/service/test_brain_account_production.py": {
+        "before": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27",
+        "after": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+        "whole_module_AST_held_after_only_new_fixture_marks_alias_imports_removed": true
+      }
+    },
+    "new_usefixtures_marks": 8,
+    "new_fixture_alias_imports": 3,
+    "all_original_signatures_decorators_params_bodies_assertions_payloads_held": true,
+    "mechanism": "Explicit existing non-autouse files fixture only. It installs existing synthetic FileDirectories/nativeUID1000 data profile for actual file mechanics; it is not production Core1001/P0/mount authority. Missing real production profile still HELD; no product guard changed.",
+    "lint_note": "Three alias imports retain narrow F401 fixture-registration annotations from released proposal. The14F811/ARG001 first-staticRED is preserved and repaired declaratively; no F811/ARG001 suppression or Ruff config weakening.",
+    "source_preimage_static_failures_preserved": [
+      "applied-proof-first-red.json",
+      "applied-proof-first-statics-red.json",
+      "ruff-first-red.log"
+    ]
+  },
+  "original_ARM_old22": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-old-934\\result.json",
+    "sha256": "1adfb4fda45bff2495afeccb1a66938e2b6b56d1de5ac2d9eab9c06ac494cc14",
+    "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+    "raw_sha256": "71597bcd4058a6cb4d14cfe588609c65d0c83298454a3141955716c02452e58f",
+    "actual_outcomes": {
+      "failed": 17,
+      "passed": 5
+    },
+    "state_preserved": "RED_OR_UNQUALIFIED_TARGET",
+    "cause": "Actual old factories lacked existing synthetic file/profile fixture after production began requiring recovery. Typed refusal occurs before intended bodies/admission; exact errno/path absence is not inferred from fixed diagnostic.",
+    "rewritten": false
+  },
+  "actual_ARM20": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\official-arm-fixture-a27\\result.json",
+    "sha256": "3be271c1865131b7aad97131ac31b371f2deaa2a346831a184906eea771998e6",
+    "summary_sha256": "590fdf4d9da61c8a95ea367b6cba73a5812bbd0db4a7f46512d8036f44a2576d",
+    "raw_sha256": "210e16f77ce4a22aa1936eaafd0b29a94a292062cf5978acf5680e1e86204b08",
+    "outcomes": {
+      "passed": 20
+    },
+    "no_other_outcomes": true,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "host": "trader@172.31.0.3",
+    "removed": true,
+    "summary_head_literal_preserved": "unknown",
+    "expected_pack_sha256": "8c6061b27632c2e96a1827c8dc2d8d9c9d71ae8290411cd60837ceb8a80289bf",
+    "all2016_payload_hashes_exact": true,
+    "job_args_label_leg_venv_count_exact": true,
+    "driver_sha256": "0d5e7dd91b173c75d0869010fb875fd18a8d78f67931c8cf26593042f3bca0dd",
+    "driver_all_function_AST_exact_to72c6": true,
+    "source_qualification": "Same417a/eb4c externalHEAD/clean/all2017SHA/ZIP beforeafter plus unchanged officialrunner and exact savedpack/job/strictreport. No raw/result rewrites; expectedpack not claimed actual-upload hash."
+  },
+  "case_inventory": {
+    "old_scope22": [
+      "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners"
+    ],
+    "actual_failed17": [
+      "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+    ],
+    "actual_repaired_scope20": [
+      "tests/unit/brain/test_admin.py::test_production_component_binds_same_admin_on_existing_core_socket_and_releases_all_owners",
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[False]",
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+      "tests/unit/service/test_brain_installation_factory.py::test_factory_uses_owned_clock_ceiling_and_only_observed_hello_with_real_owners",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_UNAVAILABLE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_CUSTODY_REFUSED]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_STALE_OR_FUTURE]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_KERNEL_BOOT_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[BRAIN_INSTALLATION_TIME_NAMESPACE_DIFFERS]",
+      "tests/unit/service/test_brain_installation_factory.py::test_typed_projection_refusal_keeps_catalog_models_and_unverified_administration[synthetic-private-native-detail]",
+      "tests/unit/service/test_brain_installation_factory.py::test_unobserved_compiled_desired_trees_are_cleared_instead_of_becoming_installation",
+      "tests/unit/service/test_brain_installation_factory.py::test_unavailable_projection_keeps_live_admin_model_edit_without_provider_readiness",
+      "tests/unit/service/test_brain_account_production.py::test_factory_owns_one_real_context_publisher_and_releases_all_locks",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[settings]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[admin]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[server]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-login]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[bind-call]"
+    ],
+    "new_fixture_input3": [
+      "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure[True]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[publisher]",
+      "tests/unit/service/test_brain_account_production.py::test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners[reader]"
+    ],
+    "retained_pass5": [
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[False]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_admin_fsync_context_then_relay_and_durable_reopen[True]",
+      "tests/unit/service/test_brain_account_production.py::test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[context-write]",
+      "tests/unit/service/test_brain_account_production.py::test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage[native-identity]"
+    ],
+    "retained_qualification": "Five are unchanged explicit-files consumers in same module; wholefunction AST/decorators/signatures unchanged, no new mark or import in their module and fixture/product/source/grants data held. CurrentARM20 is17failed+3newinput, disjoint retained5. No freshARM25 or replayed8/NoReplace claim."
+  },
+  "retained_X86_failed8": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-repair-934\\P6-CORE-RECOVERY-FAILED8-934-result.json",
+    "sha256": "f826ab289e770407d5f2369eb641962e6103c1030bb8111ec3cd90a8cc52af0a",
+    "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+    "raw_sha256": "7e391f42e4d0400ace1b01377a9d2a6b33350d071d0201356cabf0e8a4a9ef19",
+    "actual_outcomes": {
+      "passed": 8
+    },
+    "qualified": true,
+    "inputs_to_A27": "Product and causaltest3a7/TEMP5bc plus helper functions/fixtures unchanged across934->A27; actual class/testbody inputs held, no replay."
+  },
+  "X86_affected25": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\core-startup-recovery\\native-fixture-repair-a27\\P6-X86-FACTORY-A27-FIRST-result.json",
+    "state_at_read": "QUALIFIED_FOCUSED_ONLY",
+    "qualified_at_read": true,
+    "acceptance": "PENDING; do not close currentIR15integration until actual25 result. No pass inferred from ARM20."
+  },
+  "exclusions": [
+    "Live implementation barrier production3+newtest WIP not read/reviewed, not in A27 diff.",
+    "New nativeRootstate causaltest3386/guard not released and outside this source freeze; no Root/P0 authority claimed.",
+    "No tests/native/source/docs/Git/MF/grants actions by reviewer; no repeats of8/NoReplace/retained5.",
+    "WholePhase6/gates/fulltarget/merge/release/deploy stillOPEN; RootCLOCKpositiveRED retained."
+  ]
+}

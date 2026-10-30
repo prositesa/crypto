@@ -1,0 +1,46 @@
+{
+  "format": "p6.factory-fixture4-declarative-ready.v1",
+  "claim_amendment": "3b7e21aa0",
+  "files": {
+    "tests/unit/brain/test_admin.py": {
+      "before": "d3b999ac333c16d4f7250eb7562a681286dac04a151fd0d823d4cc2af7d6b1f4",
+      "after": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+      "whole_module_AST_exact_after_only_new_fixture_marks_and_alias_imports_removed": true,
+      "original_signatures_bodies_assertions_payloads_parameter_decorators_held": true
+    },
+    "tests/unit/brain/test_pack_store.py": {
+      "before": "49e6749cea1942f3cfdd8af1da4512c6e02fc8c35e6cfe976710033c731783b4",
+      "after": "f265c4c237c8d01051dd821490c012c218cc210f75d83c5ea28a1ffaa3b33729",
+      "whole_module_AST_exact_after_only_new_fixture_marks_and_alias_imports_removed": true,
+      "original_signatures_bodies_assertions_payloads_parameter_decorators_held": true
+    },
+    "tests/unit/service/test_brain_installation_factory.py": {
+      "before": "8061a2b28466a6f4a688904299d5ecef83e426de641dde03dc864a0f28641850",
+      "after": "6792989e034a78cb68ea0f17c5204dff5f509fbc461552ad6ae6c912a3b8dc8b",
+      "whole_module_AST_exact_after_only_new_fixture_marks_and_alias_imports_removed": true,
+      "original_signatures_bodies_assertions_payloads_parameter_decorators_held": true
+    },
+    "tests/unit/service/test_brain_account_production.py": {
+      "before": "fdee8b42dae893586954298a639c37f26b2084c8b663c24da4355f3592ccfc27",
+      "after": "618478bc07d2260529919af1f81f225e293690f921b8afd4a27bd1243a1d3d5c",
+      "whole_module_AST_exact_after_only_new_fixture_marks_and_alias_imports_removed": true,
+      "original_signatures_bodies_assertions_payloads_parameter_decorators_held": true
+    }
+  },
+  "original_static_RED_preserved": "ruff-first-red.log (14 F811/ARG001)",
+  "mechanism": "8 new explicit usefixtures marks+3 existing fixture alias imports; original signatures restored",
+  "production_changed": false,
+  "native": "UNRUN; ARM20 and x86affected25",
+  "state": "FROZEN_STATIC_READY_NATIVE_AND_COMMIT_PENDING",
+  "static": {
+    "ruff": {
+      "exit": 0
+    },
+    "format": {
+      "exit": 0
+    },
+    "mypy": {
+      "exit": 0
+    }
+  }
+}

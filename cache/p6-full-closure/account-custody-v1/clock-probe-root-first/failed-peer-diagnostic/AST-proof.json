@@ -1,0 +1,63 @@
+{
+  "classification": "DIAGNOSTIC ONLY; qualified=False and phase_ready=False always. Original failure nonzero remains; unexpected peer return also unqualified. No Root1120 or P0 acceptance.",
+  "container_driver_sha256": "f6b3dff570e28f94f338b0acea888379ce8da04f3dfcd56a5dd55a455c8174a0",
+  "entire_original_protected_coordinator_copy_and_identity_setup_source_text_exact": true,
+  "external_exception_only": {
+    "ASCII_payload_bytes_max": 8192,
+    "OSError_errno": "actual integer only, no mapping/guess",
+    "bare_raise_same_exception_after_closed_diagnostic": true,
+    "closed_excepthook_prevents_default_arbitrary_error_text": true,
+    "frame_paths_and_functions_fixed_by_frozen_AST": "closed-sources.json",
+    "frames_per_node_max": 8,
+    "no_locals_args_str_repr_or_traceback_printing": true,
+    "nodes_max": 8,
+    "semantic_errno": null,
+    "total_frames_max": 24
+  },
+  "format": "p6.root-clock-failed-peer-runner-ast.v1",
+  "held_original_host_function_AST": {
+    "image_id": true,
+    "sha": true,
+    "validate_source": true
+  },
+  "held_original_inner_function_AST": {
+    "children": true,
+    "digest": true,
+    "identity": true,
+    "no_owned_waitable_children": true,
+    "protected_identity": true,
+    "unix_fixture_entries": true
+  },
+  "host_AST_compile": "PASS static only",
+  "inner_AST_compile": "PASS static only",
+  "native_executed": false,
+  "only_native_case": {
+    "authored_test_sha256": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87",
+    "cases": [
+      "peer"
+    ],
+    "no_exit_wrong_uid_replay": true,
+    "no_external_extra_measure": true,
+    "one_runpy_call": true,
+    "original_case_source_unchanged": true
+  },
+  "resource_checks_added": "actual Root PID/resUID/resGID/default CapEff/CapBnd + actual fd dev/ino/mode/uid/gid/nlink/rdev identity, unchanged owned child/reap/abstract socket checks; cleanup observations do not replace original failure",
+  "runner_sha256": "a3dbf7c28b5c0ccb96b30ee214442371247a22618045af890dc997085e4dbded",
+  "source_integrity": {
+    "all_current_live_critical_sources_match": true,
+    "archive_sha256": "18f1703c66b63e683e8c51c2a2ed12c979ee75c58ad71a3b8b4a32cb25ead989",
+    "clean_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\failed-peer-diagnostic\\frozen-934-clean",
+    "closed_inventory_all_file_hashes_and_ZIP": "verified locally twice as DATA; runner repeats before/after actual execution",
+    "critical_source_pins": {
+      "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+      "deploy/router/brain_clock_probe.py": "91416e3f40ec71daf9faeb84fa2408c7b8a6026a0452a8e0770a1229373c2428",
+      "deploy/router/brain_startup_coordinator.py": "2449c4a20aadbaf06b96606118129074c56cf5d073bd9a912e390a8330b77111",
+      "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+      "tests/unit/deploy/test_brain_clock_probe.py": "ff3e658aa8cf442977c876ab7d9e052e1b805a9871441ed97d325dae0003de87"
+    },
+    "file_count": 2017,
+    "head": "93409f4e79a931c18eae80b56bee3b863560b0ea",
+    "manifest_sha256": "31c7843edae6bbb54e472cd117d3631ed583b8f1649e56127100fdb659422565"
+  },
+  "source_original_driver_sha256": "eb8c38fdb96317266295fa069c9c6060ebbeacfcf67028facee6b370bf6620a8"
+}

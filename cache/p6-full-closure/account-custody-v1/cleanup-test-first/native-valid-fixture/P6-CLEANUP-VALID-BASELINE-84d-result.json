@@ -1,0 +1,108 @@
+{
+  "head": "84dae0cb319fb7ec7035eefac374d48cc401f2e4",
+  "archive_sha256": "2647f7dce06ef82d1ea51865c4719b76925c347ace5ca1426bbe7c63408f51e6",
+  "file_count": 1959,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M deploy/router/brain_root_policy.py\n M deploy/router/brain_spawn_helper.py\n M src/trader/sys/service/brain.py\n M src/trader/sys/service/brain_admin.py\n M src/trader_safebox/attestd/accounts.py\n M src/trader_safebox/attestd/execution.py\n M src/trader_safebox/attestd/helper_client.py\n M src/trader_safebox/attestd/runtime.py\n M tests/safebox/attestd/test_accounts.py\n?? src/trader_safebox/attestd/identity.py\n?? tests/safebox/attestd/test_production_inputs.py\n?? tests/unit/deploy/test_brain_account_composition.py\n?? tests/unit/service/test_brain_account_production.py",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CLEANUP-VALID-BASELINE-84d",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\cleanup-test-first\\native-valid-fixture\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CLEANUP-VALID-BASELINE-84d",
+    "--",
+    "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 31.040327699971385,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CLEANUP-VALID-BASELINE-84d",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+      "failed: tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+    ],
+    "started_utc": "2026-10-30T15:46:56.981622+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 143948,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.0,
+        "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}",
+        "files": 1959,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.9,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 1
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+              "kind": "failed",
+              "fingerprint": "ecf11e0ed8866506c823a4f2ceebade1ffc9225037d6b806bfc989f94e771b12",
+              "lines": [
+                "E                   AssertionError: existing B cleanup was blocked by A's admission debt",
+                "E                   assert ('SIGNIN_REFUSED', 'SIGNIN_REFUSED', None, []) == (None, None, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', [LinkFrame(verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'))])",
+                "E",
+                "E                     At index 0 diff: 'SIGNIN_REFUSED' != None",
+                "E",
+                "E                     Full diff:",
+                "E                       (",
+                "E                     +     'SIGNIN_REFUSED',",
+                "E                     +     'SIGNIN_REFUSED',",
+                "E                           None,",
+                "E                     -     None,",
+                "E                     -     'acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+                "E                     -     [",
+                "E                     -         LinkFrame(",
+                "E                     -             verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>,",
+                "E                     -             body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'),",
+                "E                     -         ),",
+                "E                     -     ],",
+                "E                     +     [],",
+                "E                     ?     +",
+                "E                       )"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "03346bc0e2f580446cbeb8810f043163c219937eec28cbfcb50b6fe3d79f7232"
+}

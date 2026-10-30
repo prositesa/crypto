@@ -1,0 +1,47 @@
+{
+  "qualification": "Shutdown control import-alias diagnostic retained; native UNRUN",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_check",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "8636cc",
+          "wall_time_seconds": 0.519084,
+          "exit_code": 0,
+          "original_token_count": 5,
+          "output": "All checks passed!\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "48632d",
+          "wall_time_seconds": 0.5123466,
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "1 file already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy_strict",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "03bc47",
+          "wall_time_seconds": 1.0555189,
+          "exit_code": 1,
+          "original_token_count": 55,
+          "output": "tests\\safebox\\attestd\\test_production_inputs.py:502: error: Module \"trader_safebox.attestd.runtime\" does not explicitly export attribute \"AttestServer\"  [attr-defined]\r\nFound 1 error in 1 file (checked 1 source file)\r\n"
+        }
+      }
+    }
+  ]
+}

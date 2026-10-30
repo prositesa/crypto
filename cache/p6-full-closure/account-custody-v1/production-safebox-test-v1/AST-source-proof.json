@@ -1,0 +1,56 @@
+{
+  "ROOT_runtime_WIP_before_sha256": "ff5018e75e71135f8612bf5b05a55f37510d5401d910f6a0a4a99a06ee8599c9",
+  "ROOT_runtime_WIP_observed_sha256": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+  "claim": "84dae0cb3",
+  "clock5_frozen_inputs_byte_exact": {
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "src/trader_safebox/attestd/identity.py": "d95600106fd82011a0b4f2b0cc7d173c24c054699e54c773e3bd4365696b5d07",
+    "tests/safebox/attestd/test_accounts.py": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47"
+  },
+  "focused_old_tests_byte_exact": {
+    "tests/safebox/attestd/test_accounts.py": "d655b2dcb57f2ee8944a25448536b4af29b9663dbe6658467175ac3db1fb8d47",
+    "tests/safebox/attestd/test_execution.py": "17cf8fbb0c7fb37d9f2742b2c4e8bf06ccdb4549c6ea9b0332cc03ea597f53b7",
+    "tests/safebox/attestd/test_helper_client.py": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+    "tests/safebox/attestd/test_runtime.py": "e26f2b777db59abd599ceb6a32ef2a699a3054cf80dc5545aa18f950c83b9346",
+    "tests/safebox/frozen/test_boundary.py": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13"
+  },
+  "literal_parametrizations": {
+    "test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph": [],
+    "test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission": [],
+    "test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result": [
+      "pytest.mark.parametrize('cleanup_result', ['complete', 'held'])"
+    ],
+    "test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready": [],
+    "test_real_constructor_failure_closes_owned_helper_resources_once": [
+      "pytest.mark.parametrize('stage', ['peer-auth', 'profiles'])"
+    ],
+    "test_release_refusal_precedes_listener_and_budget_composition": [],
+    "test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods": [
+      "pytest.mark.parametrize('missing', ['for_call', 'revalidate'])"
+    ],
+    "test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error": [
+      "pytest.mark.parametrize('failure', ['none', 'service.close', 'service.wait_closed', 'connections.close', 'identity.close'])"
+    ]
+  },
+  "literal_selectors": [
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_factory_constructs_one_shared_clock_profile_and_real_owner_graph",
+    "tests/safebox/attestd/test_production_inputs.py::test_real_constructor_failure_closes_owned_helper_resources_once",
+    "tests/safebox/attestd/test_production_inputs.py::test_default_entrypoint_budget_failure_is_fixed_inputs_hold_before_relisten_or_ready",
+    "tests/safebox/attestd/test_production_inputs.py::test_release_refusal_precedes_listener_and_budget_composition",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_inputs_refuses_legacy_account_predicate_without_new_context_methods",
+    "tests/safebox/attestd/test_production_inputs.py::test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_owned_server_retires_late_writer_before_any_backend_or_slot_admission",
+    "tests/safebox/attestd/test_production_inputs.py::test_actual_shutdown_join_survives_repeated_caller_cancel_and_preserves_cleanup_result"
+  ],
+  "native": "UNRUN by worker; Root actual source freezing and runtime tests required",
+  "no_skips_or_uid_mutation": true,
+  "old_python_test_file_count": 923,
+  "old_test_file_drift_under_parallel_owners": [],
+  "qualification": "Real owner types/constructors/pointers and actual OS descriptor cleanup; synthetic release/budget/listener/service/native-view resource leaves are not nativeUID1120/RootRO/P0/approval/provider-readiness authority.",
+  "reserved_request_absent": true,
+  "test_AST_sha256": "ac75ca01a2b96e8a728f55875a3f87dbd03998bd014e1415864d37378df96e59",
+  "test_sha256": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f",
+  "utf8_lf": true
+}

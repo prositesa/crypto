@@ -1,0 +1,99 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_existing_provider_cleanup_survives_another_provider_retirement_debt ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_existing_provider_cleanup0')
+
+    def test_existing_provider_cleanup_survives_another_provider_retirement_debt(
+        tmp_path: Path,
+    ) -> None:
+>       asyncio.run(scenario(tmp_path))
+
+tests/unit/brain/test_account_context_cleanup.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/scratch/basetemp/test_existing_provider_cleanup0')
+
+    async def scenario(tmp_path: Path) -> None:
+        async with asyncio.timeout(2):
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                runtime, retirer, channels, sessions = make_runtime(journal, clock)
+                sid_a = signin_session_id_of(_A, _ACCOUNT_A, journal.tip)
+                sid_b = signin_session_id_of(_B, ACCOUNT, journal.tip)
+                debt_latched = False
+                try:
+                    runtime.signin_start(sid_a, _A, _ACCOUNT_A)
+                    runtime.signin_start(sid_b, _B, ACCOUNT)
+                    await runtime._flush()
+                    for provider, sid, account in ((_A, sid_a, _ACCOUNT_A), (_B, sid_b, ACCOUNT)):
+                        assert channels[provider].sent.get_nowait() == LinkFrame(
+                            LinkVerb.SIGNIN_START, SignInStart(session_id=sid, account_id=account)
+                        )
+                        assert channels[provider].sent.empty()
+                    runtime.signin_event(sessions[_B], event(sid_b, ACCOUNT))
+                    assert runtime.check_signin_code(_B, sid_b, CODE) == ACCOUNT
+    
+                    # Real owner callback failure latches admission; no flag is patched.
+                    runtime.signin_cancel(_A, sid_a)
+                    debt_latched = True
+                    await runtime._flush()
+                    assert retirer.calls == [(_A, sid_a)]
+                    assert channels[_A].sent.get_nowait() == LinkFrame(
+                        LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=sid_a)
+                    )
+                    assert_admission_held(runtime, sid_b)
+                    assert_foreign_cleanup_refused(runtime, sid_b)
+                    assert retirer.calls == [(_A, sid_a)]
+                    assert channels[_B].sent.empty()
+                    before = runtime.signin_view(sid_b)
+                    assert before is not None
+                    assert before.state is SignInState.WAITING_USER
+    
+>                   assert await cleanup_b(runtime, channels[_B], sid_b) == (
+                        None,
+                        None,
+                        ACCOUNT,
+                        [LinkFrame(LinkVerb.SIGNIN_CANCEL, SignInCancel(session_id=sid_b))],
+                    ), "existing B cleanup was blocked by A's admission debt"
+E                   AssertionError: existing B cleanup was blocked by A's admission debt
+E                   assert ('SIGNIN_REFUSED', 'SIGNIN_REFUSED', None, []) == (None, None, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', [LinkFrame(verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'))])
+E                     
+E                     At index 0 diff: 'SIGNIN_REFUSED' != None
+E                     
+E                     Full diff:
+E                       (
+E                     +     'SIGNIN_REFUSED',
+E                     +     'SIGNIN_REFUSED',
+E                           None,
+E                     -     None,
+E                     -     'acc_01JABCDEFGHJKMNPQRSTVWXYZ0',
+E                     -     [
+E                     -         LinkFrame(
+E                     -             verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>,
+E                     -             body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'),
+E                     -         ),
+E                     -     ],
+E                     +     [],
+E                     ?     +
+E                       )
+
+tests/unit/brain/test_account_context_cleanup.py:171: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt
+1 failed in 2.57s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T15:46:56.981622+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 143948, "steps": {"snapshot": {"exit": 0, "seconds": 21.0, "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}", "files": 1959, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 1.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt", "kind": "failed", "fingerprint": "ecf11e0ed8866506c823a4f2ceebade1ffc9225037d6b806bfc989f94e771b12", "lines": ["E                   AssertionError: existing B cleanup was blocked by A's admission debt", "E                   assert ('SIGNIN_REFUSED', 'SIGNIN_REFUSED', None, []) == (None, None, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', [LinkFrame(verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'))])", "E", "E                     At index 0 diff: 'SIGNIN_REFUSED' != None", "E", "E                     Full diff:", "E                       (", "E                     +     'SIGNIN_REFUSED',", "E                     +     'SIGNIN_REFUSED',", "E                           None,", "E                     -     None,", "E                     -     'acc_01JABCDEFGHJKMNPQRSTVWXYZ0',", "E                     -     [", "E                     -         LinkFrame(", "E                     -             verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>,", "E                     -             body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'),", "E                     -         ),", "E                     -     ],", "E                     +     [],", "E                     ?     +", "E                       )"]}], "skips": {}}}}}

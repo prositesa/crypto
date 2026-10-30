@@ -1,0 +1,47 @@
+{
+  "qualification": "Intermediate test-only static diagnostics retained; native UNRUN",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_check",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "01a1d1",
+          "wall_time_seconds": 0.3707234,
+          "exit_code": 1,
+          "original_token_count": 634,
+          "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\safebox\\attestd\\test_production_inputs.py:34:5\n   |\n33 |   if TYPE_CHECKING:\n34 | /     import socket\n35 | |\n36 | |     from collections.abc import Iterator\n37 | |\n38 | |     from trader_safebox.attestd.identity import IdentityPort\n39 | |     from trader_safebox.attestd.spawn_profile import ProfileTable\n40 | |     from trader_safebox.vault.clock import Clock\n   | |________________________________________________^\n41 |\n42 |   FRAME_MS = 1337\n   |\nhelp: Organize imports\n   |\n34 |     import socket\n   -\n35 |     from collections.abc import Iterator\n   |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\safebox\\attestd\\test_production_inputs.py:229:31\n    |\n227 |     with trace_actual_owners(monkeypatch, seed_resources=True) as trace:\n228 |         with pytest.raises(\n229 |             ValueError, match=\"HELD_SBOX_ATTEST_TRANSPORT|account context unavailable\"\n    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n230 |         ):\n231 |             owner._production_composition(identity, SystemClock())\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\ntoo-many-statements: Too many statements (52 > 50)\n   --> tests\\safebox\\attestd\\test_production_inputs.py:396:5\n    |\n394 |     [\"none\", \"service.close\", \"service.wait_closed\", \"connections.close\", \"identity.close\"],\n395 | )\n396 | def test_runtime_stop_closes_connections_then_identity_anchors_and_listener_even_on_error(\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n397 |     monkeypatch: pytest.MonkeyPatch,\n398 |     capsys: pytest.CaptureFixture[str],\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\safebox\\attestd\\test_production_inputs.py:464:27\n    |\n462 |                 with pytest.raises(\n463 |                     (OSError, owner.StartupHeldError),\n464 |                     match=\"synthetic lifecycle failure|HELD_ATTESTD_CLEANUP_UNCONFIRMED\",\n    |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n465 |                 ):\n466 |                     asyncio.run(owner.run(release_data().path, owner.LISTEN_FD, stop=stopped))\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 4 errors.\n[*] 1 fixable with the `--fix` option.\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "796910",
+          "wall_time_seconds": 0.3821996,
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "1 file already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy_strict",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "27060e",
+          "wall_time_seconds": 0.900617,
+          "exit_code": 0,
+          "original_token_count": 11,
+          "output": "Success: no issues found in 1 source file\r\n"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "AST_source_proof_sha256": "23bb2986b195c37ea093032b44aace88046024e2b4a91869bf0d426f4f612efa",
+  "ROOT_runtime_observed_sha256": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+  "claim": "84dae0cb3",
+  "implemented_controls": [
+    "Actual _RuntimeComposition/RuntimeInputs/HelperClient/SboxClient/AccountBindings types and exactlyone constructor each",
+    "Shared Clock/profiles/helper identity, SboxClient charter+attestation same object, protected-budget loader and actual PEER_AUTH selector, HelperExecution accounts and commonSlotPool wiring",
+    "Actual SboxClient/AccountBindings construction refusal closes helper once and three real resource FDs",
+    "Default entrypoint release ->adoptlistener ->protectedbudget ordering; missing policy yields exact INPUTS78 before relisten/start/admission/READY and before any producer operation",
+    "Release failure before adoption/composition; legacy accounts missing for_call/revalidate rejected",
+    "Stop/service.close/service.wait_closed/close_connections/identity.close failure controls: actual connection task cleanup before identity anchors/listener closure, real FDs closed",
+    "Late writer after close_connections closed before actual base handler/backend/slot use",
+    "Actual _join_shutdown repeated caller cancellations with FIFO callback barriers; successful cleanup still propagates cancellation, failed cleanup preserves SHUTDOWN"
+  ],
+  "native": "UNRUN; no native/Git/Docker/router/provider/credential actions by worker",
+  "old_tests_readonly": "All focused and Clock5 files byte-exact; actual parallel-owner drift retained in proof.",
+  "production_source_edits_by_worker": false,
+  "remaining": "Root freezes production runtime and current dependency inputs, runs exact new selectors and affected old scope, preserves failures; actual Root/UID1120/RO/P0/source-reviewed startup and whole6 acceptance remain OPEN.",
+  "seams": [
+    "Synthetic release identity/profile pins and protected-budget DATA leaf; no approval/custody proof",
+    "Listener adoption/relisten/service leaves avoid any actual network/admission/UID claim",
+    "AnchorResources injects only real FD ownership with _clock_cache=None and no native identity/authorization capability; real producer objects remain actual classes",
+    "Transport/account operation methods instrumented to fail on unexpected startup operation, never return ACK/charter/identity proof"
+  ],
+  "selectors_file": "selectors.json",
+  "selectors_sha256": "e252afafe466ab2b5a809944bc68dea85a5308fcba38aeef10a1bc439a8993df",
+  "static": "Ruff check --no-cache /Ruff format --check /strict scoped mypy PASS for exact newtest; initial/intermediate diagnostics retained",
+  "status": "READY FROZEN NEW TEST ONLY; runtime.py remains Root-owned observed WIP",
+  "test_path": "tests/safebox/attestd/test_production_inputs.py",
+  "test_sha256": "d011ead66f959106484773470d6eb8a58d5d14962124ee1a9cc24368a9ef9b6f"
+}

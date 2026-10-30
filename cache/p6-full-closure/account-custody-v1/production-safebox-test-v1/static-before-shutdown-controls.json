@@ -1,0 +1,47 @@
+{
+  "qualification": "Scoped test static PASS before Root-requested late-admission/repeated-cancellation controls; native UNRUN",
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_check",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "e05ffc",
+          "wall_time_seconds": 0.4697381,
+          "exit_code": 0,
+          "original_token_count": 5,
+          "output": "All checks passed!\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "ruff_format",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "70068b",
+          "wall_time_seconds": 0.4425947,
+          "exit_code": 0,
+          "original_token_count": 7,
+          "output": "1 file already formatted\n"
+        }
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "mypy_strict",
+        "cmd": "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict tests/safebox/attestd/test_production_inputs.py",
+        "result": {
+          "chunk_id": "353c94",
+          "wall_time_seconds": 0.96759,
+          "exit_code": 0,
+          "original_token_count": 11,
+          "output": "Success: no issues found in 1 source file\r\n"
+        }
+      }
+    }
+  ]
+}

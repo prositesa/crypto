@@ -1,0 +1,72 @@
+{
+ "label": "P6-CLEANUP-VALID-BASELINE-84d",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt"
+ ],
+ "started_utc": "2026-10-30T15:46:56.981622+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 143948,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.0,
+   "tail": "{\"files\": 1959, \"directories\": 174, \"skipped\": 0}",
+   "files": 1959,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 1.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt",
+      "kind": "failed",
+      "fingerprint": "ecf11e0ed8866506c823a4f2ceebade1ffc9225037d6b806bfc989f94e771b12",
+      "lines": [
+       "E                   AssertionError: existing B cleanup was blocked by A's admission debt",
+       "E                   assert ('SIGNIN_REFUSED', 'SIGNIN_REFUSED', None, []) == (None, None, 'acc_01JABCDEFGHJKMNPQRSTVWXYZ0', [LinkFrame(verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>, body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'))])",
+       "E",
+       "E                     At index 0 diff: 'SIGNIN_REFUSED' != None",
+       "E",
+       "E                     Full diff:",
+       "E                       (",
+       "E                     +     'SIGNIN_REFUSED',",
+       "E                     +     'SIGNIN_REFUSED',",
+       "E                           None,",
+       "E                     -     None,",
+       "E                     -     'acc_01JABCDEFGHJKMNPQRSTVWXYZ0',",
+       "E                     -     [",
+       "E                     -         LinkFrame(",
+       "E                     -             verb=<LinkVerb.SIGNIN_CANCEL: 'signin.cancel'>,",
+       "E                     -             body=SignInCancel(session_id='sgn_CJFKHXSSRXE0QQSEBHME3M91FG'),",
+       "E                     -         ),",
+       "E                     -     ],",
+       "E                     +     [],",
+       "E                     ?     +",
+       "E                       )"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -23,10 +23,10 @@ from trader_domain.brain_records import (
     MAX_LINE_BYTES,
     AdminVerb,
     BrainAdminRecord,
-    BrainRecord,
     CheckpointRecord,
     DayAnchorRecord,
     JournalEntry,
+    JournalRecord,
     KindCount,
     ProviderBookState,
     ProviderStateRecord,
@@ -331,7 +331,7 @@ def test_corrupt_bytes_missing_links_and_noncanonical_lines_are_preserved_and_re
     assert path.read_bytes() == damaged
 
 
-def reseal(path: Path, records: list[BrainRecord], previous: str) -> None:
+def reseal(path: Path, records: list[JournalRecord], previous: str) -> None:
     result = []
     for record in records:
         sealed = JournalEntry.seal(previous, record)

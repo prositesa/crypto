@@ -68,8 +68,21 @@ No Phase 7 phase_gate pass, runtime readiness or router release is claimed.
   HANDOFF and this report differ from frozen1afc; every executable/test/fixture/config/
   grant/lock and spec/owner-doc input, including readme-answers, stays byte-exact.
   The initial main-doc proof compared an older base and is preserved UNQUALIFIED;
-  actual frozen1af equality was verified before merge. Final integrated source/scope/gate review is CLOSED0 (`foundation-final-integrated-review.json`, SHA256 `3eaa56478216efdb2bb22a9dfc5a8b27a5834006b06394a279f8bff31c807ee7`); actual verified merge is pending. Required ARM/router/container checks belong to the later B6/B10/B12 runtime acceptance; this bounded fixture/status foundation touches no production store,lock,vault,crypto,transport,service or deploy code.
+  actual frozen1af equality was verified before merge. Final integrated source/scope/gate review is CLOSED0 (`foundation-final-integrated-review.json`, SHA256 `3eaa56478216efdb2bb22a9dfc5a8b27a5834006b06394a279f8bff31c807ee7`); actual ordinary merge was verified in9777d0c02 (see below). Required ARM/router/container checks belong to the later B6/B10/B12 runtime acceptance; this bounded fixture/status foundation touches no production store,lock,vault,crypto,transport,service or deploy code.
 
+
+## Verified bounded foundation merge
+
+PR46 is actually MERGED: expected head `80657da1329094c62c1a829eddc3b375850bc21a`,
+ordinary main merge `9777d0c02d67f7a8fd2b308da32fb46aa7808970` (2026-10-30).
+Both parents and the expected final tree match; canonical main received it by fast-forward.
+Only current HANDOFF/report differ from qualified gate source1afc; every executable/spec input
+stays exact. PR42/PR36 full ancestry and all non-coordination changed bytes were checked.
+GitHub automatically marked them MERGED after main containment; a subsequent manualclose42
+returned already-merged, so no further close action was needed.
+`verified-foundation-merge.json` and `contained-pr-final-states.json` hold the receipts.
+This bounded delivery is complete; the closed80657 source is frozen. The required full Phase7
+runtime,release,router and formal acceptance below remain OPEN.
 
 Evidence directory (shared cache, mirrored by sync-state):
 `.cache/p7-claude-provider/continuation-20261029/`.

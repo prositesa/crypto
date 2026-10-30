@@ -222,14 +222,15 @@ def test_the_image_key_covers_the_dockerfile_both_locks_and_the_base_digest() ->
     assert image_key(b"docker", [b"runtime", b"dev!"], BASE_DIGESTS["amd64"]) != base
     assert image_key(b"docker", [b"runtime", b"dev"], BASE_DIGESTS["arm64"]) != base
     assert image_tag("amd64", base) == f"trader-linux-test:{base}"
-    assert image_tag("arm64", base) == f"trader-linux-test-arm64:{base}"
+    with pytest.raises(UsageError, match="never runs an emulated arm64 container"):
+        image_tag("arm64", base)
 
 
 def test_the_build_passes_the_pinned_base_and_the_compile_mode(tmp_path: Path) -> None:
-    args = gate.build_args("arm64", "t:1", "k", tmp_path)
-    assert ("--platform", "linux/arm64") in _pairs(args)
-    assert ("--build-arg", f"BASE=python:3.14-slim-trixie@{BASE_DIGESTS['arm64']}") in _pairs(args)
-    assert ("--build-arg", "PIP_COMPILE=--no-compile") in _pairs(args)
+    args = gate.build_args("amd64", "t:1", "k", tmp_path)
+    assert ("--platform", "linux/amd64") in _pairs(args)
+    assert ("--build-arg", f"BASE=python:3.14-slim-trixie@{BASE_DIGESTS['amd64']}") in _pairs(args)
+    assert ("--build-arg", "PIP_COMPILE=--compile") in _pairs(args)
     assert args[-1] == str(tmp_path)
 
 
@@ -853,23 +854,31 @@ def test_the_arm64_command_judges_the_report_of_its_spot_tests(
     report: object,
     needle: str,
 ) -> None:
+    """The spot check runs natively on the router now (no emulated container is started)."""
     monkeypatch.setattr(gate, "LOG_ROOT", tmp_path / "logs")
-    monkeypatch.setattr(gate, "ensure_image", lambda arch, **_: f"img-{arch}")
 
-    def run_container(
-        _spec: ContainerSpec, log: Path, _timeout_s: int, *, echo: bool = False
-    ) -> gate.ContainerOutcome:
-        assert echo
-        return gate.ContainerOutcome("slot", 0, log, {"steps": _spot_steps(report)})
+    def no_container(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("the arm64 spot check must not start a container")
 
-    monkeypatch.setattr(gate, "run_container", run_container)
+    monkeypatch.setattr(gate, "run_container", no_container)
+    monkeypatch.setattr(gate, "ensure_image", no_container)
+    jobs: list[tuple[str, gate.RouterJob]] = []
+    findings: list[str] = []
+
+    def router_main(label: str, job: gate.RouterJob, link: object = None) -> int:
+        del link
+        jobs.append((label, job))
+        steps = {"snapshot": {"exit": 0}, "venv": {"exit": 0}, "install": {"exit": 0}}
+        steps |= {name: {"exit": 0} for name in gate.SPOT_STEPS}
+        steps |= _spot_steps(report)
+        findings.extend(gate.router_findings(job, {"machine": "aarch64", "steps": steps}))
+        return EXIT_RED if findings else EXIT_GREEN
+
+    monkeypatch.setattr(gate, "router_main", router_main)
     assert gate.main(["arm64", "--label", "L1"]) == EXIT_RED
-    output = capsys.readouterr().out
-    assert needle in output
-    summary = json.loads(
-        (tmp_path / "logs" / "L1" / "run-0001" / "summary.json").read_text("utf-8")
-    )
-    assert summary["verdict"] == "RED"
+    assert jobs == [("L1", gate.RouterJob("arm64"))]
+    assert any(needle in finding for finding in findings)
+    assert capsys.readouterr().out == ""
 
 
 def test_usage_errors_exit_2_and_docker_errors_exit_3(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1041,7 +1050,6 @@ def test_uid_fixture_preserves_every_original_spec_field_except_bootstrap() -> N
     original = ContainerSpec(
         image="img:1",
         command=("/opt/venv/bin/python", "-I", "/src/scripts/linux_gate.py", "inner", "arm64"),
-        platform="linux/arm64",
         mounts=(Mount(target="/src", source="fixed", kind="bind", readonly=True),),
         env=(("LC_ALL", "C"),),
         labels=(("fixed", "label"),),

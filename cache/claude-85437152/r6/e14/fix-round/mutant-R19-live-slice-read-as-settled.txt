@@ -1,0 +1,39 @@
+).run
+E        +  and   <TwapEnd.UNRESOLVED: 'UNRESOLVED'> = <enum 'TwapEnd'>.UNRESOLVED
+E        +    where <enum 'TwapEnd'> = tools.TwapEnd
+
+tests/unit/execution/test_execution_tools.py:1068: AssertionError
+_______________ test_query_fills_reads_only_this_terminal_slice ________________
+
+    def test_query_fills_reads_only_this_terminal_slice() -> None:
+        tool_rig = rig()
+        _, _, _, slices = twap_submit(tool_rig, 1434)
+        record = tool_rig.sink.records[slices[0].key]
+        assert record.quantity == D("0.005")
+        clock, venue = tool_rig.clock, tool_rig.venue
+    
+        def reading(**update: object) -> Decimal | None:
+            reads = cast("VenueReads", Altered(venue, **update))
+            fills = tools.QueryFills(reads, clock)
+            return asyncio.run(fills.settled_fill(record, deadline_ns=10**30))
+    
+        assert reading() == D("0.005")
+        # The same cid on an order larger than this slice row: never this slice's fill.
+        assert reading(quantity=D("0.006"), executed_quantity=D("0.006")) is None
+>       assert reading(status=OrderStatus.NEW) is None
+E       AssertionError: assert Decimal('0.005') is None
+E        +  where Decimal('0.005') = <function test_query_fills_reads_only_this_terminal_slice.<locals>.reading at 0x73a4f59c5640>(status=<OrderStatus.NEW: 'NEW'>)
+E        +    where <OrderStatus.NEW: 'NEW'> = OrderStatus.NEW
+
+tests/unit/execution/test_execution_tools.py:1107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[NEW]
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[PARTIALLY_FILLED]
+FAILED tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:42:19.293005+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125668, "steps": {"snapshot": {"exit": 0, "seconds": 22.4, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 43}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[NEW]", "kind": "failed", "fingerprint": "5a8a01b1c3143419f68e7d02e0f34c49afd4f56d49d5bf9118d4bee10fe11d7c", "lines": ["E       AssertionError: assert <TwapEnd.COMPLETED: 'COMPLETED'> is <TwapEnd.UNRESOLVED: 'UNRESOLVED'>", "E        +  where <TwapEnd.COMPLETED: 'COMPLETED'> = TwapRun(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', approved_quantity=Decimal('0.030'), slices=(TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.005'), due_mono_ns=11000000000), TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATR", "E        +    where TwapRun(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', approved_quantity=Decimal('0.030'), slices=(TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.005'), due_mono_ns=11000000000), TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PR", "E        +  and   <TwapEnd.UNRESOLVED: 'UNRESOLVED'> = <enum 'TwapEnd'>.UNRESOLVED", "E        +    where <enum 'TwapEnd'> = tools.TwapEnd"]}, {"id": "tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[PARTIALLY_FILLED]", "kind": "failed", "fingerprint": "5a8a01b1c3143419f68e7d02e0f34c49afd4f56d49d5bf9118d4bee10fe11d7c", "lines": ["E       AssertionError: assert <TwapEnd.COMPLETED: 'COMPLETED'> is <TwapEnd.UNRESOLVED: 'UNRESOLVED'>", "E        +  where <TwapEnd.COMPLETED: 'COMPLETED'> = TwapRun(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', approved_quantity=Decimal('0.030'), slices=(TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.005'), due_mono_ns=11000000000), TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATR", "E        +    where TwapRun(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', approved_quantity=Decimal('0.030'), slices=(TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), quantity=Decimal('0.005'), due_mono_ns=11000000000), TwapSlice(key=DispatchKey(intent_id='ti_ZRYQPJGC33JZHZ20E302ATREB4', purpose=<DispatchPurpose.PR", "E        +  and   <TwapEnd.UNRESOLVED: 'UNRESOLVED'> = <enum 'TwapEnd'>.UNRESOLVED", "E        +    where <enum 'TwapEnd'> = tools.TwapEnd"]}, {"id": "tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice", "kind": "failed", "fingerprint": "f598f8a4a074ec4ce6977c16d827040500ad6a67c257afe3666903b824825c36", "lines": ["E       AssertionError: assert Decimal('0.005') is None", "E        +  where Decimal('0.005') = <function test_query_fills_reads_only_this_terminal_slice.<locals>.reading at 0x?>(status=<OrderStatus.NEW: 'NEW'>)", "E        +    where <OrderStatus.NEW: 'NEW'> = OrderStatus.NEW"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[NEW]
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_never_sends_the_next_slice_while_a_slice_order_still_works[PARTIALLY_FILLED]
+  - failed: tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice
+RED adhoc: pytest-B: 4 finding(s)

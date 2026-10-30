@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_execution_tools.py -q
+..................................F...........                           [100%]
+=================================== FAILURES ===================================
+_______________ test_query_fills_reads_only_this_terminal_slice ________________
+
+    def test_query_fills_reads_only_this_terminal_slice() -> None:
+        tool_rig = rig()
+        _, _, _, slices = twap_submit(tool_rig, 1434)
+        record = tool_rig.sink.records[slices[0].key]
+        assert record.quantity == D("0.005")
+        clock, venue = tool_rig.clock, tool_rig.venue
+    
+        def reading(**update: object) -> Decimal | None:
+            reads = cast("VenueReads", Altered(venue, **update))
+            fills = tools.QueryFills(reads, clock)
+            return asyncio.run(fills.settled_fill(record, deadline_ns=10**30))
+    
+        assert reading() == D("0.005")
+        # The same cid on an order larger than this slice row: never this slice's fill.
+>       assert reading(quantity=D("0.006"), executed_quantity=D("0.006")) is None
+E       AssertionError: assert Decimal('0.006') is None
+E        +  where Decimal('0.006') = <function test_query_fills_reads_only_this_terminal_slice.<locals>.reading at 0x73d47f8c1900>(quantity=Decimal('0.006'), executed_quantity=Decimal('0.006'))
+E        +    where Decimal('0.006') = D('0.006')
+E        +    and   Decimal('0.006') = D('0.006')
+
+tests/unit/execution/test_execution_tools.py:1106: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:43:35.551984+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125280, "steps": {"snapshot": {"exit": 0, "seconds": 21.4, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice", "kind": "failed", "fingerprint": "cc355e0e774f2b26b2896111c59aae71a09fafa84ccc78da2ddf2a9b32444bcd", "lines": ["E       AssertionError: assert Decimal('0.006') is None", "E        +  where Decimal('0.006') = <function test_query_fills_reads_only_this_terminal_slice.<locals>.reading at 0x?>(quantity=Decimal('0.006'), executed_quantity=Decimal('0.006'))", "E        +    where Decimal('0.006') = D('0.006')", "E        +    and   Decimal('0.006') = D('0.006')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_query_fills_reads_only_this_terminal_slice
+RED adhoc: pytest-B: 2 finding(s)

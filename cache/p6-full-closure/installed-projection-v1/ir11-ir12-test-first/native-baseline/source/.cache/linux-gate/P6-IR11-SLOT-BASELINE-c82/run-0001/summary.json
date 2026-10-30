@@ -1,0 +1,115 @@
+{
+ "label": "P6-IR11-SLOT-BASELINE-c82",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]",
+  "failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]",
+  "failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]",
+  "failed: tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]",
+  "failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]",
+  "failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]",
+  "failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+  "failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]"
+ ],
+ "started_utc": "2026-10-30T12:17:14.190144+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80868,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.0,
+   "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+   "files": 1945,
+   "directories": 174,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 4.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 8,
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]",
+      "kind": "failed",
+      "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7",
+      "lines": [
+       "E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]",
+      "kind": "failed",
+      "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7",
+      "lines": [
+       "E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]",
+      "kind": "failed",
+      "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7",
+      "lines": [
+       "E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]",
+      "kind": "failed",
+      "fingerprint": "6d342816d5d6ce6376dd2610232a9bc694c59c98cc7cdd7ebe9638bbf33e766a",
+      "lines": [
+       "E       Failed: DID NOT RAISE InstallationUnavailableError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]",
+      "kind": "failed",
+      "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+      "lines": [
+       "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]",
+      "kind": "failed",
+      "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+      "lines": [
+       "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+      "kind": "failed",
+      "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b",
+      "lines": [
+       "E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]",
+      "kind": "failed",
+      "fingerprint": "82799216d54468f5b6d37be2c0a0144829b0d1405dfa1ad1122046d907cbaf42",
+      "lines": [
+       "E       Failed: DID NOT RAISE ImageError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

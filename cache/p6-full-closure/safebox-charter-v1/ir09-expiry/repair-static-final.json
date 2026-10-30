@@ -1,0 +1,39 @@
+{
+  "commands": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff check --no-cache src/trader_safebox/consent/charter.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m ruff format --check src/trader_safebox/consent/charter.py",
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe -m mypy --cache-dir C:/Users/NSDAA/CRYPTO/.cache/mypy --follow-imports=silent --strict src/trader_safebox/consent/charter.py"
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "70b5fe",
+        "exit_code": 0,
+        "original_token_count": 5,
+        "output": "All checks passed!\n",
+        "wall_time_seconds": 1.0331123
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "4b0560",
+        "exit_code": 0,
+        "original_token_count": 7,
+        "output": "1 file already formatted\n",
+        "wall_time_seconds": 1.1297324
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "fb63fa",
+        "exit_code": 0,
+        "original_token_count": 11,
+        "output": "Success: no issues found in 1 source file\r\n",
+        "wall_time_seconds": 2.4766293
+      }
+    }
+  ]
+}

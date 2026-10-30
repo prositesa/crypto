@@ -1,0 +1,255 @@
+all slots are busy (other gates are running); waiting
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses
+FFF.....FFFF....F.                                                       [100%]
+=================================== FAILURES ===================================
+__ test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1] ___
+
+sv = 'offline-fixture-1'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "s" * 64, "1" + "v" * 63])
+    def test_core_accepts_actual_release_producer_slot_grammar(sv: str) -> None:
+        # This exercises the real producer's closed statement codec, not a copied regex.
+        statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+        assert release_producer._statement(statement) == (sv, "a" * 64, 7)
+>       result = installation.decode_specs(
+            canonical_bytes(_projection_for_producer_slot(sv)) + b"\n",
+            now_mono_ns=_NOW,
+            boot_id=_BOOT,
+            time_namespace=_TIME,
+            max_age_ms=300_000,
+        )
+
+tests/unit/service/test_brain_installation.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/brain_installation.py:205: in decode_specs
+    release = _release(value["release"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'bundle_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'receipt_sha256': '8c804196c669794a2cb7320bec0e50cbacda9c4094db2e89c9d693c453fbd124', 'seq': 7, 'sv': 'offline-fixture-1', ...}
+
+    def _release(value: object) -> dict[str, object]:
+        result = _mapping(value, _RELEASE_FIELDS)
+        if type(result["sv"]) is not str or _VERSION.fullmatch(result["sv"]) is None:
+>           raise InstallationUnavailableError("BRAIN_INSTALLATION_SCHEMA_REFUSED")
+E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED
+
+src/trader/sys/service/brain_installation.py:112: InstallationUnavailableError
+_________ test_core_accepts_actual_release_producer_slot_grammar[sv-1] _________
+
+sv = 'sv-1'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "s" * 64, "1" + "v" * 63])
+    def test_core_accepts_actual_release_producer_slot_grammar(sv: str) -> None:
+        # This exercises the real producer's closed statement codec, not a copied regex.
+        statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+        assert release_producer._statement(statement) == (sv, "a" * 64, 7)
+>       result = installation.decode_specs(
+            canonical_bytes(_projection_for_producer_slot(sv)) + b"\n",
+            now_mono_ns=_NOW,
+            boot_id=_BOOT,
+            time_namespace=_TIME,
+            max_age_ms=300_000,
+        )
+
+tests/unit/service/test_brain_installation.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/brain_installation.py:205: in decode_specs
+    release = _release(value["release"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'bundle_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'receipt_sha256': 'dbc5a6d0c834b41db998570fefc27090223da1ff1acf98328a108df14635d3aa', 'seq': 7, 'sv': 'sv-1', ...}
+
+    def _release(value: object) -> dict[str, object]:
+        result = _mapping(value, _RELEASE_FIELDS)
+        if type(result["sv"]) is not str or _VERSION.fullmatch(result["sv"]) is None:
+>           raise InstallationUnavailableError("BRAIN_INSTALLATION_SCHEMA_REFUSED")
+E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED
+
+src/trader/sys/service/brain_installation.py:112: InstallationUnavailableError
+_ test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss] _
+
+sv = 'ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "s" * 64, "1" + "v" * 63])
+    def test_core_accepts_actual_release_producer_slot_grammar(sv: str) -> None:
+        # This exercises the real producer's closed statement codec, not a copied regex.
+        statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+        assert release_producer._statement(statement) == (sv, "a" * 64, 7)
+>       result = installation.decode_specs(
+            canonical_bytes(_projection_for_producer_slot(sv)) + b"\n",
+            now_mono_ns=_NOW,
+            boot_id=_BOOT,
+            time_namespace=_TIME,
+            max_age_ms=300_000,
+        )
+
+tests/unit/service/test_brain_installation.py:244: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/sys/service/brain_installation.py:205: in decode_specs
+    release = _release(value["release"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = {'bundle_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'receipt_sha256': 'ab5e76a261e80...dd7d86dacc7d9aa9b81c7cdb3c51', 'seq': 7, 'sv': 'ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss', ...}
+
+    def _release(value: object) -> dict[str, object]:
+        result = _mapping(value, _RELEASE_FIELDS)
+        if type(result["sv"]) is not str or _VERSION.fullmatch(result["sv"]) is None:
+>           raise InstallationUnavailableError("BRAIN_INSTALLATION_SCHEMA_REFUSED")
+E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED
+
+src/trader/sys/service/brain_installation.py:112: InstallationUnavailableError
+_ test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv] _
+
+sv = '1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'
+
+    @pytest.mark.parametrize("sv", ["../sv-1", "sv/1", "sv\\1", "/sv-1", "1" + "v" * 64])
+    def test_core_rejects_slots_refused_by_actual_release_producer(sv: str) -> None:
+        statement = release_producer._canonical({"sv": sv, "seq": 7, "bundle_sha256": "a" * 64})
+        with pytest.raises(release_producer.ReleaseError):
+            release_producer._statement(statement)
+>       with pytest.raises(installation.InstallationUnavailableError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE InstallationUnavailableError
+
+tests/unit/service/test_brain_installation.py:260: Failed
+_ test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1] _
+
+sv = 'offline-fixture-1'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "a" * 64, "1" * 64])
+    def test_brain_release_data_preserves_actual_loader_slot_grammar(sv: str) -> None:
+        """Producer grammar DATA only; a constructed record never verifies an export."""
+        assert release_owner._VERSION.fullmatch(sv) is not None
+>       result = image.BrainRelease(Path("/opt/brain-sb") / sv, sv, 1, "a" * 64, "b" * 64)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_image.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/opt/brain-sb/offline-fixture-1'), sv='offline-fixture-1', sequence=1, bundle_sha256='aaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', table_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _RELEASE_VERSION.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:703: ImageError
+______ test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1] ______
+
+sv = 'sv-1'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "a" * 64, "1" * 64])
+    def test_brain_release_data_preserves_actual_loader_slot_grammar(sv: str) -> None:
+        """Producer grammar DATA only; a constructed record never verifies an export."""
+        assert release_owner._VERSION.fullmatch(sv) is not None
+>       result = image.BrainRelease(Path("/opt/brain-sb") / sv, sv, 1, "a" * 64, "b" * 64)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_image.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/opt/brain-sb/sv-1'), sv='sv-1', sequence=1, bundle_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', table_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _RELEASE_VERSION.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:703: ImageError
+_ test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] _
+
+sv = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+    @pytest.mark.parametrize("sv", ["offline-fixture-1", "sv-1", "a" * 64, "1" * 64])
+    def test_brain_release_data_preserves_actual_loader_slot_grammar(sv: str) -> None:
+        """Producer grammar DATA only; a constructed record never verifies an export."""
+        assert release_owner._VERSION.fullmatch(sv) is not None
+>       result = image.BrainRelease(Path("/opt/brain-sb") / sv, sv, 1, "a" * 64, "b" * 64)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_image.py:336: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+<string>:8: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = BrainRelease(path=PosixPath('/opt/brain-sb/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'), sv='aaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', table_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb')
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _RELEASE_VERSION.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+>           raise ImageError("IMAGE brain release identity refused")
+E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused
+
+deploy/router/supervisor_image.py:703: ImageError
+_ test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111] _
+
+sv = '11111111111111111111111111111111111111111111111111111111111111111'
+
+    @pytest.mark.parametrize("sv", ["../escape", "nested/slot", "space slot", "1" * 65, ""])
+    def test_brain_release_data_refuses_slots_the_actual_loader_refuses(sv: str) -> None:
+        assert release_owner._VERSION.fullmatch(sv) is None
+>       with pytest.raises(image.ImageError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ImageError
+
+tests/unit/deploy/test_brain_image.py:343: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]
+FAILED tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]
+FAILED tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]
+FAILED tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]
+FAILED tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]
+FAILED tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]
+FAILED tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+FAILED tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]
+8 failed, 10 passed in 1.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:17:14.190144+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80868, "steps": {"snapshot": {"exit": 0, "seconds": 33.0, "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}", "files": 1945, "directories": 174, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 8, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]", "kind": "failed", "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7", "lines": ["E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"]}, {"id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]", "kind": "failed", "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7", "lines": ["E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"]}, {"id": "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]", "kind": "failed", "fingerprint": "448347ec77ee7ec88b46c2fa9bd3ed008b0e6f271cfb39dad8cd63252b6880d7", "lines": ["E           trader.sys.service.brain_installation.InstallationUnavailableError: BRAIN_INSTALLATION_SCHEMA_REFUSED"]}, {"id": "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]", "kind": "failed", "fingerprint": "6d342816d5d6ce6376dd2610232a9bc694c59c98cc7cdd7ebe9638bbf33e766a", "lines": ["E       Failed: DID NOT RAISE InstallationUnavailableError"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]", "kind": "failed", "fingerprint": "737f683c1c2ec9dff92bac4ec46d3377ebf3086e004f89dcc2a13e268cee143b", "lines": ["E           deploy.router.supervisor_image.ImageError: IMAGE brain release identity refused"]}, {"id": "tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]", "kind": "failed", "fingerprint": "82799216d54468f5b6d37be2c0a0144829b0d1405dfa1ad1122046d907cbaf42", "lines": ["E       Failed: DID NOT RAISE ImageError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]
+  - failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]
+  - failed: tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]
+  - failed: tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]
+  - failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]
+  - failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]
+  - failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]
+  - failed: tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]
+RED P6-IR11-SLOT-BASELINE-c82: pytest-B: 9 finding(s)

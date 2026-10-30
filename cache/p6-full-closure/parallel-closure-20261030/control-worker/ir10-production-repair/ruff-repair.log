@@ -1,0 +1,12 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\control_worker.py:289:21
+    |
+287 |                     or attest_client._peer_stamp(writer) != peer  # noqa: SLF001 - same native connection.
+288 |                 ):
+289 |                     raise ControlWorkerError("signin_start_event_required")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 |                 return _Connection(self, reader, writer, peer, first)
+291 |         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+    |
+
+Found 1 error.

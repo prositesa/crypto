@@ -1,0 +1,116 @@
+{
+  "affected_cases_static": 25,
+  "affected_functions": 8,
+  "affected_selectors": [
+    {
+      "ast_sha256": "49a7fc442d4a4aa154426ff90ee4c16981a432e07b7bd91338a91d75d4216358",
+      "cases_static": 16,
+      "selector": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity"
+    },
+    {
+      "ast_sha256": "62212e7d27eec4ab521061881e8715145d164996a87316efa2ae7516942c4e35",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup"
+    },
+    {
+      "ast_sha256": "810644f77baadde1a6ed989b7570e5ff44870ca5ae8b32ab64c1e756c79316d7",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify"
+    },
+    {
+      "ast_sha256": "1fb74b89031bedd9143041d560d87060f676f86d70b3438240147c0a1228b864",
+      "cases_static": 3,
+      "selector": "tests/unit/brain/test_control_worker.py::test_wrong_native_correlation_host_or_success_claim_never_reaches_core"
+    },
+    {
+      "ast_sha256": "82f338c1d1d5bcb994c00cbf3a57a62adaa90ecd4cb4708d037cfb81f9d4446f",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader"
+    },
+    {
+      "ast_sha256": "e2bfbb66c2f0bfa2217ce2710dc5ac1fb0a17f5c846600020497140ad0946cfa",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id"
+    },
+    {
+      "ast_sha256": "4e2fe5eb015a17158394de40d4c0707b0c54e10c9a0833563bafe9bf5325e2dc",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task"
+    },
+    {
+      "ast_sha256": "000609d7c9227f8943899e47668b6c66c5d8dfceac5e93ef86c2af08aabf8739",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean"
+    }
+  ],
+  "all_other_source_module_ast_nodes_held": true,
+  "baseline": {
+    "files": 1945,
+    "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+    "outcomes": {
+      "failed": 3,
+      "passed": 109
+    },
+    "raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+    "receipt_copy": "baseline-receipt.json",
+    "scope": "Original109passes/3FAIL retained; two worker failures repaired in source, charterIR09 separate owner",
+    "zip_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9"
+  },
+  "changed_functions": {
+    "AttestSignInClient.start": {
+      "after_ast_sha256": "18b3b2c3f383430da7ae87e744d46e7e69cda341ba5e96a21a1fb30453caa9ba",
+      "before_ast_sha256": "08ff4547bff162a1664b9cce76f27bfcf50a0c33a6423c2ec68a518bb6fe3ca6"
+    },
+    "RelayEvent.__post_init__": {
+      "after_ast_sha256": "d8ef3b3839a29479656271e14795742d03a195b7ce16b3666db82afb63280e32",
+      "before_ast_sha256": "099016a59ff8ac130f208ac008c08c48efe7be91afc0282b576706a9500edffe"
+    }
+  },
+  "claim": "22f50c01b",
+  "format_stdin_ast_held_utf8_lf_idempotent": true,
+  "git_native_pytest_router_provider_credential_docs_manifest": false,
+  "missing_native_positive": "Successful worker startup/transfer test uses declared synthetic R7 transport. Actual positive AttestSignInClient.start ownership transfer is not proven; no new tests under production-only lease. Actual UID1131 wrong-peer standalone also UNRUN; no real attestd/HOME claim.",
+  "new_exception_handler": "BaseException invokes same existing bounded writer-close/abort owner then bare re-raises; no ownership transfer/session/helper cleanup fact fabricated",
+  "new_tests_or_test_edits": false,
+  "next": "ROOT reruns failed16 URL parameter context + failed actual cancelled start + only concrete existing startup/cancel/timeout/refusal selectors, not all56/109. Independent review and wholePhase6 acceptance OPEN.",
+  "source": {
+    "before_sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f",
+    "bytes": 28125,
+    "path": "src/trader_harness/supervisor/control_worker.py",
+    "sha256": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a"
+  },
+  "static": {
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\control-worker\\ir10-production-repair\\mypy",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/brain/test_control_worker.py"
+      ],
+      "output_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "returncode": 0
+    },
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/control_worker.py",
+        "tests/unit/brain/test_control_worker.py"
+      ],
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "returncode": 0
+    }
+  },
+  "status": "STATIC_GREEN_NATIVE_REPAIR_NOT_RUN",
+  "successful_start_try_body_and_existing_ordinary_except_handler_ast_held": true,
+  "test_readonly": {
+    "all_bytes_payloads_assertions_ast_held": true,
+    "bytes": 36001,
+    "path": "tests/unit/brain/test_control_worker.py",
+    "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d"
+  },
+  "userinfo": "Reject @ in URL netloc exactly matching existing SafeBox USERINFO rule; L0 typed URL validator, provider host namespace/spec and all schema/payload fields unchanged"
+}

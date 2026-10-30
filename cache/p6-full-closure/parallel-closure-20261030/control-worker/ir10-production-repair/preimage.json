@@ -1,0 +1,88 @@
+{
+  "baseline_archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+  "baseline_failed_selectors": [
+    {
+      "fingerprint": "d192c56047bac1d6dcc38a03a00aa68abb791bbb022133097c3313228c6e46da",
+      "id": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+      "kind": "failed",
+      "lines": [
+        "E       Failed: DID NOT RAISE ControlWorkerError"
+      ]
+    },
+    {
+      "fingerprint": "a5d00b206918680401334f16f9a9fa70696fdbfe4acb918a5ac289bbcebfdaa8",
+      "id": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+      "kind": "failed",
+      "lines": [
+        "E           AssertionError: cancelled start leaked its owned real Unix writer",
+        "E           assert False",
+        "E            +  where False = is_closing()",
+        "E            +    where is_closing = <StreamWriter transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>> reader=<StreamReader transport=<_SelectorSocketTransport fd=15 read=polling write=<idle, bufsize=0>>>>.is_closing"
+      ]
+    },
+    {
+      "fingerprint": "267729d7c9182d2d5523bca5768ac285b1da085f92a2acf202e405d0a37fa90e",
+      "id": "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+      "kind": "failed",
+      "lines": [
+        "E       AssertionError: assert {'type': 'charter.receipt', 'format': 1, 'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b', 'request_id': 'fixture_request', 'approval_id': 'fixture_change', 'action': 'APPROVED', 'revision': 2, 'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1', 'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da",
+        "E",
+        "E         Common items:",
+        "E         {'format': 1}",
+        "E         Differing items:",
+        "E         {'type': 'charter.receipt'} != {'type': 'charter.refused'}",
+        "E         Left contains 9 more items:",
+        "E         {'action': 'APPROVED',",
+        "E          'approval_id': 'fixture_change',",
+        "E          'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',",
+        "E          'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',",
+        "E          'delivery': 'PENDING',",
+        "E          'ledger_seq': 3,",
+        "E          'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',",
+        "E          'request_id': 'fixture_request',",
+        "E          'revision': 2}",
+        "E         Right contains 1 more item:",
+        "E         {'code': 'EXPIRED'}",
+        "E",
+        "E         Full diff:",
+        "E           {",
+        "E         -     'type': 'charter.refused',",
+        "E         ?                        ^^^ ^",
+        "E         +     'type': 'charter.receipt',",
+        "E         ?                        ^ ^^^",
+        "E               'format': 1,",
+        "E         -     'code': 'EXPIRED',",
+        "E         +     'receipt_id': '7ad136427de3d9b838f9f6f49e6c944c88fc3dea12be556976717789a571df4b',",
+        "E         +     'request_id': 'fixture_request',",
+        "E         +     'approval_id': 'fixture_change',",
+        "E         +     'action': 'APPROVED',",
+        "E         +     'revision': 2,",
+        "E         +     'core_sha256': 'e71cb41ec3d195075ef9262ef3e37a99e546493310ed66c29e041506ce2538a1',",
+        "E         +     'content_sha256': '72edab0a35c689d2ad87c424c4b892c1e3d0954da665f5bb7827c64c8b428246',",
+        "E         +     'ledger_seq': 3,",
+        "E         +     'delivery': 'PENDING',",
+        "E           }"
+      ]
+    }
+  ],
+  "baseline_raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+  "baseline_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-companion-repair\\P6-CONTROL-CHARTER-BASELINE-47f-result.json",
+    "sha256": "8f03f87aad4ec43276cc7302f278e8225705552c13e83d1935644436a25ddc85"
+  },
+  "baseline_source": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+  "claim": "22f50c01b",
+  "planned_changes": [
+    "RelayEvent.__post_init__: reject @ in URL netloc matching SafeBox USERINFO rule, retain L0 URL typing and provider-host policy",
+    "AttestSignInClient.start: close/abort bounded owned writer for BaseException before ownership transfer, re-raise cancellation; ordinary fixed refusal mapping unchanged"
+  ],
+  "source": {
+    "bytes": 27513,
+    "sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f"
+  },
+  "test_payloads_and_assertions_readonly": true,
+  "test_readonly": {
+    "bytes": 36001,
+    "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d"
+  }
+}

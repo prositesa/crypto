@@ -1,0 +1,108 @@
+{
+  "P0_proven": false,
+  "affected_old_root_commands_after_first6": [
+    "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation publish-refresh",
+    "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation mutation",
+    "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation partial-write",
+    "python -m tests.unit.deploy.test_brain_runtime_policy --root-native-runtime-policy publish"
+  ],
+  "baseline": {
+    "causal_proof_qualified": true,
+    "preserved": true,
+    "qualified": false,
+    "raw_sha256": "941ee5ca0d1a924235d4fd621df94a0ef226f5ca2b78e6322766e288c9b6641e",
+    "recover_failed": 2,
+    "result_sha256": "0c01469db9a86e1a3b20697cc77de363e4c34fccc8fbb37577890904200b5d2e",
+    "state": "RED_WITH_QUALIFIED_CAUSAL_PROOF",
+    "unknown_corrupt_passed": 4
+  },
+  "claim": "30b08e17f",
+  "expected_pass_status": [
+    "ROOT_INSTALLATION_CRASH_PASS",
+    "ROOT_RUNTIME_POLICY_CRASH_PASS"
+  ],
+  "expected_repair_fault_event": "S after fully published/fsynced single-link target, then actual SIGKILL9; no linked temporary. Same frozen tests already implement this alternative.",
+  "failure_semantics": "Unavailable/refused native primitive HELD; EEXIST preserves target. Runtime own temporary cleaned only if still named/identity-matched and existing exact-data winner remains idempotent; different/unsafe existing target unchanged. Coordinator existing valid refresh os.replace guard unchanged.",
+  "first_native_cases": [
+    "recover",
+    "unknown-alias",
+    "corrupt"
+  ],
+  "first_native_commands": [
+    "python -m tests.unit.deploy.test_brain_startup_coordinator --root-native-installation-crash <case>",
+    "python -m tests.unit.deploy.test_brain_runtime_policy --root-native-runtime-policy-crash <case>"
+  ],
+  "first_native_controls": 6,
+  "fixture_cleanup_required": true,
+  "legacy_artifacts": "No broad alias cleanup/recovery added. Preexisting nlink2 artifacts remain HELD; fresh publication atomically avoids generating them.",
+  "mechanism": "Fixed same-directory verified dirFD libc.renameat2(RENAME_NOREPLACE=1), matching existing IMAGE trader_release._rename_new pattern; no new dependency/capability, no initial overwrite fallback, no hard-link window",
+  "native_Git_docs_tests_MF_changes_by_worker": false,
+  "next": "ROOT adopt source2/MF, run frozen native6 repair first; then genuinely affected old publish/race controls and same integrated review. No phase acceptance implied.",
+  "old_race_fixture_dependency": "Unchanged policy _native_atomic injects concurrent winner by patching os.link; new renameat2 intentionally never calls it. ROOT must separately qualify/claim hook retarget to real _rename_new boundary before running that old case, preserving payloads/assertions. No dummy production os.link added.",
+  "ordinary_scope": "Existing ordinary codec/ABI/composition spies do not exercise the changed atomic native path; no blanket old35/43 rerun requested. ROOT source/image-context/MANIFEST dependency qualification is separate.",
+  "production_release_accepted": false,
+  "proof": {
+    "deploy/router/brain_runtime_policy.py": {
+      "all_other_old_functions_classes_constants_byte_AST_held": true,
+      "old_AST_restored_after_only_initial_publish_and_owned_temp_state_normalization": true,
+      "only_old_function_changed": "_publish_absent"
+    },
+    "deploy/router/brain_startup_coordinator.py": {
+      "all_other_old_functions_classes_constants_byte_AST_held": true,
+      "old_AST_restored_after_only_initial_publish_and_owned_temp_state_normalization": true,
+      "only_old_function_changed": "_replace_entry"
+    }
+  },
+  "provider_executed": false,
+  "readonly_shared_mount_proven": false,
+  "source": {
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/brain_startup_coordinator.py": "82509a1738ae17ea1f45d9c9622cacf663e131fd3fbddacbb031db8b7fae029f"
+  },
+  "static": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "deploy/router/brain_startup_coordinator.py",
+        "deploy/router/brain_runtime_policy.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir12-repair-30b08e17f\\ruff",
+        "deploy/router/brain_startup_coordinator.py",
+        "deploy/router/brain_runtime_policy.py"
+      ],
+      "exit": 0
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir12-repair-30b08e17f\\mypy",
+        "deploy/router/brain_startup_coordinator.py",
+        "deploy/router/brain_runtime_policy.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "status": "SOURCE_STATIC_FROZEN_READY_NATIVE_REPAIR_UNRUN",
+  "unchanged_inputs": {
+    "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+    "deploy/router/trader_release.py": "8e2f69938cc4574ab9ecc182762702d2b9e88ca47c8c68162988aa7214f88c9e",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/sys/service/brain_installation.py": "56b20ad637703ad88a41ba19e2b2ef2f240f2b73a3c27c8edddbf5e224bea747",
+    "tests/unit/deploy/test_brain_runtime_policy.py": "a802cc40093db9646730877e709290b07d3861a6941e9daab42fbf89301ec405",
+    "tests/unit/deploy/test_brain_startup_coordinator.py": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d",
+    "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90"
+  }
+}

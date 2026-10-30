@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "review": "P6 SI5 HTTP egress independent bounded review",
+  "reviewer": "Kimi Code session_bf64e024 / win-naji",
+  "branch": "kimi/p6-si5-transport-review",
+  "claim_commit": "b4c67acca",
+  "source": "c8295b7e593c55d4b98181629073048f37eb9339",
+  "current_pr48_head_checked": "22f50c01b06f69374db2cfa4f6e5e3072cfc7bfe",
+  "scope": [
+    "src/trader_safebox/gate/http.py",
+    "tests/safebox/gate/test_http.py"
+  ],
+  "source_sha256": {
+    "src/trader_safebox/gate/http.py": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+    "tests/safebox/gate/test_http.py": "2d34f09d25283666aea392873a6b75ead675a2c915165e7c7af7b1e32a5a8a2c"
+  },
+  "current_head_http_sha256": "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c",
+  "reused_not_replayed": [
+    "published SI5 architecture B9",
+    "affected SI6A 54 checks",
+    "existing native transport checks"
+  ],
+  "prior_findings": "KIMI-SI5-WS-01, KIMI-SI5-STOP-01 and KIMI-SI5-PIN-01 remain open and are not duplicated",
+  "findings": [
+    {
+      "id": "KIMI-SI5-HTTP-01",
+      "severity": "minor",
+      "title": "The documented combined TCP+TLS timeout is not one absolute deadline",
+      "evidence": [
+        "http.py:45-46 documents CONNECT_TIMEOUT_S as the TCP connect plus TLS handshake bound of one new connection.",
+        "http.py:349-356 passes the full timeout to socket.create_connection, then wraps the returned socket without reducing its timeout to the remaining budget.",
+        "socket.create_connection leaves its timeout on the returned socket, so the TLS handshake receives another independent timeout rather than the remainder of one absolute deadline; individual handshake operations can make the total exceed the documented combined bound.",
+        "test_http.py:152-179 checks refused TCP connect and untrusted certificate, but has no delayed-TLS-handshake case that proves the total connect+handshake budget."
+      ],
+      "consequence": "A slow TLS handshake can keep the connection attempt alive beyond the documented combined CONNECT_TIMEOUT_S, weakening the intended resource bound.",
+      "required_disposition": "Use the injected clock to set an absolute deadline before TCP connect and apply only the remaining time to the TLS handshake, failing with ConnectError when it expires. Add a delayed-handshake test that proves the total bound and preserves the existing allow-list/certificate checks.",
+      "status": "OPEN; reported for owner disposition, no source or test edited by the reviewer"
+    }
+  ],
+  "bounded_result": "1 minor finding; no major finding asserted for HTTP egress in this bounded pass",
+  "not_claimed": "No whole-PR48, whole-SI5, integrated-review, gate, merge, release, deployment or Phase6 closure claim",
+  "safety": "Read-only review; no credentials, network calls, LIVE, paid requests, RouterOS or repeated green checks"
+}

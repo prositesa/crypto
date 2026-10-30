@@ -1,0 +1,40 @@
+ Decimal('0.05')), (Decimal('83587.6000'), Decimal('1000')))), waiter=<tests.unit.execution.test_execution_tools.Clocked object at 0x7b33a2aa2b50>, fills=None, built=<tests.unit.execution.test_execution_tools.Runner object at 0x7b33a2aa3550>, reserve=<tests.unit.execution.test_execution_tools.Reserve object at 0x7b33a2aa3250>).gate
+
+tests/unit/execution/test_execution_tools.py:933: AssertionError
+__ test_twap_stop_during_the_interval_wait_ends_before_the_recheck[STOP_LIVE] __
+
+reason = <TwapEnd.STOP_LIVE: 'STOP_LIVE'>
+
+    @pytest.mark.parametrize(
+        "reason", [tools.TwapEnd.GATE_CLOSED, tools.TwapEnd.KILL_TRIP, tools.TwapEnd.STOP_LIVE]
+    )
+    def test_twap_stop_during_the_interval_wait_ends_before_the_recheck(
+        reason: tools.TwapEnd,
+    ) -> None:
+        """R11: the stop raised during the wait before slice 1 ends the run at once."""
+        tool_rig = rig()
+        control = Control()
+        twap = Twap(control=control, waiter=Clocked(tool_rig.clock, control, 1, reason))
+        report, twap, _, slices = twap_submit(tool_rig, 1428, twap)
+        run = twap.run
+        assert (run.end, run.code) == (reason, None)
+        assert [key for key, _ in run.sent] == [slices[0].key]
+        assert len(tool_rig.submits()) == 1
+        # Ended after the wait itself, before any RiskGate recheck of slice 1.
+>       assert twap.gate.calls == 0
+E       AssertionError: assert 1 == 0
+E        +  where 1 = Gate(answers={}, calls=1, control=None, stop_at=None).calls
+E        +    where Gate(answers={}, calls=1, control=None, stop_at=None) = Twap(control=Control(reason=<TwapEnd.STOP_LIVE: 'STOP_LIVE'>), gate=Gate(answers={}, calls=1, control=None, stop_at=None), cover=Cover(covered=[Decimal('0.005')], stop_after=None, control=None, ok=True), depth=Depth(levels=((Decimal('82760.00'), Decimal('0.05')), (Decimal('83587.6000'), Decimal('1000')))), waiter=<tests.unit.execution.test_execution_tools.Clocked object at 0x7b33a2a9a5d0>, fills=None, built=<tests.unit.execution.test_execution_tools.Runner object at 0x7b33a2a9ac60>, reserve=<tests.unit.execution.test_execution_tools.Reserve object at 0x7b33a2a9aa80>).gate
+
+tests/unit/execution/test_execution_tools.py:933: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[GATE_CLOSED]
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[KILL_TRIP]
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[STOP_LIVE]
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:40:28.486958+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125608, "steps": {"snapshot": {"exit": 0, "seconds": 53.3, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 43}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[GATE_CLOSED]", "kind": "failed", "fingerprint": "0fbc4ed96912c13eb791dd9e508966fa29c0300263d7e31f600ef8df65d6a9f6", "lines": ["E       AssertionError: assert 1 == 0", "E        +  where 1 = Gate(answers={}, calls=1, control=None, stop_at=None).calls", "E        +    where Gate(answers={}, calls=1, control=None, stop_at=None) = Twap(control=Control(reason=<TwapEnd.GATE_CLOSED: 'GATE_CLOSED'>), gate=Gate(answers={}, calls=1, control=None, stop_at=None), cover=Cover(covered=[Decimal('0.005')], stop_after=None, control=None, ok=True), depth=Depth(levels=((Decimal('82760.00'), Decimal('0.05')), (Decimal('83587.6000'), Decimal('1000')))), waiter=<test"]}, {"id": "tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[KILL_TRIP]", "kind": "failed", "fingerprint": "a96637ea5973f8b19008c42d1022ae4ec87efc2501fb29b501ff00182e3f5baa", "lines": ["E       AssertionError: assert 1 == 0", "E        +  where 1 = Gate(answers={}, calls=1, control=None, stop_at=None).calls", "E        +    where Gate(answers={}, calls=1, control=None, stop_at=None) = Twap(control=Control(reason=<TwapEnd.KILL_TRIP: 'KILL_TRIP'>), gate=Gate(answers={}, calls=1, control=None, stop_at=None), cover=Cover(covered=[Decimal('0.005')], stop_after=None, control=None, ok=True), depth=Depth(levels=((Decimal('82760.00'), Decimal('0.05')), (Decimal('83587.6000'), Decimal('1000')))), waiter=<tests.un"]}, {"id": "tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[STOP_LIVE]", "kind": "failed", "fingerprint": "b441d206369e8f71df9bf415d0f4264833fe6946e41dac8ee74e33978f6a1aee", "lines": ["E       AssertionError: assert 1 == 0", "E        +  where 1 = Gate(answers={}, calls=1, control=None, stop_at=None).calls", "E        +    where Gate(answers={}, calls=1, control=None, stop_at=None) = Twap(control=Control(reason=<TwapEnd.STOP_LIVE: 'STOP_LIVE'>), gate=Gate(answers={}, calls=1, control=None, stop_at=None), cover=Cover(covered=[Decimal('0.005')], stop_after=None, control=None, ok=True), depth=Depth(levels=((Decimal('82760.00'), Decimal('0.05')), (Decimal('83587.6000'), Decimal('1000')))), waiter=<tests.un"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[GATE_CLOSED]
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[KILL_TRIP]
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_interval_wait_ends_before_the_recheck[STOP_LIVE]
+RED adhoc: pytest-B: 4 finding(s)

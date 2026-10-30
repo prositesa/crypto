@@ -1,11 +1,11 @@
 {
-  "status": "OPEN_IR09_IR10_IR11_IR12_AND_PHASE_ACCEPTANCE",
-  "at_utc": "2026-10-30T12:15:02.295211+00:00",
+  "status": "OPEN_IR12_AND_PHASE_ACCEPTANCE",
+  "at_utc": "2026-10-30T12:33:36.288959+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independent Phase6 integrated batch. OriginalIR01–08 now closed in their exact repaired source/evidence; new control-worker, transactional charter/Ledger/Web and installed projection source reviewed with four causal findings. Native static/affected evidence stays component-bounded.",
-  "reviewed_source_head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
-  "observed_tip": "6cbc9ae5999bb059b6c015ff7bdd4dc776c3d6c4",
+  "reviewed_source_head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+  "observed_tip": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
   "source_pins": {
     "deploy/router/.dockerignore": "7fce396139345a7ca0eacc8785ce4e2029f838e56f28087b2d444074a022b2b0",
     "deploy/router/Dockerfile": "21a700f936e340f75056e7bf63abb5f5772c1fa1b993177c4abf8bc1acf67350",
@@ -324,8 +324,22 @@
       "finding": "Proposal expiry checked only on initial decision snapshot; after actual audit/state writes the final own-UTC device check does not recheck proposal expiry, so a fresh approval/rejection can commit after its30-day deadline.",
       "minimal_fix": "For a new decision, final own-UTC created<=now<expires validation immediately before COMMIT; rollback all state on expiration. Keep idempotent replay of an already committed decision valid after proposal expiry.",
       "owner": "existing signed-release/charter owner; ROOTde936684f test-first lease",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
-      "source_test": "New causal after-actual-audit-append expiry test plus final-valid-nanosecond/replay control adopted in37c; no pass inferred."
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_test": "New causal after-actual-audit-append expiry test plus final-valid-nanosecond/replay control adopted in37c; no pass inferred.",
+      "repaired_source_sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+      "repaired_lines": [
+        444,
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "source_disposition": "Reviewed exact40a _decide-only repair. Fresh decision retains original verified proposal; final ownUTC sampled once, same device then activelease checks, created<=finalnow<expires before transaction exits/COMMIT. Expiry raises through existing transaction rollback. No after-apply CAS/state query; committed exact request replay deliberately skips fresh proposal check and remains idempotent. ",
+      "baseline_evidence": "IR09_IR10_USERINFO_original_RED",
+      "repair_evidence": "IR09_IR10_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Exact final ownUTC proposal expiry fence, device and lease preserved, newdecision rollback and lastnanosecond/replay positive controls all passed in actual34failed/affected cohort on40a/ecc1c3ef. Original47fe auditcrossing approval-afterexpiry RED retained."
     },
     {
       "id": "P6-IR-10",
@@ -345,13 +359,24 @@
       "finding": "AttestSignInClient.start owns a connected writer but its cleanup except tuple excludes asyncio.CancelledError; cancellation during send/first STARTING wait can leave the live attestd sign-in socket retained by cancelled task/pair traceback.",
       "minimal_fix": "Close/abort the owned writer on cancellation/BaseException before successful ownership transfer, then re-raise cancellation; no fabricated session or cleanup confirmation. Preserve worker early-cancel shielding and successful returned connection ownership.",
       "owner": "existing control-worker owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "required_check": "Real-stream cancellation after connect/before STARTING must close peer socket/FD; normal ownership transfer and timeout/refusal cleanup remain correct.",
       "source_test": {
         "commit": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
         "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d",
         "assessment": "RealAF_UNIX peer request/EOF, real writer retained in owned list until pre-cleanup assertion; only _open admission replaced, actual kernel stamp measured. Cancellation must close owned writer before test finally; no fabricated STARTING/cleanup receipt. Native baseline/result not yet credited."
-      }
+      },
+      "repaired_source_sha256": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a",
+      "repaired_lines": [
+        295,
+        299,
+        300
+      ],
+      "source_disposition": "Reviewed exact40a BaseException ownership unwind. Reuses same bounded _close_writer; writer.close occurs before first await, timeout/exception finally aborts, including cancellation of wait_closed. Bare re-raise preserves cancellation, no fabricated helper cleanup/session. Existing ordinary handler and successful trybody/returned ownership unchanged. ",
+      "baseline_evidence": "IR09_IR10_USERINFO_original_RED",
+      "repair_evidence": "IR09_IR10_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Exact4ec46da3 closes ownedwriter onBaseException via bounded existingclose/finallyabort then reraises; realAF_UNIX cancellation witnesses is_closing and peerEOF before fixturecleanup. Existing start/cancel/timeout/refusal/correlation controls passed inB34. Original47fe actualwriter leak RED retained."
     },
     {
       "id": "P6-IR-11",
@@ -379,7 +404,7 @@
       },
       "minimal_fix": "Mirror exact loader release-slot grammar64 for SV; keep strict CLI version/spec binding separate. Preserve invalid traversal/length refusal.",
       "owner": "existing projection owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "required_check": "Producer-shaped valid letter/hyphen SV and exact length bounds, plus invalid slot controls.",
       "also_affected_IMAGE": {
         "path": "deploy/router/supervisor_image.py",
@@ -391,7 +416,17 @@
         ],
         "effect": "Actual verified signed-slot construction also refuses loader-valid letter/hyphen SV at BrainRelease.__post_init__:697, before projection/Core. This is the same IR11 end-to-end ABI mismatch, not an additional finding.",
         "minimal_fix": "Separate exact SafeBox signed-slot grammar for BrainRelease.sv only; retain _RELEASE_VERSION at program release validation:587 and preserve CLI spec/version binding. Actual positive/invalid slot causal controls are required at both IMAGE and Core boundaries."
-      }
+      },
+      "repaired_source_sha256": "56b20ad637703ad88a41ba19e2b2ef2f240f2b73a3c27c8edddbf5e224bea747",
+      "repaired_IMAGE_source_sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+      "repaired_lines": [
+        46
+      ],
+      "source_disposition": "Reviewed exact1e640 repair at Core SV regex and IMAGE separate_SAFEBOX_SLOT+BrainRelease.sv only. Both exact loader alnum/dot/underscore/hyphen64, traversal/length controls retained. Existing program _RELEASE_VERSION and CLI spec binding untouched. Actual baseline8FAIL10PASS is preserved; ",
+      "baseline_evidence": "IR11_original_RED",
+      "repair_evidence": "IR11_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Core56b20ad6 andIMAGE93155c8e now use exactloader64char slots, independent programrelease version unchanged. ActualB18 covers validletter/hyphen/64char and invalidpath/65char at both boundaries; originalc8298FAIL10PASS RED retained."
     },
     {
       "id": "P6-IR-12",
@@ -423,8 +458,10 @@
       },
       "minimal_fix": "Atomic no-replace publication without a two-link final state, or narrow root-owned exact-inode/bytes recovery for the known own temp alias. Unknown/corrupt custody stays HELD; no arbitrary overwrite/deletion.",
       "owner": "existing projection owner coordinated with ROOT runtime-policy owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_CRASH_BASELINE_PENDING_PRODUCTION_READONLY",
-      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window."
+      "status": "OPEN_ACTUAL_ROOT_CRASH_RED_PRODUCTION_REPAIR_NOT_YET_FROZEN",
+      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window.",
+      "actual_baseline_evidence": "IR12_actual_root_original_RED",
+      "actual_cause": "Both old publishers actually SIGKILL9 after kernel link+fsync, each protected0444 final/temp sameinode nlink2; distinct restart process refuses78. Two positive recovery FAIL plus four unknownalias/corrupt guardsPASS, causal proof qualified but overall RED."
     }
   ],
   "new_confirmed_source_findings": [
@@ -444,8 +481,22 @@
       "finding": "Proposal expiry checked only on initial decision snapshot; after actual audit/state writes the final own-UTC device check does not recheck proposal expiry, so a fresh approval/rejection can commit after its30-day deadline.",
       "minimal_fix": "For a new decision, final own-UTC created<=now<expires validation immediately before COMMIT; rollback all state on expiration. Keep idempotent replay of an already committed decision valid after proposal expiry.",
       "owner": "existing signed-release/charter owner; ROOTde936684f test-first lease",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
-      "source_test": "New causal after-actual-audit-append expiry test plus final-valid-nanosecond/replay control adopted in37c; no pass inferred."
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_test": "New causal after-actual-audit-append expiry test plus final-valid-nanosecond/replay control adopted in37c; no pass inferred.",
+      "repaired_source_sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+      "repaired_lines": [
+        444,
+        457,
+        458,
+        459,
+        460,
+        461
+      ],
+      "source_disposition": "Reviewed exact40a _decide-only repair. Fresh decision retains original verified proposal; final ownUTC sampled once, same device then activelease checks, created<=finalnow<expires before transaction exits/COMMIT. Expiry raises through existing transaction rollback. No after-apply CAS/state query; committed exact request replay deliberately skips fresh proposal check and remains idempotent. ",
+      "baseline_evidence": "IR09_IR10_USERINFO_original_RED",
+      "repair_evidence": "IR09_IR10_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Exact final ownUTC proposal expiry fence, device and lease preserved, newdecision rollback and lastnanosecond/replay positive controls all passed in actual34failed/affected cohort on40a/ecc1c3ef. Original47fe auditcrossing approval-afterexpiry RED retained."
     },
     {
       "id": "P6-IR-10",
@@ -465,13 +516,24 @@
       "finding": "AttestSignInClient.start owns a connected writer but its cleanup except tuple excludes asyncio.CancelledError; cancellation during send/first STARTING wait can leave the live attestd sign-in socket retained by cancelled task/pair traceback.",
       "minimal_fix": "Close/abort the owned writer on cancellation/BaseException before successful ownership transfer, then re-raise cancellation; no fabricated session or cleanup confirmation. Preserve worker early-cancel shielding and successful returned connection ownership.",
       "owner": "existing control-worker owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "required_check": "Real-stream cancellation after connect/before STARTING must close peer socket/FD; normal ownership transfer and timeout/refusal cleanup remain correct.",
       "source_test": {
         "commit": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
         "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d",
         "assessment": "RealAF_UNIX peer request/EOF, real writer retained in owned list until pre-cleanup assertion; only _open admission replaced, actual kernel stamp measured. Cancellation must close owned writer before test finally; no fabricated STARTING/cleanup receipt. Native baseline/result not yet credited."
-      }
+      },
+      "repaired_source_sha256": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a",
+      "repaired_lines": [
+        295,
+        299,
+        300
+      ],
+      "source_disposition": "Reviewed exact40a BaseException ownership unwind. Reuses same bounded _close_writer; writer.close occurs before first await, timeout/exception finally aborts, including cancellation of wait_closed. Bare re-raise preserves cancellation, no fabricated helper cleanup/session. Existing ordinary handler and successful trybody/returned ownership unchanged. ",
+      "baseline_evidence": "IR09_IR10_USERINFO_original_RED",
+      "repair_evidence": "IR09_IR10_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Exact4ec46da3 closes ownedwriter onBaseException via bounded existingclose/finallyabort then reraises; realAF_UNIX cancellation witnesses is_closing and peerEOF before fixturecleanup. Existing start/cancel/timeout/refusal/correlation controls passed inB34. Original47fe actualwriter leak RED retained."
     },
     {
       "id": "P6-IR-11",
@@ -499,7 +561,7 @@
       },
       "minimal_fix": "Mirror exact loader release-slot grammar64 for SV; keep strict CLI version/spec binding separate. Preserve invalid traversal/length refusal.",
       "owner": "existing projection owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
       "required_check": "Producer-shaped valid letter/hyphen SV and exact length bounds, plus invalid slot controls.",
       "also_affected_IMAGE": {
         "path": "deploy/router/supervisor_image.py",
@@ -511,7 +573,17 @@
         ],
         "effect": "Actual verified signed-slot construction also refuses loader-valid letter/hyphen SV at BrainRelease.__post_init__:697, before projection/Core. This is the same IR11 end-to-end ABI mismatch, not an additional finding.",
         "minimal_fix": "Separate exact SafeBox signed-slot grammar for BrainRelease.sv only; retain _RELEASE_VERSION at program release validation:587 and preserve CLI spec/version binding. Actual positive/invalid slot causal controls are required at both IMAGE and Core boundaries."
-      }
+      },
+      "repaired_source_sha256": "56b20ad637703ad88a41ba19e2b2ef2f240f2b73a3c27c8edddbf5e224bea747",
+      "repaired_IMAGE_source_sha256": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+      "repaired_lines": [
+        46
+      ],
+      "source_disposition": "Reviewed exact1e640 repair at Core SV regex and IMAGE separate_SAFEBOX_SLOT+BrainRelease.sv only. Both exact loader alnum/dot/underscore/hyphen64, traversal/length controls retained. Existing program _RELEASE_VERSION and CLI spec binding untouched. Actual baseline8FAIL10PASS is preserved; ",
+      "baseline_evidence": "IR11_original_RED",
+      "repair_evidence": "IR11_repair_observed",
+      "acceptance_limit": "Causal source/native finding only, not full authenticated runtime/ARM/release/wholePhase6 acceptance; old failing cohorts remain RED.",
+      "reason": "Core56b20ad6 andIMAGE93155c8e now use exactloader64char slots, independent programrelease version unchanged. ActualB18 covers validletter/hyphen/64char and invalidpath/65char at both boundaries; originalc8298FAIL10PASS RED retained."
     },
     {
       "id": "P6-IR-12",
@@ -543,8 +615,10 @@
       },
       "minimal_fix": "Atomic no-replace publication without a two-link final state, or narrow root-owned exact-inode/bytes recovery for the known own temp alias. Unknown/corrupt custody stays HELD; no arbitrary overwrite/deletion.",
       "owner": "existing projection owner coordinated with ROOT runtime-policy owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_CRASH_BASELINE_PENDING_PRODUCTION_READONLY",
-      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window."
+      "status": "OPEN_ACTUAL_ROOT_CRASH_RED_PRODUCTION_REPAIR_NOT_YET_FROZEN",
+      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window.",
+      "actual_baseline_evidence": "IR12_actual_root_original_RED",
+      "actual_cause": "Both old publishers actually SIGKILL9 after kernel link+fsync, each protected0444 final/temp sameinode nlink2; distinct restart process refuses78. Two positive recovery FAIL plus four unknownalias/corrupt guardsPASS, causal proof qualified but overall RED."
     }
   ],
   "input_qualification": {
@@ -840,16 +914,18 @@
     "tests_launched": 0,
     "network_or_provider_actions": 0,
     "new_reviewers": 0,
-    "source_reads": "Authorized frozen11 plus committed integration/corrected adoption; additional3c9139dbf/47fe guard/test/context changes and existing IMAGE IR11 chain; other activeWIP excluded",
+    "source_reads": "Committed40a/1e640 IR09/10/11, committedc829/69e8 causal tests and exact native receipts; mutable runtimepolicy/coordinator IR12 WIP excluded.",
     "writes": [
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-new11-314e9f82.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
-      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-sql-companion-21f975de.json"
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-sql-companion-21f975de.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir09-ir11-repair-47e9ca9c.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-repair-results-9d9eb293.json"
     ]
   },
   "retained_closed5_report_sha256": "279c05a1503f1d31977cc5f27ad7771c49625ac312fe0fb22dbbf35f1447f368",
   "new_root_policy_result": "formerff67classificationRED resolved6rootcontrolsPASS/raw7fef1065 on7b withproductionb8unchanged; IR06differentactualcause OPEN",
-  "reviewed_production_source_head": "37c19c6edcac74d5d15c39eee6827182fccd5234",
+  "reviewed_production_source_head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
   "prior_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-runtime-b3f-39662a9e.json",
     "sha256": "39662a9e1e26b2f6527832bfd44abf443e5094064d064ff5be6ce34a2fb4f494",
@@ -1417,91 +1493,6 @@
   ],
   "open_actual_failures": [
     {
-      "id": "P6-IR-09",
-      "severity": "MAJOR",
-      "path": "src/trader_safebox/consent/charter.py",
-      "lines": [
-        449,
-        450,
-        455,
-        456,
-        457,
-        458
-      ],
-      "reviewed_source_sha256": "4feeb6f3a624765ef1624f19976cf9f9951acb9ca5413f52e1b3411f9b613114",
-      "finding": "Proposal expiry checked only on initial decision snapshot; after actual audit/state writes the final own-UTC device check does not recheck proposal expiry, so a fresh approval/rejection can commit after its30-day deadline.",
-      "minimal_fix": "For a new decision, final own-UTC created<=now<expires validation immediately before COMMIT; rollback all state on expiration. Keep idempotent replay of an already committed decision valid after proposal expiry.",
-      "owner": "existing signed-release/charter owner; ROOTde936684f test-first lease",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
-      "source_test": "New causal after-actual-audit-append expiry test plus final-valid-nanosecond/replay control adopted in37c; no pass inferred."
-    },
-    {
-      "id": "P6-IR-10",
-      "severity": "MAJOR",
-      "path": "src/trader_harness/supervisor/control_worker.py",
-      "lines": [
-        274,
-        276,
-        278,
-        279,
-        280,
-        281,
-        288,
-        291
-      ],
-      "reviewed_source_sha256": "01af28faeb5ab56e13c14c7e62cb54dafc881eda0f2bf961d6c8f2b242ba7d5f",
-      "finding": "AttestSignInClient.start owns a connected writer but its cleanup except tuple excludes asyncio.CancelledError; cancellation during send/first STARTING wait can leave the live attestd sign-in socket retained by cancelled task/pair traceback.",
-      "minimal_fix": "Close/abort the owned writer on cancellation/BaseException before successful ownership transfer, then re-raise cancellation; no fabricated session or cleanup confirmation. Preserve worker early-cancel shielding and successful returned connection ownership.",
-      "owner": "existing control-worker owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
-      "required_check": "Real-stream cancellation after connect/before STARTING must close peer socket/FD; normal ownership transfer and timeout/refusal cleanup remain correct.",
-      "source_test": {
-        "commit": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
-        "sha256": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d",
-        "assessment": "RealAF_UNIX peer request/EOF, real writer retained in owned list until pre-cleanup assertion; only _open admission replaced, actual kernel stamp measured. Cancellation must close owned writer before test finally; no fabricated STARTING/cleanup receipt. Native baseline/result not yet credited."
-      }
-    },
-    {
-      "id": "P6-IR-11",
-      "severity": "MAJOR",
-      "path": "src/trader/sys/service/brain_installation.py",
-      "lines": [
-        46,
-        109,
-        111,
-        112
-      ],
-      "reviewed_source_sha256": "6483b493e47c64b3768a14cfa055434117bb448c69b1b3a5735fe3b86e5bcf88",
-      "finding": "Core uses a digit-first CLI-version-like regex for signed release.sv, disagreeing with actual SafeBox loader slot grammar. Valid producer SV such as loader-qualified offline-fixture-1 or sv-1/hyphenated numeric slots is refused by Core.",
-      "producer": {
-        "path": "deploy/router/brain_release.py",
-        "lines": [
-          61
-        ],
-        "grammar": "[A-Za-z0-9][A-Za-z0-9_.-]{0,63}",
-        "coordinator_path": "deploy/router/brain_startup_coordinator.py",
-        "coordinator_lines": [
-          340,
-          354
-        ]
-      },
-      "minimal_fix": "Mirror exact loader release-slot grammar64 for SV; keep strict CLI version/spec binding separate. Preserve invalid traversal/length refusal.",
-      "owner": "existing projection owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_BASELINE_PENDING_PRODUCTION_READONLY",
-      "required_check": "Producer-shaped valid letter/hyphen SV and exact length bounds, plus invalid slot controls.",
-      "also_affected_IMAGE": {
-        "path": "deploy/router/supervisor_image.py",
-        "source_sha256": "11d6625f01bfea1435bea6b82055d4c8bf74ca38f7271d5b2d4609e9e715b54c",
-        "lines": [
-          56,
-          587,
-          697
-        ],
-        "effect": "Actual verified signed-slot construction also refuses loader-valid letter/hyphen SV at BrainRelease.__post_init__:697, before projection/Core. This is the same IR11 end-to-end ABI mismatch, not an additional finding.",
-        "minimal_fix": "Separate exact SafeBox signed-slot grammar for BrainRelease.sv only; retain _RELEASE_VERSION at program release validation:587 and preserve CLI spec/version binding. Actual positive/invalid slot causal controls are required at both IMAGE and Core boundaries."
-      }
-    },
-    {
       "id": "P6-IR-12",
       "severity": "MAJOR",
       "path": "deploy/router/brain_startup_coordinator.py",
@@ -1531,8 +1522,10 @@
       },
       "minimal_fix": "Atomic no-replace publication without a two-link final state, or narrow root-owned exact-inode/bytes recovery for the known own temp alias. Unknown/corrupt custody stays HELD; no arbitrary overwrite/deletion.",
       "owner": "existing projection owner coordinated with ROOT runtime-policy owner; ROOT37c19c6ed test-only claim",
-      "status": "OPEN_CAUSAL_CRASH_BASELINE_PENDING_PRODUCTION_READONLY",
-      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window."
+      "status": "OPEN_ACTUAL_ROOT_CRASH_RED_PRODUCTION_REPAIR_NOT_YET_FROZEN",
+      "required_check": "Real killed-after-link publisher followed by restart; ordinary raised exceptions run finally and do not expose this crash window.",
+      "actual_baseline_evidence": "IR12_actual_root_original_RED",
+      "actual_cause": "Both old publishers actually SIGKILL9 after kernel link+fsync, each protected0444 final/temp sameinode nlink2; distinct restart process refuses78. Two positive recovery FAIL plus four unknownalias/corrupt guardsPASS, causal proof qualified but overall RED."
     }
   ],
   "resolved_actual_failures": [
@@ -1556,6 +1549,35 @@
       "repaired_source_sha256": "ff48a831cab2a26a0d0bceaf50c14697342a0e5e17dfa4d739d619297585776e",
       "repaired_test_sha256": "376e4c0a7f3e464a713e882f685909286c63fcb8495b0772c2629f8f31ca287f",
       "reason": "Native FILE_BASIC_INFO creation/write/change/attributes correlated with complete file identity; one real share-READ-only handle held from initial snapshot through read/postcheck. Preserves real metadata change detection; Python ctime semantic disagreement replaced by native ChangeTime, not waived. Actual6 OS refusal/positive controls, B19 and two reproducible21-file contexts on2a6 qualified."
+    },
+    {
+      "id": "P6-IR-09",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+      "evidence": "IR09_IR10_repair_observed",
+      "old_failure_preserved": true
+    },
+    {
+      "id": "P6-IR-10",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+      "evidence": "IR09_IR10_repair_observed",
+      "old_failure_preserved": true
+    },
+    {
+      "id": "P6-IR-11",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+      "evidence": "IR11_repair_observed",
+      "old_failure_preserved": true
+    },
+    {
+      "id": "R7_USERINFO_NATIVE_RED",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "source_sha256": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a",
+      "evidence": "IR09_IR10_repair_observed",
+      "old_failure_raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+      "reason": "Exact typedHTTPS+netloc@ USERINFO refusal mirrors SafeBox; actual oldchanged14 DIDNOTRAISE retained and full16caseclosedR7 validator plus affectedcontrols passed inB34. No credential/authentication/P0 acceptance inferred."
     }
   ],
   "review_history": [
@@ -1576,6 +1598,19 @@
       "sha256": "21f975de32bf79e39909782826eed1a6c2ba1d7d27bdc8d1afdf38f7813b29d6",
       "prior_status": "OPEN_IR09_IR10_IR11_IR12_AND_PHASE_ACCEPTANCE",
       "all_prior_bytes_and_failures_preserved": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir09-ir11-repair-47e9ca9c.json",
+      "sha256": "47e9ca9cc985241dae661d3323a3351f9144eb5288d4b50969811fb38a582f2c",
+      "prior_status": "OPEN_IR09_IR10_IR11_IR12_AND_PHASE_ACCEPTANCE",
+      "all_prior_bytes_and_failures_preserved": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-repair-results-9d9eb293.json",
+      "sha256": "9d9eb2937a59a9df0034c9ce0c5b2143a4d70ae27c992dedf9ba2be40c9299fe",
+      "prior_status": "OPEN_IR09_IR10_IR11_IR12_AND_PHASE_ACCEPTANCE",
+      "all_prior_bytes_and_failures_preserved": true,
+      "superseded_native_pending_text": "Receipts completed during priorreportwrite; final counts/sourceidentity independently read and this currentreport corrects pending narration."
     }
   ],
   "current_continuation_evidence": {
@@ -2331,5 +2366,136 @@
       "effect": "Actual verified signed-slot construction also refuses loader-valid letter/hyphen SV at BrainRelease.__post_init__:697, before projection/Core. This is the same IR11 end-to-end ABI mismatch, not an additional finding.",
       "minimal_fix": "Separate exact SafeBox signed-slot grammar for BrainRelease.sv only; retain _RELEASE_VERSION at program release validation:587 and preserve CLI spec/version binding. Actual positive/invalid slot causal controls are required at both IMAGE and Core boundaries."
     }
+  },
+  "repair_continuation_40a": {
+    "source_pins": {
+      "src/trader_safebox/consent/charter.py": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+      "src/trader_harness/supervisor/control_worker.py": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a",
+      "src/trader/sys/service/brain_installation.py": "56b20ad637703ad88a41ba19e2b2ef2f240f2b73a3c27c8edddbf5e224bea747",
+      "deploy/router/supervisor_image.py": "93155c8ea66e51b9b1bcbfba075569d86f6d95e3655b22cc89828b219e54fdc7",
+      "tests/safebox/test_charter.py": "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0",
+      "tests/unit/brain/test_control_worker.py": "d80cd6e1556f3b995e6ae11b8262d4c8c5aadea18b1756c634ab00f94e6f035d",
+      "tests/unit/deploy/test_brain_image.py": "bd9220fcbd3a6069f80746e53ec25a64e585a93e719f71e8aa7c36bb37dd6047",
+      "tests/unit/service/test_brain_installation.py": "7c1684330d1c66d80cab682f2779cf12159df642817c47b28dff2cc3579fdd90",
+      "tests/unit/deploy/test_brain_runtime_policy.py": "a802cc40093db9646730877e709290b07d3861a6941e9daab42fbf89301ec405",
+      "tests/unit/deploy/test_brain_startup_coordinator.py": "bd01e3acf6b58dfc8de1003440d291e448f824dbddf7ca9a280f8a8ae7f55e9d"
+    },
+    "evidence": {
+      "projection_first_B112": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-companion-repair\\P6-INSTALLED-PROJECTION-FIRST-47f-result.json",
+        "sha256": "0dfdc9068b5ce9899224a4b331294e15d0fd443e511c7529f12be9523fd9e7fa",
+        "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+        "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+        "state": "QUALIFIED_FOCUSED_ONLY",
+        "qualified": true,
+        "causal_proof_qualified": null,
+        "raw_sha256": "567c56ec792594a3403aa2f329fe5997ecb919e17dffd8676ab3ea53ca9548e4",
+        "outcomes": {
+          "passed": 112
+        },
+        "failed_ids": []
+      },
+      "IR09_IR10_USERINFO_original_RED": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-companion-repair\\P6-CONTROL-CHARTER-BASELINE-47f-result.json",
+        "sha256": "8f03f87aad4ec43276cc7302f278e8225705552c13e83d1935644436a25ddc85",
+        "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+        "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+        "state": "RED_OR_UNQUALIFIED",
+        "qualified": false,
+        "causal_proof_qualified": null,
+        "raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+        "outcomes": {
+          "failed": 3,
+          "passed": 109
+        },
+        "failed_ids": [
+          "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+          "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+          "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything"
+        ]
+      },
+      "IR11_original_RED": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-ir12-test-first\\native-baseline\\P6-IR11-SLOT-BASELINE-c82-result.json",
+        "sha256": "a8094704ddbf74d6253ff00cbf1cbc0164509ebec6ed6214563623dcdb8dee22",
+        "head": "c8295b7e593c55d4b98181629073048f37eb9339",
+        "archive_sha256": "9ce1edb004d39c8e1e832ceb3a6500884e6147cd0de392fe79564a3bbe1c857d",
+        "state": "RED_OR_UNQUALIFIED",
+        "qualified": false,
+        "causal_proof_qualified": null,
+        "raw_sha256": "39d276c16187d0cc28a496e586ddf0473c8ab7d373206183c499260856d7e464",
+        "outcomes": {
+          "failed": 8,
+          "passed": 10
+        },
+        "failed_ids": [
+          "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[offline-fixture-1]",
+          "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[sv-1]",
+          "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar[ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss]",
+          "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer[1vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv]",
+          "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[offline-fixture-1]",
+          "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[sv-1]",
+          "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses[11111111111111111111111111111111111111111111111111111111111111111]"
+        ]
+      },
+      "IR12_actual_root_original_RED": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-ir12-test-first\\native-baseline\\P6-IR12-CRASH-BASELINE-c82\\result.json",
+        "sha256": "0c01469db9a86e1a3b20697cc77de363e4c34fccc8fbb37577890904200b5d2e",
+        "head": "c8295b7e593c55d4b98181629073048f37eb9339",
+        "archive_sha256": "9ce1edb004d39c8e1e832ceb3a6500884e6147cd0de392fe79564a3bbe1c857d",
+        "state": "RED_WITH_QUALIFIED_CAUSAL_PROOF",
+        "qualified": false,
+        "causal_proof_qualified": true,
+        "raw_sha256": "941ee5ca0d1a924235d4fd621df94a0ef226f5ca2b78e6322766e288c9b6641e",
+        "outcomes": null,
+        "failed_ids": []
+      },
+      "IR11_repair_observed": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-production-repair\\native-repair\\P6-IR11-SLOT-REPAIR-1e6-result.json",
+        "sha256": "f7ea95581bdecab2a9c30316876b315200dea22ea6066a79f9b06054de2f7817",
+        "head": "1e640284ad31e955f19019fdff2f9bc1d2071934",
+        "archive_sha256": "b66326d1155610bfd079229b615e27751ed98fb2baff6e3a037a3639b77ff3ca",
+        "state": "QUALIFIED_FOCUSED_ONLY",
+        "qualified": true,
+        "causal_proof_qualified": null,
+        "raw_sha256": "5914561d8b1af48072d8dd78a331140285492e3767f6e1a3960baf208c10ab94",
+        "outcomes": {
+          "passed": 18
+        },
+        "failed_ids": []
+      },
+      "IR09_IR10_repair_observed": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\parallel-closure-20261030\\review-repair-claims\\native-ir09-ir10-repair\\P6-IR09-IR10-REPAIR-40a-result.json",
+        "sha256": "958a9196939cc7f47ba824e3cb9af922dfdd1adbbda53c262ea1b89a1f7b46ed",
+        "head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+        "archive_sha256": "928abfeaf778081f381a9deadc0d053e6b01ac658e91c199d1a607658b39df11",
+        "state": "QUALIFIED_FOCUSED_ONLY",
+        "qualified": true,
+        "causal_proof_qualified": null,
+        "raw_sha256": "3f7854f8deaafe68bbfcea477dc7645f5511526d67fdf3c8979efd906dffbae4",
+        "outcomes": {
+          "passed": 34
+        },
+        "failed_ids": []
+      }
+    },
+    "source_assessment": "No additional source finding in exact IR09/10/11 minimal fixes. Existing five +IR06/07/08 closed findings retained; no claims about mutable IR12 files.",
+    "IR11_tests": "New producer-shaped Core DATA tests invoke actual loader_statement codec, and IMAGE tests compare actual loader_VERSION. Valid letter/hyphen/64char and invalidpath/65char controls. No signature/approval/export authority invented.",
+    "IR12_tests": "Actual kernel hardlink followed by SIGKILL before finally and distinct restart, exact identities/bytes/unknownalias/corruption preserved. Future atomic publication S branch must expose nlink1/noalias. Does not claim P0/ROmount/provider/release.",
+    "userinfo_actual_RED": {
+      "id": "R7_USERINFO_NATIVE_RED",
+      "classification": "Additional owner-discovered actual closed-protocol validation failure, separate from IR10 cancellation; no native authentication bypass or real credential use shown.",
+      "failed_selector": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+      "baseline_raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+      "path": "src/trader_harness/supervisor/control_worker.py",
+      "repaired_lines": [
+        117,
+        119
+      ],
+      "source_disposition": "40a refuses @ in URL netloc after unchanged typedHTTPS URL validation, matching SafeBox USERINFO policy. Host/provider checks/schemas/tests unchanged. Originalchanged14RED preserved; actual16parameter validator cases plus affected runtime controls passed withinB34.",
+      "status": "CLOSED_IN_REVIEWED_SOURCE"
+    },
+    "input_qualification": "Retain firstprojection/contextB112 only for exact47fe inputs93aa. IR11B18 qualifies1e640source56b/931 and actualtests; 1e640->40a changes onlyHANDOFF, controlworker, charter and SafeBoxMANIFEST, none are imports/data inputs of the slotcodec/BrainRelease constructor cases. CurrentIR09/10B34 qualifies40a/ecc/4ec includingmanifest. Original109PASS3FAIL,8FAIL10PASS androot2FAIL4PASS remainRED. OldSI5B54 is not automatically inherited across changedLedger/Web.",
+    "native_limit": "Final actual repaired receipts read after transition: IR11B18PASS on1e640/b663 raw5914561d, andIR09/10/USERINFOB34PASS on40a/928a raw3f7854f8. Source/ZIP/image held before/after, nofailure/skip/deselection. Only bounded causal findings closed."
   }
 }

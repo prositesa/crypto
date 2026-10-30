@@ -1,0 +1,54 @@
+{
+  "claim": "22f50c01b",
+  "collected_count_claim": false,
+  "failed_selector": "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+  "nodes": {
+    "test_approval_history_audit_and_pending_receipt_commit_once_and_reopen": {
+      "ast_sha256": "57388e7c6726a853c1a918d694605288f38d0f409581f626c7877535d353608f",
+      "end_line": 265,
+      "line": 242
+    },
+    "test_device_expiring_during_mutation_rolls_back_before_commit": {
+      "ast_sha256": "6d128fbce10c6850cfa35a43755ff735408acf95d17923ae6a699f66914e859e",
+      "end_line": 618,
+      "line": 601
+    },
+    "test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid": {
+      "ast_sha256": "29c6f07be5cdfa53e853b0148ac09b88c7776a9339bcd78bb25e6afcbc971421",
+      "end_line": 740,
+      "line": 724
+    },
+    "test_proposal_expiring_after_actual_audit_append_rolls_back_everything": {
+      "ast_sha256": "96353a7635c094918684073934c0efd841f51321ec888a40b7ad1f3309ae94e4",
+      "end_line": 721,
+      "line": 708
+    },
+    "test_proposal_expiry_is_strict_at_exact_boundary": {
+      "ast_sha256": "36b3f589e04dac24ec498b391cebb9e2d3f2684cf921187284df853b483ba350",
+      "end_line": 326,
+      "line": 320
+    },
+    "test_rejection_consumes_proposal_without_changing_core": {
+      "ast_sha256": "7c70c93084b3cbade0608d7d0a68654584a9f45e7e81430a75abfe9f51a0bd10",
+      "end_line": 317,
+      "line": 306
+    },
+    "test_second_pending_change_cannot_overwrite_a_newer_committed_revision": {
+      "ast_sha256": "fb75d5b5302bf392aed1e61a63a0fc1bc7b94a8454acafa4ffb83592699f9c9c",
+      "end_line": 598,
+      "line": 583
+    }
+  },
+  "production_sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+  "selectors": [
+    "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+    "tests/safebox/test_charter.py::test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid",
+    "tests/safebox/test_charter.py::test_proposal_expiry_is_strict_at_exact_boundary",
+    "tests/safebox/test_charter.py::test_device_expiring_during_mutation_rolls_back_before_commit",
+    "tests/safebox/test_charter.py::test_second_pending_change_cannot_overwrite_a_newer_committed_revision",
+    "tests/safebox/test_charter.py::test_approval_history_audit_and_pending_receipt_commit_once_and_reopen",
+    "tests/safebox/test_charter.py::test_rejection_consumes_proposal_without_changing_core"
+  ],
+  "test_sha256": "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0",
+  "validation": "literal source AST only; no imports/native collection/execution"
+}

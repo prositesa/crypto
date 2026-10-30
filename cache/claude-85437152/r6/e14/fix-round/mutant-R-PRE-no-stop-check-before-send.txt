@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_execution_tools.py -q
+..........................F...................                           [100%]
+=================================== FAILURES ===================================
+_____________ test_twap_stop_during_the_recheck_sends_nothing_more _____________
+
+    def test_twap_stop_during_the_recheck_sends_nothing_more() -> None:
+        tool_rig = rig()
+        control = Control()
+        twap = Twap(control=control, gate=Gate(control=control, stop_at=2))
+        _, twap, _, slices = twap_submit(tool_rig, 1429, twap)
+        run = twap.run
+        assert run.end is tools.TwapEnd.STOP_LIVE
+>       assert [key for key, _ in run.sent] == [item.key for item in slices[:2]]
+E       AssertionError: assert [DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2)] == [DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1)]
+E         
+E         Left contains one more item: DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2)
+E         
+E         Full diff:
+E           [
+E               DispatchKey(
+E                   intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',
+E                   purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E                   attempt=0,
+E                   slice=0,
+E               ),
+E               DispatchKey(
+E                   intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',
+E                   purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E                   attempt=0,
+E                   slice=1,
+E               ),
+E         +     DispatchKey(
+E         +         intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',
+E         +         purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E         +         attempt=0,
+E         +         slice=2,
+E         +     ),
+E           ]
+
+tests/unit/execution/test_execution_tools.py:944: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_recheck_sends_nothing_more
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:41:38.347428+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 124996, "steps": {"snapshot": {"exit": 0, "seconds": 23.7, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_recheck_sends_nothing_more", "kind": "failed", "fingerprint": "bee6fb392b0def7892f2d47fe07d9688441ab79bbe8419cca54f437513f4ad9b", "lines": ["E       AssertionError: assert [DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2)] ==", "E", "E         Left contains one more item: DispatchKey(intent_id='ti_J204BRYYQ43E99YPGE76D2J83F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2)", "E", "E         Full diff:", "E           [", "E               DispatchKey(", "E                   intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',", "E                   purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E                   attempt=0,", "E                   slice=0,", "E               ),", "E               DispatchKey(", "E                   intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',", "E                   purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E                   attempt=0,", "E                   slice=1,", "E               ),", "E         +     DispatchKey(", "E         +         intent_id='ti_J204BRYYQ43E99YPGE76D2J83F',", "E         +         purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E         +         attempt=0,", "E         +         slice=2,", "E         +     ),", "E           ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_stop_during_the_recheck_sends_nothing_more
+RED adhoc: pytest-B: 2 finding(s)

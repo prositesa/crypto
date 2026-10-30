@@ -1,0 +1,81 @@
+{
+  "head": "1e640284ad31e955f19019fdff2f9bc1d2071934",
+  "archive_sha256": "b66326d1155610bfd079229b615e27751ed98fb2baff6e3a037a3639b77ff3ca",
+  "file_count": 1945,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "M src/trader_harness/supervisor/control_worker.py\n M src/trader_safebox/consent/charter.py",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-IR11-SLOT-REPAIR-1e6",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar",
+    "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer",
+    "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar",
+    "tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\ir11-production-repair\\native-repair\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-IR11-SLOT-REPAIR-1e6",
+    "--",
+    "tests/unit/service/test_brain_installation.py::test_core_accepts_actual_release_producer_slot_grammar",
+    "tests/unit/service/test_brain_installation.py::test_core_rejects_slots_refused_by_actual_release_producer",
+    "tests/unit/deploy/test_brain_image.py::test_brain_release_data_preserves_actual_loader_slot_grammar",
+    "tests/unit/deploy/test_brain_image.py::test_brain_release_data_refuses_slots_the_actual_loader_refuses"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 358.2034654999734,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-IR11-SLOT-REPAIR-1e6",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-30T12:31:26.308040+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 79152,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 28.3,
+        "tail": "{\"files\": 1945, \"directories\": 174, \"skipped\": 0}",
+        "files": 1945,
+        "directories": 174,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 3.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 18
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "5914561d8b1af48072d8dd78a331140285492e3767f6e1a3960baf208c10ab94"
+}

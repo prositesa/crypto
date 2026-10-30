@@ -1,0 +1,40 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_execution_tools.py -q
+....................................F.........                           [100%]
+=================================== FAILURES ===================================
+_____ test_slice_reservation_commits_later_slices_only_under_the_approval ______
+
+    def test_slice_reservation_commits_later_slices_only_under_the_approval() -> None:
+        tool_rig = rig()
+        _, _, approved, slices = twap_submit(tool_rig, 1436)
+        rows = [tool_rig.sink.records[item.key] for item in slices]
+        journal = cast("ExecJournal", tool_rig.sink)
+        port = Port()
+        held = tools.SliceReservation(journal=journal, approved=approved, first=rows[0], port=port)
+        assert held.outstanding() == D("0.005")
+        assert held.commit(rows[1]) is None
+        assert held.outstanding() == D("0.010")
+        # Never above the approval (0.010 held + 0.025 > 0.030), never a slice index that does not
+        # follow the last, never a reduce-only, other-side or empty row.
+        for refused in (
+            replace(rows[2], quantity=D("0.025")),
+            rows[1],
+            replace(rows[2], reduce_only=True),
+            replace(rows[2], side=Side.SELL),
+            replace(rows[2], quantity=D(0)),
+        ):
+>           assert held.commit(refused) is RiskCode.CALC_FAILURE
+E           assert None is <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>
+E            +  where None = commit(DispatchRecord(key=DispatchKey(intent_id='ti_26HE6RJTBQ7Q1183MFW35121AT', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2), scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, kind=<OrderKind.ORDER: 'ORDER'>, client_id='manS00CPN39YJNBMPQZ8EQVYN9FPR949', canonical_request=b'{"client_id":"manS00CPN39YJNBMPQZ8EQVYN9FPR949","endpoint_id":"BN-UM-ORDER-NEW","envelope":{"authority_kind":null,"authority_ref":null,"bracket_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","ceiling_set_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","declared_stop":"81518.6","effect":"RISK_INCREASING","facts_seq":7,"guard_facts_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","margin_type":"ISOLATED","mark_event_ms":123,"origin":"MANUAL","reference_symbol":"BTC","target_leverage":2,"worst_entry_price":"82760"},"intent_id":"ti_26HE6RJTBQ7Q1183MFW35121AT","params":{"newClientOrderId":"manS00CPN39YJNBMPQZ8EQVYN9FPR949","newOrderRespType":"RESULT","positionSide":"BOTH","price":"82760","quantity":"0.005","reduceOnly":"false","selfTradePreventionMode":"EXPIRE_TAKER","side":"BUY","symbol":"BTCUSDT","timeInForce":"IOC","type":"LIMIT"},"request_id":"ti_26HE6RJTBQ7Q1183MFW35121AT.PRIMARY.0.2","segment":"USD_M","venue":"BINANCE"}', request_hash='ef1b1ab256d44aeb4cbb5a0ac9d64cc2e2ecaa08ec4b43fde51e6c8496048f7c', side=<Side.BUY: 'BUY'>, quantity=Decimal('0.025'), reduce_only=False, origin=<GateOrigin.MANUAL: 'MANUAL'>, trade_id=None, safety_exit=False, journal_source='DB', recv_window_ms=3000, horizon_local_ns=42500000000, gate_request_sha256='ef1b1ab256d44aeb4cbb5a0ac9d64cc2e2ecaa08ec4b43fde51e6c8496048f7c', tx2_boot_id='boot-sim-1', sign_ts_ms=None))
+E            +    where commit = <trader.execution.tools.SliceReservation object at 0x704a74de4b50>.commit
+E            +  and   <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE
+
+tests/unit/execution/test_execution_tools.py:1155: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:45:25.023341+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125252, "steps": {"snapshot": {"exit": 0, "seconds": 20.4, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval", "kind": "failed", "fingerprint": "b34a66dee3646493b584439d2c5b8e0597c11b2684be9735d8fa14c2d81b10fd", "lines": ["E           assert None is <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>", "E            +  where None = commit(DispatchRecord(key=DispatchKey(intent_id='ti_26HE6RJTBQ7Q1183MFW35121AT', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2), scope=VenueScope(book=<RiskBook.SIMULATION: 'SIMULATION'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), instrument=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), ", "E            +    where commit = <trader.execution.tools.SliceReservation object at 0x?>.commit", "E            +  and   <RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'> = RiskCode.CALC_FAILURE"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_slice_reservation_commits_later_slices_only_under_the_approval
+RED adhoc: pytest-B: 2 finding(s)

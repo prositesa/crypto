@@ -1,0 +1,21 @@
+{
+  "head": "47fe844d4666edec81b44973d6edc55fc9bbbfc1",
+  "archive_sha256": "93aa436700d9b6ad077010d3a7fd408dfe08471c0c1a2db434e15dc0292274a9",
+  "functional_outcomes": {
+    "failed": 3,
+    "passed": 109
+  },
+  "functional_raw_sha256": "682e3bf29301764d8b8c1a3febb8295cbffabcd6f043377d5f92cab09c0b788d",
+  "exact_failures": [
+    "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+    "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity[changed14]",
+    "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup"
+  ],
+  "image_raw_sha256": "567c56ec792594a3403aa2f329fe5997ecb919e17dffd8676ab3ea53ca9548e4",
+  "arch_raw_sha256": "1a1946c2ff99aa2c3aaedb9574d9e9fcaca7082e43a4b1e847211c59b6f21638",
+  "released_source": {
+    "core": "src/trader_harness/supervisor/control_worker.py",
+    "signed": "src/trader_safebox/consent/charter.py"
+  },
+  "phase_ready": false
+}

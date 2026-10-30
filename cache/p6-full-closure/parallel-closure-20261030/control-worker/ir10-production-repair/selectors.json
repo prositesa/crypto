@@ -1,0 +1,47 @@
+{
+  "cases_static": 25,
+  "functions": 8,
+  "no_blanket_replay": true,
+  "selectors": [
+    {
+      "ast_sha256": "49a7fc442d4a4aa154426ff90ee4c16981a432e07b7bd91338a91d75d4216358",
+      "cases_static": 16,
+      "selector": "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity"
+    },
+    {
+      "ast_sha256": "62212e7d27eec4ab521061881e8715145d164996a87316efa2ae7516942c4e35",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup"
+    },
+    {
+      "ast_sha256": "810644f77baadde1a6ed989b7570e5ff44870ca5ae8b32ab64c1e756c79316d7",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify"
+    },
+    {
+      "ast_sha256": "1fb74b89031bedd9143041d560d87060f676f86d70b3438240147c0a1228b864",
+      "cases_static": 3,
+      "selector": "tests/unit/brain/test_control_worker.py::test_wrong_native_correlation_host_or_success_claim_never_reaches_core"
+    },
+    {
+      "ast_sha256": "82f338c1d1d5bcb994c00cbf3a57a62adaa90ecd4cb4708d037cfb81f9d4446f",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader"
+    },
+    {
+      "ast_sha256": "e2bfbb66c2f0bfa2217ce2710dc5ac1fb0a17f5c846600020497140ad0946cfa",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id"
+    },
+    {
+      "ast_sha256": "4e2fe5eb015a17158394de40d4c0707b0c54e10c9a0833563bafe9bf5325e2dc",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task"
+    },
+    {
+      "ast_sha256": "000609d7c9227f8943899e47668b6c66c5d8dfceac5e93ef86c2af08aabf8739",
+      "cases_static": 1,
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean"
+    }
+  ]
+}

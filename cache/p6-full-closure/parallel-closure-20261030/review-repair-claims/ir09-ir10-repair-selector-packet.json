@@ -1,0 +1,28 @@
+{
+  "head": "40a22ffe8d6ce2d203725fef7a39881fb6b75534",
+  "archive_sha256": "928abfeaf778081f381a9deadc0d053e6b01ac658e91c199d1a607658b39df11",
+  "source": {
+    "src/trader_harness/supervisor/control_worker.py": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a",
+    "src/trader_safebox/consent/charter.py": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe"
+  },
+  "selectors": [
+    "tests/unit/brain/test_control_worker.py::test_r7_is_closed_strict_and_can_never_assert_done_or_identity",
+    "tests/unit/brain/test_control_worker.py::test_real_unix_cancelled_start_closes_owned_writer_before_test_cleanup",
+    "tests/unit/brain/test_control_worker.py::test_start_needs_no_prior_login_and_preserves_core_account_lineage_through_verify",
+    "tests/unit/brain/test_control_worker.py::test_wrong_native_correlation_host_or_success_claim_never_reaches_core",
+    "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader",
+    "tests/unit/brain/test_control_worker.py::test_early_cancel_does_not_discard_the_pending_attestd_session_id",
+    "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task",
+    "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean",
+    "tests/safebox/test_charter.py::test_proposal_expiring_after_actual_audit_append_rolls_back_everything",
+    "tests/safebox/test_charter.py::test_last_nanosecond_commit_and_committed_replay_after_proposal_expiry_are_valid",
+    "tests/safebox/test_charter.py::test_proposal_expiry_is_strict_at_exact_boundary",
+    "tests/safebox/test_charter.py::test_device_expiring_during_mutation_rolls_back_before_commit",
+    "tests/safebox/test_charter.py::test_second_pending_change_cannot_overwrite_a_newer_committed_revision",
+    "tests/safebox/test_charter.py::test_approval_history_audit_and_pending_receipt_commit_once_and_reopen",
+    "tests/safebox/test_charter.py::test_rejection_consumes_proposal_without_changing_core",
+    "tests/safebox/frozen/test_boundary.py::test_every_safe_box_file_matches_its_manifest_sha256",
+    "tests/safebox/frozen/test_boundary.py::test_the_manifest_lists_exactly_the_safe_box_files"
+  ],
+  "reason": "ONLY three failed outcomes plus actual changed expiry/replay/URL/cancel ownership inputs and manifest hash changes; original109passes retained, no blanket replay."
+}

@@ -1,0 +1,21 @@
+{
+  "owner": "ROOT01a187fc / coreworker / win-naji",
+  "phase": "same Phase6 actual bootstrap control composition after native IR09/10B34 GREEN",
+  "paths": [
+    "src/trader_harness/supervisor/startup.py",
+    "src/trader_harness/supervisor/control_worker.py",
+    "tests/unit/brain/test_runner_startup_controls.py"
+  ],
+  "source_before": {
+    "src/trader_harness/supervisor/startup.py": "86aba2d6618d1e39cb6ab684b7c9f9cb26a832b271a6bb7b06c0c61cd7b842a4",
+    "src/trader_harness/supervisor/control_worker.py": "4ec46da3d0547b967c788dadcf220a047aab0561ca3e5bfacbae219461efac6a"
+  },
+  "read_only": [
+    "src/trader_harness/supervisor/invocation.py",
+    "src/trader_harness/supervisor/__main__.py",
+    "all existing tests"
+  ],
+  "goal": "One SystemClock/HELLO/authenticated InvocationSession, connect ACK before exactly session.run + ControlWorker.run. Cooperative stop wake and one cleanup owner; shield/join real R7 cleanup before closing session, unconfirmed cleanup remains HELD. No TaskGroup uncaught ExceptionGroup, new connection/CallRun/MATRIX, fake HOME/identity/STATUS/canary/approval.",
+  "new_checks": "meaningful lifecycle ordering/child failure/eof/cancel/repeated cancellation/cleanup refusal and unconfirmed debt tests; explicit synthetic lifecycle seams, actual transport controls separately retained",
+  "scope_source": "Brain854c/LINUX3991/SIfef AMD6; existing claim/effective preflight retained"
+}

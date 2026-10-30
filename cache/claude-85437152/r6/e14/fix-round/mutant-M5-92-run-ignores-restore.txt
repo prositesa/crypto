@@ -1,0 +1,62 @@
+)
+        assert again.status is ExecStatus.DUPLICATE
+        assert twap.runs == []
+        stored = tools.restore_twap(cast("ExecJournal", tool_rig.sink), approved)
+        assert stored is not None
+        assert stored.end is tools.TwapEnd.RESTART
+        assert [key for key, _ in stored.sent] == [item.key for item in slices[:3]]
+        assert stored.sent_quantity == D("0.015") <= approved.quantity
+        # A run handed this schedule again ends RESTART at once (M5-92): no slice is sent.
+        assert twap.built is not None
+        first = ExecutionReport(approved.intent_id, ExecStatus.UNKNOWN_OUTCOME)
+        rerun = asyncio.run(
+            twap.built.run(restarted, approved, slices, first=first, handoff_ns=HANDOFF)
+        )
+>       assert (rerun.end, rerun.sent) == (tools.TwapEnd.RESTART, stored.sent)
+E       AssertionError: assert (<TwapEnd.UNRESOLVED: 'UNRESOLVED'>, ((DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), Decimal('0.005')),)) == (<TwapEnd.RESTART: 'RESTART'>, ((DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), Decimal('0.005')), (DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=1), Decimal('0.005')), (DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=2), Decimal('0.005'))))
+E         
+E         At index 0 diff: <TwapEnd.UNRESOLVED: 'UNRESOLVED'> != <TwapEnd.RESTART: 'RESTART'>
+E         
+E         Full diff:
+E           (
+E         -     <TwapEnd.RESTART: 'RESTART'>,
+E         +     <TwapEnd.UNRESOLVED: 'UNRESOLVED'>,
+E               (
+E                   (
+E                       DispatchKey(
+E                           intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',
+E                           purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E                           attempt=0,
+E                           slice=0,
+E                       ),
+E                       Decimal('0.005'),
+E                   ),
+E         -         (
+E         -             DispatchKey(
+E         -                 intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',
+E         -                 purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E         -                 attempt=0,
+E         -                 slice=1,
+E         -             ),
+E         -             Decimal('0.005'),
+E         -         ),
+E         -         (
+E         -             DispatchKey(
+E         -                 intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',
+E         -                 purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,
+E         -                 attempt=0,
+E         -                 slice=2,
+E         -             ),
+E         -             Decimal('0.005'),
+E         -         ),
+E               ),
+E           )
+
+tests/unit/execution/test_execution_tools.py:1019: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T12:44:49.030307+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125260, "steps": {"snapshot": {"exit": 0, "seconds": 21.4, "tail": "{\"files\": 1800, \"directories\": 172, \"skipped\": 0}", "files": 1800, "directories": 172, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 7.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices", "kind": "failed", "fingerprint": "551cda64e84e21561329ad73380d28c135fb04b2c707267f31f041b82b5bfc7d", "lines": ["E       AssertionError: assert (<TwapEnd.UNRESOLVED: 'UNRESOLVED'>, ((DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), Decimal('0.005')),)) == (<TwapEnd.RESTART: 'RESTART'>, ((DispatchKey(intent_id='ti_40FVDVX18MN2451F84PWHMVTMB', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), Decimal('0.005')), (DispatchK", "E", "E         At index 0 diff: <TwapEnd.UNRESOLVED: 'UNRESOLVED'> != <TwapEnd.RESTART: 'RESTART'>", "E", "E         Full diff:", "E           (", "E         -     <TwapEnd.RESTART: 'RESTART'>,", "E         +     <TwapEnd.UNRESOLVED: 'UNRESOLVED'>,", "E               (", "E                   (", "E                       DispatchKey(", "E                           intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',", "E                           purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E                           attempt=0,", "E                           slice=0,", "E                       ),", "E                       Decimal('0.005'),", "E                   ),", "E         -         (", "E         -             DispatchKey(", "E         -                 intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',", "E         -                 purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E         -                 attempt=0,", "E         -                 slice=1,", "E         -             ),", "E         -             Decimal('0.005'),", "E         -         ),", "E         -         (", "E         -             DispatchKey(", "E         -                 intent_id='ti_40FVDVX18MN2451F84PWHMVTMB',", "E         -                 purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,", "E         -                 attempt=0,", "E         -                 slice=2,", "E         -             ),", "E         -             Decimal('0.005'),", "E         -         ),", "E               ),", "E           )"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_execution_tools.py::test_twap_crash_at_cp_t_never_resends_or_reslices
+RED adhoc: pytest-B: 2 finding(s)

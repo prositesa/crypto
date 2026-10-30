@@ -1,0 +1,32 @@
+{
+  "all_other_module_AST_exact": true,
+  "baseline": {
+    "IR09": "new actual audit crossing test returned APPROVED at expiry instead of EXPIRED",
+    "files": 1945,
+    "positive_replay_control": "passed; retain valid committed replay after expiry",
+    "raw_prefix": "682e3bf2",
+    "result": "B109PASS3FAIL",
+    "source_prefix": "47fe",
+    "zip_prefix": "93aa"
+  },
+  "change": "Retain the verified new-decision proposal in a local optional reference, sample final_now once at existing final check location, keep device and activelease checks in original order, then require created_ns<=final_now<expires_ns immediately before return/COMMIT. No after-apply CAS/state query. Replayed committed requests have no new proposal reference and remain idempotent after proposal expiry.",
+  "changed_function_AST_only": "CharterStore._decide",
+  "changed_function_new_AST_sha256": "d39e6f3e832848ca4d4cc4e677883688ade02463ad67567440933e6453a886a4",
+  "changed_function_old_AST_sha256": "f942c8ac3f6daa5033ec708af83ef9927db191336da0fd359ba802154edcdb44",
+  "claim": "22f50c01b",
+  "evidence_sha256": {
+    "repair-before-code.json": "9d1ba1f20d32e232060d80a76a0d114bb4d536ee3cf0eacb0a9bd83cc1596c88",
+    "repair-selectors.json": "95e8cfdda3d410de68a00d0a746b506ce7c3609fe1da7d534f4346d4b398a236",
+    "repair-static-final.json": "b5f4be9a4e75bd44cedddfa1735d164217255e20f4e5e966703ad60c983e8555"
+  },
+  "execution": "No pytest/native/Git/MF/grants/docs/provider/auth/credential calls. ROOT owns exact frozen source+archive, failed/affected run and SAME integrated review. Original109passes and all original failures retained by ROOT; no whole-cohort replay or acceptance claim.",
+  "production_path": "src/trader_safebox/consent/charter.py",
+  "production_preimage_sha256": "4feeb6f3a624765ef1624f19976cf9f9951acb9ca5413f52e1b3411f9b613114",
+  "production_sha256": "ecc1c3efe00d37fe38271294631ad3fc7b00bb583ea6a9aa88cebb3a96967bfe",
+  "status": "PRODUCTION_IR09_REPAIR_STATIC_READY_FOR_ROOT_NATIVE_QUALIFICATION",
+  "test_byteexact": true,
+  "test_path": "tests/safebox/test_charter.py",
+  "test_sha256": "4c4a74eb1f2f07034afa49eaa6fa648cc7b1a04eea9ca4581b7ba406052d90a0",
+  "unchanged": "all test bytes/assertions/oracles; device/lease validation and failure ordering; old initial expiry/CAS; samehistory/audit/receipt transaction; no schema/default/limit/globalapproval/baselineinitializer/HUMANflag changes",
+  "utf8_lf": true
+}

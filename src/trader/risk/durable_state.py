@@ -12,10 +12,22 @@ do not grow with the history. A receipt's states/ledger/records are written as r
 the step that committed it; contexts and cash holds are derived from the receipts exactly as
 the complete validation derives them. Applying every step to the genesis snapshot restores the
 same canonical graph, which is then validated in full once (``decode_state``).
+
+A step's H1 check revalidates only the items it changed or appended: every older item was
+checked by the step (or snapshot) that installed it, and a reservation-id index of the parent
+ledger keeps whole-book identity uniqueness without walking the book. A receipt whose ledger
+is the step's own checked ledger is not revalidated a second time.
+
+Verification debt (outside this lane: the P4 domain and ``keep_pending``): the original H1
+transitions (reserve/dispatch/fill/terminal/expiry) still validate the whole book, the Store
+side still digests one canonical whole-ledger body per new ledger (``keep_pending`` writes it
+into the RESERVATION_LEDGER audit payload and the publication repository compares its digest),
+and retained terminal tombstones are never compacted. So per-decision work is bounded only for
+this codec's own step checks; the H1 audit payload still grows with the retained items.
 """
 
 import hashlib
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from functools import cache
 from itertools import compress, islice
@@ -57,7 +69,7 @@ from trader_domain.risk_records import (
     verify_chain,
 )
 from trader_domain.risk_replay import DecisionContextV2
-from trader_domain.risk_reservations import ReservationItem, ReservationLedger
+from trader_domain.risk_reservations import ReservationItem, ReservationLedger, ReservationSpec
 from trader_domain.risk_state import RiskState
 
 
@@ -115,7 +127,23 @@ def audit_records(state: NativeFinancialState) -> tuple[AuditItem, ...]:
     return result
 
 
-def _receipt_anchor(receipt: DecisionReceipt) -> AnchoredDecision | None:
+def _installed(
+    ledger: ReservationLedger, reservation_id: object, index: Mapping[str, int] | None
+) -> list[ReservationSpec]:
+    """Every installed original with this identity; ``index`` is a complete unique id index."""
+    if index is None:
+        return [
+            item.spec
+            for item in ledger.items
+            if item.spec.original.reservation_id == reservation_id
+        ]
+    position = index.get(reservation_id) if type(reservation_id) is str else None
+    return [] if position is None else [ledger.items[position].spec]
+
+
+def _receipt_anchor(
+    receipt: DecisionReceipt, index: Mapping[str, int] | None = None
+) -> AnchoredDecision | None:
     binding = receipt.context
     answer = receipt.answer
     if binding is None:
@@ -144,11 +172,7 @@ def _receipt_anchor(receipt: DecisionReceipt) -> AnchoredDecision | None:
             expected_release_sha256=binding.release_sha256,
             expected_record_bytes=final.to_json().encode("ascii"),
         )
-        installed = [
-            item.spec
-            for item in receipt.ledger_after.items
-            if item.spec.original.reservation_id == answer.approval.reservation_id
-        ]
+        installed = _installed(receipt.ledger_after, answer.approval.reservation_id, index)
         if installed != [spec]:
             raise InvalidCommit("financial receipt lost its actual reservation")
     return AnchoredDecision(
@@ -164,8 +188,16 @@ def _checked_receipt(
     raw: DecisionReceipt,
     book: FinancialBook,
     by_hash: Mapping[str, AuditItem],
+    *,
+    checked: ReservationLedger | None = None,
 ) -> DecisionReceipt:
-    receipt = _receipt(raw, state_copy=durable_state)
+    if checked is not None and raw.ledger_after is checked:
+        # ``checked`` is a step's own H1 ledger, already checked item by item (``_step_ledger``);
+        # every other receipt field is copied and revalidated exactly as below.
+        placeholder = replace(raw, ledger_after=ReservationLedger(checked.book))
+        receipt = replace(_receipt(placeholder, state_copy=durable_state), ledger_after=checked)
+    else:
+        receipt = _receipt(raw, state_copy=durable_state)
     _, actual_key, content = _request(receipt.request)
     if key != actual_key or content != raw.request_content:
         raise InvalidCommit("financial request identity changed")
@@ -398,6 +430,8 @@ class StepBase:
     ledger: ReservationLedger
     receipts: Mapping[RequestKey, DecisionReceipt]
     contexts: Mapping[str, AnchoredDecision]
+    # reservation_id -> index of EVERY item of ``ledger`` (complete; ids are unique).
+    reservations: Mapping[str, int]
 
 
 @dataclass(frozen=True, slots=True)
@@ -414,6 +448,8 @@ class PreparedStep:
     contexts: tuple[tuple[str, AnchoredDecision], ...]
     cash_holds: tuple[_CashHold, ...]
     states_changed: bool
+    # reservation_id -> index of each H1 item this step appended (the id index's delta).
+    appended: Mapping[str, int]
 
     @property
     def ledger_only(self) -> bool:
@@ -480,30 +516,89 @@ def _step_states(
     return proposed
 
 
-def _step_ledger(base: ReservationLedger, step: FinancialStep) -> ReservationLedger:
-    if not step.ledger_items and step.ledger_revision == base.revision:
-        return base
-    if step.ledger_revision < base.revision:
+def ledger_index(ledger: ReservationLedger) -> dict[str, int]:
+    """reservation_id -> index of every item of a ledger whose identities are unique."""
+    return {item.spec.original.reservation_id: index for index, item in enumerate(ledger.items)}
+
+
+class ReservationIndex(Mapping[str, int]):
+    """The complete id index of a step's ledger: its parent's index plus what it appended.
+
+    Both parts are complete and disjoint (``_step_ledger`` refuses a repeated identity), so a
+    lookup is O(1) and nothing is copied; the parent's index is never changed here.
+    """
+
+    __slots__ = ("_appended", "_parent")
+
+    def __init__(self, appended: Mapping[str, int], parent: Mapping[str, int]) -> None:
+        self._appended = appended
+        self._parent = parent
+
+    def __getitem__(self, key: str) -> int:
+        if key in self._appended:
+            return self._appended[key]
+        return self._parent[key]
+
+    def __iter__(self) -> Iterator[str]:
+        yield from self._parent
+        yield from (key for key in self._appended if key not in self._parent)
+
+    def __len__(self) -> int:
+        return len(self._parent) + sum(1 for key in self._appended if key not in self._parent)
+
+
+def _stepped_ledger(
+    book: RiskBook, revision: int, items: tuple[ReservationItem, ...]
+) -> ReservationLedger:
+    """The successor ledger, without re-running the whole-book constructor check.
+
+    ``_step_ledger`` has established everything that check covers: the book, the revision and
+    every changed item through the original constructor, every unchanged item when its own step
+    (or snapshot) installed it, and identity uniqueness through the parent's id index.
+    """
+    ledger = object.__new__(ReservationLedger)
+    object.__setattr__(ledger, "book", book)
+    object.__setattr__(ledger, "revision", revision)
+    object.__setattr__(ledger, "items", items)
+    return ledger
+
+
+def _step_ledger(
+    base: StepBase, step: FinancialStep
+) -> tuple[ReservationLedger, dict[str, int], Mapping[str, int]]:
+    """The checked successor H1 ledger, the ids the step appended and the successor's index."""
+    parent = base.ledger
+    if not step.ledger_items and step.ledger_revision == parent.revision:
+        return parent, {}, base.reservations
+    if step.ledger_revision < parent.revision:
         raise InvalidCommit("financial H1 revision regressed")
-    items = list(base.items)
+    items = list(parent.items)
+    appended: dict[str, int] = {}
     previous = -1
     for index, item in step.ledger_items:
         if type(index) is not int or index <= previous:
             raise InvalidCommit("financial H1 step order refused")
         previous = index
-        if index < len(base.items):
-            if item.spec != base.items[index].spec:
+        if index < len(parent.items):
+            if item.spec != parent.items[index].spec:
                 raise InvalidCommit("financial H1 original changed")
             items[index] = item
         elif index == len(items):
+            reservation_id = item.spec.original.reservation_id
+            if reservation_id in base.reservations or reservation_id in appended:
+                raise InvalidCommit("financial H1 reservation identity repeated")
+            appended[reservation_id] = index
             items.append(item)
         else:
             raise InvalidCommit("financial H1 step left a gap")
-    # Every original event/witness of each changed item is revalidated (bounded by the step);
-    # the whole-book constructor then checks identities across the complete ledger.
+    # Every original event/witness of each changed item, its book and the revision are
+    # revalidated by the original constructors (bounded by the step). A replaced item keeps its
+    # original, so its identity and index; an appended identity was checked against the parent's
+    # complete id index above. Nothing older is revalidated: its own step already did that.
     changed = tuple(item for _, item in step.ledger_items)
-    _ledger(ReservationLedger(base.book, step.ledger_revision, changed))
-    return ReservationLedger(base.book, step.ledger_revision, tuple(items))
+    _ledger(ReservationLedger(parent.book, step.ledger_revision, changed))
+    known = ReservationIndex(appended, base.reservations) if appended else base.reservations
+    return _stepped_ledger(parent.book, step.ledger_revision, tuple(items)), appended, known
 
 
 def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: C901, PLR0912 - one closed check
@@ -522,7 +617,7 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: 
     if step.head != head:
         raise InvalidCommit("financial step audit head changed")
     states = base.states if step.states is None else _step_states(base.states, step.states)
-    ledger = _step_ledger(base.ledger, step)
+    ledger, appended_ids, index = _step_ledger(base, step)
     book = FinancialBook(RiskBook.LIVE, step.revision, states, ledger, ())
     by_hash = {record.record_hash: record for record in records}
     if len(by_hash) != len(records):
@@ -550,9 +645,13 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: 
             ledger if stored.ledger_after is None else stored.ledger_after,
             stored.cash,
         )
-        receipt = _checked_receipt(key, raw, book, by_hash)
+        receipt = _checked_receipt(
+            key, raw, book, by_hash, checked=ledger if stored.ledger_after is None else None
+        )
+        # The step's own ledger is answered by its id index; a stored whole ledger is scanned.
+        lookup = index if receipt.ledger_after is ledger else None
         final = receipt.records[-1].record_hash
-        anchor = _receipt_anchor(receipt)
+        anchor = _receipt_anchor(receipt, lookup)
         if anchor is not None:
             if final in base.contexts or any(final == seen for seen, _ in contexts):
                 raise InvalidCommit("financial context index changed")
@@ -564,11 +663,7 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: 
             holds.append(hold)
         approval = receipt.answer.approval
         if approval is not None:
-            matching = [
-                item.spec
-                for item in receipt.ledger_after.items
-                if item.spec.original.reservation_id == approval.reservation_id
-            ]
+            matching = _installed(receipt.ledger_after, approval.reservation_id, lookup)
             if len(matching) != 1 or approval.reservation_id in approved:
                 raise InvalidCommit("financial reservation receipt identity changed")
             approved[approval.reservation_id] = matching[0]
@@ -590,6 +685,7 @@ def prepare_step(base: StepBase, step: FinancialStep) -> PreparedStep:  # noqa: 
         tuple(contexts),
         tuple(holds),
         step.states is not None,
+        MappingProxyType(appended_ids),
     )
 
 
@@ -606,8 +702,10 @@ class FinancialHead:
         "digest",
         "head",
         "ledger",
+        "ledger_hash",
         "receipts",
         "records",
+        "reservations",
         "revision",
         "states",
     )
@@ -625,10 +723,22 @@ class FinancialHead:
         self.receipts = dict(state.receipts)
         self.contexts = dict(state.contexts)
         self.records = list(state.records)
+        # The complete id index of ``ledger`` (the decoded ledger's identities are unique);
+        # each commit adds only what its step appended.
+        self.reservations = ledger_index(book.ledger)
+        # A Store's digest of exactly the ledger object named here, kept by its holder so a
+        # head's whole-ledger digest is computed once per installed ledger, never per read.
+        self.ledger_hash: tuple[ReservationLedger, str] | None = None
 
     def base(self) -> StepBase:
         return StepBase(
-            self.head, self.revision, self.states, self.ledger, self.receipts, self.contexts
+            self.head,
+            self.revision,
+            self.states,
+            self.ledger,
+            self.receipts,
+            self.contexts,
+            self.reservations,
         )
 
     def prepare(self, step: FinancialStep) -> PreparedStep:
@@ -648,6 +758,7 @@ class FinancialHead:
         self.receipts.update(prepared.receipts)
         self.contexts.update(prepared.contexts)
         self.records.extend(prepared.records)
+        self.reservations.update(prepared.appended)
 
     def state(self) -> NativeFinancialState:
         """The complete graph (O(history)); restart and inspection only."""
@@ -680,9 +791,17 @@ def _live_book(root: _Root) -> _Book:
 
 
 def root_base(root: _Root) -> StepBase:
+    """A native root as a step parent. Its id index is one pass over identities (no item is
+    revalidated); the owner's original H1 transitions walk the whole book anyway (P4 debt)."""
     book = _live_book(root)
     return StepBase(
-        root.head, book.revision, book.states, book.ledger, root.receipts, root.contexts
+        root.head,
+        book.revision,
+        book.states,
+        book.ledger,
+        root.receipts,
+        root.contexts,
+        ledger_index(book.ledger),
     )
 
 

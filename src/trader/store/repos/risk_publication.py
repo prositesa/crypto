@@ -11,6 +11,12 @@ its original shape, so a step is bound exactly as a snapshot was. Each writer ke
 the head it verified; a publication checks and appends only its own step, and a changed head row
 falls back to verifying and replaying the whole history from row 1. A complete row written
 before this change (any row whose body is a snapshot) still reads back.
+
+The head's whole-ledger digest (compared with the latest RESERVATION_LEDGER observation) is
+computed once per installed ledger and kept on the head, and a TX1 dispatch step is checked
+once. Verification debt outside this lane: ``keep_pending`` still loads/updates every H1 row and
+writes the whole ledger into the RESERVATION_LEDGER payload, and ``last_snapshot`` parses that
+whole payload, so those costs still grow with the retained H1 items (see ``durable_state``).
 """
 
 from __future__ import annotations
@@ -29,6 +35,7 @@ from trader.risk.durable_state import (
     FinancialHead,
     FinancialStep,
     PreparedStep,
+    ReservationIndex,
     StepBase,
     audit_records,
     decode_state,
@@ -124,14 +131,31 @@ def _payload(row: PublicationRow) -> dict[str, object]:
     }
 
 
-def _observed_ledger(writer: WriterConnection, ledger: ReservationLedger, reason: str) -> None:
+def _head_ledger_hash(head: FinancialHead) -> str:
+    """``_ledger_hash`` of the head's ledger, computed once per installed ledger object."""
+    known = head.ledger_hash
+    if known is not None and known[0] is head.ledger:
+        return known[1]
+    digest = _ledger_hash(head.ledger)
+    head.ledger_hash = (head.ledger, digest)
+    return digest
+
+
+def _observed_ledger(
+    writer: WriterConnection, ledger: ReservationLedger, digest: str, reason: str
+) -> None:
+    """The latest H1 observation records exactly ``ledger`` (``digest`` is its ledger hash)."""
     observation = last_snapshot(writer, RiskBook.LIVE)
     if (
         observation is None
         or observation.get("ledger_revision") != ledger.revision
-        or observation.get("ledger_hash") != _ledger_hash(ledger)
+        or observation.get("ledger_hash") != digest
     ):
         raise AuditWriteError(reason)
+
+
+def _observed_head(writer: WriterConnection, head: FinancialHead, reason: str) -> None:
+    _observed_ledger(writer, head.ledger, _head_ledger_hash(head), reason)
 
 
 def _successor_base(prepared: PreparedStep, parent: FinancialHead) -> StepBase:
@@ -143,6 +167,17 @@ def _successor_base(prepared: PreparedStep, parent: FinancialHead) -> StepBase:
         prepared.ledger,
         parent.receipts,
         parent.contexts,
+        ReservationIndex(prepared.appended, parent.reservations),
+    )
+
+
+def _same_coordinates(head: FinancialHead, base: StepBase) -> bool:
+    """``head`` is exactly the parent ``base`` a pure H1 step was checked against."""
+    return (
+        head.head == base.head
+        and head.revision == base.revision
+        and head.states == base.states
+        and head.ledger == base.ledger
     )
 
 
@@ -297,7 +332,7 @@ class RiskPublicationRepository:
     def _verified(self, writer: WriterConnection) -> _Verified | None:
         result = self._history(writer)
         if result is not None:
-            _observed_ledger(writer, result.head.ledger, "DB_FINANCIAL_LEDGER_CHANGED")
+            _observed_head(writer, result.head, "DB_FINANCIAL_LEDGER_CHANGED")
         return result
 
     def _read(self, writer: WriterConnection) -> PublicationRow | None:
@@ -447,22 +482,37 @@ class RiskPublicationRepository:
         return self._append(writer, current, body, prepared)
 
     def _dispatch_checkpoint_pending(
-        self, writer: WriterConnection, previous: _Verified, body: bytes | None
+        self,
+        writer: WriterConnection,
+        previous: _Verified,
+        body: bytes | None,
+        step: FinancialStep | None,
+        prepared: PreparedStep | None,
+        base: StepBase,
     ) -> _Verified:
-        """Close the actual TX1 ledger step on its exact verified parent."""
+        """Close the actual TX1 ledger step on its exact verified parent.
+
+        ``prepared`` is the check of ``step`` (decoded from ``body``) that ``_entry_final`` made
+        against ``base``; it is reused only while the verified head is exactly that parent.
+        """
         current = self._history(writer)
         if current is None or current.row != previous.row:
             raise AuditWriteError("DB_FINANCIAL_TX1_PARENT_CHANGED")
-        if body is None:
+        if (
+            body is None
+            or step is None
+            or prepared is None
+            or step.parent != current.row.sha256
+            or not _same_coordinates(current.head, base)
+            or not prepared.ledger_only
+            or prepared.revision != current.row.sequence
+        ):
             raise AuditWriteError("DB_FINANCIAL_TX1_COORDINATE_CHANGED")
-        step = decode_step(body)
-        if step.parent != current.row.sha256:
-            raise AuditWriteError("DB_FINANCIAL_TX1_COORDINATE_CHANGED")
-        prepared = current.head.prepare(step)
-        if not prepared.ledger_only or prepared.revision != current.row.sequence:
-            raise AuditWriteError("DB_FINANCIAL_TX1_COORDINATE_CHANGED")
-        _observed_ledger(writer, prepared.ledger, "DB_FINANCIAL_TX1_LEDGER_CHANGED")
-        return self._append(writer, current, body, prepared)
+        digest = _ledger_hash(prepared.ledger)
+        _observed_ledger(writer, prepared.ledger, digest, "DB_FINANCIAL_TX1_LEDGER_CHANGED")
+        result = self._append(writer, current, body, prepared)
+        result.head.ledger_hash = (prepared.ledger, digest)
+        return result
 
     @staticmethod
     def _entry_receipt(
@@ -491,13 +541,14 @@ class RiskPublicationRepository:
         parent: str,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
-    ) -> ReservationLedger:
-        """The ledger after the dispatch fact: the original H1 transition, step-checked."""
+    ) -> tuple[ReservationLedger, PreparedStep | None]:
+        """The ledger after the dispatch fact (the original H1 transition, step-checked) and
+        that check of the dispatch step against ``proposed`` (None: no dispatch step)."""
         approval = receipt.answer.approval
         if approval is None:
             if record is not None or event is not None or dispatch is not None:
                 raise AuditWriteError("DB_FINANCIAL_TX1_REFUSED_ENTRY")
-            return proposed.ledger
+            return proposed.ledger, None
         if (
             record is None
             or type(event) is not ReservationEvent
@@ -511,13 +562,13 @@ class RiskPublicationRepository:
         if step.duplicate:
             if dispatch is not None:
                 raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
-            return proposed.ledger
+            return proposed.ledger, None
         if dispatch is None or dispatch.parent != parent:
             raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
         final = prepare_step(proposed, dispatch)
         if not final.ledger_only or final.ledger != step.ledger:
             raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
-        return final.ledger
+        return final.ledger, final
 
     def publish_entry(  # noqa: C901, PLR0915 - fixed native transaction guards stay together
         self,
@@ -559,7 +610,7 @@ class RiskPublicationRepository:
                 receipt = self._entry_receipt(intent, decided, head)
                 proposed = head.base() if decided is None else _successor_base(decided, head)
                 step_parent = parent if decision is None else _digest(decision)
-                final = self._entry_final(
+                final, dispatched = self._entry_final(
                     receipt, proposed, dispatch_step, step_parent, record, event
                 )
                 approval = receipt.answer.approval
@@ -608,7 +659,9 @@ class RiskPublicationRepository:
                 )
                 if committed.duplicate or committed.ledger != final:
                     raise AuditWriteError("DB_FINANCIAL_TX1_COMMITTED_LEDGER_CHANGED")
-                bound._dispatch_checkpoint_pending(writer, previous, dispatch)
+                bound._dispatch_checkpoint_pending(
+                    writer, previous, dispatch, dispatch_step, dispatched, proposed
+                )
                 actual = bound._read(writer)
                 if actual is None or dispatch is None or actual.sha256 != _digest(dispatch):
                     raise AuditWriteError("DB_FINANCIAL_TX1_FINAL_SNAPSHOT_CHANGED")
@@ -659,7 +712,8 @@ class RiskPublicationRepository:
             prior = prepared.ledger
         if prior != ledgers[1]:
             raise AuditWriteError(prefix + "_FINAL_LEDGER_CHANGED")
-        _observed_ledger(writer, ledgers[1], prefix + "_FINAL_LEDGER_CHANGED")
+        # The head's ledger equals ``ledgers[1]``; its digest is computed once and kept.
+        _observed_head(writer, current.head, prefix + "_FINAL_LEDGER_CHANGED")
         actual = self._read(writer)
         expected = _digest(candidates[-1]) if candidates else before
         if actual is None or actual.sha256 != expected:

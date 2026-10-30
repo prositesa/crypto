@@ -150,7 +150,7 @@ def excess_request(
         price=None,
         tif=None,
         good_till_date_ms=None,
-        reduce_only=True,
+        reduce_only=False,
     )
 
 

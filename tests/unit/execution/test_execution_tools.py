@@ -99,6 +99,7 @@ from trader_domain.exec_plan import (
     plan_dispatch,
     slice_request,
 )
+from trader_domain.guard_wire import GuardCode
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce, TradeIntent
@@ -714,8 +715,8 @@ def executed(tool_rig: ToolRig) -> Decimal:
         snapshot = asyncio.run(
             tool_rig.venue.order_by_client_id(request.key, request.client_id, deadline_ns=10**30)
         ).snapshot
-        assert snapshot is not None
-        total += snapshot.executed_quantity
+        # A refused slice left no venue order (not found): it executed nothing.
+        total += D(0) if snapshot is None else snapshot.executed_quantity
     return total
 
 
@@ -786,6 +787,26 @@ def test_twap_recheck_only_shrinks_slices_and_a_refusal_ends_the_schedule() -> N
     )
     assert (refused.end, refused.code) == (tools.TwapEnd.REFUSED, RiskCode.KILL_SWITCH_ACTIVE)
     assert len(refused_rig.submits()) == 1
+
+
+def test_twap_price_band_race_is_never_retried_and_the_next_slice_reprices() -> None:
+    tool_rig = rig()
+    approved, slices = twap_case(1423, tool_rig)
+    tool_rig.venue.faults = FaultScript(
+        (Fault(FaultKind.GATE_REFUSED, "submit_order", 100, GuardCode.PRICE_BAND),)
+    )
+    cover = Cover()
+    run = asyncio.run(runner(tool_rig, cover=cover).run(approved, slices, handoff_ns=HANDOFF))
+    assert run.end is tools.TwapEnd.COMPLETED
+    assert [key for key, _ in run.sent] == [item.key for item in slices]
+    assert run.sent_quantity == approved.quantity
+    assert run.filled == D("0.025")
+    refused = tool_rig.venue.log[0]
+    assert (refused.dispatch_key, refused.executed) == (slices[0].key, False)
+    cids = tool_rig.submits()
+    assert len(cids) == len(set(cids)) == 6
+    assert cover.covered[0] == D("0.005")
+    assert executed(tool_rig) == D("0.025")
 
 
 def test_twap_crash_at_cp_t_never_resends_or_reslices() -> None:

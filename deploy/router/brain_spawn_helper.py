@@ -18,6 +18,7 @@ from __future__ import annotations
 import array
 import ctypes
 import fcntl
+import importlib.util
 import json
 import os
 import select
@@ -28,7 +29,9 @@ import stat
 import struct
 import sys
 import tempfile
+import termios
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Protocol
@@ -40,6 +43,7 @@ RSS_CAP_BYTES: Final = 1536 * 1024 * 1024
 RSS_INTERVAL_NS: Final = 1_000_000_000
 TERM_GRACE_NS: Final = 5 * RSS_INTERVAL_NS
 CLOUD_CEILING_MS: Final = 300000
+SIGN_IN_TTL_MS: Final = 900000
 ARG_BYTES_LIMIT: Final = 126976
 _FILE_MODE: Final = 0o640
 _INPUT_MODE: Final = 0o750
@@ -52,9 +56,16 @@ _PIPE_COUNT: Final = 3
 _PIN_LENGTH: Final = 64
 _REQUEST_RIGHTS_BYTES: Final = 64
 _CHILD_ARG_COUNT: Final = 4
+_TIOCGPTN: Final = 0x80045430
+_PTY_ROWS: Final = 50
+_PTY_COLUMNS: Final = 500
+_EXIT_BYTES: Final = 1024
+_MAX_WORKERS: Final = 3
+_REQUEST_TIMEOUT_MS: Final = 5000
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _READY: Final = b"R"
+_PTY_READY: Final = b"P"
 _FAILED: Final = b"E"
 _CANCEL: Final = b"C"
 _NANOSECONDS: Final = 1_000_000_000
@@ -88,6 +99,12 @@ class ClockPort(Protocol):
         """Return actual monotonic nanoseconds; never caller request time."""
 
 
+class MonotonicClock:
+    def monotonic_ns(self) -> int:
+        # IMAGE cannot import a mutable product package for root process authority.
+        return time.monotonic_ns()  # noqa: TID251 - standalone IMAGE clock adapter.
+
+
 @dataclass(frozen=True, slots=True)
 class Launch:
     """Root policy projection, never decoded from the untrusted IPC request."""
@@ -99,6 +116,12 @@ class Launch:
     tree_sha256: str | None
     timeout_ms: int | None
     account: tuple[AccountEntry, ...] = ()
+    mode: str = "CALL"
+    kind: str = "FINAL"
+    model: str = ""
+    system: bytes = b""
+    prompt: bytes = b""
+    schema: bytes = b""
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,7 +169,7 @@ class Exit:
 class _Child:
     pid: int
     ready: int
-    stdio: tuple[int, int, int]
+    stdio: tuple[int, ...]
     deadline: int
     wait_status: int | None = None
 
@@ -218,7 +241,10 @@ class AccountEntry:
             raise HelperError("account entry path must be plain and relative")
         if type(self.modes) is not frozenset or not self.modes:
             raise HelperError("invalid account entry modes")
-        allowed = {0o700} if self.kind == "dir" else {0o400, 0o600}
+        if self.kind == "dir":
+            allowed = {0o700, 0o711, 0o755} if self.path == "." else {0o700}
+        else:
+            allowed = {0o400, 0o600}
         if any(type(mode) is not int for mode in self.modes) or not self.modes <= allowed:
             raise HelperError("account entry mode is wider than the custody modes")
 
@@ -230,9 +256,9 @@ def _entry_refusal(
     *,
     ancestor: bool = False,
 ) -> str | None:
-    if type(uid) is not int or uid <= 0:
+    if type(uid) is not int or uid < 0 or (uid == 0 and not ancestor):
         return "account_uid"
-    kind = "ancestor" if ancestor else entry.kind
+    kind = "ancestor" if ancestor else "auth" if entry.kind == "file" else "account_dir"
     if details is None:
         reason = "missing"
     elif stat.S_ISLNK(details.st_mode):
@@ -357,7 +383,8 @@ def _launch(launch: Launch) -> int:
         or len(pin) != _PIN_LENGTH
         or any(character not in "0123456789abcdef" for character in pin)
         or type(timeout) is not int
-        or not 0 < timeout <= CLOUD_CEILING_MS
+        or launch.mode not in {"CALL", "LOGIN", "LOGOUT", "REMOVE"}
+        or not 0 < timeout <= (SIGN_IN_TTL_MS if launch.mode != "CALL" else CLOUD_CEILING_MS)
     ):
         raise HelperError("invalid trusted launch prerequisite")
     _root_file(launch.binary)
@@ -452,6 +479,52 @@ def _send_stdio(connection: socket.socket, descriptors: tuple[int, int, int]) ->
     rights = array.array("i", descriptors)
     if connection.sendmsg([_READY], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) != 1:
         raise HelperError("descriptor handoff failed")
+
+
+def _pty_descriptor(descriptor: int) -> None:
+    # Linux TIOCGPTN succeeds only on a PTY master, not the slave or an arbitrary tty.
+    if not stat.S_ISCHR(os.fstat(descriptor).st_mode) or not os.isatty(descriptor):
+        raise HelperError("PTY master required")
+    fcntl.ioctl(descriptor, _TIOCGPTN, struct.pack("I", 0))
+    _inherit(descriptor, enabled=False)
+
+
+def receive_pty(connection: socket.socket) -> int:
+    """Receive one owned PTY master; close every descriptor on malformed custody."""
+    payload, ancillary, flags, _ = connection.recvmsg(
+        1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    descriptors = _extract_rights(ancillary)
+    try:
+        _pty_message(payload, ancillary, flags, descriptors)
+        _pty_descriptor(descriptors[0])
+        return descriptors[0]
+    except BaseException:
+        _close(descriptors)
+        raise
+
+
+def _pty_message(
+    payload: bytes,
+    ancillary: list[tuple[int, int, bytes]],
+    flags: int,
+    descriptors: list[int],
+) -> None:
+    if (
+        payload != _PTY_READY
+        or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+        or len(ancillary) != 1
+        or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
+        or len(descriptors) != 1
+    ):
+        raise HelperError("invalid PTY descriptor message")
+
+
+def _send_pty(connection: socket.socket, descriptor: int) -> None:
+    _pty_descriptor(descriptor)
+    rights = array.array("i", [descriptor])
+    if connection.sendmsg([_PTY_READY], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) != 1:
+        raise HelperError("PTY descriptor handoff failed")
 
 
 def _stage(run_root: Path, uid: int) -> RunPaths:
@@ -560,9 +633,19 @@ def _close_except(retained: set[int]) -> None:
 
 
 def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -> None:
+    _restricted_child(launch, descriptors, bridge, pty_mode=False)
+
+
+def _restricted_child(
+    launch: Launch, descriptors: tuple[int, ...], bridge: Path, *, pty_mode: bool = False
+) -> None:
     stdin_read, stdout_write, stderr_write, context, notice = descriptors
     try:
-        os.setpgid(0, 0)
+        if pty_mode:
+            os.setsid()
+            fcntl.ioctl(stdin_read, termios.TIOCSCTTY, 0)
+        else:
+            os.setpgid(0, 0)
         os.umask(_CHILD_UMASK)
         for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
             os.dup2(source, target, inheritable=True)
@@ -651,6 +734,44 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
             raise BaseExceptionGroup(
                 "IMAGE fork setup and rollback failed", [primary_error, *cleanup_errors]
             ) from None
+        raise
+
+
+def _spawn_pty(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: int) -> _Child:
+    bridge = Path(__file__).absolute()
+    for path in (bridge, Path(sys.executable).resolve(), *(tool.resolve() for tool in _TOOLS)):
+        _root_file(path)
+    context = _sealed_context(launch, paths, invocation)
+    descriptors = [context]
+    pid: int | None = None
+    try:
+        master, slave = os.openpty()
+        descriptors.extend((master, slave))
+        for descriptor in (master, slave):
+            _inherit(descriptor, enabled=False)
+        fcntl.ioctl(master, termios.TIOCSWINSZ, struct.pack("HHHH", _PTY_ROWS, _PTY_COLUMNS, 0, 0))
+        notice_read, notice_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((notice_read, notice_write))
+        _root_main()
+        pid = os.fork()
+        if pid == 0:
+            _restricted_child(
+                launch, (slave, slave, slave, context, notice_write), bridge, pty_mode=True
+            )
+            os._exit(127)
+        # setsid must run in the child before a group exists; parent setpgid would prevent it.
+        _close((slave, context, notice_write))
+        return _Child(pid, notice_read, (master,), deadline)
+    except BaseException as primary_error:
+        try:
+            if pid is not None and pid > 0:
+                _rollback_fork(pid)
+        except BaseException as cleanup_error:  # noqa: BLE001 - retain the owned rollback failure.
+            raise BaseExceptionGroup(
+                "IMAGE PTY fork setup and rollback failed", [primary_error, cleanup_error]
+            ) from None
+        finally:
+            _close(descriptors)
         raise
 
 
@@ -916,22 +1037,46 @@ def _orphans(uid: int) -> list[tuple[int, int]]:
 def _sweep_orphans(uid: int, clock: ClockPort) -> None:
     if type(uid) is not int or uid <= 0 or uid == ATTESTD_UID:
         raise HelperError("invalid orphan-sweep uid")
-    for pid, started in _orphans(uid):
-        _signal_orphan(pid, uid, started, signal.SIGTERM)
+    if not _orphans(uid):
+        return
+    try:
+        for pid, started in _orphans(uid):
+            _signal_orphan(pid, uid, started, signal.SIGTERM)
+        deadline = _now(clock) + TERM_GRACE_NS
+        while _orphans(uid) and _now(clock) < deadline:
+            _reap_uid(uid)
+            if _orphans(uid):
+                select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+    finally:
+        # Even a clock/proc observation fault cannot bypass owned KILL/reap.
+        _kill_uid(uid)
     deadline = _now(clock) + TERM_GRACE_NS
     while _orphans(uid) and _now(clock) < deadline:
-        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
-    for pid, started in _orphans(uid):
-        _signal_orphan(pid, uid, started, signal.SIGKILL)
-    while True:
-        try:
-            reaped, _ = os.waitpid(-1, os.WNOHANG)
-        except ChildProcessError:
-            break
-        if reaped <= 0:
-            break
+        _reap_uid(uid)
+        if _orphans(uid):
+            select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
     if _orphans(uid):
         raise HelperError("uid orphan sweep incomplete")
+
+
+def _reap_uid(uid: int) -> None:
+    for pid, _ in _orphans(uid):
+        try:
+            os.waitpid(pid, os.WNOHANG)
+        except ChildProcessError:
+            continue
+
+
+def _kill_uid(uid: int) -> None:
+    killed = [
+        pid for pid, started in _orphans(uid) if _signal_orphan(pid, uid, started, signal.SIGKILL)
+    ]
+    for pid in killed:
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            # A previous helper's process may be owned by PID1; only that parent can reap it.
+            continue
 
 
 def _terminate(child: _Child, clock: ClockPort) -> int:
@@ -1019,9 +1164,13 @@ def _serve_connection(
         # Revalidate immediately before fork; no caller supplied verification bit.
         policy.verify_tree(launch)
         _require_account(launch)
-        child = _spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
+        spawn = _spawn if launch.mode == "CALL" else _spawn_pty
+        child = spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
         _ready(child, connection, clock)
-        _send_stdio(connection, child.stdio)
+        if launch.mode == "CALL":
+            _send_stdio(connection, (child.stdio[0], child.stdio[1], child.stdio[2]))
+        else:
+            _send_pty(connection, child.stdio[0])
         _close(child.stdio)
         handed_off = True
         result = _monitor(child, connection, clock)
@@ -1029,8 +1178,6 @@ def _serve_connection(
     except BaseException as error:
         primary_error = error
         raise
-    else:
-        return result
     finally:
         try:
             _finish_stage(
@@ -1047,6 +1194,54 @@ def _serve_connection(
                     "IMAGE call and cleanup failed", [primary_error, cleanup_error]
                 ) from None
             raise
+    if launch.mode == "REMOVE" and result.reason == "EXITED" and result.wait_status == 0:
+        _remove_home(launch)
+    if launch.mode != "CALL":
+        _send_exit(connection, result)
+    return result
+
+
+def _remove_home(launch: Launch) -> None:
+    """Only an actually successful frozen logout can reach this root cleanup."""
+    _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    parent = os.open(launch.home.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        shutil.rmtree(launch.home.name, dir_fd=parent)
+    finally:
+        os.close(parent)
+
+
+def _send_exit(connection: socket.socket, result: Exit) -> None:
+    data = json.dumps(
+        {
+            "reason": result.reason,
+            "wait_status": result.wait_status,
+            "peak_rss_bytes": result.peak_rss_bytes,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    connection.sendall(_LENGTH.pack(len(data)) + data)
+
+
+def receive_exit(connection: socket.socket, *, clock: ClockPort, deadline: int) -> Exit:
+    """Decode a bounded terminal receipt, after authenticated IMAGE descriptor custody."""
+    length = _LENGTH.unpack(_receive_bytes(connection, _LENGTH.size, clock, deadline))[0]
+    if not 0 < length <= _EXIT_BYTES:
+        raise HelperError("invalid exit receipt size")
+    value = json.loads(_receive_bytes(connection, length, clock, deadline))
+    if type(value) is not dict or set(value) != {"reason", "wait_status", "peak_rss_bytes"}:
+        raise HelperError("invalid exit receipt")
+    if (
+        value["reason"]
+        not in {"EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"}
+        or type(value["wait_status"]) is not int
+        or value["wait_status"] < 0
+        or type(value["peak_rss_bytes"]) is not int
+        or value["peak_rss_bytes"] < 0
+    ):
+        raise HelperError("invalid exit receipt fields")
+    return Exit(value["reason"], value["wait_status"], value["peak_rss_bytes"])
 
 
 def _finish_stage(
@@ -1103,7 +1298,152 @@ def _main() -> None:
         and all(value.isdecimal() and len(value) <= _CHILD_ARG_COUNT for value in sys.argv[2:])
     ):
         _bridge_main(int(sys.argv[2]), int(sys.argv[3]))
-    raise HeldError("IMAGE root policy loader is not installed")
+    if len(sys.argv) != _CHILD_ARG_COUNT or sys.argv[1:3] != ["--serve", "--trusted-release"]:
+        raise HeldError("installed approved IMAGE release required")
+    _root_main()
+    module_path = Path(__file__).absolute().with_name("brain_root_policy.py")
+    _root_file(module_path)
+    specification = importlib.util.spec_from_file_location("brain_root_policy", module_path)
+    if specification is None or specification.loader is None:
+        raise HeldError("IMAGE policy loader unavailable")
+    sys.modules.setdefault("brain_spawn_helper", sys.modules[__name__])
+    module = importlib.util.module_from_spec(specification)
+    sys.modules[specification.name] = module
+    specification.loader.exec_module(module)
+    policy = module.RootPolicy.from_paths(Path(sys.argv[3]))
+    serve_forever(policy=policy, clock=MonotonicClock())
+
+
+class _LeasedPolicy:
+    """Root per-provider lock; attestd's own slot admission remains independently required."""
+
+    def __init__(self, policy: RootPolicy, root: Path) -> None:
+        self.policy = policy
+        self.root = root
+        self.descriptor: int | None = None
+
+    def resolve(self, request: bytes) -> Launch:
+        launch = self.policy.resolve(request)
+        if launch.provider not in _UIDS or self.descriptor is not None:
+            raise HelperError("invalid provider lease")
+        path = self.root / (launch.provider + ".lock")
+        descriptor = os.open(
+            path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, _OWNER_MODE
+        )
+        self.descriptor = descriptor
+        details = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(details.st_mode)
+            or details.st_uid != 0
+            or details.st_nlink != 1
+            or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+        ):
+            raise HelperError("provider lock custody refused")
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise HelperError("provider already active") from None
+        return launch
+
+    def verify_tree(self, launch: Launch) -> None:
+        self.policy.verify_tree(launch)
+
+    def render(self, launch: Launch, paths: RunPaths) -> Invocation:
+        return self.policy.render(launch, paths)
+
+    def close(self) -> None:
+        if self.descriptor is not None:
+            os.close(self.descriptor)
+            self.descriptor = None
+
+
+def _worker(
+    connection: socket.socket, policy: RootPolicy, clock: ClockPort, runs: Path, parent: int
+) -> None:
+    lease = _LeasedPolicy(policy, runs)
+    try:
+        _worker_identity(parent)
+        serve_connection(
+            connection,
+            policy=lease,
+            clock=clock,
+            run_root=runs,
+            request_timeout_ms=_REQUEST_TIMEOUT_MS,
+        )
+    except (HelperError, OSError, ValueError):
+        # Fixed refusal at this isolated connection; no caller bytes are logged.
+        os._exit(78)
+    except BaseException:  # noqa: BLE001 - isolated worker exits without printing secret-bearing data.
+        os._exit(70)
+    finally:
+        lease.close()
+        connection.close()
+    os._exit(0)
+
+
+def _worker_identity(parent: int) -> None:
+    os.setpgid(0, 0)
+    library = ctypes.CDLL(None, use_errno=True)
+    if library.prctl(1, signal.SIGKILL, 0, 0, 0) != 0 or os.getppid() != parent:
+        raise HelperError("helper parent changed")
+    if library.prctl(36, 1, 0, 0, 0) != 0:
+        raise HelperError("helper subreaper unavailable")
+
+
+def _reap_workers(workers: set[int]) -> None:
+    for pid in tuple(workers):
+        if os.waitpid(pid, os.WNOHANG)[0]:
+            workers.remove(pid)
+
+
+def serve_forever(*, policy: RootPolicy, clock: ClockPort) -> None:
+    """Fixed root listener; uid1120 is the only accepted client and owns every call body."""
+    _root_main()
+    root = Path("/run/brain")
+    _directory(root, 0, 0o750)
+    runs = root / "calls"
+    if not runs.exists():
+        runs.mkdir(mode=_RUN_MODE)
+    _directory(runs, 0, _RUN_MODE)
+    endpoint = root / "helper.sock"
+    # An old socket requires supervisor cleanup; never unlink a possibly live peer's socket.
+    if endpoint.exists() or endpoint.is_symlink():
+        raise HelperError("helper endpoint already exists")
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+        listener.bind(str(endpoint))
+        identity = endpoint.lstat()
+        os.chown(endpoint, 0, ATTESTD_UID)
+        endpoint.chmod(0o660)
+        listener.listen(_MAX_WORKERS)
+        workers: set[int] = set()
+        try:
+            while True:
+                _reap_workers(workers)
+                if not select.select([listener], [], [], 1.0)[0]:
+                    continue
+                connection, _ = listener.accept()
+                try:
+                    _peer(connection)
+                    if len(workers) >= _MAX_WORKERS:
+                        continue
+                    parent = os.getpid()
+                    pid = os.fork()
+                    if pid == 0:
+                        listener.close()
+                        _worker(connection, policy, clock, runs, parent)
+                    workers.add(pid)
+                except HelperError:
+                    continue
+                finally:
+                    connection.close()
+        finally:
+            for pid in workers:
+                os.kill(pid, signal.SIGKILL)
+            for pid in workers:
+                os.waitpid(pid, 0)
+            current = endpoint.lstat()
+            if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
+                endpoint.unlink()
 
 
 if __name__ == "__main__":

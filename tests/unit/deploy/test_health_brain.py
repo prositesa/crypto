@@ -48,5 +48,5 @@ def test_brain_health_wrapper_reuses_the_existing_process_liveness_contract() ->
     assert "def liveness(" in caller
     assert 'run.read("status.json", MAX_META)' in caller
     assert "parent != pid" in caller
-    assert "brain and any(name in services for name in (\"core\", \"portal\"))" in caller
+    assert 'brain and any(name in services for name in ("core", "portal"))' in caller
     assert "HEALTH_AGE_NS: Final = 30 * 1_000_000_000" in caller

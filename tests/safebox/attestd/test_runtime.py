@@ -255,9 +255,11 @@ def _root_listener() -> None:
                     "-I",
                     "-B",
                     "-c",
-                    "import runpy,sys; sys.path.insert(0,sys.argv[1]); "
-                    "sys.argv=['tests.safebox.attestd.test_runtime','--uid-listener']; "
-                    "runpy.run_module('tests.safebox.attestd.test_runtime',run_name='__main__')",
+                    (
+                        "import runpy,sys; sys.path.insert(0,sys.argv[1]); "
+                        "sys.argv=['tests.safebox.attestd.test_runtime','--uid-listener']; "
+                        "runpy.run_module('tests.safebox.attestd.test_runtime',run_name='__main__')"
+                    ),
                     str(Path(__file__).resolve().parents[3]),
                 ],
             )

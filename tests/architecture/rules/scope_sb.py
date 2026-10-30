@@ -35,7 +35,10 @@ SB_GRANTS: tuple[Grant, ...] = (
         "SCOPE-NET",
         "calls sock_connect",
         SB_PLAN + " 4.7; SI6A IMAGE inherited listener startup",
-        "Self-connect only the fixed inherited attestd socket after uid1120 relisten, before READY.",
+        (
+            "Self-connect only the fixed inherited attestd socket "
+            "after uid1120 relisten, before READY."
+        ),
     ),
     Grant(
         "src/trader_safebox/attestd/runtime.py",

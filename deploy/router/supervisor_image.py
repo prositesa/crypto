@@ -30,7 +30,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
     from deploy.router import supervisor as kernel_types
 
@@ -69,6 +69,7 @@ _HEARTBEAT_PROBE: Final = (
 _PROBE_OUTPUT: Final = re.compile(rb"[1-9][0-9]{0,5}\n")
 MAX_ENV: Final = 1024 * 1024
 MAX_META: Final = 65536
+MOUNTINFO_MIN_FIELDS: Final = 10
 KEY_TEXT_BOUND: Final = 55
 HEALTH_AGE_NS: Final = 30 * 1_000_000_000
 CORE_UID: Final = 1001
@@ -77,6 +78,15 @@ DEPLOY_UID: Final = 1003
 CORESOCK_GID: Final = 1004
 SUPCTL_GID: Final = 1005
 FD3: Final = 3
+BRAINRUN_GID: Final = 1110
+BRAIN_STATE: Final = Path("/data/brain/state")
+BRAIN_LOGS: Final = Path("/data/brain/logs")
+BRAIN_ROLE: Final = Path("/run/brain/role")
+SBREL: Final = Path("/run/trader-sbrel")
+ATTEST_LINK: Final = Path("/run/trader-attest")
+SPAWN_HELPER: Final = LIB / "brain_spawn_helper.py"
+BRAIN_INSTALL: Final = Path("/opt/brain-sb")
+_BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
 _WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
@@ -110,6 +120,7 @@ class Kernel(Protocol):
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
+    PROVIDER_UIDS: Mapping[str, int]
 
 
 def require_root() -> None:
@@ -194,7 +205,7 @@ def _proc(pid: int) -> tuple[str, int, int]:
     return values[0], int(values[1]), int(values[19])
 
 
-def liveness(k: Kernel) -> tuple[int, int]:
+def liveness(k: Kernel, *, brain: bool = False) -> tuple[int, int]:
     """Root-private metadata plus actual live processes; no account/network/READY claim."""
     require_root()
     run = k.SafeDirectory(RUN, 0)
@@ -217,6 +228,8 @@ def liveness(k: Kernel) -> tuple[int, int]:
         services = status.get("services")
         if type(services) is not dict or type(services.get("sshd")) is not dict:
             raise ImageError("IMAGE SSH state absent")
+        if brain and any(name in services for name in ("core", "portal")):
+            raise ImageError("IMAGE brain service scope refused")
         ssh = services["sshd"]
         ssh_pid = ssh.get("pid")
         if ssh.get("state") != "RUNNING" or type(ssh_pid) is not int:
@@ -600,6 +613,225 @@ class Services:
     watchdog_poll_s: int | None
 
 
+@dataclass(frozen=True, slots=True)
+class BrainRelease:
+    """Identity returned by the IMAGE signed-export installer, never an approval.
+
+    Constructing this record does not verify an export. Only IMAGE's actual
+    SF1/Ed25519/MANIFEST/anti-downgrade installer may supply it to composition.
+    A normal program release or a root.trust.json file is not that installer.
+    """
+
+    path: Path
+    sv: str
+    sequence: int
+    bundle_sha256: str
+    table_sha256: str
+
+    def __post_init__(self) -> None:
+        if (
+            not self.path.is_absolute()
+            or ".." in self.path.parts
+            or self.path.name != self.sv
+            or _RELEASE_VERSION.fullmatch(self.sv) is None
+            or type(self.sequence) is not int
+            or not 1 <= self.sequence <= 2**63 - 1
+            or _RELEASE_DIGEST.fullmatch(self.bundle_sha256) is None
+            or _RELEASE_DIGEST.fullmatch(self.table_sha256) is None
+        ):
+            raise ImageError("IMAGE brain release identity refused")
+
+
+def brain_environment(environment: Mapping[str, str]) -> None:
+    """Check names only; no forbidden value becomes a diagnostic or child input."""
+    for name in environment:
+        if (
+            name.startswith(
+                ("TRADER_VAULT_KEY", "ANTHROPIC_", "OPENAI_", "CLAUDE_CODE_USE_", "XDG_")
+            )
+            or name.endswith(("_API_KEY", "_AUTH_TOKEN", "_OAUTH_TOKEN"))
+            or name
+            in {
+                "AUTHORIZED_KEY",
+                "GOOGLE_APPLICATION_CREDENTIALS",
+                "GH_TOKEN",
+                "GITHUB_TOKEN",
+                "COPILOT_GITHUB_TOKEN",
+                "DBUS_SESSION_BUS_ADDRESS",
+                "HTTP_PROXY",
+                "HTTPS_PROXY",
+                "ALL_PROXY",
+                "http_proxy",
+                "https_proxy",
+                "all_proxy",
+                "NODE_OPTIONS",
+                "LD_PRELOAD",
+                "LD_LIBRARY_PATH",
+                "PYTHONPATH",
+                "SSH_AUTH_SOCK",
+                "DISPLAY",
+            }
+        ):
+            raise ImageError("IMAGE brain environment refused")
+
+
+def read_only_mount(path: Path, mountinfo: str) -> bool:
+    """Require the named mount itself, not a read-only ancestor or image path.
+
+    Linux mountinfo field6 contains per-mount flags. Accepting superblock ro
+    alone would miss a writable bind mount. Fixed paths contain no escapes.
+    """
+    matches = []
+    for line in mountinfo.splitlines():
+        fields = line.split()
+        if len(fields) >= MOUNTINFO_MIN_FIELDS and fields[4] == str(path) and "-" in fields[6:]:
+            matches.append("ro" in fields[5].split(","))
+    return matches == [True]
+
+
+def brain_mounts() -> None:
+    info = Path("/proc/self/mountinfo").read_text(encoding="utf-8")
+    if not all(read_only_mount(path, info) for path in (SBREL, ATTEST_LINK)):
+        raise ImageError("IMAGE brain read-only mounts refused")
+    for path in (SBREL, ATTEST_LINK, Path("/run/trader-brain")):
+        if path.resolve(strict=True) != path or not stat.S_ISDIR(path.lstat().st_mode):
+            raise ImageError("IMAGE brain link refused")
+
+
+def verified_brain_release() -> BrainRelease:
+    """Fail closed until the actual signed SAFE_BOX export producer is installed.
+
+    ROOT integrates the existing SF1 signed-export installer here. Reading a
+    receipt or reusing a program wheel manifest must never replace this check.
+    """
+    raise ImageError("IMAGE signed SAFEBOX export installer unavailable")
+
+
+def brain_services(
+    k: Kernel,
+    release: ActiveRelease,
+    safe_box: BrainRelease,
+    providers: tuple[str, ...],
+) -> Services:
+    """Frozen B10 service table after signed export and CLI-tree qualification.
+
+    ``providers`` comes from the IMAGE root policy's installed_providers(), never
+    a portal/env value. No ai uid executes bot code; the root helper alone starts
+    pinned official CLIs. Resource/output limits remain in its verified table.
+    """
+    if (
+        type(providers) is not tuple
+        or not providers
+        or len(set(providers)) != len(providers)
+        or any(provider not in k.PROVIDER_UIDS for provider in providers)
+        or safe_box.path.parent != BRAIN_INSTALL
+    ):
+        raise ImageError("IMAGE brain provider declarations refused")
+    trusted_python = safe_box.path / "venv/bin/python"
+    specs = [
+        k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
+        k.ServiceSpec(
+            "brain-helper",
+            (
+                "/usr/local/bin/python3",
+                "-I",
+                "-B",
+                str(SPAWN_HELPER),
+                "--serve",
+                "--trusted-release",
+                str(safe_box.path),
+            ),
+            Path("/"),
+            nproc=128,
+        ),
+        k.ServiceSpec(
+            "attestd",
+            (
+                str(trusted_python),
+                "-I",
+                "-B",
+                "-m",
+                "trader_safebox.attestd",
+                "--trusted-release",
+                str(safe_box.path),
+            ),
+            safe_box.path,
+            (BRAINRUN_GID,),
+            nproc=128,
+        ),
+    ]
+    specs.extend(
+        k.ServiceSpec(
+            "runner@" + provider,
+            (
+                str(release.path / "venv/bin/python"),
+                "-I",
+                "-B",
+                "-m",
+                "trader_harness.supervisor",
+                "--provider",
+                provider,
+            ),
+            release.path,
+            (BRAINRUN_GID,),
+        )
+        for provider in providers
+    )
+    return Services(tuple(specs), release.built_utc_ns, None)
+
+
+def _brain_ssh_argv() -> tuple[str, ...]:
+    return ("/usr/sbin/sshd", "-D", "-e", "-o", "AllowUsers=deploy")
+
+
+def run_brain_services(k: Kernel, declarations: Services | None) -> None:
+    """The brain role never takes FD3, opens PID1 environment or initializes TLS."""
+    require_root()
+    keys = k.KeyPayload(bytearray())
+    handles: list[kernel_types.SafeDirectory] = []
+    instance: kernel_types.Supervisor | None = None
+    try:
+        handles.extend(k.SafeDirectory(path, 0) for path in (RUN, BRAIN_LOGS, BRAIN_STATE))
+        run, logs, state = handles
+        specs = (k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),)
+        build = 0
+        if declarations is not None:
+            specs, build = declarations.specs, declarations.built_utc_ns
+            if (
+                specs[0].name != "sshd"
+                or specs[0].argv != _brain_ssh_argv()
+                or declarations.watchdog_poll_s is not None
+                or any(spec.name in {"core", "portal"} for spec in specs)
+            ):
+                raise ImageError("IMAGE brain services refused")
+        else:
+            sys.stdout.write('{"event":"image","state":"' + _BRAIN_HELD + '"}\n')
+            sys.stdout.flush()
+        _, _, ticks = _proc(os.getpid())
+        run.write("supervisor.pid", json.dumps({"pid": os.getpid(), "start_ticks": ticks}).encode())
+        instance = k.Supervisor(
+            specs,
+            clock=k.NativeClock(),
+            keys=keys,
+            run=run,
+            logs=k.LogSink(logs, keys, sys.stdout),
+            state=state,
+            heartbeat=None,
+            build_utc_ns=build,
+            watchdog_poll_s=None,
+        )
+        instance.listen(SUPCTL_GID)
+        instance.serve()
+    finally:
+        try:
+            if instance is not None:
+                instance.close()
+        finally:
+            keys.close()
+            for handle in reversed(handles):
+                handle.close()
+
+
 def _ssh_argv(*, strict_modes_no: bool) -> tuple[str, ...]:
     return ("/usr/sbin/sshd", "-D", "-e") + (("-o", "StrictModes=no") if strict_modes_no else ())
 
@@ -694,7 +926,30 @@ def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
     raise ImageError("IMAGE wrapper exec refused")
 
 
-def main(arguments: Sequence[str]) -> int:
+def _brain_command(words: tuple[str, ...]) -> None:
+    if words == ("--health-brain",):
+        liveness(load_kernel(), brain=True)
+        return
+    if words != ("--serve-brain",):
+        # Trust-repin requires the actual signed export owner, never a file
+        # path, command string, changed key or silently replaced pin.
+        raise ImageError("IMAGE brain trust repin unavailable")
+    brain_environment(os.environ)
+    k = load_kernel()
+    try:
+        brain_mounts()
+        verified_brain_release()
+    except (OSError, ValueError):
+        run_brain_services(k, None)
+    else:
+        _brain_binding_unavailable()
+
+
+def _brain_binding_unavailable() -> None:
+    raise ImageError("IMAGE brain declaration binding unavailable")
+
+
+def main(arguments: Sequence[str]) -> int:  # noqa: PLR0911 -- Fixed role/control refusal exits.
     # ForceCommand for deploy is intentionally a real refusal, never an arbitrary shell.
     if Path(sys.argv[0]).name == "trader-release":
         sys.stderr.write("release channel integration required\n")
@@ -702,6 +957,11 @@ def main(arguments: Sequence[str]) -> int:
     words = tuple(arguments)
     try:
         require_root()
+        if words in {("--serve-brain",), ("--health-brain",)} or (
+            words and words[0] == "--brain-control"
+        ):
+            _brain_command(words)
+            return 0
         if words and words[0] in _WRAPPERS:
             return _wrapper(_WRAPPERS[words[0]], words[1:])
         k = load_kernel()

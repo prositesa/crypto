@@ -26,6 +26,7 @@ import subprocess
 import tarfile
 import tempfile
 import threading
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -42,6 +43,8 @@ SOURCE_FILES: Final = (
     "deploy/router/wrappers.sh",
     "deploy/router/health.sh",
     "deploy/router/bootstrap.toml",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_root_policy.py",
 )
 BAKED_FILES: Final = {
     "/usr/local/sbin/trader-vps-entrypoint": "deploy/router/entrypoint.sh",
@@ -53,6 +56,8 @@ BAKED_FILES: Final = {
     "/usr/local/sbin/trader-ctl": "deploy/router/wrappers.sh",
     "/usr/local/bin/trader-vps-health": "deploy/router/health.sh",
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.toml",
+    "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",
+    "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
 }
 RUN_LABEL: Final = "crypto.image-controls.run"
 OWNER_LABEL: Final = "crypto.image-controls.source"
@@ -125,6 +130,32 @@ def judge(name: str, data: object, expected: frozenset[str]) -> Case:
     if not held.pop("complete"):
         return Case(name, Outcome.UNQUALIFIED, held)
     return Case(name, Outcome.PASS if all(held.values()) else Outcome.FAIL, held)
+
+
+# B10 witnesses are separate from the retained C1/C3/C4 report. In particular a
+# healthy held SSH server cannot establish a CLI's environment, peer admission,
+# network isolation or parent-death behaviour. Missing witnesses stay UNQUALIFIED.
+BRAIN_CASE_FIELDS: Final = {
+    "C8": frozenset({"every_forbidden_name_refused", "process_environments_clean"}),
+    "C9": frozenset({"uid_exact", "homes_private", "protected_paths_denied", "no_capabilities"}),
+    "C10": frozenset({"core_refuses_nonrunner", "runner_refuses_noncore", "shared_mount_peers"}),
+    "C11": frozenset({"internal_network", "brain_to_vps_tcp_denied"}),
+    "C12": frozenset({"native_setpriv_prlimit", "real_helper_path", "parent_death_no_cli"}),
+    "C13": frozenset({"real_helper_path", "cli_uid_exact", "cli_environment_exact"}),
+    "C14": frozenset({"real_cli_uid", "second_connection_refused", "security_event_recorded"}),
+    "C-AT1": frozenset({"attested_uid_bound", "forged_attestation_refused"}),
+    "C-AT2": frozenset({"attest_mount_erofs", "bad_statement_refused", "lower_seq_refused"}),
+    "C-AT3": frozenset({"first_use_pin_bound", "changed_approval_key_refused"}),
+}
+
+
+def brain_cases(observations: Mapping[str, object]) -> tuple[Case, ...]:
+    """Judge complete native witnesses only, without promoting retained results."""
+    if set(observations) - set(BRAIN_CASE_FIELDS):
+        raise ControlError("BRAIN_CASE_SCOPE")
+    return tuple(
+        judge(name, observations.get(name), fields) for name, fields in BRAIN_CASE_FIELDS.items()
+    )
 
 
 def canary() -> str:
@@ -1284,6 +1315,7 @@ FAILURE_CODES: Final = frozenset(
         "SSH_FIXTURE_UNAVAILABLE",
         "PUBLIC_FIXTURE_UNAVAILABLE",
         "NETWORK_INSPECTION",
+        "NATIVE_ARCHITECTURE_REQUIRED",
     }
 )
 
@@ -1428,6 +1460,25 @@ def local_context(docker: Docker) -> None:
     endpoint = endpoints["docker"].get("Host")
     if type(endpoint) is not str or not (endpoint.startswith(("unix:///", "npipe:////./pipe/"))):
         raise ControlError("REMOTE_DOCKER_REFUSED")
+
+
+def native_architecture(docker: Docker, expected: str) -> None:
+    """A target image can never silently select QEMU on the laptop.
+
+    Actual arm64 phase acceptance runs through linux_gate router-pytest in
+    trader-test. This local control runner may proceed only on a native daemon.
+    """
+    raw = strict_json(docker.call(("info", "--format", "{{json .}}")))
+    if type(raw) is not dict:
+        raise ControlError("NATIVE_ARCHITECTURE_REQUIRED")
+    architecture = raw.get("Architecture")
+    if type(architecture) is not str:
+        raise ControlError("NATIVE_ARCHITECTURE_REQUIRED")
+    actual = {"aarch64": "arm64", "x86_64": "amd64"}.get(architecture)
+    if actual is None:
+        actual = raw.get("Architecture")
+    if raw.get("OSType") != "linux" or actual != expected:
+        raise ControlError("NATIVE_ARCHITECTURE_REQUIRED")
 
 
 def checked_identity(identity: str) -> str:
@@ -1876,7 +1927,11 @@ def _observe_fixture(
 
 def _role_groups(session: RunState, server: Resource, cases: dict[str, Case]) -> None:
     group_rows = []
-    for uid, groups in ((1001, [1001, 1004]), (1002, [1002, 1004]), (1003, [1003, 1004, 1005])):
+    for uid, groups in (
+        (1001, [1001, 1004, 1110]),
+        (1002, [1002, 1004]),
+        (1003, [1003, 1004, 1005]),
+    ):
         raw = session.docker.call(
             (
                 "exec",
@@ -1990,6 +2045,7 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
     failure = None
     try:
         local_context(docker)
+        native_architecture(docker, "arm64")
         _measure_image(session, cases)
         network, client, server, ssh = _launch_fixture(session)
         cases["ISOLATION"] = isolation(docker, network, (client, server), image)

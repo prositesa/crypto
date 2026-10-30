@@ -33,7 +33,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Literal, Protocol, TextIO
+from typing import TYPE_CHECKING, Final, Protocol, TextIO
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -70,14 +70,38 @@ _CHILD_FAILURE: Final = 127
 _PR_SET_DUMPABLE: Final = 4
 _PR_SET_CHILD_SUBREAPER: Final = 36
 _SAFE_FD: Final = 10
-_UIDS: Final = {"sshd": 0, "core": CORE_UID, "portal": PORTAL_UID}
+# IMAGE identities are literals, never supplied by a release or a socket peer.
+# Brain AMENDMENT6 separates untrusted runner code from the official CLI uid.
+BRAINRUN_GID: Final = 1110
+ATTESTD_UID: Final = 1120
+PROVIDER_UIDS: Final = {
+    "claude_cli": 1101,
+    "agy_cli": 1102,
+    "codex_cli": 1103,
+    "grok_cli": 1104,
+    "copilot_cli": 1105,
+    "kimi_cli": 1106,
+    "vibe_cli": 1107,
+    "ollama": 1109,
+}
+# The removed account's 1108/1138 remain unused (brain_catalog.UID_OF).
+PROVIDERS: Final = tuple(PROVIDER_UIDS)
+_RUNNER_UIDS: Final = {f"runner@{provider}": uid + 30 for provider, uid in PROVIDER_UIDS.items()}
+_UIDS: Final = {
+    "sshd": 0,
+    "core": CORE_UID,
+    "portal": PORTAL_UID,
+    "brain-helper": 0,
+    "attestd": ATTESTD_UID,
+    **_RUNNER_UIDS,
+}
 _ENV: Final = {
     "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     "LANG": "C.UTF-8",
     "TZ": "UTC",
     "PYTHONUTF8": "1",
 }
-_Name = Literal["sshd", "core", "portal"]
+_Name = str
 _KEY_TEXT: Final = re.compile(r"tvk1\.[A-Za-z0-9_.-]+")
 _CONTROL: Final = re.compile(r"[\x00-\x1f\x7f-\x9f]")
 
@@ -202,13 +226,27 @@ class ServiceSpec:
             raise SupervisorError("service groups refused")
         if self.name == "sshd" and self.supplementary_groups:
             raise SupervisorError("sshd groups refused")
+        if self.name == "brain-helper" and self.supplementary_groups:
+            raise SupervisorError("helper groups refused")
+        if self.name in _RUNNER_UIDS and self.supplementary_groups != (BRAINRUN_GID,):
+            raise SupervisorError("runner groups refused")
+        if self.name == "attestd" and self.supplementary_groups != (BRAINRUN_GID,):
+            raise SupervisorError("attestd groups refused")
 
     def environment(self) -> dict[str, str]:
-        return _ENV | {"HOME": "/" if self.name == "sshd" else f"/home/{self.name}"}
+        if self.name in _RUNNER_UIDS:
+            home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
+        elif self.name in {"sshd", "brain-helper"}:
+            home = "/"
+        else:
+            home = f"/home/{self.name}"
+        return _ENV | {"HOME": home}
 
     def command(self) -> tuple[str, ...]:
         if self.name == "sshd":
             return self.argv
+        if self.name == "brain-helper":
+            return ("/usr/bin/prlimit", "--core=0", f"--nproc={self.nproc}", "--", *self.argv)
         groups = (
             (f"--groups={','.join(str(group) for group in self.supplementary_groups)}",)
             if self.supplementary_groups

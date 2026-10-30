@@ -1411,3 +1411,59 @@ class GuardRuntime:
         """A private-stream leverage push (Binance ACCOUNT_CONFIG_UPDATE ac.l)."""
         with self._lock:
             return self.leverage.push(venue, symbol, value, at_ns)
+
+    def binance_event(self, payload: bytes | str, at_ns: int) -> LeverageEvent | None:
+        """One frame of sbox's own Binance user stream (its own listenKey), the event view:
+        ACCOUNT_CONFIG_UPDATE ac.l feeds L_g (a FOREIGN change asks for a position read);
+        ORDER_TRADE_UPDATE of one of OUR client ids feeds the order view and the fills (a fill
+        that is not reduce-only grows the position and restarts B1's 10 s). A frame that does
+        not decode is dropped: the view then ages and G3 fails closed."""
+        try:
+            document: object = json.loads(payload)
+        except ValueError:
+            return None
+        if not isinstance(document, dict):
+            return None
+        item = self.venues.get(Venue.BINANCE)
+        if item is None:
+            return None
+        with self._lock:
+            item.stream_alive(at_ns)
+            kind = document.get("e")
+            if kind == "ACCOUNT_CONFIG_UPDATE":
+                return self._binance_config(document, at_ns)
+            if kind == "ORDER_TRADE_UPDATE":
+                self._binance_order(item, document, at_ns)
+        return None
+
+    def _binance_config(self, document: Mapping[str, object], at_ns: int) -> LeverageEvent | None:
+        config = document.get("ac")
+        if not isinstance(config, dict):
+            return None
+        symbol, value = config.get("s"), config.get("l")
+        if not isinstance(symbol, str) or isinstance(value, bool) or not isinstance(value, int):
+            return None
+        return self.leverage.push(Venue.BINANCE, symbol, value, at_ns)
+
+    @staticmethod
+    def _binance_order(item: VenueRuntime, document: Mapping[str, object], at_ns: int) -> None:
+        order = document.get("o")
+        if not isinstance(order, dict):
+            return
+        client, symbol, state = order.get("c"), order.get("s"), order.get("X")
+        if not (isinstance(client, str) and isinstance(symbol, str) and isinstance(state, str)):
+            return
+        known = item.orders.get(client)
+        if known is None and client not in item.pending:
+            return  # not one of ours: foreign orders are never adopted here
+        reduce_only = order.get("R") is True or order.get("cp") is True
+        record = OrderRecord(
+            symbol=symbol,
+            state=state,
+            risk_increasing_entry=not reduce_only and order.get("o") == "LIMIT",
+            reduce_only=reduce_only,
+        )
+        filled = order.get("x") == "TRADE"
+        if filled:
+            item.filled(client, symbol, grew=not reduce_only, at_ns=at_ns)
+        item.order_state(client, record)

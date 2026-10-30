@@ -421,6 +421,43 @@ def test_the_move_guard_admits_a_tighter_valid_stop_as_risk_reducing() -> None:
     assert rig.runtime.decide_move(_new_stop("99.5"), OLD_STOP) == (GateEffect.RISK_REDUCING, None)
 
 
+def test_a_foreign_account_config_update_on_sboxs_stream_gives_leverage_changed() -> None:
+    rig = support.rig()
+    rig.runtime.leverage.write_acked(Venue.BINANCE, SYM, 10, rig.clock.now_ns - S)
+    frame = '{"e":"ACCOUNT_CONFIG_UPDATE","E":1,"T":1,"ac":{"s":"%s","l":25}}' % SYM  # noqa: UP031
+    event = rig.runtime.binance_event(frame, rig.clock.now_ns)
+    assert event is not None
+    assert event.read_positions
+    _, code = rig.runtime.judge(support.entry(size="0.1"), rig.envelope(leverage=10))
+    assert code is GuardCode.LEVERAGE_CHANGED  # a race, never categorical
+    assert rig.runtime.canary.suspect is None
+
+
+def test_order_updates_of_our_client_ids_feed_the_event_view_and_foreign_ones_do_not() -> None:
+    from trader_safebox.guard.rules import Pending  # noqa: PLC0415
+
+    rig = support.rig()
+    item = rig.runtime.venues[Venue.BINANCE]
+    item.entry_signed(
+        "entL01" + "D" * 26,
+        Pending(symbol=SYM, side=Side.LONG, pool_id="BINANCE.USDT", w_usd=D(1),
+                f_next_usd=D(0), notional_usd=D(50), leverage=10, arming=False,
+                declared_stop=D(99), inverse=False),
+    )  # fmt: skip
+    fill = (
+        '{"e":"ORDER_TRADE_UPDATE","E":1,"T":1,"o":{"s":"%s","c":"%s","S":"BUY","o":"LIMIT",'
+        '"X":"FILLED","x":"TRADE","R":false}}'
+    )
+    rig.runtime.binance_event(fill % (SYM, "entL01" + "D" * 26), rig.clock.now_ns)
+    assert SYM in item.ours
+    assert item.declared[SYM] == D(99)
+    assert item.grew_at[SYM] == rig.clock.now_ns
+    assert item.pending == {}
+    rig.runtime.binance_event(fill % ("ETHUSDT", "his-own-app-order"), rig.clock.now_ns)
+    assert "ETHUSDT" not in item.ours
+    assert item.stream_at_ns == rig.clock.now_ns
+
+
 def test_the_move_guard_judges_a_looser_stop_as_risk_increasing() -> None:
     rig = _held_rig()
     effect, code = rig.runtime.decide_move(_new_stop("98"), OLD_STOP)

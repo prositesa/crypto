@@ -900,6 +900,7 @@ class InstallationCoordinator(Protocol):
 
     def _boot_id(self) -> str: ...
     def _time_namespace(self) -> str: ...
+    def verify_installed_projection_absence(self) -> None: ...
 
     def read_installed_projection(
         self,
@@ -1279,6 +1280,8 @@ class BrainInstallationOwner:
             self._common(generation)
             expected = _installation_receipt(generation.ready_mono_ns, started, receipt, now)
             if expected is None:
+                self._coordinator.verify_installed_projection_absence()
+                self._common(generation)
                 return self._kernel.InstallationLease(b"", ())
             data, providers = self._coordinator.read_installed_projection(
                 self._release,

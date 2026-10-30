@@ -8,11 +8,17 @@ or production mount. They never replace native UID/stat/custody measurements.
 from __future__ import annotations
 
 import array
+import fcntl
 import hashlib
 import json
 import os
+import select
+import signal
 import socket
 import stat
+import sys
+import tempfile
+from contextlib import suppress
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
@@ -20,8 +26,10 @@ from typing import cast
 import pytest
 from deploy.router import brain_spawn_helper as helper
 from deploy.router import brain_startup as startup
+from deploy.router import brain_startup_coordinator as coordinator
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+from tests.unit.deploy.test_brain_startup_coordinator import _row
 
 
 def _observed(**changes: object) -> bytes:
@@ -283,3 +291,312 @@ def test_owned_listener_is_closed_and_unlinked_on_unexpected_owner_constructor_f
         assert not endpoint.exists()
     finally:
         listener.close()
+
+
+@pytest.mark.parametrize("outcome", ["absent", "present", "generation_changed"])
+def test_empty_operation_requires_independent_absence_and_same_generation(
+    monkeypatch: pytest.MonkeyPatch,
+    outcome: str,
+) -> None:
+    # Closed authority port DATA only. Actual Root directory/absence/lock
+    # mechanics are qualified separately by explicit native Root controls.
+    class DataHeldError(RuntimeError):
+        pass
+
+    events: list[str] = []
+    generation = kernel.HelperGeneration(kernel.Child(7, -1), -1, (), 10)
+
+    def common(_self: image.BrainInstallationOwner, actual: kernel.HelperGeneration) -> None:
+        assert actual is generation
+        events.append("common")
+        if outcome == "generation_changed" and events.count("common") == 2:
+            raise image.ImageError("synthetic changed generation")
+
+    def absent() -> None:
+        events.append("absence")
+        if outcome == "present":
+            raise DataHeldError("synthetic present publication")
+
+    monkeypatch.setattr(image.BrainInstallationOwner, "_common", common)
+    owner = object.__new__(image.BrainInstallationOwner)
+    owner._kernel = cast("image.Kernel", kernel)
+    owner._coordinator = cast(
+        "image.InstallationCoordinator",
+        SimpleNamespace(
+            InstallationHeldError=DataHeldError,
+            verify_installed_projection_absence=absent,
+        ),
+    )
+    if outcome == "absent":
+        lease = owner.accept(generation, None, 20, b"brain-installed-empty-v1\n", 30)
+        assert lease == kernel.InstallationLease(b"", ())
+        assert events == ["common", "absence", "common"]
+    else:
+        with pytest.raises(kernel.SupervisorError, match="projection refused"):
+            owner.accept(generation, None, 20, b"brain-installed-empty-v1\n", 30)
+        assert events == (
+            ["common", "absence"] if outcome == "present" else ["common", "absence", "common"]
+        )
+
+
+def _native_projection_value() -> dict[str, object]:
+    # Closed publication DATA, not signature/provider/Root-peer approval.
+    row = _row("codex_cli", 100)
+    return {
+        "format": "brain.installation.v1",
+        "boot_id": "01234567-89ab-cdef-0123-456789abcdef",
+        "time_namespace": "time:[12345]",
+        "published_mono_ns": 100,
+        "observation_max_age_ms": 300000,
+        "release": {
+            name: row[name]
+            for name in ("sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256")
+        },
+        "observations": [row],
+    }
+
+
+def _native_stamp(path: Path) -> tuple[int, ...]:
+    info = path.lstat()
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _native_publication_cycle(public: Path) -> list[str]:
+    value = _native_projection_value()
+    assert coordinator._publish(value) == public
+    retained = public.read_bytes()
+    info = public.stat()
+    assert (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode), info.st_nlink) == (
+        0,
+        0,
+        0o444,
+        1,
+    )
+    original = _native_stamp(public)
+    for token in (None, b"not-a-canonical-projection"):
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._withdraw_installed_projection(token)
+        assert _native_stamp(public) == original
+        assert public.read_bytes() == retained
+    with pytest.raises(coordinator.InstallationHeldError):
+        coordinator.verify_installed_projection_absence()
+    assert _native_stamp(public) == original
+    assert public.read_bytes() == retained
+    coordinator._withdraw_installed_projection(retained)
+    assert not public.exists()
+    coordinator.verify_installed_projection_absence()
+    coordinator._withdraw_installed_projection(retained)
+    coordinator._withdraw_installed_projection(None)
+    assert coordinator._publish(value) == public
+    assert public.read_bytes() == retained
+    lock_fd = os.open(public.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        before = _native_stamp(public)
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._publish(value)
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._withdraw_installed_projection(retained)
+        assert public.read_bytes() == retained
+        assert _native_stamp(public) == before
+    finally:
+        os.close(lock_fd)
+    coordinator._withdraw_installed_projection(retained)
+    assert coordinator._publish(value) == public
+    return [
+        "empty-proof-refuses-present-root-file",
+        "no-retained-token-cannot-delete",
+        "malformed-token-cannot-delete",
+        "withdraw-absence-idempotence-genuine-recovery",
+        "publish-and-withdraw-share-native-directory-lock",
+    ]
+
+
+def _native_newer_publication(public: Path) -> str:
+    coordinator._publish(_native_projection_value())
+    retained = public.read_bytes()
+    newer = public.with_name("newer.json")
+    value = _native_projection_value()
+    value["published_mono_ns"] = 101
+    new_data = coordinator._canonical(value) + b"\n"
+    newer.write_bytes(new_data)
+    newer.chmod(0o444)
+    newer_identity = _native_stamp(newer)
+    expected_old = _native_stamp(public)[:2]
+    original_read, original_pread = os.read, os.pread
+    replaced = False
+
+    def replace_after_actual_read(descriptor: int, data: bytes) -> None:
+        nonlocal replaced
+        actual = os.fstat(descriptor)
+        if data and not replaced and (actual.st_dev, actual.st_ino) == expected_old:
+            newer.replace(public)
+            replaced = True
+
+    def read(descriptor: int, limit: int) -> bytes:
+        data = original_read(descriptor, limit)
+        replace_after_actual_read(descriptor, data)
+        return data
+
+    def pread(descriptor: int, limit: int, offset: int) -> bytes:
+        data = original_pread(descriptor, limit, offset)
+        replace_after_actual_read(descriptor, data)
+        return data
+
+    with pytest.MonkeyPatch.context() as race:
+        race.setattr(os, "read", read)
+        race.setattr(os, "pread", pread)
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._withdraw_installed_projection(retained)
+    assert replaced is True
+    assert _native_stamp(public)[:2] == newer_identity[:2]
+    assert public.read_bytes() == new_data
+    return "actual-newer-replacement-before-final-fence-preserved"
+
+
+def _native_unsafe_targets(base: Path, patch: pytest.MonkeyPatch) -> list[str]:
+    passed = []
+    for variant in ("symlink", "wrong-mode", "hardlink", "foreign-uid", "different-data"):
+        case = base / variant
+        case.mkdir(mode=0o755)
+        target = case / "providers.json"
+        patch.setattr(coordinator, "PUBLIC_PATH", target)
+        coordinator._publish(_native_projection_value())
+        expected = target.read_bytes()
+        if variant == "symlink":
+            target.rename(case / "original.json")
+            target.symlink_to(case / "original.json")
+        elif variant == "wrong-mode":
+            target.chmod(0o600)
+        elif variant == "hardlink":
+            os.link(target, case / "alias.json")
+        elif variant == "foreign-uid":
+            os.chown(target, 1000, 1000)
+        else:
+            changed = _native_projection_value()
+            changed["published_mono_ns"] = 101
+            target.chmod(0o600)
+            target.write_bytes(coordinator._canonical(changed) + b"\n")
+            target.chmod(0o444)
+        before = _native_stamp(target)
+        actual_bytes = target.read_bytes()
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._withdraw_installed_projection(expected)
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator.verify_installed_projection_absence()
+        assert _native_stamp(target) == before
+        assert target.read_bytes() == actual_bytes
+        passed.append(variant + "-target-refused-untouched")
+    return passed
+
+
+def _native_hold_lock(directory: Path, ready: int, unused: int) -> None:
+    os.close(unused)
+    descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        assert os.write(ready, b"LOCK\n") == 5
+        os.close(ready)
+        while True:
+            signal.pause()
+    finally:
+        os.close(descriptor)
+        os._exit(1)
+
+
+def _native_killed_writer(public: Path) -> str:
+    value = _native_projection_value()
+    coordinator._publish(value)
+    retained = public.read_bytes()
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    pid = os.fork()
+    if pid == 0:
+        _native_hold_lock(public.parent, write_fd, read_fd)
+        os._exit(1)
+    os.close(write_fd)
+    pid_fd: int | None = None
+    reaped = False
+    try:
+        pid_fd = os.pidfd_open(pid, 0)
+        assert select.select([read_fd], [], [], 5)[0] == [read_fd]
+        assert os.read(read_fd, 5) == b"LOCK\n"
+        with pytest.raises(coordinator.InstallationHeldError):
+            coordinator._publish(value)
+        assert public.read_bytes() == retained
+        os.kill(pid, signal.SIGKILL)  # Owned unreaped child: PID cannot be reused.
+        waited, status = os.waitpid(pid, 0)
+        reaped = True
+        assert waited == pid
+        assert os.WIFSIGNALED(status)
+        assert os.WTERMSIG(status) == signal.SIGKILL
+        assert coordinator._publish(value) == public
+        coordinator._withdraw_installed_projection(retained)
+        assert not public.exists()
+    finally:
+        if not reaped:
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        os.close(read_fd)
+        if pid_fd is not None:
+            os.close(pid_fd)
+    return "actual-killed-holder-reaped-and-lock-released"
+
+
+def _native_withdraw_controls() -> dict[str, object]:
+    """Explicit new native Root IO controls; never routine nonroot pytest."""
+    assert sys.platform == "linux"
+    assert os.getresuid() == (0, 0, 0)
+    assert os.getresgid() == (0, 0, 0)
+    passed: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="p6-withdraw-native-", dir="/run") as raw:
+        base = Path(raw)
+        base.chmod(0o755)
+        identity = base.stat().st_dev, base.stat().st_ino
+        assert base.parent == Path("/run")
+        assert base.resolve() == base
+        with pytest.MonkeyPatch.context() as patch:
+            for name, control in (
+                ("normal", _native_publication_cycle),
+                ("newer", lambda path: [_native_newer_publication(path)]),
+                ("killed", lambda path: [_native_killed_writer(path)]),
+            ):
+                case = base / name
+                case.mkdir(mode=0o755)
+                public = case / "providers.json"
+                patch.setattr(coordinator, "PUBLIC_PATH", public)
+                passed.extend(control(public))
+            passed.extend(_native_unsafe_targets(base, patch))
+            assert (base.stat().st_dev, base.stat().st_ino) == identity
+            assert all(not path.is_symlink() for path in base.iterdir())
+    assert not Path(raw).exists()
+    assert len(passed) == 12
+    return {
+        "status": "NATIVE_ROOT_WITHDRAWAL_PASS",
+        "cases": passed,
+        "root_uid": list(os.getresuid()),
+        "fixture_removed": True,
+        "native_UID_stat_lock_io": True,
+        "provider_or_signature_acceptance": False,
+        "cross_container_or_router_acceptance": False,
+    }
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--root-native-withdrawal"]:
+        raise RuntimeError("explicit --root-native-withdrawal required")
+    sys.stdout.write(
+        "BRAIN_ROOT_WITHDRAWAL_PROOF "
+        + json.dumps(_native_withdraw_controls(), sort_keys=True)
+        + "\n"
+    )

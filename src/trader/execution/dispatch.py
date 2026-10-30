@@ -86,7 +86,17 @@ def send_window(record: DispatchRecord, bounds: AcceptanceBounds) -> tuple[int, 
 
 
 class DispatchStage(StrEnum):
+    """Where one handoff stopped; only the durable dispatch row state decides what follows.
+
+    NOT_SENT: nothing was claimed, the row is still CREATED, so the never-sent O2 outcome
+    applies. CLAIMED_NOT_SENT: TX2 committed SENT (the order row is SENT too), then the send
+    window closed before any byte; O2 must NOT run on a SENT row, reconciliation settles it
+    after the stored horizon. ALREADY_HANDED: another caller owns the row. OBSERVED: exactly
+    one native write ran and returned an adapter observation.
+    """
+
     NOT_SENT = "NOT_SENT"
+    CLAIMED_NOT_SENT = "CLAIMED_NOT_SENT"
     ALREADY_HANDED = "ALREADY_HANDED"
     OBSERVED = "OBSERVED"
 
@@ -185,13 +195,15 @@ def _bind(
     return copied
 
 
-def _not_sent(record: DispatchRecord) -> DispatchObservation:
+def _not_sent(record: DispatchRecord, *, claimed: bool = False) -> DispatchObservation:
     return DispatchObservation(
         record.key,
-        DispatchStage.NOT_SENT,
+        DispatchStage.CLAIMED_NOT_SENT if claimed else DispatchStage.NOT_SENT,
         VenueResult(
             ClassifiedWriteOutcome(
-                OutcomeClass.NOT_SENT, "dispatch:local_deadline", segment=record.scope.segment
+                OutcomeClass.NOT_SENT,
+                "dispatch:claimed_local_deadline" if claimed else "dispatch:local_deadline",
+                segment=record.scope.segment,
             ),
             None,
         ),
@@ -251,7 +263,9 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     if type(deadline_ns) is not int or deadline_ns < 0:
         raise DispatchBindingError("DISPATCH_DEADLINE_REFUSED")
     cutoff, latest_sign = send_window(record, bounds)
-    # The write deadline never passes the last signing time the stored horizon covers.
+    # The face's reply wait never passes the last signing time the stored horizon covers. Its
+    # frame write ends at the cutoff: the face reads that cutoff (send_window()[0]) from the
+    # durable context and never hands the gate a frame at or after it (P5 6, T3).
     deadline = min(deadline_ns, latest_sign)
     if started >= cutoff or deadline <= started:
         return _not_sent(record)
@@ -264,7 +278,8 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     if after < started:
         raise DispatchBindingError("DISPATCH_CLOCK_REWOUND")
     if after >= cutoff or after >= deadline:
-        return _not_sent(record)
+        # Durable SENT already exists: this is not the never-sent CREATED case (O2).
+        return _not_sent(record, claimed=True)
     token = DispatchToken(record.key)
     try:
         result = await _write(writes, operation, token, command, deadline)

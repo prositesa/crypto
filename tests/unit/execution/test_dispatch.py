@@ -10,6 +10,7 @@ from threading import Event
 import pytest
 
 from tests.unit.execution.test_journal_model import make_key, make_record
+from trader.execution.dispatch import AcceptanceBounds, send_window
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import WriterConnection
@@ -23,6 +24,13 @@ from trader_domain.clock import ManualClock
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.guard_wire import WriteRequest, decode
 from trader_domain.risk_records import plain_object
+
+BOUNDS = AcceptanceBounds(
+    clock_uncertainty_ns=500_000_000,
+    acceptance_margin_ns=1_000_000_000,
+    gate_timeout_ns=2_000_000_000,
+)
+"""Synthetic service bounds: the record's 9 s horizon and 3 s recvWindow leave a 2.5 s cutoff."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +54,7 @@ def context_rig(tmp_path: Path, *, wrong_gate_hash: bool = False) -> Iterator[Co
         record = replace(
             original, gate_request_sha256="b" * 64 if wrong_gate_hash else original.request_hash
         )
-        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id)
+        source = StoreDispatchContexts(runtime.journal, boot_id=record.tx2_boot_id, bounds=BOUNDS)
         yield ContextRig(runtime, runtime.journal, clock, record, source)
     finally:
         runtime.close()
@@ -72,6 +80,10 @@ def test_actual_sent_context_is_bound_to_canonical_wire_without_any_write(tmp_pa
         assert result.client_id == wire.client_id
         assert result.envelope == wire.envelope
         assert result.gate_request_sha256 == current.record.request_hash
+        # The face's frame-write deadline is the dispatcher's send cutoff, not the last
+        # signing time (the gate may sign up to its timeout after the frame write).
+        cutoff, latest_sign = send_window(current.record, BOUNDS)
+        assert result.send_by_ns == cutoff == latest_sign - BOUNDS.gate_timeout_ns
         assert result.amendment is None
         assert current.runtime.outbox.read(after=0, limit=20) == events
         assert (
@@ -96,7 +108,7 @@ def test_missing_and_created_dispatch_never_become_sendable_context(tmp_path: Pa
         assert row.sent_utc_ns is None
 
 
-@pytest.mark.parametrize("fault", ["boot", "horizon", "signing"])
+@pytest.mark.parametrize("fault", ["boot", "horizon", "signing", "acceptance", "cutoff"])
 def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
     tmp_path: Path, fault: str
 ) -> None:
@@ -104,17 +116,42 @@ def test_old_boot_and_expired_horizon_refuse_committed_sent_data(
         current.journal.reserve(current.record)
         current.journal.mark_sent(current.record.key)
         if fault == "boot":
-            source = StoreDispatchContexts(current.journal, boot_id="next-boot")
+            source = StoreDispatchContexts(current.journal, boot_id="next-boot", bounds=BOUNDS)
         elif fault == "horizon":
             current.clock.advance_ns(current.record.horizon_local_ns)
             source = current.source
-        else:
+        elif fault == "signing":
             # Signed now, it could still be accepted after the stored horizon.
             window = current.record.recv_window_ms * 1_000_000
             current.clock.advance_ns(current.record.horizon_local_ns - window)
             source = current.source
+        elif fault == "acceptance":
+            # The dispatcher's own last signing time: horizon - recvWindow - clock
+            # uncertainty - acceptance margin.
+            _, latest_sign = send_window(current.record, BOUNDS)
+            current.clock.advance_ns(latest_sign)
+            source = current.source
+        else:
+            # The context already ends at the send cutoff (last signing time minus the gate
+            # timeout): a frame written after it could be signed after the covered time.
+            cutoff, _ = send_window(current.record, BOUNDS)
+            current.clock.advance_ns(cutoff)
+            source = current.source
         with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
             asyncio.run(source.context(current.record.key, deadline_ns=10_000_000_000))
+
+
+def test_context_is_served_up_to_one_nanosecond_before_the_send_cutoff(tmp_path: Path) -> None:
+    with context_rig(tmp_path) as current:
+        current.journal.reserve(current.record)
+        current.journal.mark_sent(current.record.key)
+        cutoff, _ = send_window(current.record, BOUNDS)
+        current.clock.advance_ns(cutoff - 1)
+        served = asyncio.run(
+            current.source.context(current.record.key, deadline_ns=cutoff + 1_000_000_000)
+        )
+        assert served is not None
+        assert served.send_by_ns == cutoff
 
 
 @pytest.mark.parametrize("deadline", [True, 0, -1])
@@ -199,7 +236,9 @@ def test_committed_data_survives_reopen_but_a_new_boot_cannot_reuse_old_tx2(tmp_
             later.open_writer(
                 core_database_settings(tmp_path, busy_timeout_ms=500), wait_for_dead_holder=True
             )
-            source = StoreDispatchContexts(later.journal, boot_id="new-native-owner-boot")
+            source = StoreDispatchContexts(
+                later.journal, boot_id="new-native-owner-boot", bounds=BOUNDS
+            )
             with pytest.raises(DispatchContextError, match="DISPATCH_CONTEXT_STALE_TX2"):
                 asyncio.run(source.context(current.record.key, deadline_ns=1_000_000_000))
             row = later.journal.owner.call(

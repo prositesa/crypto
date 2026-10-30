@@ -445,6 +445,33 @@ class DbJournal:
 
         return self._io(read)
 
+    def dispatch_state(self, key: DispatchKey) -> str | None:
+        """The committed dispatch row state of one key, or None when TX1 never committed it.
+
+        DATA for an idempotent caller only: an existing row of any state is never a reason
+        to build, store or hand a second request for the same key.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> str | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else row.state
+
+        return self._io(read)
+
+    def record(self, key: DispatchKey) -> DispatchRecord | None:
+        """The committed original DispatchRecord of one key, or None when TX1 never stored it.
+
+        DATA for the ExecEngine's restart scan only; never a right to build or send again.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> DispatchRecord | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else _record(row)
+
+        return self._io(read)
+
     def note_pending(
         self, writer: WriterConnection, key: DispatchKey, evidence: JournalEvidence
     ) -> bool:

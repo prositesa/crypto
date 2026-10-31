@@ -71,6 +71,10 @@ BY_KEY = (
 )
 PASSING = {"exit_status": 0, "outcomes": {"passed": 3}, "failures": [], "skips": {}}
 FULL = {**PASSING, "outcomes": {"passed": PASSED_FLOOR}}
+ROUTER_MARK = "LINUX_GATE_TARGET"  # the one marker of a router run (gate.ROUTER_TARGET_VARIABLE)
+LATENCY = (
+    "tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999"
+)
 
 
 def _pairs(args: Sequence[str]) -> set[tuple[str, str]]:
@@ -174,7 +178,7 @@ def test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv() ->
     for leg_name, extra in gate.LEG_ENVIRONMENTS.items():  # A and B differ as the Docker legs do
         environment = gate.child_environment(extra, paths=paths)
         assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp,
-                               **extra}, leg_name  # fmt: skip
+                               ROUTER_MARK: "trader-test", **extra}, leg_name  # fmt: skip
     assert "TMPDIR" not in gate.child_environment({})  # the Docker legs keep their own /tmp
 
 
@@ -785,7 +789,8 @@ def test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result(
     assert argv == gate.router_part_argv(RUN, key, job, "A")  # its UID broker, no jail
     assert argv[5:] == gate.router_child_argv(RUN, key, job, "A")
     paths = gate.router_paths(RUN, key, "A")
-    assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp}
+    assert environment == {"PATH": paths.path, "HOME": paths.home, "TMPDIR": paths.tmp,
+                           ROUTER_MARK: "trader-test"}  # fmt: skip
     assert cwd == runs / RUN / "A"
     assert len(keep) == 1  # the lock: the part's inner run holds it too
     part = runs / RUN / "A"
@@ -1399,6 +1404,57 @@ def test_both_complete_legs_on_the_router_are_green_only_on_aarch64(
     fake = _FakeRouter(_result(steps, machine="x86_64"))
     assert _main(["router-gate", "--label", LABEL], fake, monkeypatch) == EXIT_RED
     assert "it did not run on the router" in capsys.readouterr().out
+
+
+# --- the router-target-only acceptance (si-design PLAN 4.4) -------------------------------------
+def test_only_a_router_part_carries_the_one_exact_router_marker() -> None:
+    """readme-answers 2026-10-29 "Tests on the router itself, never emulated": every part of a
+    router run (both legs and the spot check) gives its children the marker with the exact value;
+    no Docker leg environment has it, and no other value counts."""
+    assert (gate.ROUTER_TARGET_VARIABLE, gate.ROUTER_TARGET_VALUE) == (ROUTER_MARK, "trader-test")
+    for part in gate.ROUTER_PARTS:
+        for extra in gate.LEG_ENVIRONMENTS.values():
+            environment = gate.child_environment(extra, paths=gate.router_paths(RUN, KEY, part))
+            assert environment[ROUTER_MARK] == "trader-test"
+            assert gate.on_router_target(environment)
+    for extra in gate.LEG_ENVIRONMENTS.values():
+        docker = gate.child_environment(extra)
+        assert ROUTER_MARK not in docker
+        assert not gate.on_router_target(docker)
+    assert gate.CONTAINER_PATHS.target == ""
+    for value in ("", "trader-vps", "trader-test ", "TRADER-TEST", "1", "true", "router"):
+        assert not gate.on_router_target({ROUTER_MARK: value})
+    assert not gate.on_router_target({})
+
+
+def test_a_router_run_allows_no_skip_not_even_the_router_only_latency_acceptance(
+    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The Docker gate's one approved skip (ROUTER_ONLY_REASON for ROUTER_ONLY_TESTS) is RED in a
+    router run: there the latency acceptance must run and pass (si-design PLAN 4.4)."""
+    assert dict(gate.ROUTER_ALLOWED_SKIPS) == {}
+    reason = gate.ROUTER_ONLY_REASON
+    skipped = {**PASSING, "outcomes": {"passed": 3, "skipped": 1}, "skips": {reason: 1},
+               "skip_ids": {reason: [LATENCY]}}  # fmt: skip
+    fake = _FakeRouter(_result(_leg("B", skipped)))
+    argv = ["router-pytest", "--leg", "B", "--label", LABEL, "--", LATENCY]
+    assert _main(argv, fake, monkeypatch) == EXIT_RED
+    output = capsys.readouterr().out
+    assert f"skip {reason!r} in leg B: 1 unapproved skips" in output
+    summary = json.loads((laptop / "summary.json").read_text("utf-8"))
+    assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": {}}
+    assert summary["verdict"] == "RED"
+    for leg in gate.LEGS:  # router-gate: both full legs, the same refusal
+        steps = {**_leg("A", FULL), **_leg("B", FULL)}
+        steps[f"pytest-{leg}"]["report"] = {**skipped, "outcomes": {"passed": PASSED_FLOOR,
+                                                                    "skipped": 1}}  # fmt: skip
+        assert gate.router_leg_findings(_result(steps)["steps"], gate.LEGS, floor=PASSED_FLOOR) == [
+            f"skip {reason!r} in leg {leg}: 1 unapproved skips"
+        ]
+    ran = {**PASSING, "outcomes": {"passed": 1}}  # the router runs and passes it: GREEN
+    fake = _FakeRouter(_result(_leg("B", ran)))
+    assert _main(argv, fake, monkeypatch) == EXIT_GREEN
+    assert fake.job["args"] == [LATENCY]
 
 
 # --- no emulated arm64 path remains -------------------------------------------------------------

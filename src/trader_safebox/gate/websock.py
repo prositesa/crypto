@@ -23,11 +23,15 @@ Binance pool is in its after-429 hold the user stream waits for its end (no list
 leaves during a hold, listenkey.py).
 
 Connections go to the allow-listed stream host on port 443 (or its loopback rehearsal origin,
-http.py ``Origins``), with the system trust store, hostname checks and no proxy.
+http.py ``Origins``), with the system trust store, hostname checks and no proxy. A session's TLS
+connection is used by one thread at a time (``SerialTls``): websockets' sync client reads it in a
+thread of its own while the session writes, and OpenSSL does not allow one SSL object to be used
+by two threads at once.
 """
 
 import json
 import logging
+import select
 import socket
 import ssl
 import threading
@@ -57,6 +61,9 @@ LOGON_TIMEOUT_S: Final = 10.0
 PING_S: Final = 20
 """The venue keepalive: a protocol ping every 20 s, and Bybit's and OKX's own ping frames."""
 RECV_POLL_S: Final = 0.5
+TLS_RETRY_S: Final = 0.05
+"""How long a write the TLS layer told to read waits before it tries again (the reading thread
+may have taken what it waited for)."""
 AUTH_EXPIRY_MS: Final = 10_000
 """Bybit's auth expires 10 s after it is made."""
 RECONNECT_S: Final = (1.0, 2.0, 5.0, 10.0, 30.0)
@@ -296,6 +303,95 @@ def _key_expired(text: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------
+# The TLS connection of a session
+# ---------------------------------------------------------------------------------------------
+
+
+class SerialTls:
+    """A session's TLS connection, used by one thread at a time.
+
+    websockets' sync client reads its socket in a thread of its own while the session's thread
+    and the WebSocket keepalive write to it. On a plain ``ssl.SSLSocket`` both run OpenSSL on the
+    same SSL object at once, which OpenSSL does not allow: a TLS 1.3 NewSessionTicket, which a
+    venue sends right after the handshake, read while the opening request was being written lost
+    that request (the opening handshake waited out OPEN_TIMEOUT_S: 57 of 3,000 loopback
+    handshakes) or crashed the process (SIGSEGV). Here the socket is non-blocking, every call on
+    the SSL object runs under one lock, and a thread waits for the socket with the lock released.
+    Only what websockets' sync connection calls is offered; ``settimeout`` bounds each wait as a
+    socket timeout bounds each blocking call."""
+
+    def __init__(self, tls: ssl.SSLSocket) -> None:
+        tls.settimeout(0.0)  # non-blocking
+        self._tls = tls
+        self._lock = threading.Lock()
+        self._timeout: float | None = None
+
+    def settimeout(self, timeout: float | None) -> None:
+        self._timeout = timeout
+
+    def getsockname(self) -> object:
+        return self._tls.getsockname()
+
+    def getpeername(self) -> object:
+        return self._tls.getpeername()
+
+    def recv(self, size: int) -> bytes:
+        while True:
+            with self._lock:
+                try:
+                    return self._tls.recv(size)
+                except ssl.SSLWantWriteError:
+                    writable = True
+                except (ssl.SSLWantReadError, BlockingIOError):
+                    writable = False
+            if not self._wait(writable=writable, timeout=self._timeout):
+                raise TimeoutError("timed out")
+
+    def sendall(self, data: bytes) -> None:
+        view = memoryview(data)
+        while view:
+            with self._lock:
+                try:
+                    view = view[self._tls.send(view) :]
+                    continue
+                except (ssl.SSLWantWriteError, BlockingIOError):
+                    writable = True
+                except ssl.SSLWantReadError:
+                    writable = False
+            if writable and not self._wait(writable=True, timeout=self._timeout):
+                raise TimeoutError("timed out")
+            if not writable:
+                self._wait(writable=False, timeout=TLS_RETRY_S)
+
+    def shutdown(self, how: int) -> None:
+        with self._lock:
+            self._tls.shutdown(how)
+
+    def close(self) -> None:
+        with self._lock:
+            self._tls.close()
+
+    def _wait(self, *, writable: bool, timeout: float | None) -> bool:
+        """Wait, with the lock released, until the socket can be written (or read) or
+        ``timeout`` (None: no limit) has passed; True when it can."""
+        poller = select.poll()
+        poller.register(self._tls, select.POLLOUT if writable else select.POLLIN)
+        return bool(poller.poll(None if timeout is None else timeout * _MS_PER_S))
+
+
+class _SerialTlsContext:
+    """What websockets' sync client calls its ``ssl`` argument with, ``wrap_socket`` only: the
+    TLS handshake with the session's own context (its trust store and hostname check), within the
+    opening deadline websockets set on the socket, and the connection as ``SerialTls``."""
+
+    def __init__(self, context: ssl.SSLContext) -> None:
+        self._context = context
+
+    def wrap_socket(self, sock: socket.socket, server_hostname: str) -> SerialTls:
+        return SerialTls(self._context.wrap_socket(sock, server_hostname=server_hostname))
+
+
+# ---------------------------------------------------------------------------------------------
 # Sessions
 # ---------------------------------------------------------------------------------------------
 
@@ -426,7 +522,7 @@ class PrivateSession:
             return connect(
                 f"wss://{host}{path}",
                 sock=raw,
-                ssl=self._context,
+                ssl=cast("ssl.SSLContext", _SerialTlsContext(self._context)),
                 server_hostname=host,
                 proxy=None,
                 compression=None,

@@ -17,9 +17,10 @@ import pytest
 
 from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
-from tests.unit.brain.test_budget import P, enabled
+from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_cycle import activate_probe, policy
-from tests.unit.brain.test_runtime import Channel, activation, answer, connect, owner, probe
+from tests.unit.brain.test_runtime import Channel, answer, owner, probe
+from tests.unit.service import brain_status_fixture as status_data
 from trader.agent.brain.budget import BudgetRefusedError
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy
 from trader.agent.brain.journal import BrainJournal
@@ -104,41 +105,46 @@ class Rig:
     engine: BrainCycleEngine
     policies: list[CyclePolicy]
     builds: list[int]
+    account: str
 
 
 @asynccontextmanager
 async def rig(tmp_path: Path, mode: str) -> AsyncIterator[Rig]:
     clock = ManualClock(old.AT_NS)
-    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
-        enabled(journal, clock)
-        activation(journal, clock)
+    directory = tmp_path / "journal"
+    directory.mkdir(mode=0o700)
+    with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
         runtime = owner(journal, clock, charter=True)
-        channel = Channel(journal)
-        session = connect(runtime, channel)
-        await activate_probe(runtime, channel, session, clock)
-        pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
-        preparer = Preparer(mode)
-        policies, builds = [policy()], []
+        with pytest.MonkeyPatch.context() as patch:
+            root = status_data.provision_owned_status_files(tmp_path, patch)
+            async with status_data.owned_runtime(runtime, root, tmp_path) as owner_data:
+                channel = Channel(journal)
+                connected = await owner_data.connect(channel)
+                session = connected.session
+                await activate_probe(runtime, channel, session, clock, completed=connected)
+                pack = packs.evidence_pack(as_of_ms=packs.AS_OF_MS + 20_000)
+                preparer = Preparer(mode)
+                policies, builds = [policy()], []
 
-        def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
-            builds.append(cut)
-            return PackBuild(pack, ())
+                def build(cut: int, _symbols: tuple[str, ...]) -> PackBuild:
+                    builds.append(cut)
+                    return PackBuild(pack, ())
 
-        engine = BrainCycleEngine(
-            runtime,
-            clock,
-            build_pack=build,
-            exchange_ms=lambda: pack.as_of_exch_ms,
-            policy=lambda: policies[0],
-            prepare=preparer,
-        )
-        try:
-            yield Rig(
-                clock, journal, runtime, channel, session, pack, preparer, engine, policies, builds
-            )
-        finally:
-            await engine.close()
-            await runtime.close()
+                engine = BrainCycleEngine(
+                    runtime,
+                    clock,
+                    build_pack=build,
+                    exchange_ms=lambda: pack.as_of_exch_ms,
+                    policy=lambda: policies[0],
+                    prepare=preparer,
+                )
+                try:
+                    yield Rig(
+                        clock, journal, runtime, channel, session, pack, preparer, engine, policies, builds, connected.account
+                    )
+                finally:
+                    await engine.close()
+                    await runtime.close()
 
 
 def reply(r: Rig, frame: LinkFrame, raw: str, *, quota: bool = False) -> None:
@@ -156,6 +162,7 @@ def reply(r: Rig, frame: LinkFrame, raw: str, *, quota: bool = False) -> None:
     result = answer(
         r.clock,
         job,
+        account_id=job.request.account_id,
         output_json=None if quota else raw,
         output_sha256=None if quota else hashlib.sha256(raw.encode()).hexdigest(),
         outcome=CallOutcome.ABSTAIN if quota else CallOutcome.OK,
@@ -391,7 +398,7 @@ def test_proven_invalid_repair_preserves_real_caps_gap_slot_quota_and_clock(
                 )
                 r.runtime.budget.configure(replace(r.runtime.settings, budgets=(limits,)))
             elif guard in {"slot", "quota"}:
-                pending = r.runtime.submit(probe(r.clock, 1))
+                pending = r.runtime.submit(probe(r.clock, 1, account=r.account))
                 frame = await asyncio.wait_for(r.channel.sent.get(), 1)
                 if guard == "quota":
                     reply(r, frame, "", quota=True)

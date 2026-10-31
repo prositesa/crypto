@@ -315,3 +315,20 @@ async def owned_runtime(
                 await runtime.close()
         finally:
             files.close()
+
+
+def provision_owned_status_files(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Explicit opt-in DATA setup; the existing pytest fixture/defaults stay exact.
+
+    Caller keeps this context root, settings and journal in separate siblings.
+    Native UID/GID/stat/fsync are measured; this is not Core1001/Root/CLI proof.
+    """
+    root = tmp_path / "owned-status-context-DATA"
+    root.mkdir(mode=0o755)
+    root.chmod(0o755)
+    for category in ("calls", "login", "status"):
+        (root / category).mkdir(mode=0o755)
+        (root / category).chmod(0o755)
+    monkeypatch.setattr(context, "_CORE_UID", os.geteuid())
+    monkeypatch.setattr(context, "_Directories", lambda category: _DirectoriesData(root / category))
+    return root

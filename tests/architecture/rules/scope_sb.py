@@ -712,6 +712,27 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.4 rule 5 (ii) listen after protect; SI6",
         "Binance algo order-status GET of an unresolved journal row's client id; never a write.",
     ),
+    Grant(
+        "src/trader_safebox/mail/smtp.py",
+        "SCOPE-NET",
+        "imports smtplib",
+        SB_PLAN + " SI7 mail; 4.17 mail_identity; P17 FN12 STARTTLS",
+        "Submission on 587 to mail_identity's host only, STARTTLS before AUTH, no fallback.",
+    ),
+    Grant(
+        "src/trader_safebox/mail/smtp.py",
+        "SCOPE-NET",
+        "imports ssl",
+        SB_PLAN + " SI7 mail; 4.17 mail_identity; P17 FN12 STARTTLS",
+        "A verifying TLS 1.2+ context with the host name checked; no unverified context.",
+    ),
+    Grant(
+        "src/trader_safebox/mail/templates.py",
+        "SCOPE-URL",
+        "literal 'https://172\\\\.31\\\\.2\\\\.2:844/[a-z/]{0,32}'",
+        SB_PLAN + " SI7 mail; C13 the safe-box page on 844; 4.17 sanitizer",
+        "A pattern that matches the safe-box page link in a mail; nothing is opened here.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 

@@ -2736,6 +2736,114 @@ PHASE_5_STREAM_KEYS: Final[tuple[AnyKey, ...]] = (
     ),
 )
 
+# --- Phase 5 E13 reconciliation (class H, AI reach NEVER; P5 PLAN E13 "Keys", section 13) ------
+_E13: Final = "P5 E13"
+
+
+def _recon_int(name: str, default: int, why: str, *, ge: int = 1) -> Key[int]:
+    return int_key(name, default=default, ge=ge, source=f"{why}; {_E13} (proposed default)")
+
+
+def _recon_fraction(name: str, default: str, why: str) -> Key[Decimal]:
+    return decimal_key(
+        name,
+        default=Decimal(default),
+        ge=_ZERO,
+        le=_ONE,
+        source=f"{why}; {_E13} (proposed default)",
+    )
+
+
+RECON_MAX_RESOLVE_S: Final[Key[int]] = _recon_int(
+    "recon.max_resolve_s", 120, "PLAN 7.2 L-B: unresolved this long, the venue HALTS"
+)
+RECON_STABLE_READS_REQUIRED: Final[Key[int]] = _recon_int(
+    "recon.stable_reads_required", 2, "PLAN 7.3: agreeing reads that release a freeze"
+)
+RECON_FLAT_READS: Final[Key[int]] = _recon_int(
+    "recon.flat_reads", 2, "PLAN 7.7: flat reads before leftover protection is cancelled"
+)
+RECON_ABSENT_QUARANTINE_S: Final[Key[int]] = _recon_int(
+    "recon.absent.quarantine_s", 60, "N8, Q01: an ABSENT entry holds its symbol this long"
+)
+RECON_ABSENT_RECHECK_S: Final[Key[int]] = _recon_int(
+    "recon.absent.recheck_s", 10, "PLAN 7.2 L-I: the quarantine recheck period"
+)
+RECON_PERIODIC_FULL_S: Final[Key[int]] = _recon_int(
+    "recon.periodic_full_s", 900, "PLAN 7.2 L-E: the periodic FULL run"
+)
+RECON_POLL_S_POSITIONS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.positions", 30, "PLAN 7.2 L-D: positions light poll"
+)
+RECON_POLL_S_WORKING_ORDERS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.working_orders", 30, "PLAN 7.2 L-D: working orders light poll"
+)
+RECON_POLL_S_ALGO_ORDERS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.algo_orders", 30, "PLAN 7.2 L-D: algo orders light poll"
+)
+RECON_POLL_S_BALANCE: Final[Key[int]] = _recon_int(
+    "recon.poll_s.balance", 60, "PLAN 7.2 L-D: balance light poll"
+)
+RECON_POLL_S_SYMBOL_CONFIG: Final[Key[int]] = _recon_int(
+    "recon.poll_s.symbol_config", 600, "PLAN 7.2 L-D: symbolConfig poll"
+)
+RECON_POLL_S_MODE_FLAGS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.mode_flags", 900, "PLAN 7.2 L-D: account mode flags poll"
+)
+RECON_POLL_S_API_TRADING_STATUS: Final[Key[int]] = _recon_int(
+    "recon.poll_s.api_trading_status", 300, "PLAN 7.2 L-D: apiTradingStatus poll"
+)
+RECON_NET_RECOVER_HOLD_S: Final[Key[int]] = _recon_int(
+    "recon.net.recover_hold_s", 30, "PLAN 7.2 L-F, M66: hold after a gap or outage"
+)
+RECON_TOL_QTY_STEPS: Final[Key[int]] = _recon_int(
+    "recon.tol.qty_steps", 0, "PLAN 7.5 D2: position tolerance in steps", ge=0
+)
+RECON_TOL_PRICE_TICKS: Final[Key[int]] = _recon_int(
+    "recon.tol.price_ticks", 1, "PLAN 7.5: price tolerance in ticks", ge=0
+)
+RECON_TOL_BALANCE_FRACTION: Final[Key[Decimal]] = _recon_fraction(
+    "recon.tol.balance_fraction", "0.0005", "PLAN 7.5 D5: of equity"
+)
+RECON_TOL_BALANCE_MIN_UNITS: Final[Key[Decimal]] = decimal_key(
+    "recon.tol.balance_min_units",
+    default=Decimal("0.01"),
+    ge=_ZERO,
+    source=f"PLAN 7.5 D5: the balance tolerance floor in units; {_E13} (proposed default)",
+)
+RECON_TOL_LIQ_PRICE_FRACTION: Final[Key[Decimal]] = _recon_fraction(
+    "recon.tol.liq_price_fraction", "0.005", "PLAN 7.5 D4: liquidation price"
+)
+RECON_UNFILTERED_READS_ABOVE_SYMBOLS: Final[Key[int]] = _recon_int(
+    "recon.unfiltered_reads_above_symbols",
+    8,
+    "PLAN E13: beyond this many held symbols one unfiltered read (weight 40) is cheaper",
+)
+PHASE_5_RECON_KEYS: Final[tuple[AnyKey, ...]] = (
+    RECON_MAX_RESOLVE_S,
+    RECON_STABLE_READS_REQUIRED,
+    RECON_FLAT_READS,
+    RECON_ABSENT_QUARANTINE_S,
+    RECON_ABSENT_RECHECK_S,
+    RECON_PERIODIC_FULL_S,
+    RECON_POLL_S_POSITIONS,
+    RECON_POLL_S_WORKING_ORDERS,
+    RECON_POLL_S_ALGO_ORDERS,
+    RECON_POLL_S_BALANCE,
+    RECON_POLL_S_SYMBOL_CONFIG,
+    RECON_POLL_S_MODE_FLAGS,
+    RECON_POLL_S_API_TRADING_STATUS,
+    RECON_NET_RECOVER_HOLD_S,
+    RECON_TOL_QTY_STEPS,
+    RECON_TOL_PRICE_TICKS,
+    RECON_TOL_BALANCE_FRACTION,
+    RECON_TOL_BALANCE_MIN_UNITS,
+    RECON_TOL_LIQ_PRICE_FRACTION,
+    RECON_UNFILTERED_READS_ABOVE_SYMBOLS,
+)
+"""The class H keys of P5 E13 (recon.account_max_age_ms and recon.poll_s.coinm_algo were
+registered earlier; recon.poll_s.api_permissions and exec.perm.* stay deferred)."""
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2748,6 +2856,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_5_PROTECTION_KEYS,
     *PHASE_5_TOOL_KEYS,
     *PHASE_5_STREAM_KEYS,
+    *PHASE_5_RECON_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

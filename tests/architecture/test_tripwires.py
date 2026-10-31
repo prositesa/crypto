@@ -226,6 +226,7 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
     ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
     ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+    ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
     ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -574,7 +575,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 59
+    assert len(PHASE_5_GRANTS) == 60
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -668,6 +669,7 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/execution/engine.py", "SCOPE-LATER", "class ExecEngine"),
         ("src/trader/execution/guard.py", "SCOPE-LATER", "class Guard"),
         ("src/trader/execution/oms.py", "SCOPE-LATER", "class OMS"),
+        ("src/trader/recon/recon.py", "SCOPE-LATER", "class Recon"),
         ("src/trader_domain/binance_write.py", "SCOPE-STREAM", "literal 'newOrderRespType'"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
         ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
@@ -2030,7 +2032,7 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 8
+    assert len(grants) == 9
     for name, owned in (
         ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Bus", "src/trader/bus/outbox.py"),
@@ -2040,6 +2042,7 @@ def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> N
         ("Guard", "src/trader/execution/guard.py"),
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
+        ("Recon", "src/trader/recon/recon.py"),
     ):
         fixture = ast.parse(f"class {name}: pass")
         own = scan_scope_law(fixture, owned)

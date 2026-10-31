@@ -12,6 +12,7 @@ import threading
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from typing import cast
 
 import pytest
 from hypothesis import given
@@ -20,8 +21,10 @@ from hypothesis import strategies as st
 from tests.safebox.gate.fakes import Events
 from tests.safebox.gate.loopback import (
     CLOCK,
+    CONN_COUNT_ERROR,
     KRAKEN_CHALLENGE,
     LOOPBACK,
+    SUBSCRIBE_REFUSED,
     Certs,
     DocFakeBinance,
     HttpsFake,
@@ -43,12 +46,17 @@ from trader_safebox.gate.relay import Relay, Subscription
 from trader_safebox.gate.senders import read_pool
 from trader_safebox.gate.websock import (
     BYBIT_TOPICS,
+    HEALTHY_S,
     KRAKEN_FEEDS,
+    OKX_BUSINESS,
+    OKX_SWAP,
     STREAMS,
+    Liveness,
     PrivateSession,
     SessionError,
     Streams,
     StreamSpec,
+    business_subscribe_frames,
     bybit_auth,
     kraken_challenge,
     kraken_subscribe,
@@ -127,6 +135,7 @@ def session(  # noqa: PLR0913 - the seams of one session
     listen: ListenKeys | None = None,
     clock: VenueClock | None = None,
     ping_s: float = 20,
+    liveness: Liveness | None = None,
 ) -> PrivateSession:
     return PrivateSession(
         spec,
@@ -138,6 +147,7 @@ def session(  # noqa: PLR0913 - the seams of one session
         clock=clock or CLOCK,
         listen_keys=listen,
         ping_s=ping_s,
+        liveness=liveness,
     )
 
 
@@ -421,6 +431,8 @@ def test_kraken_answers_its_challenge_and_subscribes_every_feed(certs: Certs, re
     stop, thread = running(session(certs, SPEC[Venue.KRAKEN], ws, relay))
     try:
         assert ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))  # live: every feed acknowledged
+        collected.items.clear()
         ws.push(json.dumps({"feed": "notifications_auth", "notifications": [{"note": signed}]}))
         event = '{"feed":"fills","fills":[]}'
         ws.push(event)
@@ -521,6 +533,8 @@ def test_listen_key_expired_is_never_relayed_and_ends_the_session(
     stop, thread = running(binance.session(certs, relay))
     try:
         assert binance.ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))  # live: the stream is open
+        collected.items.clear()
         (value,) = binance.venue.listenkeys
         binance.ws.push(json.dumps({"e": "ACCOUNT_UPDATE", "note": value}))
         event = '{"e":"ORDER_TRADE_UPDATE","o":{"c":"x"}}'
@@ -634,3 +648,256 @@ def test_a_refused_okx_login_ends_the_session_before_any_subscribe(
         assert [json.loads(frame)["op"] for frame in ws.received] == ["login"]
     finally:
         ws.stop()
+
+
+# --- MV19: the OKX business session (orders-algo) ------------------------------------------------
+
+
+def test_each_okx_session_may_send_only_its_own_fixed_channel_list() -> None:
+    (business,) = business_subscribe_frames()
+    (private,) = subscribe_frames(Venue.OKX)
+    assert json.loads(business)["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    assert [arg["channel"] for arg in json.loads(private)["args"]] == [
+        "orders", "positions", "balance_and_position", "account",
+    ]  # fmt: skip
+    assert outbound_allowed(Venue.OKX, business, segment=OKX_BUSINESS)
+    assert not outbound_allowed(Venue.OKX, business)
+    assert not outbound_allowed(Venue.OKX, private, segment=OKX_BUSINESS)
+    assert outbound_allowed(Venue.OKX, okx_login(okx_key(), timestamp_s=1), segment=OKX_BUSINESS)
+    assert outbound_allowed(Venue.OKX, "ping", segment=OKX_BUSINESS)
+    for operation in ORDER_OPS:
+        refused = json.dumps({"op": operation, "args": []})
+        assert not outbound_allowed(Venue.OKX, refused, segment=OKX_BUSINESS)
+    okx = [(spec.segment, spec.host, spec.path) for spec in STREAMS if spec.venue is Venue.OKX]
+    assert okx == [
+        ("OKX_SWAP", "ws.okx.com", "/ws/v5/private"),
+        (OKX_BUSINESS, "ws.okx.com", "/ws/v5/business"),
+    ]
+
+
+def test_m19_3_the_okx_business_session_logs_in_then_subscribes_orders_algo(
+    certs: Certs, relay: Relay
+) -> None:
+    """M19-3: without the business login no algo update arrives; sbox logs in on the business
+    session as on the private one, subscribes orders-algo and relays it on the OKX subscription."""
+    spec = next(spec for spec in STREAMS if spec.segment == OKX_BUSINESS)
+    ws = WsFake(certs, Venue.OKX)
+    collected = Collected(relay.attach(Venue.OKX))
+    stop, thread = running(session(certs, spec, ws, relay, ping_s=0.2))
+    try:
+        assert ws.subscribed.wait(10)
+        event = '{"arg":{"channel":"orders-algo","instType":"SWAP"},"data":[]}'
+        ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert wait_until(lambda: "ping" in ws.received)
+    finally:
+        stop.set()
+        thread.join(10)
+        ws.stop()
+    assert ws.paths == ["/ws/v5/business"]
+    assert [json.loads(frame)["op"] for frame in ws.received[:2]] == ["login", "subscribe"]
+    assert json.loads(ws.received[1])["args"] == [{"channel": "orders-algo", "instType": "SWAP"}]
+    assert all(outbound_allowed(Venue.OKX, frame, segment=OKX_BUSINESS) for frame in ws.received)
+    assert collected.has(None)  # its end is a gap of the venue (core runs FULL again)
+
+
+# --- MV19 review: subscribe answers, refusals, and the gap when the stream is live again ---------
+
+
+def spec_of(segment: str) -> StreamSpec:
+    return next(spec for spec in STREAMS if spec.segment == segment)
+
+
+def ends_by_itself(target: PrivateSession) -> bool:
+    """Runs ``target`` with no stop; True when it returned on its own within 10 s."""
+    stop, thread = running(target)
+    thread.join(10)
+    ended = not thread.is_alive()
+    stop.set()
+    thread.join(10)
+    return ended
+
+
+def test_the_stream_is_live_again_after_the_subscribe_answer_and_says_so_with_a_gap(
+    certs: Certs, relay: Relay, bybit_ws: WsFake
+) -> None:
+    """L-F: core's FULL run must start with the stream buffering, so the relay gets a gap once
+    the venue acknowledged the subscribe (and before any frame of the session); the answer itself
+    is sbox's and never relayed."""
+    collected = Collected(relay.attach(Venue.BYBIT))
+    stop, thread = running(session(certs, SPEC[Venue.BYBIT], bybit_ws, relay))
+    try:
+        assert bybit_ws.subscribed.wait(10)
+        event = '{"topic":"order","data":[]}'
+        bybit_ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert collected.items == [None, event]
+    finally:
+        stop.set()
+        thread.join(10)
+    assert collected.has(None)
+    assert collected.items == [None, event, None]
+
+
+@pytest.mark.parametrize(
+    ("segment", "logon"),
+    [("BYBIT_LINEAR", "auth"), (OKX_SWAP, "login"), (OKX_BUSINESS, "login")],
+)
+def test_a_refused_subscribe_ends_the_session_and_it_is_never_live(
+    certs: Certs, relay: Relay, segment: str, logon: str
+) -> None:
+    """A refused subscribe (Bybit success false, OKX error event; the business session too) ends
+    the session: one gap, nothing relayed, and the next session subscribes again; never a
+    session that runs on with no subscription while the venue looks live."""
+    spec = spec_of(segment)
+    ws = WsFake(certs, spec.venue, refuse=SUBSCRIBE_REFUSED)
+    collected = Collected(relay.attach(spec.venue))
+    try:
+        assert ends_by_itself(session(certs, spec, ws, relay))
+        assert wait_until(ws.closed.is_set)
+    finally:
+        ws.stop()
+    assert collected.has(None)
+    assert collected.items == [None]
+    assert [json.loads(frame)["op"] for frame in ws.received] == [logon, "subscribe"]
+
+
+@pytest.mark.parametrize("segment", [OKX_SWAP, OKX_BUSINESS])
+def test_an_okx_connection_count_error_after_the_acknowledgement_ends_the_session(
+    certs: Certs, relay: Relay, segment: str
+) -> None:
+    """OKX's 30-connections-per-channel limit: the usual acknowledgement, then
+    channel-conn-count-error (the subscription is terminated). sbox ends the session; the error
+    is not relayed, the venue gets its gap."""
+    ws = WsFake(certs, Venue.OKX, refuse=CONN_COUNT_ERROR)
+    collected = Collected(relay.attach(Venue.OKX))
+    try:
+        assert ends_by_itself(session(certs, spec_of(segment), ws, relay))
+    finally:
+        ws.stop()
+    assert collected.has(None)
+    assert collected.items
+    assert all(item is None for item in collected.items)
+
+
+@pytest.mark.parametrize(
+    ("segment", "refusal"),
+    [
+        ("BYBIT_LINEAR", '{"success":false,"ret_msg":"x","op":"subscribe","conn_id":"c1"}'),
+        (OKX_SWAP, '{"event":"error","code":"60018","msg":"x","connId":"c1"}'),
+        (OKX_BUSINESS, '{"event":"channel-conn-count-error","channel":"orders-algo"}'),
+    ],
+)
+def test_a_refusal_after_the_session_is_live_ends_it(
+    certs: Certs, relay: Relay, segment: str, refusal: str
+) -> None:
+    spec = spec_of(segment)
+    ws = WsFake(certs, spec.venue)
+    collected = Collected(relay.attach(spec.venue))
+    stop, thread = running(session(certs, spec, ws, relay))
+    try:
+        assert ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))  # live
+        ws.push(refusal)
+        thread.join(10)
+        assert not thread.is_alive()
+    finally:
+        stop.set()
+        thread.join(10)
+        ws.stop()
+    assert collected.has(None)
+    assert refusal not in collected.items
+
+
+def test_the_okx_stream_is_live_again_only_when_both_of_its_sessions_are(
+    certs: Certs, relay: Relay
+) -> None:
+    """The private and the business session feed one core stream: its gap (core's FULL run)
+    follows only when both are subscribed, so algo updates are buffered before the REST reads."""
+    private, business = spec_of(OKX_SWAP), spec_of(OKX_BUSINESS)
+    liveness = Liveness((private, business))
+    private_ws, business_ws = WsFake(certs, Venue.OKX), WsFake(certs, Venue.OKX)
+    collected = Collected(relay.attach(Venue.OKX))
+    first = session(certs, private, private_ws, relay, liveness=liveness)
+    second = session(certs, business, business_ws, relay, liveness=liveness)
+    stop_first, thread_first = running(first)
+    stop_second: threading.Event | None = None
+    thread_second: threading.Thread | None = None
+    try:
+        assert private_ws.subscribed.wait(10)
+        event = '{"arg":{"channel":"orders","instType":"SWAP"},"data":[]}'
+        private_ws.push(event)
+        assert wait_until(lambda: collected.has(event))
+        assert collected.items == [event]  # the private half alone: not live yet, no gap
+        stop_second, thread_second = running(second)
+        assert business_ws.subscribed.wait(10)
+        assert wait_until(lambda: collected.has(None))
+        assert collected.items == [event, None]  # both subscribed: the stream is live again
+    finally:
+        for stop, thread in ((stop_first, thread_first), (stop_second, thread_second)):
+            if stop is not None and thread is not None:
+                stop.set()
+                thread.join(10)
+        private_ws.stop()
+        business_ws.stop()
+
+
+def test_liveness_waits_for_every_session_of_one_core_stream() -> None:
+    specs = {spec.segment: spec for spec in STREAMS}
+    live = Liveness(STREAMS)
+    assert not live.up(specs[OKX_BUSINESS])
+    assert live.up(specs[OKX_SWAP])
+    live.down(specs[OKX_BUSINESS])
+    assert not live.up(specs[OKX_SWAP])
+    assert live.up(specs[OKX_BUSINESS])
+    assert live.up(specs["USD_M"])  # each Binance segment is its own core stream
+    assert live.up(specs["BYBIT_LINEAR"])
+
+
+class ScriptedSession:
+    """A session whose runs end at once, healthy or not as scripted (then never healthy)."""
+
+    def __init__(self, healthy: list[bool]) -> None:
+        self.healthy = healthy
+        self.runs = 0
+
+    def run(self, _stop: threading.Event) -> bool:
+        self.runs += 1
+        return self.runs <= len(self.healthy) and self.healthy[self.runs - 1]
+
+    def hold_s(self) -> float:
+        return 0.0
+
+
+def test_a_healthy_session_starts_the_reconnect_pauses_over() -> None:
+    """Five ends used to leave every later reconnect at 30 s; a session that ran healthily makes
+    the next pause the first again."""
+    scripted = ScriptedSession([False, True, False])
+    streams = Streams([cast("PrivateSession", scripted)], pauses_s=(0.0, 30.0))
+    streams.start()
+    try:
+        assert wait_until(lambda: scripted.runs >= 3, timeout_s=5)
+        pause(0.3)
+        assert scripted.runs == 3  # the third run was not healthy: the second pause (30 s)
+    finally:
+        streams.stop(join_s=1)
+
+
+@pytest.mark.parametrize(("lived_s", "healthy"), [(HEALTHY_S, True), (HEALTHY_S - 1, False)])
+def test_a_session_ran_healthily_only_when_live_for_healthy_s(
+    certs: Certs, relay: Relay, bybit_ws: WsFake, lived_s: float, healthy: bool
+) -> None:
+    clock = VenueClock(utc_ns=FB_UTC_NS)
+    collected = Collected(relay.attach(Venue.BYBIT))
+    target = session(certs, SPEC[Venue.BYBIT], bybit_ws, relay, clock=clock)
+    results: list[bool] = []
+    stop = threading.Event()
+    thread = threading.Thread(target=lambda: results.append(target.run(stop)), daemon=True)
+    thread.start()
+    try:
+        assert wait_until(lambda: collected.has(None))  # live
+        clock.advance(int(lived_s * S_NS))
+    finally:
+        stop.set()
+        thread.join(10)
+    assert results == [healthy]

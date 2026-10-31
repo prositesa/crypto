@@ -1,0 +1,112 @@
+implicit-namespace-package: File `tests\unit\deploy\test_brain_terminal_control.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> tests\unit\deploy\test_brain_terminal_control.py:1:1
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_brain_terminal_control.py:3:1
+   |
+ 1 |   """Actual Linux AF_UNIX transport only; frames DATA, no Root/auth/custody proof."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import array
+ 6 | | import errno
+ 7 | | import os
+ 8 | | import socket
+ 9 | | import struct
+10 | | import sys
+11 | | from collections.abc import Iterator
+12 | | from pathlib import Path
+13 | |
+14 | | import pytest
+15 | |
+16 | | from deploy.router import brain_spawn_helper as helper
+   | |______________________________________________________^
+help: Organize imports
+   |
+14 | import pytest
+   -
+15 | from deploy.router import brain_spawn_helper as helper
+   |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tests\unit\deploy\test_brain_terminal_control.py:11:29
+   |
+ 9 | import struct
+10 | import sys
+11 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+12 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead
+  --> tests\unit\deploy\test_brain_terminal_control.py:49:13
+   |
+47 |             os.fstat(descriptor)
+48 |         except OSError as error:
+49 |             assert error.errno == errno.EBADF
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |             vanished += 1
+51 |         else:
+   |
+
+invalid-function-name: Function name `test_actual_unread_cancel_close_causes_reset_after_terminal_DATA` should be lowercase
+  --> tests\unit\deploy\test_brain_terminal_control.py:57:5
+   |
+57 | def test_actual_unread_cancel_close_causes_reset_after_terminal_DATA(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+58 |     streams: tuple[socket.socket, socket.socket],
+59 | ) -> None:
+   |
+
+invalid-function-name: Function name `test_actual_queued_control_then_terminal_and_genuine_EOF` should be lowercase
+  --> tests\unit\deploy\test_brain_terminal_control.py:71:5
+   |
+69 | @pytest.mark.parametrize("control", [b"", b"C"])
+70 | @pytest.mark.parametrize("terminal_type", ["fixture-terminal-DATA", "fixture-refusal-DATA"])
+71 | def test_actual_queued_control_then_terminal_and_genuine_EOF(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+72 |     streams: tuple[socket.socket, socket.socket],
+73 |     control: bytes,
+   |
+
+invalid-function-name: Function name `test_actual_peer_EOF_before_terminal_is_valid` should be lowercase
+  --> tests\unit\deploy\test_brain_terminal_control.py:88:5
+   |
+88 | def test_actual_peer_EOF_before_terminal_is_valid(
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+89 |     streams: tuple[socket.socket, socket.socket],
+90 | ) -> None:
+   |
+
+invalid-function-name: Function name `test_actual_queued_invalid_data_survives_READ_seal_and_is_refused` should be lowercase
+   --> tests\unit\deploy\test_brain_terminal_control.py:101:5
+    |
+100 | @pytest.mark.parametrize("control", [b"X", b"CC", b"CX", b"XC", b"C" * 1024])
+101 | def test_actual_queued_invalid_data_survives_READ_seal_and_is_refused(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+102 |     streams: tuple[socket.socket, socket.socket],
+103 |     control: bytes,
+    |
+
+invalid-function-name: Function name `test_actual_ancillary_rights_or_truncation_are_refused_without_FD_leak` should be lowercase
+   --> tests\unit\deploy\test_brain_terminal_control.py:128:5
+    |
+127 | @pytest.mark.parametrize("rights_count", [1, 20])
+128 | def test_actual_ancillary_rights_or_truncation_are_refused_without_FD_leak(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+129 |     streams: tuple[socket.socket, socket.socket],
+130 |     rights_count: int,
+    |
+
+invalid-function-name: Function name `test_actual_late_write_after_READ_seal_is_rejected_not_swallowed` should be lowercase
+   --> tests\unit\deploy\test_brain_terminal_control.py:146:5
+    |
+146 | def test_actual_late_write_after_READ_seal_is_rejected_not_swallowed(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 |     streams: tuple[socket.socket, socket.socket],
+148 | ) -> None:
+    |
+
+Found 10 errors.
+[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

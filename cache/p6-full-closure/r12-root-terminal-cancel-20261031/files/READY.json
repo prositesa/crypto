@@ -1,0 +1,55 @@
+{
+  "format": "p6.root-completed-control-cache-source-ready.v1",
+  "state": "READY_STATIC_NATIVE_UNRUN",
+  "native_executed": false,
+  "phase_ready": false,
+  "claim_sha256": "85bc59d6cdbdc340f5a7c9ab14a9445ac6720927300ac8091513e4b8a013e2d4",
+  "source_before": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+  "source_after": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "new_test_sha256": "b6da71b6f93e764af0ff9eac8b1d3bbd46d77f91ad0c70a80c2b724941e889e0",
+  "scope": "Producer-only bounded accepted completed-control input validation before receipt; no client/Runtime/policy/postfence/UID/cap/budget/wire expansion.",
+  "behavior": [
+    "READ direction only sealed before queued accepted-byte validation; WRITE remains untouched until validation finishes",
+    "At most one remaining C or empty input; max2 nonblocking recvmsg, closes received SCM_RIGHTS, all ancillary/unknown/truncated/trailing/duplicate data refuse",
+    "Actual child records consumed C/EOF/invalid control; no second C accepted",
+    "Actual consumed-request phase marker preserves pre-request refusal behavior",
+    "Same boundary before success terminal and eligible post-request failure/refusal; metadata CLOCK branch unchanged"
+  ],
+  "proof": {
+    "source_changed_lines": 50,
+    "new_test_lines": 162,
+    "new_test_cases": 16,
+    "all_unlisted_function_AST_held": true,
+    "monitor_signature_exact": true,
+    "status_fence_physical_cleanup_and_custody_functions_AST_held": true,
+    "client_Runtime_v4_all_artifacts_held": true,
+    "Ruff_full_source_and_newtest": true,
+    "strict_scoped_mypy_with_shadow_file": true,
+    "format_UTF8LF_AST_reserved_request": true
+  },
+  "native_debt": [
+    "Actual Linux SHUT_RD retains queued bytes/rights; tests explicitly fail if it discards them",
+    "Actual invalid input cannot expose WRITE EOF or a terminal before validation",
+    "Native FD closure including MSG_CTRUNC/SCM_RIGHTS",
+    "Old unread-C close reset causal reproduction",
+    "Paired Root witness after one-literal helper pin companion and real frozen-source binding"
+  ],
+  "late_cancel_limit": "A C write after READ seal can get EPIPE; unchanged client may remain UNKNOWN even if a terminal later exists. Queued-C remedy does not close every cancellation race. No reset accepted as EOF; no synthetic ACK/cleanup.",
+  "test_scope": "Real AF_UNIX/Linux socket tests, frames explicitly DATA; no Root/auth/custody/officialCLI/business approval proof. No native run by author.",
+  "v4_actual_failure_retained": "Both old and retained actual HelperHeldError+ConnectionResetError remain RED until new native source qualifies.",
+  "next_ROOT": [
+    "Review/adopt exact helper cache source plus NEWtest; immutable failed source preserved",
+    "Run new16 native cases and concretely affected old selectors under ROOT ownership",
+    "Qualify the exact one-helper-literal witness companion and run paired actual Root diagnostic; full phase remains OPEN"
+  ],
+  "artifacts": {
+    "brain_spawn_helper.before.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+    "test_brain_terminal_control.py": "b6da71b6f93e764af0ff9eac8b1d3bbd46d77f91ad0c70a80c2b724941e889e0",
+    "module-AST-proof.json": "681ec8d3e89250c9ff7f7f9a57945467d49750a977d856090c2f76d340ad67de",
+    "selectors.json": "1a0bda18a4a546071c53d2ff27f613d58bba6e9731c21d9a193196302c585359",
+    "brain_spawn_helper.py.ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "test_brain_terminal_control.py.ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+  }
+}

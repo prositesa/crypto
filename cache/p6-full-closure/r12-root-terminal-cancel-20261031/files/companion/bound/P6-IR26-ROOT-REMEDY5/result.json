@@ -1,0 +1,1750 @@
+{
+  "state": "BOUNDED_IR26_ROOT_CANCEL_WITNESS_PASS_ONLY",
+  "qualified": true,
+  "phase_ready": false,
+  "binding": {
+    "format": "p6.ir26.root-cancel.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-paired-pure1",
+    "head": "9295e4b81f06c5db888267389ee96607b1c5d13a",
+    "archive_sha256": "0dbdd22e8e5a6e9ab5aa8fe0b30df387b0faa719c661c9869900a6779717ccbd",
+    "manifest_sha256": "d9e8928236cdeaeddfc7f49e5420263e1b9cf576b87cb0a093101c1500e8c17e",
+    "file_count": 2184,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_status_cancel_native.py::_native_status_cancel_retention_control": "d527ee4b17952ea9a7b35e754524454a123d733a03ffbce61c2caf2fd6ac9ff8"
+    },
+    "critical_pins": {
+      "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "deploy/router/brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+      "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+      "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+      "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+      "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+      "tests/unit/deploy/test_brain_status_cancel_native.py": "4ce2f43ac7946d68fd7b62b518bb86b783687be1c004ceebc29803ea163647f9",
+      "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602",
+      "tests/unit/deploy/test_brain_terminal_control.py": "b6da71b6f93e764af0ff9eac8b1d3bbd46d77f91ad0c70a80c2b724941e889e0"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "paired-ir26"
+  },
+  "label": "P6-IR26-ROOT-REMEDY5",
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "resource_inspector_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "native_controls": 1,
+  "old_root12_or_root2_replayed": false,
+  "owned_volume": {
+    "name": "trader-p6-ir26-a357567f9e11696dccacfadb",
+    "labels": {
+      "trader.root-audit.owner": "P6-IR26-ROOT-REMEDY5",
+      "trader.root-audit.nonce": "a357567f9e11696dccacfadb"
+    },
+    "created": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "create_exit": 0,
+    "inspect_before": {
+      "name": "trader-p6-ir26-a357567f9e11696dccacfadb",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-10-31T21:17:28Z",
+      "labels": {
+        "trader.root-audit.nonce": "a357567f9e11696dccacfadb",
+        "trader.root-audit.owner": "P6-IR26-ROOT-REMEDY5"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-ir26-a357567f9e11696dccacfadb/_data"
+    },
+    "inspect_after": {
+      "name": "trader-p6-ir26-a357567f9e11696dccacfadb",
+      "driver": "local",
+      "scope": "local",
+      "created": "2026-10-31T21:17:28Z",
+      "labels": {
+        "trader.root-audit.nonce": "a357567f9e11696dccacfadb",
+        "trader.root-audit.owner": "P6-IR26-ROOT-REMEDY5"
+      },
+      "options": null,
+      "mountpoint": "/var/lib/docker/volumes/trader-p6-ir26-a357567f9e11696dccacfadb/_data"
+    },
+    "remove_exit": 0
+  },
+  "owned_container": {
+    "owner": "P6-IR26-ROOT-REMEDY5",
+    "owned_id": "b5f2a69175317f73acbae27b377d45e41f366cb88e9e43b161c444ff0385ce7f",
+    "slot": "trader-linux-slot-0",
+    "created": true,
+    "started_immediately": true,
+    "removed": true,
+    "cleanup_completed": true,
+    "foreign_touches": 0,
+    "same_official_slots": 6,
+    "native_timeout_s": 300,
+    "slot_wait_bound_s": 7200,
+    "auto_remove": false,
+    "create_argv": [
+      "docker",
+      "create",
+      "--name",
+      "trader-linux-slot-0",
+      "--init",
+      "--pull=never",
+      "--platform",
+      "linux/amd64",
+      "--network",
+      "none",
+      "--user",
+      "0:0",
+      "--memory",
+      "4g",
+      "--workdir",
+      "/work",
+      "--label",
+      "trader.linux-gate=1",
+      "--label",
+      "trader.linux-gate.label=P6-IR26-ROOT-REMEDY5",
+      "--label",
+      "trader.linux-gate.step=native-root-status-cancel-retention",
+      "--label",
+      "trader.root-audit.owner=P6-IR26-ROOT-REMEDY5",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-paired-pure1\\source,target=/src,readonly",
+      "--mount",
+      "type=volume,source=trader-p6-ir26-a357567f9e11696dccacfadb,target=/scratch",
+      "--mount",
+      "type=volume,source=trader-p6-ir26-a357567f9e11696dccacfadb,target=/run/trader-brain-context,readonly",
+      "--mount",
+      "type=bind,source=C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-paired-pure1\\manifest.json,target=/root-clock-frozen-manifest.json,readonly",
+      "trader-linux-test:c4c2f8cdce5c",
+      "/opt/venv/bin/python",
+      "-B",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-B",
+      "-c",
+      "import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode('eNrNXXlz20aW/1+fAout2pA7NIX70Iy3yrHljGocySXLk5mSWSgcDYtjiuQApGXvbL77/l4fQOMgJefY2lQSE92vr9fv7tdt0zTfX35/9f7ylfHyzdXLvxjbanm/3C0/M+N6s9kZRYWf1dy4vrq6MTbr1deZsd4YRcruN+vTt5aR5jnb7tJ1zuamaZ6clNXm3kiScr/bVyxJjOX9dlPtjHS93uzS3XKzrk9kUY1v9ZtV1XqjPu7S+m61zNTnP+rNWv3eNK2r/Xr7temKrVjedFYvP67TVfP1tWmzW94zMcFtuqMh1Oze4vPk5PuLy1cXlz8Yz41/fVduqvt0992Z8d02mC8rJ5hXwMaznBa6mmeb/bqYf7a/mxnfob//ZmuCfHn24cP7mlX1hw+X7169ePHhw8vrv7+9ufrwYZ6n+R378GEbPNux6n6J6T3bpsuKFc+2QBPv546lBfUSO7HPvCyySyvI/SKLosgJQjeKGYuDwAozG6W2m1KbtMrvsD1JfZc6fkCtrSIrCsdhEfPTgMVp5qdpVDIrc62idKMws8o0De04DwI7j6Mgji0rDcIwDu0wz7OCer1P18uS1Tut2yJmUexEjhvkBUtZUZR5WHox8z3HcgKX2Vmcl34YZFGYZ1Zqxa5t2bntWxaLcjtkHFHLFUtyYI7Q6tiRh7J1SpSWpDWV/eu7HUatT/fr5e60YNvV5usplSRZlS7XCdHLvk7EFiSi5Xz79exM/u4BVGzH1kRwGHO9qzYrvg7fCRmwa4ex77A0TsPM9Vnoe77jeb6X2o5bhK6bWm5ZZjkDjpw8LZ2yCNI8Lsvou58x6bwCf+TpKtku1zWft5xstdlje0/FdMEYtNbkbnPPasyThs9iNyr8MC6zOHKAFitO0zzMfJamjhcVrMTeuanvBJiLVbgutjn2LNd1sTtF7MeExrGx8tUm/5Rsq03G5EiOH2cBtqm0ysD2mMXswPPiKAp8fJaB41qhF3m2m+NP/Mh8P0pL38+DMGLYSvfQSMQFyXazWuZf5UhWUfiea4EW7KwoC+C3YH7hYFxQlmVnTugBhyAY9GvZRebZXgaCi6zY8rPctQ+OBOSBX7uDxYHPcj+y7NRmTupFzCHKzSPPjYKQuaC4Is9ApEGaplbu+bnFMD+nDArbAuYPIrDepg/r5I6ttpB1Yqi8cDynjEvPs0pml8wBS0YWGCH0QuY4BYaKcy8uSrBc6VpOiDmVeQTGcgIHvw4OtUur3X4LqtxUBSTBbqNGtF3fC6K4jJiVuplluXZYgnmcLGBZ7PlFahE6wdKlnxeenZZ5EXox5pXlseXZ5XDEeo/1fF7WzRCQCKDtwAldx/ZSL3adKHJzlkZZ5FqWDyHj+SQ1wM+OA0QzUI/teDaLssD3Y+/YEMnyPv2o6C8MysjGLjuOD5or7TR3UxuE7Nugs4A5EG4g6BByKrULFlql7+WxF2epFaY+KIkGqsFoW8iD1XK9//IM9LDG5rwCpbOKZAkncxes6TlR5kRuEYCVc6twfD9MHce1UyAlziy3cGMHYzgZs73Adkv8yB07sFlRDoZJPqY7tQY7xKoxq9x3/NTP4hgfJcgKAhNEwdISCCzLFP9lWBaWaYd+AJZmhc8i2wp551V+uqvSApgCctY7QQSnkrgVCzl5gT3xQmKVzI3BF9h2p7QDpyyxURAUIEQb2x/mlgvmKpzASrEdzMFm2X53oKROS5ZtvpymO5KexakgawiJJSagCKHMA8vP3bDIQj+y/dK1czBKantRamVF7EHFFBZICyI/cDzIdIiNNI8I2XbmRY8MKUUx+8LyPclgNWoRRVAkRVpEsVW6sCIgbmjo1AVBMjAXODbGtKCiQq8MYxoaKgtEmuY+Kx4ZFcXrmhR6V2hA5sXgKwvchUFINTIvBHmANt0yC0A7YYFZQehmAWnf0gkDiBLogSiNCoHeo5pJiF9hE0HvrFI1cppDxUBAYOqpY2EpURiEXpGDacvUtpltFyVoxomY7dhFAQVslZkX2lEcFm4hOPoJI28yWB2fG8kVFBnYIA2xfU5I9GpDZHhQMJbv2E4OSREDsy7Mg6BMfWCGtBAUoBNDWPt2/I2jJitYC/nXfNWQs1uC8SzPy5zScTGFGKLRh+VS5h6GzkBNYV6kEXiodHMXxUGRWw7kG/Mg6p66aqi7PFkWpOR3DcKtGNySssByMzJBaACobce3QLaQotCwDiZj5X5IhlVehhG0I6gvziHLQ+fRoUcURRzFeZy6XgC1WnpFCdbKnbDw/LCMbah4mE0shj6ESHejMoI6D+Mc1Id/84y51uNjjhs+NLaXQ5R6YI4w9oIiiMoizAKHxBFoLcjCyA1g8zE7tyyAsix3YkwAMhfb72F+R8bm0pzbTuyLkhqpa0Pcgo5hwDggMajfDAuPoKIc2wemYxt2hGVHsP1AA8AEpmc7MeSUHQbW4+hV1rGy2ZTdFICc7SwoY5eFgQeWwlAM4iizCzfLCqw9JGynhZWHVhpZuZOFjheT4oJOs7jZBjRiQeRcMGG1ne7r6hSklK4g+zMpVJ593tb/J5r6sdF/H5vusVF/L6v1sXF/H7vy0R3+fcw+Uu9dRf9MLo18Wc63KZQby1nmZ3ZsO7BUHBfGkp1CGIFELK/wC7Ap88vQzSKoR3ghKf514ROiKBZ+iOCR5NNyzT1H6VGSt/rdzyc/XV3/Ba4subYT8/RhU30ypyc/vri8eH3+7qatEG4t0doz4ck+U+4fnyzavLt58cP5q7bFL+Ia9PP64s35O3RzuVmzk5dXlzfXV2/o+/bEwD8T/n/6x/wlwtCcte2f6A/KJtOTxcnJCajYKJYfMc6EYgPTM16HNvtqrQISc+EPc4B5BXc9yb5iZpPpdH7HvsjWU9kZJ2ilnSaqv/ShxSPpr1NELkppLZnTTqe8QVpDx+6MFVtP0HZq/Om5ATvcDXhluWSroqZwRbN22LBsXm9Xy93EPDNnhj29tRZnY8X2Yl7vYPjKgXh/m4pDGss1zXResHxTsImZ1vlyidnxDgig1hotSwNdUhOq4cU/61Pf1POPbFexer8sJlPj+fO25KMqmVgzg/7trFms7tZ8mW7Py9JcEKBW9v26EGWmJf+B2Pccv8xMfeta1JjbZWGeydG3NLRGMntet1piA7sT1oE+jgB97APl6TZhmO/ZYAE9oGxddIH4imYSg4KIEN1ZFRU2f0g/pU5Au7T+dPovbWk/n6qmT6Qqz4oDHW+3y/Vu8jld7dmU0wX/qQhDUNJU8c16kzyky12aUXynN+Nd9fWsWTcmSIA0w2f2jD5/urz684vLH8S02BcKJRovqYu3WBur6/Oq2lRtB2JyEhXLmhkv+ErA1BxwYl79dHn+Knn554s3r5Lr8x9fXFy+MxVHFkx4epuqbvCJXV7tiIMEzX6G6IN5UJBUWvCSdQo9aHCipY0vllWHc8vCHKCUN+FItS3HO1GcRcWEQF7dLkk2pNL5suasBqZI14UqAhfCFFtpLNcuBBOjfSLItrqDcs6i63IjllCSpJm07dtGEvdX7zgiMSsKyeqo1+bKa+Y8ZEsMyH/Mz79/8ep1B1ohc55ut2xdjA+7qll3DLElt7SkRaMc+quB6EoK9nl2sHK53hyuvIdUO1wLtj9c+fFY5RoS8NPh6mow40WfdBTKBPXo/CjQIimZR1KxlffbCXXeVVYtxkYxNYqhccyMYmQUEwcwoIrr5X+PdHvPw3vreliTd2qUmIEtvPyM6Ay3Fcs6+bxkD7qy7rAFiH0Dqusw6z1ZtjSGyWXPVXL96uryzd+N/xFfl1evr968ufpJfeM45Pxv5y8FseZ3+/WnupULO5xmrPBpDaXcA+QXM26qfY+yi3SXipmRQNbYAfo4cCNv2mVakqs73uhsQFIZevjUKRXz+cNzTkbUaDrGuQIKtEXefhR1QMQKG2ZtuijJH1t1pTjsxZoNGFpop8w05//YLNcT0aGo4lYDKnWzYr8rn0VjZoXGELy4q6AeUnikJKFhvojtFxsEkbnErJm2SUQo2qdu3/CO2zU1ppRmKU37MpomJACnxn+RdOdi2nzGrR9R0TSp2TatUkGLomoOK519mQB80HELjG4D3mtvrBbiD4bXNN8CzbtmgFtvcdKjnomEgJV0ahporZD3XLZtiubcbK8fljAteNW8EuYhGk4xKP0x7RIimdEImbL+aiYdKDk3a9Fqty5lYrE6zFDd9aDsJ/Rkj/d0ZEcxuBC6Tg/96EuvmGg1jqhxnUG/Oto1GlsxHEbu2H27Zfq+2ovjmLSMP8l5qX6EP+CNYEFBHEEVmHoiLDwCWq3397A7dEvPnCcg7Y7xpw19BKtybe5CJyoioFaEbPlJcIsHf6Hck9mQPczqgbOYasW5rtqYnMTbcs1KzOF6dvwibnVz+Z9wI56spnbju1rZxJawEUB7AAjFusxZa8U7ix6AiGpARsmjVID2fMkWV2zdEYsdn3I2shBOY+gQiO1Vt7vEp6Y+elAPlTDZAUO6qq39ufnVylSlFgRqO96fTus9U47E71hL3f8gGO4E0lc7IC+y+VZzEGwTlbQAKGhkPPf0W8caOmXFDV0xmsC/gOCuu17Jm4t9lCoF6u0+/QeciaZnaUNNuRyEr/uHBg5G1Bicvkg1+1tFLXwd+rC0xmaOso8GRis74NZyME4R2Ek1mu5rbihGrwA6CJz1ehHjyG70oTVAOVMJ2J+3BljDgk86k+uSmQlbIGlMsoMMQg7qkBWUg7xcfwarbqqvkyytmVRQXFzVrVdHIowmSrKCwObVx9Umm5j/aWoaTTpJAwLRfTSIG16/rJP66z3ZukMgjox3ycW76/MfJrpdzYVrU/vq4rpbq7PU4T76vtKKR7rUvNV3stsIfMzTGkHVevmlJ/8Fhm4VPDlaevBrTE2KJtKtxT86NYo6uSVb4bmzxskuKVlmfDe0SBiYdonoPznY+q6ULdb7/vAj1sjADRbmKV+hcQr6BJLHgiOaN/wasvNys3tNCzgfusOHDKDxaF2DittmNQvpv5NVXAn9l8HaagN0wg69tePFuOlC3Y2Gb3hNE9aE7CUeOewy6p5ix0PseoYdj1D3BJWLJo5YtMiv2iWNg0Q4ec6+IJxSy1DHRKvQmUus+h4R5taKF9pZl/aDEIvsSUDSH5CJ9tmi3b2mD/njlDc9TDoZQ/esgR8IiKfRi2x8/4mInBD6HAkY028aSKFDadWJgJsNNll0NJ0elk8kgQRUK6FoL9oy7DLpobbgoyiwxgRjtyvjPwxbuJf1Zl9x3crPI07JaHpqToypeZWim4OhzNZSfkR9NHBYh8z3uzU7CV0mV9VPnuPipLWByaRievShGU1QpAw7/HSthx1eXp+/uFEf5397+eaReMTMQKxAG7QfYS3zO+zARMxlZiBBT7O7y7JmO0PfQhGtkBV/amRXl3Jl9R/4ynjPTf8AvhXVZ5qQ4rHGr+tcgk1PDsUi+/WPa1GiUVX949Wr81419hVL7venCS6C0EQXJ2jeaSeIxc3PQ71IA21gbuqG2uGwib7k0ZhVh1i+IUbFvmwhA3hsRIsQjoV9ewctDawUnHI5HJmqU72FZCYBzaGewnWNiBosda6k2MiKIabOX95cXT8NBQNm4ETYjPxoRKsLKNVjJ1Sn8DHjcnjaVXx3LP80wXFyMQhJ9hsCBwR3YB9G90wcgP36vfoNxZ6w5bgKhdq9bRhiZvxnxeB21KyYDJQx/qgB0SlfjBjiowpwTIsN5cMj7D6mv/ROWu2ljNWZwZFOq6TdGxzf9NWv7kZwpPPiQweTAIbjQ06l3CbdjaKGqG3IR6tSLlN3jzUIkdIoj8NF2HzEDyOdSpn9lAhRJC3JDUHbYEJCragRgF6nOMXp+mWCHyokxH1m384QHS4esFZPqc73674nVjZa+PCBl9w4DtuR+tYwnNXwHIee3p75C53d6Ptgv3T20QEOFiL8pgDUMUgHKFxoQd66TSToinYxnZPhAcN2cMKgD49QY3PY3vMoeNi/N93jUcme5OcdjBpcv73RdSD4+LgU7aB0TBh8u49ySMF1lv/babuR9Q+clkPqb1QFHlODTz8BGhGXjR7g6vLXCE4Vy5tX9zxKcDA8o7ZNF7ckyKRsWm0wkyIRHsWxKAVUwX7FHUqQ4IpNIPnmoqyei5DHRD8T4d7ncwMpGMhH5g4eIGdIR0o4TSZw6yn1qRPp2X3dMnF8byxrvgJogUeiDBQToVBIJ7hOWdFmPzw0miLx7ur99cvzhPgQBvTbq+sbZEq8fv/u/JU5PT4G5ZANB2ljUFz988V0IlHk+B2MRKkoqeoFyBZ5YsRyUoa0/XKK4PVt7Kp72sQDLCNxLa2P/iIFlTW6dzTl4ZcLhXZW5uuLvyE5hS7SJS+vrq4hBl+A1SlP5eqvwD7NlpPpgTgOoZ+JI8+ZUe7XOW3qzOCcmJRKw4I34YvVlAR0IhepIOgg0Rrh4qYH3W4kYoeC3yXcXeE+N51P8FVriUZtQtf2Y7XVv2kK1qBLVCBjMGcTTvDED8KhE1UIBBKvtJVtDs425VEEfu1vjv/zY5UJ7ZsMLPDI5YwAEmrw3BQJtDwCzXPyJXnL7D/01fR7q7DZSchQKchJQgtPknm+4Zys04w+9kkngNPJNmqOGozn/cTAzohN8hT1r06t0+Vqz7tsEIJU+3QNrcgTcToVm3sIqh0Bc6NMhM+EyGplW0dTyFVOOilY3yN4fM5/AikjyUDtnHjFsNdjC+JbOpoyNrDghkjsm1htgKpf3cOzOlEZeBK/kCi7mO3rlMGBMAWd5XGlatVomJpHhBetbOOf2g41m9qIhyfuU59Q2t06jmVk2iAs3QBSIvC82N9v6649869BYoopU1lxLMlvEydvry9+vLi5+Ot5Qqxyfp28htR7Yw6zpEzFg3RmqYTbEOpIEmc7Bxw/iI50STQCSCdQaqxESFzGkzIlecv9HmnJEYkUfWwv4DnFQND22vHsNqHiZc0UwoTER5KM9NnZrE7fw5Sysre1fcrU8+vEDDrwR+dRIsLKOQqjix/jQJx8AMP/HFuP5OsGsGX0sb0Ab8qTx5HaLn8BTnLOETQqtqGB5c8R6IeKIulVgmNIkgC0+79AInQ7bg/QtYWWq31997z1pxvtrBENCQjqTkt45SacBDk5tPWH2nUAVV76vkmAH5gSwtVuTAkeGCjhnwsToCykc7ncMmeieyOts3L5PXG9FCJL2QAk9Km1RrYyCHN21HMRlomcwbRfCwsnyUi9L9cfJ2p2My4eB7DFfutoMPZjAM50fC4Kolt9wChrMNk/InpMYo9I38ek8GFp/HSpfH59fXU9IpW/TTofEI9c/jwqd7qcM8JBhzhp6ArLfcP1Uxyf2p1TCVEm7dIDewsKbWkdPxPuyeNnJ80RBnFaVaky4dim7FhdAuW6cYaHEwqefvicP0QBVxJ8u1kv8wkllnj+oUxS4m7qHbwuE+ihz/DrbfL24tVrnBPwSYp0+vO/Xdzgrs7/aLn1zcdPLy5uGol11k82HUzpv543Mx4moIonNiR6apxEJqJkIuci699d/PCXizdvpoP2Qj5di8tR0jE9QJo3Fz+eX72/MUfTYwkvXDDzB0Dm4o/JrZQbixlsTvGfNbfEXZjBVOh4WEvLbYReZMfOdEzzijhDtTsbJWFBB42h1ktAgPe4o3Nbaj/sfCR/wMYt1tA56ep0TALDjOxKFwvd5VsaI6T5bp+uZi2RajcztnS2P4wOiiY8erYsxsNCMnMFHY4S2UDM/1pCkiJVXhV5s9l82m9Hjt3FJtd1p3BFj9yMc6LfFfDifPR3Yjw9N7s/kz+JSf7yXe5duelvbCP9+DJGyjval24BjyZwz4QKq5+blDCc70zl7T7w1Guutch8q3ky97SThc2vFuv53x0HnGeocuWBzjgCC/TPO0ABDy5ikKkWpOQjUl0PhkgTf5LtNlHKkHuEx72U9pBL60vLIuF6WlPLNM2Zpp+60Q/JGmt+3Q2xchFBUhJMJhbTIkTuY++Mlip4GiF5QPIyXFOmPJ6Fzp/Dpo0SF+3ll0wZbqAGBvTiQHfj7tOCNmqiJMvzwa2+pvnA9OYtG8k5bDDmIC06rs/wbO2o3WIK6y0RTuVWv9FiykMzYp6kMZ/EDw0Ku0dnc5ty1rlnSDbDA5CRALUJZ6Zi9Nxt2ytv7v3xJriEvfk04dd7JZPNjITjKkvzT9JI/+1c9VfXYIBrSkE5f3tzcXU55qQzZbp+o3Fn/hPKY4lk56J7Xtj17XGWxPjB4tdxqCc6VgKH9zg/UsF9yveE8uLRFWGdwZETayEcQ2poGH9CFFQH4QiQp1qtkCKeao66xGNi8rrqsffEzP7YafXxM6Wu8fBZs+Sm495LXfod0waG3hUbreg+HqaDUGSznXzzbJepEuAX/WnSEQ+98qISFkWytunObW8emSpmvCfqQJbMPR5D43YwQL5EQRJ4nXVTqH6eP8jgMgnkZsvIzbo9s/jFQBV+nc70SKyJgxCzq0bkCYC6+t7NgRhgkLdUV9U15aWaixQ0UlwTnrEPD/R5k7MvsFWbg4t9vMPuyDpeTzpJRiqlWaZT8BW1Jx+9y9XExZ/LWsHNy6RcpR+RwYC6dzfyeFH43rhQv8R5Kwk9nniqxuFYHCheHVxdxyTlsm5SLWf8S53YUPruPZ2IPRrtlhnCSZvs2KYMPxoOPxI5LvkNrvHAu8g0R/XoLUL1FsIe16WVOfEF4kDeBHlK286rCGY/w+oLfw0xxYs5awoqNQcRIKOm98636HvanADwrK7Wu1Tatk2L5QkSWpD/N9cLb3EyfQXaJdXwzvzmCJ4I3elpI0MPXsTvHgp+q4W/WDE2DPsnTl6RmqDCWDRVewwQkS79XoT4GItlDvaa35vpF4635BtLcqkW27s7sjJ9g3lYUvv+HfXhwPn6vFnt6WW9Stw+IxuQmJC+mDRcBIh2kDEwdoedjNi+PTGoXv2YdtMr27SBxiaFVFHA/fNmQfnNvaIj8cxn9nT0tFmTN1ymdeURaauDB1dPOLySrrCa6O0zG7briDm5MP6tEwY9fmz/4v3Nn6+u6XEDgRYcG6sD+7HQYvesjguKTkyCDzLuxo8eIo468ELm3KrLQwh5qhC9TP3insoB8dfvRDZUuoIno5mLjqI6ohD7vZH0ONoXV3oiObDVc4dXN+zqsfNFvQv4A8MOOoqKO2RFPdpa0eewi6OEPNqX4G4leSQPs/vt7ivvkD9uotCcg63zO/1izhg3qJ676ms41zH1xq/06eXjPXcPknhn42z3BM5sdlVph5GpPm4jNPfzDs96qEBGRhpG8r/FxhBRgP4wR4LiGmsPR24vBHOB/Inhqefm5q9YlbLxSL6hngRYf3emI2FNLlAP7eWAoB7JUvv9T0ekwXPopLppt6mWH/ljdfJ8DkKPi1V1hMyKI42V8ZI09sy4GaPZPc35tPp5BFrqm5HD0GwDTam+p8dmyLeMn9vSj2OHQ1LAQ7jUXA/AKTpoBmmhmdUKl8wAvwKqgESRB4jQzlvrcJTg6dbRb3yoJCP/Up02yV8NJsdy78YOOJD0RYHGl2/OX1y+f5u8v4RCf31x/SNX5+p9l57CPBvcnGyJ/JFX2Uxtsa0IE+m1I3X07t9puhypoczebrPpkSPc0Xu0v/BapYzq9b0fPadzTLkcfXKtfQvmae9jaQ+mqLdMbvW3Qg4+njb2ysli9PGp1gpWThLfaE0TzwQOYGfLXZTbzHflmcSBKc/Btd1RsfheZFwsBHQtLuI/6K+a4BPviXCjopOM1Lm6/6Bf05fvoFCpupsvx+bGUrdUpZLzZxxEq+4bEDySpvDQvxvCd5Pn3M17FCZfj5L5VI88AEGDPv76A0Edefrh4HNUJu7PFjrE4E0qU3OG1c/+MwzpzMgIf2JdLSksZm3ZQUronqbctuvnrkfWKeACLW1fKZhRA7GEhXikL9Mrs7Zy9Jmqfzcu1jQsRKWk5N3G2N0xGWg1hH6Sf7vEH419TZSIx3rgu92lazgSwrAxxNuc9VxeLR9zUQWd4y+fuBCWPF244GPScNy0NegtgmcC3rj+iVtuf6S/xgK553tELj+zUy5X8zv0zP8ai1/1gKEwv7kUOhbW0ex/7ckiJRSaM42OaO2oAF0wHKGCnmbShlU+9EAbqtsLQhz96lt5Q2VaPYB+N10n6GRwCXrsLkf1MLzTrBocaLEZtpiM3Lru31Tp9iV0meYVTZ8Gf3hbjrygM3JJm782xJ8FbC5bowhxXmtjOY52cxtylOS4M1iyrLaIe8VPW3L2CDI4oeryRmP+p4FL8TA7vErtTUXsquSspmTTdza1VHy1txT4RtMjQe/ucG2jzWON/t24gfhY3t/vuTtp3OHOkCGPLI0c4hqi7RTWq7xyu7uDvqI0wRIcfMfD44WMs820Pvk28ZsmQipC4u0eNjCMYPwahMN6blzKmxDSWTwlEUaaujZKsgZBZ3iaa9678g3BNSGmsvpH/PI6OK/bhL4/ckcbGBzkBD+V9Zok7F/Gebz5/yPG4/O5PXMWbV45/2pu7N36Z5FeSZ/jnTjyluCtYubXYGaIR74LYqMWvw1HHIqsaKzZM5CGplHrA19cO0Ei3lH969Wb9z+eU+T/bf+NqeohkddWNS3Uf/yqBTlsrHbbyClz11DdfB3LQTY5jrtwI3nI0sDppTNzjIwCNpnKIxjtNeCGRdvz0HOUEKrLEQCYKnBha/FAGEKEwiHuxIhG2wH3Kpx86A0vtQHq6u+hU5efD4SAhZHWITYyPbTnCmCAaLr70EXCkYu3B1PBjl7XffIbtd/+Tm27YGUPDfOIh+/UPvYGscY7yetXsI9uyCYa3LKT/DiaxK05NIgg1yqRZNGkK3TeGRt0NGqXY0iVpcHP35OE8iRwOfFMPrVDSRMn/wt6nVBc'));assert hashlib.sha256(d).hexdigest()=='b94dcb8c4cb78d12c597495ba3028abb269f9050e20e30259b01866d63f891f6';exec(compile(d,'<owned-clock-driver>','exec'),{'__name__':'__main__'})",
+      "d9e8928236cdeaeddfc7f49e5420263e1b9cf576b87cb0a093101c1500e8c17e",
+      "9295e4b81f06c5db888267389ee96607b1c5d13a",
+      "0dbdd22e8e5a6e9ab5aa8fe0b30df387b0faa719c661c9869900a6779717ccbd",
+      "2184"
+    ],
+    "immediate_inspect": {
+      "id": "b5f2a69175317f73acbae27b377d45e41f366cb88e9e43b161c444ff0385ce7f",
+      "name": "/trader-linux-slot-0",
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "state": "exited",
+      "running": false,
+      "exit_code": 0,
+      "oom": false,
+      "user": "0:0",
+      "owner": "P6-IR26-ROOT-REMEDY5",
+      "label": "P6-IR26-ROOT-REMEDY5",
+      "step": "native-root-status-cancel-retention",
+      "network": "none",
+      "memory": 4294967296,
+      "privileged": false,
+      "cap_add": null,
+      "security_opt": null,
+      "auto_remove": false,
+      "mounts": [
+        {
+          "destination": "/root-clock-frozen-manifest.json",
+          "type": "bind",
+          "rw": false,
+          "name": "",
+          "source": "/run/desktop/mnt/host/c/Users/NSDAA/CRYPTO/.cache/p6-terminal-paired-pure1/manifest.json"
+        },
+        {
+          "destination": "/scratch",
+          "type": "volume",
+          "rw": true,
+          "name": "trader-p6-ir26-a357567f9e11696dccacfadb",
+          "source": "/var/lib/docker/volumes/trader-p6-ir26-a357567f9e11696dccacfadb/_data"
+        },
+        {
+          "destination": "/src",
+          "type": "bind",
+          "rw": false,
+          "name": "",
+          "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-terminal-paired-pure1\\source"
+        },
+        {
+          "destination": "/run/trader-brain-context",
+          "type": "volume",
+          "rw": false,
+          "name": "trader-p6-ir26-a357567f9e11696dccacfadb",
+          "source": "/var/lib/docker/volumes/trader-p6-ir26-a357567f9e11696dccacfadb/_data"
+        }
+      ],
+      "tmpfs": {},
+      "configured_volumes": {},
+      "readonly_rootfs": false,
+      "optional_nulls_normalized": [
+        "tmpfs",
+        "configured_volumes"
+      ]
+    },
+    "qualification_inspect_held": true,
+    "remove_exit": 0,
+    "attach_exit": 0,
+    "timed_out": false,
+    "slot_wait_elapsed_ms": 97869
+  },
+  "instrumentation_before_after_held": true,
+  "source_zip_manifest_before_after_held": true,
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "owned_volume_preparation": {
+    "held": true,
+    "receipt": {
+      "status": "IR26_OWNED_VOLUME_PREP",
+      "rw_path": "/scratch",
+      "ro_path": "/run/trader-brain-context",
+      "before_full_stamp": [
+        2096,
+        340262,
+        16877,
+        1000,
+        1000,
+        2,
+        4096,
+        1792043248000000000,
+        1793481449711721158
+      ],
+      "after_full_stamp": [
+        2096,
+        340262,
+        16877,
+        0,
+        0,
+        2,
+        4096,
+        1792043248000000000,
+        1793481505266252105
+      ],
+      "mount_before": {
+        "/scratch": {
+          "mount_id": 579,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 600,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": true
+        }
+      },
+      "mount_after": {
+        "/scratch": {
+          "mount_id": 579,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 600,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": true
+        }
+      },
+      "empty_before": true,
+      "empty_after": true,
+      "aliases_path_fd_full_identity_held": true,
+      "rw_native_writable": true,
+      "ro_native_readonly": true,
+      "fds_closed": [
+        true,
+        true
+      ]
+    }
+  },
+  "code_diagnosis": {
+    "held": false,
+    "phase_ready": false
+  },
+  "bounded_only": true,
+  "exit": 0,
+  "timed_out": false,
+  "resources_held": true,
+  "driver_held": true,
+  "authored_proof_held": true,
+  "native": {
+    "started_utc": "2026-10-31T21:17:31.156020+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 59704,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 21.7,
+        "tail": "{\"files\": 2184, \"directories\": 183, \"skipped\": 0}",
+        "files": 2184,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 71.6,
+        "tail": ""
+      }
+    }
+  },
+  "preconditions": [
+    {
+      "status": "CLOCK_DRIVER_PRECONDITIONS",
+      "root": {
+        "pid": 14,
+        "uid": [
+          0,
+          0,
+          0
+        ],
+        "gid": [
+          0,
+          0,
+          0
+        ],
+        "cap_eff": "00000000a80425fb",
+        "cap_bnd": "00000000a80425fb"
+      },
+      "source_readonly": true,
+      "cwd": "/work",
+      "requested_controls": 1,
+      "run_mount": {
+        "root_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "b593f2bb888d71377f02f1ea5c1ad9bce4d123dc896c6b9051eb9004d9427fcb"
+      },
+      "fixed_parent_mount": {
+        "root_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "cover_mount": {
+          "mount_id": 568,
+          "parent_id": 336,
+          "device": "0:84",
+          "root_path_sha256": "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+          "mountpoint": "/",
+          "filesystem": "overlay",
+          "writable": true
+        },
+        "root_st_dev": 84,
+        "path_st_dev": 84,
+        "same_root_mount": true,
+        "raw_mountinfo_sha256": "b593f2bb888d71377f02f1ea5c1ad9bce4d123dc896c6b9051eb9004d9427fcb"
+      },
+      "fixture_paths_absent": true,
+      "context_mount": {
+        "/scratch": {
+          "mount_id": 579,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": false
+        },
+        "/run/trader-brain-context": {
+          "mount_id": 600,
+          "parent_id": 568,
+          "device": 2096,
+          "inode": 340262,
+          "readonly": true
+        }
+      },
+      "phase_ready": false
+    }
+  ],
+  "final_reports": [
+    {
+      "status": "CLOCK_DRIVER_FINAL",
+      "original_failure_reraised": false,
+      "controls_requested": 1,
+      "returned": [
+        {
+          "function": "_native_status_cancel_retention_control",
+          "worker_pid": 15,
+          "native_wait_status": 0,
+          "eof": true,
+          "pidfd_owned_and_closed": true,
+          "reaped": true
+        }
+      ],
+      "native_cleanup_complete": true,
+      "checks": {
+        "root_staged_source_removed": true,
+        "source_identity_held": true,
+        "work_identity_held": true,
+        "root_identity_held": true,
+        "fd_identity_held": true,
+        "process_identity_held": true,
+        "owned_context_volume_empty": true,
+        "context_mount_identity_held": true,
+        "children_after": [],
+        "run_mount_identity_held": true,
+        "fixed_parent_mount_identity_held": true
+      },
+      "fixture_owns_staging": true,
+      "full_installed_factory_or_P0": false,
+      "phase_ready": false
+    }
+  ],
+  "root_proofs": [
+    {
+      "DATA_Core_report_approval_CLI": true,
+      "actual_cli": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1101,
+          1101,
+          1101,
+          1101
+        ],
+        "groups": [],
+        "nnp": 1,
+        "pid": 23,
+        "start_ticks": 237502,
+        "uids": [
+          1101,
+          1101,
+          1101,
+          1101
+        ]
+      },
+      "actual_core": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1001,
+          1001,
+          1001,
+          1001
+        ],
+        "groups": [],
+        "nnp": 1,
+        "pid": 19,
+        "start_ticks": 237280,
+        "uids": [
+          1001,
+          1001,
+          1001,
+          1001
+        ]
+      },
+      "actual_daemon": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 2818844155,
+          "CapEff": 2818844155,
+          "CapInh": 0,
+          "CapPrm": 2818844155
+        },
+        "gids": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0
+        ],
+        "nnp": 0,
+        "pid": 20,
+        "start_ticks": 237363,
+        "uids": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual_exit_before_C_events": [
+        {
+          "event": "CUSTODY_READY",
+          "home_identity": [
+            84,
+            342974,
+            1101,
+            1101,
+            16832
+          ],
+          "lease_identity": [
+            84,
+            342967,
+            0,
+            0,
+            33152,
+            1
+          ],
+          "worker_pid": 22
+        },
+        {
+          "event": "POST_FENCE",
+          "root_uid": 0,
+          "worker_pid": 22
+        },
+        {
+          "event": "C_QUEUED",
+          "peer_gid": 1120,
+          "peer_pid": 21,
+          "peer_uid": 1120
+        }
+      ],
+      "actual_peer": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "nnp": 1,
+        "pid": 21,
+        "start_ticks": 237415,
+        "uids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "actual_worker": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 2818844155,
+          "CapEff": 2818844155,
+          "CapInh": 0,
+          "CapPrm": 2818844155
+        },
+        "gids": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0
+        ],
+        "nnp": 0,
+        "pid": 22,
+        "start_ticks": 237470,
+        "uids": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "case": "early-unlink",
+      "durable_claim_sha256": "59dc35f3b7571681fc7831b077bb9f54e59815a38218f52eb3371ae8ce278080",
+      "event": "IR26_ROOT_CANCEL_PRODUCT",
+      "full_factory_provider_P0": false,
+      "home_identity": [
+        84,
+        342974,
+        1101,
+        1101,
+        16832
+      ],
+      "native_mount": {
+        "device": 2096,
+        "inode": 340262,
+        "ro_mount_id": 600,
+        "root_gid": 0,
+        "root_mode": 16877,
+        "root_uid": 0,
+        "root_write_errno": 30,
+        "rw_mount_id": 579
+      },
+      "permit_retired": true,
+      "permit_sha256": "6541a45211269a6a57f7770110acdf1caf9f32970d5dbcbb8a262fbade23d435",
+      "public_eof": true,
+      "root_peer": [
+        20,
+        0,
+        0
+      ],
+      "run_removed": true,
+      "terminal": {
+        "cleanup": "COMPLETE",
+        "code": "EXECUTION_FAILED",
+        "type": "helper.failure",
+        "wait_status": 0
+      }
+    },
+    {
+      "complete": true,
+      "directories": [
+        {
+          "before_full_stamp": [
+            84,
+            342945,
+            16832,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342945,
+            16832,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/data/brain",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342926,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342926,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/data",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342919,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342919,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/home/ai",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342916,
+            16841,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342916,
+            16841,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/run/brain/calls",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342914,
+            16841,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342914,
+            16841,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/run/brain",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342913,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342913,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481509217064164,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "path": "/usr/local/lib/trader-vps",
+          "removed": true
+        }
+      ],
+      "event": "IR26_ROOT_CANCEL_FIXTURE_CLEANUP",
+      "files": [
+        {
+          "before_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            1,
+            346,
+            1793481505834280823,
+            1793481505850281632
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            0,
+            346,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 292,
+          "nlink": 1,
+          "path": "/run/brain/runtime-policy.json",
+          "path_before_unlink_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            1,
+            346,
+            1793481505834280823,
+            1793481505850281632
+          ],
+          "post_unlink_sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739",
+          "removed": true,
+          "sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            1,
+            57908,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            0,
+            57908,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 420,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            1,
+            57908,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "post_unlink_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "removed": true,
+          "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            1,
+            34279,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            0,
+            34279,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_clock_probe.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            1,
+            34279,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "post_unlink_sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "removed": true,
+          "sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            1,
+            62479,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            0,
+            62479,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_root_policy.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            1,
+            62479,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "post_unlink_sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "removed": true,
+          "sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            1,
+            38773,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            0,
+            38773,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_account_homes.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            1,
+            38773,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "post_unlink_sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "removed": true,
+          "sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            1,
+            109014,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            0,
+            109014,
+            1793481505834280823,
+            1793481509217064164
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_spawn_helper.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            1,
+            109014,
+            1793481505834280823,
+            1793481505834280823
+          ],
+          "post_unlink_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+          "removed": true,
+          "sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+          "uid": 0
+        }
+      ],
+      "native_authority": false
+    },
+    {
+      "case": "early-unlink",
+      "eof": true,
+      "event": "IR26_CASE_PROCESS_REAP",
+      "native_wait_status": 0,
+      "pid": 16,
+      "pidfd_closed": true,
+      "reaped": true
+    },
+    {
+      "DATA_Core_report_approval_CLI": true,
+      "actual_cli": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1101,
+          1101,
+          1101,
+          1101
+        ],
+        "groups": [],
+        "nnp": 1,
+        "pid": 31,
+        "start_ticks": 237865,
+        "uids": [
+          1101,
+          1101,
+          1101,
+          1101
+        ]
+      },
+      "actual_core": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1001,
+          1001,
+          1001,
+          1001
+        ],
+        "groups": [],
+        "nnp": 1,
+        "pid": 27,
+        "start_ticks": 237625,
+        "uids": [
+          1001,
+          1001,
+          1001,
+          1001
+        ]
+      },
+      "actual_daemon": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 2818844155,
+          "CapEff": 2818844155,
+          "CapInh": 0,
+          "CapPrm": 2818844155
+        },
+        "gids": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0
+        ],
+        "nnp": 0,
+        "pid": 28,
+        "start_ticks": 237711,
+        "uids": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "actual_exit_before_C_events": [
+        {
+          "event": "CUSTODY_READY",
+          "home_identity": [
+            84,
+            342974,
+            1101,
+            1101,
+            16832
+          ],
+          "lease_identity": [
+            84,
+            342967,
+            0,
+            0,
+            33152,
+            1
+          ],
+          "worker_pid": 30
+        },
+        {
+          "event": "POST_FENCE",
+          "root_uid": 0,
+          "worker_pid": 30
+        },
+        {
+          "event": "C_QUEUED",
+          "peer_gid": 1120,
+          "peer_pid": 29,
+          "peer_uid": 1120
+        }
+      ],
+      "actual_peer": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 0,
+          "CapEff": 0,
+          "CapInh": 0,
+          "CapPrm": 0
+        },
+        "gids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ],
+        "groups": [
+          1110
+        ],
+        "nnp": 1,
+        "pid": 29,
+        "start_ticks": 237771,
+        "uids": [
+          1120,
+          1120,
+          1120,
+          1120
+        ]
+      },
+      "actual_worker": {
+        "caps": {
+          "CapAmb": 0,
+          "CapBnd": 2818844155,
+          "CapEff": 2818844155,
+          "CapInh": 0,
+          "CapPrm": 2818844155
+        },
+        "gids": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "groups": [
+          0
+        ],
+        "nnp": 0,
+        "pid": 30,
+        "start_ticks": 237835,
+        "uids": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "case": "retained",
+      "durable_claim_sha256": "59dc35f3b7571681fc7831b077bb9f54e59815a38218f52eb3371ae8ce278080",
+      "event": "IR26_ROOT_CANCEL_PRODUCT",
+      "full_factory_provider_P0": false,
+      "home_identity": [
+        84,
+        342974,
+        1101,
+        1101,
+        16832
+      ],
+      "native_mount": {
+        "device": 2096,
+        "inode": 340262,
+        "ro_mount_id": 600,
+        "root_gid": 0,
+        "root_mode": 16877,
+        "root_uid": 0,
+        "root_write_errno": 30,
+        "rw_mount_id": 579
+      },
+      "permit_retired": true,
+      "permit_sha256": "6541a45211269a6a57f7770110acdf1caf9f32970d5dbcbb8a262fbade23d435",
+      "public_eof": true,
+      "root_peer": [
+        28,
+        0,
+        0
+      ],
+      "run_removed": true,
+      "terminal": {
+        "cleanup": "COMPLETE",
+        "reason": "EXITED",
+        "type": "helper.exit",
+        "wait_status": 0
+      }
+    },
+    {
+      "complete": true,
+      "directories": [
+        {
+          "before_full_stamp": [
+            84,
+            342945,
+            16832,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342945,
+            16832,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/data/brain",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342926,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342926,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/data",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342919,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342919,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/home/ai",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342916,
+            16841,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342916,
+            16841,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/run/brain/calls",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342914,
+            16841,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342914,
+            16841,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/run/brain",
+          "removed": true
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342913,
+            16877,
+            0,
+            0,
+            2,
+            4096,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_after_rmdir_full_stamp": [
+            84,
+            342913,
+            16877,
+            0,
+            0,
+            0,
+            0,
+            1793481512925251642,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "path": "/usr/local/lib/trader-vps",
+          "removed": true
+        }
+      ],
+      "event": "IR26_ROOT_CANCEL_FIXTURE_CLEANUP",
+      "files": [
+        {
+          "before_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            1,
+            346,
+            1793481509285067602,
+            1793481509297068209
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            0,
+            346,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 292,
+          "nlink": 1,
+          "path": "/run/brain/runtime-policy.json",
+          "path_before_unlink_full_stamp": [
+            84,
+            342925,
+            33060,
+            0,
+            0,
+            1,
+            346,
+            1793481509285067602,
+            1793481509297068209
+          ],
+          "post_unlink_sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739",
+          "removed": true,
+          "sha256": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            1,
+            57908,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            0,
+            57908,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 420,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342924,
+            33188,
+            0,
+            0,
+            1,
+            57908,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "post_unlink_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "removed": true,
+          "sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            1,
+            34279,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            0,
+            34279,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_clock_probe.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342923,
+            33133,
+            0,
+            0,
+            1,
+            34279,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "post_unlink_sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "removed": true,
+          "sha256": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            1,
+            62479,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            0,
+            62479,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_root_policy.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342922,
+            33133,
+            0,
+            0,
+            1,
+            62479,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "post_unlink_sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "removed": true,
+          "sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            1,
+            38773,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            0,
+            38773,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_account_homes.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342921,
+            33133,
+            0,
+            0,
+            1,
+            38773,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "post_unlink_sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "removed": true,
+          "sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "uid": 0
+        },
+        {
+          "before_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            1,
+            109014,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "fd_after_unlink_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            0,
+            109014,
+            1793481509285067602,
+            1793481512925251642
+          ],
+          "fd_closed": true,
+          "gid": 0,
+          "mode": 365,
+          "nlink": 1,
+          "path": "/usr/local/lib/trader-vps/brain_spawn_helper.py",
+          "path_before_unlink_full_stamp": [
+            84,
+            342920,
+            33133,
+            0,
+            0,
+            1,
+            109014,
+            1793481509285067602,
+            1793481509285067602
+          ],
+          "post_unlink_sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+          "removed": true,
+          "sha256": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+          "uid": 0
+        }
+      ],
+      "native_authority": false
+    },
+    {
+      "case": "retained",
+      "eof": true,
+      "event": "IR26_CASE_PROCESS_REAP",
+      "native_wait_status": 0,
+      "pid": 24,
+      "pidfd_closed": true,
+      "reaped": true
+    }
+  ],
+  "log_sha256": "c10d8eb392b89532b6367b7789e8a7815dcc4367bfa0b80a3c40ff68680827a6",
+  "provider_or_signature_acceptance": false,
+  "target_or_P0_acceptance": false,
+  "full_installed_factory_acceptance": false,
+  "relay_or_causal_control_executed": true,
+  "causal_evidence_held": false
+}

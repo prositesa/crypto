@@ -1,0 +1,305 @@
+unused-import: [*] `json` imported but unused
+  --> tests\probes\test_public_risk_arm.py:10:8
+   |
+ 8 | from __future__ import annotations
+ 9 |
+10 | import json
+   |        ^^^^
+11 | import platform
+12 | import subprocess
+   |
+help: Remove unused import: `json`
+   |
+9  |
+   - import json
+10 | import platform
+   |
+
+typing-only-first-party-import: Move application import `trader.adapters.binance.budget.WeightBudget` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:24:44
+   |
+23 | from tests.unit.ctl.risk_support import ScenarioRiskWiring, run_risk_check, scenario_intent
+24 | from trader.adapters.binance.budget import WeightBudget
+   |                                            ^^^^^^^^^^^^
+25 | from trader.admin.ctl.market_source import BinanceMarketSource
+26 | from trader.admin.ctl.risk import CheckRequest, offline_ceiling_copy
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.admin.ctl.market_source.BinanceMarketSource` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:25:44
+   |
+23 | from tests.unit.ctl.risk_support import ScenarioRiskWiring, run_risk_check, scenario_intent
+24 | from trader.adapters.binance.budget import WeightBudget
+25 | from trader.admin.ctl.market_source import BinanceMarketSource
+   |                                            ^^^^^^^^^^^^^^^^^^^
+26 | from trader.admin.ctl.risk import CheckRequest, offline_ceiling_copy
+27 | from trader.admin.ctl.risk_wiring import (
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.config.settings.Settings` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:34:36
+   |
+32 | )
+33 | from trader.admin.ctl.virtual_account import VirtualAccountRuntime, build_risk_engine
+34 | from trader.config.settings import Settings
+   |                                    ^^^^^^^^
+35 | from trader.marketdata.session import MarketHub
+36 | from trader.risk import engine as native
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.marketdata.session.MarketHub` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:35:39
+   |
+33 | from trader.admin.ctl.virtual_account import VirtualAccountRuntime, build_risk_engine
+34 | from trader.config.settings import Settings
+35 | from trader.marketdata.session import MarketHub
+   |                                       ^^^^^^^^^
+36 | from trader.risk import engine as native
+37 | from trader.risk.inputs import (
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.clock.Clock` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:46:33
+   |
+44 | )
+45 | from trader.risk.paper_leverage import PaperLeverageBound
+46 | from trader_domain.clock import Clock
+   |                                 ^^^^^
+47 | from trader_domain.risk_codes import RiskCode
+48 | from trader_domain.risk_evaluate import _GateRun
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.risk_inputs.DepthSample` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:49:39
+   |
+47 | from trader_domain.risk_codes import RiskCode
+48 | from trader_domain.risk_evaluate import _GateRun
+49 | from trader_domain.risk_inputs import DepthSample
+   |                                       ^^^^^^^^^^^
+50 | from trader_domain.risk_intent import TradeIntent
+51 | from trader_domain.risk_limits import LimitSetStatus, RiskLimitSet
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.venues.InstrumentKey` into a type-checking block
+  --> tests\probes\test_public_risk_arm.py:54:34
+   |
+52 | from trader_domain.risk_records import content_hash
+53 | from trader_domain.risk_state import RiskState
+54 | from trader_domain.venues import InstrumentKey
+   |                                  ^^^^^^^^^^^^^
+55 | from trader_domain.virtual_account import paper_account_of
+   |
+help: Move into type-checking block
+
+mixed-case-variable-in-class-scope: Variable `nondefault_DI_pipeline` in class scope should not be mixedCase
+  --> tests\probes\test_public_risk_arm.py:80:5
+   |
+78 |     format: Literal["risk.arm.cold.diagnostic.v1"] = "risk.arm.cold.diagnostic.v1"
+79 |     diagnostic_only: Literal[True] = True
+80 |     nondefault_DI_pipeline: Literal[True] = True
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+81 |     machine: str
+82 |     command_exit: int
+   |
+
+mixed-case-variable-in-class-scope: Variable `pre_StageA_elapsed_ns` in class scope should not be mixedCase
+  --> tests\probes\test_public_risk_arm.py:95:5
+   |
+93 |     bootstrap_elapsed_ns: int | None
+94 |     collect_elapsed_ns: int | None
+95 |     pre_StageA_elapsed_ns: int | None
+   |     ^^^^^^^^^^^^^^^^^^^^^
+96 |     instrument_codes: tuple[RiskCode, ...]
+97 |     liquidity_codes: tuple[RiskCode, ...]
+   |
+
+too-many-statements: Too many statements (59 > 50)
+   --> tests\probes\test_public_risk_arm.py:152:15
+    |
+150 |         return value
+151 |
+152 |     async def _preview(
+    |               ^^^^^^^^
+153 |         self,
+154 |         request: CheckRequest,
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:161:9
+    |
+159 |         inputs: HubRiskInputs,
+160 |     ) -> CheckResult:
+161 |         assert request.wait_s == 10 and request.equity == Decimal(10000)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+162 |         self.key = request.intent.instrument_key
+163 |         assert self.bootstrap_start is not None
+    |
+help: Break down assertion into multiple parts
+    |
+160 |     ) -> CheckResult:
+    -         assert request.wait_s == 10 and request.equity == Decimal(10000)
+161 +         assert request.wait_s == 10
+162 +         assert request.equity == Decimal(10000)
+163 |         self.key = request.intent.instrument_key
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:239:9
+    |
+237 |         assert repository._capture_root() is root
+238 |         view = native._increase_view(repository, original, packet, expected)
+239 |         assert view.state is not None and view.policy is not None and view.limits is not None
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+240 |         state = native._model(RiskState, view.state)
+241 |         policy = replace(view.policy, dry_run=True, reservation_id=None)
+    |
+help: Break down assertion into multiple parts
+    |
+238 |         view = native._increase_view(repository, original, packet, expected)
+    -         assert view.state is not None and view.policy is not None and view.limits is not None
+239 +         assert view.state is not None and view.policy is not None
+240 +         assert view.limits is not None
+241 |         state = native._model(RiskState, view.state)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:243:9
+    |
+241 |         policy = replace(view.policy, dry_run=True, reservation_id=None)
+242 |         gates = _GateRun(original, view.inputs, view.limits, state, policy, view.aggregate)
+243 |         assert gates.inputs is view.inputs and view.inputs.now_utc_ns == packet.inputs.now_utc_ns
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+244 |         market = gates.market
+245 |         liquidity = None if market is None else market.liquidity
+    |
+help: Break down assertion into multiple parts
+    |
+242 |         gates = _GateRun(original, view.inputs, view.limits, state, policy, view.aggregate)
+    -         assert gates.inputs is view.inputs and view.inputs.now_utc_ns == packet.inputs.now_utc_ns
+243 +         assert gates.inputs is view.inputs
+244 +         assert view.inputs.now_utc_ns == packet.inputs.now_utc_ns
+245 |         market = gates.market
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:344:5
+    |
+343 | def _run() -> None:
+344 |     assert sys.gettrace() is None and sys.getprofile() is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+345 |     wiring = Diagnostic()
+346 |     with TemporaryDirectory() as directory:
+    |
+help: Break down assertion into multiple parts
+    |
+343 | def _run() -> None:
+    -     assert sys.gettrace() is None and sys.getprofile() is None
+344 +     assert sys.gettrace() is None
+345 +     assert sys.getprofile() is None
+346 |     wiring = Diagnostic()
+    |
+
+print: `print` found
+   --> tests\probes\test_public_risk_arm.py:352:5
+    |
+350 |             wiring, ["check", "--intent", str(path), "--wait-s", "10", "--equity", "10000"]
+351 |         )
+352 |     print(wiring.report(code).model_dump_json())
+    |     ^^^^^
+help: Remove `print`
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:366:5
+    |
+364 |     )
+365 |     assert result.returncode == 0
+366 |     assert len(result.stdout) <= 32768 and len(result.stderr) <= 8192
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+367 |     report = Report.model_validate_json(result.stdout)
+368 |     assert report.machine == "aarch64"
+    |
+help: Break down assertion into multiple parts
+    |
+365 |     assert result.returncode == 0
+    -     assert len(result.stdout) <= 32768 and len(result.stderr) <= 8192
+366 +     assert len(result.stdout) <= 32768
+367 +     assert len(result.stderr) <= 8192
+368 |     report = Report.model_validate_json(result.stdout)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:369:5
+    |
+367 |     report = Report.model_validate_json(result.stdout)
+368 |     assert report.machine == "aarch64"
+369 |     assert report.hub_closed and report.no_financial_effects and not report.preview_failed
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+370 |     assert report.packet_now_utc_ns is not None and len(report.samples) == 5
+371 |     assert {row.kind for row in report.reads} == {"quote", "depth", "StageA"}
+    |
+help: Break down assertion into multiple parts
+    |
+368 |     assert report.machine == "aarch64"
+    -     assert report.hub_closed and report.no_financial_effects and not report.preview_failed
+369 +     assert report.hub_closed and report.no_financial_effects
+370 +     assert not report.preview_failed
+371 |     assert report.packet_now_utc_ns is not None and len(report.samples) == 5
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:370:5
+    |
+368 |     assert report.machine == "aarch64"
+369 |     assert report.hub_closed and report.no_financial_effects and not report.preview_failed
+370 |     assert report.packet_now_utc_ns is not None and len(report.samples) == 5
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+371 |     assert {row.kind for row in report.reads} == {"quote", "depth", "StageA"}
+372 |     assert all(row.elapsed_ns >= 0 for row in report.reads)
+    |
+help: Break down assertion into multiple parts
+    |
+369 |     assert report.hub_closed and report.no_financial_effects and not report.preview_failed
+    -     assert report.packet_now_utc_ns is not None and len(report.samples) == 5
+370 +     assert report.packet_now_utc_ns is not None
+371 +     assert len(report.samples) == 5
+372 |     assert {row.kind for row in report.reads} == {"quote", "depth", "StageA"}
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\probes\test_public_risk_arm.py:378:5
+    |
+376 |           if row.as_of_utc_ns is not None
+377 |       )
+378 | /     assert report.original_expected_exit == 0 and report.original_assertion_holds == (
+379 | |         report.command_exit == 0
+380 | |     )
+    | |_____^
+381 |       # This check validates diagnostics even on native rejection; it never repairs/asserts oldGREEN.
+382 |       print(report.model_dump_json())
+    |
+help: Break down assertion into multiple parts
+    |
+377 |     )
+    -     assert report.original_expected_exit == 0 and report.original_assertion_holds == (
+378 +     assert report.original_expected_exit == 0
+379 +     assert report.original_assertion_holds == (
+380 |         report.command_exit == 0
+    |
+
+print: `print` found
+   --> tests\probes\test_public_risk_arm.py:382:5
+    |
+380 |     )
+381 |     # This check validates diagnostics even on native rejection; it never repairs/asserts oldGREEN.
+382 |     print(report.model_dump_json())
+    |     ^^^^^
+help: Remove `print`
+
+Found 21 errors.
+[*] 9 fixable with the `--fix` option (9 hidden fixes can be enabled with the `--unsafe-fixes` option).

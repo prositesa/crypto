@@ -1,0 +1,216 @@
+{
+  "format": "si5.same-batch-actual-arm-cold-risk-red-source-analysis.v1",
+  "at_utc": "2026-10-31T21:02:04.689960+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-actual-arm-cold-red-b6b94a89.json",
+    "sha256": "b6b94a8949e0889972daa55c8ea03fd0b34a03617cea3702756e556506e5ca93"
+  },
+  "scope": "PR77 same SG1 two-file remedy; ONE actual unchanged cold-public-risk architecture failure and its exact failed-only ARM retry. No source edit/native invocation/new mapping or replay by reviewer.",
+  "status": "ARM_READINESS_BLOCKED_PERSISTENT_ACTUAL_RED_EXACT_CAUSE_NEEDS_BOUNDED_NATIVE_WITNESS",
+  "source": {
+    "head": "8bcd814134f4498a473cfe502438cbbb6d4bc5b3",
+    "files": 2024,
+    "ZIP": "b5d2efc9e24a97ab53247eebd43fac0f9f65a586c9e45e3d7a9ed85017d8612a",
+    "causal_path_pins": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+      "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+      "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+      "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+      "src/trader/config/keys.py": "53811d7de2f3dc5a01963ebaee32f4e70d2a4e2c3e8ede093c48594a122bafa1",
+      "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1"
+    },
+    "all8_causal_modules_equal_prior3fb_x86440_source": true,
+    "SI5_source_CLOSED0_and_SIZE185_closure_preserved": true
+  },
+  "actual_original_ARM": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-SIZE185-ARM-router-result.json",
+      "sha256": "597e4fdb6a774c6bdc3180e79fec1ba898152dd21016f008a4c0443cf06890c3"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-SIZE185-ARM-router.log",
+      "sha256": "81a3df79bdd988c4ee23f1f9453fb1839b4c77f7f3be1ca7f286f59d777ca891"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-SIZE185-ARM-source-pack.tar.gz",
+      "sha256": "9667b3d107913bd2e3e1e21084bf7ed90c1614094c528356181ea9474a112d52"
+    },
+    "outcomes": {
+      "passed": 434,
+      "failed": 1
+    },
+    "original_state": "RED_OR_UNQUALIFIED",
+    "original_qualified": false,
+    "source_identity_cleanup_verified": "Actual aarch64/Py3.14.8 officialCLI; independently reread2024 work/ packet members and exactjob match frozenmanifest/recordedpacket hash, sourceafter=[], remote removedtrue. Actual failure not an inferred identity failure.",
+    "passed_extent": "Newauth40/affected17 selectors and other architecture pass remain bounded actual434 extent in original RED; not whole435GREEN."
+  },
+  "actual_unchanged_failed_only_retry": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-ARM-COLD-FAILED-ONLY-router-result.json",
+      "sha256": "9aee877b244ef715d360d3688fb0d1366f889232896163641e5c9bbec2ef425a"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-ARM-COLD-FAILED-ONLY-router.log",
+      "sha256": "ae03c37e02c4ccc7ef20c5be3fc6f7962c3ab63df2a8c6d34ad73bf5b93bc438"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-size185-final1\\SI5-ECHO-ARM-COLD-FAILED-ONLY-source-pack.tar.gz",
+      "sha256": "1d55951413ccd45a13d2f38db22545296da9ef925ac7ec525595cce1614ef57a"
+    },
+    "outcomes": {
+      "failed": 1
+    },
+    "same2024_source_ZIP_packet_job_after_cleanup_held": true,
+    "native_pytest_raw_seconds": 26.57,
+    "public_weight": 136,
+    "no_further_plain_replay_recommended": true
+  },
+  "observed_failure": {
+    "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "assertion": "Cold child script result_code==0 at testline512 fails; _runtime_probe463 reports nonzero child before loaded-module marker is printed.",
+    "actual": "Real dry-run PAPER R12 factory returns REJECTED with CALC_FAILURE+LIQUIDITY_UNKNOWN; firstpublicweight118 and retry136, stderr is assertiondiagnostic, public_data_gaps empty. No request/credential/import leak is evidenced by these codes.",
+    "unreached": "Childscript hub/runtime cleanup assertions513-515 and final test loaded-module forbidden set518 do not execute after result0assertion failure. No credential-closure positive can be credited to this failed test.",
+    "not_confirmed": [
+      "No unique stale-field, age threshold failure, missingmarket, platformCPU bottleneck, timeout, module-import leak or SI5 regression cause was measured.",
+      "Difference in public requestweight is not a proof of exact clock/listing/latency cause.",
+      "Not a fixed flake, not a harmless fixture-only issue, not a demonstrated unsafe acceptance; actual risk guard refused."
+    ]
+  },
+  "source_causality": [
+    {
+      "path": "tests/unit/ctl/risk_support.py",
+      "lines": [
+        169,
+        231,
+        235,
+        241,
+        243,
+        460,
+        466,
+        529,
+        534,
+        605,
+        621,
+        623,
+        635
+      ],
+      "fact": "Scenario deliberately uses SystemClock and real factory/clock/market/StageA/RiskEngine over synthetic public frames. History keeps2160H1/400D1; pump runs on same async loop each500ms. Intentcreatedtime is actualSystemClock, not fixed ancientdate. Measured inputs fill explicit synthetic lastprice/quality/volume/funding but preserve original actual mark/top/depth ages."
+    },
+    {
+      "path": "src/trader/admin/ctl/risk_wiring.py",
+      "lines": [
+        208,
+        213,
+        221,
+        228,
+        391,
+        393,
+        399,
+        406,
+        411,
+        414,
+        458,
+        460,
+        521,
+        522,
+        523,
+        583
+      ],
+      "fact": "Bootstrap polls real listing/D1coverage/gateopen until original wait_s10 then still collects real public listing/schedule/depth and attempts preview; it does not assert every final risk input currently fresh at the decision cut. Hub quote keeps mark/top received timestamps, depthstored once in bootstrap. A short or slow synthetic run may legitimately finish with missing/stale inputs; raw presently lacks those facts."
+    },
+    {
+      "path": "src/trader/risk/inputs.py",
+      "lines": [
+        1622,
+        1645,
+        1646,
+        1905,
+        1906,
+        2025,
+        2026,
+        2029,
+        2045,
+        2052
+      ],
+      "fact": "Collection reads quote/depth before synchronous nativeStageA, then uses StageA.now as final packet time; missingquote means missingMarketFacts. This actual production collection ordering can expose input aging and is not itself proof that only fixture scheduling is wrong."
+    },
+    {
+      "path": "src/trader/admin/ctl/market_source.py",
+      "lines": [
+        1726,
+        1731,
+        1745,
+        1751,
+        1752,
+        1765,
+        1774,
+        1797
+      ],
+      "fact": "NativeStageA acquires/validates real owned H1/D1 observations before its pinned now and derives outside lock, with root/revision/barclock chronology fences. Work is synchronous; same-loop pump cannot progress inside it. If original samples age during this work, target performance/collection ordering may need a production correction. No elapsed time for this interval was retained in current failure."
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "lines": [
+        1274,
+        1276,
+        1420,
+        1421,
+        1466,
+        1468,
+        1469,
+        1579,
+        1580,
+        1586,
+        1589,
+        1596,
+        1598,
+        1599,
+        1606,
+        1608,
+        1610
+      ],
+      "fact": "CALC_FAILURE+LIQUIDITY_UNKNOWN is not unique: absentMarketFacts gives both directly; missing/stale/future mark can giveCALC and missing/stale/future volume/top/depth givesLIQ. Safety rule is exact0<=packetnow-asof<=nativebound."
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "lines": [
+        817,
+        819,
+        825,
+        827,
+        2119,
+        2121
+      ],
+      "fact": "Unmodified mark default4000ms/REST6000ms (unkeyed maxprice=min=4000ms), depth default5000ms. Five-hundred-ms pumping alone is not evidence of a threshold miss or a successful final sample."
+    }
+  ],
+  "finding": {
+    "id": "SI5-ARM-RISK-COLD-01",
+    "severity": "MANDATORY_TARGET_READINESS_BLOCKER",
+    "classification": "Actual persistent target dependency RED; precise product-vs-test-input cause unqualified. Not a newly proven secret-boundary defect or a production MAJOR inferred from two reasoncodes.",
+    "status": "OPEN_NEEDS_CLOSED_DIAGNOSTIC_CAUSAL_WITNESS"
+  },
+  "minimum_next_evidence": {
+    "control": "One newly claimed finite diagnostic of the exact failed cold case, not another uninstrumented rerun and not replay434passed scopes. Preserve originalassertresult0, realfactory/publicpipeline/histories/wait10/nativeclock and all source guards.",
+    "capture": [
+      "At exact frozen _GateRun.instrument/liquidity frames, capture only known typed presence booleans forspec/market/mark/top/volume/depth and finite failed-predicate labels.",
+      "Capture original immutable packetnow/asof integer deltas and native effective maxages; mark original received-monotonic and bootstrap/read/nativeStageA bracket intervals. No relabeling asof or time mocking.",
+      "Capture bounded native readiness facts at bootstrap deadline and actual public/stream publications needed by this one scenario, without rawpayloads/keys/genericlocals or sys.modules deletion.",
+      "Keep actual coldchild exit0assertion, hubshutdown/live_tasks0, dryrun/noeffect and credentialforbidden-modules assertions. Failed verdict cannot replace the required successful pipeline traversal."
+    ],
+    "decision_boundary": "If absence/freshness failure originates in synthetic input sequencing, repair only the proven genuine fixture producer/readiness sequence while keeping histories/assertions/bounds. If present data becomes stale through actual production nativecollection on ARM, owner must correct coherent acquisition/performance with original final native clock/root/chronology fences; do not label fixture-only or simply move/read/retime objects without preserving one coherent cut.",
+    "forbidden_shortcuts": [
+      "No result0 relaxation or accepting1 as success.",
+      "No larger wait/productfreshness limit, lower history/property budget, skip/xfail/deselection.",
+      "No fake readiness/clock/mark/top/depth/native source identity or credential module removal.",
+      "No merging on434passes, x86preflight or a hypothetical later retryPASS."
+    ]
+  },
+  "remaining": "Authoritative final x86gate result is parent-owned and not qualified in this ARM-only receipt. Requiredtargetfailedscope remains open; sourceCLOSED0/SIZEclosed does not implymerge-ready. Any repair requires exact newsource/input qualification before retaining434extent.",
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "no_WT_Git_source_tests_docs_native_Docker_router_agents_actions": true
+}

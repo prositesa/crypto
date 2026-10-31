@@ -1,0 +1,65 @@
+{
+  "cases": 16,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_unread_cancel_close_causes_reset_after_terminal_data",
+      "cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_queued_control_then_terminal_and_genuine_eof",
+      "cases": 4,
+      "params": [
+        {
+          "names": "control",
+          "values": 2
+        },
+        {
+          "names": "terminal_type",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_peer_eof_before_terminal_is_valid",
+      "cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_queued_invalid_data_survives_read_seal_and_is_refused",
+      "cases": 5,
+      "params": [
+        {
+          "names": "control",
+          "values": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_duplicate_after_consumed_cancel_and_refusal_control_are_rejected",
+      "cases": 2,
+      "params": [
+        {
+          "names": "already_consumed",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_ancillary_rights_or_truncation_are_refused_without_fd_leak",
+      "cases": 2,
+      "params": [
+        {
+          "names": "rights_count",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_late_write_after_read_seal_is_rejected_not_swallowed",
+      "cases": 1,
+      "params": []
+    }
+  ],
+  "native_not_run": true
+}

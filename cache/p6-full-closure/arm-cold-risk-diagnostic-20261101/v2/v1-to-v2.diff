@@ -1,0 +1,33 @@
+--- v1/tests/probes/test_public_risk_arm.py
++++ v2/tests/probes/test_public_risk_arm.py
+@@ -251,24 +251,14 @@
+         assert view.inputs.now_utc_ns == packet.inputs.now_utc_ns
+         market = gates.market
+         liquidity = None if market is None else market.liquidity
++        price_max_age = policy.book_terms.max_price_age_ns
++        depth_max_age = gates.settings.depth_snapshot_max_age_ns
+         for kind, value, maximum in (
+             ("spec", gates.spec, gates.settings.instrument_max_age_ns),
+-            ("mark", None if market is None else market.mark, policy.book_terms.max_price_age_ns),
+-            (
+-                "top",
+-                None if liquidity is None else liquidity.top,
+-                policy.book_terms.max_price_age_ns,
+-            ),
+-            (
+-                "depth",
+-                None if liquidity is None else liquidity.depth,
+-                gates.settings.depth_snapshot_max_age_ns,
+-            ),
+-            (
+-                "volume",
+-                None if liquidity is None else liquidity.volume,
+-                policy.book_terms.max_price_age_ns,
+-            ),
++            ("mark", None if market is None else market.mark, price_max_age),
++            ("top", None if liquidity is None else liquidity.top, price_max_age),
++            ("depth", None if liquidity is None else liquidity.depth, depth_max_age),
++            ("volume", None if liquidity is None else liquidity.volume, price_max_age),
+         ):
+             at = None if value is None else value.as_of_utc_ns
+             self.ages.append(

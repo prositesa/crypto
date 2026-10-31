@@ -1,0 +1,40 @@
+{
+ "label": "P5-ORDERS387-FIRST-AFFECTED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T21:05:10.079556+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 149528,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.7,
+   "tail": "{\"files\": 2027, \"directories\": 183, \"skipped\": 0}",
+   "files": 2027,
+   "directories": 183,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 282.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 763
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

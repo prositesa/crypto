@@ -1,0 +1,184 @@
+{
+  "format": "p5.e17.same-integrated-review-first-orders387-source.v1",
+  "at_utc": "2026-10-31T21:08:43.135838+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "PR78 one concrete first LIVE orders read capability in3 newfiles, same retained E17 integrated batch; reuse valid owner/projection/safe error/row verification and DATA evidence, without replaying full E17source mapping or claiming full operational composition.",
+  "source_review_status": "CLOSED0_SOURCE_ONLY_NEW17_NATIVE_AND_FINAL_GATES_OPEN",
+  "findings": [],
+  "source": {
+    "head": "9734b079c9fb615cc412c5a1cff4fcc205e86a25",
+    "branch": "codex/p5-e17-orders-read",
+    "main_basis": "59db reported by parent; sourceclaim558ba7 inputs explicitly verified held after adoption",
+    "WT": "C:/Users/NSDAA/.codex/worktrees/p5-audit-close/CRYPTO",
+    "READY": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\READY.json",
+      "sha256": "b422d8a6298817f01fbdd144502375234d4e3c6806cae79a874ce44298831e82"
+    },
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\CLAIM-before-code.json",
+      "sha256": "2063530d9d0964b43eeb2488aa63603c49d07067cc4b9839f315615e261fbac1"
+    },
+    "parent_adoption": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\parent-adoption.json",
+      "sha256": "42d42e55e66011048c0c0ff5be2bf945aed3a12d19e6603c087651203a1085e7"
+    },
+    "pins": {
+      "src/trader/store/repos/admin.py": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+      "src/trader/sys/service/admin_reads.py": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+      "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341"
+    },
+    "actual_cache_and_WT_all3_bytes_match": true,
+    "all13_readonly_input_actual_WT_bytes_independently_held": true,
+    "input_pins": {
+      "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+      "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+      "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+      "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+      "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+      "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5",
+      "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+      "tests/unit/store/support.py": "4ac18df31116b2a536c2c12542b0ad870b3b58b568c98d52c4ac3a3cd36f4570",
+      "tests/unit/execution/test_journal_model.py": "9921fe8ca74a89554d600a8bd55829c97f757a226a144d6632421fcfd2f6c4fd",
+      "tests/unit/store/test_amendments.py": "a63d409e49fac4d9fbc9f194f8e9901b0e367f5005c65b4540d0b7d01374ea64"
+    },
+    "all9_READY_proof_hashes_independently_checked": true,
+    "frozen_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-orders387-first1\\manifest.json",
+      "sha256": "c11d114944580246edb61db61a8589feb0a6e2c0066a0e36f8671acda6039867"
+    },
+    "frozen_files": 2027,
+    "frozen_ZIP": "a6e81a13787dc155bec47db72a81f04ffaa96acd6fc630ff1d14556dab8b550b",
+    "frozen_source3_pins_match_READY": true,
+    "note": "Frozen full2027/ZIP manifest parent source identity basis noted; no reviewer native invocation or full-gate judgement at source checkpoint."
+  },
+  "effective_scope": {
+    "P5_PLAN": {
+      "sha256": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      "refs": [
+        "589-595 existing core.sock orders.list read for0/1002",
+        "1682-1704 fullE17 composition/actualUID/socketpair/wire remain distinct",
+        "2282-2289 AM5 limits/HUMAN/keys remain outsideCore"
+      ]
+    },
+    "SI_PLAN": {
+      "sha256": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "refs": [
+        "925 trader.store/sys.service CORE reach and mandatory gates/review conditions",
+        "947 mechanical TEST_WEAKENING triggers",
+        "955 CORE>400 changedlines mustsplit",
+        "958 authoritative final bundle classifier notcommitcount"
+      ]
+    },
+    "ownership": "Latest user ROOT takeover of stoppedClaude Phase5 and parallel5+6 with disjointclaims. Same wholeP5/effectiveAM5/FV6240/QSI3-1A3, no laterphase or credentials/exchange write expansion."
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "lines": [
+        31,
+        33,
+        34,
+        35,
+        40,
+        41,
+        43,
+        46,
+        47,
+        49,
+        50,
+        53,
+        57,
+        58,
+        61,
+        63,
+        65,
+        66
+      ],
+      "result": "Exact native WriterThread settings+schema core.db guard, trusted LIVE-only enum and native1..500 limit; same ownerthread verifiedAudit and actual row integrity. Fixed bound SELECT/stabletime-clientid order; rowload only selected IDs. SQLite errors translated at Store boundary to fixed closed code with fromNone. No SQLoutsideStore/new connection/new writer/permission/financial side effect. asof is actual DB read clock, not fabricated venue freshness."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "lines": [
+        39,
+        41,
+        51,
+        52,
+        54,
+        74,
+        75,
+        82,
+        83,
+        85,
+        86,
+        87,
+        88,
+        97,
+        108
+      ],
+      "result": "Roundtrip actual strict request codec before reading, only LIVEorders; everythingelseNone. Explicit positive native waitbound and asyncio timeout; CancelledError propagates, queued/late operation is read-only. Explicit safe enum/decimal/token projection omits rawexchange er/authorization fields and native fullreply codec validates aggregate framecap; failuresNone with no rawSQL/native exception string. No riskstate reconstruction or other default healthy producers. API/Runtime/service factory remains unmodified and uncomposed, accurately outside this slice."
+    }
+  ],
+  "retained_review_input_qualification": {
+    "prior_full_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\review-before-orders387-f370b82a.json",
+      "sha256": "f370b82a19227d1eff9c14d8114a4e2611ff2b2e1ed2692642f7dfaaddd91567"
+    },
+    "prior_DATA_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-reads-composition-review-v1\\final-bounded-data-source-qualification.json",
+      "sha256": "3da8e5ee699e0102728534ce6051eec3f267a9314c0333eca55851259b5a6ea5"
+    },
+    "old_actual_sources": "Retained dd83/f194 full E17 and original629test/612native packages remain untouched; their broader source/gate/native-peer status is not inherited by this new endpoint.",
+    "independent_reused_AST": "_text/_row/_order exact; core-owner __init__ exact; orders/read/changes helpers and original3 owner/readbound/no-write tests exact against actual olddd83 frozenfullsource. Native bounds/verification/fixedSQL/rowload/snapshot/error handler preserved with explicit LIVE restriction and removal of unrelated producers.",
+    "new_inputs": "New repository/service endpoint and scopedtest composition are narrower; current17 plus actually affectedglobalarchitecture require fresh native receipts. Original partial/full E17 passed vectors retained, no fresh38/37/612 or operational1001↔1002 claim."
+  },
+  "test_review": {
+    "functions": 8,
+    "literal_cases": 17,
+    "selector_AST_hashes_independently_checked": true,
+    "reserved_request_absent": true,
+    "controls": "Actual SQLite singleowner/DbJournal and rowprojections/stablelimit/no-write; real paperownernegative; event-synchronized queued timeout/cancel; real revision+cum_qty tamper, missing ordertable, unsafe selected text; strict unsafe requestlimit/timeout types, unsupported/PAPER/closedowner refusal; actual500 native rows + independent codec cap failure and no-write. No fakeUID/Root/authority/health/secret fixture; ManualClock only explicit DATA.",
+    "assertions_scope": "Baseline main had none of these3paths; reducing scope versus retained unmerged fullbundle is a real new capability split, not deletion/weakening of baseline tests. Fulltests/assertions/producers retained for subsequent slices. No assertion-count/budget/skip waiver."
+  },
+  "statics": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\static-final.json",
+      "sha256": "5fb60a1ac45aea8067ba3bf9801b6ab0010a7b56541c03ca292e92ef629244a6"
+    },
+    "resolution": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\mypy-module-resolution.json",
+      "sha256": "9ae84da904cac8670c156a90adfef660facf64cad60cefd87a4a7d91e6342084"
+    },
+    "status": "Parent/author full current MAINce01 Ruff+format+locked strictmypy3 GREEN, cache resolution evidence binds actualproposal paths/sourceSHA. Reviewer checked exact READY/proof/source inputs; no check replay.",
+    "preserved_stops": "Original Ruff regex literal and obsoleteJSON cache metadata expectation stop retained; neither credited asPASS."
+  },
+  "manual_classification": {
+    "class": "CORE, source in existing Store and sys.service; not new top-level package or SAFE_BOX file.",
+    "SIZE": {
+      "new_files": 3,
+      "lines": {
+        "repo": 66,
+        "service": 110,
+        "test": 211
+      },
+      "sum": 387,
+      "parent_actual_finalbundle_including_HANDOFF": 389,
+      "threshold": 400,
+      "status": "NO_SIZE_FLAG_ON_REVIEWED_ACTUAL_CAPABILITY_ENDPOINT",
+      "rationale": "All lines including tests/blanklines counted; independently counted387 sourcecache, parentadoption finaldelta389. Real capability split, not severalcommits or reduction of tests to hide full goal. Any later composition/addition must recount actual final bundle."
+    },
+    "other_flags": "No observed DEP/MIGRATION/PERMISSION_WIDENING/SEAM/SAFEBOX_IMITATION or baselineTEST_WEAKENING trigger. No conftest/wire/API/grant/config/sharedfixture change; existing schema/verb/roles remain. No classifier runtime PASS or final operational flag approval is asserted."
+  },
+  "native_status": "Parent first17 + affectedarchitecture/x86/ARM started after freeze; no results received/reviewed at this checkpoint. Actual13e49 old fullE17 native1001/1002 roundtrip receipt received for later separate qualification, not inherited into uncomposed new3files.",
+  "remaining": [
+    "Actual17 and materially affectedglobal architecture/currentpackage qualification, required ARM and authoritative finalgates on exact source; no broad old replay.",
+    "Verified expected-head merge and finalmanualclassification/source/input proof; merge_readyfalse until required checks.",
+    "Remaining fills/journal/risk/authority/otherreads, actual service/ports/factory/native1001↔1002 in composed candidate, fullE17/Phase5 acceptance/release/deployment remain distinct retainedwork.",
+    "P6 IR26 report/currentRootcausal work unaffected and unjudged here."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "no_native_WT_Git_source_tests_docs_router_agents_mutation": true
+}

@@ -1,0 +1,67 @@
+{
+  "format": "risk.arm.cold.observational-scope.v1",
+  "source_sha256": "6bd9412fc9371a75cfd5a46814d8844fca75a702d605f34debf9a88dffa5c6f3",
+  "lines": 400,
+  "original_behavior": {
+    "original_cold_test_AST": "58fffa25d09af70f4f0da582c10e9803d0ad2a1fffc9db03597d83e41fff77b5",
+    "original_assert0_unchanged": true,
+    "same_original_check_argv_AST": "035b0f19e83dca03b7e7b36de2e7609053741d1038dc74ec7e472d8685557675",
+    "same_wait10_equity10000_scenario_intent_once": true,
+    "R12_check_bootstrap_hub_build_stop_inherited_exact": true,
+    "default_ScenarioRiskWiring_resources_and_inputs_forwarded": true,
+    "quote_depth_StageA_direct_return_native_objects": true,
+    "native_L0_functions": {
+      "__init__": "1777f3220e41c3763026f000ce5938a997527dfada34810a628a9b47e9f8f4d9",
+      "fresh": "4a401bc485afc5bdd11702108199253d658a3e8148b8cac228c63d4ed3e4141e",
+      "instrument": "0b14f1668ac828700eb1d903cf1fc656cc7dc80a2fe9ca42264ca63569571ae4",
+      "liquidity": "fd42b1f465f903269ef5a0b504ad2915a52d68c526cd410c73db84f49fc3448b"
+    },
+    "shared_model_provider": "trader.risk.memory_store._model same imported function as engine",
+    "native_stamp_copy_bind_increase_view_derived_L0_evaluate_used": true
+  },
+  "instrumentation_delta": [
+    "New probe preview override only; R12.check inherited.",
+    "Typed quote/depth/StageA forwarding DI, additional injected Clock monotonic reads only; no changed objects or producer timestamps.",
+    "One native packet, native binding/increase-view, extra pure native instrument/liquidity observation then evaluate/public on same view.",
+    "Actual CLI result/codes retained; original expected0 recorded, not required as a business result by diagnostic.",
+    "Bootstrap timing starts after original inputs construction; exact read/StageA callback durations plus collect/preStageA intervals. Engine build is not separately timed.",
+    "Explicit preview is not a claim of default RiskEngine.dry_run/credential-closure acceptance; unavailable native packet/state remains diagnostic failure."
+  ],
+  "output_contract": "Strict extra-forbid Pydantic payload: only booleans/enums/codes/architecture/timestamps/signed ages/actual ceilings/durations. No raw prices/inputs/errors/HTTP/hostpaths in payload.",
+  "no_existing_source_test_guard_limit_clock_edits": true,
+  "no_hooks_monkeypatch_source_substitution_timestamp_writes_or_new_sleep": true,
+  "source_pins": {
+    "main_inputs": {
+      "pyproject.toml": "ce01fa674d0aaeaeabf70686ed79059981547f4b208a4de8b149c80662582ee6",
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+      "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+      "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+      "src/trader/risk/inputs.py": "00160ae8054f1128066a28e7d99666da88a17d2f0ea845f1b1bde6ac53c64e5d",
+      "src/trader/risk/engine.py": "db9dee7ac842a69a35ef0136a9eb8092d3fd64fca5fbda04d3b02c55417b2012",
+      "src/trader_domain/risk_evaluate.py": "fd69452270433d1a975246f19382b153bb6388289cb83e6520359be2d9102b8f",
+      "src/trader_domain/risk_inputs.py": "03f82fff6b2f6ad9fa65f32b5366a05cfd5b7cd8053053f7349a6f545191c4ce"
+    },
+    "target_absent": true,
+    "claim_sha256": "994f5a01f4bdc02eff4dd131b61e4c9f834293e220bcb79784cc759568e71b9e",
+    "native_executed": false,
+    "additional_import_owner_pin": {
+      "src/trader/risk/memory_store.py": "d05a0c572696575ed321ec26fcc07774e07880221c1ba71efb4ab4960e832e8a",
+      "src/trader/admin/ctl/risk.py": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab"
+    }
+  },
+  "frozen185_source_match_if_present": {
+    "pyproject.toml": true,
+    "tests/architecture/test_ctl_risk_scope.py": true,
+    "tests/unit/ctl/risk_support.py": true,
+    "src/trader/admin/ctl/risk_wiring.py": true,
+    "src/trader/admin/ctl/virtual_account.py": true,
+    "src/trader/risk/inputs.py": true,
+    "src/trader/risk/engine.py": true,
+    "src/trader_domain/risk_evaluate.py": true,
+    "src/trader_domain/risk_inputs.py": true
+  },
+  "native_executed": false,
+  "cannot_qualify_original": true,
+  "phase_ready": false
+}

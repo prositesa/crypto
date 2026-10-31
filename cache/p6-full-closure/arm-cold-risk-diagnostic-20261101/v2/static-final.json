@@ -1,0 +1,22 @@
+{
+  "state": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "check": "Ruff",
+      "exit": 0,
+      "log": "Ruff-final.log"
+    },
+    {
+      "check": "format",
+      "exit": 0,
+      "log": "format-final.log"
+    },
+    {
+      "check": "locked strict mypy",
+      "exit": 0,
+      "log": "mypy-final.log"
+    }
+  ],
+  "source_lines": 390,
+  "native_executed": false
+}

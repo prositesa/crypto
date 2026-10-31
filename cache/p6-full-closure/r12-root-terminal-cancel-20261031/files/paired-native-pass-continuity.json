@@ -1,0 +1,37 @@
+{
+  "heads": {
+    "claude/p6-attestd-runkinds": "8638930435248adc2d3945222b5b1db3dacc018a",
+    "main": "29a2194d23961719595b6a70825f73e03300f0c1"
+  },
+  "paired_result_sha256": "fd4eee25802745988e071013313710ddc6eebd811273f6c51853a0d98e45a7bb",
+  "cases": [
+    {
+      "case": "early-unlink",
+      "terminal": {
+        "cleanup": "COMPLETE",
+        "code": "EXECUTION_FAILED",
+        "type": "helper.failure",
+        "wait_status": 0
+      },
+      "public_eof": true,
+      "run_removed": true,
+      "permit_retired": true
+    },
+    {
+      "case": "retained",
+      "terminal": {
+        "cleanup": "COMPLETE",
+        "reason": "EXITED",
+        "type": "helper.exit",
+        "wait_status": 0
+      },
+      "public_eof": true,
+      "run_removed": true,
+      "permit_retired": true
+    }
+  ],
+  "source9295_to_previous_current_only_HANDOFF": true,
+  "same_memory_updated": true,
+  "late_cancel_unknown_still_open": true,
+  "phase_closed": false
+}

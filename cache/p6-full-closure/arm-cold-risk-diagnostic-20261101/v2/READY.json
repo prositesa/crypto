@@ -1,0 +1,32 @@
+{
+  "format": "risk.arm.cold.diagnostic.READY.v2",
+  "state": "READY_STATIC_ONLY_DIAGNOSTIC",
+  "source": {
+    "tests/probes/test_public_risk_arm.py": "36ad226baac87111ad09de98db6c285f974340a01d8f7b78f0d145473c4314e1"
+  },
+  "added_source_lines": 390,
+  "remaining_CORE_line_headroom": 10,
+  "same_claim_sha256": "994f5a01f4bdc02eff4dd131b61e4c9f834293e220bcb79784cc759568e71b9e",
+  "v1_READY_immutable_sha256": "49d0b994dabe59b870e6f5aabee60efb65f0d88120ab4e01ade9f9870a66d128",
+  "refactor": "Reuse the native price/depth max-age values in two descriptive local variables, with ordinary formatted fixed-row table. Whole module AST exactly equals v1 after those two aliases are expanded.",
+  "static": "Full canonical-config Ruff/format and locked strict mypy PASS; original readonly pins held.",
+  "proofs": {
+    "SCOPE-before-code.json": "5a2c24b39a3670a7e2b962277d85f3dd6c270ff05129c84b18ae2ef6aac735d7",
+    "AST-bridge.json": "d7d04dfbf8038a992e34fea3a54f587dc0b9b808ea2af1b252853d5c7aebb699",
+    "source-inputs.json": "8893c6ff8910d8dacf76a685d50c2443e8a2d77b7f6f0a49039662241e3ccb1d",
+    "selectors.json": "5764762e44e5a3452f4b651d472224f4c878cf73149bcd0d0510ced15523d534",
+    "static-final.json": "2af3648876d5d7a119f8bee791627a99b5f686c06bb69f228daeefda76a28e9c",
+    "Ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "mypy-final.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "v1-to-v2.diff": "da88a8987c3ad38bc72464822693efbf885f0a54f9cba25e42adc5a0d50d386a",
+    "source.diff": "b2fc0297fa6e93852189d6c45d66a758099e5e20afca571b1b6265e8d32ffae6"
+  },
+  "functions": 1,
+  "cases": 1,
+  "measured_fields_assertions_labels_budgets_predicates_held": true,
+  "native_executed": false,
+  "original_failure_resolved": false,
+  "phase_ready": false,
+  "next": "Parent adopts390-line probe + bounded HANDOFF delta, freezes and runs sole official native ARM probes selector from selectors.json; original twicefailed cold test and434passes remain on their original source. No native or acceptance inheritance."
+}

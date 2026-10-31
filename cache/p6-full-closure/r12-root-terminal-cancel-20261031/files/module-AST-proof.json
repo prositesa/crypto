@@ -1,0 +1,276 @@
+{
+  "format": "p6.root-terminal-control.source-AST.v1",
+  "native_executed": false,
+  "source_before": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+  "source_after": "cd242f9f440fe1fe2b8180d9e747e22d15d9c49df0dbf30271a1fc8c662621fc",
+  "changed": {
+    "serve_connection": {
+      "before": "98ed15d56330e87b0494199c46045f1074470447bd26a4dd9ea2b955a704f544",
+      "after": "7576fc055b53966392a22513ccfa1e7d4d1249d0b1258f1fc0407b0cd9fbfbf7"
+    },
+    "_Child": {
+      "before": "42ff79e7d5220bc0b081422c0c834917080d2102f4139fffd546be3527687a16",
+      "after": "b103a47ba63b24a791db5aa61d8034b6cdd4f96c7436d05e633ab6655fe4681b"
+    },
+    "_serve_connection": {
+      "before": "818e69f473662d3e03935bf7c71fcc4674a2027e547ac8a30c7ce2d887f07a17",
+      "after": "2d734b17def46626ebf9b67ff18a0a2acf3e517e59555edada8c25052af66fb8"
+    },
+    "_monitor": {
+      "before": "3ba97194708daf21d544e69f5c6535c64b6d3b13b2e26dd2ede3a34b84e760f4",
+      "after": "e8d90e40811030dbfa21891aaa224aa8d05c35a8e7c70d17eab7689beec52da0"
+    },
+    "_Exchange": {
+      "before": "822ed3ed93471209cc264f6e4a0871b7f1058397395d3dc37b87d47941e4e819",
+      "after": "b3be608159e7b1f534b5fd85240df5cab2bb683d7d293759ac49f310f833348c"
+    }
+  },
+  "added": [
+    "_completed_control_input",
+    "_completion_input"
+  ],
+  "held": {
+    "_worker_shutdown": "bdc093a5cf067e1b7c42cb5f1d252b7464257cd6ecc0a9286745b82a685baabf",
+    "_poll_metadata": "4a4ad9f82ad578ec792a46dc5181f4a792efe7c64c969f7ca87f8c4baffd3521",
+    "_daemon_startup": "f0fc5c2ee0d76ae014e3d023a5d3954f8555ee8db45bb03912b77d9a6c7707a5",
+    "_grant": "080210a5ea64fa7e3afdaf34b3bd33349df2d1502967564aad41f37b7f872d32",
+    "_sealed_context": "557427b90ca2e5a66a16f2d76a48c40e24f15bfd65e7080131885a4cb42da46d",
+    "_accept_loop": "3f7a8165f1d519a981635532b010a9b4ea27246873ac52729accb3ffce808be3",
+    "_metadata_readers": "ac58455976c81b82bb6168a418bc9358f41999d30185eb62a58bbdc4dffad886",
+    "_policy_version": "aff87d265778a9d237ab50d540bd67f23652543846fb47c601daaa6545c6c0f2",
+    "Exit": "b9f6124dd809103cc42b44c247cbae62872939974c5c4f108c6ff0c99de54f39",
+    "_exited": "34fb84f3971dc82c5324799ac48ea6de1941df84295ab0a1c8819ca39fd42cdb",
+    "CleanupFailedError": "11492b3c0fd573ec43756465c080c4bfada6025cc48f817ede6a346b608f000a",
+    "_write_input": "5766941f1f526f82a2af2af56bf0554185b69f65029f933b91fe90e9121f2a32",
+    "_death_signal": "3262b29130d12b9ad29e5ad12e6f439df559a45bf548ca9db522639fb0320c32",
+    "_remaining_worker_stop": "b396873af30737ef6422632b271197a52842bebd5f4f3e0c5085c81d86c74596",
+    "_cleanup_group": "732db97ae75d920d26b0bca5ebfc4c29b16ce6acfea0b70801aad53c3f05de8d",
+    "ClockPort": "13e6d0e2364d3f6768406bf28bfbdfe780300e6894fbdc75cfeedda5c1f970c9",
+    "_wait_uid": "79757a92daf2de32963d73a8d3609afc895ea20d438b01e25d4936ac87bdb961",
+    "_prepare_launch": "693795b7e0bc8c317bf737e8bd801f4998fc5092041f80b5d66fb91647a3274c",
+    "_clock_operation": "2f0b1ea8365a6e2dc30a4a2adc450d5524f3e4baaea8bc6c3a829b31fa452904",
+    "AccountMetadataRefusedError": "12e338f92033904d9885cdc476ba614250165e593736e3d4ce5742d460547fb6",
+    "_bridge_main": "51e783260ab981a4bc18266f12a997ff8b4e041455b342ad66b5925b768e3382",
+    "_root_file": "637fcc773e104c1c34471209e49059c6c72b3dff735b8c65bc03af3811ac76fa",
+    "_bind_exchange": "5b876d64a92a2f156aebd3994a19b3f71796abb968b2b1317db2819fc95c49d9",
+    "_contains_cleanup_failure": "16991cb4830f52b209233b0258936d85e42edaea25defc0aa888ab0ea65ad028",
+    "_validate_dropped": "c04a08c6192e1026087518fbfd592fb0da6cdcfb1395f097d34962fe4d375651",
+    "_spawn": "85b4512478c70358a9009c635de71913f8613cfa79f2b711c7c14fd8fe6bf49a",
+    "_ExecPlan": "104e4de49a5b86551238dd2df8c5bbe308161a0e87770cefe2c3dda417e65286",
+    "_kill_group": "8dce9a2b076b564fe8924f80f5f685b9acf1ad0d65d443ea84a5e14f468fdc93",
+    "_LeasedPolicy": "377edc674dfc4b9d46bed300cefb6891cae5e39384916f050be4b52ebcfaa43a",
+    "RunPaths": "9423c04e2bec932aaf29455543f8a146bfaa314c705eb3356f3915fd77fdb896",
+    "_signal_workers": "7a400f5570940f9b7f6094f94183ddaf98b2efea9ce55a3535e641912c4f8cc0",
+    "_pty_descriptor": "4e5b9de71f4aaba6579e6179fdae5274fd829430cfe1607ad3ee433612be2173",
+    "_extract_rights": "c87798bd84680b10785b08a6b1145e1c250972f3e85ec89418a539b136076a22",
+    "_peak_rss": "9eb08df6e7392121b2fb17d3da3973a82d2129f22fcaf38c0927063b66d4a400",
+    "_stage": "ed0262d33c9bbc74319593aa0ee40944589e7b0a11eb3acc131c7b2efddf9923",
+    "_pipe_directions": "871b9f5ed82a18d088a115ee27b60433fd68be7774a64eea63277ad29aa1b1d4",
+    "_prctl": "a91a230df1db9fcb372a4725c6d66f70e0498af784fb853ddfa17ab490dbc66b",
+    "_revalidate_launch": "6d4325ed1ab46adb3080e5e995f89db1f0f19a726d0c4ff5a58b3d38f0d6705e",
+    "_close_except": "990595a06b19686dc1fcdcb393e7d0431cb834adf505d0b7182c462dc29c2067",
+    "_WorkerLease": "5dadca8e49eb010ea53618b7e395dd28ef5f66d101c4830aef82729a6403e672",
+    "_send_exit": "96b7c312c14bbedf43a3977dad0b285ce13a37dc3d200f4d7cfb439273ae501d",
+    "_reap_metadata_worker": "e4a93ad8caf8a7672d524af94ec2cfaa41febc8f3329337cbfc5482a44a4ecf3",
+    "_root_parents": "c3a27838d425c8fb92de5da05a1e20559184f8e5c4c4df1d0c9f84761b027beb",
+    "HomeCustody": "7ff0df26d96f70e1ef14e9484e39c9a317f47f257b4e4fd6f08fab02d8acfee5",
+    "ClockOperation": "6b319a541a37b91f957721660088b8ba3ed3c358ec8006b82b3df12863783a2c",
+    "NotSignedInError": "2c2132cfac3734bd20eadae1ef064a2a216ca6aaeaf81abb33ebfa0dc674b241",
+    "_context_plan": "c44229700db341f27be2fd02a72da826f93ffc751c2e9a3acab6027373b695bf",
+    "_reap_uid": "4b8d0400d4d07504675839a6b4f2f0e4e0bd46eebd5c587721cb9bf4432ba0f5",
+    "_close": "9398e73a52adb661b290c89bf25d21d03735c53d9b1cd4de09392f8e8d2a9895",
+    "_prepare_bound_launch": "7a624929f0efe2e37d3ced69d5499c14a2d888302eb12aaaa548521bf33c5701",
+    "_daemon_cleanup": "3daec7ff1d05758feb1f0d76d1941f00e13d740bb835a3ee8124fc73dc671c3e",
+    "_status_launch_timeout": "7c3538488f3f13f2ea73bc33f52a288a0a4674f49299ffcab898539858439d75",
+    "_daemon_lock": "dbce379e199d5810f857013efce26183705a9a7c96cd7d2ee47b66e666d2dd96",
+    "_terminate": "d9eb52765ff10f1c1eb3f6c242cffdecbe86f3a4ea12465564cf1b7969c0ba2d",
+    "_ancestor_refusal": "aa6c29bb2146a8efaa8ad8c4597e371d4a85cb10939a274d2670994e56e5902d",
+    "_StartupNotice": "7d3be195019f9516f7d766003218d03ae7fb65e9cac438ae93f76933841b42a0",
+    "RefusalCode": "ddc3f4b57a581969a6ea60c9e074374428a3648a62732d36ad406e3dd60f864d",
+    "_require_home": "71cf81f1fcc888e47afb9e16e5b65111ba98b67ff834d6a7a68ac42b6641a1c6",
+    "_record_worker_uid": "54e198fff322c24497eee0ed32ae79a686b97a2882a2b93e507a6a128687effb",
+    "_WorkerPhase": "766b0a2113e0a36d930bf940b93ccd46571c4b7952eb3f0d6a9cf65abdeffb88",
+    "_context_arguments": "66ededa98c22b78fdf7bdd2329a7be6d80d6a41635f9bb7106ad1c8b4b85db15",
+    "Launch": "e6a898638e570a7f18ce9c10f8b867c8f6902f04d72d2be866d4c991c90abe28",
+    "_clock_peer_quiet": "4cbd1423e4a17fb658c0322e89ce81ec94c2826b87a06ea49f135e219ce982be",
+    "_root_main": "d56f297a7c7f55c1beea7dd18cfc2032cc639233836011e3ba8dc95787c27430",
+    "_launch_selection": "279a95e4fc8d779a35389fd25c52c9d793e3bf6cdbb771d487e1a019a04a3d5e",
+    "_context_environment": "284a9f9b31e183a6e5be6d949ae9bf14aa8bf21ba54a0ca20cfc647001f3d538",
+    "_exit_pairs": "75618d438f6cce298e75512d8db3ea99b02ad147b09717602ab499b51c81df2b",
+    "_authenticate_peer": "0a4e11d8a8bdd01b3622e3c4943539c755086f559ac383c94074ae6905b3828b",
+    "_rollback_fork": "7ffc4723ee8a4a4a9ba88ab2f937c92a1b46aad64d9d59b96bcf0280a984c2c6",
+    "receive_pty": "0a090ef61d706e77ac2d0d72de51754d633ec9ac022b6dfb8bea8f8daf13be9d",
+    "receive_stdio": "05418a489c6335831d78a3c50240c0b67dda5df3069e08f39e6351b4fce6eefd",
+    "_prelaunch_peer": "2081b8e4bffee6f7caf62f9010e9d9e76d476ea31678eb39a28ee2bc56533fc8",
+    "_worker_identity": "91650d74cc926e161a4091e9d2ac15156271fb06d61328c34336f5a42103fff0",
+    "_send_stdio": "5a4a64dacea770ca7c9f38c2f78e2b3da70cae74a8a3b7d8b1adb7022150afc6",
+    "_v1_header": "61cb96d5fae4a1db6a53efe483e599c7c8979ce12d76b75fcce296102d1adb6e",
+    "_proc_identity": "6f5ccdde7ad2f856babcca7e93fa52570366b15926049a92d185096a727d3f56",
+    "_launch": "b9ed729bff467fafd09b368581f1ced6df0a93aad2125be132d25e459336ef39",
+    "_require_lock": "80a9e1ff7bf9ec5023b03d067d5a86595a2207a411611e00f667c7cc7f3d6f7f",
+    "_signal_orphan": "9a0dda7dd7f99fc68e62eba009343c6c8c5b1f800786acfaa5f06959a701e76b",
+    "Handoff": "6026b62a54600c6afbddb49f1e6000150b71c846677dec09edbbb4b901edaf48",
+    "_receive_bytes": "910d85d4b42a6f1123e49b62d49c13800739fa11a5657850a0ab528905f586e6",
+    "_peer": "9403cf8a100effe127578471ae54d3a0ace84357b29ba6f6083593707b2064af",
+    "_now": "7c26c5d1347b8e55f05f0f554baa3b4aacd578c172c533efaa74152ce25ee89e",
+    "_seconds": "bd6416c37aa7e96b4b5df473f4dc40cde73d51dce159f34391aca20719394a8d",
+    "_account_refusal": "928014701f90c56e2e24544047538c8fc287058182e8255984de0aeae78e2932",
+    "_metadata_closed": "d11aa422abdb911b3068b7ebcf7e4ca901859d137f384d8b42cbf4b05a9bda4c",
+    "_worker": "844a80a6eae3d9d361e04648aeb5471c673178982a66a14e8ce140f008ffc458",
+    "_metadata_worker": "bdbde574fd7dc1dca8c6f12d1222d14aa253697c762465ec10e2ea315769c137",
+    "_kill_uid": "d3c7faf587a7608bd17404dc5c573d4009f7a861113720a4f07cf20cab730dc5",
+    "_restricted_child": "0900e7e6d8330e4d45c01f2225448b1e90eebf236433ce9bf18430b07463bfa8",
+    "_require_account": "ce4f2f77831cbb1cc8cff069679b28cf90a3baa909a4c1ccd50225c033d23aee",
+    "_bind_launch": "031dd176eb6cdd589d7cac0450b4efd10cb83919fd5ddbed85572bd25f02fb81",
+    "_wait_workers": "6908d4e965d8b59d33f0baea1dfd2fbce341680388a49f93118fe3394af26800",
+    "_custody_refusal": "270f422ae85b568ec9289b92101db73e1f5f4709cafaa3bdd764b145537377c7",
+    "_status_result": "d26f803b68fcd6e228ffc08ea235edfb896229a6882096d71a11801a92f96ec1",
+    "_refusal_code": "89cc34f75819b0acd6018fedaa14102bace9a68e833b2a9f71d222e3470dd363",
+    "_context_integer": "ea2904866d55b6eb3c15b94ba299f9f4a30598e5fea3660ba3e037e3f1e0f310",
+    "_send_pty": "538380872680fc3ffc122a617361ee8e30f86196c228f5523c8ce5d66306478d",
+    "_fork_worker": "b43e9ee3c79265e7a57cb92fdcbb87240c359e3431a5566bdb30c3f56ca91689",
+    "RootPolicy": "baba0d55ad08db6b4224fd3a17c37ced6e1f11d5aeb2cc7dcb3b1a35780ada90",
+    "_inherit": "2f5fd6f7e0816ecd19b45105de749a1fd33211aef3b4c8de22bb99eeb8eb823e",
+    "_failed": "ed6269358696f5b775f969e3dbf6c8d237c2a45a430bf7867606fb26ddb35f31",
+    "_refused": "c48c1a648d02a7ea3207163e3af8adef04016ff0d892506aa6cc2e744421fea0",
+    "receive_handoff": "e51841063603a75d43213862d76ecf18893721d33ea159e024da76d0b1c469eb",
+    "_clock_request": "4d74d0362022d562fa95fa8db22daa1fee5aa36c783ae270d49790dce50f6d77",
+    "_child_wrapper": "17e3ff531aff396a29bd2beca5a41e70ba2814dbea884f0bfe3f84b8babbdb34",
+    "_directory": "c04758904125da536475a4aaa05bf9d956b665ea7768ecf8bd166f4070ddb48b",
+    "ClockObservation": "7187559a3e92db78b1b41690828a967d6d0e45120004db6879eba86194469784",
+    "_control_reason": "307d1443fe04c01b4346dc77d8ae8d1df7c328a871ad57f60dbc28128824ea6c",
+    "_reap_workers": "8b4a4ab0c84e9d51f90a89ccbdb30b45ff6d7343e9ef27d573066217e23d383c",
+    "_stop_workers": "9051df0f270283502b41e76238c3ac3eacbb2b81c26464dceab9a78fdc7fe4dc",
+    "_finish_stage": "d9ef441dfdedf54ff526bb4e62ead4098d9bfde65acf45d765eaccf05e30dd77",
+    "RemoteFailureError": "f77a2aa32a1b61b2dac5d4dd076c4cef1a527241489ecc0a2e7b5bf8ca347c89",
+    "HeldError": "e91e981d4adb89a88579313f2f262478c245041017591171e718664b9fc73c2f",
+    "_announce_uid": "1d5e5c6d0f74c1a46eaf4691303a3429748a8bd923a039f04282b79eb4a8fc49",
+    "HelperError": "d5b84b5a0d4b95cca7124627c4e6eebcae2a2831a72a37b1c798e9e857a0a580",
+    "MonotonicClock": "ffd643ea60082ba341fce411953c78300ae9b5a435699577bfeaa940cb86eeb8",
+    "_invocation": "335ac0cb18d9645c6047e28f36dd625a23e41ab145860fad38446c6ba8bd45da",
+    "RemoteRefusalError": "40fde0d23f14f755f524d9e4badc0415b352b3911b2f52b11e304accb518c2e4",
+    "_receive_request": "669c8ed57a841578a430b3078f8f9cc959adb328c8f0dfb40afd09b1db35d396",
+    "_context_text": "11414e4b06bcf38313e3d93f404e4a831b70166a69732b76d7009a747da3977e",
+    "AccountEntry": "4b2c2584ab88a54883cef42407556139813e602db69cb102fae9e7359409025d",
+    "_remove_home": "6e9f521ae40ffa93d9591985f3b99955de87d442d7f6beb728a01a980201a3bb",
+    "_main": "9cfe691d792416480216dc680c163bfa856a5fb28b30350095bfff66db87bc9f",
+    "_ready": "35be2a3a8bcc3db2e3f9dcb149053f733279966478906a1971165933dbbff3e6",
+    "_pty_message": "0a51074a182cd000b0245441f572b2919a9a3e899f083c9777271b2b327afd28",
+    "_sweep_orphans": "88ecb9d6488e386472652dc3ec37c317e690d1d8203272fa1087457d4dcbe565",
+    "_spawn_pty": "6123df98494f5a4be4e08d13f5acd0e91209004e1c38deba71c5d58ede69a9a7",
+    "_orphans": "8bcb5136d750ce7c0a8e6acd21889af4afb205eaa8f33b3aa11444f66f9fffa3",
+    "_entry_refusal": "496946a838359f43784ae78bc55c69eb13310d6e078e227b0630d021feecbec3",
+    "_send_error": "a8c5a3ea61a89a19315e4a9baf03fa0fa8d74ed6e75728c088cae24cdc84ff3e",
+    "_stale_endpoint": "1704736ed25bca7619debeb2e263ad40d1b85f0878a818bc6fc3ac9bee38034d",
+    "_send_frame": "93c6a22a490d9c46a75a876085ee5ada83c4de19fc26f237fa139302284e8186",
+    "_rights_message": "0d00f13f346282b10f4e1d51919dcc5f37c0f6b79b7a49be31ee004710645206",
+    "_sweep_all_cli": "6f218ae393d09d8fe788cc3f3302451b0fc9b7f4265c0a700cafd039b447a0a3",
+    "_record_metadata_request": "dbe603f530ef10490a359862af60fa4082827a56ef0a90a9290e8845ff8266fd",
+    "_home_refusal": "44923864408f02c05bfaa7d94b8be2482409edaef5b12dded4912dcec5b8e030",
+    "_status_timeout": "5d01e63f7fcb92d8242a394afd5d9b51d95db726706b88f678ca6be1c5a915a0",
+    "receive_exit": "89530e309bd6923a7231ebd1d95731d61323028c5da2f001f3598969fbeb173a",
+    "_daemon_shutdown": "907f84c98558b33d4e71123145117f11659fe0309be1ebaa84454cbca470dfca",
+    "_uid_rss": "41f430e2de99bddf58265e57180bf685e9820449841e1e953a884cb069e47e00",
+    "Invocation": "141e4fc0fa98fa3753bb67bfa8d66757629b040d9cf96b1485074e515c8b5be8",
+    "_handoff_message": "598356382117a106007d2724e0c38f49d1f1fe9abc742c4db2ba98850a34a531",
+    "serve_forever": "1ad573272d1f1ceadf4073a6cc8fc605c9a083fb1593f1a608862f858b1c4173",
+    "_ancestors": "2573583af25cd6829d233a36fdc0b51ae69704b4fd2a030e7c46db8ff932d9a1",
+    "_own_group": "7c411a80c99a8504128f9045f0874e8338637cb46b96b4e49fae859b275ed4d1",
+    "_receipt": "3c3e8a7516f7064aea71d1f4956bbd1a68fdb45df82841443cc3813a866e9448",
+    "_group_rss": "ae0d4cd95c5c9d3abc8e5bdffbe65bf3f95994ba7cb3e655f23220745e43be6e",
+    "_raw_status": "aa5f4a5c47b9ebe85a8110475c751b9351f7bb7751c0ef60a5cf3e0000244976",
+    "FailureCode": "e9c73fc8b267bc5e6a45cda02f69107b963593f5a75f9de440429c680fec4ac7",
+    "WorkerShutdownError": "18392a3534ba5cc9b1d409076ec3d04fb201cd1ab5a6b81d14f053a25b7989b4"
+  },
+  "source_changed_lines": 50,
+  "new_test_lines": 162,
+  "v4_all_artifacts_held": {
+    "test_brain_status_cancel_native.py": "dbf13831fb1717fcec182ddc7f2e7ac72adb036a3f848727eb7fef1b3abb9cb4",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "judge_ir26.py": "24a52e9740b2854e4240cc55e31db5d199dc8a98054bf40702a101587f439259",
+    "runner.py": "769d19460cdcae97cc1ed6e9619078820053c7af9c97678894500dc36583c5f2",
+    "container_driver.py": "1168b9b58731b27109185de2863a3c93b8a03b91a2373599c0620535a5a6afa8",
+    "frozen_inputs.py": "301903012638cac355fea4a18b3b0b325ad35ed386298c5de4f992da8d6a0282",
+    "prepare_wrapper.py": "c941c02b5839880c6bf90703bfc584aa25ab26679ec9637f3d60774d1d0882b3",
+    "finalize_wrapper.py": "dffce2b0b0e7fb244e0291e901db1ab6676bfb1c0a25bae199f1aa8ba797fd10",
+    "check_data.py": "8e765f22649dc864f64b5cbd10cb1374f9a2b9d94b1cec4bc0dafe9c5bc4cac0",
+    "volume_prep.fragment.py": "df1db3f6d43c319aa920799fe6972d95190f522787dfe651259f8ba7f8fbcde3",
+    "requirements.json": "e0dbf5e0c9c137320c3a83bf2750d86bfb0ceedfa92d3243a62a60cc5a792aa8",
+    "module-AST-proof.json": "d59ac006049c34356a8c8a00cf81478833e8516394873ad326d8038bb5e3c62f",
+    "DATA-checks.json": "af3a2214392cd30ff9293b2dc202b1abbf3299a4fce7e269199358897fe5bd1c",
+    "source-ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "cache-ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "DATA-final.txt": "fee3ad477bd976f3398c60a295d1105fb875efdb053c60bd560c7d3e907753dd",
+    "SCOPE-before-code.json": "7e427fdee349a1859703c005a3a5642efb10c41c181aa9fd5beb6fe668355d84"
+  },
+  "Root_client_Runtime_witness_unchanged": true,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_unread_cancel_close_causes_reset_after_terminal_data",
+      "cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_queued_control_then_terminal_and_genuine_eof",
+      "cases": 4,
+      "params": [
+        {
+          "names": "control",
+          "values": 2
+        },
+        {
+          "names": "terminal_type",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_peer_eof_before_terminal_is_valid",
+      "cases": 1,
+      "params": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_queued_invalid_data_survives_read_seal_and_is_refused",
+      "cases": 5,
+      "params": [
+        {
+          "names": "control",
+          "values": 5
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_duplicate_after_consumed_cancel_and_refusal_control_are_rejected",
+      "cases": 2,
+      "params": [
+        {
+          "names": "already_consumed",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_ancillary_rights_or_truncation_are_refused_without_fd_leak",
+      "cases": 2,
+      "params": [
+        {
+          "names": "rights_count",
+          "values": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_terminal_control.py::test_actual_late_write_after_read_seal_is_rejected_not_swallowed",
+      "cases": 1,
+      "params": []
+    }
+  ],
+  "kernel_semantics_native_debt": [
+    "SHUT_RD retains queued data/rights for validation",
+    "peer cannot observe write EOF before validation",
+    "all received/truncated rights closed",
+    "late rejected C can still leave unchanged client UNKNOWN"
+  ]
+}

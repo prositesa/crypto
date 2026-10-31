@@ -1,0 +1,43 @@
+[
+  {
+    "name": "ruff-third-status_execution",
+    "exit": 0
+  },
+  {
+    "name": "ruff-third-status_protocol",
+    "exit": 0
+  },
+  {
+    "name": "ruff-third-helper_client",
+    "exit": 0
+  },
+  {
+    "name": "ruff-third-test_account_status_operation",
+    "exit": 0
+  },
+  {
+    "name": "mypy-third",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\mypy-cache-third",
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/status_protocol.py",
+      "src/trader_safebox/attestd/status_execution.py",
+      "tests/safebox/attestd/test_account_status_protocol.py",
+      "tests/safebox/attestd/test_account_status_operation.py"
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+unnecessary-encode-utf8: [*] Unnecessary UTF-8 `encoding` argument to `encode`
+   --> tests\safebox\attestd\test_account_status_protocol.py:118:22
+    |
+116 |         raw += b"\n"
+117 |     elif fault == "nonascii":
+118 |         raw = b'"' + "Ω".encode("utf-8") + b'"'
+    |                      ^^^^^^^^^^^^^^^^^^^
+119 |     else:
+120 |         raw += b" " * 8192
+    |
+help: Remove unnecessary `encoding` argument
+    |
+117 |     elif fault == "nonascii":
+    -         raw = b'"' + "Ω".encode("utf-8") + b'"'
+118 +         raw = b'"' + "Ω".encode() + b'"'
+119 |     else:
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

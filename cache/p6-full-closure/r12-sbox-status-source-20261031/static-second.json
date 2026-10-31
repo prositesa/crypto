@@ -1,0 +1,139 @@
+[
+  {
+    "name": "ruff-second-accounts",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\accounts.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-helper_client",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\helper_client.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-protocol",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\protocol.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-server",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\server.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-status_protocol",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\status_protocol.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-status_execution",
+    "exit": 1,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\status_execution.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-test_account_status_protocol",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\safebox\\attestd\\test_account_status_protocol.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-second-test_account_status_operation",
+    "exit": 1,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\safebox\\attestd\\test_account_status_operation.py",
+      "-"
+    ]
+  },
+  {
+    "name": "mypy-second",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\mypy-cache-second",
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/status_protocol.py",
+      "src/trader_safebox/attestd/status_execution.py",
+      "tests/safebox/attestd/test_account_status_protocol.py",
+      "tests/safebox/attestd/test_account_status_operation.py"
+    ]
+  }
+]

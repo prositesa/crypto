@@ -1,0 +1,32 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\status_protocol.py:224:5
+    |
+222 |     binding: StatusBinding, profile: LaunchProfile, request: AccountStatusRequestV1
+223 | ) -> None:
+224 |     from trader_safebox.attestd.spawn_profile import LaunchProfile
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+225 |
+226 |     if type(binding) is not StatusBinding or type(profile) is not LaunchProfile:
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\status_protocol.py:267:9
+    |
+266 |     def __post_init__(self) -> None:
+267 |         from trader_safebox.attestd.helper_client import TerminalReceipt, decode_terminal
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+268 |
+269 |         _identity(self.provider_id, self.runner_uid, self.request)
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\status_protocol.py:339:5
+    |
+338 | def decode_status_reply(raw: bytes) -> StatusOutput | StatusRefused:
+339 |     from trader_safebox.attestd.helper_client import HelperError, decode_terminal
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+340 |
+341 |     row = _object(raw)
+    |
+
+Found 3 errors.

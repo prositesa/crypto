@@ -1,0 +1,44 @@
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\server.py:402:13
+    |
+400 |         self._signin = signin
+401 |         if status is not None:
+402 |             from trader_safebox.attestd.status_execution import HelperStatusExecution
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+403 |
+404 |             if type(status) is not HelperStatusExecution or not status.uses(profiles, slots):
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\server.py:652:9
+    |
+650 |         request: AccountStatusRequestV1,
+651 |     ) -> None:
+652 |         from trader_safebox.attestd.helper_client import HelperError
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+653 |         from trader_safebox.attestd.output import OutputError
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\server.py:653:9
+    |
+651 |     ) -> None:
+652 |         from trader_safebox.attestd.helper_client import HelperError
+653 |         from trader_safebox.attestd.output import OutputError
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+654 |
+655 |         status = self._status
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\server.py:673:17
+    |
+671 |                 and result.metadata.output_stop is None
+672 |             ):
+673 |                 from dataclasses import replace
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+674 |
+675 |                 result.metadata = replace(result.metadata, output_stop="CANCELLED")
+    |
+
+Found 4 errors.

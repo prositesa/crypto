@@ -1,0 +1,39 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_account_status_operation.py:340:13
+    |
+338 |             accounts: StatusBindingPort,
+339 |         ) -> transport.HelperSession:
+340 |             assert profile == rig.profile and selected == request()
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+341 |             assert binding == rig.accounts.binding and accounts is rig.accounts
+342 |             raise StatusNotStartedError("DATA known local preflight path")
+    |
+help: Break down assertion into multiple parts
+    |
+339 |         ) -> transport.HelperSession:
+    -             assert profile == rig.profile and selected == request()
+340 +             assert profile == rig.profile
+341 +             assert selected == request()
+342 |             assert binding == rig.accounts.binding and accounts is rig.accounts
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\safebox\attestd\test_account_status_operation.py:341:13
+    |
+339 |         ) -> transport.HelperSession:
+340 |             assert profile == rig.profile and selected == request()
+341 |             assert binding == rig.accounts.binding and accounts is rig.accounts
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+342 |             raise StatusNotStartedError("DATA known local preflight path")
+    |
+help: Break down assertion into multiple parts
+    |
+340 |             assert profile == rig.profile and selected == request()
+    -             assert binding == rig.accounts.binding and accounts is rig.accounts
+341 +             assert binding == rig.accounts.binding
+342 +             assert accounts is rig.accounts
+343 |             raise StatusNotStartedError("DATA known local preflight path")
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

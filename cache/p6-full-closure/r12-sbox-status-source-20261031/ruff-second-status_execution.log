@@ -1,0 +1,47 @@
+complex-structure: `_operate` is too complex (13 > 12)
+   --> src\trader_safebox\attestd\status_execution.py:148:15
+    |
+146 |             raise
+147 |
+148 |     async def _operate(
+    |               ^^^^^^^^
+149 |         self,
+150 |         profile: LaunchProfile,
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> src\trader_safebox\attestd\status_execution.py:148:15
+    |
+146 |             raise
+147 |
+148 |     async def _operate(
+    |               ^^^^^^^^
+149 |         self,
+150 |         profile: LaunchProfile,
+    |
+
+too-many-arguments: Too many arguments in function definition (9 > 7)
+   --> src\trader_safebox\attestd\status_execution.py:247:15
+    |
+245 |         return binding, code
+246 |
+247 |     async def _output(
+    |               ^^^^^^^
+248 |         self,
+249 |         profile: LaunchProfile,
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+too-many-positional-arguments: Too many positional arguments (9 > 7)
+   --> src\trader_safebox\attestd\status_execution.py:247:15
+    |
+245 |         return binding, code
+246 |
+247 |     async def _output(
+    |               ^^^^^^^
+248 |         self,
+249 |         profile: LaunchProfile,
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+Found 4 errors.

@@ -1,0 +1,80 @@
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_safebox\attestd\status_execution.py:138:20
+    |
+136 |                     result = await asyncio.shield(work)
+137 |                 result.close()
+138 |             except BaseException:
+    |                    ^^^^^^^^^^^^^
+139 |                 self.helper.hold()
+140 |                 raise HelperHeldError("STATUS cancellation cleanup unconfirmed") from None
+    |
+
+complex-structure: `_operate` is too complex (17 > 12)
+   --> src\trader_safebox\attestd\status_execution.py:143:15
+    |
+141 |             raise
+142 |
+143 |     async def _operate(
+    |               ^^^^^^^^
+144 |         self,
+145 |         profile: LaunchProfile,
+    |
+
+too-many-branches: Too many branches (19 > 12)
+   --> src\trader_safebox\attestd\status_execution.py:143:15
+    |
+141 |             raise
+142 |
+143 |     async def _operate(
+    |               ^^^^^^^^
+144 |         self,
+145 |         profile: LaunchProfile,
+    |
+
+too-many-statements: Too many statements (67 > 50)
+   --> src\trader_safebox\attestd\status_execution.py:143:15
+    |
+141 |             raise
+142 |
+143 |     async def _operate(
+    |               ^^^^^^^^
+144 |         self,
+145 |         profile: LaunchProfile,
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader_safebox\attestd\status_execution.py:219:17
+    |
+217 |                 raise HelperHeldError("STATUS output lockdown refused")
+218 |             if cancel.is_set() and stop is None:
+219 |                 from trader_safebox.attestd.reply import OutputStop
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+220 |
+221 |                 stop = OutputStop.CANCELLED
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> src\trader_safebox\attestd\status_execution.py:269:32
+    |
+267 |         watch = watch_for(profile, "STATUS")
+268 |         descriptors = session.take_descriptors()
+269 |         if len(descriptors) != 3:
+    |                                ^
+270 |             for descriptor in descriptors:
+271 |                 os.close(descriptor)
+    |
+
+unnecessary-literal-set: Unnecessary tuple literal (rewrite as a set literal)
+   --> src\trader_safebox\attestd\status_execution.py:279:50
+    |
+277 |         cancelled = asyncio.create_task(cancel.wait())
+278 |         try:
+279 |             pending: set[asyncio.Task[object]] = set((reader, waiter, cancelled))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+280 |             while True:
+281 |                 done, _ = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+    |
+help: Rewrite as a set literal
+
+Found 7 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

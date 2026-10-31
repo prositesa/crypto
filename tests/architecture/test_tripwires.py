@@ -57,11 +57,13 @@ from tests.architecture.rules.scope_kr import (
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_GATE_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     SB_PACKAGES,
     SB_PLAN,
+    pinned_safe_box_gate_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
 from tests.architecture.rules.sources import (
@@ -350,15 +352,19 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
     that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
     SI4 additionally owns exactly nine identity-pinned signing vocabulary rows at twelve
-    fixed occurrences; the independent literal/count checks below reject any expansion.
+    fixed occurrences; the independent literal/count checks below reject any expansion. SI5 owns
+    the identity-pinned gate I/O rows of sbox's own listenKey and private sessions (ATK-21),
+    each at its pinned occurrence count in the gate files only.
     """
     findings = scan_files(scan_scope_law, SRC_CODE)
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
     _assert_si4_signing_vocabulary_occurrences(stream)
+    _assert_si5_gate_stream_occurrences(stream)
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -936,6 +942,45 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+        ("src/trader_safebox/gate/server.py", "SCOPE-LATER", "class Guard"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKey"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKeys"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier _LISTEN_KEY_RE"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'ListenKey(***)'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys"),
+        (
+            "src/trader_safebox/gate/websock.py",
+            "SCOPE-STREAM",
+            "identifier trader_safebox.gate.listenkey",
+        ),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKey'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'notifications_auth'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_orders_verbose'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_positions'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'original_challenge'"),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'signed_challenge'"),
+        ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -1068,7 +1113,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
-    safe_box = pinned_safe_box_signing_stream_grants()
+    safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -2878,6 +2923,89 @@ def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
     assert changed != source
     with pytest.raises(AssertionError):
         _assert_e8_face_context(changed)
+
+
+SI5_GATE_FILES = frozenset(
+    {
+        "src/trader_safebox/gate/listenkey.py",
+        "src/trader_safebox/gate/weight.py",
+        "src/trader_safebox/gate/websock.py",
+    }
+)
+
+
+def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
+    """The SI5 gate I/O identities at exactly their occurrences; any other stream finding in a
+    gate file, or one more occurrence of a pinned one, fails."""
+    expected = (
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-KEEP'", 1),
+        ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-UM-LISTEN-KEY-NEW'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKey", 5),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier ListenKeys", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "identifier _LISTEN_KEY_RE", 2),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-CM-LISTEN-KEY-KEEP'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-CM-LISTEN-KEY-NEW'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-UM-LISTEN-KEY-KEEP'",
+            1,
+        ),
+        (
+            "src/trader_safebox/gate/listenkey.py",
+            "SCOPE-STREAM",
+            "literal 'BN-UM-LISTEN-KEY-NEW'",
+            1,
+        ),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'ListenKey(***)'", 3),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/gate/listenkey.py", "SCOPE-STREAM", "literal 'listenKey'", 2),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKey", 4),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier ListenKeys", 3),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier _listen_keys", 8),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "identifier listen_keys", 4),
+        (
+            "src/trader_safebox/gate/websock.py",
+            "SCOPE-STREAM",
+            "identifier trader_safebox.gate.listenkey",
+            1,
+        ),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "kraken frame event", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/v5/private'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal '/ws/v5/private'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'account_log'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKey'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'listenKeyExpired'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'notifications_auth'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_orders_verbose'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'open_positions'", 1),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'original_challenge'", 2),
+        ("src/trader_safebox/gate/websock.py", "SCOPE-STREAM", "literal 'signed_challenge'", 2),
+    )
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path.startswith("src/trader_safebox/gate/") and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+    assert {row[0] for row in expected} == SI5_GATE_FILES
+    assert tuple(row[:3] for row in expected) == PINNED_SB_GATE_STREAM
 
 
 # E10: independently literal-pinned DATA contexts, never a private stream capability.

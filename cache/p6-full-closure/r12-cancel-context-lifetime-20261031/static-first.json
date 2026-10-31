@@ -1,0 +1,45 @@
+[
+  {
+    "name": "ruff-first-runtime",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader\\agent\\brain\\runtime.py",
+      "-"
+    ]
+  },
+  {
+    "name": "ruff-first-test_status_cancel_cleanup_lifetime",
+    "exit": 1,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--stdin-filename",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\unit\\brain\\test_status_cancel_cleanup_lifetime.py",
+      "-"
+    ]
+  },
+  {
+    "name": "mypy-first",
+    "exit": 0,
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "mypy",
+      "--strict",
+      "--explicit-package-bases",
+      "--config-file",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\mypy-cache-first",
+      "src/trader/agent/brain/runtime.py",
+      "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+    ]
+  }
+]

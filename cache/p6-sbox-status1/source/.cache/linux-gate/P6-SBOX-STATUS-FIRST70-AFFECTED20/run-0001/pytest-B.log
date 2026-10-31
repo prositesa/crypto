@@ -1,0 +1,32 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_account_status_protocol.py tests/safebox/attestd/test_account_status_operation.py tests/architecture/test_ctl_risk_scope.py tests/architecture/test_exec_static.py tests/architecture/test_import_contracts.py tests/architecture/test_import_contracts_mv.py tests/architecture/test_import_contracts_sb.py tests/architecture/test_plans_static.py tests/architecture/test_process_boundaries.py tests/architecture/test_risk_static.py tests/architecture/test_source_text.py tests/architecture/test_tripwires.py tests/architecture/test_venue_static.py tests/architecture/test_working_limits_writers.py tests/safebox/frozen/test_boundary.py tests/safebox/attestd/test_accounts.py tests/safebox/attestd/test_helper_client.py tests/safebox/attestd/test_helper_terminal_eof.py tests/safebox/attestd/test_protocol.py tests/safebox/attestd/test_server.py
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 55%]
+........................................................................ [ 59%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+1801 passed in 373.60s (0:06:13)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T16:59:56.025238+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 290184, "steps": {"snapshot": {"exit": 0, "seconds": 22.1, "tail": "{\"files\": 2177, \"directories\": 183, \"skipped\": 0}", "files": 2177, "directories": 183, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 375.9, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 1801}, "deselected": 0, "failures": [], "skips": {}, "skip_ids": {}}}}}

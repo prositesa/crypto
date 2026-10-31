@@ -1,0 +1,41 @@
+{
+  "format": "p6.r12-status-cancel-context-lifetime-code.v1",
+  "owner": "ROOT01a187fc/win-naji; codeauthor /root/p6_helper_runtime",
+  "source_basis": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3",
+  "effective_scope": "SAME R12 contract511/full6/amendments6/SI6A/QSI3-1A3, correct cancellation composition within existing Core APIs/wire. No feature expansion.",
+  "cause": "IR26 source-confirmed EXITED-before-C followed by immediate Core permit retirement makes Root postfence helper.failure; no genuine cleanupACK reaches Core and CANCELLING/UNKNOWN stays busy. Actual native causal witness still needed; not nativeRED.",
+  "existing_only": [
+    "src/trader/agent/brain/runtime.py"
+  ],
+  "new_only": [
+    "tests/unit/brain/test_status_cancel_cleanup_lifetime.py"
+  ],
+  "before_sha256": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da"
+  },
+  "goal": "Implement bounded Core cancellation/permit lifetime using existing authenticated cleanup evidence: mark cancel/non-admissible immediately; exact protected STATUS permit retirement and physical-debt release follow actual proven cleanup for dispatched operation. Known no-start can retire immediately. If safe within contract, current exact authenticated late cleaned status.report may consume ONLY cleanup debt, never positive report/DONE_OK or session revival. No guessed/native-free ACK.",
+  "nonchanges": "Root status_fence/helper.failure/EOF/nonce one-shot/custody/UID/protocol/cancel budgets unchanged. Never clear UNKNOWN by time/socketEOF/JSON/desiredcode/cross-session report; never reuse/revive permit/op/SID, add cleanup refund, admit new provider work, or weaken owner.retire_status fsync/identity checks. No new retries/sleeps/timeouts/fields or old test weakening.",
+  "tests": "New meaningful literal DATA Core state transitions/admission/late report denial/actual owner retirement ordering, using existing honest DATA fixtures. No nativeRoot/UID/auth fixture claim. Existing tests readonly. Parent will run focused meaningful controls; actual Root causal witness remains explicit.",
+  "read_only_dependencies": [
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader_domain/brain_invocation.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py"
+  ],
+  "code_output": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-cancel-context-lifetime-20261031\\files",
+  "scope_boundary": "If evidence requires another existing file or contract amendment, STOP before editing it and send exact required delta; do not invent an unsafe partial correction.",
+  "parallel": "Parent source5136 frozen first70+affected20 native running; author writes cache ONLY, no Git/WT/docs/manifest/native/router/CLI/agents. Same integrated reviewer is completeIR26, no per-slice blocking requirement.",
+  "phase_ready": false,
+  "readonly_sha256": {
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader_domain/brain_adminwire.py": "4b6d3597937728e827e859ae2140bc28f476fcb6085907db454e86052077b786",
+    "src/trader_domain/brain_invocation.py": "eac61084fb07632bdd8762cdeb260ca04de1670c27b4f3489766cc1ac4701fc4",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c"
+  }
+}

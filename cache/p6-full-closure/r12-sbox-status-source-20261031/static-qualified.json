@@ -1,0 +1,191 @@
+{
+  "MYPYPATH": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\files\\src;C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src;C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "all_green": true,
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "current_checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\safebox\\attestd\\test_account_status_operation.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-qualified-operation"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "tests/safebox/attestd/test_account_status_protocol.py",
+        "tests/safebox/attestd/test_account_status_operation.py"
+      ],
+      "exit": 0,
+      "log_sha256": "8e93d18ae56550d4eef2feac77e6630617c7e169246e56e39c75d58b46167985",
+      "name": "format-qualified"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--explicit-package-bases",
+        "--config-file",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\mypy-cache-qualified",
+        "src/trader_safebox/attestd/accounts.py",
+        "src/trader_safebox/attestd/helper_client.py",
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/status_protocol.py",
+        "src/trader_safebox/attestd/status_execution.py",
+        "tests/safebox/attestd/test_account_status_protocol.py",
+        "tests/safebox/attestd/test_account_status_operation.py"
+      ],
+      "exit": 0,
+      "log_sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6",
+      "name": "mypy-qualified"
+    }
+  ],
+  "earlier_stops_preserved": true,
+  "exclusive_lock": "static-qualified.lock",
+  "format": "p6.sbox-status-qualified-author-static.v1",
+  "native": false,
+  "retained_exact_input_ruff7": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\accounts.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-accounts"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\helper_client.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-helper_client"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\protocol.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-protocol"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\server.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-server"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\status_protocol.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-status_protocol"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\src\\trader_safebox\\attestd\\status_execution.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-status_execution"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\pyproject.toml",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\safebox\\attestd\\test_account_status_protocol.py",
+        "-"
+      ],
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-final-test_account_status_protocol"
+    }
+  ],
+  "retained_receipt": "static-final.json",
+  "retained_receipt_sha256": "c9540d1199c1a770c4ba801143812d0a39cfaff297ec1bd1621ef81638e26b40",
+  "sources": {
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "src/trader_safebox/attestd/protocol.py": "20999b9c084922c356c317cb4b7e0ad5881dccf3fb65c9a5fae2a4ea559fef8e",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/status_protocol.py": "7404b0aa3bbf167f4b1619235b5bbbe67483893480541d9ab1312c1287f7bab5",
+    "tests/safebox/attestd/test_account_status_operation.py": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514",
+    "tests/safebox/attestd/test_account_status_protocol.py": "cb885774078991373dd410bc87e491ada40b5de24aed89a5fbd31ac1a0469af2"
+  },
+  "tests_imported": false
+}

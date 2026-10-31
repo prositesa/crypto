@@ -1,0 +1,35 @@
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\safebox\attestd\test_account_status_operation.py:15:21
+   |
+13 | import socket
+14 | from dataclasses import replace
+15 | from pathlib import Path
+   |                     ^^^^
+16 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+too-many-statements: Too many statements (53 > 50)
+   --> tests\safebox\attestd\test_account_status_operation.py:404:5
+    |
+402 |     "mode", ["cancelled", "racy-exited", "identity-loss", "failed-cleanup", "unknown-eof"]
+403 | )
+404 | def test_retired_permit_only_allows_real_cleaned_deny_output(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+405 |     monkeypatch: pytest.MonkeyPatch,
+406 |     tmp_path: Path,
+    |
+
+too-many-statements: Too many statements (51 > 50)
+   --> tests\safebox\attestd\test_account_status_operation.py:409:15
+    |
+407 |     mode: str,
+408 | ) -> None:
+409 |     async def run() -> None:
+    |               ^^^
+410 |         rig = Rig()
+411 |         permit = tmp_path / "public-status-permit-DATA"
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

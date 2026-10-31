@@ -1,0 +1,12 @@
+too-many-statements: Too many statements (51 > 50)
+   --> tests\safebox\attestd\test_account_status_operation.py:429:5
+    |
+427 |     "mode", ["cancelled", "racy-exited", "identity-loss", "failed-cleanup", "unknown-eof"]
+428 | )
+429 | def test_retired_permit_only_allows_real_cleaned_deny_output(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+430 |     monkeypatch: pytest.MonkeyPatch,
+431 |     tmp_path: Path,
+    |
+
+Found 1 error.

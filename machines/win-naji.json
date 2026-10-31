@@ -235,7 +235,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "31fa553152b7e1f0c87f8f3c1be3bc7bc0f0d57b",
+ "commit": "5be3dfb2aad9de83fdec881f387ddd2044dffc1f",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -161329,6 +161329,191 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 2935,
+   "path": "cache/p6-sbox-status1/P6-SBOX-STATUS-FIRST70-AFFECTED20-result.json",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 2279,
+   "path": "cache/p6-sbox-status1/P6-SBOX-STATUS-FIRST70-AFFECTED20.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 11302716,
+   "path": "cache/p6-sbox-status1/frozen.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/p6-sbox-status1/source/.cache/linux-gate/P6-SBOX-STATUS-FIRST70-AFFECTED20/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 475,
+   "path": "cache/p6-sbox-status1/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/p6-sbox-status1/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/p6-sbox-status1/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/p6-sbox-status1/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/p6-sbox-status1/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/p6-sbox-status1/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/p6-sbox-status1/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 27988,
+   "path": "cache/p6-sbox-status1/source/tests/safebox/vault/test_intake.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 4407,
+   "path": "cache/p6-sbox-status1/source/tests/safebox/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 4888,
+   "path": "cache/p6-sbox-status1/source/tests/safebox/vault/test_secret_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/p6-sbox-status1/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/p6-sbox-status1/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/p6-sbox-status1/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/p6-sbox-status1/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/p6-sbox-status1/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/p6-sbox-status1/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/p6-sbox-status1/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/p6-sbox-status1/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 12998,
+   "path": "cache/p6-sbox-status1/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/p6-sbox-status1/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/p6-sbox-status1/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/p6-sbox-status1/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/p6-sbox-status1/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 20716,
+   "path": "cache/p6-sbox-status1/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/p6-sbox-status1/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/p6-sbox-status1/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/p6-sbox-status1/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/p6-sbox-status1/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
    "bytes": 11227884,
    "path": "cache/p6-status-kr1/frozen.zip",
    "reason": "excluded suffix"
@@ -171044,9 +171229,9 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 16924,
-   "path": "wip/kimi/p19-power-primitives/tests/unit/service/test_app.py",
-   "reason": "possible secret (private key)"
+   "bytes": 121369,
+   "path": "claude-memory/project_pr-workflow.md",
+   "reason": "ChangedWhileReadingError"
   }
  ],
  "wip_refs": [
@@ -171059,7 +171244,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "31fa553152b7e1f0c87f8f3c1be3bc7bc0f0d57b",
+   "commit": "5be3dfb2aad9de83fdec881f387ddd2044dffc1f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -171101,7 +171286,7 @@
   },
   {
    "branch": "codex/p6-status-intent",
-   "commit": "e4f7216ea74a17b2ff77b3ec424ddd3503bd0879",
+   "commit": "a7f2833a8fe11e9c084579bc596081214c3dfe96",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
   },
@@ -171335,7 +171520,7 @@
   },
   {
    "branch": "kimi/p19-power-primitives",
-   "commit": "dcb8c88c2e4988276a7550b780a9c4f1adaa98f4",
+   "commit": "b75541b5cc1b59bf4b0119fd5ca097086f5f5dfe",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p19-power-primitives"
   },
@@ -172061,7 +172246,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "3873960267e958e96ec079e6d54cd3b0cd137ede",
+   "commit": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },

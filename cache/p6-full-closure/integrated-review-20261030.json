@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR25_BOUNDED_CLIENT_PROTOCOL_SOURCE_X86_18_CLOSED_NEGATIVE_ROOT_SAFETY_ONLY_PHASE6_OPEN",
-  "at_utc": "2026-10-31T11:35:51.631021+00:00",
+  "status": "SAME_BATCH_IR25_BOUNDED_CLOSED_IR26_STATUS_COMPOSITION_SOURCE_FINDING_OPEN_PHASE6_OPEN",
+  "at_utc": "2026-10-31T17:02:25.104959+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -1446,6 +1446,167 @@
         "HomeIdentity.close is FD-only cleanup, not postrun validation. No FD-ordering production bug is asserted here. Future STATUS contract511 must perform its genuine postrun fence before success while the FD is held; that coupled producer remains HELD.",
         "No full operational STATUS/factory/Runner/SafeBox/IMAGE/Core1001, router/ARM/target/P0, final SIZE/split/manual flags/SI925/full gates/merge/release or whole Phase6 acceptance."
       ]
+    },
+    {
+      "id": "P6-IR26",
+      "severity": "MAJOR_COMPOSITION_CANCELLATION_LIVENESS",
+      "status": "OPEN_STATIC_CAUSAL_ROOT_CORE_PATH_REQUIRES_ACTUAL_WITNESS_AND_OWNED_REPAIR",
+      "title": "Retired STATUS permit plus racy normal process exit can withhold the only valid cleanup ACK and leave live Core cancellation debt without a bounded recovery path.",
+      "classification": "Source-proven integration gap between Root3 postrun fence, SBox strict helper.exit+EOF cleanup rule and current Core retirement/ACK lifecycle. Not an observed native RED, not a new authorization bypass, and not the separately declared missing factory/identity producer.",
+      "sources": {
+        "src/trader/agent/brain/runtime.py": {
+          "sha256": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+          "lines": [
+            803,
+            804,
+            806,
+            810,
+            877,
+            884,
+            889,
+            902,
+            911,
+            928,
+            931,
+            983,
+            987,
+            988,
+            1026,
+            1035,
+            1038,
+            1042,
+            1048,
+            1056,
+            1395,
+            1400,
+            1402,
+            1527,
+            1989
+          ]
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "lines": [
+            691,
+            706,
+            709,
+            710,
+            716,
+            721,
+            743,
+            744
+          ]
+        },
+        "deploy/router/brain_spawn_helper.py": {
+          "sha256": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+          "lines": [
+            1409,
+            1417,
+            1418,
+            1422,
+            1425,
+            1559,
+            1566,
+            1587,
+            1590,
+            1591,
+            1595,
+            1760,
+            1779,
+            1781,
+            1783,
+            1784,
+            2028,
+            2030,
+            2049
+          ]
+        },
+        "deploy/router/brain_root_policy.py": {
+          "sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "lines": [
+            1263,
+            1273,
+            1275,
+            1277
+          ]
+        },
+        "deploy/router/brain_account_homes.py": {
+          "sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "lines": [
+            943,
+            946,
+            959,
+            966,
+            988,
+            989,
+            992
+          ]
+        },
+        "src/trader_safebox/attestd/status_execution.py": {
+          "sha256": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+          "lines": [
+            204,
+            221,
+            222,
+            229,
+            238,
+            241,
+            287,
+            298,
+            299,
+            329,
+            352,
+            353,
+            361,
+            362
+          ]
+        },
+        "src/trader_safebox/attestd/server.py": {
+          "sha256": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+          "lines": [
+            646,
+            657,
+            663,
+            665,
+            672,
+            675,
+            676,
+            685,
+            746,
+            754,
+            768
+          ]
+        }
+      },
+      "causal_sequence": [
+        "A genuinely current STATUS operation is already SENDING/SENT with a protected intent and Root one-shot/HOME custody. Core cancellation calls _cancel_status_exchange, keeps the physical exchange CANCELLING, then synchronously retires its exact protected permit before cleanup ACK.",
+        "The actual CLI may exit normally while C is in flight or already queued. Root _monitor checks _exited before socket readability and may return actual EXITED/raw0 without observing C.",
+        "After real process/UID/stage cleanup Root _status_result fences every EXITED. status_fence -> owner.check_status -> status_remaining_ms -> check_context reopens the now-absent status permit, so it raises HeldError; serve_connection emits existing helper.failure cleanup COMPLETE then closes, not helper.exit.",
+        "SBox correctly refuses to turn helper.failure/JSON COMPLETE into StatusOutput or a cleanup ACK. HelperSession waits real EOF but raises failure; _collect cannot return a TerminalReceipt, and _status_connection closes without a result. The local SlotPool lease may be released on genuine COMPLETE session cleanup, but that is not the missing current-Core physical cleanup ACK.",
+        "Current Core deletes an active CANCELLING exchange only on the exact current-session/nonce correlated CANCELLED event. _expire_statuses and pump deadlines exclude CANCELLING/UNKNOWN; detach marks UNKNOWN and retains the row; fresh attach/new SID cannot discharge it. _status_busy/_status_active_count retain provider/capacity debt. There is no bounded eventual cleanup path in the live Runtime for this result shape.",
+        "recover_statuses is startup protected-permit retirement only. It does not prove old Root child cleanup or supply the missing ACK, and process restart is not asserted as a qualified recovery for this gap."
+      ],
+      "normative_basis": {
+        "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+        "passages": [
+          "attestd_to_runner.cancellation: single owned C, continue reading native cleanup proof/EOF, complete cleanup before reply/lease release; a real EXITED0 race must never report DONE_OK for the retired operation.",
+          "Root_private_status.ordering[5]: current Root tree/release/HOME/context fence before successful status receipt, failure cannot become a status pass.",
+          "retirement[1:3]: exact protected permit retirement and actual cleanup debt are independent; deleting permit does not certify CLI cleanup."
+        ],
+        "clarification": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\cancellation-composition.json",
+          "sha256": "3f0fe1dbf1f0b5f09eeea5873e3a1d0a1b7557f37bda57952401a74788e90a6a"
+        },
+        "constraint": "Existing clarification deliberately forbids helper.failure/JSON COMPLETE as ACK; it did not claim the Root post-fence race was solved."
+      },
+      "minimal_safe_closure_contract": "Add a genuine bounded owned cancellation-cleanup route for the retired-permit/normal-exit race, preserving original binding/raw wait/native EOF/pipe closure and current correlated cancel authority. Admission-capable output must retain the full current Root fence. Do not skip that fence generally, invent helper.exit/CANCELLED/raw status/ACK, reinterpret helper.failure as ACK, relaunch/revive the permit, reset broken/debt, expire UNKNOWN, or use a fresh session as authority. Exact implementation needs the Root owner claim and actual causal witness first.",
+      "required_causal_controls": [
+        "Use the actual current Core publisher/retire sequence and real Root result path with an originally valid STATUS context; make normal child EXITED0 available before Root reads the real C, retire permit before the postrun fence; preserve raw/EOF and show whether current Core cleanup ACK can occur without forged exit/measurement.",
+        "Also cover C arriving after the normal-exit observation, same original current session/nonce, no context revival, no positive report/DONE_OK, and no release on unconfirmed EOF/FAILED cleanup. Safety-negative foreign/current-session guards remain exact."
+      ],
+      "actual_native_failure_claimed": false,
+      "production_repair_reviewed": false,
+      "whole_phase6": "OPEN"
     }
   ],
   "new_confirmed_source_findings": [
@@ -2223,6 +2384,167 @@
         "HomeIdentity.close is FD-only cleanup, not postrun validation. No FD-ordering production bug is asserted here. Future STATUS contract511 must perform its genuine postrun fence before success while the FD is held; that coupled producer remains HELD.",
         "No full operational STATUS/factory/Runner/SafeBox/IMAGE/Core1001, router/ARM/target/P0, final SIZE/split/manual flags/SI925/full gates/merge/release or whole Phase6 acceptance."
       ]
+    },
+    {
+      "id": "P6-IR26",
+      "severity": "MAJOR_COMPOSITION_CANCELLATION_LIVENESS",
+      "status": "OPEN_STATIC_CAUSAL_ROOT_CORE_PATH_REQUIRES_ACTUAL_WITNESS_AND_OWNED_REPAIR",
+      "title": "Retired STATUS permit plus racy normal process exit can withhold the only valid cleanup ACK and leave live Core cancellation debt without a bounded recovery path.",
+      "classification": "Source-proven integration gap between Root3 postrun fence, SBox strict helper.exit+EOF cleanup rule and current Core retirement/ACK lifecycle. Not an observed native RED, not a new authorization bypass, and not the separately declared missing factory/identity producer.",
+      "sources": {
+        "src/trader/agent/brain/runtime.py": {
+          "sha256": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+          "lines": [
+            803,
+            804,
+            806,
+            810,
+            877,
+            884,
+            889,
+            902,
+            911,
+            928,
+            931,
+            983,
+            987,
+            988,
+            1026,
+            1035,
+            1038,
+            1042,
+            1048,
+            1056,
+            1395,
+            1400,
+            1402,
+            1527,
+            1989
+          ]
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "lines": [
+            691,
+            706,
+            709,
+            710,
+            716,
+            721,
+            743,
+            744
+          ]
+        },
+        "deploy/router/brain_spawn_helper.py": {
+          "sha256": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+          "lines": [
+            1409,
+            1417,
+            1418,
+            1422,
+            1425,
+            1559,
+            1566,
+            1587,
+            1590,
+            1591,
+            1595,
+            1760,
+            1779,
+            1781,
+            1783,
+            1784,
+            2028,
+            2030,
+            2049
+          ]
+        },
+        "deploy/router/brain_root_policy.py": {
+          "sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "lines": [
+            1263,
+            1273,
+            1275,
+            1277
+          ]
+        },
+        "deploy/router/brain_account_homes.py": {
+          "sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "lines": [
+            943,
+            946,
+            959,
+            966,
+            988,
+            989,
+            992
+          ]
+        },
+        "src/trader_safebox/attestd/status_execution.py": {
+          "sha256": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+          "lines": [
+            204,
+            221,
+            222,
+            229,
+            238,
+            241,
+            287,
+            298,
+            299,
+            329,
+            352,
+            353,
+            361,
+            362
+          ]
+        },
+        "src/trader_safebox/attestd/server.py": {
+          "sha256": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+          "lines": [
+            646,
+            657,
+            663,
+            665,
+            672,
+            675,
+            676,
+            685,
+            746,
+            754,
+            768
+          ]
+        }
+      },
+      "causal_sequence": [
+        "A genuinely current STATUS operation is already SENDING/SENT with a protected intent and Root one-shot/HOME custody. Core cancellation calls _cancel_status_exchange, keeps the physical exchange CANCELLING, then synchronously retires its exact protected permit before cleanup ACK.",
+        "The actual CLI may exit normally while C is in flight or already queued. Root _monitor checks _exited before socket readability and may return actual EXITED/raw0 without observing C.",
+        "After real process/UID/stage cleanup Root _status_result fences every EXITED. status_fence -> owner.check_status -> status_remaining_ms -> check_context reopens the now-absent status permit, so it raises HeldError; serve_connection emits existing helper.failure cleanup COMPLETE then closes, not helper.exit.",
+        "SBox correctly refuses to turn helper.failure/JSON COMPLETE into StatusOutput or a cleanup ACK. HelperSession waits real EOF but raises failure; _collect cannot return a TerminalReceipt, and _status_connection closes without a result. The local SlotPool lease may be released on genuine COMPLETE session cleanup, but that is not the missing current-Core physical cleanup ACK.",
+        "Current Core deletes an active CANCELLING exchange only on the exact current-session/nonce correlated CANCELLED event. _expire_statuses and pump deadlines exclude CANCELLING/UNKNOWN; detach marks UNKNOWN and retains the row; fresh attach/new SID cannot discharge it. _status_busy/_status_active_count retain provider/capacity debt. There is no bounded eventual cleanup path in the live Runtime for this result shape.",
+        "recover_statuses is startup protected-permit retirement only. It does not prove old Root child cleanup or supply the missing ACK, and process restart is not asserted as a qualified recovery for this gap."
+      ],
+      "normative_basis": {
+        "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+        "passages": [
+          "attestd_to_runner.cancellation: single owned C, continue reading native cleanup proof/EOF, complete cleanup before reply/lease release; a real EXITED0 race must never report DONE_OK for the retired operation.",
+          "Root_private_status.ordering[5]: current Root tree/release/HOME/context fence before successful status receipt, failure cannot become a status pass.",
+          "retirement[1:3]: exact protected permit retirement and actual cleanup debt are independent; deleting permit does not certify CLI cleanup."
+        ],
+        "clarification": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\cancellation-composition.json",
+          "sha256": "3f0fe1dbf1f0b5f09eeea5873e3a1d0a1b7557f37bda57952401a74788e90a6a"
+        },
+        "constraint": "Existing clarification deliberately forbids helper.failure/JSON COMPLETE as ACK; it did not claim the Root post-fence race was solved."
+      },
+      "minimal_safe_closure_contract": "Add a genuine bounded owned cancellation-cleanup route for the retired-permit/normal-exit race, preserving original binding/raw wait/native EOF/pipe closure and current correlated cancel authority. Admission-capable output must retain the full current Root fence. Do not skip that fence generally, invent helper.exit/CANCELLED/raw status/ACK, reinterpret helper.failure as ACK, relaunch/revive the permit, reset broken/debt, expire UNKNOWN, or use a fresh session as authority. Exact implementation needs the Root owner claim and actual causal witness first.",
+      "required_causal_controls": [
+        "Use the actual current Core publisher/retire sequence and real Root result path with an originally valid STATUS context; make normal child EXITED0 available before Root reads the real C, retire permit before the postrun fence; preserve raw/EOF and show whether current Core cleanup ACK can occur without forged exit/measurement.",
+        "Also cover C arriving after the normal-exit observation, same original current session/nonce, no context revival, no positive report/DONE_OK, and no release on unconfirmed EOF/FAILED cleanup. Safety-negative foreign/current-session guards remain exact."
+      ],
+      "actual_native_failure_claimed": false,
+      "production_repair_reviewed": false,
+      "whole_phase6": "OPEN"
     }
   ],
   "input_qualification": {
@@ -3408,6 +3730,7 @@
   "merge_ready": false,
   "whole_phase6": "OPEN",
   "remaining_mandatory_work": [
+    "IR26 OPEN static cancellation liveness composition: Root normal-exit/current-permit fence after Core exact retirement can withhold helper.exit, so strict SBox cannot supply the only current-Core ACK. Actual causal control and owned bounded cleanup route required; no fallback ACK/permit revival/debt expiry/fence waiver. STATUS70 and affected controls remain ROOT result pending here.",
     "Actual newly affected Roothelper4b/UID1120client86ad CALL/LOGIN terminal+EOF/refusal integration, affected existing fixture producers and CLOCKsharedreader qualification remain OPEN. Native18 closes only the exact client/protocol/unit scope.",
     "Genuine coupled STATUS/R12 producer+consumer/factory/Runner/SafeBox/IMAGE/Root completion, postrun fence while native FD held, actual Core1001/target/P0 and full signed/profile/account/charter/canary/install custody acceptance remain OPEN where current component receipts say so.",
     "Current source dependencies/authoritative full gates/mutations/required target acceptance, actual reviewable SIZE split/manual flags/SI925 final integrated candidate, verified merge/release/deployment/shared coordination remain OPEN. No bounded receipt is whole Phase6 completion.",
@@ -5237,6 +5560,13 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-helper-eof-repair-negative-review.json",
       "sha256": "a2a832f917da0d8d86ffbae1ac6c7908b31902c945ec7ada005ff5bd478c8b04",
       "previous_report_sha256": "864371e5f8b4e4ebe1c12db713ccb1fdc192d8a2c57f7f754216c24b04cfb6ef"
+    },
+    {
+      "at_utc": "2026-10-31T17:02:25.104959+00:00",
+      "scope": "Immutable new SBox STATUS8 READY4d4405 + exact adopted Root STATUS3 composition and current Core753 cancellation/retirement. Reuse IR25/previous bounded closures. Read-only cache source/AST/hashes; no native/Git/worktree/source/docs/provider actions.",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-status-source-review.json",
+      "sha256": "93f073382188f2d847de1a9a56810944de208a680c1ce29072f37a1098937110",
+      "previous_report_sha256": "f62d710e5146fbd90004ef0a978881154333ba51194a90860af33b7f3566f844"
     }
   ],
   "current_continuation_evidence": {
@@ -5626,6 +5956,12 @@
       "source_head": "ee12e36be4e8469f5bf5ba539e4c2aec43c5a77e",
       "client_sha256": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
       "native_result": "1848f2d3b6fe9ca780039ac8e646732915b129fd6d809fde7077a39f7b195ae8"
+    },
+    "IR26_STATUS_source": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-status-source-review.json",
+      "sha256": "93f073382188f2d847de1a9a56810944de208a680c1ce29072f37a1098937110",
+      "status": "OPEN_INTEGRATED_COMPOSITION_IR26_SOURCE_FINDING_NATIVE70_NOT_YET_RECEIVED",
+      "adoption_head": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3"
     }
   },
   "new11_review_evidence": {
@@ -7467,7 +7803,7 @@
     },
     "scope": "IR15 and actualfixture/profile repairs only. Livebarrier source3+newtest WIP/rootstate3386baseline-only not read or accepted. No Root/P0/wholephase inference."
   },
-  "current_reviewed_scope_source_head": "ee12e36be4e8469f5bf5ba539e4c2aec43c5a77e",
+  "current_reviewed_scope_source_head": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3",
   "IR16_Root_state_causal_review_244": {
     "qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\helper-generation-source-v1\\root-state-native-driver-244\\P6-ROOT-STATE-BASELINE-244\\independent-causal-rootstate-qualification.json",
     "sha256": "7d1b83f273a592a8ff24887c149967ce61b4196769aeb107b061e84238a686ca",
@@ -8678,9 +9014,9 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-eof-repair-negative-864371e5.json",
-    "sha256": "864371e5f8b4e4ebe1c12db713ccb1fdc192d8a2c57f7f754216c24b04cfb6ef",
-    "reason": "Preserve exact pre-IR25-repair/negative actual review bytes"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir26-status-source-f62d710e.json",
+    "sha256": "f62d710e5146fbd90004ef0a978881154333ba51194a90860af33b7f3566f844",
+    "reason": "Preserve exact pre-IR26 status source review bytes"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -9814,7 +10150,7 @@
     "client_sha256": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
     "native_result": "1848f2d3b6fe9ca780039ac8e646732915b129fd6d809fde7077a39f7b195ae8"
   },
-  "current_reviewed_source_scope": "IR25 helper_client86ad frozen ee12; distinct negative witness exact bff/16bd retained; not a whole PR48/70 source qualification.",
+  "current_reviewed_source_scope": "Immutable STATUS8 adoption plus Root3/Core753 cancellation composition; source-only IR26 OPEN, no whole-tree or native acceptance.",
   "historical_remaining_mandatory_work_before_eof_repair": [
     "IR01-15 sourcefindings andprivateTEMPrepair are CLOSED in boundedreviewedinputs. PreservealloriginalREDs includingb08f/35f/7159/static14 and all receipts. IR15 fullrequiredcausal+affectedscope satisfied throughcurrentA27x86fresh25/ARM20+retained5 with934new8 retained; no replay.",
     "RootCLOCKpositive actualREDb557 remainsOPEN. Negativeexit/wrongUID/cleanup do not prove positiveRoot1120/P0. Newrootstatecausaltest3386 is reportedbaseline-only; guard/source not released or reviewed here. No exacterrno/capabilitywaiver inferred.",
@@ -9823,5 +10159,178 @@
     "Genuine charter/globalHUMANapproval/modelselection/maxbytes/accountSTATUS/canary/logout/remove/liveSI5-SI7/fullSI9 andactualCore1001/attestd1120/root crosscontainerP0/proc/domain/RO-RW/export/HOME/startup acceptance remainOPEN.",
     "Current signedpayload/runtimeclosure/programwheels/context/image, actualRouterOScurrentfullscope, authoritativefullgates/mutations/phaseacceptance/currentmain/dependencies/finalintegratedproof/verifiedmerges/release/deploy remainOPEN; merge_readyfalse. NoPhase6closure/deployment inferred from thesefocused checks.",
     "IR16: narrow trusted IMAGE brain Root0 state-custody composition repair and actual affected native controls; generic Core/VPS custody must remain strict. Helper readiness barrier remains separate unaccepted WIP."
-  ]
+  ],
+  "IR26_STATUS_source_composition_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-status-source-review.json",
+    "sha256": "93f073382188f2d847de1a9a56810944de208a680c1ce29072f37a1098937110",
+    "status": "OPEN_INTEGRATED_COMPOSITION_IR26_SOURCE_FINDING_NATIVE70_NOT_YET_RECEIVED",
+    "adoption_head": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3"
+  },
+  "IR26_STATUS_current_finding": {
+    "finding": {
+      "id": "P6-IR26",
+      "severity": "MAJOR_COMPOSITION_CANCELLATION_LIVENESS",
+      "status": "OPEN_STATIC_CAUSAL_ROOT_CORE_PATH_REQUIRES_ACTUAL_WITNESS_AND_OWNED_REPAIR",
+      "title": "Retired STATUS permit plus racy normal process exit can withhold the only valid cleanup ACK and leave live Core cancellation debt without a bounded recovery path.",
+      "classification": "Source-proven integration gap between Root3 postrun fence, SBox strict helper.exit+EOF cleanup rule and current Core retirement/ACK lifecycle. Not an observed native RED, not a new authorization bypass, and not the separately declared missing factory/identity producer.",
+      "sources": {
+        "src/trader/agent/brain/runtime.py": {
+          "sha256": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+          "lines": [
+            803,
+            804,
+            806,
+            810,
+            877,
+            884,
+            889,
+            902,
+            911,
+            928,
+            931,
+            983,
+            987,
+            988,
+            1026,
+            1035,
+            1038,
+            1042,
+            1048,
+            1056,
+            1395,
+            1400,
+            1402,
+            1527,
+            1989
+          ]
+        },
+        "src/trader/sys/service/brain_account_context.py": {
+          "sha256": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+          "lines": [
+            691,
+            706,
+            709,
+            710,
+            716,
+            721,
+            743,
+            744
+          ]
+        },
+        "deploy/router/brain_spawn_helper.py": {
+          "sha256": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+          "lines": [
+            1409,
+            1417,
+            1418,
+            1422,
+            1425,
+            1559,
+            1566,
+            1587,
+            1590,
+            1591,
+            1595,
+            1760,
+            1779,
+            1781,
+            1783,
+            1784,
+            2028,
+            2030,
+            2049
+          ]
+        },
+        "deploy/router/brain_root_policy.py": {
+          "sha256": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+          "lines": [
+            1263,
+            1273,
+            1275,
+            1277
+          ]
+        },
+        "deploy/router/brain_account_homes.py": {
+          "sha256": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+          "lines": [
+            943,
+            946,
+            959,
+            966,
+            988,
+            989,
+            992
+          ]
+        },
+        "src/trader_safebox/attestd/status_execution.py": {
+          "sha256": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+          "lines": [
+            204,
+            221,
+            222,
+            229,
+            238,
+            241,
+            287,
+            298,
+            299,
+            329,
+            352,
+            353,
+            361,
+            362
+          ]
+        },
+        "src/trader_safebox/attestd/server.py": {
+          "sha256": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+          "lines": [
+            646,
+            657,
+            663,
+            665,
+            672,
+            675,
+            676,
+            685,
+            746,
+            754,
+            768
+          ]
+        }
+      },
+      "causal_sequence": [
+        "A genuinely current STATUS operation is already SENDING/SENT with a protected intent and Root one-shot/HOME custody. Core cancellation calls _cancel_status_exchange, keeps the physical exchange CANCELLING, then synchronously retires its exact protected permit before cleanup ACK.",
+        "The actual CLI may exit normally while C is in flight or already queued. Root _monitor checks _exited before socket readability and may return actual EXITED/raw0 without observing C.",
+        "After real process/UID/stage cleanup Root _status_result fences every EXITED. status_fence -> owner.check_status -> status_remaining_ms -> check_context reopens the now-absent status permit, so it raises HeldError; serve_connection emits existing helper.failure cleanup COMPLETE then closes, not helper.exit.",
+        "SBox correctly refuses to turn helper.failure/JSON COMPLETE into StatusOutput or a cleanup ACK. HelperSession waits real EOF but raises failure; _collect cannot return a TerminalReceipt, and _status_connection closes without a result. The local SlotPool lease may be released on genuine COMPLETE session cleanup, but that is not the missing current-Core physical cleanup ACK.",
+        "Current Core deletes an active CANCELLING exchange only on the exact current-session/nonce correlated CANCELLED event. _expire_statuses and pump deadlines exclude CANCELLING/UNKNOWN; detach marks UNKNOWN and retains the row; fresh attach/new SID cannot discharge it. _status_busy/_status_active_count retain provider/capacity debt. There is no bounded eventual cleanup path in the live Runtime for this result shape.",
+        "recover_statuses is startup protected-permit retirement only. It does not prove old Root child cleanup or supply the missing ACK, and process restart is not asserted as a qualified recovery for this gap."
+      ],
+      "normative_basis": {
+        "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+        "passages": [
+          "attestd_to_runner.cancellation: single owned C, continue reading native cleanup proof/EOF, complete cleanup before reply/lease release; a real EXITED0 race must never report DONE_OK for the retired operation.",
+          "Root_private_status.ordering[5]: current Root tree/release/HOME/context fence before successful status receipt, failure cannot become a status pass.",
+          "retirement[1:3]: exact protected permit retirement and actual cleanup debt are independent; deleting permit does not certify CLI cleanup."
+        ],
+        "clarification": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\cancellation-composition.json",
+          "sha256": "3f0fe1dbf1f0b5f09eeea5873e3a1d0a1b7557f37bda57952401a74788e90a6a"
+        },
+        "constraint": "Existing clarification deliberately forbids helper.failure/JSON COMPLETE as ACK; it did not claim the Root post-fence race was solved."
+      },
+      "minimal_safe_closure_contract": "Add a genuine bounded owned cancellation-cleanup route for the retired-permit/normal-exit race, preserving original binding/raw wait/native EOF/pipe closure and current correlated cancel authority. Admission-capable output must retain the full current Root fence. Do not skip that fence generally, invent helper.exit/CANCELLED/raw status/ACK, reinterpret helper.failure as ACK, relaunch/revive the permit, reset broken/debt, expire UNKNOWN, or use a fresh session as authority. Exact implementation needs the Root owner claim and actual causal witness first.",
+      "required_causal_controls": [
+        "Use the actual current Core publisher/retire sequence and real Root result path with an originally valid STATUS context; make normal child EXITED0 available before Root reads the real C, retire permit before the postrun fence; preserve raw/EOF and show whether current Core cleanup ACK can occur without forged exit/measurement.",
+        "Also cover C arriving after the normal-exit observation, same original current session/nonce, no context revival, no positive report/DONE_OK, and no release on unconfirmed EOF/FAILED cleanup. Safety-negative foreign/current-session guards remain exact."
+      ],
+      "actual_native_failure_claimed": false,
+      "production_repair_reviewed": false,
+      "whole_phase6": "OPEN"
+    },
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-ir26-status-source-review.json",
+    "sha256": "93f073382188f2d847de1a9a56810944de208a680c1ce29072f37a1098937110",
+    "status": "OPEN_INTEGRATED_COMPOSITION_IR26_SOURCE_FINDING_NATIVE70_NOT_YET_RECEIVED",
+    "adoption_head": "5136e7d910c7e81bb3e0f5cd6045da5000723cc3"
+  }
 }

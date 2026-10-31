@@ -1,0 +1,84 @@
+{
+  "API": "API.json",
+  "AST": [
+    "ast-proof.json",
+    "old-behavior-proof.json"
+  ],
+  "SIZE": {
+    "existing_source_added": 305,
+    "existing_source_removed": 10,
+    "manual_SIZE_classification_or_split": "OPEN; no assertion shrinking/waiver.",
+    "new_source_lines": 772,
+    "new_test_lines": 882
+  },
+  "before_for_parent_CAS": {
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/helper_client.py": "86adab02bc9c987a67663a86aa27f7db08ddef9d5b65060ca0952643ede67243",
+    "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94",
+    "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809"
+  },
+  "claim_sha256": "fafbc725fcde05a554ef75e01dc0a114f4575e493a48abec8c755b6aab43a99b",
+  "config_sha256": "6352a7221d2a6ac8823f53aa77cac0f483c2b835c5cb85cfdc29227150d1b376",
+  "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "evidence_hashes": {
+    "API.json": "090886297772c40e36cf18aaac77f00a6b1a2a6baae60774ab4c6db37273fc65",
+    "accounts.py.diff": "0ee6d5a980217e2b86eb583c60359e3a95370f0da33bcaddb1205c9e3088c9a0",
+    "ast-proof.json": "b2a356f8917b6cb072f87dd954dbc16af221afeb5c247b0995a92590431d2ac8",
+    "helper_client.py.diff": "1b2e7a9eb933c4acc51018ad8235e8ca0ffdb5dedf205f6fbd591448129560bb",
+    "old-behavior-proof.json": "722c28f8ced439d93acd199850cae1677de6a232967e400c0d674380c07489bd",
+    "protocol.py.diff": "05be3c27ad424b9a0172d3123789467a62d967460f7890b6c5d38b3d3d81f66f",
+    "readonly-input-pins.json": "d28371f625b4b05d526aa6e2ab6460e5f0cba8f8ac946bf256c56aa67b2a680f",
+    "selectors.json": "9a3be1bf8f459076e13c9bcdf76a27c189c185c3319c58e3d19133047cf3efe6",
+    "server.py.diff": "9f426c0d3696a441a2991f4d17d22c847fdabaae43eb2f7a10bd8fccaa4f5a99",
+    "static-final2.json": "e5680ec523a689386ccb1e8de628d3854b4619ce880d147ad9e08869e225c28f"
+  },
+  "format": "p6.r12-sbox-status-source-ready.v1",
+  "new_tests": {
+    "cases": 70,
+    "files": [
+      "tests/safebox/attestd/test_account_status_protocol.py",
+      "tests/safebox/attestd/test_account_status_operation.py"
+    ],
+    "functions": 20,
+    "imported_or_native": false,
+    "reserved_request_absent": true,
+    "scope": "Explicit DATA context/identity/post-auth send seams plus actual owned pipe/socket/EOF/C/FD/seal/shared-pool mechanics. No fake UID/SO_PEERCRED/stat/Root auth/approval/factory/ARM proof.",
+    "selectors": "selectors.json"
+  },
+  "next_root_only": [
+    "Check base4 CAS/readonly-input-pins against combined305cf9/387396 before adoption; freeze and run NEW20functions/70cases +affected architecture and SAME integrated reviewer. No author native/oldpacket replay.",
+    "Root3 prior62 DATA/scans and combined Root CLOCK4d068 on client86ad keep their own source qualification. New efc605 helper/import graph requires actual changed-input qualification; no Root/ARM/factory/fullgate acceptance inherited.",
+    "Genuine measured-code/current-CoreHELLO StatusIdentityPort, RuntimeInputs/_production_composition, protected exports/mounts/current intent factory and Runner consumer/interpretation/cleanup ACK remain separately owned/missing; default HELD before helper.",
+    "IMAGE/SF1/wheel/module/hash closure, native1120/Root/runner auth, current captured approved CLI pins/status invocation/Root3 fences/ARM/P0 remain ROOT-owned UNRUN for this source.",
+    "No fullSTATUS operational/signout/email/canary/portal/active-account/inference/LIVE/paid claim. Whole6/manualflags/SI925/gates/SIZE/review/merge/release/deploy remain OPEN."
+  ],
+  "no_WT_git_docs_manifest_native_CLI_network_router_Root_agents": true,
+  "old_changed_functions": 6,
+  "old_unchanged_functions": 140,
+  "phase_ready": false,
+  "preserved": "All 86ad helper/auth/EOF/CLOCK methods exact, all old defaults/record/enums/UID/caps/constants held except additive status=None and AttestRequest local union. Mechanical normalization restores all six old CALL/R7 body decisions. Old tests not edited.",
+  "retained_stops": [
+    "static-first.json",
+    "static-second.json",
+    "static-third.json",
+    "static-fourth.json",
+    "static-final.json",
+    "static-qualified.json",
+    "ready-packaging-first-stop.json"
+  ],
+  "source_basis": "e4c28e2402ac9a50d547f940350794860536e00a (currentbranchdocs f4971e411; target4code unchanged)",
+  "source_pins": {
+    "src/trader_safebox/attestd/accounts.py": "690170e1046337c4801aab254dfdbd0a82776be341fd5dff0e7d35e8fa0d235a",
+    "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "src/trader_safebox/attestd/protocol.py": "20999b9c084922c356c317cb4b7e0ad5881dccf3fb65c9a5fae2a4ea559fef8e",
+    "src/trader_safebox/attestd/server.py": "fc58907313f2e3d1ab4de6aa4c11202697744421662d6fea0ea91ef496b8d44b",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/status_protocol.py": "7fee150d4d7c4c6ae02aa3b9ea41ece364fb7e35b8f96da18e238fad6607b459",
+    "tests/safebox/attestd/test_account_status_operation.py": "7f4976fdb3cad041b6e2ffc3b7c82e63e8bd3d281b7e6e83d8c2e65030013514",
+    "tests/safebox/attestd/test_account_status_protocol.py": "00e33cd511477ddbe951bebaeea4edec906303525825c33f748b97e25c5a8da9"
+  },
+  "staging_only": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-sbox-status-source-20261031\\files",
+  "state": "CACHE_CODE_STATIC_READY_NATIVE_AND_FACTORY_PENDING",
+  "static": "static-final2.json",
+  "static_all_green": true
+}

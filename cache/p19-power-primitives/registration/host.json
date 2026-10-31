@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "task": "PR61 trader.sys.power architecture registration",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "kimi/p19-power-primitives",
+  "pull_request": 61,
+  "base_commit": "912379d9333f9e7ca66eb93a0aaaa649846975a0",
+  "claim": "Published before registration edits in docs/HANDOFF.md summary, Now and work board.",
+  "recorded_at": "2026-10-31T19:52:59+03:00",
+  "plan": {
+    "path": ".cache/p17-design/PLAN.md",
+    "sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+    "scope": "FN24 package/frontier registration only; no runtime expansion"
+  },
+  "changed_file_sha256": {
+    "pyproject.toml": "55fee84aecec46c3370c0e908c8f5d8023db61d07c5a8a371e057b88d0cb41e3",
+    "tests/architecture/rules/contracts.py": "1f76d8051eb7dd332877d5348a82678c4f75166fd4a3d35217bd1af8e5abb221",
+    "tests/architecture/rules/scope.py": "23119c6a25726528ecd37e6d07f1d96af8ad9008930910e5fbb1acd8392b8527",
+    "tests/architecture/test_tripwires.py": "4dcf4cb373b8c01131f9973164e55952e94cf520eee56bf4866868a91a8c1770",
+    "docs/spec/readme-answers.md": "5f2e386ae7670fadd7bf87e19a9c394d5e99fbf228433dffdaeb03288393a962"
+  },
+  "registration": {
+    "packages": ["trader.sys.power"],
+    "trade_face_sources_added": ["trader.sys.power", "trader.sys.power.**"],
+    "phase_19_grants": [],
+    "production_power_files_changed": false,
+    "admin_wire_matches_origin_main_blob": "6953560864fc2e754a55d5078c53942482eb4001"
+  },
+  "preserved_original_failure": {
+    "source": "bbef994b6 product inputs",
+    "result": "A6PASS+2FAIL; B not run after fail-fast",
+    "summary": ".cache/p19-power-primitives/linux-gate/P19-FN24-ARCH-A/run-0001/summary.json",
+    "sha256": "762b20d8acad98d49c02f3441af5130b77fe11b08020bd6e28de91e5962fdf3d"
+  },
+  "host": {
+    "selector_preflight": "All 8 function selectors found by AST; an initial incorrect subset-check predicate failed before pytest and was corrected without source edits.",
+    "failed_two_pytest": "2 passed in 1.27s",
+    "failed_two_log": ".cache/p19-power-primitives/registration/host-failed-two.log",
+    "ruff_check": "All checks passed",
+    "ruff_format": "3 files already formatted",
+    "mypy_strict": "Success: no issues found in 3 source files"
+  },
+  "native_x86": {
+    "status": "GREEN for bounded architecture registration only",
+    "labels": ["P19-POWER-REG-A", "P19-POWER-REG-B"],
+    "selectors_per_leg": 8,
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "A": "8 passed in 6.93s; snapshot 2032 files; zero failures/skips/deselected",
+    "B": "8 passed in 6.43s; snapshot 2032 files; zero failures/skips/deselected",
+    "A_summary": ".cache/p19-power-primitives/registration/native/A-summary.json",
+    "A_summary_sha256": "06941c72bdf6e061a83151fd4ef937188f2ed1378533480bd148e732f5b79ff5",
+    "B_summary": ".cache/p19-power-primitives/registration/native/B-summary.json",
+    "B_summary_sha256": "a2820a3eb379da3a12351982e9042dbb5d9eebaa122cedd39af8b6ad126bf1d4",
+    "runner_log": ".cache/p19-power-primitives/registration/native/runner.log",
+    "reason_for_full_eight": "Registration plus ordinary current-main dependency merge changed architecture inputs; no power unit/static/ARM GREEN replay."
+  },
+  "remaining": [
+    "Update HANDOFF, PR61 and existing shared memory; keep DRAFT and do not merge.",
+    "Full FN24/P19 gates, mutations, integrated independent review, verified merge and release remain open."
+  ],
+  "safety": "No production runtime, router, deployment, LIVE, paid calls, secrets or new schedule."
+}

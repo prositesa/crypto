@@ -1,0 +1,40 @@
+{
+ "label": "P19-POWER-REG-A",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T16:51:28.757269+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96256,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 58.3,
+   "tail": "{\"files\": 2032, \"directories\": 186, \"skipped\": 0}",
+   "files": 2032,
+   "directories": 186,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 8.7,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 8
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+  "bindings": {
+    "API": "AccountBindings.for_status(profile,account_id,core_signin_session_id,operation_id,context_sha256)->StatusBinding; revalidate_status(binding,profile)->StatusBinding. No HOME or approval/generation/signed-in flag.",
+    "clock": "Fresh native IdentityPort before credential connect, cached-only after-read and after native Root authentication. HelperClient.start_status refreshes before _start then cached callback before old sock_sendall. Never nested CLOCK.",
+    "known_no_start": "StatusNotStartedError is local-only, raised before credential write begins; CLOCK/connect alone do not spawn. Generic transport/unknown start is never converted to no-child.",
+    "validation": "Fixed status/<profile.provider>.json exact protected14/purpose/operation recomputation/provider+native runnerUID/account/SID/nonce/hash/current boot-domain/finite lifetime. Existing UID1120/native RO export/path+FD/0:0 ancestors/Core1001:1001/0444/nlink1/fullidentity excluding onlyatime reused."
+  },
+  "cleanup_only_clarification": {
+    "authority": "Parent verified actual Core _retire_status removes permit before ACK while CANCELLING retains current Session/HELLO/nonce/SID/account. Existing contract511 cancellation clarification, no wire expansion.",
+    "never": "No output/ACK from helper.failure/JSONCOMPLETE/untyped/missing EOF/FAILED cleanup. No permit revival/new nonce/new claim/signed-in success. Disconnected peer gets no reply; unknown cleanup never releases capacity.",
+    "rule": "After initial trusted binding+measured code identity AND real Root helper.exit+Root EOF+all owned pipes close, local authenticated-stream cancel or non-EXITED actual stop may carry exact original tuple/originally measured identity with mandatory deny output_stop. Racy EXITED0 keeps actual raw/reason and gets CANCELLED output_stop. Current/admission-capable observations still require current context+identity revalidation."
+  },
+  "closed_wire": {
+    "reply": "Exact16 account.status.output/string1 with ONE read-only fully sealed memfd(stdout then stderr), or exact9 account.status.refused/string1 with NO FD. Existing length prefix/same peer EOF.",
+    "request": "Exact6 canonical account.status/string version1 +account_id/session_id/operation_id/context_sha256, ASCII/noLF<=8192; no provider/UID/model/path/env/argv/timeout authority.",
+    "root": "Exact12 CALL/STATUS/helper_version native2 +provider/empty system,prompt,schema_id,schema/narrow timeout/account_id/fixedcontext_ref/hash. Model forbidden. Existing bR/3pipes/v1terminal/C/auth/86adEOF unchanged."
+  },
+  "execution": {
+    "API": "HelperStatusExecution(profiles,slots,helper,clock,accounts=None,identity=None); execute(profile,request,cancel,signin=None)->OwnedStatusResult",
+    "output": "Real stdin EOF, existing drain_owned_pipes/limits/watch and seal_output; raw Root TerminalReceipt unchanged. No fake CallRun/model/prompt, signed_in/email/plan/DONE_OK/canary. OwnedStatusResult.close consumes descriptor once. Strong owned tasks and abandoned-result disposal cover late caller cancellation. Existing finite frame/cleanup/absolute bounds, no new grace/retry/worker/slot.",
+    "pool": "Exact shared SlotPool object/host3/provider1; return only own lease after real Root terminal+EOF+owned pipes/session close or typed Root COMPLETE no-child refusal/local proven zero-write. Unknown start/EOF/FAILED cleanup holds original lease in provider debt and latches helper HELD. No clear/recovery API.",
+    "server": "Optional trailing status=None with exact component/same profiles+pool. Actual authenticated dispatch invokes _status_connection. One C permits cleaned denial output; EOF/duplicate/invalid/extra input cancels+cleans with no reply. Old native peer_identity/auth/profile/length/FD sender/CALL/R7/default paths held."
+  },
+  "format": "p6.sbox-status-source-api.v1",
+  "missing_identity": {
+    "API": "StatusIdentityPort.current(profile,request)->StatusCodeIdentity; revalidate(identity,profile,request)->None",
+    "default": "None =>HELD BEFORE credential helper. No VERSION call/extra helper operation/desired-pin-as-measurement/fallback model. STATUS14 contains no current code/HELLO observation, so concrete joined producer is genuinely missing.",
+    "required": "Trusted actual factory must independently prove currently observed installed code/current approved release+profile/fresh measured version+tree/native boot-domain AND current authenticated Core runner HELLO/generation for same operation scope. Returned tuple DATA is not its own authority."
+  },
+  "unwired_production": [
+    "RuntimeInputs/_production_composition must supply actual shared HelperStatusExecution with real AccountBindings/HelperClient/ownedClock and genuine StatusIdentityPort, then status= to AttestServer. Outside this lease.",
+    "Runner client must authenticate SBox1120 beforebytes/afterreply; encode6, validate one reply+same-peerEOF/no extra rights/flags, read-only/sealed oneFD +size/sectionSHA, exact correlation and physical cleanup debt. No Runner consumer added.",
+    "Actual Core current intent factory/status dir exports CoreRW/readersRO, Root3 approved release/current CLI pins/registered HOME/UID lease and IMAGE/SF1/hash closure remain separately owned prerequisites. Missing inputs stay HELD."
+  ]
+}

@@ -1570,3 +1570,9 @@ E17 (the service composition of AdminApi and its ports, the account.subscribe pu
 the vault import/init/restore, the RouterOS kit with its rollback, the container checks). The trader_dash buttons
 of E17 wait for the Phase 6 portal. SI9's own preconditions are unchanged: the P0 probe (E24) and his RouterOS
 visit; Q25 keeps its default (the page stays at https://172.31.2.2:844 with his anti-phishing phrase).
+
+## 2026-10-31 — Kimi resumes only independent logical parts of 17, 19/20, then 18
+
+The user told Kimi Code to continue from the saved backup-model delivery and PR75, selecting the next actually missing, unclaimed part in the order Phase 17, then the independent logical parts of Phases 19/20, then Phase 18. Each part needs an exclusive file claim before editing, meaningful checks and current HANDOFF/shared-memory records. Preserve PR26/29/33/30/34/27/44/75 and their qualified evidence; do not repeat GREEN checks without changed input, a failure or a concrete concern. Do not duplicate LE0 or admin_wire work owned elsewhere, and do not touch Phase 5/6 or 11–16 files.
+
+If no documented executable independent part remains, perform only the integrated logical review of the delivered parts and name the specific dependency rather than inventing scope. This grants no full-phase acceptance, real runtime, router, deployment or LIVE authority and no new follow-up schedule; the existing external five-hour follow-up remains.

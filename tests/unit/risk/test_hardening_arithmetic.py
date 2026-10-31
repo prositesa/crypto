@@ -43,6 +43,7 @@ from trader_domain.risk_book import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_inputs import PoolBalance
 from trader_domain.risk_intent import OrderKind, RiskBook, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import VerdictDecision
@@ -274,6 +275,7 @@ def test_a_coin_m_short_market_entry_takes_the_pool_cost_of_the_limit_it_becomes
     n = Fraction(approval.quantity) * Fraction(spec.contract_size)
     coins = n / min(assumed, mark) + n * max(Fraction(0), 1 / p - 1 / mark)
     (pool,) = (row for row in inputs.accounts[0].pools if row.asset == spec.margin_asset)
+    assert type(pool) is PoolBalance
     assert coins <= Fraction(pool.available_balance)
     assert verify_approval(*case, answer)
 

@@ -21,7 +21,8 @@ which the factory loads on demand):
 * signing: ``RequestSigner``, ``SigningKey``, ``Ed25519SigningKey``, ``Base64SigningKey`` (adapts
   the Vault signer), ``RawSigner``, ``ExchangeTimeSource``, ``SigningRefusedError``,
   ``API_KEY_HEADER``;
-* rate limits: ``extract_rate_limit_headers``, ``RateLimitHeaders``, ``RateLimitReading``,
+* rate limits: ``extract_rate_limit_headers`` (``rate_limit_headers_from_pairs`` and
+  ``retry_after_from_pairs`` for plain header pairs), ``RateLimitHeaders``, ``RateLimitReading``,
   ``RateLimitKind``;
 * streams (Phase 3): ``StreamSettings`` and ``create_stream_transport``, which returns the
   ``StreamTransport`` Protocol of ``trader_domain.stream_seam``. The implementation module,
@@ -59,6 +60,8 @@ from trader.adapters.base.transport.ratelimit import (
     RateLimitKind,
     RateLimitReading,
     extract_rate_limit_headers,
+    rate_limit_headers_from_pairs,
+    retry_after_from_pairs,
 )
 from trader.adapters.base.transport.scrub import PatternScrubber, Scrubber
 from trader.adapters.base.transport.secret import Secret
@@ -167,4 +170,6 @@ __all__ = [
     "create_stream_transport",
     "create_transport",
     "extract_rate_limit_headers",
+    "rate_limit_headers_from_pairs",
+    "retry_after_from_pairs",
 ]

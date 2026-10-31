@@ -1,0 +1,136 @@
+{
+  "state": "IR23_REBOUND_TWO_STRICT_V5_PACKAGES_PREPARED_NATIVE_UNRUN",
+  "qualified": false,
+  "native_executed": false,
+  "phase_ready": false,
+  "source_head": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+  "files": 2031,
+  "archive_sha256": "c7e6759943ae6a4f9d5a8b7e8147a84a0afac1c0619c2e6a6d65fe8e875abd01",
+  "manifest_sha256": "98fbc9d220e2e322e4f7f0f50acdb8edaf240dd9c9d844196a72d48d95ad1ff8",
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e"
+  },
+  "claim_sha256": "e81ab6e4166a330acb674e88c9372a095593b901722358a4e909bb4dc01d8764",
+  "packages": [
+    {
+      "kind": "positive",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-p\\bound\\PREPARED.json",
+      "PREPARED_sha256": "1c10a4192a7ceef76ac49830562bb2564085ed10c2374cf7cedd383740ae4af6",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-p\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR23-positive"
+      ],
+      "envelope_margin": 20424,
+      "artifacts": {
+        "container_driver.py": "bacdf7e4539bddec4b12488525ddde1b7a049c9ec385ed9c295e8b0510e6e630",
+        "frozen-proof.json": "88039890b3a2a57523b9164c451ebc533a8ea9ed25e8fd026aa1256bd839595d",
+        "frozen_inputs.py": "588861728971a040f84db72b0d4d742f117a1af636f647729ed90b23b6ed862f",
+        "module-AST-proof.json": "7a3f238188ec8b12b8c97047e0060f46aa9412e9edeac69fc297d59c57c2e3c8",
+        "PREPARED.json": "1c10a4192a7ceef76ac49830562bb2564085ed10c2374cf7cedd383740ae4af6",
+        "requirements.json": "00bd29eeb677aff8d22544a2f21253cc83a6b7c5a45cae38b871b2e0fa8ccd2d",
+        "runner.py": "e42d827b91487a9fdb726d706576abe0c46c5266182b95fca5d3179c676956da"
+      }
+    },
+    {
+      "kind": "negative",
+      "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-n\\bound\\PREPARED.json",
+      "PREPARED_sha256": "522219954fc0bda3423b92755c55d7ff4014fdcd381403e37c685ccbcf271d1f",
+      "execute_argv": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-B",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-n\\bound\\runner.py",
+        "--label",
+        "P6-CLOCK-ROOT-IR23-negative"
+      ],
+      "envelope_margin": 20440,
+      "artifacts": {
+        "container_driver.py": "862d02a829f08592cf73c6ad18dc7b40da0d15dcb0794746bc2bb60865b169a7",
+        "frozen-proof.json": "cb56d7b5c7d1b7d5a7ead58f45015a8c53d9f45fad7cf469471fb463b4cb7d0f",
+        "frozen_inputs.py": "588861728971a040f84db72b0d4d742f117a1af636f647729ed90b23b6ed862f",
+        "module-AST-proof.json": "e84e4c3f0a44b86fb07ba29fe664007aeec0fccd112cf77b723e564f2c425066",
+        "PREPARED.json": "522219954fc0bda3423b92755c55d7ff4014fdcd381403e37c685ccbcf271d1f",
+        "requirements.json": "e4dba946783377433bece359ddc8580a21b98f97053e31c2d02ba457a9a97f54",
+        "runner.py": "34abf0d47553c11170065bbc903a9499f1949386700d52d54fad5f42d0a35650"
+      }
+    }
+  ],
+  "proof": "All original reviewed runner+driver function ASTs exact on BOTH packages, including every typedjudge, resource/driver/proof/passed conjunction, worker/runcontrol and stage/mount/FD/process helper. Only literal actualhead/ZIP/manifest/helper/test/stagehashes/labels/controlkind and exact new named origin binding differ. No diagnostic variant/prestage/cleanuprepair/fakeauthority.",
+  "unchanged_function_counts": {
+    "positive/runner.py": 18,
+    "positive/container_driver.py": 29,
+    "negative/runner.py": 18,
+    "negative/container_driver.py": 29
+  },
+  "typed_DATA_reuse": {
+    "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\pure-DATA-proof.json",
+    "sha256": "dcbd147beda35fdf1c5b549df8beece7fabbddffdaa62bbd0453779a945ef473",
+    "positive": 4,
+    "refused": 89,
+    "all_judge_AST_and_bytes_exact": true,
+    "native_evidence": false
+  },
+  "resource": "Unchanged71c73/defaultcaps/netnone/4g/5/45/300/slots6wait7200/SRCRO/privateRWrootfs/sixfile7dirnativecustody/heldFD-fullstamp-hash-postunlink/onlyowned64ID inspectOOM/remove+absence/fullsourceZIPimageinstrumentationFDprocessmount.",
+  "statics": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--select",
+        "E9,F",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-p\\bound\\runner.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-p\\bound\\container_driver.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-p\\bound\\frozen_inputs.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-n\\bound\\runner.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-n\\bound\\container_driver.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-n\\bound\\frozen_inputs.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\root-wrapper-rebind-v1\\mypy",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\root-wrapper-rebind-v1\\judges.py"
+      ]
+    }
+  ],
+  "UTF8_LF_AST": true,
+  "preserved": "All18c/p/n/D1/D2/actualresults/partialexports immutable and not reclassified. Root source9616/4b0d review tuple5/protectedparent/singlethread only, notfull9/hostileRootguarantee.",
+  "native_order": "ROOT coldpositive first; inspect actual outcome before separately authorizing/executing negative. No author native/Docker/Git/HANDOFF/source edits.",
+  "open": "Gate71 ordinaryimport and currentauthoritativegates/target/release debtOPEN; this retainsfc59 deliberate isolated causalcomponent. Fullfactory/roles/P0/Phase6/SIZE/manualclassifier/SI925/release/deployOPEN.",
+  "artifacts": {
+    "CLAIM-input.json": "d84cc753081830fd9cd8b638cfa02ae856a92df5849d89eb6b1e47fa7d29055d",
+    "binding-request.json": "b493111c07b16e789ef15571b93267842075377920969351e8f5b594651d6efb",
+    "template-pins.json": "09a21a56263d00c0f2d917a1493ba07cbb25d0fc9194c4461ba0a4611e4d70b7",
+    "requirements-unbound.json": "92a48a3deb85db06c10e9a0c31737e9b6e9378190045e6f63e05a53352a8f3f9",
+    "runner.template.py": "828ef3eb05ee0d5ad52d6970ea2238d5c251e0863f34a5b58681a5b6f2bb2412",
+    "container_driver.template.py": "71401d79e624ef2c5c72a607f7211b17e3d7a67128f687d05b3040ee41553349",
+    "frozen_inputs.py": "588861728971a040f84db72b0d4d742f117a1af636f647729ed90b23b6ed862f",
+    "finalize.py": "06ce1d22503afec32ba38490f412414e1234a5d625e0113744d881ac1bbc1b03",
+    "judges.py": "fed9a00ab6fbb5decf31e3a31a45aa4554e22e579be1df2010e003ae8f3f2e5f",
+    "positive-finalization.txt": "a334f80871a98b89c2881fb82133b1978e1a3b17406ebedeabd20124f266d23f",
+    "negative-finalization.txt": "dda68f2af4ee96de9f9f1a1203bf1d75265121cece55e0c3327862d608564acf",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "mypy.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  }
+}

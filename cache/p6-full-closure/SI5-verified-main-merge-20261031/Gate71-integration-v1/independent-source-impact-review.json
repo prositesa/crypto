@@ -1,0 +1,78 @@
+{
+  "status": "SOURCE_DEPENDENCY_IMPACT_CLOSED_POSTMERGE_INPUT_AND_ARCH_QUALIFICATION_OPEN",
+  "at_utc": "2026-10-31T09:43:37.807679+00:00",
+  "reviewer": "/root/p7_integrated_review SAME integrated PR48/70 batch",
+  "owner": "Claude owns Gate; no Gate/router source edit/ownership expansion",
+  "merge_basis": "ROOT verified PR71 merge13db000fba55b4ed4cfe37cfa81db7ee5b904e2c/head23365ec2. Reviewer inspects exact canonical178b and retainedfc59 only, no GitHub/CLI/Git/native action. Actual ordinary branch integration not performed here.",
+  "source_pins": {
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "tests/unit/scaffold/test_linux_gate_router.py": "b5b016a28db5cec362fff1b3f89b91d4878878318372843e9d509105eec5db6c",
+    "tests/unit/scaffold/test_linux_gate.py": "c5f9fe419380758338d26496a7b489da3f67372f1dabadebd1290b779ea838bc",
+    "tests/architecture/test_tripwires.py": "40e107f7bc7e7f0055fdc7c9350caa33edb1e26890321a5f3c111ea508e838ff",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d"
+  },
+  "old_Gate_sha256": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+  "findings": [],
+  "actual_changes": {
+    "router_paths689": "Each target part HOME/TMPDIR/basetemp/reports moves/scratch/<part> ->/data/s/<part>; work remains/data/test-runs/<run>/<part>/work; cachedvenv/data/test-venv and UIDbroker/scratch/si5-uid-fixture unchanged. Local-disk/tmp inputs genuinely change, not oldsourcebehavior.",
+    "new_root_setup2325_2349": "make_private/prepare_private replace3 old part-scratch helpers. Under RouterLock, remove stale private leaf itself (symlink not followed), create protected Root parent and tester0700 part directories through nofollow heldFD before uid drop. RouterSide gains private default and router_inner2599 passes it.",
+    "_run_parts2476": "scratch keyword becomes private, passed into unpack_part2243 for part HOME/TMP children, while actualchild environment comes from newrouter_paths. Actual target filesystem path/setup behavior changes.",
+    "cleanup2359_2617": "clean_scratch/router_clean remove whole/data/s plus broker control under lock after owned process-group stop; busy lock preserves active resources.",
+    "shared_x86_difference490": "_TEMPORARY_PATH now matches/data/s. _normalised/failure_lines/PytestRecorder failure fingerprints can change for that prefix even onx86; allx86unchanged is not claimed."
+  },
+  "RootV5_x86_dependency_flow": {
+    "actual_calls": "Cachedrunner uses gate.inner_command,ContainerSpec,Mount,source_mount,create_args. Resource71c73 references create_args/find_result/ContainerOutcome and slot/label constants. All12 APIs/10constants match both sources; actual referenced resource module pin71c73 held.",
+    "inner_run": "RootV5 inner run has router_run=None ->CONTAINER_PATHS, _InnerRun.prepare/environment/finish/directsubprocess; no router/private setup or pytestfingerprint path. Container paths/resources/offline install/snapshot dependencies unchanged.",
+    "Docker_legs": "gate_main/_single/_run_parallel/leg_spec/uid_fixture_spec/inner_main Dockerbranch unchanged; strictcounts/skipjudgment unchanged. Shared failure regex difference above remains explicit.",
+    "actual_callers": "Direct AST: _run_parts onlycaller_router_job ->onlycaller router_inner_main. router_paths called by inner_main(routerbranch),router_child_argv,_run_parts. clean_scratch onlyrouter_clean_main; prepare_private onlyrouter_inner_main. No RootV5 RouterSide/private/router use.",
+    "validator_boundary": "Existing whole gate_sha256/criticalpins/head/manifest/ZIP intentionally bind fc59 and reject178b despite matching12API/10constants. New currentmain packet must exactly rebind newhead/sourceZIP/manifest/wholeGate178b+sourcecompanions; never weaken existing validator or rewrite oldreceipt."
+  },
+  "architecture_basis": "rules/sources.py:12 CODE_ROOTS=(src,tests,scripts,tools); test_tripwires.ALL_CODE includes changed Gate and routertests. Exactly hostclock realtree268 and UTF8 realtree293 content-scanner selectors directly affected. Inventory259/open-recognition297 same path sets/constant assumptions may retain evidence if merged file set held; no broad architecture replay solely forGate71.",
+  "necessary_checks": {
+    "status": "SELECTOR_INPUT_BASIS_NO_EXECUTION",
+    "after_ordinary_merge_architecture_required": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+    ],
+    "arch_cases": 2,
+    "router_changed_and_success_path_transitive": [
+      "tests/unit/scaffold/test_linux_gate_router.py::test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker_leg",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_removes_what_runs_left_only_while_no_run_holds_the_lock",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_with_a_wrong_snapshot_or_no_inner_result_is_incomplete",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_a_second_router_job_is_refused_while_one_runs",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_router_inner_drops_to_the_test_uid_after_the_lock_and_gives_it_the_pack",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_the_control_directory_a_killed_broker_left_is_removed_under_the_lock",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_each_part_gets_a_fresh_private_directory_on_the_local_disk_under_the_lock",
+      "tests/unit/scaffold/test_linux_gate_router.py::test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints"
+    ],
+    "router_cases": 12,
+    "shared_regex_compatibility": [
+      "tests/unit/scaffold/test_linux_gate.py::test_run_dependent_parts_of_a_line_are_replaced"
+    ],
+    "shared_cases": 5,
+    "functions": 15,
+    "literal_cases": 19,
+    "AST_and_reserved_request": "All literal selectors resolved; count19/15 functions, no request param; revalidate actual postmerge freeze before any run",
+    "reuse": "Reuse applicable exact PR71 focused evidence if actual source/routertest/import/package/config inputs held. If not already qualified, this single bounded19case cohort closes dependency impact; do not replay it merely for ordinary merge. No broad oldRoot/Core/target GREEN replay.",
+    "unchanged_early_negative": "Invalidrun/wrongUID/product-target/invalidscratch refuse before new private setup and can retain exact guard/input evidence. Inventory-only architecture smoke functions use same file names/set; no code-content input change used there."
+  },
+  "compatibility_artifact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-api-constants.json",
+    "sha256": "2566f8e021e0e1571e9197e8699c6673831da84f4d751955940c76cb2f1dad96"
+  },
+  "selector_artifact": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-selector-basis.json",
+    "sha256": "cade6d1f0fe39da8bd628dbdceabee17a96cd75c9a571f82c19825731eae0973"
+  },
+  "retained_receipts": "e374 Core54/471a old13/775e D2 and all historical component receipts remain oldfc59-bound. Source API compatibility never rebinds them to currentmain/newtarget filesystem. Valid logical component proofs may be retained after actual whole manifest/package/grant/doc/config input qualification. No oldRoot/83/38 broad target replay requested merely forGate dependency.",
+  "required_next": "ROOT ordinary main integration with exact merge/frozen delta/source identity, actual currentGate module import+12API10constant check, two affected architecture nodes before expensive authoritative gate; reuse applicable PR71 router/normalizer evidence or first19 if genuinely unqualified. Future target/full acceptance uses official currentGate/data/s native facts. Reviewer did not invoke project import or tests.",
+  "remaining_open": "Actual ordinary integration/results/currentmain input qualification; independent IR23 nativecoldpositive pending despite source4b0d C0f975; finalSIZE/manualIMAGE/SI925/roles/fullfactory/target/P0/fullgates/whole6/merge/release/deploy OPEN.",
+  "reviewer_read_stops": "One Windows rg glob/path spelling corrected. Initial evidence-directory mkdir found an existing empty directory created during review; no files overwritten, outputs prefixedindependent. No source/native failure or change.",
+  "native_executed": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

@@ -1,0 +1,42 @@
+{
+  "status": "CLOSED0_SOURCE_REPAIR_ONLY_IR23_NATIVE_COLD_START_PENDING",
+  "at_utc": "2026-10-31T09:35:56.455231+00:00",
+  "reviewer": "/root/p7_integrated_review SAME independent integrated batch",
+  "finding_id": "P6-IR23",
+  "claim_sha256": "b31f70b270872def486524773af1b9b9ae01d592b6eea983a44da7ce0306f120",
+  "READY_sha256": "96168c14b1783269154bc5673950b8781a0eb4c7f60c150191831bf7f86261ab",
+  "before_source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+  "source_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+  "path": "deploy/router/brain_spawn_helper.py",
+  "new_branch_lines": [
+    2682,
+    2720
+  ],
+  "implementation_worktree_source_sha_held": true,
+  "findings": [],
+  "independent_source_proof": {
+    "whole_module": "Before copies exact884f and match nativeD2 frozen input. After4b0d matches implementation WT. Whole module AST exactly884f after restoring only successful mkdir branch body. Original if-test/firstmkdir/orelse, all following serve logic and all other functions/imports/constants exact. All8 other source/test pins inREADY match original nativeD2 frozen inputs.",
+    "fresh_inode_boundary": "Only after successful runs.mkdir(mode=_RUN_MODE) does code lstat/open. A pre-existing directory/file/live symlink skips new branch and reaches unchanged strict guard; dangling symlink/existence race causes mkdir failure before any chmod. No existing object repaired or removed. Existing700 intentionally remainsHELD.",
+    "descriptor_and_identity": "One os.open O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC. Before fchmod, native lstat says directoryRootUID/GID0 and original dev/ino/fullmode/uid/gid matches both held FD and current path. One fchmod(fd, existing_RUN_MODE711). Afterwards same dev/ino plus exact stat.S_IFDIR|711/Root0:0 required for FD and current path. Renaming/substitution after first lstat produces mismatch/absence refusal; symlink at open is refused without following. No credential/content read.",
+    "authority_scope": "The guard is structural tuple5(dev,ino,fullmode,uid,gid), not full9(nlink/timestamps) and not a new held-parent FD. Its safety is qualified against unchanged _root_main native single-thread parent and prechecked Root0:0711 /run/brain/protectedRoot ancestors: untrusted UID cannot replace entries. This does not assert arbitrary hostileRoot/rootmount-adversary resistance or kernel-atomic mkdir+open ownership. No new interpretation of metadata as approval.",
+    "fd_failure_paths": "lstat/open failures before acquisition own no new FD. All fstat/pathstat/guard/fchmod/postguard failures after open run finallyclose. Following unchanged _directory validates protected ancestry/type/UID/exact711 after descriptorclose. Existing Root lock/listen/readiness flow is unchanged and only follows validation.",
+    "unchanged_limits": "No globalumask/fchown/UID/cap/syscall/sourcefactory/policy/schema/time budget/worker/reaper/grant changes; no allow700/prestaging or strictguard relaxation. Branch normalizes only the fresh successful mkdir result to previously required711."
+  },
+  "actual_basis": {
+    "receipt": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/actual-clock-relay-native-v1/root-wrapper-v1/independent-D2-cause-review.json",
+    "sha256": "4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3",
+    "scope": "D2 actualRoot0 calls ABSENT->040700 under real Kernel077 then terminal before ready. Original result775e remains diagnosticqualifiedfalse/causal_evidencefalse; old flags/failures unchanged. Source repair not nativeproof."
+  },
+  "required_next": [
+    "ROOT exact source adoption/freeze and native-test _PINS helper companion; prove companion changes only literal pin, actual both native control AST unchanged, frozen strictV5 binding/sourceZIP/instrumentation held",
+    "Meaningful changed-source original cold untraced positive with real Kernel077/actual helper readiness; fresh inode exact711/native protectedfiles/FD/reap/stage/container cleanup required, no mockfchmod or fixturemode injection",
+    "Keep genuine post-start actualCLOCK relay and distinct worker-birth-gap/centralreaper/group/negative results separate; sourcefix cannot preapprove them",
+    "Existing unsafe700/symlink/foreign/replacement refusal boundaries must retain oldguards; qualify genuinely affected test input scope as appropriate, not replay unrelated GREEN"
+  ],
+  "remaining_open": "IR23 remainsOPEN pending actual cold-start/sourcebinding qualification. Gate71 ordinary integration/affected checks, finalSIZE/manualflags/SI925/fullfactory/roles/target/P0/fullgates/wholePhase6/merge/release/deploy remainOPEN.",
+  "native_executed_by_reviewer": false,
+  "qualified_native": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "review_operations": "Readonly immutableUTF8/AST/hash/source comparisons and cache receipts/report only. No tests/project imports/native/Git/Docker/source/docs/HANDOFF edits."
+}

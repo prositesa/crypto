@@ -61,6 +61,26 @@ _PROVIDER = "claude_cli"
 _REFERENCE = "status/claude_cli.json"
 _CAP = 8192
 _SECONDS = 5.0
+_ERROR_CLASSES = frozenset(
+    {
+        "AssertionError",
+        "HelperFailureError",
+        "HelperHeldError",
+        "HelperError",
+        "ConnectionResetError",
+        "ConnectionAbortedError",
+        "BrokenPipeError",
+        "BlockingIOError",
+        "TimeoutError",
+        "OSError",
+        "ValueError",
+        "TypeError",
+        "CancelledError",
+        "ExceptionGroup",
+        "BaseExceptionGroup",
+        "UNKNOWN",
+    }
+)
 
 
 def _need(value: object, code: str) -> None:
@@ -97,6 +117,14 @@ def _receive(channel: socket.socket) -> dict[str, object]:
         if (level, kind) == (socket.SOL_SOCKET, socket.SCM_RIGHTS):
             for (descriptor,) in struct.iter_unpack("i", data[: len(data) - len(data) % 4]):
                 os.close(descriptor)
+    if not (not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC) and 0 < len(raw) <= _CAP):
+        _emit(
+            "IR26_PRIVATE_FRAME_FAILURE",
+            raw_length=len(raw),
+            flags=int(flags),
+            ancillary_count=len(ancillary),
+            eof=not raw and not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC),
+        )
     _need(
         not ancillary and not flags & ~int(socket.MSG_CMSG_CLOEXEC) and 0 < len(raw) <= _CAP,
         "PRIVATE_DATA_FRAMING_REFUSED",
@@ -314,6 +342,9 @@ def _peer_entry() -> NoReturn:  # noqa: PLR0915 -- Single isolated real-client l
                 },
             )
             _need(_receive(channel) == {"command": "EXIT"}, "PEER_RETAIN_UNTIL_RESULT_REQUIRED")
+        except BaseException as error:
+            _report_peer_failure(channel, error, session._complete, session._cancel_sent)
+            raise
         finally:
             for descriptor in (stdin, stdout, stderr):
                 if descriptor >= 0:
@@ -830,6 +861,7 @@ def _case(*, early: bool) -> None:  # noqa: C901, PLR0912, PLR0915 -- Bounded si
         (fixture.root / "fence-ready").write_bytes(b"ready\n")
         _send(peer_channel, {"command": "CANCEL"})
         reply = _receive(peer_channel)
+        _forward_peer_failure(reply, early=early)
         _need(
             reply.get("event") == "RESULT"
             and reply.get("eof") is True
@@ -1131,7 +1163,12 @@ def _case_process(*, early: bool) -> None:
                 diagnosis = _failure_sites(error)
             except BaseException:  # noqa: BLE001 -- diagnosis never replaces the actual error.
                 diagnosis = {"available": False}
-            _emit("IR26_CASE_ERROR", error_class=type(error).__name__, diagnosis=diagnosis)
+            _emit(
+                "IR26_CASE_ERROR",
+                case="early-unlink" if early else "retained",
+                error_class=type(error).__name__,
+                diagnosis=diagnosis,
+            )
             os._exit(1)
         os._exit(0)
     os.close(writer)
@@ -1163,10 +1200,26 @@ def _case_process(*, early: bool) -> None:
         _need(
             type(value) is dict
             and value.get("event")
-            in {"IR26_ROOT_CANCEL_PRODUCT", "IR26_ROOT_CANCEL_FIXTURE_CLEANUP", "IR26_CASE_ERROR"},
+            in {
+                "IR26_ROOT_CANCEL_PRODUCT",
+                "IR26_ROOT_CANCEL_FIXTURE_CLEANUP",
+                "IR26_CASE_ERROR",
+                "IR26_PRIVATE_FRAME_FAILURE",
+                "IR26_PEER_FAILURE",
+            },
             "CLOSED_CASE_EVENT_REQUIRED",
         )
         print(json.dumps(value, sort_keys=True), flush=True)  # noqa: T201 -- already closed child receipt.
+    if status != 0:
+        _emit(
+            "IR26_CASE_ERROR_REAP",
+            case="early-unlink" if early else "retained",
+            pid=pid,
+            native_wait_status=status,
+            eof=eof,
+            pidfd_closed=True,
+            reaped=True,
+        )
     _need(status == 0 and eof, "ACTUAL_NATIVE_CASE_FAILED")
     _emit(
         "IR26_CASE_PROCESS_REAP",
@@ -1179,24 +1232,289 @@ def _case_process(*, early: bool) -> None:
     )
 
 
-def _native_status_cancel_retention_control() -> None:
+def _closed_diagnosis(value: object) -> dict[str, object]:
+    _need(type(value) is dict, "DIAGNOSIS_MAPPING_REQUIRED")
+    row = cast("dict[str, object]", value)
+    if row == {"available": False}:
+        return row
+    _need(
+        set(row) == {"available", "source_sha256", "chain", "truncated"}
+        and row["available"] is True
+        and type(row["truncated"]) is bool,
+        "DIAGNOSIS_FIELDS_REQUIRED",
+    )
+    data = Path(__file__).read_bytes()
+    _need(row["source_sha256"] == hashlib.sha256(data).hexdigest(), "DIAGNOSIS_SOURCE_REQUIRED")
+    tree = ast.parse(data.decode("utf-8"))
+    functions = [
+        n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    reasons = {
+        n.args[1].value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Name)
+        and n.func.id == "_need"
+        and len(n.args) == 2
+        and isinstance(n.args[1], ast.Constant)
+        and isinstance(n.args[1].value, str)
+    }
+    chain = row["chain"]
+    _need(type(chain) is list and 1 <= len(chain) <= 4, "DIAGNOSIS_CHAIN_BOUND")
+    for item in cast("list[object]", chain):
+        _need(type(item) is dict and set(item) == {"frames"}, "DIAGNOSIS_CONTEXT_REQUIRED")
+        frames = cast("dict[str, object]", item)["frames"]
+        _need(type(frames) is list and len(frames) <= 8, "DIAGNOSIS_FRAME_BOUND")
+        for raw in cast("list[object]", frames):
+            _need(type(raw) is dict, "DIAGNOSIS_FRAME_REQUIRED")
+            frame = cast("dict[str, object]", raw)
+            _need(
+                set(frame) == {"source", "function", "line", "literal_reason"},
+                "DIAGNOSIS_FRAME_KEYS",
+            )
+            _need(
+                frame["source"] == "tests/unit/deploy/test_brain_status_cancel_native.py"
+                and type(frame["line"]) is int
+                and type(frame["function"]) is str,
+                "DIAGNOSIS_CODE_SITE_REQUIRED",
+            )
+            line = cast("int", frame["line"])
+            _need(
+                any(
+                    n.name == frame["function"]
+                    and n.end_lineno is not None
+                    and n.lineno <= line <= n.end_lineno
+                    for n in functions
+                ),
+                "DIAGNOSIS_CODE_RANGE",
+            )
+            _need(
+                frame["literal_reason"] is None or frame["literal_reason"] in reasons,
+                "DIAGNOSIS_LITERAL_REQUIRED",
+            )
+    return row
+
+
+def _report_peer_failure(
+    channel: socket.socket, error: BaseException, complete: bool, cancelled: bool
+) -> None:
+    """Best effort only; caller bare-raises the identical original exception."""
+    try:
+        classes: list[str] = []
+        current: BaseException | None = error
+        seen: set[int] = set()
+        while current is not None and len(classes) < 4 and id(current) not in seen:
+            seen.add(id(current))
+            name = type(current).__name__
+            classes.append(name if name in _ERROR_CLASSES else "UNKNOWN")
+            current = current.__context__
+        try:
+            diagnosis = _closed_diagnosis(_failure_sites(error))
+        except BaseException:  # noqa: BLE001 -- report failure never masks original.
+            diagnosis = {"available": False}
+        data = _raw(
+            {
+                "event": "PEER_FAILURE",
+                "error_classes": classes,
+                "diagnosis": diagnosis,
+                "observed_session_complete": complete,
+                "observed_cancel_sent": cancelled,
+            }
+        )
+        if len(data) <= _CAP:
+            channel.send(data, socket.MSG_DONTWAIT | socket.MSG_NOSIGNAL)
+    except BaseException:  # noqa: BLE001, S110 -- Report failure never masks original.
+        pass
+
+
+def _forward_peer_failure(value: dict[str, object], *, early: bool) -> None:
+    if value.get("event") != "PEER_FAILURE":
+        return
+    _need(
+        set(value)
+        == {
+            "event",
+            "error_classes",
+            "diagnosis",
+            "observed_session_complete",
+            "observed_cancel_sent",
+        },
+        "PEER_DIAGNOSTIC_KEYS",
+    )
+    classes = value["error_classes"]
+    _need(type(classes) is list and 1 <= len(classes) <= 4, "PEER_CLASS_CHAIN_BOUND")
+    _need(
+        all(type(n) is str and n in _ERROR_CLASSES for n in cast("list[object]", classes)),
+        "PEER_CLASS_NAME_REFUSED",
+    )
+    _need(
+        type(value["observed_session_complete"]) is bool
+        and type(value["observed_cancel_sent"]) is bool,
+        "PEER_STATE_TYPES_REQUIRED",
+    )
+    diagnosis = _closed_diagnosis(value["diagnosis"])
+    _emit(
+        "IR26_PEER_FAILURE",
+        case="early-unlink" if early else "retained",
+        error_classes=classes,
+        diagnosis=diagnosis,
+        observed_session_complete=value["observed_session_complete"],
+        observed_cancel_sent=value["observed_cancel_sent"],
+    )
+
+
+def _descriptor_fence() -> dict[int, tuple[int, ...]]:
+    result: dict[int, tuple[int, ...]] = {}
+    vanished = 0
+    names = os.listdir("/proc/self/fd")  # noqa: PTH208 -- Exact low-level native FD enumeration.
+    _need(len(names) <= 1024, "OWNED_DESCRIPTOR_BOUND")
+    for name in names:
+        _need(name.isascii() and name.isdecimal(), "OWNED_DESCRIPTOR_NAME_REQUIRED")
+        descriptor = int(name)
+        try:
+            info = os.fstat(descriptor)
+        except OSError as error:
+            _need(error.errno == errno.EBADF, "OWNED_DESCRIPTOR_INSPECTION_FAILED")
+            vanished += 1
+        else:
+            result[descriptor] = (
+                info.st_dev,
+                info.st_ino,
+                info.st_mode,
+                info.st_uid,
+                info.st_gid,
+                info.st_nlink,
+                info.st_rdev,
+            )
+    _need(vanished <= 1, "OWNED_DESCRIPTOR_UNCERTAIN")
+    return result
+
+
+def _retained_fence(
+    descriptors: dict[int, tuple[int, ...]], run_names: set[str], data_exists: bool
+) -> tuple[int, list[int], str]:
+    _need(_descriptor_fence() == descriptors, "EARLY_DESCRIPTOR_CLEANUP_REQUIRED")
+    _need(not kernel._native_children(), "EARLY_OWNED_PROCESS_CLEANUP_REQUIRED")
+    try:
+        os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+    except ChildProcessError as error:
+        _need(error.errno == errno.ECHILD, "EARLY_CHILD_OWNERSHIP_UNCERTAIN")
+    else:
+        raise AssertionError("EARLY_CHILD_DEBT_REMAINS")
+    _need(
+        {p.name for p in Path("/run").iterdir()} == run_names, "EARLY_RUN_FIXTURE_CLEANUP_REQUIRED"
+    )
+    _need(
+        not any(p.exists() for p in (_IMAGE, _RUN, _HOME, Path("/data/brain"))),
+        "EARLY_FIXED_FIXTURE_CLEANUP_REQUIRED",
+    )
+    _need(Path("/data").exists() is data_exists, "EARLY_DATA_PARENT_CLEANUP_REQUIRED")
+    _need(
+        {p.name for p in Path("/scratch").iterdir()} == {"ir26-context.DATA.json"},
+        "EARLY_CONTEXT_DIRECTORY_CLEANUP_REQUIRED",
+    )
+    path = Path("/scratch/ir26-context.DATA.json")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        before = assets._full_stamp(os.fstat(descriptor))
+        _need(
+            before == assets._full_stamp(path.lstat())
+            and before[2:6] == [stat.S_IFREG | 0o444, 0, 0, 1]
+            and 0 < before[6] <= _CAP,
+            "EARLY_SHARED_CUSTODY_REQUIRED",
+        )
+        raw = bytearray()
+        while part := os.read(descriptor, _CAP + 1):
+            raw.extend(part)
+            _need(len(raw) <= _CAP, "EARLY_SHARED_BYTES_BOUND")
+        value = json.loads(raw)
+        _need(
+            type(value) is dict
+            and set(value) == {"login_hex", "status_hex"}
+            and _raw(value) == raw,
+            "EARLY_SHARED_SCHEMA_REQUIRED",
+        )
+        _need(
+            all(type(v) is str and len(bytes.fromhex(v)) <= _CAP for v in value.values()),
+            "EARLY_SHARED_DATA_REQUIRED",
+        )
+        digest = hashlib.sha256(raw).hexdigest()
+        _need(
+            assets._held_hash(descriptor, before[6], before) == digest, "EARLY_SHARED_HASH_REQUIRED"
+        )
+    except BaseException:
+        os.close(descriptor)
+        raise
+    _emit(
+        "IR26_SAFE_RETAINED_CONTINUATION",
+        shared_sha256=digest,
+        shared_full_stamp=before,
+        descriptor_identity_held=True,
+        no_owned_children=True,
+        fixture_paths_clear=True,
+        helper_receipt_or_cleanup_claim=False,
+    )
+    return descriptor, before, digest
+
+
+def _native_status_cancel_retention_control() -> None:  # noqa: PLR0912 -- At most two owned cases.
     """Two fresh native sandboxes, identical Core permit bytes, opposite retirement order."""
     kernel.harden_root()
     shared = Path("/scratch/ir26-context.DATA.json")
     _need(not shared.exists(), "SHARED_CORE_DATA_MUST_BE_ABSENT")
+    descriptors = _descriptor_fence()
+    run_names = {p.name for p in Path("/run").iterdir()}
+    data_exists = Path("/data").exists()
+    errors: list[BaseException] = []
     try:
-        _case_process(early=True)
-        _case_process(early=False)
+        try:
+            _case_process(early=True)
+        except BaseException as error:  # noqa: BLE001 -- Retain original failure and cleanup debt.
+            errors.append(error)
+        if not errors:
+            _case_process(early=False)
+        else:
+            held = None
+            try:
+                held, stamp, digest = _retained_fence(descriptors, run_names, data_exists)
+            except BaseException as error:  # noqa: BLE001 -- Retain original failure and cleanup debt.
+                errors.append(error)
+            else:
+                try:
+                    try:
+                        _case_process(early=False)
+                    except BaseException as error:  # noqa: BLE001 -- Retain original failure and cleanup debt.
+                        errors.append(error)
+                    try:
+                        _need(
+                            assets._full_stamp(shared.lstat()) == stamp
+                            and assets._held_hash(held, stamp[6], stamp) == digest,
+                            "RETAINED_SHARED_IDENTITY_OR_HASH_CHANGED",
+                        )
+                    except BaseException as error:  # noqa: BLE001 -- Retain original failure and cleanup debt.
+                        errors.append(error)
+                finally:
+                    try:
+                        os.close(held)
+                    except OSError as error:
+                        errors.append(error)
     finally:
-        if shared.exists():
-            stamp = shared.lstat()
-            _need(
-                stat.S_ISREG(stamp.st_mode)
-                and stamp.st_uid == stamp.st_gid == 0
-                and stamp.st_nlink == 1,
-                "OWNED_SHARED_DATA_REMOVAL_REFUSED",
-            )
-            shared.unlink()
+        try:
+            if shared.exists():
+                stamp_info = shared.lstat()
+                _need(
+                    stat.S_ISREG(stamp_info.st_mode)
+                    and stamp_info.st_uid == stamp_info.st_gid == 0
+                    and stamp_info.st_nlink == 1,
+                    "OWNED_SHARED_DATA_REMOVAL_REFUSED",
+                )
+                shared.unlink()
+        except BaseException as error:  # noqa: BLE001 -- Retain original failure and cleanup debt.
+            errors.append(error)
+    if len(errors) == 1:
+        raise errors[0]
+    if errors:
+        raise BaseExceptionGroup("IR26_ORIGINAL_CASE_OR_CONTINUATION_FAILED", errors)
 
 
 if __name__ == "__main__":

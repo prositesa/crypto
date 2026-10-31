@@ -1,0 +1,9 @@
+{
+  "state": "CLAIMED_OLD_CANCEL_INPUT_REPAIR_BEFORE_EDIT",
+  "owner": "ROOT01a187fc / p6_core_invocation",
+  "actual_source": "a65a8706fd93253d5a132323507e38b3d9155056/2022/ZIP9cc73",
+  "actual_result_sha256": "45a39d5e48d4c1cf9b4a4d2aadf3b1e90b242d758c338139ddc3c0549454f5f4",
+  "outcomes": "13PASS2FAIL: newcausal2/newnegative2PASS, ctxpin1PASS, only legacy False-cancel/True-cancel QueueEmpty",
+  "cause": "Old fixture queues genuine START but cancels before actual send. Source6 correctly discards never-sent final START and emits only CANCEL; old expectedtwoframes are unreached, not a new product defect.",
+  "scope": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close ONLY: add exactly await runtime._flush() before existing runtime.signin_cancel INSIDE if event == cancel. All params/decorators/old payloads/assertions/other6cases/wholemoduleAST otherwise held. No production change or queue semantics weakening. Exact failed2 nodeIDs rerun, no13PASS replay."
+}

@@ -1,0 +1,235 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_brain_installation_refresh.py::test_real_signin_source_withdrawal_keeps_health_and_no_unowned_permit tests/unit/service/test_brain_installation_refresh.py::test_real_unstarted_retirement_permission_failure_latches_debt_without_start tests/unit/service/test_brain_installation_refresh.py::test_unstarted_retirement_refuses_owned_sid_and_preserves_foreign_sid_permit tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close tests/unit/service/test_brain_account_context.py::test_retired_foreign_runner_never_retires_current_permit tests/unit/brain/test_account_context_cleanup.py::test_existing_provider_cleanup_survives_another_provider_retirement_debt tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels
+....F...F......                                                          [100%]
+=================================== FAILURES ===================================
+_ test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_retirement_failure_never_0')
+event = 'cancel', fail = False
+
+    @pytest.mark.parametrize("event", ["cancel", "terminal", "detach", "close"])
+    @pytest.mark.parametrize("fail", [False, True])
+    def test_retirement_failure_never_discards_actual_cancel_detach_or_close(
+        tmp_path: Path,
+        event: str,
+        fail: bool,
+    ) -> None:
+        async def scenario() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                retirer = Retirer(clock, fail=fail)
+                runtime, channel, current, start = login_runtime(journal, clock, retirer)
+                if event == "cancel":
+                    runtime.signin_cancel(P, start.session_id)
+                    await runtime._flush()
+                    frames = [channel.sent.get_nowait(), channel.sent.get_nowait()]
+                    assert [frame.verb for frame in frames] == [
+                        LinkVerb.SIGNIN_START,
+                        LinkVerb.SIGNIN_CANCEL,
+                    ]
+                elif event == "terminal":
+                    runtime.signin_event(
+                        current,
+                        SignInEvent(
+                            session_id=start.session_id,
+                            provider_id=P,
+                            account_id=start.account_id,
+                            state=SignInState.CANCELLED,
+                            url=None,
+                            user_code=None,
+                            needs_paste=False,
+                            expires_utc_ns=None,
+                            reason=None,
+                        ),
+                    )
+                    view = runtime.signin_view(start.session_id)
+                    assert view is not None
+                    assert view.state is SignInState.CANCELLED
+                elif event == "detach":
+                    runtime.detach(current)
+                    assert runtime.signin_view(start.session_id) is None
+                    assert not runtime._sessions
+                    assert not runtime._outbox
+                elif fail:
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        await runtime.close()
+                else:
+                    await runtime.close()
+                assert retirer.calls == [(P, start.session_id)]
+                if fail:
+                    assert not runtime.available
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        runtime.check_context_retirement()
+                else:
+                    runtime.check_context_retirement()
+                if event == "close":
+                    assert not runtime._sessions
+                    assert not runtime._signins
+                    assert runtime._closed
+                elif fail:
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        await runtime.close()
+                else:
+                    await runtime.close()
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_context.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:556: in scenario
+    frames = [channel.sent.get_nowait(), channel.sent.get_nowait()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7e6b1bc35e00 maxsize=0 tasks=1>
+
+    def get_nowait(self):
+        """Remove and return an item from the queue.
+    
+        Return an item if one is immediately available, else raise
+        QueueEmpty.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        if self.empty():
+            if self._is_shutdown:
+                raise QueueShutDown
+>           raise QueueEmpty
+E           asyncio.queues.QueueEmpty
+
+/usr/local/lib/python3.14/asyncio/queues.py:215: QueueEmpty
+_ test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_retirement_failure_never_4')
+event = 'cancel', fail = True
+
+    @pytest.mark.parametrize("event", ["cancel", "terminal", "detach", "close"])
+    @pytest.mark.parametrize("fail", [False, True])
+    def test_retirement_failure_never_discards_actual_cancel_detach_or_close(
+        tmp_path: Path,
+        event: str,
+        fail: bool,
+    ) -> None:
+        async def scenario() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                retirer = Retirer(clock, fail=fail)
+                runtime, channel, current, start = login_runtime(journal, clock, retirer)
+                if event == "cancel":
+                    runtime.signin_cancel(P, start.session_id)
+                    await runtime._flush()
+                    frames = [channel.sent.get_nowait(), channel.sent.get_nowait()]
+                    assert [frame.verb for frame in frames] == [
+                        LinkVerb.SIGNIN_START,
+                        LinkVerb.SIGNIN_CANCEL,
+                    ]
+                elif event == "terminal":
+                    runtime.signin_event(
+                        current,
+                        SignInEvent(
+                            session_id=start.session_id,
+                            provider_id=P,
+                            account_id=start.account_id,
+                            state=SignInState.CANCELLED,
+                            url=None,
+                            user_code=None,
+                            needs_paste=False,
+                            expires_utc_ns=None,
+                            reason=None,
+                        ),
+                    )
+                    view = runtime.signin_view(start.session_id)
+                    assert view is not None
+                    assert view.state is SignInState.CANCELLED
+                elif event == "detach":
+                    runtime.detach(current)
+                    assert runtime.signin_view(start.session_id) is None
+                    assert not runtime._sessions
+                    assert not runtime._outbox
+                elif fail:
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        await runtime.close()
+                else:
+                    await runtime.close()
+                assert retirer.calls == [(P, start.session_id)]
+                if fail:
+                    assert not runtime.available
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        runtime.check_context_retirement()
+                else:
+                    runtime.check_context_retirement()
+                if event == "close":
+                    assert not runtime._sessions
+                    assert not runtime._signins
+                    assert runtime._closed
+                elif fail:
+                    with pytest.raises(
+                        RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"
+                    ):
+                        await runtime.close()
+                else:
+                    await runtime.close()
+    
+>       asyncio.run(scenario())
+
+tests/unit/service/test_brain_account_context.py:612: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_brain_account_context.py:556: in scenario
+    frames = [channel.sent.get_nowait(), channel.sent.get_nowait()]
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Queue at 0x7e6b1b55cc50 maxsize=0 tasks=1>
+
+    def get_nowait(self):
+        """Remove and return an item from the queue.
+    
+        Return an item if one is immediately available, else raise
+        QueueEmpty.
+    
+        Raises QueueShutDown if the queue has been shut down and is empty,
+        or if the queue has been shut down immediately.
+        """
+        if self.empty():
+            if self._is_shutdown:
+                raise QueueShutDown
+>           raise QueueEmpty
+E           asyncio.queues.QueueEmpty
+
+/usr/local/lib/python3.14/asyncio/queues.py:215: QueueEmpty
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]
+FAILED tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]
+2 failed, 13 passed in 7.35s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T23:36:51.381148+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 161564, "steps": {"snapshot": {"exit": 0, "seconds": 25.8, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 9.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 13}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]", "kind": "failed", "fingerprint": "458c62364cfdea3af3db169f8483f789ba4ba3d1468e36ebc51c5168057555ac", "lines": ["E           asyncio.queues.QueueEmpty"]}, {"id": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]", "kind": "failed", "fingerprint": "458c62364cfdea3af3db169f8483f789ba4ba3d1468e36ebc51c5168057555ac", "lines": ["E           asyncio.queues.QueueEmpty"]}], "skips": {}}}}}

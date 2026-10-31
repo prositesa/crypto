@@ -1,0 +1,19 @@
+{
+  "actual_failures": [
+    "test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]",
+    "test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]"
+  ],
+  "cause": "login_runtime queues SIGNIN_START but does not flush. cancel marks view final before sole flush. Source6 correctly drops unsent final START; actual native queue contains only one CANCEL, second get_nowait raises QueueEmpty.",
+  "clock": "Existing cache WIP unchanged NOT_PREPARED/unexecuted.",
+  "native_log_sha256": "6750bb05e500a30729dd052f26e1f3ecb75a33130ecf8d0164eb6569cdda8e10",
+  "native_rerun_only": [
+    "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]",
+    "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]"
+  ],
+  "no_source_or_native_actions": true,
+  "proposed_only_delta": "Insert await runtime._flush() inside cancel branch before existing runtime.signin_cancel. Original channel retains emitted START, second existing flush emits CANCEL; original two-frame assertion and all payload/debt assertions stay exact.",
+  "status": "READONLY_ACTUAL_CANCEL_FIXTURE_CAUSE_CONFIRMED_WAIT_CLAIM",
+  "test_before_sha256": "e3f9e1bdf973b262ac5f8395d8b3e4adcb933293f14d2a8b4998d9000d6a5707",
+  "test_path": "tests/unit/service/test_brain_account_context.py",
+  "unchanged_scope": "No production/helper/other branches/decorators/parametrization/assertions changes. Other6 function cases and remaining actual13 passes retained."
+}

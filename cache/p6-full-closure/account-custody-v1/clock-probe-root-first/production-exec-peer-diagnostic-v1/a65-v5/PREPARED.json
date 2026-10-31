@@ -1,0 +1,112 @@
+{
+  "state": "PREPARED_CACHE_ONLY_ROOT_ALONE_MAY_EXECUTE",
+  "format": "p6.clock.production-shaped-exec-peer-diagnostic.v1",
+  "source_head": "a65a8706fd93253d5a132323507e38b3d9155056",
+  "source_file_count": 2022,
+  "archive_sha256": "9cc73ccfbf08a266051f5f56fa8f2dc70af4bb49ef1d81b8f5f08c5404b872b7",
+  "manifest_sha256": "5bb095bf387d0fd8f097185b7fde020f8b50fd3604b4b5eb9d3e3c02ae36e247",
+  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\frozen-a65-clean",
+  "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\frozen-a65-clean\\source",
+  "source_pins": {
+    "deploy/router/brain_clock_probe.py": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "deploy/router/supervisor.py": "6c020c566b8fa86180d57890946a192f63883936999f05e5b8c37058e9191688",
+    "deploy/router/supervisor_image.py": "056fd946d7cca08e16747c5e7178e8964c3dd6a5de52539a9dd5997f276262ae",
+    "scripts/linux_gate.py": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf"
+  },
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "image_id_expected": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_was_not_queried_during_preparation": true,
+  "Root_default_cap_eff_and_bnd_required": "00000000a80425fb",
+  "execute_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\runner.py",
+    "--frozen",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\frozen-a65-clean",
+    "--expected-head",
+    "a65a8706fd93253d5a132323507e38b3d9155056",
+    "--label",
+    "P6-ROOT-CLOCK-EXEC-PEER-a65"
+  ],
+  "PowerShell_command": "& 'C:/Python314/python.exe' '-I' '-B' 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\runner.py' '--frozen' 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\frozen-a65-clean' '--expected-head' 'a65a8706fd93253d5a132323507e38b3d9155056' '--label' 'P6-ROOT-CLOCK-EXEC-PEER-a65'",
+  "workdir": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/wf_9d669769-6a3-9",
+  "expected_result_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\P6-ROOT-CLOCK-EXEC-PEER-a65",
+  "files": {
+    "runner.py": {
+      "sha256": "47759ac1c5ac17ad6c80bea1d68cf610965e334752865cdf6656ec74e9415ccd",
+      "bytes": 66979
+    },
+    "container_driver.py": {
+      "sha256": "e03da3660e696bce8d8b8e99c30145a6f5cec70705711390d5b8495547d7dacc",
+      "bytes": 24164
+    },
+    "peer_program.py": {
+      "sha256": "411f12523a254695e8221840e76c70e870ec80f5d1cff2778028de920126e174",
+      "bytes": 3952
+    },
+    "classifier.py": {
+      "sha256": "be2c7b1e4f216c4249e005668b78277ea7aeeef1447f2fc731a741c2296f6aeb",
+      "bytes": 20149
+    },
+    "owned-root-inspector-v5-source.py": {
+      "sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+      "bytes": 11323
+    },
+    "data_controls.py": {
+      "sha256": "a26bce07639a9ca822c928918401da00c61d3ac9187a310330d6b4009970a272",
+      "bytes": 7038
+    },
+    "AST-resource-proof.json": {
+      "sha256": "6b8802853aa3da0ed73f03dcbc9a2dc8bc3fe85bea66584c14fda88d60afeb80",
+      "bytes": 2676
+    },
+    "static.json": {
+      "sha256": "c0b0ef1515e0fbbef11b642c5577a6484d4907ecdc7c7a11b11847471bbd71ce",
+      "bytes": 2688
+    },
+    "DATA-controls.json": {
+      "sha256": "ff995333b077665a2f17a6cb2e6f7452e7aa3c1b77a4740e86ae0656343a1e17",
+      "bytes": 8490
+    },
+    "synthetic-DATA-oracle.json": {
+      "sha256": "82eb95f0515113b78b079146485d55cd6e5b4b03d9282bf98e5182b420fa3efb",
+      "bytes": 9691
+    },
+    "pure-export-proof.json": {
+      "sha256": "4513dc42efac295b3a84463ae521073a51842dfd82078bb76fae00aa7f0e0593",
+      "bytes": 862
+    }
+  },
+  "claim_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\CLAIM.json",
+  "claim_sha256": "99ca6bda29eb019f76f6e8e0d38ffd183555bb93e083c1696de10a57a2633714",
+  "retarget_authority": "ROOT direct resumption message: prefer a65/2022/ZIP9cc73 with current coor135/probe25e/policy01b2; original b10 WIP retained unchanged",
+  "one_closed_scope": "One actual authenticated owned UID1120 production-shaped ServiceSpec.command exec peer, one ClockProbe.observe_peer; no measure/exited/wrongUID/native-case replay",
+  "synthetic_boundary": "Metadata-only exec payload is synthetic DATA, not the actual attestd signed release/factory and not production authority acceptance",
+  "expected_nonzero": 1,
+  "expected_classifications": [
+    "DIAGNOSTIC_CAPTURED_HELD_NOT_ACCEPTANCE",
+    "DIAGNOSTIC_CAPTURED_RETURNED_NOT_ACCEPTANCE"
+  ],
+  "held_does_not_invent_cause": "Actual errno/context only; EACCES is not attributed uniquely to capabilities/ptrace/dumpable/LSM",
+  "strict_unexpected_behavior": "Any malformed/replayed marker, unknown metadata, source/ZIP/image/instrumentation change, unexpected exit/timeout, extra capability/mount/security policy, FD/child/fixture leak, or missing exact-ownedID removal stays diagnostic incomplete/UNQUALIFIED",
+  "resources": "Exact byte-held inspectorV5 resource functions; same six atomic trader-linux-slot-0..5 names, bounded7200s wait, immediate start; native timeout300s; Root0:0/defaultcaps/networknone/nativeamd64/memory4GiB; exact ownID inspect/remove before host hashes; no foreign inspect/remove/lock override",
+  "DATA_controls": 53,
+  "static": "UTF8+LF/noBOM ASTcompile and isolated Ruff F821,F822,F823,E9; cache instrumentation, not product strict-mypy acceptance",
+  "preserved_prior_evidence": [
+    "Original87593672 EACCES peer RED",
+    "Original Root4 e148/69d9 parser UNQUAL and independent bridge",
+    "Original root2/CLOCK negatives and previous b10 WIP; no replay"
+  ],
+  "native_or_Docker_executed": false,
+  "source_tests_docs_Git_edits": false,
+  "provider_or_cli_or_credential_or_environment_read": false,
+  "qualified": false,
+  "phase_ready": false,
+  "target_or_P0_acceptance": false,
+  "PID_limitation": "SO_PEERCRED alone does not pin general connection-time PID generation. This bounded diagnostic owns the fork PID and pidfd and checks native process/start/ns anchors. No general production race fix claimed."
+}

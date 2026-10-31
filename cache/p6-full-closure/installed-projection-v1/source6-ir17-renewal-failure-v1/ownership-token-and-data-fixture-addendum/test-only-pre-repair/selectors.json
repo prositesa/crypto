@@ -1,0 +1,24 @@
+{
+  "source_sha256": "2e9124cb3658b5d323639186239fce846aa06f1b0f5d38b7026888cc153236f7",
+  "failed_ctime_only": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]"
+  ],
+  "new_token_only": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[accept]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[helper]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[common]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[True]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers"
+  ],
+  "counts": {
+    "failed_ctime": 1,
+    "new_token": 7,
+    "total": 8
+  },
+  "literal_AST_preflight": "source-proof.json",
+  "no_pytest_imports": true,
+  "reserved_request_clear": true,
+  "do_not_replay": "Retain12successful new primitive controls/modecase and earlier9; do not replay Root12/Root2."
+}

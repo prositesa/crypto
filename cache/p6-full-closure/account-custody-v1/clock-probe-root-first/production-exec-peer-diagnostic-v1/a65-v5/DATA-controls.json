@@ -1,0 +1,325 @@
+{
+  "status": "PURE_DATA_CONTROLS_GREEN_NOT_NATIVE",
+  "executed_only_extracted_function_AST": true,
+  "runner_sha256": "47759ac1c5ac17ad6c80bea1d68cf610965e334752865cdf6656ec74e9415ccd",
+  "function_AST_sha256": {
+    "normalize_inspected_mount_metadata": "35ff93b2f7214d7184932e04e55db2957f6db3473e70dcd4b95bdb047d9d5775",
+    "parse_native_objects": "f437cc38b960b87cf84b76c998427adcfe4362124720f0b9ddc41f1805638a3b",
+    "classify_diagnostic": "d5476c185ae6a77e0d46eb1f70e57224fd18b1f99da6eb54f864b19ab5c91c16"
+  },
+  "count": 53,
+  "controls": [
+    {
+      "case": "synthetic_DATA_HELD_complete_not_native_proof",
+      "expected_diagnostic_complete": true,
+      "actual": true,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "synthetic_DATA_returned_still_not_native_proof",
+      "expected_diagnostic_complete": true,
+      "actual": true,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "peer_wrong_uid",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "peer_fsuid_differs",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "peer_added_caps",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "peer_no_nnp",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "peer_dumpable_bool",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "root_fsuid_differs",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "root_added_caps",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "root_before_after_differs",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "fixture_remains",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "child_not_reaped",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "FD_leak",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "wrong_protected_inode",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "observation_twice",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "unknown_frame_source",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "truncated_context",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "unexpected_exception_class",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "errno_string",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "depth_bool",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "wrong_owned_id",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "source_mount_writable",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "source_mount_rw_integer",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "undeclared_tmpfs",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "unexpected_volume",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "added_capability",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "security_override",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "foreign_touch",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "container_not_removed",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "remove_exit_bool",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "inspect_exit_bool",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "wrong_network",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "wrong_memory",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "timeout",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "source_changed",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "image_changed",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "snapshot_skipped",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "install_exit_bool",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "wrong_interpreter",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "modified_command",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "invalid_success_classification",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "missing_final",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "replayed_peer",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "arbitrary_context_locals",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "extra_mount",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "timeout_kill_used",
+      "expected_diagnostic_complete": false,
+      "actual": false,
+      "product_or_P0_acceptance": false
+    },
+    {
+      "case": "V5_known_optional_null_tmpfs",
+      "DATA_only": true,
+      "passed": true
+    },
+    {
+      "case": "V5_known_optional_null_configured_volumes",
+      "DATA_only": true,
+      "passed": true
+    },
+    {
+      "case": "strict_parser_valid_closed_DATA",
+      "DATA_only": true,
+      "passed": true
+    },
+    {
+      "case": "duplicate_key",
+      "refused": true,
+      "DATA_only": true
+    },
+    {
+      "case": "duplicate_gate",
+      "refused": true,
+      "DATA_only": true
+    },
+    {
+      "case": "missing_gate",
+      "refused": true,
+      "DATA_only": true
+    },
+    {
+      "case": "malformed_json",
+      "refused": true,
+      "DATA_only": true
+    }
+  ],
+  "native_or_Docker_executed": false
+}

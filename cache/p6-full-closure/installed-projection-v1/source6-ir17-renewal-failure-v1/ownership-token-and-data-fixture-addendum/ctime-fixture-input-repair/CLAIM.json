@@ -1,0 +1,8 @@
+{
+  "state": "CLAIMED_NATIVE_CTIME_MUTATION_FIXTURE_BEFORE_EDIT",
+  "owner": "ROOT01a187fc / p6_helper_runtime",
+  "actual_result_sha256": "7ff990a8e82a2a2df0b873378142a64c74d1d9ddd246765ef2919a2ea8183c88",
+  "source": "e73b869ed2e7f7d7d9c47e106ef5acad0a504dfa/2022/ZIP152d",
+  "outcomes": "failed13 now12PASS1FAIL; sole post-read-ctime case nativeutime did not advancectime within same kernelclocktick; productioncomparisonunreached",
+  "scope": "Only offending NEWtest post-read-ctime mutation hook: finite test-only native monotonic/yield/retry until actualfstatctime differs; keep original actual-change assertion, payload/mtime/mode and expectedHeld unchanged. No fabricatedstat/ctime, no prod predicate/ceiling changes. Preserve passed12+modecase; rerun exactctime node only. Combined with newtoken-causalWIP in sameauthor file, receipt must separate these deltas. KernelprodHOLDuntilnewcausalRED."
+}

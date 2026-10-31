@@ -1,0 +1,75 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_version_cold_start.py::test_all_publication_operations_use_same_nonblocking_directory_lock tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_and_absence_verifier_preserve_unexpected_public_entry tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_fsyncs_absence_is_idempotent_and_next_actual_publish_recovers tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_preserves_newer_target_replaced_after_expected_read
+...........F.                                                            [100%]
+=================================== FAILURES ===================================
+_ test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime] _
+
+publication = PosixPath('/scratch/basetemp/test_withdrawal_post_unlink_re1/providers.json')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72f7a7038050>
+mutation = 'post-read-ctime'
+
+    @pytest.mark.parametrize("mutation", ["mode", "post-read-ctime"])
+    def test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability(
+        publication: Path, monkeypatch: pytest.MonkeyPatch, mutation: str
+    ) -> None:
+        coor._publish(_public_projection())
+        retained = publication.read_bytes()
+        native_removed, native_read = coor._withdraw_removed, coor._projection_bytes
+        mutated: list[int] = []
+    
+        def removed(descriptor: int, before: os.stat_result, expected: bytes) -> None:
+            assert os.fstat(descriptor).st_nlink == 0
+            if mutation == "mode":
+                os.fchmod(descriptor, 0o600)
+                mutated.append(descriptor)
+            native_removed(descriptor, before, expected)
+    
+        def read(descriptor: int) -> bytes:
+            data = native_read(descriptor)
+            before = os.fstat(descriptor)
+            if mutation == "post-read-ctime" and before.st_nlink == 0:
+                os.utime(descriptor, ns=(0, before.st_mtime_ns))
+                assert os.fstat(descriptor).st_ctime_ns != before.st_ctime_ns
+                mutated.append(descriptor)
+            return data
+    
+        monkeypatch.setattr(coor, "_withdraw_removed", removed)
+        monkeypatch.setattr(coor, "_projection_bytes", read)
+        with pytest.raises(coor.InstallationHeldError, match="INSTALLATION_TARGET_CHANGED"):
+>           coor._withdraw_installed_projection(retained)
+
+tests/unit/deploy/test_brain_version_cold_start.py:576: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/brain_startup_coordinator.py:1079: in _withdraw_installed_projection
+    _withdraw_removed(descriptor, before, retained)
+tests/unit/deploy/test_brain_version_cold_start.py:562: in removed
+    native_removed(descriptor, before, expected)
+deploy/router/brain_startup_coordinator.py:1034: in _withdraw_removed
+    if _projection_bytes(descriptor) != retained or _file_identity(after) != _file_identity(
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+descriptor = 12
+
+    def read(descriptor: int) -> bytes:
+        data = native_read(descriptor)
+        before = os.fstat(descriptor)
+        if mutation == "post-read-ctime" and before.st_nlink == 0:
+            os.utime(descriptor, ns=(0, before.st_mtime_ns))
+>           assert os.fstat(descriptor).st_ctime_ns != before.st_ctime_ns
+E           assert 1793403524730334350 != 1793403524730334350
+E            +  where 1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns
+E            +    where os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524) = <built-in function fstat>(12)
+E            +      where <built-in function fstat> = os.fstat
+E            +  and   1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=1793403524, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns
+
+tests/unit/deploy/test_brain_version_cold_start.py:569: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]
+1 failed, 12 passed in 1.37s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-30T23:38:15.444744+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84340, "steps": {"snapshot": {"exit": 0, "seconds": 24.0, "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}", "files": 2022, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 12}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]", "kind": "failed", "fingerprint": "28906437ebc584fb9a6c76b09ffe6ff96fa5ec7422b0f376162c0066ddec76a1", "lines": ["E           assert 1793403524730334350 != 1793403524730334350", "E            +  where 1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns", "E            +    where os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524) = <built-in function fstat>(12)", "E            +      where <built-in function fstat> = os.fstat", "E            +  and   1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=1793403524, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]
+RED P6-IR17-FAILED13-e73: pytest-B: 2 finding(s)

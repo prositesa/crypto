@@ -1,0 +1,61 @@
+{
+ "label": "P6-IR18-REPAIR-CTX-a65",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]",
+  "failed: tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]"
+ ],
+ "started_utc": "2026-10-30T23:36:51.381148+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 161564,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.8,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 9.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 13
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[False-cancel]",
+      "kind": "failed",
+      "fingerprint": "458c62364cfdea3af3db169f8483f789ba4ba3d1468e36ebc51c5168057555ac",
+      "lines": [
+       "E           asyncio.queues.QueueEmpty"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_brain_account_context.py::test_retirement_failure_never_discards_actual_cancel_detach_or_close[True-cancel]",
+      "kind": "failed",
+      "fingerprint": "458c62364cfdea3af3db169f8483f789ba4ba3d1468e36ebc51c5168057555ac",
+      "lines": [
+       "E           asyncio.queues.QueueEmpty"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

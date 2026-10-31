@@ -1,0 +1,56 @@
+{
+ "label": "P6-IR17-FAILED13-e73",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]"
+ ],
+ "started_utc": "2026-10-30T23:38:15.444744+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 84340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.0,
+   "tail": "{\"files\": 2022, \"directories\": 175, \"skipped\": 0}",
+   "files": 2022,
+   "directories": 175,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 12
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+      "kind": "failed",
+      "fingerprint": "28906437ebc584fb9a6c76b09ffe6ff96fa5ec7422b0f376162c0066ddec76a1",
+      "lines": [
+       "E           assert 1793403524730334350 != 1793403524730334350",
+       "E            +  where 1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns",
+       "E            +    where os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=0, st_mtime=1793403524, st_ctime=1793403524) = <built-in function fstat>(12)",
+       "E            +      where <built-in function fstat> = os.fstat",
+       "E            +  and   1793403524730334350 = os.stat_result(st_mode=33060, st_ino=346189, st_dev=2096, st_nlink=0, st_uid=1000, st_gid=1000, st_size=1229, st_atime=1793403524, st_mtime=1793403524, st_ctime=1793403524).st_ctime_ns"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

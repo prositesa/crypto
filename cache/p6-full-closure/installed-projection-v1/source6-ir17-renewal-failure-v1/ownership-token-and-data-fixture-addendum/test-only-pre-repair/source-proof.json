@@ -1,0 +1,36 @@
+{
+  "source_before_sha256": "e73359b539145fcef9c273de54e8b3d4c62915eb8ba7e918156afad46d8b230c",
+  "source_after_sha256": "2e9124cb3658b5d323639186239fce846aa06f1b0f5d38b7026888cc153236f7",
+  "existing_changed_function": [
+    "test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability"
+  ],
+  "ctime_delta": "Only nested post-read mutation hook bounded real NativeClock/select/utime loop. Original actualctime-change assertion/mode/mtime/payload/Held AST exact.",
+  "new_nodes": [
+    "ProjectionOwner",
+    "_fresh_projection_generation",
+    "_prime_projection",
+    "_projection_child",
+    "projection_owner",
+    "test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts",
+    "test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership",
+    "test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance",
+    "test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers"
+  ],
+  "new_test_count": 7,
+  "new_selectors": [
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[accept]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts[final-common-check]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[helper]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership[common]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[False]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance[True]",
+    "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers"
+  ],
+  "failed_ctime_selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_withdrawal_post_unlink_requires_custody_and_full_new_snapshot_stability[post-read-ctime]",
+  "reserved_request_clear": true,
+  "old_other_29_test_functions_AST_exact": true,
+  "whole_old_module_AST_held_except_declared_ctime_new_nodes_Callable_import_actual_writer_alias": true,
+  "native_class_order_valid": true,
+  "Kernel_and_coordinator_preimages_held": true,
+  "native_executed": false
+}

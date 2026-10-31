@@ -1,0 +1,43 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\test-only-pre-repair\\ruff",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 1,
+    "output": "os-listdir: Use `pathlib.Path.iterdir()` instead.\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:859:25\n    |\n857 |             os.close(reader)\n858 |             os.setsid()\n859 |             for name in os.listdir(\"/proc/self/fd\"):\n    |                         ^^^^^^^^^^\n860 |                 descriptor = int(name)\n861 |                 if descriptor not in {0, 1, 2, writer}:\n    |\nhelp: Replace with `Path(...).iterdir()`\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:867:17\n    |\n865 |             def complete(_number: int, _frame: object) -> None:\n866 |                 status, receipt = action()\n867 |                 assert 0 <= status <= 255 and len(receipt) <= sup.CONTROL_LIMIT\n    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n868 |                 if receipt:\n869 |                     assert os.write(writer, receipt) == len(receipt)\n    |\nhelp: Break down assertion into multiple parts\n    |\n866 |                 status, receipt = action()\n    -                 assert 0 <= status <= 255 and len(receipt) <= sup.CONTROL_LIMIT\n867 +                 assert 0 <= status <= 255\n868 +                 assert len(receipt) <= sup.CONTROL_LIMIT\n869 |                 if receipt:\n    |\n\nblind-except: Do not catch blind exception: `BaseException`\n   --> tests\\unit\\deploy\\test_brain_version_cold_start.py:878:16\n    |\n876 |             while True:\n877 |                 signal.pause()\n878 |         except BaseException:\n    |                ^^^^^^^^^^^^^\n879 |             os._exit(79)  # Fixture failure is a real nonzero outcome, never success.\n880 |     os.close(writer)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1029:5\n     |\n1027 |     assert run is not None\n1028 |     _complete(owner, source)\n1029 |     assert run.wait_status == 1 << 8 and run.eof\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1030 |     assert source.path.read_bytes() == retained\n1031 |     assert coor._file_identity(source.path.lstat()) == before\n     |\nhelp: Break down assertion into multiple parts\n     |\n1028 |     _complete(owner, source)\n     -     assert run.wait_status == 1 << 8 and run.eof\n1029 +     assert run.wait_status == 1 << 8\n1030 +     assert run.eof\n1031 |     assert source.path.read_bytes() == retained\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1097:5\n     |\n1095 |     owner._installation_tick(owner.clock.mono_ns())\n1096 |     run = owner._installation_run\n1097 |     assert run is not None and run.child.pid_fd is not None\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1098 |     os.kill(run.child.pid, signal.SIGUSR1)\n1099 |     assert select.select([run.child.pid_fd], [], [], _WAIT_SECONDS)[0]\n     |\nhelp: Break down assertion into multiple parts\n     |\n1096 |     run = owner._installation_run\n     -     assert run is not None and run.child.pid_fd is not None\n1097 +     assert run is not None\n1098 +     assert run.child.pid_fd is not None\n1099 |     os.kill(run.child.pid, signal.SIGUSR1)\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1102:9\n     |\n1100 |     if loss == \"helper\":\n1101 |         helper = owner.services[\"brain-helper\"].child\n1102 |         assert helper is not None and helper.pid_fd is not None\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1103 |         os.kill(helper.pid, signal.SIGKILL)\n1104 |         assert select.select([helper.pid_fd], [], [], _WAIT_SECONDS)[0]\n     |\nhelp: Break down assertion into multiple parts\n     |\n1101 |         helper = owner.services[\"brain-helper\"].child\n     -         assert helper is not None and helper.pid_fd is not None\n1102 +         assert helper is not None\n1103 +         assert helper.pid_fd is not None\n1104 |         os.kill(helper.pid, signal.SIGKILL)\n     |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1109:9\n     |\n1107 |         source.anchor.chmod(0o600)  # Real common-source metadata, not a refusal boolean.\n1108 |         generation, lease = owner._generation(owner.clock.mono_ns()), owner._installation_lease\n1109 |         assert generation is not None and lease is not None\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1110 |         with pytest.raises(sup.SupervisorError, match=\"common-source metadata changed\"):\n1111 |             owner._installation_check(generation, lease, owner.clock.mono_ns())\n     |\nhelp: Break down assertion into multiple parts\n     |\n1108 |         generation, lease = owner._generation(owner.clock.mono_ns()), owner._installation_lease\n     -         assert generation is not None and lease is not None\n1109 +         assert generation is not None\n1110 +         assert lease is not None\n1111 |         with pytest.raises(sup.SupervisorError, match=\"common-source metadata changed\"):\n     |\n\npytest-composite-assertion: Assertion should be broken down into multiple parts\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1116:5\n     |\n1114 |     for _ in range(2):\n1115 |         owner._installation_tick(owner.clock.mono_ns())\n1116 |     assert run.wait_status == 0 and run.eof  # Actual late successful child, already cancelled.\n     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1117 |     assert source.accepts == 1  # No late owner.accept/lease promotion.\n1118 |     with pytest.raises(sup.InstallationPendingError):\n     |\nhelp: Break down assertion into multiple parts\n\nFound 8 errors.\n[*] 5 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\test-only-pre-repair\\ruff",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n    --> tests\\unit\\deploy\\test_brain_version_cold_start.py:1062:1\n     |\n1061 |\n     -\n     - def _fresh_projection_generation(\n     -     owner: sup.Supervisor, source: ProjectionOwner\n     - ) -> ProjectionOwner:\n1062 + def _fresh_projection_generation(owner: sup.Supervisor, source: ProjectionOwner) -> ProjectionOwner:\n1063 |     \"\"\"Reap actual invalidated helper, then construct a fresh DATA source owner.\"\"\"\n     |\n\n1 file would be reformatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--strict",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\test-only-pre-repair\\mypy",
+      "tests/unit/deploy/test_brain_version_cold_start.py"
+    ],
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\r\n"
+  }
+]

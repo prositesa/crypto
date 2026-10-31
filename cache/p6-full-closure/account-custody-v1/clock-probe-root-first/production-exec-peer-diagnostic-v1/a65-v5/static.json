@@ -1,0 +1,66 @@
+{
+  "status": "CACHE_DIAGNOSTIC_STATIC_GREEN_NATIVE_UNRUN",
+  "files": {
+    "runner.py": {
+      "sha256": "47759ac1c5ac17ad6c80bea1d68cf610965e334752865cdf6656ec74e9415ccd",
+      "bytes": 66979,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    },
+    "container_driver.py": {
+      "sha256": "e03da3660e696bce8d8b8e99c30145a6f5cec70705711390d5b8495547d7dacc",
+      "bytes": 24164,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    },
+    "peer_program.py": {
+      "sha256": "411f12523a254695e8221840e76c70e870ec80f5d1cff2778028de920126e174",
+      "bytes": 3952,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    },
+    "classifier.py": {
+      "sha256": "be2c7b1e4f216c4249e005668b78277ea7aeeef1447f2fc731a741c2296f6aeb",
+      "bytes": 20149,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    },
+    "owned-root-inspector-v5-source.py": {
+      "sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+      "bytes": 11323,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    },
+    "data_controls.py": {
+      "sha256": "a26bce07639a9ca822c928918401da00c61d3ac9187a310330d6b4009970a272",
+      "bytes": 7038,
+      "UTF8_LF_no_BOM": true,
+      "AST_compile_only": true
+    }
+  },
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--isolated",
+      "--no-cache",
+      "--select",
+      "F821,F822,F823,E9",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\runner.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\container_driver.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\peer_program.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\classifier.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\owned-root-inspector-v5-source.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\data_controls.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "not_product_strict_mypy_or_native": true,
+  "no_Gate_probe_peer_module_executed": true
+}

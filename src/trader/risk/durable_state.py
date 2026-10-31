@@ -46,6 +46,7 @@ from trader.risk.memory_store import (
     DecisionReceipt,
     DecisionRequest,
     InvalidCommit,
+    PaperCashPublication,
     RequestKey,
     _Book,
     _CashHold,
@@ -396,7 +397,7 @@ class StoredReceipt:
     context: ContextBinding | None
     states_after: tuple[RiskState, ...] | None
     ledger_after: ReservationLedger | None
-    cash: CashPublication | None
+    cash: CashPublication | PaperCashPublication | None
 
 
 @dataclass(frozen=True, slots=True)

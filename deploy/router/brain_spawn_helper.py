@@ -33,6 +33,7 @@ import tempfile
 import termios
 import threading
 import time
+from contextlib import suppress
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -75,6 +76,8 @@ _WORKER_GRACE_NS: Final = 3 * TERM_GRACE_NS + RSS_INTERVAL_NS
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _UID_NOTICE: Final = struct.Struct("=I")
+_CLOCK_LIMIT_COUNT: Final = 2
+_METADATA_NOTICE_BYTES: Final = 65
 _CLOCK_VERSION: Final = 2
 _CLOCK_NONCE: Final = re.compile(r"[0-9a-f]{64}")
 _CLOCK_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -331,10 +334,20 @@ class _Exchange:
     metadata: bool = False
 
 
+class ClockOperation(Protocol):
+    @property
+    def closed(self) -> bool: ...
+    @property
+    def descriptors(self) -> tuple[int, ...]: ...
+    def abort(self) -> None: ...
+    def poll(self) -> ClockObservation | None: ...
+
+
 class _WorkerPhase(StrEnum):
     WAITING_UID = "WAITING_UID"
     ACKNOWLEDGED = "ACKNOWLEDGED"
     NO_LAUNCH = "NO_LAUNCH"
+    METADATA = "METADATA"
 
 
 @dataclass(slots=True)
@@ -342,6 +355,16 @@ class _WorkerLease:
     control: socket.socket
     uid: int | None = None
     phase: _WorkerPhase = _WorkerPhase.WAITING_UID
+    peer: tuple[int, int, int] | None = None
+    deadline: int | None = None
+    cleanup_deadline: int | None = None
+    operation: ClockOperation | None = None
+    nonce: str | None = None
+    wait_status: int | None = None
+    metadata_failed: bool = False
+    metadata_sent: bool = False
+    cleanup_timeout_ns: int | None = None
+    cleanup_started: bool = False
 
 
 def _policy_version(policy: RootPolicy | None) -> int:
@@ -1448,6 +1471,8 @@ def _clock_operation(
     peer: tuple[int, int, int],
     policy: RootPolicy,
     exchange: _Exchange,
+    *,
+    deadline_ns: int | None = None,
 ) -> ClockObservation | None:
     nonce = _clock_request(request, exchange)
     if nonce is None:
@@ -1456,7 +1481,11 @@ def _clock_operation(
     observe = getattr(policy, "clock_observation", None)
     if not callable(observe):
         raise HeldError("native IMAGE clock observation owner unavailable")
-    result = observe(peer, nonce)
+    result = (
+        policy.clock_observation(peer, nonce, deadline_ns=deadline_ns)
+        if isinstance(policy, _LeasedPolicy)
+        else observe(peer, nonce)
+    )
     if type(result) is not ClockObservation:
         raise HeldError("native IMAGE clock observation unavailable")
     result.__post_init__()
@@ -1496,8 +1525,11 @@ def _serve_connection(
         raise HeldError("verified root composition required")
     if type(request_timeout_ms) is not int or not 0 < request_timeout_ms <= CLOUD_CEILING_MS:
         raise HelperError("invalid root request deadline")
-    request = _receive_request(connection, clock, _now(clock) + request_timeout_ms * _MILLISECONDS)
-    observation = _clock_operation(connection, request, peer, policy, exchange)
+    deadline = _now(clock) + request_timeout_ms * _MILLISECONDS
+    request = _receive_request(connection, clock, deadline)
+    observation = _clock_operation(
+        connection, request, peer, policy, exchange, deadline_ns=deadline
+    )
     if observation is not None:
         return observation
     launch = policy.resolve(request)
@@ -2117,16 +2149,99 @@ class _LeasedPolicy:
     def render(self, launch: Launch, paths: RunPaths) -> Invocation:
         return self.policy.render(launch, paths)
 
-    def clock_observation(self, peer: tuple[int, int, int], nonce: str) -> ClockObservation:
+    def clock_observation(
+        self, peer: tuple[int, int, int], nonce: str, *, deadline_ns: int | None = None
+    ) -> ClockObservation:
         if self.descriptor is not None or self.acknowledged_uid is not None:
             raise HeldError("clock metadata cannot use a CLI lease")
-        observe = getattr(self.policy, "clock_observation", None)
-        if not callable(observe):
-            raise HeldError("native IMAGE clock observation owner unavailable")
-        result = observe(peer, nonce)
-        if type(result) is not ClockObservation:
-            raise HeldError("native IMAGE clock observation unavailable")
-        return result
+        if self.control is None:
+            # Existing direct Root DATA/test seam; actual workers always own control.
+            observe = getattr(self.policy, "clock_observation", None)
+            if not callable(observe):
+                raise HeldError("native IMAGE clock observation owner unavailable")
+            result = observe(peer, nonce)
+            if type(result) is not ClockObservation:
+                raise HeldError("native IMAGE clock observation unavailable")
+            return result
+        if self.clock is None or type(deadline_ns) is not int:
+            raise HeldError("clock metadata deadline unavailable")
+        control = self.control
+        remaining = deadline_ns - _now(self.clock)
+        if remaining <= 0 or not select.select([], [control], [], _seconds(remaining))[1]:
+            raise HeldError("clock metadata deadline")
+        data = b"M" + nonce.encode("ascii")
+        if len(data) != _METADATA_NOTICE_BYTES or control.send(data) != len(data):
+            raise HeldError("clock metadata control unavailable")
+        remaining = deadline_ns - _now(self.clock)
+        if remaining <= 0 or not select.select([control], [], [], _seconds(remaining))[0]:
+            raise HeldError("clock metadata deadline")
+        raw, ancillary, flags, _ = control.recvmsg(
+            _EXIT_BYTES + 1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+        )
+        _close(_extract_rights(ancillary))
+        if (
+            ancillary
+            or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+            or _now(self.clock) >= deadline_ns
+            or not raw.startswith(b"R")
+        ):
+            raise HeldError("clock metadata unavailable")
+        try:
+            value = json.loads(raw[1:], object_pairs_hook=_exit_pairs)
+            if (
+                type(value) is not dict
+                or set(value)
+                != {
+                    "helper_reply",
+                    "helper_version",
+                    "nonce",
+                    "peer_pid",
+                    "peer_uid",
+                    "peer_start_ticks",
+                    "boot_id",
+                    "time_namespace",
+                    "measured_mono_ns",
+                    "peer_proc_dev",
+                    "peer_proc_ino",
+                    "peer_ns_dev",
+                    "peer_ns_ino",
+                }
+                or value["helper_reply"] != "CLOCK"
+                or type(value["helper_version"]) is not int
+                or value["helper_version"] != _CLOCK_VERSION
+            ):
+                raise HeldError("clock metadata receipt refused")
+            result = ClockObservation(
+                **{
+                    name: value[name]
+                    for name in (
+                        "nonce",
+                        "peer_pid",
+                        "peer_uid",
+                        "peer_start_ticks",
+                        "boot_id",
+                        "time_namespace",
+                        "measured_mono_ns",
+                        "peer_proc_dev",
+                        "peer_proc_ino",
+                        "peer_ns_dev",
+                        "peer_ns_ino",
+                    )
+                }
+            )
+            if (
+                json.dumps(
+                    result.payload(), sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode("ascii")
+                != raw[1:]
+                or result.nonce != nonce
+                or (result.peer_pid, result.peer_uid) != peer[:2]
+            ):
+                raise HeldError("clock metadata receipt differs")
+            return result
+        finally:
+            control.close()
+            self.control = None
 
     def prepare_account(self, launch: Launch) -> Launch:
         if (
@@ -2226,13 +2341,75 @@ def _announce_uid(control: socket.socket, uid: int, clock: ClockPort) -> None:
         raise HeldError("invalid worker UID acknowledgement")
 
 
-def _record_worker_uid(worker: _WorkerLease, *, acknowledge: bool) -> None:
+def _record_metadata_request(
+    worker: _WorkerLease,
+    packet: tuple[bytes, list[tuple[int, int, bytes]], int],
+    *,
+    acknowledge: bool,
+    policy: RootPolicy | None,
+    clock: ClockPort | None,
+) -> None:
+    payload, ancillary, flags = packet
+    if (
+        len(payload) != _METADATA_NOTICE_BYTES
+        or ancillary
+        or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+        or not _CLOCK_NONCE.fullmatch(payload[1:].decode("ascii", errors="replace"))
+    ):
+        raise HeldError("clock metadata control refused")
+    worker.phase = _WorkerPhase.METADATA
+    worker.nonce = payload[1:].decode("ascii")
+    if (
+        not acknowledge
+        or policy is None
+        or clock is None
+        or worker.peer is None
+        or worker.deadline is None
+        or worker.cleanup_deadline is None
+        or _now(clock) >= worker.deadline
+    ):
+        worker.metadata_failed = True
+        return
+    begin = getattr(policy, "begin_clock_observation", None)
+    if not callable(begin):
+        worker.metadata_failed = True
+        return
+    previous = signal.pthread_sigmask(
+        signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGINT, signal.SIGQUIT}
+    )
+    try:
+        # Operation owns no child until first poll, AFTER retention in this lease.
+        worker.operation = begin(
+            worker.peer,
+            worker.nonce,
+            deadline_ns=worker.deadline,
+            cleanup_deadline_ns=worker.cleanup_deadline,
+        )
+    except (HelperError, OSError, ValueError, RuntimeError):
+        worker.metadata_failed = True
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+    return
+
+
+def _record_worker_uid(
+    worker: _WorkerLease,
+    *,
+    acknowledge: bool,
+    policy: RootPolicy | None = None,
+    clock: ClockPort | None = None,
+) -> None:
     if worker.phase is not _WorkerPhase.WAITING_UID:
         raise HeldError("worker UID notice already resolved")
     payload, ancillary, flags, _ = worker.control.recvmsg(
-        _UID_NOTICE.size + 1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+        _EXIT_BYTES + 1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
     )
     _close(_extract_rights(ancillary))
+    if payload.startswith(b"M"):
+        _record_metadata_request(
+            worker, (payload, ancillary, flags), acknowledge=acknowledge, policy=policy, clock=clock
+        )
+        return
     if not payload and not ancillary and not flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
         # The sole root worker closed its private channel before any ACK. Its IMAGE
         # launch path cannot fork a CLI until that ACK, so this is explicit NO_LAUNCH.
@@ -2259,8 +2436,79 @@ def _record_worker_uid(worker: _WorkerLease, *, acknowledge: bool) -> None:
             raise HeldError("worker UID acknowledgement failed")
 
 
+def _metadata_closed(operation: ClockOperation) -> bool:
+    return operation.closed
+
+
+def _metadata_worker(worker: _WorkerLease) -> bool:
+    return worker.phase is _WorkerPhase.METADATA
+
+
+def _poll_metadata(worker: _WorkerLease, clock: ClockPort) -> None:
+    operation = worker.operation
+    if operation is not None and not _metadata_closed(operation):
+        if (
+            worker.wait_status is not None
+            or worker.metadata_failed
+            or worker.deadline is None
+            or _now(clock) >= worker.deadline
+        ):
+            worker.metadata_failed = True
+            if not worker.cleanup_started and worker.cleanup_timeout_ns is not None:
+                worker.cleanup_deadline = min(
+                    worker.cleanup_deadline or _now(clock), _now(clock) + worker.cleanup_timeout_ns
+                )
+                worker.cleanup_started = True
+            operation.abort()
+        try:
+            result = operation.poll()
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError):
+            worker.metadata_failed = True
+            operation.abort()
+            result = None
+        if result is not None:
+            if (
+                type(result) is not ClockObservation
+                or not _metadata_closed(operation)
+                or worker.metadata_failed
+                or worker.deadline is None
+                or _now(clock) >= worker.deadline
+            ):
+                worker.metadata_failed = True
+            else:
+                raw = b"R" + json.dumps(
+                    result.payload(), sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode("ascii")
+                try:
+                    if worker.control.send(raw) != len(raw):
+                        worker.metadata_failed = True
+                except (BlockingIOError, BrokenPipeError, ConnectionResetError):
+                    worker.metadata_failed = True
+                worker.metadata_sent = not worker.metadata_failed
+    if (operation is None or _metadata_closed(operation)) and not worker.metadata_sent:
+        with suppress(BlockingIOError, BrokenPipeError, ConnectionResetError):
+            worker.control.send(b"H")
+        worker.metadata_sent = True
+
+
+def _reap_metadata_worker(pid: int, worker: _WorkerLease, clock: ClockPort) -> bool:
+    if worker.wait_status is None:
+        reaped, status = os.waitpid(pid, os.WNOHANG)
+        if reaped:
+            worker.wait_status = status
+    _poll_metadata(worker, clock)
+    if worker.wait_status is not None and (worker.operation is None or worker.operation.closed):
+        worker.control.close()
+        return True
+    return False
+
+
 def _reap_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
     for pid, worker in tuple(workers.items()):
+        if _metadata_worker(worker):
+            if _reap_metadata_worker(pid, worker, clock):
+                del workers[pid]
+            continue
         reaped, status = os.waitpid(pid, os.WNOHANG)
         if not reaped:
             continue
@@ -2268,6 +2516,10 @@ def _reap_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
         try:
             if worker.phase is _WorkerPhase.WAITING_UID:
                 _record_worker_uid(worker, acknowledge=False)
+            if _metadata_worker(worker):
+                worker.wait_status = status
+                workers[pid] = worker
+                continue
             if worker.phase is _WorkerPhase.NO_LAUNCH:
                 continue
             if worker.uid is None:
@@ -2275,7 +2527,8 @@ def _reap_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
             if status != 0:
                 _sweep_orphans(worker.uid, clock)
         finally:
-            worker.control.close()
+            if not _metadata_worker(worker):
+                worker.control.close()
 
 
 def _daemon_lock(root: Path) -> int:
@@ -2318,7 +2571,9 @@ def _stale_endpoint(endpoint: Path) -> None:
 
 
 def _signal_workers(workers: dict[int, _WorkerLease], kind: signal.Signals) -> None:
-    for pid in tuple(workers):
+    for pid, worker in tuple(workers.items()):
+        if worker.wait_status is not None:
+            continue
         try:
             os.kill(pid, kind)
         except ProcessLookupError:
@@ -2342,6 +2597,13 @@ def _wait_workers(workers: dict[int, _WorkerLease], clock: ClockPort, budget: in
 
 def _stop_workers(workers: dict[int, _WorkerLease], clock: ClockPort) -> None:
     errors: list[BaseException] = []
+    for worker in workers.values():
+        if worker.operation is not None and not _metadata_closed(worker.operation):
+            worker.metadata_failed = True
+            worker.cleanup_deadline = min(
+                worker.cleanup_deadline or _now(clock), _now(clock) + _WORKER_GRACE_NS
+            )
+            worker.operation.abort()
     _signal_workers(workers, signal.SIGTERM)
     try:
         _wait_workers(workers, clock, _WORKER_GRACE_NS)
@@ -2423,6 +2685,26 @@ def serve_forever(
         os.close(lock)
 
 
+def _metadata_readers(
+    workers: dict[int, _WorkerLease], clock: ClockPort, listener: socket.socket
+) -> tuple[dict[int, _WorkerLease], list[int]]:
+    for worker in workers.values():
+        if _metadata_worker(worker):
+            _poll_metadata(worker, clock)
+    pending = {
+        worker.control.fileno(): worker
+        for worker in workers.values()
+        if worker.phase is _WorkerPhase.WAITING_UID
+    }
+    metadata_fds = [
+        fd
+        for worker in workers.values()
+        if worker.operation is not None and not _metadata_closed(worker.operation)
+        for fd in worker.operation.descriptors
+    ]
+    return pending, [listener.fileno(), *pending, *metadata_fds]
+
+
 def _accept_loop(
     endpoint: Path,
     runs: Path,
@@ -2459,21 +2741,25 @@ def _accept_loop(
                 startup_notice.emit()
             while True:
                 _reap_workers(workers, clock)
-                pending = {
-                    worker.control: worker
-                    for worker in workers.values()
-                    if worker.phase is _WorkerPhase.WAITING_UID
-                }
-                ready = select.select([listener, *pending], [], [], 1.0)[0]
+                pending, readers = _metadata_readers(workers, clock, listener)
+                ready = select.select(readers, [], [], 1.0)[0]
                 for control in ready:
-                    if control is not listener:
-                        _record_worker_uid(pending[control], acknowledge=True)
-                if listener not in ready:
+                    if control in pending:
+                        _record_worker_uid(
+                            pending[control], acknowledge=True, policy=policy, clock=clock
+                        )
+                if listener.fileno() not in ready:
                     continue
                 connection, _ = listener.accept()
                 try:
                     _peer(connection)
-                    if len(workers) >= _MAX_WORKERS:
+                    if len(workers) >= _MAX_WORKERS or any(
+                        worker.operation is not None
+                        and not _metadata_closed(worker.operation)
+                        and worker.cleanup_deadline is not None
+                        and _now(clock) >= worker.cleanup_deadline
+                        for worker in workers.values()
+                    ):
                         continue
                     _fork_worker(connection, listener, lock, policy, clock, runs, workers)
                 except HelperError:
@@ -2504,6 +2790,30 @@ def _fork_worker(
     )
     try:
         parent = os.getpid()
+        peer = _peer(connection)
+        limits = getattr(policy, "clock_limits", None)
+        frame_ms = (
+            limits[0] if type(limits) is tuple and len(limits) == _CLOCK_LIMIT_COUNT else None
+        )
+        cleanup_ms = (
+            limits[1] if type(limits) is tuple and len(limits) == _CLOCK_LIMIT_COUNT else None
+        )
+        accepted = _now(clock)
+        deadline = (
+            None
+            if type(frame_ms) is not int or not 0 < frame_ms <= CLOUD_CEILING_MS
+            else accepted + min(_REQUEST_TIMEOUT_MS, frame_ms) * _MILLISECONDS
+        )
+        cleanup_timeout_ns = (
+            None
+            if type(cleanup_ms) is not int or not 0 < cleanup_ms <= CLOUD_CEILING_MS
+            else cleanup_ms * _MILLISECONDS
+        )
+        cleanup_deadline = (
+            None
+            if cleanup_timeout_ns is None or deadline is None
+            else deadline + cleanup_timeout_ns
+        )
         pid = os.fork()
         if pid == 0:
             parent_control.close()
@@ -2511,7 +2821,13 @@ def _fork_worker(
             os.close(lock)
             _worker(connection, policy, clock, runs, parent, child_control)
         parent_control.setblocking(False)  # noqa: FBT003 - native socket flag API.
-        workers[pid] = _WorkerLease(parent_control)
+        workers[pid] = _WorkerLease(
+            parent_control,
+            peer=peer,
+            deadline=deadline,
+            cleanup_deadline=cleanup_deadline,
+            cleanup_timeout_ns=cleanup_timeout_ns,
+        )
     except BaseException:
         parent_control.close()
         raise

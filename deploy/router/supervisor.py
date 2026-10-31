@@ -22,11 +22,13 @@ import os
 import random
 import re
 import resource
+import select
 import selectors
 import signal
 import socket
 import stat
 import struct
+import sys
 import time
 from collections import deque
 from contextlib import suppress
@@ -775,6 +777,238 @@ def _owned_pidfd(pid: int) -> int:
     return descriptor
 
 
+_PROCFS_MAGIC: Final = 0x9FA0
+_NATIVE_LONG_BYTES: Final = 8
+_PROC_START_INDEX: Final = 19
+
+
+def _proc_group_read(pid: int, name: str) -> bytes:
+    """Fixed native procfs read, with held directory/path identity and no links."""
+    if (
+        sys.platform != "linux"
+        or type(pid) is not int
+        or pid <= 0
+        or name not in {"stat", "children"}
+    ):
+        raise SupervisorError("helper group proc identity unavailable")
+    root = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    owned = [root]
+    try:
+        directory = os.open(
+            str(pid), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=root
+        )
+        owned.append(directory)
+        if name == "children":
+            task = os.open(
+                "task",
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=directory,
+            )
+            owned.append(task)
+            directory = os.open(
+                str(pid), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=task
+            )
+            owned.append(directory)
+        fd = os.open(
+            name, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=directory
+        )
+        owned.append(fd)
+        library = ctypes.CDLL(None, use_errno=True)
+        storage = ctypes.create_string_buffer(256)
+        if (
+            ctypes.sizeof(ctypes.c_long) != _NATIVE_LONG_BYTES
+            or library.fstatfs(fd, ctypes.byref(storage)) != 0
+            or ctypes.c_long.from_buffer(storage).value != _PROCFS_MAGIC
+        ):
+            raise SupervisorError("helper group requires native procfs")
+        before = os.fstat(fd)
+        identity = (before.st_dev, before.st_ino, before.st_mode, before.st_uid, before.st_gid)
+        named = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if identity != (
+            named.st_dev,
+            named.st_ino,
+            named.st_mode,
+            named.st_uid,
+            named.st_gid,
+        ) or not stat.S_ISREG(before.st_mode):
+            raise SupervisorError("helper group proc file changed")
+        data = os.read(fd, CONTROL_LIMIT + 1)
+        after = os.fstat(fd)
+        named = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        if (
+            len(data) > CONTROL_LIMIT
+            or os.read(fd, 1)
+            or identity != (after.st_dev, after.st_ino, after.st_mode, after.st_uid, after.st_gid)
+            or identity != (named.st_dev, named.st_ino, named.st_mode, named.st_uid, named.st_gid)
+        ):
+            raise SupervisorError("helper group proc read changed")
+        return data
+    finally:
+        for fd in reversed(owned):
+            os.close(fd)
+
+
+def _proc_group_record(pid: int) -> tuple[int, int, int, int]:
+    data = _proc_group_read(pid, "stat")
+    if (
+        not data.startswith(str(pid).encode("ascii") + b" (")
+        or not data.endswith(b"\n")
+        or b") " not in data
+    ):
+        raise SupervisorError("helper group process record refused")
+    fields = data.rsplit(b") ", 1)[1].split()
+    if len(fields) <= _PROC_START_INDEX or any(
+        not fields[index].isdigit() for index in (1, 2, 3, 19)
+    ):
+        raise SupervisorError("helper group process record incomplete")
+    parent, group, session, ticks = (int(fields[index]) for index in (1, 2, 3, 19))
+    if parent < 0 or min(group, session, ticks) <= 0:
+        raise SupervisorError("helper group process identity refused")
+    return parent, group, session, ticks
+
+
+def _native_children() -> dict[int, tuple[int, int, int, int]]:
+    data = _proc_group_read(os.getpid(), "children")
+    fields = data.split()
+    if any(not part.isdigit() or int(part) <= 0 for part in fields) or len(fields) != len(
+        set(fields)
+    ):
+        raise SupervisorError("helper group child census refused")
+    result = {}
+    for part in fields:
+        pid = int(part)
+        record = _proc_group_record(pid)
+        if record[0] != os.getpid():
+            raise SupervisorError("helper group native adoption unavailable")
+        result[pid] = record
+    return result
+
+
+@dataclass
+class _HelperGroup:
+    """One native helper birth/group lease, never a caller PID or UID-wide registry."""
+
+    pid: int | None = None
+    pidfd: int | None = None
+    start: int | None = None
+    bound: bool = False
+    terminal: bool = False
+    uncertain: bool = False
+    members: dict[int, tuple[int, tuple[int, int, int, int]]] = field(default_factory=dict)
+
+    def birth(self, pid: int) -> None:
+        if self.pid is not None or signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+            raise SupervisorError("helper native waiter unavailable")
+        self.pid = pid  # Exact unreaped child from this native fork, even if pidfd setup fails.
+        self.pidfd = _owned_pidfd(pid)
+        self.start = _proc_group_record(pid)[3]
+
+    def bind(self) -> None:
+        if self.pid is None:
+            raise SupervisorError("helper birth unavailable")
+        record = _proc_group_record(self.pid)
+        if record[0] != os.getpid() or (self.start is not None and record[3] != self.start):
+            raise SupervisorError("helper native birth changed")
+        if record[1:3] != (self.pid, self.pid):
+            raise SupervisorError("helper native group not ready")
+        self.start, self.bound = record[3], True
+
+    def observe_terminal(self) -> bool:
+        if self.pid is None:
+            return False
+        observed = (
+            os.waitid(os.P_PIDFD, self.pidfd, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+            if self.pidfd is not None
+            else os.waitid(os.P_PID, self.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        )
+        if observed is None:
+            return False
+        if observed.si_pid != self.pid:
+            raise SupervisorError("helper terminal identity differs")
+        record = _proc_group_record(self.pid)
+        if self.start is not None and record[3] != self.start:
+            raise SupervisorError("helper terminal start differs")
+        if record[1:3] == (self.pid, self.pid):
+            self.start, self.bound = record[3], True
+        elif self.bound:
+            raise SupervisorError("helper terminal group differs")
+        self.terminal = True
+        return True
+
+    def kill(self) -> None:
+        if self.pid is None:
+            return
+        # Before setsid, never signal the observed inherited parent PGID.
+        if self.bound:
+            _signal_group(self.pid, signal.SIGKILL)
+        else:
+            with suppress(ProcessLookupError):
+                if self.pidfd is not None:
+                    signal.pidfd_send_signal(self.pidfd, signal.SIGKILL)
+                else:
+                    os.kill(self.pid, signal.SIGKILL)
+
+    def capture(self) -> dict[int, tuple[int, int, int, int]]:
+        if self.pid is None or not self.terminal:
+            raise SupervisorError("helper group anchor is not held")
+        children = _native_children()
+        if self.pid not in children:
+            raise SupervisorError("helper leader anchor disappeared")
+        grouped = {
+            pid: record
+            for pid, record in children.items()
+            if pid != self.pid and record[1:3] == (self.pid, self.pid)
+        }
+        for pid, record in grouped.items():
+            if pid in self.members:
+                if self.members[pid][1] != record:
+                    raise SupervisorError("helper adopted member changed")
+            else:
+                fd = _owned_pidfd(pid)
+                if _proc_group_record(pid) != record:
+                    os.close(fd)
+                    raise SupervisorError("helper adopted member changed")
+                self.members[pid] = fd, record
+        if set(self.members) - set(grouped):
+            raise SupervisorError("helper member disappeared without native reap")
+        return children
+
+    def consumed(self, pid: int) -> None:
+        owned = self.members.pop(pid, None)
+        if owned is not None:
+            os.close(owned[0])
+
+    def close(self) -> None:
+        if self.members or not self.terminal:
+            raise SupervisorError("helper group cleanup unconfirmed")
+        if self.pidfd is not None:
+            os.close(self.pidfd)
+            self.pidfd = None
+
+
+def _require_helper_waiter(group: _HelperGroup | None) -> None:
+    if group is not None and signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+        raise SupervisorError("helper native waiter unavailable")
+
+
+def _record_helper_birth(group: _HelperGroup | None, pid: int) -> None:
+    if group is not None:
+        group.birth(pid)
+
+
+def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
+    if pid is None or pid <= 0:
+        return
+    if group is not None:
+        if group.pid is None:
+            group.pid = pid
+        group.kill()
+        return  # Leader remains owned/unreaped for central helper-group cleanup.
+    with suppress(ProcessLookupError):
+        os.kill(pid, signal.SIGKILL)
+    os.waitpid(pid, 0)
+
+
 def _fork_exec(
     argv: tuple[str, ...],
     cwd: Path,
@@ -783,6 +1017,7 @@ def _fork_exec(
     *,
     ready_fd: int | None = None,
     track_pidfd: bool = False,
+    helper_group: _HelperGroup | None = None,
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
@@ -807,10 +1042,12 @@ def _fork_exec(
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
+        _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
             _child_exec(argv, cwd, env, tuple(safe))
             os._exit(_CHILD_FAILURE)
+        _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
         pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
         if pid_fd is not None:
@@ -822,10 +1059,7 @@ def _fork_exec(
             opened.remove(pid_fd)
         return Child(pid, reader, ready_reader, pid_fd)
     except BaseException:
-        if pid is not None and pid > 0:
-            with suppress(ProcessLookupError):
-                os.kill(pid, signal.SIGKILL)
-            os.waitpid(pid, 0)
+        _rollback_spawn(pid, helper_group)
         raise
     finally:
         for descriptor in opened:
@@ -1261,6 +1495,7 @@ class Supervisor:
             None if helper_cleanup_timeout_ms is None else helper_cleanup_timeout_ms * 1_000_000
         )
         self._helper_barrier: _HelperBarrier | None = None
+        self._helper_group: _HelperGroup | None = None
         self._helper_cleanup_until: int | None = None
         self._helper_cleanup_held = False
         self._installation_owner = installation_owner
@@ -1272,6 +1507,21 @@ class Supervisor:
         self._installation_generation: HelperGeneration | None = None
         self._installation_retry_at = now
         self._installation_held = False
+
+    def _start_helper(
+        self, argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], incoming: int | None
+    ) -> Child:
+        if self._helper_group is not None:
+            raise SupervisorError("old helper group is still owned")
+        self._helper_group = _HelperGroup()
+        try:
+            return _fork_exec(
+                argv, cwd, env, incoming, ready_fd=HELPER_READY_FD, helper_group=self._helper_group
+            )
+        except BaseException:
+            if self._helper_group.pid is None:
+                self._helper_group = None
+            raise
 
     def start(self, runtime: Runtime, now: int) -> None:
         if os.geteuid() != 0:
@@ -1297,7 +1547,7 @@ class Supervisor:
                 self._require_helper_generation(runtime.spec.name, now)
                 self._require_installation(runtime.spec.name, now)
             if barrier_enabled and runtime.spec.name == "brain-helper":
-                child = _fork_exec(*arguments, ready_fd=HELPER_READY_FD)
+                child = self._start_helper(*arguments)
             else:
                 child = _fork_exec(*arguments)
         finally:
@@ -1627,7 +1877,11 @@ class Supervisor:
             return
         if self._helper_cleanup_until is not None:
             owned = [self.services["brain-helper"], *self._helper_consumers()]
-            if all(row.child is None for row in owned) and self._installation_run is None:
+            if (
+                all(row.child is None for row in owned)
+                and self._installation_run is None
+                and self._helper_group is None
+            ):
                 self._helper_cleanup_until = None
             elif now >= self._helper_cleanup_until and not self._helper_cleanup_held:
                 self._helper_cleanup_held = True
@@ -1641,7 +1895,8 @@ class Supervisor:
                 self._invalidate_helper(now)
                 return
             try:
-                barrier.poll(now)
+                if barrier.poll(now) and self._helper_group is not None:
+                    self._helper_group.bind()
             except (OSError, SupervisorError):
                 self._invalidate_helper(now)
 
@@ -1661,6 +1916,7 @@ class Supervisor:
                 self._installation_run is None
                 and not self._installation_held
                 and self._helper_barrier is None
+                and self._helper_group is None
                 and all(row.child is None for row in self._helper_consumers())
             )
         barrier = self._helper_barrier
@@ -1781,7 +2037,11 @@ class Supervisor:
             return
         applications = [row for name, row in self.services.items() if name != "sshd"]
         if self.ssh_stop_at is None and (
-            (all(row.child is None for row in applications) and self._installation_run is None)
+            (
+                all(row.child is None for row in applications)
+                and self._installation_run is None
+                and self._helper_group is None
+            )
             or now - self.stopping_at >= APPLICATION_GRACE * NS
         ):
             self.ssh_stop_at = now
@@ -1789,7 +2049,96 @@ class Supervisor:
         if self.ssh_stop_at is not None and now - self.ssh_stop_at >= SSH_GRACE * NS:
             _signal_descendants(signal.SIGKILL)
 
+    def _consume_child(self, pid: int, now: int) -> None:
+        row = next(
+            (
+                item
+                for item in self.services.values()
+                if item.child is not None and item.child.pid == pid
+            ),
+            None,
+        )
+        operation = self._installation_run
+        if operation is not None:
+            self._installation_capture(operation)
+        if row is not None or (operation is not None and pid == operation.child.pid):
+            _signal_group(pid, signal.SIGKILL)
+        _, status = os.waitpid(pid, 0)
+        if operation is not None:
+            if pid == operation.child.pid:
+                operation.wait_status = status
+            descriptor = operation.descendants.pop(pid, None)
+            if descriptor is not None:
+                os.close(descriptor)
+        group = self._helper_group
+        if group is not None:
+            group.consumed(pid)
+        if row is not None:
+            self._exited(row, now, os.waitstatus_to_exitcode(status))
+
+    def _reap_known_children(self, now: int, additional: set[int]) -> None:
+        group = self._helper_group
+        excluded = None if group is None else group.pid
+        known = {row.child.pid for row in self.services.values() if row.child is not None}
+        known.update(additional)
+        if group is not None:
+            known.update(group.members)
+        if self._installation_run is not None:
+            known.add(self._installation_run.child.pid)
+            known.update(self._installation_run.descendants)
+        for pid in sorted(known - {excluded}):
+            try:
+                observed = os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+                if observed is not None:
+                    self._consume_child(pid, now)
+            except ChildProcessError:
+                if group is not None and pid in group.members:
+                    group.uncertain = True
+
+    def _reap_helper_group(self, now: int) -> None:
+        group = self._helper_group
+        if group is None or group.pid is None:
+            return
+        self._invalidate_helper(now)
+        group.kill()
+        children: dict[int, tuple[int, int, int, int]] = {}
+        try:
+            children = group.capture()
+            group.uncertain = False
+        except (OSError, ValueError, SupervisorError):
+            group.uncertain = True
+        # A denied census holds only group admission; known ready exits still progress.
+        self._reap_known_children(now, set(children))
+        if group.uncertain:
+            return
+        try:
+            remaining = group.capture()
+        except (OSError, ValueError, SupervisorError):
+            group.uncertain = True
+            return
+        if group.members or any(
+            pid != group.pid and record[1:3] == (group.pid, group.pid)
+            for pid, record in remaining.items()
+        ):
+            return
+        # Sole remaining group member is the held leader. No numeric group signal after this.
+        leader = group.pid
+        self._consume_child(leader, now)
+        group.close()
+        self._helper_group = None
+
     def _reap(self, now: int) -> None:
+        group = self._helper_group
+        if group is not None:
+            try:
+                if group.observe_terminal():
+                    self._reap_helper_group(now)
+                    return  # Never P_ALL-loop on the held zombie anchor.
+            except (OSError, ValueError, SupervisorError):
+                group.uncertain = True
+                self._invalidate_helper(now)
+                self._reap_known_children(now, set())
+                return
         while True:
             try:
                 observed = os.waitid(os.P_ALL, 0, os.WEXITED | os.WNOHANG | os.WNOWAIT)
@@ -1797,31 +2146,13 @@ class Supervisor:
                 return
             if observed is None:
                 return
-            row = next(
-                (
-                    item
-                    for item in self.services.values()
-                    if item.child is not None and item.child.pid == observed.si_pid
-                ),
-                None,
-            )
-            operation = self._installation_run
-            if operation is not None:
-                self._installation_capture(operation)
-            # The unreaped zombie leader prevents process-group ID reuse during this signal.
-            if row is not None or (
-                operation is not None and observed.si_pid == operation.child.pid
-            ):
-                _signal_group(observed.si_pid, signal.SIGKILL)
-            _, status = os.waitpid(observed.si_pid, 0)
-            if operation is not None:
-                if observed.si_pid == operation.child.pid:
-                    operation.wait_status = status
-                descriptor = operation.descendants.pop(observed.si_pid, None)
-                if descriptor is not None:
-                    os.close(descriptor)
-            if row is not None:
-                self._exited(row, now, os.waitstatus_to_exitcode(status))
+            group = self._helper_group
+            if group is not None and observed.si_pid == group.pid:
+                if not group.observe_terminal():
+                    raise SupervisorError("helper terminal anchor unavailable")
+                self._reap_helper_group(now)
+                return
+            self._consume_child(observed.si_pid, now)
 
     def _exited(self, row: Runtime, now: int, code: int) -> None:
         self._drain(row, now)
@@ -1954,11 +2285,32 @@ class Supervisor:
             self.state_dir.write("clock.mark", str(self.mark).encode("ascii"))
             self.next_mark = now + MINUTE * NS
 
+    def _owns_helper_group(self) -> bool:
+        return self._helper_group is not None
+
+    def _abort_helper_group(self) -> None:
+        if self._helper_group is None:
+            return
+        began = self.clock.mono_ns()
+        budget = min(self.helper_timeout_ns or APPLICATION_GRACE * NS, APPLICATION_GRACE * NS)
+        deadline = began + budget
+        while self._helper_group is not None:
+            _signal_descendants(signal.SIGKILL)
+            self._helper_group.kill()
+            self._reap(self.clock.mono_ns())
+            if not self._owns_helper_group():
+                return
+            remaining = deadline - self.clock.mono_ns()
+            if remaining <= 0:
+                raise SupervisorError("helper group cleanup unconfirmed")
+            select.select([], [], [], min(1, remaining / NS))
+
     def _abort(self) -> None:
         self._installation_invalidate(self.clock.mono_ns())
         if self._helper_barrier is not None:
             self._helper_barrier.close()
             self._helper_barrier = None
+        self._abort_helper_group()
         while _descendants(os.getpid()):
             _signal_descendants(signal.SIGKILL)
             try:
@@ -2024,9 +2376,13 @@ class Supervisor:
         try:
             while True:
                 self.tick()
-                if self.stopping_at is not None and not _descendants(os.getpid()):
+                if (
+                    self.stopping_at is not None
+                    and self._helper_group is None
+                    and not _descendants(os.getpid())
+                ):
                     self._reap(self.clock.mono_ns())
-                    if self._installation_run is None:
+                    if self._installation_run is None and self._helper_group is None:
                         return
                 for key, _ in self.selector.select(timeout=1):
                     if key.data is None:
@@ -2038,6 +2394,7 @@ class Supervisor:
                 if (
                     any(row.child is not None for row in self.services.values())
                     or self._installation_run is not None
+                    or self._helper_group is not None
                 ):
                     self._abort()
             finally:
@@ -2055,6 +2412,7 @@ class Supervisor:
         if (
             any(row.child is not None for row in self.services.values())
             or self._installation_run is not None
+            or self._helper_group is not None
         ):
             raise SupervisorError("live children still owned")
         self._installation_invalidate(self.clock.mono_ns())

@@ -92,6 +92,7 @@ _PRODUCTION_MODULE_MODE: Final = 0o555
 _PRODUCTION_MODULE_CAP: Final = 1024 * 1024
 _TABLE: Final = Path("trader_safebox/attestd/data/deciders.toml")
 _MAX_TABLE: Final = 64 * 1024
+_CLOCK_POLICY_MODE: Final = 0o444
 _MAX_RECEIPT: Final = 4096
 _MAX_TREE_ENTRIES: Final = 100000
 _READ_CHUNK: Final = 1024 * 1024
@@ -575,6 +576,9 @@ class _NativeProbe(Protocol):
     def measure(self) -> _NativeStamp: ...
 
     def observe_peer(self, pid: int, uid: int, gid: int) -> _NativePeerStamp: ...
+    def begin_peer(
+        self, pid: int, uid: int, gid: int, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> _NativePeerOperation: ...
 
 
 def _factory_module_bytes(path: Path, expected_sha256: str) -> bytes:
@@ -727,6 +731,205 @@ class _AccountMeasurements:
         ):
             raise accounts.AccountHeldError("ACCOUNT_NATIVE_PEER_CLOCK_UNAVAILABLE") from None
 
+    def begin_peer(
+        self, pid: int, uid: int, gid: int, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> _AccountPeerOperation:
+        accounts.require_root()
+        return _AccountPeerOperation(
+            self.probe.begin_peer(
+                pid, uid, gid, deadline_ns=deadline_ns, cleanup_deadline_ns=cleanup_deadline_ns
+            )
+        )
+
+
+class _NativePeerOperation(Protocol):
+    closed: bool
+
+    @property
+    def descriptors(self) -> tuple[int, ...]: ...
+    def abort(self) -> None: ...
+    def poll(self) -> _NativePeerStamp | None: ...
+
+
+class _AccountPeerOperation:
+    def __init__(self, native: _NativePeerOperation) -> None:
+        self.native = native
+
+    @property
+    def closed(self) -> bool:
+        return self.native.closed
+
+    @property
+    def descriptors(self) -> tuple[int, ...]:
+        return self.native.descriptors
+
+    def abort(self) -> None:
+        self.native.abort()
+
+    def poll(self) -> accounts.PeerKernelStamp | None:
+        accounts.require_root()
+        stamp = self.native.poll()
+        if stamp is None:
+            return None
+        return accounts.PeerKernelStamp(
+            stamp.boot_id,
+            stamp.time_namespace,
+            stamp.monotonic_ns,
+            stamp.peer_pid,
+            stamp.peer_uid,
+            stamp.peer_start_ticks,
+            stamp.peer_proc_dev,
+            stamp.peer_proc_ino,
+            stamp.peer_ns_dev,
+            stamp.peer_ns_ino,
+        )
+
+
+class _ClockReplyOperation:
+    def __init__(self, operation: accounts.PeerMeasurementOperation, nonce: str) -> None:
+        self.operation, self.nonce = operation, nonce
+
+    @property
+    def closed(self) -> bool:
+        return cast("bool", self.operation.closed)
+
+    @property
+    def descriptors(self) -> tuple[int, ...]:
+        return cast("tuple[int, ...]", self.operation.descriptors)
+
+    def abort(self) -> None:
+        self.operation.abort()
+
+    def poll(self) -> helper.ClockObservation | None:
+        stamp = self.operation.poll()
+        if stamp is None:
+            return None
+        if type(stamp) is not accounts.PeerKernelStamp:
+            raise helper.HeldError("native IMAGE peer type unavailable")
+        return helper.ClockObservation(
+            self.nonce,
+            stamp.peer_pid,
+            stamp.peer_uid,
+            stamp.peer_start_ticks,
+            stamp.boot_id,
+            stamp.time_namespace,
+            stamp.monotonic_ns,
+            stamp.peer_proc_dev,
+            stamp.peer_proc_ino,
+            stamp.peer_ns_dev,
+            stamp.peer_ns_ino,
+        )
+
+
+def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
+    value = _json(data)
+    names = {
+        "core_frame_timeout_ms",
+        "attest_exchange_timeout_ms",
+        "cancel_timeout_ms",
+        "control_queue_size",
+        "observation_max_age_ms",
+        "attestd_frame_timeout_ms",
+        "helper_cleanup_timeout_ms",
+        "version_timeout_ms",
+        "version_frame_timeout_ms",
+        "version_cleanup_timeout_ms",
+    }
+    if (
+        type(value) is not dict
+        or set(value) != names | {"format"}
+        or value["format"] != "brain.runtime-policy.v1"
+        or (
+            json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
+        ).encode("ascii")
+        != data
+    ):
+        raise helper.HeldError("protected clock budget schema unavailable")
+    bounded = {
+        "attestd_frame_timeout_ms",
+        "helper_cleanup_timeout_ms",
+        "version_timeout_ms",
+        "version_frame_timeout_ms",
+        "version_cleanup_timeout_ms",
+    }
+    for name in names:
+        if type(value[name]) is not int or not 1 <= value[name] <= (
+            300000 if name in bounded else 2**63 - 1
+        ):
+            raise helper.HeldError("protected clock budget value unavailable")
+    return value["attestd_frame_timeout_ms"], value["helper_cleanup_timeout_ms"]
+
+
+def _clock_budgets() -> tuple[int, int]:
+    """Existing protected RuntimePolicy DATA only; no imported mutable code/defaults."""
+    path = Path("/run/brain/runtime-policy.json")
+    descriptors: list[int] = []
+    identities: list[tuple[int, ...]] = []
+    paths = [Path("/")]
+    try:
+        descriptors.append(
+            os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        )
+        for name in path.parent.parts[1:]:
+            descriptors.append(
+                os.open(
+                    name,
+                    os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                    dir_fd=descriptors[-1],
+                )
+            )
+            paths.append(paths[-1] / name)
+        for descriptor, named in zip(descriptors, paths, strict=True):
+            info = os.fstat(descriptor)
+            identity = _factory_directory_identity(info)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid != 0
+                or info.st_gid != 0
+                or info.st_mode & 0o022
+                or identity != _factory_directory_identity(named.lstat())
+            ):
+                raise helper.HeldError("protected clock budget ancestry unavailable")
+            identities.append(identity)
+        before = os.stat(path.name, dir_fd=descriptors[-1], follow_symlinks=False)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != 0
+            or before.st_gid != 0
+            or stat.S_IMODE(before.st_mode) != _CLOCK_POLICY_MODE
+            or before.st_nlink != 1
+            or not 0 < before.st_size <= _MAX_RECEIPT
+        ):
+            raise helper.HeldError("protected clock budget unavailable")
+        fd = os.open(
+            path.name,
+            os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=descriptors[-1],
+        )
+        try:
+            if _file_identity(os.fstat(fd)) != _file_identity(before):
+                raise helper.HeldError("protected clock budget changed")
+            data = os.read(fd, _MAX_RECEIPT + 1)
+            if (
+                len(data) != before.st_size
+                or os.read(fd, 1)
+                or _file_identity(os.fstat(fd)) != _file_identity(before)
+                or _file_identity(path.lstat()) != _file_identity(before)
+            ):
+                raise helper.HeldError("protected clock budget changed")
+        finally:
+            os.close(fd)
+        for descriptor, named, identity in zip(descriptors, paths, identities, strict=True):
+            if (
+                _factory_directory_identity(os.fstat(descriptor)) != identity
+                or _factory_directory_identity(named.lstat()) != identity
+            ):
+                raise helper.HeldError("protected clock budget ancestor changed")
+        return _decode_clock_budgets(data)
+    finally:
+        for descriptor in reversed(descriptors):
+            os.close(descriptor)
+
 
 class RootPolicy:
     """Concrete IMAGE policy; a protected installed receipt is its sole table authority."""
@@ -745,6 +948,7 @@ class RootPolicy:
         if account_homes is not None and type(account_homes) is not accounts.AccountHomes:
             raise helper.HeldError("native IMAGE account owner required")
         self.account_homes = account_homes
+        self.clock_limits: tuple[int, int] | None = None
         self._receipt, self._table = self._approved_bytes()
         try:
             value = tomllib.loads(self._table.decode("utf-8"), parse_float=_no_float)
@@ -789,9 +993,12 @@ class RootPolicy:
         try:
             accounts.require_root()
             owner = accounts.AccountHomes(_AccountMeasurements())
-            return cls.from_paths(trusted_release, account_homes=owner)
+            policy = cls.from_paths(trusted_release, account_homes=owner)
+            policy.clock_limits = _clock_budgets()
         except (accounts.AccountError, OSError, RuntimeError, ImportError):
             raise helper.HeldError("production IMAGE account factory unavailable") from None
+        else:
+            return policy
 
     def _approved_bytes(self) -> tuple[bytes, bytes]:
         try:
@@ -968,6 +1175,16 @@ class RootPolicy:
             peer_ns_dev=measured.peer_ns_dev,
             peer_ns_ino=measured.peer_ns_ino,
         )
+
+    def begin_clock_observation(
+        self, peer: tuple[int, int, int], nonce: str, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> _ClockReplyOperation:
+        if self.account_homes is None or self.clock_limits is None:
+            raise helper.HeldError("native IMAGE clock composition unavailable")
+        operation = self.account_homes.begin_measure_peer(
+            *peer, deadline_ns=deadline_ns, cleanup_deadline_ns=cleanup_deadline_ns
+        )
+        return _ClockReplyOperation(operation, nonce)
 
     def _call(self, value: dict[str, object], row: _Profile) -> helper.Launch:
         required = frozenset(

@@ -8,22 +8,33 @@ pidfd plus held proc/start fences detects exit/reuse DURING this observation.
 The tuple alone cannot pin connect-time generation if reuse preceded pidfd_open.
 The client MUST also match fresh nonce/current own PID/start/proc/ns anchors;
 an inherited socket does not make this certificate its receiver's identity.
-No registry, verified flag, process launch, capability or namespace switch exists.
+No caller registry/verified flag, capability gain or namespace switch exists.
+The additive daemon operation owns one protected noexec observer and actual reap.
 """
 
 from __future__ import annotations
 
+import array
+import ctypes
+import errno
 import hashlib
 import importlib.util
+import json
 import os
 import re
+import resource
 import select
+import signal
+import socket
 import stat
+import struct
 import sys
 import threading
+import time
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from typing import TYPE_CHECKING, Final, NoReturn, Protocol, cast
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -341,6 +352,13 @@ class ClockProbe:
         ):
             raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE") from None
 
+    def begin_peer(
+        self, pid: int, uid: int, gid: int, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> PeerOperation:
+        return PeerOperation(
+            pid, uid, gid, deadline_ns=deadline_ns, cleanup_deadline_ns=cleanup_deadline_ns
+        )
+
     def observe_peer(self, pid: int, uid: int, gid: int) -> PeerStamp:
         try:
             _root()
@@ -392,3 +410,438 @@ class ClockProbe:
             OverflowError,
         ):
             raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE") from None
+
+
+# Private IMAGE operation only. No public CLOCK fields or credential access.
+_FEATURE_COUNT: Final = 3
+_CREDENTIALS = struct.Struct("3i")
+_OBSERVER_SIGNALS: Final = (signal.SIGTERM, signal.SIGINT, signal.SIGQUIT)
+
+
+def _schedule_now() -> int:
+    # IMAGE scheduling is native; the separately guarded Root stamp remains _mono().
+    return time.monotonic_ns()  # noqa: TID251 -- Standalone IMAGE cannot import product Clock.
+
+
+def _packet_pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for name, value in items:
+        _require(condition=name not in result)
+        result[name] = value
+    return result
+
+
+def _private_receive(channel: socket.socket, peer: tuple[int, int, int]) -> bytes:
+    data, ancillary, flags, _ = channel.recvmsg(
+        _CAP + 1, socket.CMSG_SPACE(_CREDENTIALS.size), socket.MSG_CMSG_CLOEXEC
+    )
+    rights = False
+    for level, kind, payload in ancillary:
+        if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+            rights = True
+            descriptors = array.array("i")
+            descriptors.frombytes(payload[: len(payload) - len(payload) % descriptors.itemsize])
+            for descriptor in descriptors:
+                os.close(descriptor)
+    _require(
+        condition=bool(data)
+        and len(data) <= _CAP
+        and not rights
+        and not flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC)
+    )
+    _require(condition=len(ancillary) == 1)
+    level, kind, credentials = ancillary[0]
+    _require(
+        condition=level == socket.SOL_SOCKET
+        and kind == socket.SCM_CREDENTIALS
+        and len(credentials) == _CREDENTIALS.size
+        and _CREDENTIALS.unpack(credentials) == peer
+    )
+    return data
+
+
+def _base_peer(view: _PeerView, mounts: bytes) -> tuple[tuple[tuple[int, ...], ...], int]:
+    _alive(view.pidfd)
+    fs_type, _open_at = view.native
+    fds = view.root, view.process, view.namespaces
+    held = tuple(view.guard._clock_proc_fd(fd, fs_type) for fd in fds)
+    _require(condition=all(stat.S_ISDIR(info.st_mode) for info in held))
+    paths = (
+        _PROC.lstat(),
+        os.stat(str(view.pid), dir_fd=view.root, follow_symlinks=False),
+        os.stat("ns", dir_fd=view.process, follow_symlinks=False),
+    )
+    identities = tuple(view.guard._clock_identity(info) for info in held)
+    _require(condition=identities == tuple(view.guard._clock_identity(info) for info in paths))
+    _credentials(
+        view.guard._clock_data(view.process, "status", _CAP, view.native),
+        view.pid,
+        view.uid,
+        view.gid,
+    )
+    ticks = _start_ticks(view.guard._clock_data(view.process, "stat", _CAP, view.native), view.pid)
+    view.guard._clock_mounts(mounts, view.pid, held[0].st_dev)
+    _alive(view.pidfd)
+    return identities, ticks
+
+
+def _root_mounts(view: _PeerView) -> bytes:
+    return view.guard._clock_data(view.root, f"{os.getpid()}/mountinfo", _CAP, view.native)
+
+
+def _observer_packet(view: _PeerView, mounts: bytes, stage: str) -> bytes:
+    identities, ticks = _base_peer(view, mounts)
+    features = view.guard._clock_features(view.process, view.namespaces, view.native)
+    view.guard._clock_feature_domain(features, features)
+    data = {
+        "stage": stage,
+        "identities": identities,
+        "ticks": ticks,
+        "features": [features[0], features[1], None if features[2] is None else features[2].hex()],
+        "mounts_sha256": hashlib.sha256(mounts).hexdigest(),
+    }
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+    _require(condition=len(raw) <= _CAP)
+    return raw
+
+
+def _decode_observer(raw: bytes, guard: Guard, mounts: bytes, stage: str) -> _PeerSnapshot:
+    value = json.loads(raw, object_pairs_hook=_packet_pairs)
+    _require(
+        condition=type(value) is dict
+        and set(value) == {"stage", "identities", "ticks", "features", "mounts_sha256"}
+    )
+    _require(
+        condition=json.dumps(
+            value, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+        == raw
+    )
+    _require(
+        condition=value["stage"] == stage
+        and value["mounts_sha256"] == hashlib.sha256(mounts).hexdigest()
+    )
+    identities = value["identities"]
+    _require(condition=type(identities) is list and len(identities) == _FEATURE_COUNT)
+    _require(
+        condition=all(
+            type(row) is list and row and all(type(n) is int and 0 <= n <= _MAX for n in row)
+            for row in identities
+        )
+    )
+    ticks = value["ticks"]
+    _require(condition=type(ticks) is int and 0 < ticks <= _MAX)
+    fields = value["features"]
+    _require(condition=type(fields) is list and len(fields) == _FEATURE_COUNT)
+    for name in fields[:2]:
+        _require(
+            condition=name is None
+            or (type(name) is str and re.fullmatch(r"time:\[[1-9][0-9]{0,19}\]", name) is not None)
+        )
+    offsets = fields[2]
+    _require(
+        condition=offsets is None
+        or (
+            type(offsets) is str
+            and len(offsets) <= _READ_CHUNK
+            and re.fullmatch(r"(?:[0-9a-f]{2})*", offsets) is not None
+        )
+    )
+    features = (fields[0], fields[1], None if offsets is None else bytes.fromhex(offsets))
+    domain = guard._clock_feature_domain(features, features)
+    return _PeerSnapshot(tuple(tuple(row) for row in identities), ticks, domain, features, mounts)
+
+
+def _drop_observer(parent: int, parent_fd: int) -> None:
+    """Only a fork child decreases its own credentials. No exec or dumpable setter."""
+    library = ctypes.CDLL(None, use_errno=True)
+    library.prctl.argtypes = [
+        ctypes.c_int,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+        ctypes.c_ulong,
+    ]
+    library.prctl.restype = ctypes.c_int
+    for capability in range(64):
+        present = library.prctl(23, capability, 0, 0, 0)  # PR_CAPBSET_READ
+        if present < 0:
+            _require(condition=ctypes.get_errno() == errno.EINVAL)
+            break
+        _require(condition=present in (0, 1) and library.prctl(24, capability, 0, 0, 0) == 0)
+    else:
+        raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE")
+    _require(condition=library.prctl(47, 4, 0, 0, 0) == 0)  # AMBIENT_CLEAR_ALL
+    _require(condition=library.prctl(38, 1, 0, 0, 0) == 0)  # NO_NEW_PRIVS
+    os.setgroups([])
+    os.setresgid(_ATTESTD, _ATTESTD, _ATTESTD)
+    os.setresuid(_ATTESTD, _ATTESTD, _ATTESTD)
+
+    # Inheritable bits also become zero; this never adds a capability.
+    class Header(ctypes.Structure):
+        _fields_ = [("version", ctypes.c_uint32), ("pid", ctypes.c_int)]
+
+    class Capability(ctypes.Structure):
+        _fields_ = [
+            ("effective", ctypes.c_uint32),
+            ("permitted", ctypes.c_uint32),
+            ("inheritable", ctypes.c_uint32),
+        ]
+
+    header = Header(0x20080522, 0)
+    capabilities = (Capability * 2)()
+    _require(condition=library.capset(ctypes.byref(header), ctypes.byref(capabilities)) == 0)
+    _require(condition=library.prctl(1, signal.SIGKILL, 0, 0, 0) == 0 and os.getppid() == parent)
+    _alive(parent_fd)
+    _require(condition=library.prctl(3, 0, 0, 0, 0) == 0 and library.prctl(39, 0, 0, 0, 0) == 1)
+    fields = dict(
+        line.split(":", 1)
+        for line in (_PROC / "self/status").read_text(encoding="ascii").splitlines()
+        if ":" in line
+    )
+    _require(
+        condition=[int(n) for n in fields["Uid"].split()]
+        == [int(n) for n in fields["Gid"].split()]
+        == [_ATTESTD] * 4
+    )
+    _require(
+        condition=not os.getgroups()
+        and all(
+            int(fields[n].strip(), 16) == 0
+            for n in ("CapEff", "CapPrm", "CapInh", "CapBnd", "CapAmb")
+        )
+    )
+    _require(condition=os.getresuid() == os.getresgid() == (_ATTESTD,) * 3)
+
+
+def _observer_child(
+    view: _PeerView, mounts: bytes, channel: socket.socket, parent: int, parent_fd: int
+) -> NoReturn:
+    try:
+        keep = {channel.fileno(), parent_fd, *view.descriptors}
+        for name in (_PROC / "self/fd").iterdir():
+            descriptor = int(name.name)
+            if descriptor not in keep:
+                with suppress(OSError):
+                    os.close(descriptor)
+        os.umask(0o077)
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        _require(condition=os.getpgrp() == os.getsid(0) == parent)
+        _drop_observer(parent, parent_fd)
+        _require(condition=_private_receive(channel, (parent, 0, 0)) == b"S")
+        channel.sendall(_observer_packet(view, mounts, "PRE"))
+        _require(condition=_private_receive(channel, (parent, 0, 0)) == b"P")
+        channel.sendall(_observer_packet(view, mounts, "POST"))
+        channel.close()
+        view.close()
+        os.close(parent_fd)
+    except BaseException:  # noqa: BLE001 -- Fork child never renders foreign/native exception data.
+        os._exit(78)
+    os._exit(0)
+
+
+class PeerOperation:
+    """Daemon-owned finite operation; the daemon is the sole native waiter."""
+
+    def __init__(
+        self, pid: int, uid: int, gid: int, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> None:
+        _root()
+        _require(condition=type(pid) is int and 0 < pid <= _PID_MAX and uid == gid == _ATTESTD)
+        _require(
+            condition=all(
+                type(n) is int and 0 < n <= _MAX for n in (deadline_ns, cleanup_deadline_ns)
+            )
+        )
+        _require(condition=_schedule_now() < deadline_ns <= cleanup_deadline_ns)
+        _require(condition=os.getpid() == os.getpgrp() == os.getsid(0))
+        self.guard = _load_guard()
+        self.boot, self.domain = self.guard._boot_id(), self.guard._clock_domain()
+        self.view = _PeerView(self.guard, pid, uid, gid)
+        try:
+            self.mounts = _root_mounts(self.view)
+            self.base = _base_peer(self.view, self.mounts)
+        except BaseException:
+            self.view.close()
+            raise
+        self.deadline_ns, self.cleanup_deadline_ns = deadline_ns, cleanup_deadline_ns
+        self.pid: int | None = None
+        self.pidfd: int | None = None
+        self.channel: socket.socket | None = None
+        self.stage = "FORK"
+        self.before: _PeerSnapshot | None = None
+        self.measured: int | None = None
+        self.failed = False
+        self.closed = False
+        self.wait_status: int | None = None
+        self.result: PeerStamp | None = None
+
+    def _start_child(self) -> None:
+        # Caller has already retained this operation in the daemon lease.
+        parent_fd: int | None = None
+        first: socket.socket | None = None
+        second: socket.socket | None = None
+        try:
+            parent_fd = os.pidfd_open(os.getpid(), 0)
+            first, second = socket.socketpair(
+                socket.AF_UNIX, socket.SOCK_SEQPACKET | socket.SOCK_CLOEXEC
+            )
+            first.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
+            second.setsockopt(socket.SOL_SOCKET, socket.SO_PASSCRED, 1)
+            parent = os.getpid()
+            self.pid = os.fork()
+            if self.pid == 0:
+                first.close()
+                _observer_child(self.view, self.mounts, second, parent, parent_fd)
+            self.channel = first
+            first.setblocking(False)  # noqa: FBT003 -- Native socket flag API.
+            self.pidfd = os.pidfd_open(self.pid, 0)
+        except BaseException:  # noqa: BLE001 -- Retain native child ownership on every setup fault.
+            self.failed = True
+            if self.pid is None:
+                if first is not None:
+                    first.close()
+                self._close_owned()
+                return
+            # Native child ownership survives setup failure; daemon must poll/reap it.
+            self.channel = first
+            self.abort()
+        finally:
+            if second is not None:
+                second.close()
+            if parent_fd is not None:
+                os.close(parent_fd)
+
+    @property
+    def descriptors(self) -> tuple[int, ...]:
+        return tuple(
+            n
+            for n in (None if self.channel is None else self.channel.fileno(), self.pidfd)
+            if n is not None
+        )
+
+    def abort(self) -> None:
+        self.failed = True
+        if self.pid is not None and self.wait_status is None:
+            try:
+                if self.pidfd is not None:
+                    signal.pidfd_send_signal(self.pidfd, signal.SIGKILL)
+                else:
+                    os.kill(self.pid, signal.SIGKILL)  # Still-unreaped native fork child only.
+            except ProcessLookupError:
+                pass
+
+    def _terminal(self) -> bool:
+        if self.pid is None:
+            return True
+        if self.wait_status is None:
+            observed, status = os.waitpid(self.pid, os.WNOHANG)
+            if observed:
+                _require(condition=observed == self.pid)
+                self.wait_status = status
+        return self.wait_status is not None
+
+    def _step(self) -> None:
+        if self.channel is None or self.pidfd is None:
+            raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE")
+        if self.stage == "START":
+            self.channel.send(b"S")
+            self.stage = "PRE"
+        elif self.stage in {"PRE", "POST"} and select.select([self.channel], [], [], 0)[0]:
+            packet = _private_receive(self.channel, (cast("int", self.pid), _ATTESTD, _ATTESTD))
+            snapshot = _decode_observer(packet, self.guard, self.mounts, self.stage)
+            _require(condition=(snapshot.identities, snapshot.start_ticks) == self.base)
+            _require(
+                condition=self.guard._clock_feature_domain(snapshot.features, snapshot.features)
+                == self.domain
+            )
+            _require(
+                condition=(self.guard._boot_id(), self.guard._clock_domain())
+                == (self.boot, self.domain)
+            )
+            if self.stage == "PRE":
+                self.before = snapshot
+                self.measured = self.guard._mono()
+                self.channel.send(b"P")
+                self.stage = "POST"
+            else:
+                _require(condition=snapshot == self.before)
+                self.stage = "REAP"
+        if self.stage not in {"POST", "REAP"} and self._terminal():
+            self.failed = True
+
+    def poll(self) -> PeerStamp | None:
+        _root()
+        if self.closed:
+            return self.result
+        try:
+            if _schedule_now() >= self.deadline_ns:
+                self.abort()
+            if not self.failed and self.stage == "FORK":
+                self._start_child()
+                self.stage = "START"
+                return None
+            if not self.failed:
+                _require(condition=self.channel is not None and self.pidfd is not None)
+                if self.channel is None or self.pidfd is None:
+                    raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE")
+                self._step()
+            if self.failed or self.stage == "REAP":
+                if not self._terminal():
+                    return None
+                _require(
+                    condition=not self.failed
+                    and self.wait_status == 0
+                    and self.before is not None
+                    and self.measured is not None
+                )
+                _require(condition=_schedule_now() < self.deadline_ns)
+                _require(
+                    condition=_root_mounts(self.view) == self.mounts
+                    and _base_peer(self.view, self.mounts) == self.base
+                )
+                _require(
+                    condition=(self.guard._boot_id(), self.guard._clock_domain())
+                    == (self.boot, self.domain)
+                )
+                _require(condition=hashlib.sha256(_guard_bytes()).hexdigest() == _COORDINATOR_SHA)
+                process, namespaces = self.base[0][1:]
+                self.result = PeerStamp(
+                    self.boot,
+                    self.domain,
+                    cast("int", self.measured),
+                    self.view.pid,
+                    self.view.uid,
+                    self.base[1],
+                    process[0],
+                    process[1],
+                    namespaces[0],
+                    namespaces[1],
+                )
+                self._close_owned()
+                return self.result
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            TypeError,
+            AttributeError,
+            ImportError,
+            OverflowError,
+        ):
+            self.abort()
+            if self._terminal():
+                self._close_owned()
+            raise ClockProbeHeldError("CLOCK_NATIVE_OBSERVATION_UNAVAILABLE") from None
+        return None
+
+    def _close_owned(self) -> None:
+        _require(condition=self.pid is None or self.wait_status is not None)
+        if self.channel is not None:
+            self.channel.close()
+            self.channel = None
+        if self.pidfd is not None:
+            os.close(self.pidfd)
+            self.pidfd = None
+        self.view.close()
+        self.closed = True

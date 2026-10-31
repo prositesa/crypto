@@ -57,12 +57,14 @@ from tests.architecture.rules.scope_kr import (
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
     PINNED_SB_RESTRICTED,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     SB_PACKAGES,
     SB_PLAN,
+    pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
@@ -360,11 +362,15 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
     stream = [finding for finding in findings if finding.rule == "SCOPE-STREAM"]
     _assert_si4_signing_vocabulary_occurrences(stream)
     _assert_si5_gate_stream_occurrences(stream)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    )
     allowed = (
         pinned_kraken_stream_grants()
         + tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
         + pinned_safe_box_signing_stream_grants()
         + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
     )
     assert _render(apply_grants(stream, allowed)) == []
     actual = {(finding.path, finding.detail) for finding in stream}
@@ -942,6 +948,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
         ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+        ("src/trader_safebox/attestd/export.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/server.py", "SCOPE-LATER", "class Guard"),
         ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-KEEP'"),
         ("src/trader_safebox/gate/weight.py", "SCOPE-STREAM", "literal 'BN-CM-LISTEN-KEY-NEW'"),
@@ -981,6 +988,7 @@ def test_the_safe_box_adds_exactly_its_pinned_restricted_grants() -> None:
         ("src/trader_safebox/gate/bench.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/peerauth.py", "SCOPE-CRED", "imports cryptography"),
         ("src/trader_safebox/gate/portal.py", "SCOPE-CRED", "imports cryptography"),
+        ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
     )
     assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(PINNED_SB_RESTRICTED)
 
@@ -1113,7 +1121,11 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
         (SRC_ROOT / "trader/adapters/sim/exchange.py").read_text(encoding="utf-8"),
         (SRC_ROOT / "trader/adapters/sim/scripts.py").read_text(encoding="utf-8"),
     )
-    safe_box = pinned_safe_box_signing_stream_grants() + pinned_safe_box_gate_stream_grants()
+    safe_box = (
+        pinned_safe_box_signing_stream_grants()
+        + pinned_safe_box_gate_stream_grants()
+        + pinned_safe_box_consent_stream_grants()
+    )
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5 + safe_box)]
     assert len(rows) == len(exempt)
@@ -2925,6 +2937,31 @@ def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(
         _assert_e8_face_context(changed)
 
 
+def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
+    """Nine literal identities own exactly twelve existing pure-signing occurrences."""
+    expected = (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'", 1),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'", 1),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'", 2),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'", 3),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'", 1),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'", 1),
+    )
+    paths = {row[0] for row in expected}
+    actual = sorted(
+        (finding.path, finding.rule, finding.detail)
+        for finding in findings
+        if finding.path in paths and finding.rule == "SCOPE-STREAM"
+    )
+    wanted = sorted(
+        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
+    )
+    assert actual == wanted
+
+
 SI5_GATE_FILES = frozenset(
     {
         "src/trader_safebox/gate/listenkey.py",
@@ -3006,6 +3043,56 @@ def _assert_si5_gate_stream_occurrences(findings: list[Violation]) -> None:
     assert actual == wanted
     assert {row[0] for row in expected} == SI5_GATE_FILES
     assert tuple(row[:3] for row in expected) == PINNED_SB_GATE_STREAM
+
+
+def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:
+    """Independent literal pin and actual scanner counts; no general SafeBox exemption."""
+    assert PINNED_SB_SIGNING_STREAM == (
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
+        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
+        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+    )
+    owned = pinned_safe_box_signing_stream_grants()
+    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM
+    assert len(owned) == 9
+    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))
+
+
+@pytest.mark.parametrize(
+    "fault", ["copied-row", "foreign-path", "unpinned-row", "extra-http-call", "removed-literal"]
+)
+def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:
+    """Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary."""
+    owned = pinned_safe_box_signing_stream_grants()
+    original = owned[1]
+    assert original.detail == "literal 'POST'"
+    if fault in {"copied-row", "foreign-path", "unpinned-row"}:
+        path = original.path if fault != "foreign-path" else "src/trader/other.py"
+        detail = original.detail if fault != "unpinned-row" else "literal 'UNPINNED'"
+        candidate = Grant(path, original.rule, detail, original.document, original.reason)
+        assert candidate is not original
+        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()
+        return
+    paths = sorted({PROJECT_ROOT / row.path for row in owned})
+    target = "src/trader_safebox/sign/__init__.py"
+    text = (PROJECT_ROOT / target).read_text(encoding="utf-8")
+    if fault == "extra-http-call":
+        changed = text + '\nwriter.request("POST", "/orders")\n'
+    else:
+        changed = text.replace('"GET", "POST", "PUT", "DELETE"', '"GET", "PUT", "DELETE"', 1)
+    assert changed != text
+    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])
+    findings += scan_scope_law(ast.parse(changed), target)
+    with pytest.raises(AssertionError):
+        _assert_si4_signing_vocabulary_occurrences(findings)
 
 
 # E10: independently literal-pinned DATA contexts, never a private stream capability.
@@ -3205,76 +3292,56 @@ def test_e10_sim_expiry_data_rows_cannot_hide_runtime_private_use(fault: str) ->
         _assert_e10_sim_expiry_data_context(exchange, script)
 
 
-def _assert_si4_signing_vocabulary_occurrences(findings: list[Violation]) -> None:
-    """Nine literal identities own exactly twelve existing pure-signing occurrences."""
-    expected = (
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'", 1),
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'", 1),
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'", 1),
-        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'", 2),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'", 1),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'", 1),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'", 3),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'", 1),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'", 1),
+def _assert_si7_local_sql_context(source: str) -> None:
+    tree = ast.parse(source)
+    literals = [n for n in ast.walk(tree) if isinstance(n, ast.Constant) and n.value == "DELETE"]
+    assert len(literals) == 1
+    owner = next(
+        n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "LedgerTransaction"
     )
-    paths = {row[0] for row in expected}
-    actual = sorted(
-        (finding.path, finding.rule, finding.detail)
-        for finding in findings
-        if finding.path in paths and finding.rule == "SCOPE-STREAM"
+    method = next(n for n in owner.body if isinstance(n, ast.FunctionDef) and n.name == "change")
+    expected = ast.dump(
+        ast.parse(
+            'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}', mode="eval"
+        ).body
     )
-    wanted = sorted(
-        (path, rule, detail) for path, rule, detail, count in expected for _ in range(count)
-    )
-    assert actual == wanted
+    comparisons = [
+        n for n in ast.walk(method) if isinstance(n, ast.Compare) and ast.dump(n) == expected
+    ]
+    assert len(comparisons) == 1
+    assert any(n is literals[0] for n in ast.walk(comparisons[0]))
 
 
-def test_si4_signing_vocabulary_has_exact_identity_and_occurrences() -> None:
-    """Independent literal pin and actual scanner counts; no general SafeBox exemption."""
-    assert PINNED_SB_SIGNING_STREAM == (
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'DELETE'"),
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'POST'"),
-        ("src/trader_safebox/sign/__init__.py", "SCOPE-STREAM", "literal 'PUT'"),
-        ("src/trader_safebox/sign/bybit.py", "SCOPE-STREAM", "literal 'POST'"),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/derivatives/api/v3/'"),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1/'"),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3/'"),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/auth/v1'"),
-        ("src/trader_safebox/sign/kraken.py", "SCOPE-STREAM", "literal '/api/history/v3'"),
+def test_si7_local_sql_row_is_identity_owned_and_confined_to_its_validator() -> None:
+    owned = pinned_safe_box_consent_stream_grants()
+    assert len(owned) == 1
+    row = owned[0]
+    assert (row.path, row.rule, row.detail) == PINNED_SB_CONSENT_STREAM[0]
+    copied = Grant(row.path, row.rule, row.detail, row.document, row.reason)
+    assert copied == row
+    assert copied is not row
+    assert pinned_safe_box_consent_stream_grants((copied,)) == ()
+    assert pinned_safe_box_consent_stream_grants((row,)) == (row,)
+    _assert_si7_local_sql_context(
+        (SRC_ROOT / row.path.removeprefix("src/")).read_text(encoding="utf-8")
     )
-    owned = pinned_safe_box_signing_stream_grants()
-    assert tuple((row.path, row.rule, row.detail) for row in owned) == PINNED_SB_SIGNING_STREAM
-    assert len(owned) == 9
-    assert all(sum(row is grant for grant in SB_GRANTS) == 1 for row in owned)
-    paths = sorted({PROJECT_ROOT / row.path for row in owned})
-    _assert_si4_signing_vocabulary_occurrences(scan_files(scan_scope_law, paths))
 
 
-@pytest.mark.parametrize(
-    "fault", ["copied-row", "foreign-path", "unpinned-row", "extra-http-call", "removed-literal"]
-)
-def test_si4_signing_vocabulary_rejects_grant_and_occurrence_expansion(fault: str) -> None:
-    """Copied/foreign rows and a new HTTP use cannot inherit the pure signer vocabulary."""
-    owned = pinned_safe_box_signing_stream_grants()
-    original = owned[1]
-    assert original.detail == "literal 'POST'"
-    if fault in {"copied-row", "foreign-path", "unpinned-row"}:
-        path = original.path if fault != "foreign-path" else "src/trader/other.py"
-        detail = original.detail if fault != "unpinned-row" else "literal 'UNPINNED'"
-        candidate = Grant(path, original.rule, detail, original.document, original.reason)
-        assert candidate is not original
-        assert pinned_safe_box_signing_stream_grants((candidate,)) == ()
-        return
-    paths = sorted({PROJECT_ROOT / row.path for row in owned})
-    target = "src/trader_safebox/sign/__init__.py"
-    text = (PROJECT_ROOT / target).read_text(encoding="utf-8")
-    if fault == "extra-http-call":
-        changed = text + '\nwriter.request("POST", "/orders")\n'
+@pytest.mark.parametrize("fault", ["extra", "other_context", "reversed_guard", "moved_method"])
+def test_si7_local_sql_row_cannot_hide_another_delete_context(fault: str) -> None:
+    source = (SRC_ROOT / "trader_safebox/ledger.py").read_text(encoding="utf-8")
+    expression = 'words[0].upper() not in {"CREATE", "INSERT", "UPDATE", "DELETE"}'
+    assert expression in source
+    if fault == "extra":
+        changed = source + '\n_extra = "DELETE"\n'
+    elif fault == "other_context":
+        changed = (
+            source.replace('"UPDATE", "DELETE"', '"UPDATE", "SELECT"') + '\n_extra = "DELETE"\n'
+        )
+    elif fault == "reversed_guard":
+        changed = source.replace(expression, expression.replace("not in", "in"))
     else:
-        changed = text.replace('"GET", "POST", "PUT", "DELETE"', '"GET", "PUT", "DELETE"', 1)
-    assert changed != text
-    findings = scan_files(scan_scope_law, [path for path in paths if path != PROJECT_ROOT / target])
-    findings += scan_scope_law(ast.parse(changed), target)
-    with pytest.raises(AssertionError):
-        _assert_si4_signing_vocabulary_occurrences(findings)
+        changed = source.replace("def change(", "def other(")
+    assert changed != source
+    with pytest.raises((AssertionError, StopIteration)):
+        _assert_si7_local_sql_context(changed)

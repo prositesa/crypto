@@ -63,7 +63,7 @@ BIN_ROOT: Final = "/data/bin"
 """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
 BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
 """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
-DECIDERS_PROFILE_SHA256: Final = "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+DECIDERS_PROFILE_SHA256: Final = "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea"
 """AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
 
 This is static provenance, never a release signature or an accepted CLI tree hash.

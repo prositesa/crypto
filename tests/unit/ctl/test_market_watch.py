@@ -326,7 +326,12 @@ def test_the_sample_names_the_worst_symbols_first_and_counts_every_state() -> No
         await rig.boot(12)
         await rig.hold(10, marks=("BTCUSDT",))  # every other mark price stops: they turn STALE
         runtime = MarketRuntime(
-            hub=rig.hub, rest=rig.rest, clock=rig.clock, waiter=rig.waiter, policy=rig.policy
+            hub=rig.hub,
+            rest=rig.rest,
+            clock=rig.clock,
+            waiter=rig.waiter,
+            policy=rig.policy,
+            exchange_time=rig.parts.clock_service.exchange_time,
         )
         started = rig.clock.monotonic_ns() - 10 * NS_PER_S
         sample = take_sample(runtime, started)
@@ -360,7 +365,12 @@ def test_the_sample_of_a_healthy_hub_has_no_worst_symbol() -> None:
         await rig.boot(12)
         await rig.hold(6)
         runtime = MarketRuntime(
-            hub=rig.hub, rest=rig.rest, clock=rig.clock, waiter=rig.waiter, policy=rig.policy
+            hub=rig.hub,
+            rest=rig.rest,
+            clock=rig.clock,
+            waiter=rig.waiter,
+            policy=rig.policy,
+            exchange_time=rig.parts.clock_service.exchange_time,
         )
         sample = take_sample(runtime, rig.clock.monotonic_ns())
         assert sample.worst == ()

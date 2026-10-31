@@ -8,23 +8,32 @@ import os
 import stat
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from tests.unit.config.support import bootstrap_text
+from tests.unit.config.support import bootstrap_text, valid_bootstrap
 from tests.unit.marketdata.support import make_policy
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.vault.scrub import Masker
 from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
-from trader.config.settings import Settings, load_settings
+from trader.config.settings import Settings, build_settings, load_settings
 from trader.store import DatabaseSettings, SqliteGrade, SqliteGradeRecord, SynchronousMode
-from trader.sys.service import app
+from trader.sys.service import app, brain
 from trader.sys.service.server import PublicMarketHub
-from trader_domain.clock import Clock, ClockOffsetState, ManualClock, SystemClock
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.clock import (
+    Clock,
+    ClockOffsetState,
+    ClockOffsetUnavailableError,
+    ManualClock,
+    OffsetEstimate,
+    SystemClock,
+)
 from trader_domain.health_wire import CoreHealth
 from trader_domain.market_models import StreamHost
 
@@ -103,6 +112,19 @@ class FakeHub:
         return SimpleNamespace(clock_estimate=SimpleNamespace(state=ClockOffsetState.NO_TRADE))
 
 
+class UnavailableExchangeTime:
+    """Explicit UNIT port for a FakeHub that owns no exchange clock; never authority."""
+
+    def estimate(self) -> OffsetEstimate:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+    def corrected_utc_ns(self) -> int:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+    def signing_timestamp_ms(self) -> int:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+
 class FakeWiring:
     def __init__(self, events: list[str], *, fail_start: bool = False) -> None:
         self.events = events
@@ -124,6 +146,7 @@ class FakeWiring:
                 clock=clock,
                 waiter=cast("Waiter", object()),
                 policy=make_policy(),
+                exchange_time=UnavailableExchangeTime(),
             )
         finally:
             await self.hub.stop()
@@ -431,3 +454,84 @@ def test_heartbeat_directory_permission_change_refuses_before_replacing_record(
         tmp_path.chmod(0o700)
         beat.close()
     assert (tmp_path / "core.alive").read_bytes() == original
+
+
+@pytest.mark.parametrize("failure", [None, "factory", "start"])
+def test_brain_component_lifetime_failure_isolated_from_actual_l8_ports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str | None
+) -> None:
+    settings = settings_at(tmp_path)
+    events: list[str] = []
+    ports = make_ports(events)
+    stop = asyncio.Event()
+    snapshots: list[CoreHealth] = []
+    original = app.Heartbeat.write
+
+    class Component:
+        async def start(self) -> None:
+            events.append("brain.start")
+            if failure == "start":
+                raise RuntimeError("foreign-private-detail")
+
+        async def close(self) -> None:
+            events.append("brain.close")
+
+    expected_settings = settings
+
+    def factory(settings: Settings, clock: Clock, log: brain.BrainLog) -> Component:
+        assert settings is expected_settings
+        assert clock is ports.clock
+        assert log is ports.log
+        events.append("brain.factory")
+        if failure == "factory":
+            raise RuntimeError("foreign-private-detail")
+        return Component()
+
+    def write(beat: app.Heartbeat, health: CoreHealth) -> None:
+        original(beat, health)
+        snapshots.append(health)
+        stop.set()
+
+    output = io.StringIO()
+    selected = replace(ports, brain_factory=factory, log=app.JsonLog(output))
+    ports = selected
+    monkeypatch.setattr(app.Heartbeat, "write", write)
+    assert asyncio.run(app.run_service(settings, selected, stop=stop)) == 0
+    assert snapshots[0].preflight_state == "UNVERIFIED"
+    assert snapshots[0].vault_state == "KEY_MISSING"
+    assert "foreign-private-detail" not in output.getvalue()
+    assert events.index("socket.start") < events.index("brain.factory")
+    if failure != "factory":
+        assert events.index("brain.close") < events.index("socket.close")
+    if failure is not None:
+        assert '"state":"REFUSED"' in output.getvalue()
+
+
+def test_brain_factory_snapshot_uses_registered_caps_and_explicit_models() -> None:
+
+    policy, models = brain.snapshot(build_settings(valid_bootstrap(), ()))
+    assert not policy.enabled
+    assert models == {}
+    assert policy.budget(ProviderId.AGY_CLI).max_calls_week == 1050
+    assert policy.budget(ProviderId.GROK_CLI).max_calls_week == 300
+    assert policy.budget(ProviderId.OLLAMA).max_calls_week is None
+
+
+def test_brain_factory_refuses_missing_native_group_without_journal_creation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+
+    monkeypatch.setattr(os, "geteuid", lambda: 1001)
+
+    def missing(_name: str) -> object:
+        raise KeyError("brainrun")
+
+    monkeypatch.setattr(grp, "getgrnam", missing)
+    with pytest.raises(RuntimeError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
+        brain._native_group()
+
+
+@pytest.mark.parametrize("method", ["estimate", "corrected_utc_ns", "signing_timestamp_ms"])
+def test_fake_runtime_exchange_time_is_explicitly_unavailable(method: str) -> None:
+    with pytest.raises(ClockOffsetUnavailableError):
+        getattr(UnavailableExchangeTime(), method)()

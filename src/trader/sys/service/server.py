@@ -1,8 +1,9 @@
 """L8 public local health/market service; kernel-authenticated and read-only.
 
-The listener is core.sock, never brain.sock. The actual SO_PEERCRED UID is
-checked before a request byte is read or any health/market provider is called.
-Only the caller's existing public MarketHub view/subscriptions are exposed.
+CoreServer serves only core.sock public health/market reads. BrainServer adds
+a separate B7 listener using the same owned socket lifetime, with its own codec
+and fixed brn UID policy. Kernel peer checks precede HELLO; health and brain
+application verbs stay on separate sockets.
 """
 
 import asyncio
@@ -10,15 +11,21 @@ import os
 import socket
 import stat
 import struct
+from collections import deque
 from collections.abc import Callable, Collection
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal, Protocol, cast
 
+from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
+from trader.sys.service.brain_admin import BrainAdmin
+from trader_domain import brain_adminwire as aw
+from trader_domain import brain_wire as bw
+from trader_domain.brain_records import SecurityEventKind
 from trader_domain.health_wire import (
     FRAME_HEADER_BYTES,
     MAX_FRAME_BYTES,
@@ -44,6 +51,7 @@ from trader_domain.market_ports import MarketView
 LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
 EventKind = Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"]
 
+PORTAL_PEER_UID: Final = 1002
 CORE_PEER_UIDS: Final = frozenset({0, 1002, 1003})
 MAX_CLIENTS: Final = 64
 EVENT_QUEUE_LENGTH: Final = 256
@@ -142,6 +150,7 @@ class CoreServer:
             or not allowed_uids <= CORE_PEER_UIDS
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
+        self._admin: BrainAdmin | None = None
         self._hub = hub
         self._health = health
         self._path = path
@@ -153,6 +162,51 @@ class CoreServer:
         self._inode: tuple[int, int] | None = None
         self._closing = False
         self._close_lock = asyncio.Lock()
+
+    def bind_brain_admin(self, admin: BrainAdmin) -> None:
+        if (
+            type(self) is not CoreServer
+            or type(admin) is not BrainAdmin
+            or self._admin is not None
+            or self._closing
+        ):
+            raise ValueError("native Core brain admin owner required")
+        self._admin = admin
+
+    async def _admin_frame(
+        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+    ) -> bool:
+        if not aw.is_brain_frame(frame):
+            return False
+        # Public health peers0/1003 cannot enter this private path. The field
+        # device_id is trusted only after the real kernel's fixed portalUID.
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        request = aw.decode_request(frame)
+        reply: aw.AdminReply
+        if self._admin is None:
+            if request.v == 1:
+                reply = aw.AdminRefused(
+                    v=1,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
+            else:
+                reply = aw.AdminRefusedV2(
+                    v=2,
+                    request_id=request.request_id,
+                    verb="brain.refused",
+                    code="CAPABILITY_UNAVAILABLE",
+                )
+        else:
+            reply = self._admin.handle(request)
+        if peer_identity(native) != identity:
+            return True
+        writer.write(aw.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+        return True
 
     @property
     def path(self) -> Path:
@@ -338,42 +392,12 @@ class CoreServer:
             async with asyncio.timeout(REQUEST_TIMEOUT_S):
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
-                request = decode_request(header + await reader.readexactly(size))
+                frame = header + await reader.readexactly(size)
+            if await self._admin_frame(frame, identity, native, writer):
+                return
+            request = decode_request(frame)
             request_id = request.request_id
-            if isinstance(request, HealthRequest):
-                health = self._hub.health()
-                market = MarketHealth(
-                    as_of_mono_ns=health.as_of_mono_ns,
-                    connections=len(health.connections),
-                    parse_errors=health.parse_errors,
-                    unknown_events=health.unknown_events,
-                    dropped=health.feeds.dropped,
-                    conflated=health.feeds.conflated,
-                    rejected=health.feeds.rejected,
-                )
-                await self._send(
-                    writer,
-                    HealthReply(
-                        v=1,
-                        request_id=request_id,
-                        verb="health",
-                        health=self._health(),
-                        market=market,
-                    ),
-                )
-            elif isinstance(request, SnapshotRequest):
-                await self._send(
-                    writer,
-                    SnapshotReply(
-                        v=1,
-                        request_id=request_id,
-                        verb="market.snapshot",
-                        rows=tuple(self._row(s) for s in request.symbols),
-                        global_verdict=self._hub.view.global_verdict(),
-                    ),
-                )
-            else:
-                await self._stream(reader, writer, request)
+            await self._public_request(reader, writer, request)
         except WireError:
             if authorized:
                 await self._refuse(
@@ -390,6 +414,48 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    async def _public_request(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        request: HealthRequest | SnapshotRequest | SubscribeRequest,
+    ) -> None:
+        request_id = request.request_id
+        if isinstance(request, HealthRequest):
+            health = self._hub.health()
+            market = MarketHealth(
+                as_of_mono_ns=health.as_of_mono_ns,
+                connections=len(health.connections),
+                parse_errors=health.parse_errors,
+                unknown_events=health.unknown_events,
+                dropped=health.feeds.dropped,
+                conflated=health.feeds.conflated,
+                rejected=health.feeds.rejected,
+            )
+            await self._send(
+                writer,
+                HealthReply(
+                    v=1,
+                    request_id=request_id,
+                    verb="health",
+                    health=self._health(),
+                    market=market,
+                ),
+            )
+        elif isinstance(request, SnapshotRequest):
+            await self._send(
+                writer,
+                SnapshotReply(
+                    v=1,
+                    request_id=request_id,
+                    verb="market.snapshot",
+                    rows=tuple(self._row(s) for s in request.symbols),
+                    global_verdict=self._hub.view.global_verdict(),
+                ),
+            )
+        else:
+            await self._stream(reader, writer, request)
 
     async def _refuse(
         self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError
@@ -452,3 +518,369 @@ class CoreServer:
                 task.cancel()
             if owned:
                 await asyncio.gather(*owned, return_exceptions=True)
+
+
+BRAIN_PARENT_MODE: Final = 0o710
+BRAIN_FRAMES_PER_SECOND: Final = 10
+BRAIN_NS_PER_SECOND: Final = 1_000_000_000
+
+
+class BrainPeerSocket(PeerSocket, Protocol):
+    @property
+    def family(self) -> int: ...
+    def fileno(self) -> int: ...
+
+
+def _brain_peer(writer: asyncio.StreamWriter) -> tuple[int, int, int, int, int]:
+    raw = cast("BrainPeerSocket | None", writer.get_extra_info("socket"))
+    if raw is None or raw.family != socket.AF_UNIX:
+        raise RuntimeRefusedError("NATIVE_UNIX_PEER_REQUIRED")
+    pid, uid, gid = _PEER.unpack(raw.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size))
+    info = os.fstat(raw.fileno())
+    # PID0 can be a genuine peer outside this PID namespace; native UID is identity.
+    if pid < 0 or uid < 0 or gid < 0 or not stat.S_ISSOCK(info.st_mode):
+        raise RuntimeRefusedError("NATIVE_UNIX_PEER_REQUIRED")
+    return pid, uid, gid, info.st_dev, info.st_ino
+
+
+class _BrainChannel:
+    def __init__(
+        self,
+        server: "BrainServer",
+        writer: asyncio.StreamWriter,
+        stamp: tuple[int, int, int, int, int],
+    ) -> None:
+        self.server, self.writer, self.stamp = server, writer, stamp
+        self.times: deque[int] = deque()
+        self.previous: int | None = None
+        self.lock = asyncio.Lock()
+
+    def current(self) -> None:
+        if (
+            self.server.closing
+            or self.writer.is_closing()
+            or _brain_peer(self.writer) != self.stamp
+        ):
+            raise RuntimeRefusedError("RUNNER_CONNECTION_CHANGED")
+
+    def take(self) -> None:
+        now = self.server.runtime.clock.monotonic_ns()
+        if type(now) is not int or now < 0 or (self.previous is not None and now < self.previous):
+            raise RuntimeRefusedError("BRAIN_CLOCK_REFUSED")
+        self.previous = now
+        while self.times and now - self.times[0] >= BRAIN_NS_PER_SECOND:
+            self.times.popleft()
+        if len(self.times) >= BRAIN_FRAMES_PER_SECOND:
+            raise RuntimeRefusedError("FRAME_RATE_EXCEEDED")
+        self.times.append(now)
+
+    async def write(self, data: bytes) -> None:
+        async with self.lock:
+            self.current()
+            self.take()
+            self.writer.write(data)
+            async with asyncio.timeout(self.server.seconds):
+                await self.writer.drain()
+            self.current()
+
+    async def send(self, frame: bw.LinkFrame) -> None:
+        if type(frame) is not bw.LinkFrame or frame.verb not in bw.LINK_VERBS_TO_RUNNER:
+            raise RuntimeRefusedError("RUNNER_VERB_REFUSED")
+        await self.write(bw.encode_frame(frame))
+
+
+class BrainServer(CoreServer):
+    """Separate B7 listener with native brn identity and exact HELLO acknowledgement.
+
+    Reuses L8 bind/stale-check/close/unlink and its existing0660 socket mode.
+    Narrower ROOT decision: parent0710 and native brainrun group; no world
+    fallback. Production factory separately verifies actual CoreUID/membership.
+    B1 limits each frame before read; the inherited reader watermark is not a
+    frame-size maximum (readexactly supports bodies beyond its watermark).
+    """
+
+    class InstallationOwner(Protocol):
+        @property
+        def runtime(self) -> BrainRuntime: ...
+
+        async def before_attach(self, hello: bw.RunnerHello) -> None: ...
+
+    def __init__(self, runtime: BrainRuntime, *, path: Path, socket_gid: int) -> None:
+        if (
+            type(runtime) is not BrainRuntime
+            or not path.is_absolute()
+            or path.name != "brain.sock"
+            or type(socket_gid) is not int
+            or socket_gid < 0
+        ):
+            raise ValueError("BRAIN_SERVER_OWNER_REQUIRED")
+        self.runtime = runtime
+        self.seconds = runtime.settings.frame_timeout_ms / 1000
+        self._path, self._gid = path, socket_gid
+        self._allowed = frozenset(RUNNER_UID_OF.values())
+        self._server = None
+        self._tasks = set()
+        self._writers = set()
+        self._inode = None
+        self._closing = False
+        self._close_lock = asyncio.Lock()
+        self._peers: set[int] = set()
+        self._installation: BrainServer.InstallationOwner | None = None
+        self._connections: dict[int, tuple[Session, _BrainChannel, asyncio.Task[None]]] = {}
+        self._retirements: set[asyncio.Task[None]] = set()
+        self._cleanups: set[asyncio.Task[None]] = set()
+
+    def bind_installation(self, owner: "BrainServer.InstallationOwner") -> None:
+        if (
+            owner.runtime is not self.runtime
+            or self._installation is not None
+            or self._server is not None
+            or self._tasks
+            or self._writers
+            or self._closing
+        ):
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        self._installation = owner
+
+    def _owned_connection(
+        self, session: Session
+    ) -> tuple[Session, _BrainChannel, asyncio.Task[None]]:
+        record = self._connections.get(session.peer_uid)
+        if (
+            record is None
+            or record[0] is not session
+            or type(session.channel) is not _BrainChannel
+            or record[1] is not session.channel
+            or record[1].server is not self
+            or record[1].writer not in self._writers
+            or record[2] not in self._tasks
+            or record[2].done()
+            or self.runtime._sessions.get(session.provider_id) is not session  # noqa: SLF001 -- Same Core owner; cleanup must not depend on available.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        record[1].current()  # Actual native socket stamp, never a caller UID label.
+        if record[1].stamp[1] != session.peer_uid:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_REFUSED")
+        return record
+
+    def installation_quiescent(
+        self, sessions: tuple[Session, ...], *, owner: "BrainServer.InstallationOwner"
+    ) -> bool:
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        records = tuple(self._owned_connection(session) for session in sessions)
+        return all(not channel.lock.locked() for _session, channel, _task in records)
+
+    async def _retire_connection(
+        self, record: tuple[Session, _BrainChannel, asyncio.Task[None]]
+    ) -> None:
+        session, channel, task = record
+        await _close_writer(channel.writer)
+        try:
+            async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                await asyncio.shield(task)
+        except TimeoutError:
+            channel.writer.transport.abort()
+            task.cancel()
+            try:
+                async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                    await asyncio.shield(task)
+            except TimeoutError:
+                raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED") from None
+            except asyncio.CancelledError:
+                if not task.done():
+                    raise
+        except asyncio.CancelledError:
+            if not task.done():
+                raise
+        if (
+            not task.done()
+            or self._connections.get(session.peer_uid) is record
+            or channel.writer in self._writers
+            or self.runtime._sessions.get(session.provider_id) is session  # noqa: SLF001 -- Exact old session identity only.
+        ):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
+
+    async def retire_installation_sessions(
+        self, sessions: tuple[Session, ...], *, owner: "BrainServer.InstallationOwner"
+    ) -> None:
+        if self._installation is None or owner is not self._installation:
+            raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
+        # Validate every target before closing any writer, including foreign/stale refs.
+        records = tuple(self._owned_connection(session) for session in sessions)
+        if any(channel.lock.locked() for _session, channel, _task in records):
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_BUSY")
+        if not records:
+            return
+
+        async def retire() -> None:
+            results = await asyncio.gather(
+                *(self._retire_connection(record) for record in records), return_exceptions=True
+            )
+            failures = [result for result in results if isinstance(result, BaseException)]
+            if failures:
+                raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED") from failures[0]
+
+        task = asyncio.create_task(retire())
+        self._retirements.add(task)
+        cancelled = False
+        try:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    cancelled = True
+            task.result()
+        finally:
+            if task.done():
+                self._retirements.discard(task)
+        if cancelled:
+            raise asyncio.CancelledError
+
+    async def close(self) -> None:
+        if self._retirements:
+            await asyncio.gather(*tuple(self._retirements), return_exceptions=True)
+        await super().close()
+        if self._cleanups:
+            await asyncio.gather(*tuple(self._cleanups), return_exceptions=True)
+        if self._connections:
+            raise RuntimeRefusedError("BRAIN_SESSION_RETIREMENT_UNCONFIRMED")
+
+    @property
+    def closing(self) -> bool:
+        return self._closing
+
+    def _parent(self) -> None:
+        super()._parent()
+        info = self._path.parent.lstat()
+        if info.st_gid != self._gid or stat.S_IMODE(info.st_mode) != BRAIN_PARENT_MODE:
+            raise ValueError("native brainrun parent0710 required")
+
+    async def _hello_frame(self, reader: asyncio.StreamReader) -> bytes:
+        async with asyncio.timeout(self.seconds):
+            header = await reader.readexactly(bw.FRAME_HEADER_BYTES)
+            size = bw.frame_length(header)
+            return header + await reader.readexactly(size)
+
+    async def _next_frame(self, reader: asyncio.StreamReader) -> bytes | None:
+        try:
+            first = await reader.read(1)
+        except ConnectionResetError:
+            # Linux resets the reader when a peer closes with Core frames unread.
+            first = b""
+        if not first:
+            # The runner left between whole frames: a detach, not a refused frame.
+            return None
+        # Start one whole-frame deadline with the first byte, never reset at body.
+        async with asyncio.timeout(self.seconds):
+            header = first + await reader.readexactly(bw.FRAME_HEADER_BYTES - 1)
+            size = bw.frame_length(header)
+            return header + await reader.readexactly(size)
+
+    def _application(self, session: Session, body: object) -> None:
+        if type(body) is bw.BrainCallResult:
+            self.runtime.receive(session, body)
+        elif type(body) is bw.AccountStatusReportV1:
+            self.runtime.account_status(session, body)
+        elif type(body) is bw.ProviderStatusReport:
+            self.runtime.status(session, body)
+        elif type(body) is bw.SignInEvent:
+            self.runtime.signin_event(session, body)
+        else:
+            # install.event stays refused until the B10 release owner exists.
+            raise RuntimeRefusedError("APPLICATION_CAPABILITY_UNAVAILABLE")
+
+    async def _admit_hello(
+        self, uid: int, hello: bw.RunnerHello, channel: _BrainChannel
+    ) -> Session:
+        if self._installation is not None:
+            async with asyncio.timeout(self.seconds):
+                await self._installation.before_attach(hello)
+            channel.current()
+        task = asyncio.current_task()
+        if task is None or task not in self._tasks or channel.writer not in self._writers:
+            raise RuntimeRefusedError("BRAIN_SESSION_OWNER_REQUIRED")
+        session = self.runtime.attach(uid, hello, channel)
+        self._connections[uid] = session, channel, task
+        return session
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        session: Session | None = None
+        uid: int | None = None
+        claimed = False
+        try:
+            stamp = _brain_peer(writer)
+            uid = stamp[1]
+            if uid not in self._allowed or uid in self._peers:
+                self.runtime.security(SecurityEventKind.PEER_REFUSED, uid=uid)
+                return
+            self._peers.add(uid)
+            claimed = True  # Claim before reading HELLO; a second socket cannot queue here.
+            channel = _BrainChannel(self, writer, stamp)
+            first = await self._hello_frame(reader)
+            channel.current()
+            channel.take()
+            hello = bw.decode_frame(first, accept=frozenset({bw.LinkVerb.HELLO}))
+            if type(hello.body) is not bw.RunnerHello or bw.encode_frame(hello) != first:
+                raise RuntimeRefusedError("HELLO_REFUSED")
+            session = await self._admit_hello(uid, hello.body, channel)
+            await channel.write(first)
+            while not self._closing and (raw := await self._next_frame(reader)) is not None:
+                channel.current()
+                channel.take()
+                frame = bw.decode_frame(raw, accept=bw.LINK_VERBS_TO_CORE - {bw.LinkVerb.HELLO})
+                if (
+                    bw.encode_frame(frame) != raw
+                    or getattr(frame.body, "provider_id", None) is not session.provider_id
+                ):
+                    raise RuntimeRefusedError("APPLICATION_BINDING_REFUSED")
+                self._application(session, frame.body)
+        except (
+            ValueError,
+            RuntimeError,
+            OSError,
+            TimeoutError,
+            struct.error,
+            asyncio.IncompleteReadError,
+        ) as error:
+            if uid is not None and not (
+                isinstance(error, RuntimeRefusedError) and error.code == "INSTALLATION_UNAVAILABLE"
+            ):
+                with suppress(ValueError, RuntimeError):
+                    self.runtime.security(SecurityEventKind.FRAME_REFUSED, uid=uid)
+        finally:
+            await self._finish_session(writer, session, uid, claimed=claimed)
+
+    async def _finish_session(
+        self,
+        writer: asyncio.StreamWriter,
+        session: Session | None,
+        uid: int | None,
+        *,
+        claimed: bool,
+    ) -> None:
+        # Keep the UID/session owned until the actual close/abort has completed.
+        # Repeated cancellation cannot turn a still-running cleanup into release.
+        cleanup = asyncio.create_task(_close_writer(writer))
+        self._cleanups.add(cleanup)
+        cancelled = False
+        try:
+            while not cleanup.done():
+                try:
+                    await asyncio.shield(cleanup)
+                except asyncio.CancelledError:
+                    cancelled = True
+            cleanup.result()
+            if session is not None:
+                self.runtime.detach(session)
+            if claimed and uid is not None:
+                record = self._connections.get(uid)
+                if record is not None and record[0] is session and record[1].writer is writer:
+                    del self._connections[uid]
+                self._peers.discard(uid)
+            self._writers.discard(writer)
+        finally:
+            if cleanup.done():
+                self._cleanups.discard(cleanup)
+        if cancelled:
+            raise asyncio.CancelledError

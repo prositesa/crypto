@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation tests/unit/deploy/test_brain_version_cold_start.py::test_no_observation_or_consumer_before_owned_helper_ready tests/unit/deploy/test_brain_image.py::test_attestd_start_preserves_root_listener_and_never_takes_vault_pipe
+...                                                                      [100%]
+3 passed in 1.03s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T03:49:01.855017+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85400, "steps": {"snapshot": {"exit": 0, "seconds": 21.3, "tail": "{\"files\": 2028, \"directories\": 176, \"skipped\": 0}", "files": 2028, "directories": 176, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 3}, "deselected": 0, "failures": [], "skips": {}}}}}

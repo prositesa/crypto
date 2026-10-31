@@ -179,15 +179,26 @@ def _okx_args(segment: str | None = None) -> list[dict[str, str]]:
     return [dict(channel) for channel in channels]
 
 
-def bybit_auth(key: VenueKey, *, expires_ms: int) -> str:
+def _bybit_auth(key: VenueKey, *, expires_ms: int) -> tuple[str, tuple[str, ...]]:
     api_key, expires, signature = wsauth.bybit(key, expires_ms=expires_ms)
-    return _dump({"op": "auth", "args": [api_key, int(expires), signature]})
+    frame = _dump({"op": "auth", "args": [api_key, int(expires), signature]})
+    return frame, tuple(value for value in (api_key, signature) if value)
+
+
+def bybit_auth(key: VenueKey, *, expires_ms: int) -> str:
+    return _bybit_auth(key, expires_ms=expires_ms)[0]
+
+
+def _okx_login(key: HmacSigningKey, *, timestamp_s: int) -> tuple[str, tuple[str, ...]]:
+    api_key, passphrase, stamp, signature = wsauth.okx(key, timestamp_s=timestamp_s)
+    fields = {"apiKey": api_key, "passphrase": passphrase, "timestamp": stamp, "sign": signature}
+    return _dump({"op": "login", "args": [fields]}), tuple(
+        value for value in (api_key, passphrase, signature) if value
+    )
 
 
 def okx_login(key: HmacSigningKey, *, timestamp_s: int) -> str:
-    api_key, passphrase, stamp, signature = wsauth.okx(key, timestamp_s=timestamp_s)
-    fields = {"apiKey": api_key, "passphrase": passphrase, "timestamp": stamp, "sign": signature}
-    return _dump({"op": "login", "args": [fields]})
+    return _okx_login(key, timestamp_s=timestamp_s)[0]
 
 
 def kraken_challenge(key: HmacSigningKey) -> str:
@@ -628,11 +639,43 @@ class PrivateSession:
             self._live()
             self._relay_until(session, stop, listen, secrets)
 
+    @staticmethod
+    def _has_secret(text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> bool:
+        """Check original bytes and decoded strings, including duplicate JSON fields.
+
+        Only session authentication values are held here, never signing keys. Keeping
+        object pairs preserves even an overwritten value that a downstream parser may
+        interpret differently. Malformed private data cannot prove it is secret-free.
+        """
+
+        def found(value: str) -> bool:
+            return (listen is not None and listen.found_in(value)) or any(
+                secret in value for secret in secrets
+            )
+
+        if found(text):
+            return True
+        if listen is None and not secrets:
+            return False
+        try:
+            value: object = json.loads(text, object_pairs_hook=list, parse_constant=_refuse)
+        except (ValueError, RecursionError):
+            return True
+        pending = [value]
+        while pending:
+            item = pending.pop()
+            if isinstance(item, str):
+                if found(item):
+                    return True
+            elif isinstance(item, (list, tuple)):
+                pending.extend(item)
+        return False
+
     def _inbound(self, text: str, listen: ListenKey | None, secrets: tuple[str, ...]) -> None:
         venue = self._spec.venue
         if not relayable(venue, text):
             return
-        if (listen is not None and listen.found_in(text)) or any(s in text for s in secrets):
+        if self._has_secret(text, listen, secrets):
             self._relay.gap(venue)  # withheld: a secret of this session never reaches core
             return
         self._relay.publish(venue, text)
@@ -736,17 +779,19 @@ class PrivateSession:
         """Log on; returns the session's secrets an inbound frame may echo (never relayed)."""
         venue = self._spec.venue
         if venue is Venue.BYBIT:
-            self._send(session, bybit_auth(key, expires_ms=self._stamp_ms() + AUTH_EXPIRY_MS))
+            frame, secrets = _bybit_auth(key, expires_ms=self._stamp_ms() + AUTH_EXPIRY_MS)
+            self._send(session, frame)
             self._await(session, lambda doc: doc.get("op") == "auth" and doc.get("success") is True)
-            return ()
+            return secrets
         if venue is Venue.BINANCE:
             return ()  # the listenKey in the path is the authentication; nothing is sent
         if type(key) is not HmacSigningKey:
             raise SessionError("key refused")
         if venue is Venue.OKX:
-            self._send(session, okx_login(key, timestamp_s=self._stamp_ms() // _MS_PER_S))
+            frame, secrets = _okx_login(key, timestamp_s=self._stamp_ms() // _MS_PER_S)
+            self._send(session, frame)
             self._await(session, lambda doc: doc.get("event") == "login" and doc.get("code") == "0")
-            return ()
+            return secrets
         self._send(session, kraken_challenge(key))
         answer = self._await(
             session,

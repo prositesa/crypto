@@ -212,6 +212,7 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
     ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+    ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
     ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
@@ -569,7 +570,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 60
+    assert len(PHASE_5_GRANTS) == 62
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -651,6 +652,7 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/adapters/sim/exchange.py", "SCOPE-TRADE", "defines submit_order"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "identifier LISTENKEY_EXPIRE"),
         ("src/trader/adapters/sim/scripts.py", "SCOPE-STREAM", "literal 'LISTENKEY_EXPIRE'"),
+        ("src/trader/admin/api/api.py", "SCOPE-LATER", "class AdminApi"),
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/bus/outbox.py", "SCOPE-LATER", "class Bus"),
         ("src/trader/bus/timers.py", "SCOPE-LATER", "class Timers"),
@@ -2020,7 +2022,7 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
 
 def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
-    assert len(grants) == 9
+    assert len(grants) == 10
     for name, owned in (
         ("SimExchange", "src/trader/adapters/sim/exchange.py"),
         ("Bus", "src/trader/bus/outbox.py"),
@@ -2031,6 +2033,7 @@ def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> N
         ("Audit", "src/trader/admin/audit/audit.py"),
         ("EmergencyJournal", "src/trader/execution/ejournal.py"),
         ("Recon", "src/trader/recon/recon.py"),
+        ("AdminApi", "src/trader/admin/api/api.py"),
     ):
         fixture = ast.parse(f"class {name}: pass")
         own = scan_scope_law(fixture, owned)
@@ -2386,7 +2389,13 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
 
 
 def test_e7_unix_grant_is_exact_live_and_context_bounded() -> None:
-    grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET")
+    network = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET")
+    assert {(item.path, item.detail) for item in network} == {
+        ("src/trader/adapters/base/sbox_client.py", "imports socket"),
+        ("src/trader/adapters/base/sbox_client.py", "calls open_unix_connection"),
+        ("src/trader/admin/ctl/core.py", "calls open_unix_connection"),  # E17 ctl core client
+    }
+    grants = tuple(item for item in network if item.path.endswith("/sbox_client.py"))
     assert len(grants) == 2
     grant = next(item for item in grants if item.detail == "imports socket")
     assert {(item.path, item.rule, item.detail) for item in grants} == {

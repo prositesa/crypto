@@ -1,0 +1,94 @@
+{
+  "head": "5606eee9513bbfcc5f0b6ffc2b0278871432cb67",
+  "archive_sha256": "d62480ced781c294db933a43a4dcdd90012f5d5e96bff2dd470d644a1d85c0c4",
+  "file_count": 2025,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P5-RISK-HISTORY-REMEDY-AFFECTED",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/ctl/test_risk_history_scheduling.py",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-remedy1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-RISK-HISTORY-REMEDY-AFFECTED",
+    "--",
+    "tests/unit/ctl/test_risk_history_scheduling.py",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+    "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 129.19716900005005,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P5-RISK-HISTORY-REMEDY-AFFECTED",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T23:10:10.942588+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 169776,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 22.0,
+        "tail": "{\"files\": 2025, \"directories\": 183, \"skipped\": 0}",
+        "files": 2025,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 99.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 53
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "136d211b4583ed8963d49dc427a57271ee59a1f38806fc0b74e07151edc7a834"
+}

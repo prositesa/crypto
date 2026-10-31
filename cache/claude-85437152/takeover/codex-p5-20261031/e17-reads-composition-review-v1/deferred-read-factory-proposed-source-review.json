@@ -1,0 +1,103 @@
+{
+  "format": "e17-deferred-read-factory-source-review-v1",
+  "at_utc": "2026-10-31T23:22:49.807454+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_BOUNDED_PROPOSED_DEFERRED_READ_FACTORY_SOURCE_CONDITIONAL_EXACT_DEPENDENCIES",
+  "READY_sha256": "085cc911571b6fcae56f5a0805de032169826fd108c4956809ea69ef3ac8fe8a",
+  "source_pins": {
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "tests/unit/service/test_admin_composition.py": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d"
+  },
+  "reuse": "All three production byte hashes equal the retained fullE17 independent source review pins; reused that review and reassessed exact current dependency contracts/lifecycle/new controls. No prior629/612/native13e49 acceptance inherited.",
+  "source_assessment": [
+    {
+      "path": "src/trader/store/runtime.py",
+      "lines": "73-79",
+      "judgment": "Additive getter under existing lock obtains only the actual opened nonclosed _core owner, makes bounded owner.call no-op using original registered journal wait/Store guards, and returns same owner. No extra writer/DB/thread/policy or authority minted."
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "lines": "20-65",
+      "judgment": "Exact ExecutionStoreRuntime only; compose after open_writer with same core_writer/clock/wait for StoreAdminReads and real StoreControlAudit. Fixed desk/resumer/limits/recon/run_id=None; optional API dependency must refuse unavailable effects, no fake engine/live/run/approval/authority. CoreServer gets unchanged explicit endpoint/gid/allowed-uids parameters."
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "lines": "192-203;365-439",
+      "judgment": "production_ports creates one unopened runtime and retains same instance in deferred factory. Existing run_service opens it before factory, then registers server.close before start; AsyncExitStack order closes server before market runtime/Store/vault on normal/start/cancel. Actual CoreServer constructor only validates/stores inputs; no unowned constructor endpoint. Existing injected ServerFactory default unchanged."
+    }
+  ],
+  "findings": [],
+  "dependency_contracts": {
+    "orders_repo": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\files\\src\\trader\\store\\repos\\admin.py",
+      "sha256": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+      "not_claimed_main_accepted": true
+    },
+    "orders_reads": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-orders-size-slice-v1\\files\\src\\trader\\sys\\service\\admin_reads.py",
+      "sha256": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+      "not_claimed_main_accepted": true
+    },
+    "optional_API": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-unavailable-effects-slice-v1\\files\\api.after.py",
+      "sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "not_claimed_main_accepted": true
+    }
+  },
+  "conditional_adoption": "Orders repo3323/reads6ef7 and API0c926 are explicit separate pending-main dependencies; exact adoption/input/architecture/native proof required before operational composed acceptance. Later fillsb7ed constructor remains structurally compatible but changed dependency behavior must be qualified as actual integrated inputs.",
+  "static_extent": "Exact4 proposal type-view files and3 declared pending dependency bytes verified; Ruff/format/strict mypy are scoped to this declared snapshot, not actual main/native accepted composition. Initial stops preserved.",
+  "new_test_review": {
+    "functions": 6,
+    "literal_cases": 9,
+    "test_pin": "ca3b3288d9c84e17fba24e9aa2093856a7fa5636350797aac7b1b29f8c6bd27d",
+    "meaningful": "Real Store/WriterThread/core.db journal/Audit and no-second-owner, unopened/closed refusal, real Unix endpoint lifecycle, actual same production_ports factory, constructor/start/cancel/normal cleanup and reopening after owner release, no-effect unavailable. Real pipeline lifecycle uses explicit DATA CoreServer seam for fault injection.",
+    "limits": "DirectUID1002, group lookup, fake market hub and lifecycle server replacement are DATA; no actualSO_PEERCRED1001/1002/production vault/default-service/engine/Root proof. Native new9 unrun at review.",
+    "reserved_request_absent": true,
+    "old_tests_and_assertions_preserved": true
+  },
+  "SIZE": {
+    "CORE_code_test_lines": 368,
+    "headroom_to400": 32,
+    "final_actual_coordination_numstat_and_classifier": "OPEN",
+    "no_old_assertion_cuts_or_commit_count_waiver": true
+  },
+  "required_checks": {
+    "new": [
+      "tests/unit/service/test_admin_composition.py::test_core_writer_getter_returns_only_the_same_open_native_owner",
+      "tests/unit/service/test_admin_composition.py::test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store",
+      "tests/unit/service/test_admin_composition.py::test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner",
+      "tests/unit/service/test_admin_composition.py::test_production_ports_bind_same_unopened_runtime_to_deferred_factory",
+      "tests/unit/service/test_admin_composition.py::test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path",
+      "tests/unit/service/test_admin_composition.py::test_uncomposed_live_stop_is_unavailable_before_audit"
+    ],
+    "case_counts": {
+      "test_core_writer_getter_returns_only_the_same_open_native_owner": 1,
+      "test_factory_is_deferred_and_actual_server_owns_endpoint_without_closing_store": 1,
+      "test_composed_api_uses_real_rows_reads_and_audit_on_that_single_owner": 1,
+      "test_production_ports_bind_same_unopened_runtime_to_deferred_factory": 1,
+      "test_real_service_lifetime_closes_composed_server_before_same_store_on_every_path": 4,
+      "test_uncomposed_live_stop_is_unavailable_before_audit": 1
+    },
+    "new_functions": 6,
+    "new_cases": 9,
+    "genuinely_affected_old_direct_production_factory": [
+      "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+      "tests/unit/service/test_execution_store.py::test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget"
+    ],
+    "unchanged_early_refusal": "test_missing_or_unchecked_configuration_is_refused_before_external_owners reaches unchanged _journal_timeout_ms before new store/factory; no automatic replay requested.",
+    "other_injected_service_defaults": "ServerFactory interface and ServicePorts default CoreServer unchanged; copied four-phase new lifetime case explicitly covers composed factory.",
+    "native_UNRUN": true
+  },
+  "effective_scope": {
+    "P5": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+    "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "refs": "P5E17 1682-1711 actual service composition/read API; AM5 2282-2289 ownership preserved; SI925/955/958 CORE/finalSIZE/manual classifier and actual gates not waived."
+  },
+  "implementation_vs_acceptance": "Read-only deferred factory and production_ports caller ARE present in proposed code; actual native service/peer/vault/target proof and missing effect/engine/risk/recon producers remain distinct debt.",
+  "merge_ready": false,
+  "wholeE17_Phase5_Phase6": "OPEN",
+  "reviewer_native_source_Git_docs_actions": false
+}

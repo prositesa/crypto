@@ -1,0 +1,207 @@
+{
+  "format": "e17-fills-only-proposed-source-review-v1",
+  "at_utc": "2026-10-31T23:22:49.807454+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_batch": true,
+  "status": "CLOSED0_BOUNDED_PROPOSED_LIVE_FILLS_READ_SOURCE_NATIVE_UNRUN",
+  "READY_sha256": "9318dd887a1945320a2aa0a8d5c455410507568e8ae938936bac2e6d2f68c637",
+  "source_pins": {
+    "src/trader/store/repos/admin.py": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+    "src/trader/sys/service/admin_reads.py": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+    "tests/unit/service/test_admin_fills.py": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600"
+  },
+  "base_contract_pins": {
+    "src/trader/store/repos/admin.py": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/sys/service/admin_reads.py": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/recon/test_compare.py": "ea30568209dbc92a2fd9c4ee45891fc20677dfb9361c34ddb91e5fe944963d9a",
+    "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5"
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/store/repos/admin.py",
+      "lines": "74-101",
+      "judgment": "Only actual core.db single writer under same constructor/settings guards; exact LIVE enum/nativeint1..MAX_ROWS. Audit verify_new before bound SELECT with complete descending eventtime/composite key order; native load_row verification and same book fence; no new connection/write/paper route. sqlite3 errors translated only inside Store to closed AdminReadError, no SQL text leakage."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "lines": "75-93;103-142",
+      "judgment": "Only existing FillsListRequestLIVE enters new branch after strict request roundtrip. Projection enumerates safe tokens/enums/canonical decimals/optional unknown money and timestamps; internal trade_ref/auth/audit payload not projected. Existing timeout/cancellation/failure/final complete frame cap retained, no truncation or invented venue freshness. UTCasof is local read time."
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "lines": "53-72;112-116",
+      "judgment": "Existing _order/_text/_row/constructor and repository.orders whole function AST independently exact; new orders branch retains exact prior operations. _fill AST independently exact retained fullE17 projection. Old12 meaningful read callers still need current changed-dispatch qualification; previous old17/763 not fresh inherited passes."
+    }
+  ],
+  "findings": [],
+  "new_test_review": {
+    "functions": 8,
+    "literal_cases": 16,
+    "meaningful": "Actual Portfolio/Repository/materialized FillRows and Store Audit, complete tie key ordering, internal-ref exclusion/unknown money, tamper/SQL/unsafe refusal, strict bounds/copied request, other-book refusal, other verbs/closed owner, queued timeout/cancel and full500-row frame cap without write. Corruption intentionally removes append-only trigger only in owned DATA setup.",
+    "limits": "Venue records/Clock/direct service calls DATA. No actual peer/Root/provider/account/factory/PAPER authority or venue freshness proof. No native result yet at review.",
+    "reserved_request_absent": true,
+    "old_asserts_params_fixtures_preserved": true
+  },
+  "native_required_scope": {
+    "new": {
+      "cases": 16,
+      "functions": 8,
+      "meaning": "Actual Store FillRows/audit materialization; venue facts/Clock are labelled DATA. Full native peer/Root/provider/auth/account/factory/PAPER authority remains unproved. Actual corruption DATA explicitly removes append-only trigger; product never does.",
+      "selectors": [
+        {
+          "cases": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_admin_fills.py::test_fills_order_by_event_and_full_native_key_without_write"
+        },
+        {
+          "cases": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_admin_fills.py::test_safe_projection_excludes_internal_reference_and_keeps_unknown_money"
+        },
+        {
+          "cases": 3,
+          "parameters": [
+            {
+              "names": [
+                "fault"
+              ],
+              "source_literal_values": [
+                "'tamper'",
+                "'sql'",
+                "'unsafe'"
+              ]
+            }
+          ],
+          "selector": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write"
+        },
+        {
+          "cases": 5,
+          "parameters": [
+            {
+              "names": [
+                "bad"
+              ],
+              "source_literal_values": [
+                "True",
+                "0",
+                "-1",
+                "501",
+                "'1'"
+              ]
+            }
+          ],
+          "selector": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused"
+        },
+        {
+          "cases": 3,
+          "parameters": [
+            {
+              "names": [
+                "book"
+              ],
+              "source_literal_values": [
+                "RiskBook.BACKTEST",
+                "RiskBook.SIMULATION",
+                "RiskBook.PAPER"
+              ]
+            }
+          ],
+          "selector": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store"
+        },
+        {
+          "cases": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+        },
+        {
+          "cases": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect"
+        },
+        {
+          "cases": 1,
+          "parameters": [],
+          "selector": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+        }
+      ]
+    },
+    "old_affected": {
+      "basis": "Six actual read callers traverse modified shared dispatch, preserving order, SQL/corruption, strict bound, unsupported/closed, timeout/cancel and frame cap. Two pure constructor tests/5cases unchanged by AST, not replay requested.",
+      "cases": 12,
+      "functions": 6,
+      "selectors": [
+        {
+          "AST_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8",
+          "cases": 1,
+          "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write"
+        },
+        {
+          "AST_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f",
+          "cases": 1,
+          "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes"
+        },
+        {
+          "AST_sha256": "b57a7915ae2b33526038c16825650fc3bbb941310bbc0cbf5b26f7a64355ba76",
+          "cases": 3,
+          "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write"
+        },
+        {
+          "AST_sha256": "2162ddf446d5f90312e9a3755452ee0c1704c1ead5b7de75066c071028ed63a6",
+          "cases": 5,
+          "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused"
+        },
+        {
+          "AST_sha256": "98da79dad9b561fdeaa43e4ad449de423e89059590ecccfbb4b1cdc959a32c7b",
+          "cases": 1,
+          "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books"
+        },
+        {
+          "AST_sha256": "bf2d8e07d5b668efacdf3246f1f94c89dc78828693477288a2a14605888b07ae",
+          "cases": 1,
+          "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+        }
+      ]
+    },
+    "architecture": "Actual Store/service/module import and frozen contract inputs after source adoption; parent owns exact qualification."
+  },
+  "dependency_contracts": "Exact orders9734 repo3323/reads6ef7 baseline; optional API exportsReadResult unchanged. Separate factory source lease edits different runtime/app paths; it must consume actual adopted read dependency and qualify integrated inputs. No source ownership overlap or hidden combined goalless bundle.",
+  "SIZE": {
+    "CORE_code_test_lines": 330,
+    "source_changed": 81,
+    "test_new": 249,
+    "headroom_to400": 70,
+    "final_actual_coordination_numstat_classifier_manualflags": "OPEN",
+    "no_assertion_or_gate_waiver": true
+  },
+  "effective_scope": {
+    "applies": [
+      "P5 E17 1682-1711; bounded read projection only, no full E17 acceptance",
+      "P5 AMENDMENT5 2121-2129/2282-2289, no Core exchange-write or SAFEBOX boundary expansion",
+      "SI SIZE955 CORE400 final actual bundle; this is a genuine fills-only functional split"
+    ],
+    "memory": "Reuse existing E17 scope and owner evidence from e17-unavailable-effects-slice-v1 READY9f77; canonical MEMORY owner line15 transfers stoppedClaude P5 toROOT, disjoint5/6 parallel; no new mapping agents/memory/source copies.",
+    "plans": {
+      ".cache/p5-design/PLAN.md": "a370c67987028d9a8b2e08a17c580e2bc5d9d95d45710ef2bfa88b895616f85d",
+      ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe"
+    }
+  },
+  "statics": "Scoped Ruff/format/strict mypy4 shadow exact proposed repo/service +newfills/unchangedorders test; declared source-only snapshot, no main/native acceptance. Initial stops preserved.",
+  "remaining": [
+    "Parent CAS/adopt/freeze precise3 files; first new16+actually affected old12 and appropriate global architecture.",
+    "Native ARM/container and authoritative fullgate; actual source/dependency/manualSIZE/classifier/integrated review/verified merge.",
+    "Whole E17 producers/control engines/service/nativepeer/Root/target and wholePhase5/6 remain OPEN."
+  ],
+  "merge_ready": false,
+  "phase5_closed": false,
+  "P6_judgement": "UNCHANGED",
+  "reviewer_native_source_Git_docs_actions": false
+}

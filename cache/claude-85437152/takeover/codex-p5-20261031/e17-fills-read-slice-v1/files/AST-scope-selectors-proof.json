@@ -1,0 +1,170 @@
+{
+  "Ruff_format_UTF8_LF_AST_reserved_request": true,
+  "all_old_repo_functions_andReadSnapshot_API_exact": true,
+  "all_old_service_helpers_andctor_exact": true,
+  "mypy_strict_scoped_four_files_success_log": "mypy-final.log",
+  "native_and_pytest_executed": false,
+  "new_case_count": 16,
+  "new_fill_projection_AST_exact_retained": true,
+  "new_fills_LIVE_limit_owner_audit_guards_exact_existing_orders": true,
+  "new_fills_query_materializer_SQL_AST_exact_retained_after_only_named_snapshot_andexisting_owner_guard_adaptation": true,
+  "new_function_count": 8,
+  "new_selectors": [
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fills_order_by_event_and_full_native_key_without_write"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_safe_projection_excludes_internal_reference_and_keeps_unknown_money"
+    },
+    {
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "fault"
+          ],
+          "source_literal_values": [
+            "'tamper'",
+            "'sql'",
+            "'unsafe'"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_corrupt_or_unsafe_actual_fill_refuses_without_further_write"
+    },
+    {
+      "cases": 5,
+      "parameters": [
+        {
+          "names": [
+            "bad"
+          ],
+          "source_literal_values": [
+            "True",
+            "0",
+            "-1",
+            "501",
+            "'1'"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_bounds_and_unsafe_copied_request_are_refused"
+    },
+    {
+      "cases": 3,
+      "parameters": [
+        {
+          "names": [
+            "book"
+          ],
+          "source_literal_values": [
+            "RiskBook.BACKTEST",
+            "RiskBook.SIMULATION",
+            "RiskBook.PAPER"
+          ]
+        }
+      ],
+      "selector": "tests/unit/service/test_admin_fills.py::test_other_book_is_not_redirected_to_core_or_paper_store"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_other_read_producers_and_closed_owner_stay_unavailable"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_fill_timeout_and_cancellation_leave_single_writer_read_without_effect"
+    },
+    {
+      "cases": 1,
+      "parameters": [],
+      "selector": "tests/unit/service/test_admin_fills.py::test_full_frame_cap_refuses_real_large_safe_fills_without_truncation"
+    }
+  ],
+  "old_concretely_affected_cases": 12,
+  "old_concretely_affected_orders_selectors": [
+    {
+      "AST_sha256": "1744f12dca6f5ed6336c051ed41cd5f7d67c9d5a1e3acc3f336acf1fcf58dcc8",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_orders_are_verified_bounded_stably_ordered_and_never_write"
+    },
+    {
+      "AST_sha256": "24ab987d6715bc5e73de53b8a4c07e3898f21c3a890d17fd8603e14f0da1875f",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_read_wait_budget_and_cancellation_do_not_turn_late_reads_into_writes"
+    },
+    {
+      "AST_sha256": "b57a7915ae2b33526038c16825650fc3bbb941310bbc0cbf5b26f7a64355ba76",
+      "cases": 3,
+      "selector": "tests/unit/service/test_admin_reads.py::test_real_materialized_or_sql_failure_is_unavailable_without_write"
+    },
+    {
+      "AST_sha256": "2162ddf446d5f90312e9a3755452ee0c1704c1ead5b7de75066c071028ed63a6",
+      "cases": 5,
+      "selector": "tests/unit/service/test_admin_reads.py::test_bounds_and_unsafe_request_are_refused"
+    },
+    {
+      "AST_sha256": "98da79dad9b561fdeaa43e4ad449de423e89059590ecccfbb4b1cdc959a32c7b",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_uncomposed_and_closed_owner_never_claim_other_books"
+    },
+    {
+      "AST_sha256": "bf2d8e07d5b668efacdf3246f1f94c89dc78828693477288a2a14605888b07ae",
+      "cases": 1,
+      "selector": "tests/unit/service/test_admin_reads.py::test_full_frame_cap_refuses_actual_large_safe_order_rows"
+    }
+  ],
+  "old_response_cap_timeout_exception_body_exact": true,
+  "old_unchanged_ctor_test_functions_not_requested": [
+    "test_wrong_database_owner_is_refused_not_silently_queried",
+    "test_wait_requires_explicit_native_positive_bound"
+  ],
+  "readonly_inputs_before_after_held": {
+    "src/trader/store/repos/admin.py": "3323adc690857cda414f7ffc736412b05b89d6771ebd270a773ac7c7fa91c718",
+    "src/trader/store/repos/base.py": "93154fd8cfb64054eba5b0eadcbb0ef045d3ee9b7bf6a075976dcee32cfcd6df",
+    "src/trader/store/repos/models.py": "42d14e30ca8367285d62e76d61a4dde08c5039a4543496d1fc00800aa7b39b1d",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/sys/service/admin_reads.py": "6ef7ed6a46f7d8cc06aeedf730d6f4bb527ace7a4edcbdc3188048ef95b0a097",
+    "src/trader_domain/admin_wire.py": "a5a0725af3b44477582df70ce4d89619dee6288c72af5691c5be505d0586a542",
+    "src/trader_domain/health_wire.py": "dcad0f90306ff1974e58a05b5b514016c6582c9d496f08628d94f7574a2a9eda",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/recon/test_compare.py": "ea30568209dbc92a2fd9c4ee45891fc20677dfb9361c34ddb91e5fe944963d9a",
+    "tests/unit/service/test_admin_reads.py": "ac9e3d84eb22e18f5a0edd82ac8f71b375a35be2c3e6fdd16ad178cbeacbb341",
+    "tests/unit/store/conftest.py": "547a26b6ec581ed62a49c49958902854a7cad622a6c8d782a8ff94298b70acd2",
+    "tests/unit/store/e4_support.py": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5"
+  },
+  "source": {
+    "src/trader/store/repos/admin.py": {
+      "added_lines": 37,
+      "bytes": 3978,
+      "cache": "repo.after.py",
+      "removed_lines": 2,
+      "sha256": "89a33651c397d4db555a781ebfca757c467d8bd297c3f21a04eac0b9c70b7da5",
+      "total_changed_lines": 39
+    },
+    "src/trader/sys/service/admin_reads.py": {
+      "added_lines": 37,
+      "bytes": 5116,
+      "cache": "service.after.py",
+      "removed_lines": 5,
+      "sha256": "b7edcc3e467ee8f5f0737533c38ba39f2d5b0bf2134ffb917747ff6eab3ab90b",
+      "total_changed_lines": 42
+    },
+    "tests/unit/service/test_admin_fills.py": {
+      "added_lines": 249,
+      "bytes": 9526,
+      "cache": "test_admin_fills.py",
+      "removed_lines": 0,
+      "sha256": "f25a4c84e857056d2ec85ca9e58b568d58b2f3483d8f3cf7be5e4a5a65b7a600",
+      "total_changed_lines": 249
+    }
+  },
+  "total_changed_lines_before_coordination": 330,
+  "whole_old_repo_AST_exact_after_only_docstring_FillRow_import_FillSnapshot_andfills_method_removal": true,
+  "whole_old_service_AST_exact_after_only_docstring_imports_fill_projection_twoverb_guard_andread_branch_unwrap": true
+}

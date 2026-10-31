@@ -1,0 +1,92 @@
+{
+  "format": "risk-history-native53-ARM35-bounded-closure-v1",
+  "at_utc": "2026-10-31T23:20:37.364109+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_batch": true,
+  "status": "CLOSED0_BOUNDED_SOURCE_SCHEDULING_AND_NATIVE_ORIGINAL_COLD_RECOVERY_ON5606",
+  "source_review_receipt_sha256": "4e7afc63f6132477a7543b8fa6dbb1b4c2048167d2dfb0ab2822d9843b1d7cfc",
+  "source_pin": "e7cec4028c65bb0f07167753c594b46962da760e6833d930a8bd87ddc16f7d91",
+  "test_pin": "74ed89e25d9ce82fecc59b90acec9e21c05edb136aa7dd23397772ff51415429",
+  "x86": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-remedy1\\P5-RISK-HISTORY-REMEDY-AFFECTED-result.json",
+    "sha256": "f228d2bd0e0a7bd77d87d1a008fc13f81a9e610e5e49d4abfed82680e942245e",
+    "head": "5606eee9513bbfcc5f0b6ffc2b0278871432cb67",
+    "zip_sha256": "d62480ced781c294db933a43a4dcdd90012f5d5e96bff2dd470d644a1d85c0c4",
+    "files": 2025,
+    "log_sha256": "136d211b4583ed8963d49dc427a57271ee59a1f38806fc0b74e07151edc7a834",
+    "outcomes": {
+      "passed": 53
+    },
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "qualified": true,
+    "summary_head_unknown_preserved": true,
+    "captured_pack": null,
+    "remote_cleanup": null,
+    "source_before_after_held": true
+  },
+  "ARM": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\risk-history-remedy1\\P5-RISK-HISTORY-ARM35-router-result.json",
+    "sha256": "c8653a11f588d2fbf267d69a26e00fc8cab854bc18b9f3e60853b3adac710503",
+    "head": "5606eee9513bbfcc5f0b6ffc2b0278871432cb67",
+    "zip_sha256": "d62480ced781c294db933a43a4dcdd90012f5d5e96bff2dd470d644a1d85c0c4",
+    "files": 2025,
+    "log_sha256": "3a5804113586b44cb337c07fdaa75b3681099dad9383dfb56aec4d8094c36a90",
+    "outcomes": {
+      "passed": 35
+    },
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "qualified": true,
+    "summary_head_unknown_preserved": true,
+    "captured_pack": {
+      "verified": true,
+      "sha256": "4a6d7978282242c54c2592ca9e0c013e6626ca04405e5a1344426fb058dd024e",
+      "files": 2025,
+      "job": {
+        "schema": "linux-gate-router-job-v1",
+        "label": "P5-RISK-HISTORY-ARM35",
+        "mode": "pytest",
+        "leg": "B",
+        "args": [
+          "tests/unit/ctl/test_risk_history_scheduling.py",
+          "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+        ],
+        "venv": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+        "files": 2025
+      }
+    },
+    "remote_cleanup": true,
+    "source_before_after_held": true
+  },
+  "native_scope": "New34 scheduling/wire/cancel controls plus selected affected public graph x86 total53; ARM new34 plus unchanged original cold0/credential module oracle total35. No skips/errors/deselection.",
+  "pack_independently_checked": "Captured official2025 regular work members all match frozen manifest bytes and exact job/venv; no secret-name omission in these manifests/packs; remote run removed; HEADunknown preserved with exact external source binding.",
+  "current_source_bridge": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\risk-stream-remedy-20261101\\history-checkpoint-v1\\main-integration\\SOURCE-BRIDGE.json",
+    "sha256": "9af7df02caaa1981d9633d68821b91b723168496e4162ca4029e139f57be4dc8",
+    "candidate": "9b4efa6a834345ceb4d84673835f0f02bb3d4727",
+    "main": "db131f047335b632c5af8acbd6ff4953b85399e2",
+    "tested_source": "5606eee9513bbfcc5f0b6ffc2b0278871432cb67",
+    "only_HANDOFF_diff_from_tested": true,
+    "all2024otherGitblobs_modes_exact": true,
+    "actual_final_numstat": "14\t5\ttests/unit/ctl/risk_support.py\n164\t0\ttests/unit/ctl/test_risk_history_scheduling.py\n",
+    "actual_changed_lines": 183,
+    "native53x86_35ARM_retained_exact_inputs": true,
+    "wholegate": "NEXT",
+    "phase_closed": false
+  },
+  "original_evidence_preserved": {
+    "collection_error_no_cause": "1fe677eb0170ef99645bdd9ed169886dde82dd63a95b785d9ac074596070811f",
+    "actual_old_timer_order1FAIL": "f3af447041fb623c8834e4f9d126c31b3bc7ad2c1464cded5f8e2fd6562a675f",
+    "original_PR77_ARM_cold_RED": "Retained as original source evidence, not rewritten GREEN."
+  },
+  "remaining": [
+    "PR79 full authoritative gate currently pending; no GREEN inferred.",
+    "PR77 auth-echo combined dependency not integrated/qualified; its9dbc wholegate remains RED and original ARM source result is not upgraded.",
+    "Final dependency inputs/manual flags/classifier/SIZE scope/reviews/verified merge/release and wholePhase5/6 remain OPEN."
+  ],
+  "SIZE": "Actual bridge183 CORE lines, bounded limit satisfied; no wholephase/manual/gate waiver.",
+  "merge_ready": false,
+  "phase_closed": false,
+  "no_reviewer_native_source_Git_docs_actions": true
+}

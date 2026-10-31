@@ -143,10 +143,55 @@ PHASE_1_EXIT_NAMES: Final = (
 )
 COMMON_EXIT_NAMES: Final = ("regression_green", "docs_updated", "user_approval")
 PHASE_4_EXIT_NAMES: Final = ("invariants_green", "property_cases")
+# AR-P-05, in the order of its exit cell. A name records ``passed`` true only when the measured
+# value is the AR-P-05 target: `duplicate_orders` 0; `unprotected_after_recovery` 0;
+# `live_writes_enabled` false, measured by the transport spy on the PRODUCTION wiring (and, after
+# the safe-box switch-over, at the gate's egress spy): zero non-GET requests to any non-loopback
+# origin (P5 plan E19); `required_sim_contracts` every SIM case of AR-DEMO-02 for this phase. A
+# ``phase_gate`` row is (name, passed), so ``passed`` true for `live_writes_enabled` says the
+# check "live writes are off" passed; it never says that live writes are on.
+PHASE_5_AR_EXIT_NAMES: Final = (
+    "duplicate_orders",
+    "unprotected_after_recovery",
+    "live_writes_enabled",
+    "required_sim_contracts",
+)
+# The Phase 5 plan's own acceptance on top of AR-P-05 (.cache/p5-design/PLAN.md sections 9, 10,
+# 15 and AMENDMENT 5). Registering them makes the gate stricter, never weaker.
+PHASE_5_PLAN_EXIT_NAMES: Final = (
+    # AMENDMENT 5, E19: zero categorical safe-box gate refusals in every campaign.
+    "categorical_gate_refusals",
+    # E2 P-file 1 under 3 s and E11 P-file 2 at or under 3 s at the dev profile; the examples are
+    # never lowered to meet them.
+    "p_file_limits",
+    # The arm64 legs of E4, E5, E7-E9 and E16-E19 run on the router itself, never emulated
+    # (readme-answers 2026-10-29, "Tests on the router itself").
+    "router_arm64_green",
+    # The container checks of E16-E19, C1-C4 re-run with core.sock and tool.sock (H3), and the
+    # safe-box checks C-SB1..C-SB10.
+    "container_checks_green",
+    # Section 10 and AMENDMENT 5: the four adversaries, the mutation round and the read-only
+    # final verifier V, each with AMENDMENT 5's safe-box write-path scope: H1 through
+    # gate.write; H2 with CP-SBX, CP-PWR and write.status UNKNOWN across a boot-id change; H3
+    # with the gate adversary and peer spoofing; H4 with sbox view differences and
+    # GUARD_BACKSTOP; H5 with the gate mutations; V with the scan "no signer, no vault and no
+    # listenKey in any core module; core sends no signed or non-GET request to an exchange
+    # host".
+    "hardening_h1_pass",
+    "hardening_h2_pass",
+    "hardening_h3_pass",
+    "hardening_h4_pass",
+    "hardening_h5_pass",
+    "verifier_v_pass",
+    # Section 15: the user-run acceptance checks after V (the approval itself is user_approval).
+    "user_acceptance_checks",
+)
+PHASE_5_EXIT_NAMES: Final = (*PHASE_5_AR_EXIT_NAMES, *PHASE_5_PLAN_EXIT_NAMES)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

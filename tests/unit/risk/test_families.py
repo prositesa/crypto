@@ -21,6 +21,7 @@ from tests.unit.risk.support import TRADE_ID, make_limits
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.guard_wire import GuardFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import BracketTier, HeldPosition, PoolBalance
@@ -436,6 +437,7 @@ def _widening_case(*, old_stop: Decimal, old_x: Decimal, headroom: Decimal) -> F
         }
     )
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     facts = policy.guard.venues[VenueId.BINANCE]
     facts = replace(
         facts,
@@ -506,6 +508,7 @@ def test_g9_loss_improvement_cannot_pay_for_a_larger_next_funding_print() -> Non
         {**intent.model_dump(mode="json"), "action": "ADD", "trade_ref": TRADE_ID, "leg": 1}
     )
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     facts = policy.guard.venues[VenueId.BINANCE]
     facts = replace(
         facts,
@@ -670,6 +673,7 @@ def test_inverse_collateral_delta_uses_every_published_low_stop_once(baseline: s
         )
         inputs = inputs.model_copy(update={"reservations": (reservation,)})
     assert policy.guard is not None
+    assert type(policy.guard) is GuardFacts
     facts = policy.guard.venues[VenueId.BINANCE]
     facts = replace(
         facts,

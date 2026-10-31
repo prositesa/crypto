@@ -48,6 +48,24 @@ STORE_PACKAGE = SRC / "trader" / "store"
 READ_ONLY_OPENER_PACKAGES = (SRC / "trader_dash",)
 # SW-4: these packages never open a database.
 NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
+# The safe box's OWN databases, never core's: SW-1 names core.db and market.db, which only
+# store/ opens. sbox is its own process in the trader-sbox container and imports no trader code
+# (tests/architecture/rules/scope_sb.py), so the Store is not its opener. Owner document
+# .cache/si-design/PLAN.md: 4.3 "ledger.py ... the sbox.db hash chain"; 4.4 web.sock "sbox
+# looks up sha256(cookie) in sbox.db.device itself"; 4.18 "sbox.db (/data/sb/state/sbox.db on
+# trader-sbox's private data mount (SF-P), sbox 0700, hash chain)" with its "journal index" and
+# "sbox journal"; task SI5 Perf "the sbox.db WAL commit included"; 4.18 table s_star "written
+# with synchronous=FULL in the backstop thread, off the gate.write path" (QR2-09, task SI6). Each
+# file is pinned with its exact number of openers, so a new opener anywhere in trader_safebox, or
+# one more in these files, is a violation.
+SAFE_BOX_OWN_DATABASE_OPENERS = {
+    SRC / "trader_safebox" / "ledger.py": 1,  # the sbox.db ledger table (hash chain)
+    SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
+    SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
+    SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
+    SRC / "trader_safebox" / "guard" / "backstops.py": 1,  # SI6: sbox.db s_star (QR2-09, 4.18)
+}
+CORE_DATABASE_NAMES = ("core.db", "market.db")
 
 
 def python_files(root: Path) -> list[Path]:
@@ -71,10 +89,40 @@ def test_only_the_store_opens_databases() -> None:
         in_read_only_package = any(package in path.parents for package in READ_ONLY_OPENER_PACKAGES)
         if in_read_only_package and is_read_only_opener_file(source):
             continue
+        if is_safe_box_own_database_file(path, source, len(openers)):
+            continue
         violations.extend(
             f"{path.relative_to(PROJECT_ROOT)}:{item.line} {item.what}" for item in openers
         )
     assert violations == []
+
+
+def is_safe_box_own_database_file(path: Path, source: str, openers: int) -> bool:
+    """A pinned safe-box file with exactly its pinned count, naming no core database and not
+    importing the Store."""
+    return (
+        SAFE_BOX_OWN_DATABASE_OPENERS.get(path) == openers
+        and not any(name in source for name in CORE_DATABASE_NAMES)
+        and not any(item.what.startswith("trader.store") for item in find_database_imports(source))
+    )
+
+
+def test_the_safe_box_opens_exactly_its_pinned_own_databases() -> None:
+    """Every pinned safe-box file exists and holds exactly its pinned openers (a stale or widened
+    pin fails), and the allowance is refused to a core file, another count, a core database name
+    or a Store import."""
+    for path, count in SAFE_BOX_OWN_DATABASE_OPENERS.items():
+        assert SRC / "trader_safebox" in path.parents
+        source = path.read_text(encoding="utf-8")
+        assert len(find_openers(source)) == count, path
+        assert is_safe_box_own_database_file(path, source, count), path
+    ledger = SRC / "trader_safebox" / "ledger.py"
+    planted = "import sqlite3\nsqlite3.connect('sbox.db')\n"
+    assert is_safe_box_own_database_file(ledger, planted, 1)
+    assert not is_safe_box_own_database_file(ledger, planted, 2)
+    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 1)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 1)
+    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 1)
 
 
 def test_the_store_has_exactly_the_documented_openers() -> None:

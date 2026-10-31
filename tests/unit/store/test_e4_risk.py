@@ -211,6 +211,35 @@ def test_sql_state_materialization_keeps_latest_scope_record_and_never_reappends
     ) == [(1,)]
 
 
+def test_sql_state_save_reads_only_the_risk_records_after_its_verified_one(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """P5 RiskDelta: save no longer re-reads and re-chains every P4 record of the history."""
+    native = state(durable=True)
+    audit_state(owner, native)
+    store = SqlRiskStore(owner)
+    store.save(native.book, plain_object(native))  # the writer's first save reads the chain once
+    seen: list[str] = []
+    adapter = risk_repository._ADAPTER
+
+    class Counting:
+        def validate_json(self, data: str, *, strict: bool) -> object:
+            seen.append(data)
+            return adapter.validate_json(data, strict=strict)
+
+    monkeypatch.setattr(risk_repository, "_ADAPTER", Counting())
+    for step in range(1, 4):
+        latest = state(durable=True, now_ns=native.last_observed_ns + step)
+        audit_state(owner, latest)
+        seen.clear()
+        store.save(latest.book, plain_object(latest))
+        assert len(seen) == 1  # only the one record appended since this writer's last save
+        saved = store.load_scope(latest.book, latest.scope)
+        assert canonical_json(saved) == canonical_json(latest)
+    with pytest.raises(RiskStoreError, match="AUDITED_STATE_REQUIRED"):
+        store.save(native.book, plain_object(native))  # an older state is still refused
+
+
 def test_sql_state_effect_failure_rolls_back_only_materialization_and_keeps_r8_record(
     owner: WriterThread,
     monkeypatch: pytest.MonkeyPatch,

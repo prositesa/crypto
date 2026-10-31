@@ -166,6 +166,15 @@ class PeerMeasurementOwner(MeasurementOwner, Protocol):
     def observe_peer(self, pid: int, uid: int, gid: int) -> PeerKernelStamp: ...
 
 
+class PeerMeasurementOperation(Protocol):
+    closed: bool
+
+    @property
+    def descriptors(self) -> tuple[int, ...]: ...
+    def abort(self) -> None: ...
+    def poll(self) -> PeerKernelStamp | None: ...
+
+
 @dataclass(frozen=True, slots=True)
 class PeerKernelStamp:
     """Actual native IMAGE peer observation, never an IPC-selected namespace."""
@@ -751,6 +760,29 @@ class AccountHomes:
             raise AccountHeldError("ACCOUNT_PEER_KERNEL_MEASUREMENT_REFUSED")
         stamp.__post_init__()
         return stamp
+
+    def begin_measure_peer(
+        self, pid: int, uid: int, gid: int, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> PeerMeasurementOperation:
+        """Private daemon-owned operation; no record or HOME authorization changes."""
+        require_root()
+        if (
+            type(pid) is not int
+            or pid <= 0
+            or type(uid) is not int
+            or uid != _ATTESTD
+            or type(gid) is not int
+            or gid != _ATTESTD
+        ):
+            raise AccountHeldError("ACCOUNT_NATIVE_PEER_REQUIRED")
+        begin = getattr(self.measurements, "begin_peer", None)
+        if not callable(begin):
+            raise AccountHeldError("ACCOUNT_PEER_MEASUREMENT_OWNER_REQUIRED")
+        operation = begin(
+            pid, uid, gid, deadline_ns=deadline_ns, cleanup_deadline_ns=cleanup_deadline_ns
+        )
+        require_root()
+        return cast("PeerMeasurementOperation", operation)
 
     def resolve(
         self,

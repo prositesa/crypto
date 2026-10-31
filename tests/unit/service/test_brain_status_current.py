@@ -211,7 +211,10 @@ def test_actual_permit_replacement_blocks_code_identity_even_with_same_hello(
     intent = value.runtime.pending_status(value.current, value.sid)
     assert intent is not None
     result = producer.current(value.current, intent)
-    value.path.write_bytes(value.path.read_bytes() + b" ")
+    replacement = value.path.with_suffix(".replacement")
+    replacement.write_bytes(value.path.read_bytes() + b" ")
+    replacement.chmod(value.path.stat().st_mode & 0o7777)
+    replacement.replace(value.path)
     with pytest.raises(StatusCurrentUnavailableError):
         producer.revalidate(result)
 

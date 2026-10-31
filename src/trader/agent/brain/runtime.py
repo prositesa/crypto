@@ -1028,17 +1028,9 @@ class BrainRuntime:
         disabled = self.settings.enabled - fresh.enabled
         self.budget.configure(fresh)
         self.settings, self._models = fresh, dict(models)
-        for session_id, (session, intent) in tuple(self._status_pending.items()):
+        for session_id, (session, _intent) in tuple(self._status_pending.items()):
             if session.provider_id in disabled:
                 self._retire_status(session_id)
-            elif self._status_contexts is not None:
-                try:
-                    # An explicit disable may keep an already-false setting.
-                    # The actual journal/current-context reader detects that
-                    # defeating effect without guessing from a boolean delta.
-                    self._status_contexts.check_status(intent)
-                except (OSError, RuntimeError, ValueError):
-                    self._retire_status(session_id)
         self._canaries.clear()
         self._wake.set()
 

@@ -23,6 +23,7 @@ from tests.unit.brain.test_admin import action, owners, request
 from tests.unit.brain.test_admin_accounts import add, applied, code_request
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel, connect, hello
+from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from tests.unit.service.test_brain_account_context import IdentityData
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Reuse actual-file DATA ownership profile; old fixture stays unchanged.
 from trader.agent.brain.accounts import AccountBook
@@ -35,11 +36,13 @@ from trader.agent.brain.runtime import (
     Session,
     StatusContextIOError,
 )
+from trader.config.keys import PROVIDER_ENABLED_KEYS
+from trader.config.settings import build_settings
 from trader.sys.service import brain_account_context as context
 from trader.sys.service.brain_admin import BrainAdmin
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.brain_records import AdminVerb
+from trader_domain.brain_records import AdminVerb, BrainAdminRecord
 from trader_domain.brain_wire import LinkVerb, ProviderStatusReport, SignInEvent, SignInState
 from trader_domain.clock import NS_PER_S, ManualClock
 
@@ -667,24 +670,125 @@ def test_recovery_checks_all_fixed_candidates_before_first_unlink(
         assert snapshot(unknown) == unknown_before
 
 
-def test_explicit_disable_retires_intent_even_if_setting_was_already_false(
+def test_already_false_disable_preserves_current_manual_preparation(
     status_files: Path, tmp_path: Path
 ) -> None:
     with rig(tmp_path, status_files) as value:
         assert P not in value.runtime.settings.enabled
         value.verify()
+        pending = value.runtime.pending_status(value.current, value.sid)
+        assert pending is not None
+        original = snapshot(value.path)
+        journal_before = value.journal.replay()
+        settings_file = value.controller._files
+        generation_before = settings_file.generation
+        settings_before = settings_file.current_digest
         reply = value.controller.handle(
             request(
-                value.controller._files,
+                settings_file,
                 verb=AdminVerb.PROVIDER_DISABLE,
                 provider=P,
                 changes=(),
             )
         )
         assert type(reply) is aw.AdminStateV2
-        assert reply.state == "APPLIED"
-        assert not value.path.exists()
-        assert value.sid not in value.runtime._status_pending
+        assert reply.state == "CURRENT"
+        assert value.journal.replay() == journal_before
+        assert settings_file.generation == generation_before
+        assert settings_file.current_digest == settings_before
+        assert value.runtime.pending_status(value.current, value.sid) is pending
+        assert value.runtime._status_pending[value.sid][1] is pending
+        assert snapshot(value.path) == original
+        assert value.runtime.available
+
+
+def test_real_enabled_to_disabled_transition_retires_pending_status(
+    status_files: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Existing validated enabled-base DATA pattern. Enabled is configuration,
+    # never an account-ready/canary/model or authenticated portal assertion.
+    key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
+    base = build_settings(valid_bootstrap(), (row(key, "true", actor=HUMAN),))
+    with owners(tmp_path, base) as (_base, clock, journal, runtime, files, _controller):
+        publisher = context.AccountContextPublisher(journal, clock, IdentityData())
+        runtime.bind_login_contexts(publisher)
+        runtime.bind_status_contexts(publisher)
+        controller = BrainAdmin(base, runtime, files, contexts=publisher)
+        current = connect(runtime, Channel(journal))
+        account = add(controller)
+        started = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
+        assert started.session_id is not None
+        value = Rig(
+            status_files,
+            clock,
+            journal,
+            runtime,
+            publisher,
+            controller,
+            current,
+            account,
+            started.session_id,
+            None,
+        )
+        try:
+            assert P in runtime.settings.enabled
+            value.verify()
+            assert runtime.pending_status(current, value.sid) is not None
+            before = journal.replay()
+            original_remove = context._remove_status
+            removals: list[int] = []
+
+            def journal_before_unlink(
+                directories: context._Directories, candidate: context._RecoveryLogin
+            ) -> None:
+                actual = journal.replay()[len(before) :]
+                assert any(
+                    type(entry.record) is BrainAdminRecord
+                    and entry.record.verb is AdminVerb.PROVIDER_DISABLE
+                    and entry.record.provider_id is P
+                    for entry in actual
+                )
+                removals.append(candidate.identity[1])
+                original_remove(directories, candidate)
+
+            with monkeypatch.context() as patch:
+                patch.setattr(context, "_remove_status", journal_before_unlink)
+                reply = controller.handle(
+                    request(files, verb=AdminVerb.PROVIDER_DISABLE, provider=P, changes=())
+                )
+            assert type(reply) is aw.AdminStateV2
+            assert reply.state == "APPLIED"
+            assert P not in runtime.settings.enabled
+            assert len(removals) == 1
+            # Preserve the legitimate retirement assertions from the original
+            # failed no-op case, now on the actual state transition.
+            assert not value.path.exists()
+            assert value.sid not in value.runtime._status_pending
+            assert value.runtime.available
+        finally:
+            asyncio.run(runtime.close())
+
+
+def test_same_validated_configuration_preserves_disabled_manual_preparation(
+    status_files: Path, tmp_path: Path
+) -> None:
+    with rig(tmp_path, status_files) as value:
+        assert P not in value.runtime.settings.enabled
+        value.verify()
+        pending = value.runtime.pending_status(value.current, value.sid)
+        assert pending is not None
+        original = snapshot(value.path)
+        before = value.journal.replay()
+        files = value.controller._files
+        generation = files.generation
+        policy, models = files.preview(files.values)
+        assert policy == value.runtime.settings
+        value.runtime.configure(policy, models)
+        assert value.runtime.pending_status(value.current, value.sid) is pending
+        assert value.runtime._status_pending[value.sid][1] is pending
+        assert snapshot(value.path) == original
+        assert value.journal.replay() == before
+        assert files.generation == generation
         assert value.runtime.available
 
 

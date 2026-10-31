@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "task": "Phase17 notify_model pure notification contracts",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "branch": "kimi/p17-portal-view",
+  "claim_commit_prefix": "39de8baea",
+  "plan_sha256": "6f25a24fc8e9dfef7d652a90448b9c76d9f3d37456fa4ecfd5d3ae17746a7f06",
+  "exclusive_source_paths": [
+    "src/trader_domain/notify_model.py",
+    "tests/unit/domain/test_notify_model.py"
+  ],
+  "implementation": {
+    "event_kinds": 23,
+    "rules": ["fixed Arabic template ids", "urgency", "urgent repeat boundary", "trade-summary coalescing", "countdown thresholds", "delivery keys", "amount-off removal", "never-secret field allow-list"],
+    "runtime": "none: no SMTP, outbox, DB, network, clock read, routes or deployment"
+  },
+  "preserved_failures": [
+    "first host 32PASS+1FAIL: test excluded only DISK_LOW instead of all six urgent events; production repeat rule unchanged",
+    "second host 31PASS+2FAIL: expected-error regex omitted take_profit_prices tuple message",
+    "initial Ruff 14 findings and later format-only RED; named lint/format changes only"
+  ],
+  "host_final": {
+    "pytest": "33PASS, zero failed/error/skip/deselected",
+    "ruff_check": "GREEN",
+    "ruff_format": "2 files already formatted",
+    "mypy_strict_source": "GREEN"
+  },
+  "next": "freeze exact source, FIRST x86 new33 plus affected architecture on current main inputs; no portal_codes unit replay"
+}

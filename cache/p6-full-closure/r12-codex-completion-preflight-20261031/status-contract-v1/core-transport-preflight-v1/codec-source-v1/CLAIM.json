@@ -1,0 +1,46 @@
+{
+  "state": "ROOT_CLAIM_BEFORE_SOURCE_ONLY_CLOSED_STATUS_CODEC_COMPONENT",
+  "owner": "ROOT01a187fc / p6_helper_runtime author / win-naji",
+  "branch": "codex/p6-status-intent",
+  "PR": 70,
+  "premerge_head": "6135a94d32fe162a44ef1df1ca7de7771ff39c1a",
+  "ordinary_main_dependency": "64488aa13aef61c73c2b4e3bf07cd842c5c7ee93",
+  "plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "effective_scope": "Existing Brain AMENDMENT6 + P78 corrected R12, contract511 unchanged. Add exact AccountStatusCheckV1 five fields and AccountStatusReportV1 fourteen fields under existing account.check/status.report envelope1. This is the closed DATA codec component only, not producer/admission/CLI authority.",
+  "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "write_scope": {
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "tests/unit/brain/test_account_status_wire.py": "NEW"
+  },
+  "allowed_existing_changes": [
+    "LinkFrame exact new body alternatives only",
+    "_body_model presence discriminator only for ACCOUNT_CHECK and STATUS_REPORT",
+    "encode_frame strict new-model revalidation and 8192-byte operation metadata bound only"
+  ],
+  "requirements": [
+    "Native int operation_version1, exact fields/no defaults/no extra",
+    "New report is NOT a ProviderStatusReport subclass; no existing native server/runtime legacy handler may interpret it as a legacy authority",
+    "Legacy classes/map/bytes and every other verb/body/function unchanged except specifically listed new-type codec dispatch",
+    "No new verbs/envelope versions/model fallback/CallRun change; malformed versioned body never falls back",
+    "New tests DATA only, direct constructed/encoded/decoded positives, schema/canonical/direction/strict int/extra/missing/ambiguity/legacy bytes/subclass and mutated-model negatives; no old test edits"
+  ],
+  "frozen": [
+    "runtime.py",
+    "server.py",
+    "brain.py",
+    "brain_account_context.py",
+    "all old tests",
+    "all shared CLOCK/IMAGE/Kernel/SafeBox files"
+  ],
+  "scope_not_released": "Core transport pending/current-session report/DONE_OK/retirement/admission/_prepare/forecast_routes/physicalwork/cancelACK/debt and real Runner/SBox/Root consumers remain separately claimed later; all operational and whole-phase acceptance OPEN.",
+  "gates": "Author scoped statics + old AST proof only; ROOT native after committed freeze/selector preflight. No fake peer/UID/PID/cleanup/receipt authority. One same integrated reviewer later, SIZE/SI925/final split debt preserved.",
+  "merge_resolution": "Saved both original/incoming/conflict bytes for all3 files; current main AGENTS/HANDOFF with new R12 claim, exact3 SI4 control AST preserved.",
+  "no_user_decision_change": true
+}

@@ -1,0 +1,55 @@
+{
+ "label": "P6-SI5-ARCH-BOUNDARY-e25b",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+ ],
+ "started_utc": "2026-10-31T05:13:42.756221+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 160148,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 29.9,
+   "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 354.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 681
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/boundary/test_scope_kr_rule.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant",
+      "kind": "failed",
+      "fingerprint": "35de5bb7bc66daae43eea4c9770fbb55d882c723dcbc3d2c60ddaad40a10766b",
+      "lines": [
+       "E       assert 43 == 42",
+       "E        +  where 43 = len([Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI4; pure venue sign-string vocabulary; QR2-11 endpointPath', reason='Pure signing input validation/canonical preimage only; no sender, network or Core grant.'), Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail",
+       "E        +  and   42 = len((Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail=\"literal 'DELETE'\", document='.cache/si-design/PLAN.md SI4; pure venue sign-string vocabulary; QR2-11 endpointPath', reason='Pure signing input validation/canonical preimage only; no sender, network or Core grant.'), Grant(path='src/trader_safebox/sign/__init__.py', rule='SCOPE-STREAM', detail"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

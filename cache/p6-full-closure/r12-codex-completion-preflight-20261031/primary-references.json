@@ -1,0 +1,41 @@
+[
+  {
+    "finding": "Current official CLI docs describe login status as the active authentication mode / stored credential presence with exit zero, and logout as removal of saved ChatGPT/API-key credentials. This is not proof of server token validity, paid inference, email or pinned 0.162.1 output syntax.",
+    "id": "CLI",
+    "original": "https://developers.openai.com/codex/cli/reference",
+    "read_lines": [
+      2789,
+      2850
+    ],
+    "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli",
+    "version_scope": "Current docs, not a captured 0.162.1 fixture or approved table amendment."
+  },
+  {
+    "finding": "Officially documents status/logout and device-auth. Its credential-cache and copy suggestions are NOT project authority: no cache read/copy/adoption or environment token route was used or proposed.",
+    "id": "AUTH",
+    "original": "https://developers.openai.com/codex/auth",
+    "read_lines": [
+      1048,
+      1053,
+      1081,
+      1101,
+      1123,
+      1136
+    ],
+    "url": "https://learn.chatgpt.com/docs/auth",
+    "version_scope": "Current docs, no live CLI/account invoked."
+  },
+  {
+    "finding": "The separate official app-server account/read surface documents ChatGPT email (nullable) and planType; account/logout is JSON-RPC. This surface has no approved pinned launcher/profile/codec/limits in this project. Current docs also state a local/open-source versus commercial/hosted authentication boundary. No app-server integration, token flow or account call is authorized by merely citing these docs.",
+    "id": "ACCOUNT_METADATA",
+    "original": "https://developers.openai.com/codex/app-server",
+    "read_lines": [
+      2466,
+      2543,
+      2685,
+      2689
+    ],
+    "url": "https://learn.chatgpt.com/docs/app-server",
+    "version_scope": "DOC candidate only. Pinned 0.162.1 support and exact safe launch/output/cleanup remain unverified."
+  }
+]

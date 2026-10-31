@@ -1,0 +1,302 @@
+{
+  "abi_and_authority_gaps": {
+    "existing_closed": [
+      "Core account.check{account_id}, signout{account_id}, signin.event{SID,provider,account,state,...}, status.report{provider,account,installed,version,tree,version_ok,signed_in,auth_method,reason,observedUTC}.",
+      "CallRun exactly call_id/episode_id/kind/role/model/body; STATUS is a supported non-attested kind but still requires model and explicit probe_only upstream.",
+      "AccountCheck has no public Admin ACCOUNT_CHECK verb/producer in current AdminAction allowlist. Do not fabricate a HUMAN audit event for automatic verification.",
+      "Current CoreInvocationProducer refuses STATUS/VERSION as local probes. Reusing budgeted PROBE/call debit is not a status authority shortcut."
+    ],
+    "minimum_contract_to_claim_next": {
+      "Core_consumer": "Accept only the actual pending status operation for current session/start_nonce/account. Clear stale report/canary/identity on switch/session/version/signout; DONE_OK -> CHECKING only; schedule separate Core canary later. Add strict correlated report version if current public body cannot prove exact pending operation; preserve old body only for retained fixture compatibility, never production account fallback.",
+      "Core_producer": "Extend AccountContextPublisher with publish_post_signin_status over actual current runner+VERIFYING SID, genuine account-add/signin-admin entries and internally generated operation_nonce. Core Runtime alone calls it after receiving the correlated VERIFYING, before queuing existing account.check. No actor=HUMAN for this automatic step.",
+      "IMAGE_producer_consumer": "HelperClient.start_status(profile,binding) uses existing private helper CALL/STATUS and v2 account selectors with empty prompt/schema; narrow model-free frozen STATUS shape analogous to VERSION, explicitly scoped only to STATUS. RootPolicy independently reads matching STATUS permit; AccountHomes opens registered HOME only, never provision/adopt. Existing UID notice ACK/lock/sweep + context/custody rechecks + durable nonce claim + limits/cleanup apply.",
+      "SAFEBOX_producer_consumer": "AccountBindings.for_status(profile,account,operation_nonce) reads fixed protected status permit and revalidates native identity. A separately closed model-free account-status request on existing attestd socket derives provider from actual runner UID. It must be explicitly added to the existing request union under a Root ABI claim; do not change six-field CallRun or MATRIX and do not silently reinterpret an existing signin frame.",
+      "context_constraints": "NEW status format/reference explicitly claimed; canonical cap8192 and existing CoreRW/readersRO custody; exact current boot/domain, genuine current runner start_nonce/SID/account, finite existing staging ceiling300000ms narrowed by any actual remaining session/operation deadline. Nonce single-use durable Root claim before spawn. No home/path/model/argv/uid/auth bytes provided by IPC. Context contains no credential generation or active/ready claim.",
+      "contract_status": "PROPOSED NECESSARY FIELDS/SEAMS ONLY, not an approved new wire schema, new authority or source release. Root must freeze exact ABI and ownership before implementation.",
+      "proposed_closed_context_fields": [
+        "format",
+        "purpose",
+        "operation_nonce",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "core_signin_session_id",
+        "account_add_record_hash",
+        "signin_admin_record_hash",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "start_nonce"
+      ],
+      "result_contract": "Reuse bounded owned pipes/drain, actual raw wait facts, cleanup COMPLETE and terminal EOF; return safe closed local result correlated to operation_nonce/context hash/account/SID/provider and actual measured version/tree. Existing v1 helper rights/terminal frame stays byteexact. Any additive local status response/strict correlated Core report body requires an explicit contract/claim; do not claim current account-only status.report already conveys generation proof.",
+      "runner_consumer": "ControlWorker retains current _Pair, invokes only actual STATUS transport, validates native reply/provider/version/tree/account/SID/nonce/hash/cleanup, parses official stderr under exact exit/channel shape, then sends correlated status.report plus DONE_OK for same Core SID. Unknown remains failed/unknown; cancellation/switch/late results retire only matching operation.",
+      "status_scope": "Only POST_SIGNIN_STATUS first; no generic arbitrary command, metadata app-server, REMOVE or uncorrelated manual status."
+    },
+    "why_not_one_line": [
+      "No model-free account STATUS transport currently exists. A default model or a budgeted-canary-shaped request is not an acceptable filler.",
+      "No current account-operation permit binds STATUS to current Core SID/runner start_nonce/account lineage. Consumed LOGIN nonce cannot be replayed or its staging window extended.",
+      "Existing status.report has no operation nonce/context hash/SID or credential-generation proof. Existing signout control has no paired success/failure receipt. A concrete closed correlation contract is required before coding; do not infer success from socket close/exit0."
+    ]
+  },
+  "actual_chain": [
+    {
+      "lines": [
+        848,
+        879,
+        881,
+        924,
+        926,
+        982
+      ],
+      "path": "src/trader/sys/service/brain_admin.py",
+      "present": "Authenticated Admin effect is durably journaled; actual account-add/signin-admin lineage publishes LOGIN permit before runtime.signin_start. ACCOUNT_SIGNOUT journals then calls runtime.signout. No fresh STATUS or LOGOUT context is published."
+    },
+    {
+      "lines": [
+        623,
+        709,
+        713
+      ],
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "present": "publish_login produces strict 12 fields, actual journal lineage/SID derivation, real boot/domain/finite window and current start_nonce. CALL context has 17 fields and actual unchanged raw6 SHA. LOGIN and CALL only; no STATUS/signout operation producer."
+    },
+    {
+      "lines": [
+        429,
+        468
+      ],
+      "path": "src/trader_harness/supervisor/startup.py",
+      "present": "Actual guarded observed installed CLI + exact native Core HELLO then InvocationSession/ControlWorker; no account HOME access and no STATUS producer."
+    },
+    {
+      "lines": [
+        591,
+        636,
+        652,
+        704
+      ],
+      "path": "src/trader_harness/supervisor/control_worker.py",
+      "present": "Actual same-Core-SID/account R7 start/code/cancel relay. At clean terminal VERIFYING, closes stream and retains pair. Does not run STATUS or emit DONE_OK; account.check/signout raise unsupported_core_control_abi."
+    },
+    {
+      "lines": [
+        148,
+        169
+      ],
+      "path": "src/trader_safebox/attestd/runtime.py",
+      "present": "Concrete HelperClient + SboxClient + AccountBindings factory exists; frame/helper-cleanup budgets are loaded. This factory is not missing and must be reused."
+    },
+    {
+      "lines": [
+        654,
+        720
+      ],
+      "path": "src/trader_safebox/attestd/signin.py",
+      "present": "Recognized clean official login exit + owned cleanup leads only VERIFYING. No status/email/canary fact is asserted."
+    },
+    {
+      "lines": [
+        124,
+        204
+      ],
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "present": "Real protected context and native identity reader for LOGIN/CALL. STATUS/VERSION are deliberately excluded from account CALL binding."
+    },
+    {
+      "lines": [
+        722,
+        760
+      ],
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "present": "Actual v2 private helper metadata and v1 rights/terminal+EOF; STATUS deliberately refused as uncorrelated. VERSION unbound remains separate."
+    },
+    {
+      "lines": [
+        856,
+        948,
+        972,
+        1029
+      ],
+      "path": "deploy/router/brain_root_policy.py",
+      "present": "Root independently checks protected context and account HOME. STATUS, LOGOUT/REMOVE deliberately HELD. Only VERSION can omit model; existing STATUS call codec still requires a model. No claimed production status authority exists."
+    },
+    {
+      "lines": [
+        276,
+        326,
+        755,
+        812,
+        814,
+        880
+      ],
+      "path": "deploy/router/brain_account_homes.py",
+      "present": "Root-only native stamp, RO context identity, provider UID lease, protected persistent catalog, real chain metadata, durable one-shot claim. prepare_login creates only new empty registered home; open_existing is CALL only. LOGIN one-shot permit must not be reused for STATUS/signout."
+    },
+    {
+      "lines": [
+        902,
+        921,
+        1047,
+        1051,
+        1068,
+        1114,
+        1171,
+        1224,
+        1494,
+        1516
+      ],
+      "path": "src/trader/agent/brain/runtime.py",
+      "present": "STATUS report exact current runner/version/tree/time checks; signed-in+installed+version gates before PROBE; actual configured model needed for model calls; DONE_OK only CHECKING and retires LOGIN permit. DECISION additionally requires current canary. Only exact ok=true/echo and original context admits canary facts; activation unchanged."
+    }
+  ],
+  "at_utc_date": "2026-10-31",
+  "canary": {
+    "dependencies": "Actual pinned installed artifacts, native context/clock proof, actual supported login and SBox charter/approved release remain target dependencies. Core canary code can be implemented/tested under its own narrow Phase6 prerequisite claim without waiting for all Phase5 or taking full ensemble/B8/B9.",
+    "missing_caller": "After real DONE_OK and genuine manual brain.test, a Core-owned finite one-shot job producer must draw nonce, use the actual configured HUMAN forecaster model, current added/active account context, real request/cycle/deadline/schema and existing budget. Trigger/backoff owner also missing for version change/first quota-reset/idle24h. No direct _canaries mutation or fabricated current model/charter.",
+    "no_paid_run": "Only controlled fake/native CLI test path is authorized for development; no paid canary executed by this audit.",
+    "ordering": "R7 VERIFYING -> official STATUS -> DONE_OK/CHECKING -> budgeted actual PROBE -> strict nonce result -> account OK; only actual active generation can admit DECISION. Added account can become OK before a human USER_SWITCH; never autoactivate/rotate.",
+    "present_APIs": [
+      "BrainRuntime.submit(BrainJob) -> Future[CallReceipt]",
+      "CoreInvocationProducer.produce(actual job,current session,actual reserved debit) creates durable invocation/context",
+      "InvocationIntent.probe()",
+      "brain.canary.v1 / canary_schema_bytes() / strict ok=true exact echo consumer",
+      "CallBudget.reserve and current installation/account/model/context guards"
+    ]
+  },
+  "claim_split_proposal": {
+    "Core": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader_domain/brain_wire.py (ROOT alone for any closed correlated body amendment)",
+      "tests/unit/service/test_brain_account_status.py (new)"
+    ],
+    "IMAGE": [
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py only if a concrete dispatcher/factory type change is required; existing CALL pipes/status launch mechanics reusable",
+      "tests/unit/deploy/test_brain_account_status.py (new)"
+    ],
+    "ROOT": "Exact ABI freeze, production runtime/startup wiring, literal table/source pins/context/architecture/MANIFEST/grants/Git/native/target/review. This is a proposed split, NOT an active ownership claim.",
+    "SAFE_BOX": [
+      "src/trader_safebox/attestd/accounts.py",
+      "src/trader_safebox/attestd/helper_client.py",
+      "src/trader_safebox/attestd/execution.py",
+      "src/trader_safebox/attestd/protocol.py + server.py (ROOT or one exclusive owner for additive local request)",
+      "tests/safebox/attestd/test_account_status.py (new)"
+    ],
+    "goal": "P6-R12-STATUS-FINISH: concrete coupled post-VERIFYING official STATUS -> correlated DONE_OK/CHECKING, no readiness or email success shortcut.",
+    "overlap": "Core agent is separately designing CLOCK; future IMAGE status work would overlap brain_root_policy.py/brain_account_homes.py/brain_spawn_helper.py (and root literal pin chain). Do not claim/edit concurrently. Core runtime/context and SBox accounts/helper_client also require checking active rows. Kernel/coordinator/cold tests and current native10 work remain frozen.",
+    "runner": [
+      "src/trader_harness/supervisor/control_worker.py",
+      "NEW src/trader_harness/supervisor/account_status.py (typed local codec/official status consumer)",
+      "tests/unit/brain/test_account_status_worker.py (new)"
+    ]
+  },
+  "codex_approved_profile": {
+    "binary": "/data/bin/codex_cli/0.162.1/bin/codex",
+    "cli_uid": 1103,
+    "files": [
+      "src/trader_domain/brain_specs.py:624-750",
+      "src/trader_safebox/attestd/data/deciders.toml:64-83"
+    ],
+    "frozen_login_argv": [
+      "login",
+      "--device-auth"
+    ],
+    "frozen_status_argv": [
+      "login",
+      "status"
+    ],
+    "frozen_version_argv": [
+      "--version"
+    ],
+    "holds": [
+      "All four actual deciders tree_sha256 values are empty; approval profile DATA is not a measured installed release.",
+      "Codex device URL hosts empty and code regex never matches: official-device challenge still needs approved pinned capture before real portal login can complete.",
+      "Codex logout_argv and logout_menu_key are None; no logout table row.",
+      "Codex successful inference/schema/sandbox acceptance is still uncaptured; cannot close it with status."
+    ],
+    "home": "/home/ai/codex/accounts/<strict actual Core account_id>/home; CODEX_HOME derived beneath this HOME by fixed env template, never supplied by runner/caller.",
+    "local_only": "Captured revoked-token case reported locally signed-in. STATUS does not establish server auth validity, quota, plan, email or successful inference.",
+    "no_new_command_enabled": true,
+    "pinned_version": "0.162.1",
+    "provider": "codex_cli",
+    "runner_uid": 1133,
+    "status_parser": "parse_codex_login_status receives stderr: captured exact ChatGPT line + native exit0; signed-out line + exit1. Unknown/contradictory/other-method/truncated/timeout/signal or cleanup-unknown must not become signed_in=true. Reuse parser but the producer must enforce the captured channel/exit/shape combination before trusting it."
+  },
+  "conclusion": [
+    "No genuine production STATUS producer currently completes VERIFYING. This is a coupled missing producer/consumer, not just a missing call to parse_status.",
+    "The smallest useful next goal is one official local Codex STATUS operation bound to a fresh Core-owned current-SID/account intent and existing registered HOME; typed result/correlation/cleanup complete R12 to CHECKING only. It must preserve model-free status semantics rather than invent a HUMAN model.",
+    "Codex logout cannot be enabled from current profile bytes: its frozen logout row is absent. Current official docs establish a command exists, not approved pinned output or tree identity. Email is UNKNOWN on the current login-status route; app-server metadata is a separate uncaptured surface.",
+    "Core canary triggering is separately missing. Existing budgeted PROBE/nonce validation is reusable; DONE_OK does not make a provider inference-ready or active."
+  ],
+  "constraints": {
+    "credential_read_copy_or_adoption": false,
+    "git_or_sync": false,
+    "native_or_docker": false,
+    "provider_or_model_calls": false,
+    "scope": "Phase6 generic R12 plus ChatGPT/Codex; no full B8/B9, Phase7/8 provider takeover, SI9 completion, new grants/peers/caps or human=true.",
+    "source_test_writes": false,
+    "whole_phase_complete": false
+  },
+  "effective_ownership": {
+    "Brain": [
+      "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "B6:869-902; AMENDMENT6:1565-1569"
+    ],
+    "Linux": [
+      "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "AMENDMENT6:789-800; isolated native roles, Linux router runtime"
+    ],
+    "P78": [
+      "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "R3:431; R6/R7; R12:440; corrected status/DONE_OK then Core canary:448-451; P9-d:640"
+    ],
+    "SI": [
+      "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "SI6A:1982-2006; SI4.7 private helper and existing account-custody contract"
+    ],
+    "current_owner": "ROOT01a187fc owns Phase6 then7then8. Historical p6_map ownership labels do not override current HANDOFF/user transfer. Claude owns Phase5 and scripts/linux_gate.py.",
+    "email": "Brain:1150 and readme-answers:1103-1113: official metadata, current provider/account/context generation, KNOWN/ABSENT/UNKNOWN; private escaped/bidi/no-store display only, no prompt/journal/general SSE."
+  },
+  "email": {
+    "current": "No email in AuthStatus/ProviderStatusReport/AdminState; Codex status supplies auth method only. Result must be UNKNOWN, not ABSENT.",
+    "future_binding": "Actual provider/account/current Core context+start_nonce/version/tree plus an execution-context generation drawn from the real owner, never account activation ordinal as credential generation. Clear on context switch/logout/session replacement. No real email in journal/source/evidence/log/prompt/general SSE.",
+    "minimal_honest_piece": "A separately claimed private display projection may represent UNKNOWN now; it cannot be advertised as the missing metadata producer being complete. Only a supported official response can yield KNOWN, and explicit genuine null/no-email can yield ABSENT.",
+    "official_candidate": "Official app-server account/read may supply nullable ChatGPT email/plan. Not captured for pinned0.162.1, not frozen in deciders/specs, no local RPC launcher/initialization/timeout/output/cleanup profile. Cannot be called as an incidental status refresh.",
+    "portal": "Authenticated display-only endpoint, escaped+bidi isolated+no-store, reuse account/status owners; no second AccountBook, no external account scraping, no auth/JWT/token file parsing, no model call for identity."
+  },
+  "format": "p6.codex-r12-completion-readonly-preflight.v1",
+  "implementation_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9",
+  "logout": {
+    "missing": "Pinned captured Codex logout argv/result contract, fresh Core journal-owned LOGOUT context/current account binding, SBox/Root logout consumer, paired completion/refusal correlation. No automatic HOME deletion until independently completed signout; REMOVE remains separate.",
+    "next_only_after_profile_qualification": "Use exact captured official pinned command, frozen table+loader+brain_specs subset/profile pin in one claimed change; metadata-only capture/test does not sign out a real user here. Never use app-server logout as a substitute or report APPLIED as completed official logout.",
+    "official_doc_fact": "Current official CLI documents codex logout; this report does not insert it into the frozen table or execute it.",
+    "present": "Core Admin ACCOUNT_SIGNOUT durable record -> runtime.signout clears canaries/sets SIGN_IN_NEEDED -> existing signout{account_id}. Runner, SBox context and Root execution are intentionally held."
+  },
+  "not_done": [
+    "No source/tests/ABI/grants changed or approved.",
+    "No native/Docker/router/CLI/provider/account operation; no credentials read or copied.",
+    "No Phase6 completion, release/merge/deploy/P0/target/full gate/review acceptance."
+  ],
+  "owned_IO": [
+    "Core UID1001 alone writes fresh protected status context after actual durable sign-in lineage and current native runner event; fsync before control admission; no credentials.",
+    "Runner1133 only authenticates native Core1001/attestd1120 and consumes bounded reply; no HOME lstat/open/provider spawn/environment reads.",
+    "Attestd1120 independently binds CoreRO context to native runner1133, owns concurrency/output rendering/drain and root-authenticated helper request; no ctypes escape or second credential database.",
+    "IMAGE Root0 independently reads its own CoreRO export, measures real peer/domain, selects frozen Codex profile, locks dedicated ai UID1103, ACKs notice, sweeps orphan UID, opens catalog-owned per-account HOME and claims nonce, validates tree/env/metadata, spawns official CLI with frozen argv.",
+    "Only official unmodified Codex process1103 may internally use its credentials. Project code and this audit do not read credential contents; Root metadata checks remain lstat/fd custody only.",
+    "No profile dump/raw stdout/stderr/PTY/email/code/secret in logs/evidence. Digest/classified closed errors only. Cleanup unknown blocks completion and retains debt."
+  ],
+  "pins_file": "input-pins.json",
+  "primary_refs_file": "primary-references.json",
+  "proposed_acceptance_not_run": [
+    "Actual fake official CLI in newly registered account HOME: recognized login+real terminal cleanup reaches VERIFYING, real STATUS exact stderr+rawexit0+COMPLETE+EOF emits correlated report/DONE_OK and Core CHECKING, never READY.",
+    "Native current runner/Core/attestd UID +Root owned lease/HOME; no test-spoofed UID/stat as acceptance. Cross-container RO/P0/native clock remains separately required.",
+    "Wrong account/SID/start_nonce/nonce/context hash/boot/domain/expiry, consumed login permit/replay, unregistered or swapped/symlink/hardlinked HOME, cancellation/late reply all refuse with no other account effects.",
+    "Signed-in stderr with exit1/signal/timeout/unknown cleanup; signed-out stderr exit0; API-key mode; contradictory known lines; unknown/truncated output: no signed-in pass or DONE_OK.",
+    "Current Codex status emits UNKNOWN email; no auth-file audit opens, no raw/email/code leak. Unsupported logout stays held until frozen profile capture.",
+    "Budgeted fake canary separately proves exact nonce/boolean/schema/deadline/model/context validation; wrong echo/ok1/stale account/model/version cannot admit decision; no automatic account switch."
+  ],
+  "state": "READONLY_PROPOSAL_NOT_IMPLEMENTED_NOT_ACCEPTANCE"
+}

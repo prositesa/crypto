@@ -1,0 +1,156 @@
+{
+  "format": "p6.clock.ephemeral-observer.independent-contract-review.v1",
+  "at_utc": "2026-10-31T00:37:25.242208+00:00",
+  "state": "CONDITIONAL_ENGINEERING_DIRECTION_BIRTH_AND_DAEMON_LOSS_OWNERSHIP_CONTRACT_UNRESOLVED_NOT_SOURCE_READY",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\report.json",
+    "sha256": "fa615ab6a436b626d40bce648f2758bdbbd6d57eba5bb941d70a6537d775a69e"
+  },
+  "source_pins": {
+    "deploy/router/brain_clock_probe.py": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+    "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/supervisor.py": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "deploy/router/supervisor_image.py": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36"
+  },
+  "actual_baseline_limit": {
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\production-exec-peer-diagnostic-v1\\a65-v5\\P6-ROOT-CLOCK-EXEC-PEER-a65\\result.json",
+    "sha256": "7c58a3f6cdc242f25abc94a79c5b20c5bc5a10c786c36634372738f3876f91a8",
+    "status": "DIAGNOSTIC_CAPTURED_HELD_NOT_ACCEPTANCE",
+    "actual_original_peer": "exec UID/GID/fs1120, groups1110, allcaps0, dumpable1/nnp1 observed",
+    "actual_failure": "PermissionError errno13 at Root protected procns readlink BEFORE original peer domain equality and Root certified monotonic stamp. Do not infer successful equality/stamp or unique ptrace/LSM/capability cause. SameUID alone is not success."
+  },
+  "classification": {
+    "decision": "Private Root-only closed control refinement may be engineered within existing wholePhase6 authorization; it is IMAGE, not automatically a LOCKED SafeBox data-table peer/verb addition. Need explicit narrow private ownership-contract amendment before code.",
+    "exact_normative": [
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 922,
+        "quote": "adds a verb, a peer or a mail recipient field to the safe-box data tables (data/peers.toml, egress.toml)",
+        "application": "Do not change these frozen tables/public grants; a private inherited Root control message is not itself a new SafeBox peer/verb. Any actual technical ceiling/INVARIANT relaxation still hits LOCKED."
+      },
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 924,
+        "quote": "deploy/router/** (supervisors, entrypoints, trader-release, seccomp, uid tables, the brain supervisor's CLI spawn and fd-handoff helper, the workshop sign-in wrapper, the RouterOS kit)",
+        "application": "The proposed four native files are IMAGE, Root ownership/classification/review/build required."
+      },
+      {
+        "path": ".cache/si-design/PLAN.md",
+        "line": 925,
+        "quote": "any PERMISSION_WIDENING (a new SCOPE-NET, URL, PROC or CRED grant, or a widened contract or peer-matrix row)",
+        "application": "Explicitly classify any genuine narrowed/widened internal authority seam; do not claim unchanged EOF semantics. No grant/MATRIX/SafeBox native import authorized by this review."
+      }
+    ],
+    "existing_contract_to_amend": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-v2-contract.json",
+      "sha256": "401bea460d2eeb9871f4031d9fa64b5b33a6c1bbe8df7e283afdae4775a69027",
+      "field": "no_launch",
+      "rule": "Existing no-UID EOF retirement and worker limits unchanged.",
+      "needed_clarification": "Keep legacy CLI no-UID-before-ACK semantics exact, but introduce a disjoint metadata ownership phase. Once a metadata observer can be born, worker EOF alone cannot mean no descendants. Public CLOCK request3/reply13 and noCLI UID lease/sweep remain unchanged."
+    },
+    "new_user_permission_required_by_current_direction": false,
+    "not_authorized": [
+      "capability or namespace gain",
+      "PR_SET_DUMPABLE/fsuid waiver",
+      "UID1120-wide sweep",
+      "new public CLOCK/CallRun/R7/AttestFrame field",
+      "SAFE_BOX ctypes/native/subprocess escape",
+      "new router act",
+      "frozen limit/INVARIANT waiver"
+    ]
+  },
+  "design_findings": [
+    {
+      "id": "CLOCK-DESIGN-01",
+      "severity": "MAJOR",
+      "status": "OPEN_PRECLAIM_CONTRACT",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "source_sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "lines": [
+        2192,
+        2196,
+        2210,
+        2237,
+        2239,
+        2262,
+        2264,
+        2267,
+        2271,
+        2334
+      ],
+      "problem": "Fork-then-register child pidfd/ACK leaves birth-before-registration ownership gap. Worker SIGKILL after fork or child SIGSTOP before setting/rechecking post-drop PDEATHSIG can leave an adopted UID1120 observer before daemon has an exact lease. Existing NO_LAUNCH branch reaps/deletes only worker and cannot sweep1120 safely.",
+      "minimum_closure": "Establish a native ownership design covering BEFORE_FORK/BEFORE_REGISTER/BEFORE_ACK before any observer can perform PRE. Either daemon owns actual fork/child from birth (then daemon is sole wait owner), or explicit pre-intent+positive exact adopted-child reconciliation closes every crash window. A timer/PDEATHSIG/worker EOF alone is not native child cleanup proof.",
+      "required_test_first": [
+        "Real worker kill immediately after fork but before registration",
+        "Real child SIGSTOP before parent-death setup plus worker death",
+        "Kill after register/beforeACK and afterACK; exact child ends/reaped, unrelated actualUID1120 peer remains alive"
+      ]
+    },
+    {
+      "id": "CLOCK-DESIGN-02",
+      "severity": "MAJOR",
+      "status": "OPEN_PRECLAIM_CONTRACT",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        2267,
+        2271,
+        2278,
+        2328,
+        2334,
+        2343,
+        2376,
+        2381,
+        2384,
+        2391
+      ],
+      "problem": "Daemon currently deletes worker record at leader reap and stops waiting when workers dict empty; startup sweeps CLI UIDs only. Adding observer debt requires separate positive ownership beyond worker death. Whole daemon SIGKILL/restart before PDEATHSIG recheck has a higher-owner/recovery gap unless an existing measured owner is proven to cover it.",
+      "minimum_closure": "Retain exact child pidfd/start/lease and metadata HELD until real native reap. Specify sole wait owner and ownership transfer; ECHILD is not sufficient cleanup. Resolve daemon-loss ownership/recovery by a concrete existing parent path or claim the smallest missing higher-owner link after current Kernel lease. Source4 alone is not yet proven sufficient.",
+      "required_test_first": [
+        "Actual daemon shutdown with stopped observer; no falsely empty-worker completion",
+        "Actual daemon SIGKILL/restart while observer before/after credential-drop pdeath setup; no new helper generation admitted with unowned debt",
+        "No unrelated UID1120 processes signalled/reaped; no global new registry or UID sweep"
+      ]
+    }
+  ],
+  "minimal_deadline_contract": {
+    "source_lines": [
+      1497,
+      1499,
+      1500,
+      2168,
+      2179,
+      2217,
+      2347,
+      2353
+    ],
+    "observation": "Compute existing trusted absolute deadline before receive, then remaining min(existing5000 request, protected frame deadline) for registration/PRE/POST/reply; no perstep full-timeout reset or budget from request. Root clock for scheduling is not the certified PeerStamp measurement; only guarded stamp remains after original-peer PRE/current-domain equality.",
+    "cleanup": "Use actual protected helper cleanup bound intersected with already-applicable daemon/worker/supervisor stop deadlines. Existing16s worker grace/5sTERM cannot silently become120s. Cleanup may continue as owned HELD debt after observation deadline, but no late stamp/READY/COMPLETE; timeout is never proof."
+  },
+  "native_trust_contract": [
+    "Only one protected noexec IMAGE child per CLOCK within existing max3 workers. No extra capacity/CLI slot. Root source hashes and original peer pidfd/proc/ns view retained; Root own mountinfo/boot/current domain checked before/after.",
+    "Child actual real/effective/saved/fs uid/gid1120, supplementary groups cleared, all caps0/nnp1/core0/077 and naturally PR_GET_DUMPABLE0 after drop. No setter/fallback; unsupported/denied/partial remains HELD. Inherited original process/ns/proc/pidfds and exact private channel only; close Root sockets/leases/keys/runs/other descriptors.",
+    "Original authenticated peer is always measured; child self/current/children time namespace and its mono cannot substitute. Keep unchanged coordinator openat2/fstatfs/NO_XDEV/NO_SYMLINKS/BENEATH and three-feature all-absent-twice semantics. Root owns mountinfo rather than silently using child/proc/self.",
+    "Private per-message SCM_CREDENTIALS must match actual owned child PID/currentUID after drop; old socketpair SO_PEERCRED Root0 is not a1120 authenticator. Bounded canonical exact phases/sequence/no replay/extra packet; reject and close unexpected rights/truncation/unknown ancillary data.",
+    "Parent alone compares original PRE vs Root-current domain, takes guarded Root mono, requests POST and requires exact original-peer stable POST. Require original peer alive across both views. Once observer intentionally sendsPOST+exits, readable observer pidfd is expected: require exact terminal exit0+native reap, not alive-after-terminal race.",
+    "Exactly one native waiter per observer. Normal worker wait and daemon adoption after confirmed worker death must never race or treat ECHILD as success. If daemon forks directly, worker cannot waitpid its sibling: use a truthful daemon-owned reap result over the closed Root control.",
+    "Preserve helper same-socket authenticated1120 beforebytes and quiet/peer checks before reply, client actualRoot0 auth+ownnonce/start/proc/ns/boot/domain/freshbracket. Public ClockObservation cannot appear before actual native child cleanup."
+  ],
+  "source_claim_readiness": "Do not release isolated ClockProbe fork patch. Root must first select and record the complete birth/daemonloss/sole-reaper protocol and exact scope. Any extra Kernel/higher-owner source remains separately owned until explicitly released.",
+  "scope_limit": "No IR19 opened and no new native product failure claimed: these are concrete proposed-design gaps derived from unchanged helper source. IR17/18 and old RootCLOCK diagnostic evidence remain separately tracked. No ensemble/UI expansion.",
+  "reviewer_actions": {
+    "source_test_docs_Git_mutation": false,
+    "native_Docker_router_provider_secret_actions": false,
+    "cache_only_report": true
+  },
+  "qualified": false,
+  "phase_ready": false,
+  "merge_ready": false
+}

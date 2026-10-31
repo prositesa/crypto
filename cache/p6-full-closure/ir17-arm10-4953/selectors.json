@@ -1,0 +1,81 @@
+{
+  "source_head": "4953d9b2d38a9502e846601499ea42a0acb554a8",
+  "literal_cases": 10,
+  "functions": 7,
+  "reserved_request_absent": true,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_prepublication_then_confirmed_failure_keeps_only_deletion_provenance",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "2df1c2b894bd9e7d3970d362bb8a08e582f9bd844ed9fdc88ff490b956b5b4e7",
+      "literal_cases": 2,
+      "literal_parameters": [
+        {
+          "names": "newer",
+          "literal_values": [
+            false,
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_failed_accept_or_native_final_check_cannot_supply_next_ownership_facts",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "ffadc0f96992c1e11b77bf40f8e375e7352f3a83d5736856dbb1436f9f6ddf55",
+      "literal_cases": 2,
+      "literal_parameters": [
+        {
+          "names": "refusal",
+          "literal_values": [
+            "accept",
+            "final-common-check"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_native_trust_invalidation_before_late_success_cannot_restore_publication_ownership",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "7d08c7be6dda40be8e371561c5001eb0a1a2439cedc48aee82352d28c275f2e5",
+      "literal_cases": 2,
+      "literal_parameters": [
+        {
+          "names": "loss",
+          "literal_values": [
+            "helper",
+            "common"
+          ]
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_verified_empty_clears_deletion_ownership_without_admitting_new_consumers",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "46dcbe73d6efc2957aeb461deb96aa3e5d85b5909b78f4950e68d8f98a86b5d0",
+      "literal_cases": 1,
+      "literal_parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_then_withdrawn_publication_recovers_only_after_new_accepted_measurement",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "1af70ad7c2724043940cbe8739eeed1c86fae0fc9fafe7ca72d91ad7c9c83b96",
+      "literal_cases": 1,
+      "literal_parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_unknown_attempt_holds_new_admission_without_killing_existing_consumer",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "86c606583657289a9b8339e2c76943f55cc03a5859cd1d8d58b12e28b8598cf4",
+      "literal_cases": 1,
+      "literal_parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_brain_version_cold_start.py::test_renewal_uses_protected_lead_and_preserves_existing_consumer",
+      "file_sha256": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "AST_sha256": "cf8204d10e1688c1b64ee7ed778e7f45de161b88aa94985a6f372b5dfe98689e",
+      "literal_cases": 1,
+      "literal_parameters": []
+    }
+  ]
+}

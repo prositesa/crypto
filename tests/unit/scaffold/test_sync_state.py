@@ -375,6 +375,48 @@ def test_transcripts_are_refused_only_in_the_memory_folder() -> None:
     assert name_reason("t.jsonl") is None
 
 
+@pytest.mark.parametrize("name", [".git", ".GIT", "git~1", "GIT~12", "a:b", "a\\b"])
+def test_unsafe_file_and_directory_names_are_skipped(name: str) -> None:
+    assert name_reason(name) == "unsafe name"
+    # A ".git" directory keeps its older reason; every other unsafe directory name is skipped too.
+    expected = "excluded directory" if name.lower() == ".git" else "unsafe name"
+    assert sync.dir_reason(name, top_of_cache=False) == expected
+
+
+def test_a_copied_worktree_does_not_stop_the_state_round(world: World) -> None:
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.write(".cache/copy/.git", "gitdir: C:/elsewhere/.git/worktrees/x\n")
+    laptop.write(".cache/copy/git~1/inside.txt", "x")
+    laptop.write(".cache/copy/kept.txt", "kept\n")
+    laptop.sync()
+    assert "cache/copy/kept.txt" in world.state_files()
+    assert not [path for path in world.state_files() if ".git" in path or "git~" in path]
+    skipped = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
+    assert skipped["cache/copy/.git"] == "unsafe name"
+    assert skipped["cache/copy/git~1/"] == "unsafe name"
+    cloud.sync()
+    assert (cloud.path / ".cache" / "copy" / "kept.txt").read_text(encoding="utf-8") == "kept\n"
+
+
+def test_an_unsafe_path_left_in_the_base_is_dropped_without_touching_the_file(
+    world: World,
+) -> None:
+    """2026-10-29: an older filter took a copied worktree's ".git" file into base.json (git kept
+    it out of the state); every later round then failed with "refused an unsafe state path"."""
+    laptop = world.clone("laptop")
+    laptop.write(".cache/copy/kept.txt", "kept\n")
+    laptop.sync()
+    pointer = laptop.write(".cache/copy/.git", "gitdir: C:/elsewhere/.git/worktrees/x\n")
+    base_path = laptop.state_dir / "base.json"
+    document = json.loads(base_path.read_text(encoding="utf-8"))
+    document["entries"]["cache/copy/.git"] = document["entries"]["cache/copy/kept.txt"]
+    base_path.write_text(json.dumps(document), encoding="utf-8")
+    assert "conflicts 0" in laptop.sync()
+    assert "cache/copy/.git" not in json.loads(base_path.read_text(encoding="utf-8"))["entries"]
+    assert pointer.read_text(encoding="utf-8") == "gitdir: C:/elsewhere/.git/worktrees/x\n"
+    assert "cache/copy/kept.txt" in world.state_files()
+
+
 @pytest.mark.parametrize(("label", "text"), sorted(FAKE_SECRETS.items()))
 def test_every_content_pattern_is_found(label: str, text: str) -> None:
     assert (

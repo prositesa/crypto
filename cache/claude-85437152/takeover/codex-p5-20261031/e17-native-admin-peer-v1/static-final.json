@@ -1,0 +1,105 @@
+{
+  "state": "PASS_STATIC_ONLY",
+  "checks": [
+    {
+      "path": "files/tests/unit/service/test_admin_native.py",
+      "check": "full Ruff",
+      "exit": 0,
+      "log": "final-check-test_admin_native.log"
+    },
+    {
+      "path": "files/tests/unit/service/test_admin_native.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-test_admin_native.log"
+    },
+    {
+      "path": "wrapper/judge_admin.py",
+      "check": "full Ruff",
+      "exit": 0,
+      "log": "final-check-judge_admin.log"
+    },
+    {
+      "path": "wrapper/judge_admin.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-judge_admin.log"
+    },
+    {
+      "path": "wrapper/container_driver.py",
+      "check": "Ruff E9/F isolated wrapper",
+      "exit": 0,
+      "log": "final-check-container_driver.log"
+    },
+    {
+      "path": "wrapper/container_driver.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-container_driver.log"
+    },
+    {
+      "path": "wrapper/runner.py",
+      "check": "Ruff E9/F isolated wrapper",
+      "exit": 0,
+      "log": "final-check-runner.log"
+    },
+    {
+      "path": "wrapper/runner.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-runner.log"
+    },
+    {
+      "path": "wrapper/finalize_wrapper.py",
+      "check": "Ruff E9/F isolated wrapper",
+      "exit": 0,
+      "log": "final-check-finalize_wrapper.log"
+    },
+    {
+      "path": "wrapper/finalize_wrapper.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-finalize_wrapper.log"
+    },
+    {
+      "path": "wrapper/frozen_inputs.py",
+      "check": "Ruff E9/F isolated wrapper",
+      "exit": 0,
+      "log": "final-check-frozen_inputs.log"
+    },
+    {
+      "path": "wrapper/frozen_inputs.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-frozen_inputs.log"
+    },
+    {
+      "path": "check_judge_data.py",
+      "check": "Ruff E9/F isolated wrapper",
+      "exit": 0,
+      "log": "final-check-check_judge_data.log"
+    },
+    {
+      "path": "check_judge_data.py",
+      "check": "Ruff format",
+      "exit": 0,
+      "log": "final-format-check_judge_data.log"
+    },
+    {
+      "check": "locked strict mypy source + typed judge",
+      "exit": 0,
+      "log": "mypy-final.log",
+      "scope": [
+        "files/tests/unit/service/test_admin_native.py",
+        "wrapper/judge_admin.py"
+      ]
+    }
+  ],
+  "preserved_stops": [
+    "ruff-first.log",
+    "mypy-first.log",
+    "ruff-judge_admin.log",
+    "ruff-final-runner.log"
+  ],
+  "native_executed": false
+}

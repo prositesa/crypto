@@ -1,0 +1,82 @@
+{
+  "head": "941bb6e85194a5df44ede2444c1811e1298d0a23",
+  "archive_sha256": "331e4e13387fce3665a297195d8737e8faaf60d17106dcd0de569d1808785eef",
+  "file_count": 2183,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-P0-IMAGE-META-NEW-AFFECTED5",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_p0_probe.py::test_image_input_keeps_both_ctime_domains_and_refuses_each_native_change",
+    "tests/unit/deploy/test_p0_probe.py::test_image_output_digest_links_actual_file_without_equating_ctime_domains",
+    "tests/unit/deploy/test_p0_probe.py::test_image_copies_verified_base_and_adds_only_probe_without_running_arm",
+    "tests/unit/deploy/test_p0_probe.py::test_image_wrong_base_or_architecture_refuses_before_output"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-p0-meta3\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-P0-IMAGE-META-NEW-AFFECTED5",
+    "--",
+    "tests/unit/deploy/test_p0_probe.py::test_image_input_keeps_both_ctime_domains_and_refuses_each_native_change",
+    "tests/unit/deploy/test_p0_probe.py::test_image_output_digest_links_actual_file_without_equating_ctime_domains",
+    "tests/unit/deploy/test_p0_probe.py::test_image_copies_verified_base_and_adds_only_probe_without_running_arm",
+    "tests/unit/deploy/test_p0_probe.py::test_image_wrong_base_or_architecture_refuses_before_output"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 38.36211780004669,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-P0-IMAGE-META-NEW-AFFECTED5",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T20:16:22.491616+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 63456,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 23.5,
+        "tail": "{\"files\": 2183, \"directories\": 183, \"skipped\": 0}",
+        "files": 2183,
+        "directories": 183,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 1.7,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 5
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "a30722042dc9a1e3d2c6932047d779cc34f1804817eb2a394e49c3df9652f513"
+}

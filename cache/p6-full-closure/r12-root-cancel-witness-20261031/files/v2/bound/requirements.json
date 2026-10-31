@@ -1,0 +1,778 @@
+{
+  "format": "p6.ir26.root-cancel.requirements.v1",
+  "expected_step": "native-root-status-cancel-retention",
+  "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "gate_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+  "coordinator_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+  "inspector_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-root-cancel-witness-20261031\\files\\v2\\bound\\owned_context_resource.py",
+  "inspector_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "critical_paths": [
+    "deploy/router/brain_account_homes.py",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_runtime_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "deploy/router/brain_startup_coordinator.py",
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "scripts/linux_gate.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader_safebox/attestd/helper_client.py",
+    "src/trader_safebox/attestd/status_execution.py",
+    "src/trader_safebox/attestd/transport_policy.py",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+    "tests/unit/deploy/test_brain_clock_observer.py",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_status_cancel_native.py",
+    "tests/unit/deploy/test_image_context.py"
+  ],
+  "native_functions": {
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "_native_status_cancel_retention_control"
+  },
+  "cases": [
+    "_native_status_cancel_retention_control"
+  ],
+  "native_timeout_s": 300,
+  "worker_timeout_s": 45,
+  "manifest_target": "/root-clock-frozen-manifest.json",
+  "old_heads_rejected": [
+    "114dc7082558629604d410261e73b3d06291af5d",
+    "b10deb0702f7766ee5ad0aade8db52366cd76f1d",
+    "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "2e6fcc847452bef8415df886a39b2b3d00e82c96"
+  ],
+  "expected_head": "6978e48b69aab044757eae7ad979b5082d78c589",
+  "expected_file_count": 2183,
+  "expected_archive_sha256": "201c672819de1bf16c2d0f273de2302beeddf65250f67a34ff554417a4518f78",
+  "expected_critical_pins": {
+    "deploy/router/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "deploy/router/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+    "deploy/router/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "src/trader/agent/brain/runtime.py": "02cd62747742cb395bc1722f162ff2147e0f9f10017c035d2d260a594e2e9a15",
+    "src/trader_safebox/attestd/helper_client.py": "efc605c37db75815f31cdd2a148a0bd94d13d0b8b236624b0a14fac864281b48",
+    "src/trader_safebox/attestd/status_execution.py": "ed88e89dad890f3dae78ef31ca3321ed9e5c095c3a7174f79624bb0f883ac5ed",
+    "src/trader_safebox/attestd/transport_policy.py": "6569689054621ee8e5e4731a2253fb6b287de89645b69295f2763c17338a8d15",
+    "tests/unit/deploy/test_brain_clock_daemon_relay.py": "aca9af0d5eda204bb87674dc92bfa11e11df75628e121ddccb0fb471897d3d1f",
+    "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30",
+    "tests/unit/deploy/test_brain_status_cancel_native.py": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+    "tests/unit/deploy/test_image_context.py": "a31d644bbfb920dae27b34682b6215cff9158a0181c1f41efce2f129e2e17602"
+  },
+  "expected_gate_api_ast": {
+    "Mount": "b981916dc0b6e939c47c9047da78b3d7806b6cf7511e6dde5842c764de7ba5bd",
+    "ContainerSpec": "2b5ce5da2e9db94f853defbad9ced90f531fe1198e16fc34d3f3191844ba28f8",
+    "ContainerOutcome": "9443066c2888c458b6a542ad7af2e947b55b917f07f861216c9792618bbddb59",
+    "inner_command": "76fac41c1e15a1bd13d404fb6d56effdcb2220fc7d90dee05fca2d7884b4c85c",
+    "source_mount": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460",
+    "create_args": "86980a4d4bf2a850cfc21a60a084c2b49a8bef5d98fa39e9d290c745acc030e9",
+    "find_result": "c73cc535379c40b2863781dd78a51970974b02369f6e9e4a906139dd54b5a0cf",
+    "snapshot": "880451c497e970c23ee8bd2b4716eb0f29658fdea38bbf6056dcf79d40cce9a3",
+    "_InnerRun.prepare": "b7cd1c5949cdd395ddc1d12d2a28b72d0c80659f7fd0a1c9066e48834870a58a",
+    "_InnerRun.environment": "3846ee06ddd5c93cce81e551afdf74928d2a8eddfac304f477d50ad8a892b0b0",
+    "_InnerRun.finish": "d631880bac4861fb4954ea28bfae321e2a0799f1634eaf860aba5ec31b8deb64",
+    "inner_main": "48a2ecf5739646af80cf7adfaa1bc9a2b6caf9407feb1bed628f7f6c0e772bb7"
+  },
+  "expected_gate_constants": {
+    "SOURCE_MOUNT": "/src",
+    "WORK": "/work",
+    "SCRATCH": "/scratch",
+    "VENV_PYTHON": "/opt/venv/bin/python",
+    "MEMORY_LIMIT": "4g",
+    "SLOT_COUNT": 6,
+    "SLOT_PREFIX": "trader-linux-slot-",
+    "LABEL_KEY": "trader.linux-gate",
+    "SLOT_WAIT_S": 7200,
+    "SLOT_POLL_S": 10
+  },
+  "stage_hashes": {
+    "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+    "/usr/local/lib/trader-vps/brain_account_homes.py": "b938d579fb98217e09aac7b5eaa248defdd23a5264540d3313a940333717d959",
+    "/usr/local/lib/trader-vps/brain_root_policy.py": "0dd54309e51bdfd27ede5d20f600a01b2742cadfce9c01db414b67780905bc31",
+    "/usr/local/lib/trader-vps/brain_spawn_helper.py": "c4a8ad3f29959d9e4fc1bab20832fcd8dda40201154bf6f680360b82c373015c",
+    "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+  },
+  "control_kind": "paired-ir26",
+  "diagnostic_sites": {
+    "functions": [
+      [
+        "_need",
+        66,
+        68
+      ],
+      [
+        "_raw",
+        71,
+        74
+      ],
+      [
+        "_emit",
+        77,
+        78
+      ],
+      [
+        "_integer",
+        81,
+        83
+      ],
+      [
+        "_send",
+        86,
+        88
+      ],
+      [
+        "_receive",
+        91,
+        106
+      ],
+      [
+        "_load",
+        109,
+        117
+      ],
+      [
+        "_mounts",
+        120,
+        156
+      ],
+      [
+        "_core_entry",
+        159,
+        224
+      ],
+      [
+        "_peer_entry",
+        227,
+        326
+      ],
+      [
+        "_public_stream",
+        329,
+        358
+      ],
+      [
+        "_daemon_entry",
+        492,
+        508
+      ],
+      [
+        "_role",
+        511,
+        532
+      ],
+      [
+        "_reap",
+        535,
+        543
+      ],
+      [
+        "_case",
+        546,
+        1044
+      ],
+      [
+        "_failure_sites",
+        1047,
+        1115
+      ],
+      [
+        "_case_process",
+        1118,
+        1179
+      ],
+      [
+        "_native_status_cancel_retention_control",
+        1182,
+        1199
+      ],
+      [
+        "run",
+        242,
+        322
+      ],
+      [
+        "__init__",
+        371,
+        398
+      ],
+      [
+        "_current",
+        400,
+        405
+      ],
+      [
+        "_selected",
+        407,
+        410
+      ],
+      [
+        "resolve",
+        412,
+        413
+      ],
+      [
+        "_status",
+        415,
+        416
+      ],
+      [
+        "_bound_launch",
+        418,
+        423
+      ],
+      [
+        "verify_tree",
+        425,
+        434
+      ],
+      [
+        "prepare_account",
+        436,
+        456
+      ],
+      [
+        "render",
+        458,
+        461
+      ],
+      [
+        "status_timeout",
+        463,
+        464
+      ],
+      [
+        "status_fence",
+        466,
+        489
+      ]
+    ],
+    "reasons": [
+      [
+        82,
+        82,
+        "NATIVE_INTEGER_REQUIRED"
+      ],
+      [
+        88,
+        88,
+        "PRIVATE_DATA_SEND_REFUSED"
+      ],
+      [
+        92,
+        92,
+        "PRIVATE_DATA_DEADLINE"
+      ],
+      [
+        100,
+        103,
+        "PRIVATE_DATA_FRAMING_REFUSED"
+      ],
+      [
+        105,
+        105,
+        "PRIVATE_DATA_OBJECT_REQUIRED"
+      ],
+      [
+        111,
+        111,
+        "PROTECTED_LOADER_REQUIRED"
+      ],
+      [
+        130,
+        133,
+        "SAME_VOLUME_DISTINCT_MOUNTS_REQUIRED"
+      ],
+      [
+        134,
+        137,
+        "CONTEXT_ROOT_CUSTODY_REQUIRED"
+      ],
+      [
+        161,
+        161,
+        "ACTUAL_CORE_UID_REQUIRED"
+      ],
+      [
+        231,
+        231,
+        "ACTUAL_PEER_UID_REQUIRED"
+      ],
+      [
+        238,
+        240,
+        "STATUS_DATA_REQUEST_REQUIRED"
+      ],
+      [
+        536,
+        536,
+        "ACTUAL_OWNED_PIDFD_REQUIRED"
+      ],
+      [
+        538,
+        538,
+        "OWNED_PROCESS_REAP_DEADLINE"
+      ],
+      [
+        540,
+        540,
+        "OWNED_PROCESS_REAP_IDENTITY"
+      ],
+      [
+        547,
+        550,
+        "ACTUAL_ROOT_REQUIRED"
+      ],
+      [
+        551,
+        551,
+        "BYTECODE_DISABLED_REQUIRED"
+      ],
+      [
+        1051,
+        1051,
+        "DIAGNOSTIC_SOURCE_BOUND"
+      ],
+      [
+        1054,
+        1054,
+        "DIAGNOSTIC_AST_BOUND"
+      ],
+      [
+        1074,
+        1074,
+        "DIAGNOSTIC_SITE_BOUND"
+      ],
+      [
+        1170,
+        1170,
+        "ACTUAL_NATIVE_CASE_FAILED"
+      ],
+      [
+        1186,
+        1186,
+        "SHARED_CORE_DATA_MUST_BE_ABSENT"
+      ],
+      [
+        125,
+        125,
+        "DISTINCT_CONTEXT_MOUNT_REQUIRED"
+      ],
+      [
+        127,
+        127,
+        "NATIVE_MOUNT_ACCESS_REFUSED"
+      ],
+      [
+        173,
+        173,
+        "FIXED_CORE_FOLDER_REQUIRED"
+      ],
+      [
+        351,
+        351,
+        "NATIVE_PUBLIC_STREAM_REQUIRED"
+      ],
+      [
+        402,
+        405,
+        "OBSERVED_FIXTURE_BINARY_CHANGED"
+      ],
+      [
+        409,
+        409,
+        "FIXTURE_PROVIDER_REQUIRED"
+      ],
+      [
+        427,
+        430,
+        "ACTUAL_DATA_BINARY_PIN_DIFFERS"
+      ],
+      [
+        431,
+        431,
+        "ACTUAL_CONTEXT_REQUIRED"
+      ],
+      [
+        470,
+        470,
+        "NATIVE_PUBLIC_STREAM_REQUIRED"
+      ],
+      [
+        556,
+        556,
+        "OWNED_VOLUME_ROOT_REQUIRED"
+      ],
+      [
+        565,
+        565,
+        "FIXED_FIXTURE_PATH_MUST_BE_ABSENT"
+      ],
+      [
+        606,
+        610,
+        "ACTUAL_CORE_ACK_REQUIRED"
+      ],
+      [
+        720,
+        720,
+        "LOGIN_DATA_RETIRE_REQUIRED"
+      ],
+      [
+        755,
+        759,
+        "ACTUAL_PEER_ACK_REQUIRED"
+      ],
+      [
+        779,
+        782,
+        "ACTUAL_CLI_READY_REQUIRED"
+      ],
+      [
+        789,
+        792,
+        "ACTUAL_WORKER_CHILD_LINEAGE_REQUIRED"
+      ],
+      [
+        794,
+        798,
+        "ACTUAL_CLI_HOME_DIFFERS"
+      ],
+      [
+        812,
+        816,
+        "ACTUAL_CLI_REAP_BEFORE_FENCE_REQUIRED"
+      ],
+      [
+        819,
+        823,
+        "IDENTICAL_STATUS_PERMIT_REQUIRED"
+      ],
+      [
+        833,
+        838,
+        "ACTUAL_TERMINAL_AND_EOF_REQUIRED"
+      ],
+      [
+        851,
+        851,
+        "EXACT_CUSTODY_FENCE_C_EVENTS_REQUIRED"
+      ],
+      [
+        852,
+        855,
+        "ACTUAL_LEASED_CUSTODY_REQUIRED"
+      ],
+      [
+        856,
+        863,
+        "NATIVE_POST_EXIT_C_ORDER_REQUIRED"
+      ],
+      [
+        865,
+        865,
+        "ACTUAL_TERMINAL_REQUIRED"
+      ],
+      [
+        899,
+        899,
+        "ACTUAL_RUN_CLEANUP_REQUIRED"
+      ],
+      [
+        907,
+        912,
+        "DURABLE_STATUS_CLAIM_REQUIRED"
+      ],
+      [
+        914,
+        914,
+        "PEER_ALIVE_AT_PRODUCT_RESULT_REQUIRED"
+      ],
+      [
+        917,
+        917,
+        "DAEMON_AND_CORE_ALIVE_AT_RESULT_REQUIRED"
+      ],
+      [
+        1037,
+        1037,
+        "PRODUCT_RESULT_MISSING"
+      ],
+      [
+        1153,
+        1153,
+        "OWNED_CASE_WAIT_IDENTITY"
+      ],
+      [
+        1163,
+        1168,
+        "CLOSED_CASE_EVENT_REQUIRED"
+      ],
+      [
+        143,
+        143,
+        "ROOT_RO_WRITE_DENIAL_REQUIRED"
+      ],
+      [
+        255,
+        255,
+        "CLI_NATIVE_REPORT_DEADLINE"
+      ],
+      [
+        264,
+        264,
+        "CLI_NATIVE_REPORT_REQUIRED"
+      ],
+      [
+        266,
+        266,
+        "CLI_RELEASE_REQUIRED"
+      ],
+      [
+        270,
+        270,
+        "ACTUAL_CANCEL_REQUIRED"
+      ],
+      [
+        277,
+        277,
+        "ACTUAL_HELPER_TERMINAL_EOF_REQUIRED"
+      ],
+      [
+        278,
+        280,
+        "OWNED_OUTPUT_DRAIN_REQUIRED"
+      ],
+      [
+        284,
+        287,
+        "INDEPENDENT_PUBLIC_EOF_REQUIRED"
+      ],
+      [
+        316,
+        316,
+        "PEER_RETAIN_UNTIL_RESULT_REQUIRED"
+      ],
+      [
+        479,
+        482,
+        "ACTUAL_C_QUEUED_AFTER_EXIT_REQUIRED"
+      ],
+      [
+        578,
+        578,
+        "FROZEN_SOURCE_REQUIRED"
+      ],
+      [
+        593,
+        593,
+        "OWNED_PARENT_MUST_BE_ABSENT"
+      ],
+      [
+        601,
+        601,
+        "CORE_DATA_FOLDER_MUST_BE_ABSENT"
+      ],
+      [
+        653,
+        653,
+        "FRESH_SHARED_CORE_DATA_REQUIRED"
+      ],
+      [
+        684,
+        687,
+        "SHARED_CORE_DATA_SCHEMA"
+      ],
+      [
+        694,
+        698,
+        "ACTUAL_CORE_FSYNC_PUBLICATION_REQUIRED"
+      ],
+      [
+        752,
+        752,
+        "ACTUAL_DAEMON_LISTEN_DEADLINE"
+      ],
+      [
+        803,
+        803,
+        "ACTUAL_POSTFENCE_DEADLINE"
+      ],
+      [
+        805,
+        805,
+        "OWNED_DAEMON_LOG_BOUND"
+      ],
+      [
+        826,
+        829,
+        "ACTUAL_EARLY_CORE_UNLINK_REQUIRED"
+      ],
+      [
+        841,
+        841,
+        "C_QUEUE_AUDIT_DEADLINE"
+      ],
+      [
+        842,
+        842,
+        "C_QUEUE_AUDIT_REQUIRED"
+      ],
+      [
+        844,
+        844,
+        "OWNED_DAEMON_LOG_BOUND"
+      ],
+      [
+        867,
+        876,
+        "EARLY_UNLINK_POSTFENCE_FAILURE_REQUIRED"
+      ],
+      [
+        878,
+        887,
+        "RETAINED_PERMIT_CLEAN_EXIT_REQUIRED"
+      ],
+      [
+        889,
+        893,
+        "PERMIT_REWRITTEN_DURING_CANCEL"
+      ],
+      [
+        895,
+        898,
+        "POST_CLEANUP_OWNED_RETIRE_REQUIRED"
+      ],
+      [
+        1145,
+        1145,
+        "OWNED_CASE_DEADLINE"
+      ],
+      [
+        1157,
+        1157,
+        "OWNED_CASE_ABORT_REAP"
+      ],
+      [
+        1193,
+        1198,
+        "OWNED_SHARED_DATA_REMOVAL_REFUSED"
+      ],
+      [
+        180,
+        180,
+        "CORE_DATA_BYTES_REQUIRED"
+      ],
+      [
+        182,
+        182,
+        "CORE_DATA_BOUND"
+      ],
+      [
+        214,
+        214,
+        "CORE_OWN_RETIRE_REQUIRED"
+      ],
+      [
+        216,
+        219,
+        "CORE_RETIRE_IDENTITY_CHANGED"
+      ],
+      [
+        258,
+        258,
+        "CLI_NATIVE_REPORT_DEADLINE"
+      ],
+      [
+        260,
+        260,
+        "CLI_NATIVE_REPORT_EOF"
+      ],
+      [
+        262,
+        262,
+        "CLI_NATIVE_REPORT_BOUND"
+      ],
+      [
+        477,
+        477,
+        "FENCE_SCHEDULE_DEADLINE"
+      ],
+      [
+        670,
+        674,
+        "SHARED_CORE_DATA_CUSTODY"
+      ],
+      [
+        676,
+        680,
+        "SHARED_CORE_DATA_CHANGED"
+      ],
+      [
+        810,
+        810,
+        "OWNED_EVENT_REQUIRED"
+      ],
+      [
+        849,
+        849,
+        "OWNED_EVENT_REQUIRED"
+      ],
+      [
+        970,
+        973,
+        "OWNED_DAEMON_TERMINAL_REQUIRED"
+      ],
+      [
+        1151,
+        1151,
+        "OWNED_CASE_RECEIPT_BOUND"
+      ],
+      [
+        196,
+        200,
+        "CORE_PUBLICATION_CUSTODY"
+      ],
+      [
+        990,
+        990,
+        "OWNED_DAEMON_REAP_REQUIRED"
+      ],
+      [
+        344,
+        344,
+        "EXACT_ONE_NATIVE_PUBLIC_STREAM_REQUIRED"
+      ],
+      [
+        958,
+        958,
+        "OWNED_ROLE_EXIT_REQUIRED"
+      ],
+      [
+        1014,
+        1014,
+        "UNKNOWN_CORE_FIXTURE_FILE"
+      ],
+      [
+        980,
+        983,
+        "OWNED_ADOPTED_TERMINAL_REQUIRED"
+      ],
+      [
+        985,
+        985,
+        "OWNED_ADOPTED_REAP_REQUIRED"
+      ]
+    ]
+  }
+}

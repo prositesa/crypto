@@ -1,0 +1,20 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+ --> tests\unit\service\judge_admin.py:3:1
+  |
+1 |   """Strict DATA parsing of the new native Admin receipt; DATA tests grant no native proof."""
+2 |
+3 | / from __future__ import annotations
+4 | |
+5 | | import re
+6 | | import stat
+7 | | from typing import cast
+  | |_______________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | READ_FIELDS = {
+  |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

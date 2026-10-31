@@ -1,0 +1,78 @@
+{
+  "format": "p5.admin-native.source-wrapper-AST-proof.v1",
+  "state": "STATIC_ONLY_UNBOUND",
+  "native_executed": false,
+  "source_sha256": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+  "source_before_absent": true,
+  "readonly_pins": {
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/server.py": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux_uid_peer_fixture.py": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373"
+  },
+  "only_new_test_source": true,
+  "inspector_byte_exact": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "reused_driver_exact_AST": {
+    "digest": "098dcd052499729dac4ec736fd9724919ae303b625eef48568cc78f821d638d3",
+    "root_identity": "17cc14399cec12dd04c3d34a12e4624154a48388b0405d225e91b21c450aed3f",
+    "children": "cdf815ab58e888426ad14d91ef6a76556bdbcbb5ffb0ce11f2b3ab03665731f2",
+    "no_waitable_children": "67067efb54065ae9682c6bae609980351afb150058a8486cf32bee1f1315665a",
+    "descriptors": "3559719a9950afdafa72d04b88ae3d28f91dc8dcd99726bb30f19d7ba52ab4a5",
+    "file_stamp": "5c9df274de9f975a9bc0c6a3f3a1b10e3b81648ce88df1761be79f7858075be2",
+    "_private_rootfs_view": "6597d54fbc24d84721c3bef7c630fbd5a370f4b09a060203fd05aae5045d011e",
+    "inventory": "21d8636606c76e42e89eee04bc49614cc3b481af9aacdcc625c3e984cdd1ad56",
+    "processes": "adc718ebf80901df5c330eaa9fa814702f5ea9642c1b836ae19aeca277024998",
+    "context_mount_view": "3c9a829ed1b39468c24aaf5ff4d4be7fb007f320634ce51538bb59de949fa599"
+  },
+  "renamed_status_literals_only_worker_run_control_hook": true,
+  "reused_actual_container_spec_create_args_owned_slot_call_AST": true,
+  "reused_strict_mounts_AST": "52661d391f1f61746073828e6880b11a746bd8df7ba76afe4a5e65f7e8d2fc5d",
+  "input_validator_change": "Remove only irrelevant Brain coordinator/probe/Home/Kernel literal pin closure; all full source/ZIP/manifest/Gate/native-AST predicates retained exactly.",
+  "typed_judge_embedded_AST_exact": true,
+  "embedded_driver_bytes_exact": true,
+  "fixed_roles": {
+    "core": [
+      1001,
+      [
+        1004
+      ]
+    ],
+    "portal": [
+      1002,
+      [
+        1004
+      ]
+    ],
+    "deploy": [
+      1003,
+      [
+        1004,
+        1005
+      ]
+    ],
+    "forbidden_DATA": [
+      1000,
+      [
+        1004
+      ]
+    ]
+  },
+  "native_cap_profile": "NNP1/all actual role CapInh/Prm/Eff/Bnd/Amb0; Root parent defaultcaps unchanged",
+  "test_only": {
+    "market_hub": "unused/refusing public DATA",
+    "health": "unused/refusing public DATA",
+    "rows": "synthetic dispatch, never sent/approved/executed",
+    "forbidden1000_group1004": "DATA only to reach UID gate",
+    "io_wait_ms": 777,
+    "role_io_timeout_s": 15,
+    "public_client_timeout_s": 5,
+    "outer_worker_timeout_s": 45
+  },
+  "resource_names": "Keep historical trader-p6-ir26-* volume and /root-clock-frozen-manifest.json solely because exact V5 inspector hardcodes them; no previous IR26/Root2/Root12 controls invoked.",
+  "no_fullservice_vault_ARM_target_phase_acceptance": true
+}

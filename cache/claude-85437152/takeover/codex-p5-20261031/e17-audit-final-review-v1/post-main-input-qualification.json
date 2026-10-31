@@ -1,0 +1,55 @@
+{
+  "format": "p5.audit-only-post-main-independent-input-qualification.v1",
+  "at_utc": "2026-10-31T20:14:13.535619+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-audit-final-review-v1\\review-before-post-main-input-qualification-5ad48099.json",
+    "sha256": "5ad4809914a3167109f78444201d147836358deeffd69ee1e3d9ebf95105c594"
+  },
+  "parent_exact_tree_mode_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-audit-finalization\\post-main-source-proof.json",
+    "sha256": "2a0dce9f26ad43b6a0d99e90603ab0afa24e570626ea84240a12c0e753610e49"
+  },
+  "tested_head": "445d116aba9958bb47908fb7e0024458a85eae21",
+  "candidate_head": "a96422579b145bcd13329975f3ec7eb83adef229",
+  "candidate_tree": "7c4449b99749d22b2f1d39f799bec8695695012e",
+  "integrated_main": "c2c780ec98ba700bc314cfdd9a39cdbbcbe3c266",
+  "status": "AUDIT_ONLY_CLOSED0_SOURCE_GATE_ARM_INPUTS_APPLICABLE_TO_REPORTED_CANDIDATE",
+  "reviewer_actual_expected2024_files_comparison": {
+    "worktree": "C:/Users/NSDAA/.codex/worktrees/p5-audit-close/CRYPTO",
+    "only_changed": [
+      "docs/HANDOFF.md"
+    ],
+    "all2023_other_actual_bytes_equal_tested445d": true,
+    "full_tested2024_source_ZIP_hashes_rechecked": true,
+    "actual_HANDOFF_sha256": "79af31fb7afc0dcea820d0b65b8e50651ada00b7b72934f4a14ac6ddc417db41",
+    "tree_and_modes": "Exact candidate tracked tree/count/modes are bound by parent post-main receipt; reviewer independently checked every expected actual source file, not only five audit pins. No reviewer Git action."
+  },
+  "metadata_doc_applicability": {
+    "HANDOFF": "Coordination/claim/current actual status only; latest takeover/parallel ownership and exact saved evidence. No product requirement/permission/acceptance exception. All effective rules/spec/grants/packages/config/locks and other docs exact.",
+    "actual_source_search": "Across frozen tests/scripts/src only risk test docstring reference and sync HOOK_REMINDER mention HANDOFF; no executable reader of actual HANDOFF input in these gates.",
+    "original_HANDOFF_conflict": "merge-main-first exit1 conflict limited HANDOFF preserved, then parent ordinary resolved coordination docs; no product edit."
+  },
+  "five_source_pins": {
+    "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+    "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+    "tests/unit/service/test_admin_wiring.py": "8dc31995ab9868369281b1da425c9634b0496190cddaa8e8103fdac7cab71078"
+  },
+  "retained_authoritative_gate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-audit1\\P5-E17-AUDIT-445D-FULL-full-result.json",
+    "sha256": "a4dcf71a0438d27c111373e34a1f09ef02db1543cd29fb85d0a8f19b0e610cd0"
+  },
+  "retained_ARM": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-arm1\\P5-E17-AUDIT-ARM-CAPTURE-router-result.json",
+    "sha256": "7d86a59e1f3875fca144189995e00d07504fae079f5d3cccb01ce1e456b53b30"
+  },
+  "gate_scope": "Actual A46085+B46085 each plus unchanged allowed router-only SI5 latency skip1, tools32; actual116aarch64 exactpack. All non-HANDOFF inputs equal tested445d/6c143, so valid evidence retained without repeat.",
+  "findings": [],
+  "bounded_audit_merge_prerequisites_satisfied_on_reported_candidate": true,
+  "operation_guard": "Owner must use exact expected-head verified GitHub merge on a96422579b145bcd13329975f3ec7eb83adef229/tree7c4449b99749d22b2f1d39f799bec8695695012e; any further material input drift needs qualification. This review does not assert a merge occurred.",
+  "phase5_or_wholeE17_closed": false,
+  "required_separate_work": "Reads/composition/native1001↔1002/operational effects/SI5 remedy/wholePhase5+6/release/deploy remain separately OPEN. No gate, independent review, scope or operator waiver.",
+  "no_native_Git_docs_source_router_actions": true
+}

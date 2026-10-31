@@ -1,0 +1,7 @@
+{
+  "scope": "Parent released cache-only v3 owned scratch-root initialization after actual DIAG2; no WT/native/Git writes.",
+  "witness_source_unchanged": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+  "resource_unchanged": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "actual_failure": "OWNED_VOLUME_ROOT_REQUIRED at case556; actual exact before uid/gid not captured by DIAG2",
+  "source_image_intent": "scripts/linux-runner.Dockerfile26-30 explicitly seeds new /scratch volume ownership1000:1000; v3 records actual before state without assuming it."
+}

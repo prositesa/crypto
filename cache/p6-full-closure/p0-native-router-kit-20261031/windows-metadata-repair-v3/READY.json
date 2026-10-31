@@ -1,0 +1,20 @@
+{
+  "format": "p6.p0-host-file-stat-domain-source-ready.v3",
+  "source_pins": {
+    "scripts/router_p0_image.py": "ae9b1dd913391939e57d4d8afee026940b9456405f858fcfac6b678f20eb402d",
+    "tests/unit/deploy/test_p0_probe.py": "1af028c4760af1d002fe92581dcfe98ca40fe5996053e54bf41f4d8d51fedc6a"
+  },
+  "unchanged_probe_sha256": "327ad53d98a7ddb7bdb6f2288e4b1e78c9576f3323ec34fd12309cf8b8141dc1",
+  "all_old_tests_AST_exact": true,
+  "actual_host_differences": {
+    "st_ctime_ns": {
+      "named": 1792033648688775700,
+      "opened": 1792606578547669400,
+      "named_after": 1792033648688775700
+    }
+  },
+  "statics": "Ruff2/format2/strictmypy2 GREEN",
+  "scope": "Capture and check complete path and descriptor timestamps in each original API domain; link SAME entry by every other identity/size/mode/owner/time field. No dropped ctime mutation guard/basehash/descriptor/singlelink/output ownership restriction. No product/probe/runtime change.",
+  "native": "New3 and actual input/output affected old controls NEXT, then actual Windows image build; original INPUT_CHANGED failure retained.",
+  "phase_closed": false
+}

@@ -1,0 +1,39 @@
+{
+  "format": "p5.admin-native.UNBOUND-commands.v1",
+  "native_executed": false,
+  "state": "READY_STATIC_UNBOUND",
+  "finalize_argv_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper\\finalize_wrapper.py",
+    "--frozen",
+    "<canonical-cache-pure-frozen-dir>",
+    "--output",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\e17-native-admin-peer-v1\\wrapper\\bound-<head12>",
+    "--expect-head",
+    "<exact40hexGithead>",
+    "--expect-count",
+    "<exact-file-count>",
+    "--expect-zip",
+    "<exact64hexZIPsha>"
+  ],
+  "finalizer_refuses": [
+    "mutable-WT/noncache input",
+    "source/ZIP/manifest/all-Git-blob mismatch",
+    "extra file/pyc",
+    "readonly product pin drift",
+    "different witness bytes/AST",
+    "Gate API/constants/image mismatch",
+    "existing output directory"
+  ],
+  "execute_after_parent_binding": "Read exact command from bound-<head12>/PREPARED.json; ROOT alone executes once after review.",
+  "fixed_native_scope": {
+    "function": "tests/unit/service/test_admin_native.py::_native_admin_control",
+    "controls": 1,
+    "actual_role_children": 4,
+    "actual_filesystem_requests": 6,
+    "ordinary_pytest_functions": 0
+  },
+  "no_native_provider_ARM_router_fullservice_vault_phase_acceptance": true
+}

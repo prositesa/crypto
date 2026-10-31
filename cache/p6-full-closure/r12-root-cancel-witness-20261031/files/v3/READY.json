@@ -1,0 +1,73 @@
+{
+  "format": "p6.ir26.v3-owned-volume-preparation-ready.v3",
+  "state": "READY_STATIC_UNBOUND",
+  "native_executed": false,
+  "phase_ready": false,
+  "source_sha256": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+  "resource_sha256": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+  "source_and_resource_unchanged_v2": true,
+  "source_static_evidence_reused": {
+    "READY_sha256": "56a0041a8e6832063f1c0e73e10afa315a0fc7526fab8e855a0a16feb51b1b6b",
+    "source_Ruff_and_strict_scoped_mypy": "unchanged45653093 source; evidence reused"
+  },
+  "goal": "Correct only the proved empty named scratch-volume fixture input before native cases, preserving OWNED_VOLUME_ROOT_REQUIRED and all actual case guards.",
+  "native_preparation": {
+    "fixed_paths": [
+      "/scratch",
+      "/run/trader-brain-context"
+    ],
+    "held_NOFOLLOW_directory_fds": 2,
+    "scope_fences": [
+      "trusted one-owned-volume host creation and exact four mount source identities",
+      "native same inode/path-FD full9 before/after",
+      "distinct native mountIDs and RW/RO flags plus fstatvfs",
+      "empty aliases before any mutation"
+    ],
+    "mutation": "one os.fchown(rw,0,0), fchmod0755, fsync; no recursive/path chown",
+    "receipt": "actual before/after full9 uid/gid/mode, native view and both fds closed",
+    "no_uid1000_assumption": true,
+    "actual_before_after": "UNRUN"
+  },
+  "checks": {
+    "cache_Ruff_E9_F": true,
+    "strict_scoped_judge_mypy": true,
+    "format_UTF8_LF_AST": true,
+    "source_all_case_product_guard_lifecycle_bytes_held": true,
+    "resource378a_byteheld": true,
+    "main_only_prep_call_print": true,
+    "all_v2_judge_functions_held": true,
+    "all_v2_passed_conjunctions_held": true,
+    "one_new_required_prep_judge": true,
+    "DATA_volume_prep_refusals": 18
+  },
+  "binding": null,
+  "next_ROOT": [
+    "Reuse actual verified pure6978 source/ZIP201c if its complete pinned inputs still match; no new source/test adoption needed",
+    "Run v3/finalize_wrapper.py -I -B with actual complete pure frozen directory and new v3/bound output",
+    "Root alone runs one strict native V5 paired witness, preserving all v1/v2 RED and source before/after checks"
+  ],
+  "limits": [
+    "No native/Docker/Git/WT/source-existing writes by author",
+    "No product custody/policy/clock/capability/budget change",
+    "Rootpositive, factory/provider/P0/target/wholephase remain OPEN"
+  ],
+  "artifacts": {
+    "test_brain_status_cancel_native.py": "45653093281e3c32dd7299febae9613f460b0194eac5174d2896f08b34594aad",
+    "owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "judge_ir26.py": "0aa1327553b132129828ec303d2201776c931d87cbf6906682b820073ad70d63",
+    "runner.py": "e87e30b183d46bdcbf5f38a0ba61df6dd08b9b6404e3a89786e757af317ae0a1",
+    "container_driver.py": "1168b9b58731b27109185de2863a3c93b8a03b91a2373599c0620535a5a6afa8",
+    "frozen_inputs.py": "301903012638cac355fea4a18b3b0b325ad35ed386298c5de4f992da8d6a0282",
+    "prepare_wrapper.py": "00cf7d0de75401b4df352ff5408c1f83f8be1fe8d7bbaf1ff25f4349143ab53b",
+    "finalize_wrapper.py": "dffce2b0b0e7fb244e0291e901db1ab6676bfb1c0a25bae199f1aa8ba797fd10",
+    "check_data.py": "ffd555610d57d56c7da4de94feba8e9fe807d848fb1f2fd585f77eb499aa3cc0",
+    "volume_prep.fragment.py": "df1db3f6d43c319aa920799fe6972d95190f522787dfe651259f8ba7f8fbcde3",
+    "requirements.json": "6ec797152a6a59b7cedf38bb4731c3b7e20e7c5cd7fbb6832f2da91ec4ed867e",
+    "module-AST-proof.json": "a75e132eaef269fbc320f2eb0ecf734a626ec28533b62dd0411d24eae5c21e45",
+    "DATA-checks.json": "dcf563d62e8c99785a45d3574aea850ec6f3eab5a755f7472ebd2625d2e66e12",
+    "cache-ruff-first.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "judge-mypy-first.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "DATA-run-first.txt": "5d67165ec7150372160d51a7e88d98162c51d79b10f66ca8431633194a6bbe6a",
+    "SCOPE-before-code.json": "b9fcb695846991857737e6947f78ce35aa4053fc11f35cffb223ffb050c9a4ad"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "format": "p5.e17.real-Core-admin-native.READY.v1",
+  "state": "READY_STATIC_UNBOUND",
+  "native_executed": false,
+  "DATA_selfcheck_executed": false,
+  "phase_ready": false,
+  "owner": "ROOT01a187fc/win-naji; author /root/p6_helper_runtime",
+  "claim_sha256": "56554512f16119221c0353349dc0c851bde50bd82a2e034174ec1abf4190ad6d",
+  "source_basis": "dd83b149cfe3b42f8d14b558b85e3774a0179cd4",
+  "new_source": {
+    "tests/unit/service/test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd"
+  },
+  "readonly_base_pins": {
+    "src/trader/sys/service/admin_composition.py": "fc173832dcc1ed2296ce6e32b91648ece375338c6d84cb287122abfe8990c4bd",
+    "src/trader/sys/service/admin_reads.py": "e0986ecac5587c5b09bd25c286232ffeaf39a0355a02a1d5d5b10c9a932e7fa7",
+    "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+    "src/trader/sys/service/server.py": "49ed902e4b18ec348c049d227f8f5dcdc26bc1be5a7b9161c0e71006723792b4",
+    "src/trader/sys/service/app.py": "8fe1f88ca0f8a75fb6ecd04004c416f04a3c8fa26a2d431936bcf5b6718d458e",
+    "src/trader/store/runtime.py": "f1723706fdeaae1bfff32002ce7102182ac9414ae41bc9d22a913cb43de94609",
+    "src/trader/admin/api/api.py": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "scripts/linux_uid_peer_fixture.py": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373"
+  },
+  "artifacts": {
+    "files/tests/unit/service/test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd",
+    "source-first.py": "7d7cea8c58a2ac7967286a8c5faec1a125a41a37a6ef5eda4635dcf4b363c4a0",
+    "source.diff": "fa453c70c5c6d9c6dc3725fbb2f98ea1c3097566b929be29510e3e5216e56ec6",
+    "wrapper.diff": "ac758d8ae0a3fc5f22fc01aa13c81ea8ae8d57a7881199743238571475c5a72e",
+    "CLAIM.json": "56554512f16119221c0353349dc0c851bde50bd82a2e034174ec1abf4190ad6d",
+    "base-CAS.json": "ff5df86296fc9ee4452ce43db3aa18e28c848d37abeec5501c89f5dfe588650d",
+    "source-AST-proof.json": "9d95fd9466c3c95ea8de0456b1cc1bf14f06f98dd36b92d3bc28f689b3d03a47",
+    "selectors.json": "b8f7bf197b54126cb32c766de2d6c4a6f32ddc90bf747a8d3daf22b0a16cd60d",
+    "static-final.json": "0c0d0f33827236c303db03e7327e6770e9e0a25b8fb9a677e00b4827f13ef9a3",
+    "mypy-final.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "commands-UNBOUND.json": "bdb0c3c451383e25c1fd5e2bcb2bdd56f21578e3cd9606c517609cc8086b123d",
+    "check_judge_data.py": "b3b667ee644545d811a5fee8aafd427cdc0245b91441fe1f553848080f937d9c",
+    "wrapper/container_driver.py": "6072accf4189e004e0fa66cb7142a46bf8d20fc0b814946579e938e5b8d665c5",
+    "wrapper/finalize_wrapper.py": "de66c3856cae9f57135617a572492bffb8728488ba472780a05305796e2cbe53",
+    "wrapper/frozen_inputs.py": "5089436fad2818178c3fb3050f69ca43fbc16a471f16f2ea5d15229cd25469be",
+    "wrapper/judge_admin.py": "4b24e834d704ef21f8de5ec615ecc9a9e5395b6136e9cf0b26fb6a1b9190c76a",
+    "wrapper/module-AST-proof.json": "9d95fd9466c3c95ea8de0456b1cc1bf14f06f98dd36b92d3bc28f689b3d03a47",
+    "wrapper/owned_context_resource.py": "378a1f91d4bc76145f46990da77bc54c56ab8dfd6fd928518bbac4f76a11b9e8",
+    "wrapper/requirements.json": "4e80da0aea4c302447811fd808150f3861bdbe0bcf8321f897e2b233abdfcad9",
+    "wrapper/runner.py": "c53f59aefd42ac360bc5a0e2514e82b74b7795be2f6e3ded7acf2d0dddf7501a",
+    "wrapper/test_admin_native.py": "fdfd589f89ab4ce0c833af4dfd9263352d241e9c8ceef7e596750e70b63572cd"
+  },
+  "source_lines": 612,
+  "static": "Full scoped Ruff + format and locked strict mypy source/typed judge PASS; isolated wrapper E9/F + format PASS; AST/resource/source-CAS proof PASS. Original stops retained.",
+  "fixed_scope": {
+    "function": "tests/unit/service/test_admin_native.py::_native_admin_control",
+    "controls": 1,
+    "actual_role_children": 4,
+    "actual_filesystem_requests": 6,
+    "ordinary_pytest_functions": 0
+  },
+  "actual_native_design": "Dedicated Root session-leader invokes fixed-role fork/exec witness; product imports after actual numeric role drop, NNP1/caps0, parent independently reads native /proc identity and uses owned pidfds. Actual native filesystem socket/CoreServer/AdminApi roundtrips, strict safe read projections, uncomposed effect UNAVAILABLE, native trader UID refusal. Real SystemClock and same actual Store writer; audit/order/outbox/total_changes stable for all requests; server closes before store, closed owner refusal, then real reaps and private known filesystem cleanup.",
+  "V5": "Exact robust inspector v2 378a1f91 from READY56a004; six slots,4g,network none,Root0:0 defaultcaps; complete owned CID+volume metadata and strict four mounts/owned rm+absence; source/ZIP/image/instrumentation held before+after; host -I-B before sourceGate import. No Root2/Root12/IR26 replay.",
+  "remaining": [
+    "Parent adopts sole new module, creates exact clean Git source ZIP and binds explicit head/file-count/ZIP via finalizer.",
+    "Parent integrated review and first local Linux Root native execution still UNRUN; synthetic DATA selfcheck also UNRUN.",
+    "Current absent ControlDesk/effects/authority/risk/account/protection/recon/subscription producers remain UNAVAILABLE.",
+    "Actual full run_service/vault/process graph and native ARM/router/target/P0/phase gates remain OPEN.",
+    "Test/module + wrapper SIZE and final integrated review disposition remain parent-owned; static pass is not E17/Phase5 acceptance."
+  ],
+  "WT_Git_docs_manifest_credentials_live_router_agents_touched": false
+}

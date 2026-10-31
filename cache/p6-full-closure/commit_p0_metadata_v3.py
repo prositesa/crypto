@@ -1,0 +1,22 @@
+from pathlib import Path
+import ast
+import hashlib
+import json
+import subprocess
+
+ROOT=Path('C:/Users/NSDAA/CRYPTO');WORK=ROOT/'.claude/worktrees/wf_9d669769-6a3-9';HERE=ROOT/'.cache/p6-full-closure/p0-native-router-kit-20261031/windows-metadata-repair-v3'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+claim=json.loads((HERE/'CLAIM.json').read_text(encoding='utf-8'));names=claim['existing_only']
+for n,pin in claim['before_CAS'].items():assert sha(HERE/'before'/n)==pin
+old=ast.parse((HERE/'before'/names[1]).read_text(encoding='utf-8'));new=ast.parse((WORK/names[1]).read_text(encoding='utf-8'));defs=lambda t:{n.name:ast.dump(n) for n in t.body if isinstance(n,(ast.ClassDef,ast.FunctionDef,ast.AsyncFunctionDef))};assert all(defs(new).get(n)==v for n,v in defs(old).items())
+for i,needle in enumerate(['All checks passed!','2 files already formatted','Success: no issues found in 2 source files']):assert needle in (HERE/f'static-{i}.log').read_text(encoding='utf-8')
+ready=dict(format='p6.p0-host-file-stat-domain-source-ready.v3',source_pins={n:sha(WORK/n) for n in names},unchanged_probe_sha256=sha(WORK/'deploy/router/p0_probe.py'),all_old_tests_AST_exact=True,actual_host_differences=claim['actual_differences'],statics='Ruff2/format2/strictmypy2 GREEN',scope='Capture and check complete path and descriptor timestamps in each original API domain; link SAME entry by every other identity/size/mode/owner/time field. No dropped ctime mutation guard/basehash/descriptor/singlelink/output ownership restriction. No product/probe/runtime change.',native='New3 and actual input/output affected old controls NEXT, then actual Windows image build; original INPUT_CHANGED failure retained.',phase_closed=False)
+(HERE/'READY.json').write_text(json.dumps(ready,indent=2)+'\n',encoding='utf-8')
+p=WORK/'docs/HANDOFF.md';before=p.read_bytes();lines=before.decode('utf-8').splitlines()
+for i,l in enumerate(lines):
+    if l.startswith('- **P6 integrated startup CURRENT CLAIM'):lines[i]=l.replace('failed1+new5+affected3 native NEXT;', 'failed1+new5+affected3 actual9PASS onf30/2183/ZIPbf0e/rawaa9f08c3, all source/ZIP/image held;').replace('Actual P0 hardware NOT measured', 'First actual Windows image build correctly refused cross-API ctime mismatch(INPUT_CHANGED), no output created; native measured only ctime differs while same path snapshot stable. Builder2 source v3 now keeps complete per-API timestamps/link identity; statics2 GREEN/new3+affected image controls and actual rebuild NEXT. Probe327 unchanged, no store/product guard waiver. Actual P0 hardware NOT measured')
+    if l.startswith('| P6 P0 '):lines[i]='| P6 P0 isolated hardware probe kit | ROOT01a187fc / win-naji; parent builder v3 | First54P1F retained; actual parent-custody repair9PASSf30/2183/ZIPbf0e/rawaa9f08c3 with full identity held. Actual Windows build refused INPUT_CHANGED due native named/fstat ctime domains, no output. Builder/test2 v3 repair/statics GREEN, old tests/probe327 held; new3+affected image native and Windows build NEXT. Human RouterOS pair/actual target probe/PID evidence UNRUN; no whole55/P0/phase acceptance. |'
+    if l.startswith('- 2026-10-30 (ROOT '):lines[i]='- 2026-10-30 (ROOT current2026-10-31): P5/P6 parallel. Audit FULL x86 gate445d GREEN:46085PASS+existingallowedskip1 per A/B, tools/32contracts green; prior actualARM116 held, finalreview/docs merge underway. P5 read DATA/source bounded review qualified on exact sources; nativeCore1001/Portal1002 author active. SI5 causal40FAIL thenremedy c75/staticGREEN; actual45+affected running. P6 P0 repair9PASS, Windows metadata builder repair/statics GREEN, new/affected/nativebuild NEXT. Actual Root DIAG2 strictresources/driver held and both ownedobjects removed, but case refuses OWNED_VOLUME_ROOT_REQUIRED before product; sameauthor fixtureprep repair underway, no Rootpass. Full5/6 OPEN; target/fullgates/mutations/review/merges/release/deploy/user acceptance still required.'
+assert p.read_bytes()==before;p.write_text('\n'.join(lines)+'\n',encoding='utf-8',newline='\n')
+for args in [['git','add',*names,'docs/HANDOFF.md'],['git','commit','-m','fix(p6): preserve path and handle file mutation clocks on Windows image builds'],['git','push','origin','claude/p6-attestd-runkinds']]:subprocess.run(args,cwd=WORK,check=True)
+print(json.dumps(dict(head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=WORK,encoding='utf-8').strip(),ready_sha256=sha(HERE/'READY.json'))),flush=True)

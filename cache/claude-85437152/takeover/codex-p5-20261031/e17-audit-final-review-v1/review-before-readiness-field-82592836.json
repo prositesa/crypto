@@ -1,0 +1,137 @@
+{
+  "format": "p5.e17.audit-only-final-independent-review.v1",
+  "at_utc": "2026-10-31T20:05:17.108266+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "scope": "Small PR76 audit-only five-file goal, original Claude source plus ROOT one-condition core-owner guard and one actual paperDB no-write test. Not E17 Reads optional ports or wholeE17/Phase5.",
+  "source_review_status": "CLOSED0_AUDIT_ONLY_FROZEN_SOURCE_AND_EXACT_GATE_ARM_SCOPE",
+  "findings": [],
+  "source": {
+    "x86_tested_head": "445d116aba9958bb47908fb7e0024458a85eae21",
+    "x86_files": 2024,
+    "x86_ZIP": "b3cb9ce771404c58399f5a3a14c323aa803a165070ac027cc6b578f03466fd78",
+    "ARM_tested_head": "6c143a9d3d73c3c97e5032a4c232cfc586dfd45f",
+    "ARM_files": 2024,
+    "ARM_ZIP": "a25075a43dbce32d84884394ed9d109e0a74ac5ca70b7026abac2d9bb5422c38",
+    "expected_PR76_head_before_main_merge": "00e458d59defc16ec16e6969080f4389bc5ba97b",
+    "worktree_reviewed": "C:/Users/NSDAA/.codex/worktrees/p5-audit-close/CRYPTO",
+    "code5_pins": {
+      "src/trader/admin/api/api.py": "a4dbbf4460d0e3fbed5b0d6f1a7bdc986d808fd7701970badd82e223ca67ede9",
+      "src/trader/store/audit_db.py": "d0cd6a3100e8a5523a812dc96ac35555c92f99653a9987d2ec2c64f3b17e1df5",
+      "src/trader/sys/service/admin_wiring.py": "02e1aaeacf03a8e52915e248ba738301289d6f9335b0d3df88f34d87f89f9929",
+      "tests/unit/service/test_admin_api.py": "a03af10337ddd3e3322510002f8d800f515fe4cbd27713b23432a700ceecb738",
+      "tests/unit/service/test_admin_wiring.py": "8dc31995ab9868369281b1da425c9634b0496190cddaa8e8103fdac7cab71078"
+    },
+    "actual_Audit_WT_all5_current_bytes_equal445d": true,
+    "note": "Review used immutable audit445d source, not newer unmerged P5 READ WT optional ports. Parent is ordinary-merging current main and resolving docs; final tree/metadata proof remains required below."
+  },
+  "source_assessment": [
+    {
+      "path": "src/trader/admin/api/api.py",
+      "assessment": "actor_of(uid) produces uid-n token accepted by actual AuthorityState; actual kernel UID/matrix checks still precede use, no caller actor field or permission widening. Existing authority path waits successful audit append before calling effect; audit error stops it, and no raw error text/secret returned."
+    },
+    {
+      "path": "src/trader/store/audit_db.py",
+      "lines": [
+        259,
+        262,
+        264,
+        265,
+        266,
+        269,
+        273
+      ],
+      "assessment": "rows_with_prefix lives in Store, uses fixed SELECT with bound length/prefix and exact substr match rather than wildcard matching, returns only action/payload in native seq order. No dynamic table/path/SQL interpolation. Replay is through an actual WriterThread whose _open53-64 performs migrate and full Audit.verify before exposure; require_full runs on every callback. Existing append-only/audited writer assumptions remain, no new unchecked connection."
+    },
+    {
+      "path": "src/trader/sys/service/admin_wiring.py",
+      "lines": [
+        25,
+        26,
+        28,
+        33,
+        35,
+        36,
+        37,
+        39,
+        41,
+        45,
+        47,
+        49,
+        51,
+        52,
+        53
+      ],
+      "assessment": "Exact WriterThread/core.db constructor guard rejects object/paper owner before any audit action. Same registered positive timeout and owner Clock; one Audit.append transaction commits before database:seq return, exception/late writer timeout cannot authorize the effect. Control replay uses fixed control. prefix, so admin authority audit rows are not treated as control restoration. No new writer, market, permission, restore-success flag or broader service composition."
+    }
+  ],
+  "own_ROOT_guard_independent_disposition": {
+    "status": "CLOSED_NO_SOURCE_FINDING",
+    "old_Claude_adapter_sha256": "d90cb06fbdd1c928286abd59087bf461f4f8be61cbd643e73948408757fed0e1",
+    "proof": "Removing exactly the appended owner.settings.path.name != core.db clause makes entire module byte-identical to original Claude proposal. No unrelated body/import/default changes. Exact native WriterThread startup binds database schema/file/lock and verifies audit before exposure; paper.db is refused before use.",
+    "test": "Actual paper WriterThread+Audit head before/after, constructor raises and no head change; no fake UID/stat/metadata. Whole old test module restores exactly by removing only new paper guard function and its one import. Actual116ARM and fullA/B include this exact8dc319 test file."
+  },
+  "actual_gate": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-audit1\\P5-E17-AUDIT-445D-FULL-full-result.json",
+      "sha256": "a4dcf71a0438d27c111373e34a1f09ef02db1543cd29fb85d0a8f19b0e610cd0"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-audit1\\P5-E17-AUDIT-445D-FULL-full.log",
+      "sha256": "0bcd4f731a3db41db568061cbb23e5ad69506d3bb31869e575894a4c2a2adca8"
+    },
+    "gate_summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-audit1\\source\\.cache\\linux-gate\\P5-E17-AUDIT-445D-FULL\\run-0001\\summary.json",
+      "sha256": "4f9eef7ebc4814de4727f05f4b2929994b65e6a78ebfc0db2081ba72ed3c06ae"
+    },
+    "verdict": "GREEN_SOURCE_BOUND",
+    "counts": {
+      "pytest-B": {
+        "passed": 46085,
+        "skipped": 1
+      },
+      "pytest-A": {
+        "passed": 46085,
+        "skipped": 1
+      }
+    },
+    "tools": "Ruff/check/format, strictmypy1549,32importcontracts and lock verification exit0; actual tool and leg JSONs checked against raw artifacts.",
+    "policy": "Exactly one pre-existing router-target-only SI5 latency acceptance skip in each x86 leg; exact fixed skip reason/id equals allowed policy. No new skip, deselection, failure, or modified policy. Audit proof does not supply that separate SI5 router latency acceptance.",
+    "full2024_expanded_source_and_ZIP_all_members_verified": true,
+    "source_ZIP_wrapper_image_before_after_held": true,
+    "inner_head_unknown_retained": "Actual identity is external frozenGit2024/ZIP+beforeafter proof, never inferred from summary.head unknown.",
+    "not_whole_phase_closed": true
+  },
+  "actual_ARM": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-arm1\\P5-E17-AUDIT-ARM-CAPTURE-router-result.json",
+      "sha256": "7d86a59e1f3875fca144189995e00d07504fae079f5d3cccb01ce1e456b53b30"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-arm1\\P5-E17-AUDIT-ARM-CAPTURE-router.log",
+      "sha256": "99f52e63f60ffb66dea7530022a05adfbff992ce3c5394655b5b8bc287037c4f"
+    },
+    "packet": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-e17-arm1\\P5-E17-AUDIT-ARM-CAPTURE-source-pack.tar.gz",
+      "sha256": "9f7bdc530bef1966205170ac909857490e64654734320b95c3b7fbcd73d3fce1"
+    },
+    "actual": "aarch64/Python3.14.8,116PASS0other/skip/deselect, official unchanged router-pytest B, actualpack2024, cachedvenv/job and remote cleanup held.",
+    "pack_independently_verified": "2024 work/ files bytehash equal frozen6c143 manifest, plus exactly job.json equal closed recorded native job. FrozenZIP and all2024 local source members checked. Five audit sources equal445d; entire445d->6c143 manifest delta onlyHANDOFF.",
+    "original_uncaptured_ARM_result": "Original116 execution remains RED_OR_UNQUALIFIED because ephemeral pack missing; captured later result does not rewrite it.",
+    "head_unknown": "Retained; current source identity comes from actual packet/frozen source/transport evidence."
+  },
+  "prior_focus": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\claude-85437152\\takeover\\codex-p5-20261031\\AUDIT-FOCUS-RESULT.json",
+    "sha256": "dbced371488c88d709dd7b649c77d22ec608224bc634f0bba3214d8fed1bfa93"
+  },
+  "prior_historical2262": "Historical Claude output/headunknown source gap retained; current passes were freshly source-qualified and no old2262 acceptance manufactured.",
+  "manual_scope": "No new public verb/UID/SafeBox/working-limit authority, rule/grant or guarded budget change. Small audit-port goal source reviewed; final actual candidate classifier/disposition remains owner responsibility, not an implicit waiver.",
+  "finalization_requirements": [
+    "After ordinary main integration/doc conflict resolution, verify all non-doc tested source/package/grant/config/locks/test inputs against exact445d; stop on product or guard/config drift. Pin exact expected PR head/tree and qualify effective doc/metadata inputs, not only these five file hashes.",
+    "Use actual verified GitHub merge and ordinary source sync/current HANDOFF. GateGREEN and this CLOSED0 source review never substitute for expected-head/tree/source identity.",
+    "WholeE17 service/control/portal/native role roundtrip, release/deployment and wholePhase5/6 remain OPEN; known separate SI5 auth-echo defect/current remedy/native qualification is not closed by this audit gate."
+  ],
+  "merge_ready": "CONDITIONAL_ONLY_ON_PARENT_POST_MAIN_FULL_INPUT_DOC_BRIDGE_AND_EXPECTED_HEAD_VERIFICATION",
+  "phase5_closed": false,
+  "P6_IR26_review_not_changed": true,
+  "reviewer_native_Git_docs_source_router_actions": false
+}

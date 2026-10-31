@@ -1,0 +1,71 @@
+unused-import: [*] `errno` imported but unused
+  --> scripts\runner.py:12:8
+   |
+12 | import errno
+   |        ^^^^^
+help: Remove unused import: `errno`
+   |
+11 |
+   - import errno
+12 |
+   |
+
+redefined-while-unused: [*] Redefinition of unused `re` from line 6
+   --> scripts\runner.py:508:8
+    |
+508 | import re
+    |        ^^ `re` redefined here
+509 | import stat
+510 | from typing import cast
+    |
+   ::: scripts\runner.py:6:8
+    |
+  6 | import re
+    |        -- previous definition of `re` here
+help: Remove definition: `re`
+    |
+507 |
+    - import re
+508 | import stat
+    |
+
+redefined-while-unused: [*] Redefinition of unused `stat` from line 15
+   --> scripts\runner.py:509:8
+    |
+508 | import re
+509 | import stat
+    |        ^^^^ `stat` redefined here
+510 | from typing import cast
+    |
+   ::: scripts\runner.py:15:8
+    |
+ 15 | import stat
+    |        ---- previous definition of `stat` here
+help: Remove definition: `stat`
+    |
+508 | import re
+    - import stat
+509 | from typing import cast
+    |
+
+redefined-while-unused: [*] Redefinition of unused `cast` from line 18
+   --> scripts\runner.py:510:20
+    |
+508 | import re
+509 | import stat
+510 | from typing import cast
+    |                    ^^^^ `cast` redefined here
+    |
+   ::: scripts\runner.py:18:20
+    |
+ 18 | from typing import cast
+    |                    ---- previous definition of `cast` here
+help: Remove definition: `cast`
+    |
+509 | import stat
+    - from typing import cast
+510 |
+    |
+
+Found 4 errors.
+[*] 4 fixable with the `--fix` option.

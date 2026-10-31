@@ -1,0 +1,73 @@
+{
+  "format": "si5.session-auth-echo-bounded-source-native-qualification.v1",
+  "at_utc": "2026-10-31T20:14:13.535619+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "prior_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\si5-auth-echo-remedy-20261031\\si5-integrated-review-v1\\review-before-actual-native440-2d4a79cb.json",
+    "sha256": "2d4a79cb74d52390a77a91c7a0ee4f44c99a3bef2f2bb63ecb28c8890783dc6e"
+  },
+  "scope": "Same two-file SG1 bugfix; new45 actual captured-auth/duplicate/malformed/sign-once/byte controls plus17 genuinely affected old selectors and four selected architecture/caller files; no old broad pass inheritance.",
+  "status": "CLOSED_BOUNDED_SOURCE_AND_ACTUAL_X86_NATIVE440_ONLY",
+  "finding": {
+    "id": "KIMI-SI5-WS-01",
+    "status": "CLOSED_FOR_REVIEWED_BOUNDARY_AND_ACTUAL_FOCUSED_X86_SCOPE",
+    "original_baseline": "Actual40RED/eba46fa4/rawe4f6d171 remains unchanged; causal relay leakage baseline not upgraded."
+  },
+  "source": {
+    "head": "3fb2456a12eaddf0752cb6fdabe02fb7a9d26f07",
+    "files": 2022,
+    "ZIP": "0d903b9eeec4cba5f8c613e98b4aee599a8f2b473df75b5551638ab71a71ec67",
+    "source_pins": {
+      "src/trader_safebox/gate/websock.py": "c75e071012ef83ca35a9c29e674b5ae471c9fa6cbfe7923a8090b746375bc633",
+      "tests/safebox/gate/test_websock.py": "40d7abe2494f73fe3edf356b0c4449655ac23391766e190c9485f349e822e6af"
+    },
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-remedy1\\manifest.json",
+      "sha256": "03030284cae0ef90fefe72a3976a3a557c848870d76e7ef5d231c0ecc83be8c7"
+    },
+    "all2022_expanded_source_SHA_and_ZIP_names_bytes_SHA_independently_checked": true,
+    "original_frozen_source_not_edited": true
+  },
+  "actual_native": {
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-remedy1\\SI5-ECHO-REMEDY45-AFFECTED-result.json",
+      "sha256": "1d42c94c7c7e934e41a34f43c2dfb84cd72ab44bfb63b864a017ae267957507c"
+    },
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-remedy1\\SI5-ECHO-REMEDY45-AFFECTED.log",
+      "sha256": "3119d6e0a3a0c1743689dc25e4fd1e69b5445cebad5cedbbb860e17e77f04b9c"
+    },
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si5-echo-remedy1\\source\\.cache\\linux-gate\\SI5-ECHO-REMEDY45-AFFECTED\\run-0001\\summary.json",
+      "sha256": "9a9926b5c8b1883e262a95494a19624b71730d8574fb0a7cc0e157bb228b7f7f"
+    },
+    "outcomes": {
+      "passed": 440
+    },
+    "skip_deselect_error_failure": 0,
+    "leg": "B",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "source_ZIP_before_after": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "image_held": true,
+    "snapshot": {
+      "files": 2022,
+      "skipped": 0
+    },
+    "inner_head_unknown_retained": "Identity comes from external frozenGit/2022manifest/ZIP and before-after brackets, not summary.head.",
+    "new45_included_in_actual440": true,
+    "synthetic_TLS_only": "Uses actual loopback TLS/logon/captured sent auth and real signer, with synthetic keys only; no production exchange credentials or Linux service custody acceptance."
+  },
+  "source_findings": [],
+  "input_applicability": "Shared raw/decoded inbound behavior changed, so actual17 affected selectors are used instead of old-AST-only borrowing. Fresh MAIN ce01 configuration, all readonly dependencies and actual source/test pins match reviewed READY; actual architecture4 also passed in440.",
+  "remaining": [
+    "Full authoritative final-candidate gates/required ARM-target acceptance and manual SIZE/classification/split disposition, verified merge/release/deploy remain owner-owned and OPEN.",
+    "No wholeSI5, P5, P6, live/paid/provider/account/Root/P0/operational service acceptance.",
+    "Audit-only PR76 and bounded E17 Reads remain separate; P6 IR26 report is unchanged."
+  ],
+  "review_infrastructure": "First pure read/hash audit completed source/ZIP assertions but stdout cp1256 failed displaying Arabic HANDOFF diff. Only then-unreached metadata comparison/display was re-read with explicit UTF-8 and exited0; no native/test rerun and no source mutation.",
+  "merge_ready": false,
+  "whole_SI5_P5_P6_accepted": false,
+  "no_native_Git_docs_source_router_Docker_provider_actions": true
+}

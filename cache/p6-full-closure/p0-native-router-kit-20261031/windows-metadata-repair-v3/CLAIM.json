@@ -1,0 +1,24 @@
+{
+  "format": "p6.p0-actual-Windows-file-stat-domain-remedy.v3",
+  "owner": "ROOT01a187fc/win-naji; parent-only",
+  "existing_only": [
+    "scripts/router_p0_image.py",
+    "tests/unit/deploy/test_p0_probe.py"
+  ],
+  "before_CAS": {
+    "scripts/router_p0_image.py": "d5767fe0081a709dc6bfca35e8e65fec1a0a90ef1ac7e1ba26318faf666d5489",
+    "tests/unit/deploy/test_p0_probe.py": "c8c81051fc6511dcdfc56e210a19600fc8901f585879e510b89c0e9778173f1b"
+  },
+  "actual_failure": "Image first actual Windows build refused INPUT_CHANGED before output creation. Native lstat vs fstat differs ONLY st_ctime_ns on the unchanged retained base; first log preserved.",
+  "actual_differences": {
+    "st_ctime_ns": {
+      "named": 1792033648688775700,
+      "opened": 1792606578547669400,
+      "named_after": 1792033648688775700
+    }
+  },
+  "scope": "Keep full ctime/mtime/inode/owner/size/mode snapshots within EACH API domain; link path and opened file by identical other native fields, then check path against path snapshot and descriptor against descriptor snapshot. Never drop both mutation clocks or weaken base descriptor/hash/OCI/regular/singlelink/exclusive output guards. Fix input and output capture consistently; no probe/runtime change.",
+  "new_controls": "Simulated distinct ctime domains only (explicit DATA) on actual files +same-domain ctime mutation refusal and native output digest. Actual Windows build validates real host behavior; original Linux unit controls remain required.",
+  "native": "Focused new and concretely affected pure OCI tests +actual Windows image build NEXT; no ARM execution/hardware/P0 acceptance.",
+  "phase_closed": false
+}

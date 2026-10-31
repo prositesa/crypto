@@ -1,0 +1,56 @@
+[
+  {
+    "path": "files\\tests\\unit\\service\\test_admin_native.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "format": "test_admin_native.py",
+    "exit": 0
+  },
+  {
+    "path": "wrapper\\container_driver.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "format": "container_driver.py",
+    "exit": 0
+  },
+  {
+    "path": "wrapper\\finalize_wrapper.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "format": "finalize_wrapper.py",
+    "exit": 0
+  },
+  {
+    "path": "wrapper\\frozen_inputs.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "format": "frozen_inputs.py",
+    "exit": 0
+  },
+  {
+    "path": "wrapper\\judge_admin.py",
+    "exit": 0,
+    "stdout": "All checks passed!\n"
+  },
+  {
+    "format": "judge_admin.py",
+    "exit": 0
+  },
+  {
+    "path": "wrapper\\runner.py",
+    "exit": 1,
+    "stdout": "unused-import: [*] `errno` imported but unused\n  --> scripts\\runner.py:12:8\n   |\n12 | import errno\n   |        ^^^^^\nhelp: Remove unused import: `errno`\n   |\n11 |\n   - import errno\n12 |\n   |\n\nredefined-while-unused: [*] Redefinition of unused `re` from line 6\n   --> scripts\\runner.py:508:8\n    |\n508 | import re\n    |        ^^ `re` redefined here\n509 | import stat\n510 | from typing import cast\n    |\n   ::: scripts\\runner.py:6:8\n    |\n  6 | import re\n    |        -- previous definition of `re` here\nhelp: Remove definition: `re`\n    |\n507 |\n    - import re\n508 | import stat\n    |\n\nredefined-while-unused: [*] Redefinition of unused `stat` from line 15\n   --> scripts\\runner.py:509:8\n    |\n508 | import re\n509 | import stat\n    |        ^^^^ `stat` redefined here\n510 | from typing import cast\n    |\n   ::: scripts\\runner.py:15:8\n    |\n 15 | import stat\n    |        ---- previous definition of `stat` here\nhelp: Remove definition: `stat`\n    |\n508 | import re\n    - import stat\n509 | from typing import cast\n    |\n\nredefined-while-unused: [*] Redefinition of unused `cast` from line 18\n   --> scripts\\runner.py:510:20\n    |\n508 | import re\n509 | import stat\n510 | from typing import cast\n    |                    ^^^^ `cast` redefined here\n    |\n   ::: scripts\\runner.py:18:20\n    |\n 18 | from typing import cast\n    |                    ---- previous definition of `cast` here\nhelp: Remove definition: `cast`\n    |\n509 | import stat\n    - from typing import cast\n510 |\n    |\n\nFound 4 errors.\n[*] 4 fixable with the `--fix` option.\n"
+  },
+  {
+    "format": "runner.py",
+    "exit": 0
+  }
+]

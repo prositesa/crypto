@@ -1,0 +1,40 @@
+{
+ "label": "P6-GATE71-CURRENT-ARCH2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-31T09:55:07.147461+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 91556,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+   "files": 2029,
+   "directories": 176,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 19.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

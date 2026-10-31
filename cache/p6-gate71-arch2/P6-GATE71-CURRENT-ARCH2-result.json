@@ -1,0 +1,78 @@
+{
+  "head": "acfc4cb7ffdbe69f705ef53e993611416e04bc09",
+  "archive_sha256": "04d45b334a802a40270aff6062ef7fd7cbabd2af2fb2dcff4b5aa50b6808a009",
+  "file_count": 2029,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "QUALIFIED_FOCUSED_ONLY",
+  "label": "P6-GATE71-CURRENT-ARCH2",
+  "leg": "B",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-gate71-arch2\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-GATE71-CURRENT-ARCH2",
+    "--",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 0,
+  "seconds": 57.72529619990382,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-GATE71-CURRENT-ARCH2",
+    "head": "unknown",
+    "verdict": "GREEN",
+    "findings": [],
+    "started_utc": "2026-10-31T09:55:07.147461+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 91556,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 24.7,
+        "tail": "{\"files\": 2029, \"directories\": 176, \"skipped\": 0}",
+        "files": 2029,
+        "directories": 176,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.1,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 19.9,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 2
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {},
+          "skip_ids": {}
+        }
+      }
+    }
+  },
+  "qualified": true,
+  "log_sha256": "c81d85d295d741864a13f45936e69ad387abef1f6cc903e0e61f38089d98d678"
+}

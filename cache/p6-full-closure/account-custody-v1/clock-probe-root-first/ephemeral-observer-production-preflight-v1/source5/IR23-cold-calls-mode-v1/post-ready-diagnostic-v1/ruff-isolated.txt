@@ -1,0 +1,54 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\account-custody-v1\clock-probe-root-first\ephemeral-observer-production-preflight-v1\source5\IR23-cold-calls-mode-v1\post-ready-diagnostic-v1\diagnostic.py:2:1
+  |
+1 |   """Closed diagnostic helpers. No exception text/locals or source mutation."""
+2 | / from __future__ import annotations
+3 | | import stat
+4 | | from pathlib import Path
+5 | | from typing import cast
+  | |_______________________^
+6 |   DIAG_PATHS = ('/usr/local/lib', '/run', '/usr/local/lib/trader-vps', '/run/brain', '/run/brain/calls')
+7 |   DIAG_CLASSES = {'AssertionError', 'RuntimeError', 'ValueError', 'TypeError', 'AttributeError', 'OSError', 'FileNotFoundError', 'Permi…
+  |
+help: Organize imports
+  |
+2 | from __future__ import annotations
+3 +
+4 | import stat
+5 | from pathlib import Path
+6 | from typing import cast
+7 +
+8 | DIAG_PATHS = ('/usr/local/lib', '/run', '/usr/local/lib/trader-vps', '/run/brain', '/run/brain/calls')
+  |
+
+UP034 [*] Avoid extraneous parentheses
+  --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\account-custody-v1\clock-probe-root-first\ephemeral-observer-production-preflight-v1\source5\IR23-cold-calls-mode-v1\post-ready-diagnostic-v1\diagnostic.py:87:74
+   |
+85 |                 else:
+86 |                     stamp = path['stamp']
+87 |                     if type(stamp) is not list or len(stamp) != 9 or any((type(n) is not int for n in stamp)):
+   |                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+88 |                         return False
+89 |                     if path['state'] == 'DIRECTORY' and (not stat.S_ISDIR(stamp[2])):
+   |
+help: Remove extraneous parentheses
+   |
+86 |                     stamp = path['stamp']
+   -                     if type(stamp) is not list or len(stamp) != 9 or any((type(n) is not int for n in stamp)):
+87 +                     if type(stamp) is not list or len(stamp) != 9 or any(type(n) is not int for n in stamp):
+88 |                         return False
+   |
+
+S102 Use of `exec` detected
+   --> C:\Users\NSDAA\CRYPTO\.cache\p6-full-closure\account-custody-v1\clock-probe-root-first\ephemeral-observer-production-preflight-v1\source5\IR23-cold-calls-mode-v1\post-ready-diagnostic-v1\prepare.py:262:5
+    |
+260 |     )
+261 |     namespace = {"base64": base64, "zlib": zlib, "hashlib": hashlib, "CONTAINER_DRIVER": innertext}
+262 |     exec(
+    |     ^^^^
+263 |         compile(ast.Module(body=[envelope], type_ignores=[]), "<pure-rebound-envelope>", "exec"),
+264 |         namespace,
+    |
+
+Found 3 errors.
+[*] 2 fixable with the `--fix` option.

@@ -18,7 +18,7 @@ lines = original.decode("utf-8").splitlines()
 values = {
     "- **Phase 6 CURRENT FULL CLOSURE": current.replace("- **P6 integrated startup CURRENT CLAIM", "- **Phase 6 CURRENT FULL CLOSURE", 1)
         + f" Canonicalcoordinationpointeronly; sourcecommit{head}; PR48sourceisnotmainaccepted.",
-    "- 2026-10-30 (ROOT الحالي": next(line for line in source if line.startswith("- 2026-10-30 (ROOT الحالي")),
+    "- 2026-10-30 (ROOT ": next(line for line in source if line.startswith("- 2026-10-30 (ROOT ")),
 }
 status_repo = Path("C:/Users/NSDAA/.codex/worktrees/p6-status-intent/CRYPTO")
 assert output(status_repo, "branch", "--show-current") == "codex/p6-status-intent"

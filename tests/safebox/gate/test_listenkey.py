@@ -31,6 +31,7 @@ from trader_safebox import venues
 from trader_safebox.gate.http import Connector, rehearsal_origins
 from trader_safebox.gate.listenkey import LISTEN_METHODS, ListenKey, ListenKeys
 from trader_safebox.gate.senders import read_pool
+from trader_safebox.gate.websock import STREAMS
 from trader_safebox.gate.weight import WeightBook, WeightEvent
 from trader_safebox.guard.rules import GUARD_LANE_MAX
 from trader_safebox.venues import Kind, Minter
@@ -85,6 +86,9 @@ def _world(certs: Certs, source: StaticKeys) -> Iterator[World]:
     server.stop()
 
 
+PATHS = {stream.segment: stream.path for stream in STREAMS if stream.venue is Venue.BINANCE}
+
+
 @pytest.fixture
 def world(certs: Certs) -> Iterator[World]:
     yield from _world(certs, StaticKeys({Venue.BINANCE: binance_key()}))
@@ -94,7 +98,7 @@ def test_create_gives_an_opaque_key_from_a_parameter_free_post(world: World) -> 
     key = world.keys.create("USD_M")
     assert key is not None
     (value,) = world.venue.listenkeys
-    assert key.stream_path() == "/ws/" + value
+    assert key.stream_path(PATHS["USD_M"]) == "/private/ws/" + value  # USD-M (E9 DOC)
     for text in (repr(key), str(key), f"{key}", f"{key!r}"):
         assert value not in text
     with pytest.raises(TypeError):
@@ -136,6 +140,20 @@ def test_coin_m_uses_its_own_dapi_row(world: World) -> None:
     assert key is not None
     assert key.segment == "COIN_M"
     assert [row.path for row in world.server.requests()] == ["/dapi/v1/listenKey"]
+    (value,) = world.venue.listenkeys
+    assert key.stream_path(PATHS["COIN_M"]) == "/ws/" + value  # COIN-M (E9 DOC)
+
+
+def test_each_segment_has_its_documented_user_stream_path() -> None:
+    """p5 PLAN E9 (DOC): USD-M /private/ws/<listenKey>; COIN-M /ws/<listenKey>."""
+    spec = {stream.segment: stream for stream in STREAMS if stream.venue is Venue.BINANCE}
+    assert (spec["USD_M"].host, spec["USD_M"].path) == ("fstream.binance.com", "/private/ws/")
+    assert (spec["COIN_M"].host, spec["COIN_M"].path) == ("dstream.binance.com", "/ws/")
+    assert ListenKey("USD_M", "k1").stream_path(PATHS["USD_M"]) == "/private/ws/k1"
+    assert ListenKey("COIN_M", "k2").stream_path(PATHS["COIN_M"]) == "/ws/k2"
+    for bad in ("ws", "/ws", "", "private/ws/"):
+        with pytest.raises(ValueError, match="prefix"):
+            ListenKey("USD_M", "k1").stream_path(bad)
 
 
 def test_no_delete_is_sent_built_or_offered(world: World) -> None:

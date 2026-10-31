@@ -448,7 +448,7 @@ class OMS:
     def publish_financial_fill(
         self,
         original_writer: object,
-        before: bytes,
+        before: str,
         candidates: tuple[bytes, ...],
         prepared: PreparedFill,
     ) -> FillTransition:
@@ -468,7 +468,7 @@ class OMS:
                     raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
                 financial = RiskPublicationRepository(original_writer)
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
-                if current is None or current.snapshot != before:
+                if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_CAS_LOST")
                 previous = bound._current(writer, data.key, data.before)
                 if effect_hash(previous) != data.order_sha256:
@@ -678,7 +678,7 @@ class OMS:
     def publish_financial_order_outcome(
         self,
         original_writer: object,
-        before: bytes,
+        before: str,
         candidates: tuple[bytes, ...],
         prepared: PreparedOrderOutcome,
     ) -> OrderOutcomeTransition:
@@ -697,7 +697,7 @@ class OMS:
                     raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
                 financial = RiskPublicationRepository(original_writer)
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
-                if current is None or current.snapshot != before:
+                if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_ORDER_OUTCOME_CAS_LOST")
                 result = bound._order_outcome_pending(writer, data)
                 if (

@@ -17,11 +17,17 @@ refused by the builder before RPC instead.
 
 import asyncio
 import re
-from dataclasses import dataclass
 from typing import Protocol
 
 from pydantic import BaseModel
 
+from trader.adapters.base.face_context import (
+    DispatchContext,
+    DispatchContextSource,
+    GateWriter,
+    RegistryBinding,
+    RegistryInput,
+)
 from trader.adapters.base.sbox_client import (
     ChannelFailureError,
     ChannelPhase,
@@ -40,10 +46,9 @@ from trader_domain.binance_write import (
 from trader_domain.clock import Clock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import DispatchKey
-from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOutcome, WriteRequest
+from trader_domain.guard_wire import GateEffect, GateOutcome, WriteRequest
 from trader_domain.outcomes import ClassifiedWriteOutcome, TransportPhase, classify_write_outcome
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_amend import DurableAmendContext
 from trader_domain.venue_models import (
     AlgoRequest,
     AmendRequest,
@@ -67,47 +72,8 @@ class TradeFaceRefusedError(ValueError):
     """Local builder/admission refusal before RPC; it is no remote gate outcome."""
 
 
-@dataclass(frozen=True, slots=True)
-class RegistryBinding:
-    row: WriteRow
-    registry_sha256: str
-
-
-@dataclass(frozen=True, slots=True)
-class DispatchContext:
-    """Existing dispatch context DATA; the owner must supply actual durable tx2 facts.
-
-    ``send_by_ns`` is the stored row's send cutoff (dispatch.send_window: the last signing
-    time the stored horizon covers minus the gate write timeout). The gate may sign up to its
-    timeout after it receives the frame (AMENDMENT 5), so the frame must reach it BEFORE this
-    local monotonic time; the face bounds its whole preflight and the frame write by it.
-    """
-
-    key: DispatchKey
-    scope: VenueScope
-    instrument: InstrumentKey
-    request_id: str
-    client_id: str
-    envelope: GateEnvelope | None
-    gate_request_sha256: str
-    send_by_ns: int
-    amendment: DurableAmendContext | None = None
-
-
-class RegistrySource(Protocol):
-    async def row(self, endpoint_id: str, *, deadline_ns: int) -> RegistryBinding | None: ...
-
-
-@dataclass(frozen=True, slots=True)
-class RegistryInput:
-    """Explicit composition input, never an approval or runtime registry proof."""
-
-    source: RegistrySource | None
-    pin: str | None
-
-
-class DispatchContextSource(Protocol):
-    async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None: ...
+# RegistryBinding, RegistryInput, DispatchContext and their sources live in
+# trader/adapters/base/face_context.py: every face shares them (MV17/MV18 review).
 
 
 class RateSource(Protocol):
@@ -130,14 +96,6 @@ class RateSource(Protocol):
 
     def settle(self, permit: object, reply: GateOutcome | None) -> None:
         """Account the gate's answer: its rate headers, 429/418 and Retry-After."""
-        ...
-
-
-class GateWriter(Protocol):
-    async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
-    ) -> GateOutcome:
-        """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
         ...
 
 

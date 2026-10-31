@@ -507,6 +507,50 @@
 # exec.ejournal.retain_days: class H, AI reach NEVER; EXECUTION EX-18; P5 E5: archive retention
 "exec.ejournal.retain_days" = 90
 
+# protect.verify_deadline_ms: class H, AI reach NEVER; EXECUTION 9.2, C-02; P5 E12: verified within this of the first fill, else closed
+"protect.verify_deadline_ms" = 5000
+# protect.working_type: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.working_type" = "MARK_PRICE"
+# protect.price_protect: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.price_protect" = false
+# protect.trigger_stall_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: a TRIGGERING stall this long escalates to the close
+"protect.trigger_stall_ms" = 3000
+# protect.backstop.enabled: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the local backstop supplements the exchange-side stop
+"protect.backstop.enabled" = true
+# protect.backstop.breach_hold_s: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the mark beyond the trigger this long with no progress
+"protect.backstop.breach_hold_s" = 5
+# protect.replace.max_gap_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the verification window of a protection move
+"protect.replace.max_gap_ms" = 2000
+
+# exec.stop.loosen_policy: class H, AI reach NEVER; EXECUTION EX-50; P5 E12: a looser stop is refused or needs the full Risk chain
+"exec.stop.loosen_policy" = "REFUSE"
+# exec.tp.kind: class H, AI reach NEVER; EXECUTION 5.1; P5 E12: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo
+"exec.tp.kind" = "REDUCE_ONLY_LIMIT"
+# exec.close.method_default: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal close; every safety close is a reduce-only MARKET
+"exec.close.method_default" = "MARKET"
+# exec.close.limit_ttl_s: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal LIMIT close falls back to MARKET after this TTL
+"exec.close.limit_ttl_s" = 30
+
+# protect.liq.reduce_fraction: class H, AI reach NEVER; RISK H5-07; P5 E12 (new): the reduce-only share of a LIQ_REDUCE job
+"protect.liq.reduce_fraction" = "0.5"
+
+# recon.poll_s.coinm_algo: class H, AI reach NEVER; BX-CFG-11; P5 E12 (new): COIN-M protection is polled, not trusted to the stream
+"recon.poll_s.coinm_algo" = 10
+
+# exec.twap.books: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The books whose capped IOC entries may be sliced; never LIVE
+"exec.twap.books" = ["SIMULATION", "PAPER"]
+# exec.twap.depth_fraction_trigger: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. An entry is sliced when its quantity exceeds this share of the visible depth inside its slippage cap; each slice takes at most this share
+"exec.twap.depth_fraction_trigger" = "0.10"
+# exec.twap.max_slices: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The most slices of one entry
+"exec.twap.max_slices" = 10
+# exec.twap.interval_s: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. Seconds between two slices
+"exec.twap.interval_s" = 10
+
+# stream.user.keepalive_s: class H, AI reach NEVER; P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes
+"stream.user.keepalive_s" = 1500
+# stream.user.silence_s: class H, AI reach NEVER; P5 E9, L-F: no relayed message at all for this long is a stream gap
+"stream.user.silence_s" = 200
+
 # map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
 "map.max_price_dev" = "0.02"
 # map.confirm_reads: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Agreeing price reads a cross-venue match needs

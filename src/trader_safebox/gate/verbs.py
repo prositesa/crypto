@@ -24,9 +24,12 @@ Every payload is a closed schema: exactly the named keys, of the named types.
   GUARD.LATCHED like any risk increase (stops.py ``latched``); then sbox places new_stop
   FIRST and cancels the old stop only after the placement is acknowledged (Kraken: sendStatus
   placed in sbox's own signed answer, else REPLACE_UNVERIFIED and nothing is cancelled). Both
-  steps cost the BACKSTOP lane of G18 and run under one lock per (venue, symbol). The U8
-  zero-gap bridge and the cancel-first branch wait for U8 (SI6): a refused placement answers
-  NOT_MOVED and both stops stay.
+  steps cost the BACKSTOP lane of G18 and run under the ONE per-position protection lock that
+  B1 and B4 also take (QR2-08; a move that finds it held is refused GUARD.RATE, race). When
+  the venue answers place-first with its pinned two-stops refusal (the U8 code, pinned as data
+  by SI6's ``ReplaceBridge``), Binance runs the zero-gap BRIDGE and other venues cancel first
+  (Kraken's branch stays OFF, RS-KR); any other refused placement answers NOT_MOVED and both
+  stops stay. SI6's B1 hears how every move ended before the lock is released.
 - halt and venue.stop: portal, deploy and root directly; core only when it forwards one of his
   presses (payload {"source_verb"}: live.stop or emergency.stop for halt, venue.stop for
   venue.stop). Recorded with the actor, the source peer and the source verb (stops.py).
@@ -64,8 +67,9 @@ from trader_safebox.gate.stops import (
     latched,
 )
 from trader_safebox.gate.weight import WeightBook, WeightEvent
+from trader_safebox.guard.backstops import MAX_GAP_NS, ProtectionLocks, replace_holder
 from trader_safebox.guard.rules import Lane
-from trader_safebox.vault.clock import Clock
+from trader_safebox.vault.clock import Clock, SystemClock
 from trader_safebox.venues.common import AllowlistDataError, AllowlistRefusedError, Kind
 from trader_safebox.wire import FaultPhase, GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
@@ -308,6 +312,14 @@ class GateRead:
 # ---------------------------------------------------------------------------------------------
 
 
+class MoveDecider(Protocol):
+    """G14 (6) for a whole move, decided once (SI6's GuardRuntime, or SI5's stub)."""
+
+    def decide_move(
+        self, new_stop: wire.WriteRequest, cancel_client_id: str
+    ) -> tuple[GateEffect, GuardCode | None]: ...
+
+
 class MoveGuard:
     """G14 (6) for a whole move; SI6 supplies the real one (VALID_STOP, whole cover, S*_pos)."""
 
@@ -325,7 +337,7 @@ class LatchMoveGuard(MoveGuard):
     The steps of a move skip the gate's LatchGuard (the guard decided the whole move once), so
     the latches apply here, to the venue of new_stop; a RISK_REDUCING move passes untouched."""
 
-    def __init__(self, inner: MoveGuard, stops: Stops, unstable: UnstableLatch) -> None:
+    def __init__(self, inner: MoveDecider, stops: Stops, unstable: UnstableLatch) -> None:
         self._inner = inner
         self._stops = stops
         self._unstable = unstable
@@ -346,18 +358,60 @@ def _kraken_placed(body: str) -> bool:
     return isinstance(status, dict) and status.get("status") == "placed"
 
 
-class ReplaceStop:
-    """gate.replace_stop: place new_stop first, then cancel the old stop (G14 (6))."""
+class ReplaceObserver(Protocol):
+    """SI6's B1 hears how each replace ended, before the position's lock is released (QR2-08)."""
 
-    def __init__(self, pipeline: GateWrite, guard: MoveGuard) -> None:
+    def replace_finished(
+        self,
+        venue: Venue,
+        symbol: str,
+        cancel_client_id: str,
+        new_stop: wire.WriteRequest,
+        placed: wire.GateOutcome | None,
+    ) -> None: ...
+
+
+class ReplaceBridge(Protocol):
+    """SI6's side of G14 (6) when the venue refuses two stops at once (QR2-08, U8): the zero-gap
+    bridge (Binance) or cancel-first (other venues, or when U8 shows a quantity stop cannot
+    coexist with a closePosition stop either). Its orders are sbox's own (role gps or gfl),
+    journaled first and costed on the BACKSTOP lane."""
+
+    def two_stops_refused(self, venue: Venue, placed: wire.GateOutcome) -> bool: ...
+
+    def quantity_coexists(self, venue: Venue) -> bool: ...
+
+    def bridge_place(self, new_stop: wire.WriteRequest) -> str | None: ...
+
+    def bridge_cancel(self, venue: Venue, symbol: str, client_id: str) -> bool: ...
+
+    def adopt(self, venue: Venue, symbol: str) -> bool: ...
+
+    def close_whole(self, venue: Venue, symbol: str) -> bool: ...
+
+
+class ReplaceStop:
+    """gate.replace_stop: place new_stop first, then cancel the old stop (G14 (6)), under the ONE
+    per-position protection lock that B1 and B4 also take (guard/backstops.ProtectionLocks)."""
+
+    def __init__(
+        self,
+        pipeline: GateWrite,
+        guard: MoveDecider,
+        *,
+        locks: ProtectionLocks | None = None,
+        observer: ReplaceObserver | None = None,
+        now_ns: Callable[[], int] | None = None,
+        bridge: ReplaceBridge | None = None,
+    ) -> None:
+        """``now_ns`` is the protection lock's time base, the one B1 and B4 use (the guard
+        shell's); without a shell, sbox's monotonic clock."""
         self._pipeline = pipeline
         self._guard = guard
-        self._lock = threading.Lock()
-        self._positions: dict[tuple[Venue, str], threading.Lock] = {}
-
-    def _position_lock(self, venue: Venue, symbol: str) -> threading.Lock:
-        with self._lock:
-            return self._positions.setdefault((venue, symbol), threading.Lock())
+        self._locks = locks if locks is not None else ProtectionLocks()
+        self._observer = observer
+        self._bridge = bridge
+        self._now_ns = now_ns or SystemClock().monotonic_ns
 
     def __call__(
         self, lease: AcceptedConnection, payload: Mapping[str, object]
@@ -406,8 +460,20 @@ class ReplaceStop:
             intent_id=new_stop.intent_id,
             envelope=None,
         )
-        with self._position_lock(venue, symbol or cancel_id):
-            return self._move(lease.role, request_id, new_stop, cancel)
+        key = (venue, symbol or cancel_id)
+        holder = replace_holder(cancel_id)
+        if not self._locks.acquire(key, holder, self._now_ns(), hold_ns=MAX_GAP_NS):
+            # B1, B4 or another replace holds the position: a race, retried after max_gap.
+            outcome = refused(request_id, GuardCode.RATE, MAX_GAP_NS // _NS_PER_MS)
+            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}
+        placed: wire.GateOutcome | None = None
+        try:
+            answer, placed = self._move(lease.role, request_id, new_stop, cancel)
+            return answer
+        finally:
+            if self._observer is not None:
+                self._observer.replace_finished(venue, key[1], cancel_id, new_stop, placed)
+            self._locks.release(key, holder)
 
     def _move(
         self,
@@ -415,28 +481,125 @@ class ReplaceStop:
         request_id: str,
         new_stop: wire.WriteRequest,
         cancel: wire.WriteRequest,
-    ) -> Mapping[str, object]:
+    ) -> tuple[Mapping[str, object], wire.GateOutcome | None]:
         effect, code = self._guard.decide_move(new_stop, cancel.client_id)
         if code is not None:
             outcome = refused(request_id, code)
-            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}
+            return {"cancel": None, "place": outcome_payload(outcome), "result": "REFUSED"}, None
         placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)
         if not _sent_2xx(placed):
-            return {"cancel": None, "place": outcome_payload(placed), "result": "NOT_MOVED"}
+            bridge = self._bridge
+            if bridge is not None and bridge.two_stops_refused(new_stop.venue, placed):
+                if new_stop.venue is Venue.BINANCE and bridge.quantity_coexists(new_stop.venue):
+                    return self._bridged(bridge, role, new_stop, cancel, effect, placed)
+                if new_stop.venue is not Venue.KRAKEN:  # RS-KR: Kraken's branch stays OFF
+                    return self._cancel_first(bridge, role, new_stop, cancel, effect)
+            answer = {"cancel": None, "place": outcome_payload(placed), "result": "NOT_MOVED"}
+            return answer, placed
         sent = placed.sent
         if new_stop.venue is Venue.KRAKEN and (sent is None or not _kraken_placed(sent.body)):
             # RS-KR: the placement is not verified; nothing is cancelled (both stops stay).
-            return {
+            unverified = {
                 "cancel": None,
                 "place": outcome_payload(placed),
                 "result": "REPLACE_UNVERIFIED",
             }
+            return unverified, placed
         cancelled = self._pipeline.handle_move(cancel, role=role, effect=effect)
-        return {
+        moved = {
             "cancel": outcome_payload(cancelled),
             "place": outcome_payload(placed),
             "result": "MOVED" if _sent_2xx(cancelled) else "CANCEL_FAILED",
         }
+        return moved, placed
+
+    def _bridged(
+        self,
+        bridge: ReplaceBridge,
+        role: str,
+        new_stop: wire.WriteRequest,
+        cancel: wire.WriteRequest,
+        effect: GateEffect,
+        refused_place: wire.GateOutcome,
+    ) -> tuple[Mapping[str, object], wire.GateOutcome | None]:
+        """The Binance zero-gap BRIDGE: (i) a reduceOnly quantity stop at new_stop's trigger
+        (gps), (ii) cancel the old closePosition stop, (iii) place new_stop, (iv) cancel the
+        bridge. Every step keeps whole VALID_STOP cover."""
+        symbol = new_stop.params.get("symbol", "")
+        bridge_id = bridge.bridge_place(new_stop)
+        if bridge_id is None:
+            not_moved = {
+                "cancel": None,
+                "place": outcome_payload(refused_place),
+                "result": "NOT_MOVED",
+            }
+            return not_moved, refused_place
+        cancelled = self._pipeline.handle_move(cancel, role=role, effect=effect)
+        if not _sent_2xx(cancelled):
+            bridge.bridge_cancel(new_stop.venue, symbol, bridge_id)  # old stop + new trigger
+            failed = {
+                "cancel": outcome_payload(cancelled),
+                "place": outcome_payload(refused_place),
+                "result": "CANCEL_FAILED",
+            }
+            return failed, refused_place
+        placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)
+        if not _sent_2xx(placed):
+            # The bridge keeps whole cover at the new trigger; B1's check sees it.
+            kept = {
+                "cancel": outcome_payload(cancelled),
+                "place": outcome_payload(placed),
+                "result": "BRIDGED",
+            }
+            return kept, placed
+        bridge.bridge_cancel(new_stop.venue, symbol, bridge_id)
+        moved = {
+            "cancel": outcome_payload(cancelled),
+            "place": outcome_payload(placed),
+            "result": "MOVED",
+        }
+        return moved, placed
+
+    def _cancel_first(
+        self,
+        bridge: ReplaceBridge,
+        role: str,
+        new_stop: wire.WriteRequest,
+        cancel: wire.WriteRequest,
+        effect: GateEffect,
+    ) -> tuple[Mapping[str, object], wire.GateOutcome | None]:
+        """Cancel first, then place within max_gap; a uniqueness refusal of that placement
+        sends ONE read: a whole VALID_STOP cover of ours is adopted (MOVE_NOT_APPLIED, no retry);
+        otherwise, and on any other error, a reduce-only close of the whole position (gfl)."""
+        symbol = new_stop.params.get("symbol") or new_stop.params.get("instId") or ""
+        cancelled = self._pipeline.handle_move(cancel, role=role, effect=effect)
+        if not _sent_2xx(cancelled):
+            not_moved = {"cancel": outcome_payload(cancelled), "place": None, "result": "NOT_MOVED"}
+            return not_moved, None
+        placed = self._pipeline.handle_move(new_stop, role=role, effect=effect)
+        if _sent_2xx(placed):
+            moved = {
+                "cancel": outcome_payload(cancelled),
+                "place": outcome_payload(placed),
+                "result": "MOVED",
+            }
+            return moved, placed
+        if bridge.two_stops_refused(new_stop.venue, placed) and bridge.adopt(
+            new_stop.venue, symbol
+        ):
+            adopted = {
+                "cancel": outcome_payload(cancelled),
+                "place": outcome_payload(placed),
+                "result": "MOVE_NOT_APPLIED",
+            }
+            return adopted, placed
+        bridge.close_whole(new_stop.venue, symbol)
+        closed = {
+            "cancel": outcome_payload(cancelled),
+            "place": outcome_payload(placed),
+            "result": "CLOSED",
+        }
+        return closed, placed
 
 
 # ---------------------------------------------------------------------------------------------

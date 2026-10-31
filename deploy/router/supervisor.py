@@ -1972,7 +1972,6 @@ class Supervisor:
             or helper.child is not barrier.child
             or helper.state is not State.RUNNING
             or group is None
-            or not group.bound
             or group.terminal
             or group.uncertain
             or group.pid != barrier.child.pid
@@ -1981,7 +1980,7 @@ class Supervisor:
                 self._invalidate_helper(now)
             return False
         try:
-            return barrier.poll(now)
+            return group.bound and barrier.poll(now)
         except (OSError, SupervisorError):
             self._invalidate_helper(now)
             return False

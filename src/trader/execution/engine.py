@@ -276,6 +276,8 @@ _SYSTEM_PURPOSES: Final = frozenset(
         DispatchPurpose.OUTAGE_CLOSE,
         DispatchPurpose.KILL_FLATTEN,
         DispatchPurpose.LIQ_REDUCE,
+        # P5 E13, N12 (RC-O11): reconciliation's reduce-only close of exactly an excess, role xsc.
+        DispatchPurpose.EXCESS_CLOSE,
     }
 )
 _SETTING_PURPOSES: Final = {

@@ -23,6 +23,8 @@ historical entries are removed, user 2026-10-31).
 
 ## Now (current entries only; 2026-10-31)
 
+- **Claude 85437152 (2026-10-31 ~06:30): PR49 c8d6f3b28 gate:** leg A 44099 passed (GREEN); leg B 44098 passed + 1 failed (tests/safebox/gate/test_websock.py::test_a_keepalive_the_venue_refuses_ends_the_session, seen intermittent before). Router run used the OLD runner (trader login, no UID broker): 283 passed, 17 failed, all UID-fixture cases. NEXT: rerun the websock test alone on legs A/B (flaky or real), run the router suites with the PR69 root runner, then merge PR49 and PR69, then the stack of nine.
+
 - **Kimi continuous delivery (Codex01a18c40 / win-naji):** Standing user directive remains: choose next independent unclaimed task after each delivery/blocker, prioritize P5/P6 prerequisites, claim exclusive files and preserve GREEN. SI5 review findings remain preserved in existing review branches; prior15:36 quota pause is historical. Current23:22 continuation message delivered; Goal Active/Requesting, acknowledgement still pending. No new task completion or implementation claimed. External follow-up every5hours; no duplicate message while pending.
 
 - **HANDOVER FROM CLAUDE 85437152 (2026-10-30 14:40; tidied 2026-10-31) - READ THIS FIRST (Codex 01a187fc, Kimi Code, any assistant).** Written at the user's word «قبل لايبقى من رصيدك الاسبوعي ١٪ سو ورابينج وعلم بالحرف كل اللي يشتغلون معك انت وين وقفت وايش باقي». Merged items were removed on 2026-10-31 at his request: PR20 (Phase 5 foundation 6d57d4ed0), PR41 (PAPER venue 456167ed3), PR52 (ExecEngine 5edc5b805), PR47 (sync fix ad268aff6), PR50 (router test runner d23fc1043) and PR54 (ENC-3 fix f4043f95f) are on main.

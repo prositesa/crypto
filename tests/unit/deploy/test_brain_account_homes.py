@@ -20,7 +20,8 @@ import socket
 import stat
 import sys
 import tempfile
-from contextlib import contextmanager
+import threading
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -683,6 +684,90 @@ class _ClockUnitPolicy:
         raise AssertionError("CLOCK must not render a CLI")
 
 
+class _ClockMetadataDataOperation:
+    """Injected unit ClockObservation DATA, never native process/cleanup evidence."""
+
+    def __init__(self, result: helper.ClockObservation) -> None:
+        self.result: helper.ClockObservation | None = result
+        self.closed = False
+
+    @property
+    def descriptors(self) -> tuple[int, ...]:
+        return ()
+
+    def abort(self) -> None:
+        self.result = None
+
+    def poll(self) -> helper.ClockObservation | None:
+        self.closed = True
+        return self.result
+
+
+class _ClockMetadataDataPolicy(_ClockUnitPolicy):
+    def begin_clock_observation(
+        self, peer: tuple[int, int, int], nonce: str, *, deadline_ns: int, cleanup_deadline_ns: int
+    ) -> _ClockMetadataDataOperation:
+        assert 0 < deadline_ns <= cleanup_deadline_ns
+        return _ClockMetadataDataOperation(self.clock_observation(peer, nonce))
+
+
+def _clock_data_pump(
+    worker: helper._WorkerLease,
+    source: _ClockMetadataDataPolicy,
+    clock: helper.ClockPort,
+    failures: list[BaseException],
+) -> None:
+    """One bounded real socket relay; no PID/reap/Root authority is manufactured."""
+    try:
+        assert worker.deadline is not None
+        remaining = worker.deadline - clock.monotonic_ns()
+        assert remaining > 0
+        assert select.select([worker.control], [], [], remaining / 1_000_000_000)[0]
+        helper._record_worker_uid(worker, acknowledge=True, policy=source, clock=clock)
+        helper._poll_metadata(worker, clock)
+        remaining = worker.deadline - clock.monotonic_ns()
+        assert remaining > 0
+        assert select.select([worker.control], [], [], remaining / 1_000_000_000)[0]
+        assert worker.control.recv(1) == b""  # Transport EOF, not process cleanup.
+    except BaseException as error:  # noqa: BLE001 -- Forward the owned thread failure to the test.
+        failures.append(error)
+
+
+@contextmanager
+def _clock_data_relay(
+    events: list[str], root: Path
+) -> Iterator[
+    tuple[helper._LeasedPolicy, helper._WorkerLease, threading.Thread, list[BaseException]]
+]:
+    private, parent = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+    clock = helper.MonotonicClock()
+    deadline = clock.monotonic_ns() + 1_000_000_000
+    source = _ClockMetadataDataPolicy(events)
+    worker = helper._WorkerLease(
+        parent, peer=_UNIT_PEER, deadline=deadline, cleanup_deadline=deadline
+    )
+    failures: list[BaseException] = []
+    pump = threading.Thread(target=_clock_data_pump, args=(worker, source, clock, failures))
+    lease = helper._LeasedPolicy(source, root, private, clock)
+    started = False
+    try:
+        pump.start()
+        started = True
+        yield lease, worker, pump, failures
+    finally:
+        try:
+            lease.close()
+            for control in (private, parent):
+                with suppress(OSError):
+                    control.shutdown(socket.SHUT_RDWR)
+            if started:
+                pump.join(timeout=1)
+                assert not pump.is_alive()
+        finally:
+            private.close()
+            parent.close()
+
+
 def _clock_bytes(connection: socket.socket) -> bytes:
     chunks: list[bytes] = []
     while True:
@@ -710,62 +795,62 @@ def test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launc
     for name in ("_announce_uid", "_sweep_orphans", "_stage", "_spawn", "_spawn_pty"):
         monkeypatch.setattr(helper, name, forbidden)
     left, right = socket.socketpair()
-    private, parent = socket.socketpair()
-    lease = helper._LeasedPolicy(
-        _ClockUnitPolicy(events), tmp_path, private, helper.MonotonicClock()
-    )
-    try:
-        payload = _clock_payload()
-        right.sendall(helper._LENGTH.pack(len(payload)) + payload)
-        result = helper.serve_connection(
-            left,
-            policy=lease,
-            clock=helper.MonotonicClock(),
-            run_root=tmp_path / "never-created",
-            request_timeout_ms=1000,
-        )
-        assert type(result) is helper.ClockObservation
-        assert not isinstance(cast("object", result), helper.Exit)
-        frame = _clock_bytes(right)
-        length = helper._LENGTH.unpack(frame[: helper._LENGTH.size])[0]
-        raw = frame[helper._LENGTH.size :]
-        assert length == len(raw)
-        assert length <= 1024
-        row = json.loads(raw)
-        assert set(row) == {
-            "helper_reply",
-            "helper_version",
-            "nonce",
-            "peer_pid",
-            "peer_uid",
-            "peer_start_ticks",
-            "boot_id",
-            "time_namespace",
-            "measured_mono_ns",
-            "peer_proc_dev",
-            "peer_proc_ino",
-            "peer_ns_dev",
-            "peer_ns_ino",
-        }
-        assert row == _clock_observation().payload()
-        assert raw == json.dumps(
-            row, ensure_ascii=True, sort_keys=True, separators=(",", ":")
-        ).encode("ascii")
-        assert not raw.endswith(b"\n")
-        assert events == ["observe"]
-        assert lease.descriptor is None
-        assert lease.acknowledged_uid is None
-        assert not (tmp_path / "never-created").exists()
-        lease.close()
-        worker = helper._WorkerLease(parent)
-        helper._record_worker_uid(worker, acknowledge=True)
-        assert worker.phase is helper._WorkerPhase.NO_LAUNCH
-        assert worker.uid is None
-    finally:
-        lease.close()
-        left.close()
-        right.close()
-        parent.close()
+    with _clock_data_relay(events, tmp_path) as (lease, worker, pump, failures):
+        try:
+            payload = _clock_payload()
+            right.sendall(helper._LENGTH.pack(len(payload)) + payload)
+            result = helper.serve_connection(
+                left,
+                policy=lease,
+                clock=helper.MonotonicClock(),
+                run_root=tmp_path / "never-created",
+                request_timeout_ms=1000,
+            )
+            assert type(result) is helper.ClockObservation
+            assert not isinstance(cast("object", result), helper.Exit)
+            frame = _clock_bytes(right)
+            length = helper._LENGTH.unpack(frame[: helper._LENGTH.size])[0]
+            raw = frame[helper._LENGTH.size :]
+            assert length == len(raw)
+            assert length <= 1024
+            row = json.loads(raw)
+            assert set(row) == {
+                "helper_reply",
+                "helper_version",
+                "nonce",
+                "peer_pid",
+                "peer_uid",
+                "peer_start_ticks",
+                "boot_id",
+                "time_namespace",
+                "measured_mono_ns",
+                "peer_proc_dev",
+                "peer_proc_ino",
+                "peer_ns_dev",
+                "peer_ns_ino",
+            }
+            assert row == _clock_observation().payload()
+            assert raw == json.dumps(
+                row, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+            ).encode("ascii")
+            assert not raw.endswith(b"\n")
+            assert events == ["observe"]
+            assert lease.descriptor is None
+            assert lease.acknowledged_uid is None
+            assert not (tmp_path / "never-created").exists()
+            lease.close()
+            pump.join(timeout=1)
+            assert not pump.is_alive()
+            assert failures == []
+            assert worker.phase is helper._WorkerPhase.METADATA
+            assert worker.uid is None
+            assert worker.operation is not None
+            assert worker.operation.closed  # Explicit DATA operation, not native reap proof.
+            assert worker.metadata_sent
+            assert not worker.metadata_failed
+        finally:
+            left.close()
+            right.close()
 
 
 @pytest.mark.parametrize("extra", ["pid", "uid", "home", "path", "time_namespace", "provider"])

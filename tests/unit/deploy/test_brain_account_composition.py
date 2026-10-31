@@ -16,11 +16,13 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from deploy.router import brain_account_homes as homes
 from deploy.router import brain_root_policy as policy
+from deploy.router import brain_runtime_policy as runtime_policy
 from deploy.router import brain_spawn_helper as helper
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from importlib.machinery import ModuleSpec
+    from typing import Any
 
 _BOOT = "01234567-89ab-cdef-0123-456789abcdef"
 
@@ -65,6 +67,15 @@ def test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily(
     home_module = homes
     monkeypatch.setattr(home_module, "require_root", lambda: None)
     monkeypatch.setattr(policy, "_production_probe", lambda: probe)
+    budget_bytes = runtime_policy.defaults().encode()
+    acquired: list[bytes] = []
+
+    def budget_data() -> tuple[int, int]:
+        # Only acquisition is DATA; the real closed decoder still validates bytes.
+        acquired.append(budget_bytes)
+        return policy._decode_clock_budgets(budget_bytes)
+
+    monkeypatch.setattr(policy, "_clock_budgets", budget_data)
 
     def inventory(
         cls: type[policy.RootPolicy], release: Path, *, account_homes: object = None
@@ -83,6 +94,7 @@ def test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily(
     assert result.account_homes is not None
     measurements = result.account_homes.measurements
     assert type(measurements) is policy._AccountMeasurements
+    measurements = cast("Any", measurements)  # Static DATA view; runtime assertions stay exact.
     assert measurements.probe is probe
     assert probe.calls == []  # Native constructor stays lazy, never fabricates a stamp.
     stamp = measurements.measure()
@@ -100,6 +112,8 @@ def test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily(
     )
     assert probe.calls == [("measure",), ("peer", 1234, 1120, 1120)]
     assert policy.accounts is home_module  # type: ignore[attr-defined]  # Same private loaded module.
+    assert acquired == [budget_bytes]
+    assert result.clock_limits == (5000, 120000)
 
 
 def test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home(

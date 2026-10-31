@@ -33,6 +33,8 @@ from deploy.router import supervisor_image as image
 from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Short actual Unix socket paths.
 from tests.unit.deploy.test_supervisor import Clock
 
+from trader_domain.clock import SystemClock
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -280,6 +282,43 @@ def _kill_child(child: sup.Child) -> None:
         os.waitpid(child.pid, 0)
 
 
+def _retire_fixture_children(owner: sup.Supervisor) -> None:
+    """Native own-child signals; the real Kernel remains the only consuming waiter."""
+    group = owner._helper_group
+    if group is not None:
+        if group.pidfd is None:
+            raise RuntimeError("fixture helper birth pidfd unavailable")
+        with suppress(ProcessLookupError):
+            signal.pidfd_send_signal(group.pidfd, signal.SIGKILL)
+    for row in owner.services.values():
+        child = row.child
+        if child is None or (group is not None and child.pid == group.pid):
+            continue
+        # WNOWAIT proves this exact still-owned child before pidfd_open/signalling.
+        os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        descriptor = os.pidfd_open(child.pid, 0)
+        try:
+            with suppress(ProcessLookupError):
+                signal.pidfd_send_signal(descriptor, signal.SIGKILL)
+        finally:
+            os.close(descriptor)
+    clock = SystemClock()
+    deadline = clock.monotonic_ns() + 5_000_000_000
+    while owner._helper_group is not None or any(
+        row.child is not None for row in owner.services.values()
+    ):
+        owner._reap(owner.clock.mono_ns())
+        if owner._helper_group is None and all(
+            row.child is None for row in owner.services.values()
+        ):
+            break
+        remaining = deadline - clock.monotonic_ns()
+        if remaining <= 0:
+            raise RuntimeError("fixture native central cleanup not confirmed")
+        select.select([], [], [], min(0.001, remaining / 1_000_000_000))
+    owner._helper_tick(owner.clock.mono_ns())
+
+
 @pytest.fixture
 def barrier_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[sup.Supervisor]:
     directories = []
@@ -333,16 +372,7 @@ def barrier_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[s
     try:
         yield owner
     finally:
-        if owner._helper_barrier is not None:
-            owner._helper_barrier.close()
-            owner._helper_barrier = None
-        for row in owner.services.values():
-            child = row.child
-            if child is not None:
-                _kill_child(child)
-                owner._close_log(row)
-                sup._close_child_channels(child)
-                row.child = None
+        _retire_fixture_children(owner)
         owner.close()
         listener.close()
         for directory in reversed(directories):
@@ -374,11 +404,11 @@ def _fixture_child(
         row.spec.environment(),
         None,
     )
-    child = (
-        sup._fork_exec(*arguments, ready_fd=4)
-        if name == "brain-helper"
-        else sup._fork_exec(*arguments)
-    )
+    if name == "brain-helper":
+        assert owner._helper_allows(name, owner.clock.mono_ns())
+        child = owner._start_helper(*arguments)
+    else:
+        child = sup._fork_exec(*arguments)
     row.child, row.state, row.started = child, sup.State.RUNNING, owner.clock.mono_ns()
     owner.selector.register(child.log_fd, selectors.EVENT_READ, row)
     if name == "brain-helper":
@@ -503,22 +533,17 @@ def test_old_child_ack_is_not_new_owned_generation(barrier_owner: sup.Supervisor
     assert owner._helper_allows("attestd", 0)
     old_barrier = owner._helper_barrier
     assert old_barrier is not None
-    try:
-        fresh = _fixture_child(owner, "brain-helper")
-        fresh_barrier = owner._helper_barrier
-        assert fresh.pid != old_child.pid
-        # Explicit stale-private-object DATA: the actual current owned Child is
-        # different, even while both real native processes remain alive.
-        owner._helper_barrier = old_barrier
-        assert not owner._helper_allows("attestd", 0)
-        assert _barrier_snapshot(owner) is None
-        assert fresh_barrier is not None
-        fresh_barrier.close()
-    finally:
-        _kill_child(old_child)
-        owner.selector.unregister(old_child.log_fd)
-        os.close(old_child.log_fd)
-        sup._close_child_channels(old_child)
+    _retire_fixture_children(owner)
+    fresh = _fixture_child(owner, "brain-helper")
+    fresh_barrier = owner._helper_barrier
+    assert fresh.pid != old_child.pid
+    # Explicit stale-private-object DATA retained after the old native generation
+    # fully retired; it cannot authorize the fresh actual owned birth.
+    owner._helper_barrier = old_barrier
+    assert not owner._helper_allows("attestd", 0)
+    assert _barrier_snapshot(owner) is None
+    assert fresh_barrier is not None
+    fresh_barrier.close()
 
 
 def test_helper_death_reaps_old_consumers_before_new_generation(

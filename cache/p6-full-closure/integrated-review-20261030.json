@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR01_19_BOUNDED_CLOSED_CLOCK_PENDING_GROUP_AND_INPUTS_OPEN_NO_PHASE_MERGE",
-  "at_utc": "2026-10-31T02:41:31.517042+00:00",
+  "status": "SAME_BATCH_IR01_19_BOUNDED_CLOSED_IR20_SOURCE_CLOSED0_NATIVE_PENDING_ROOT_SNAPSHOT_IDENTITY_DIAGNOSTIC_NOT_ACCEPTANCE",
+  "at_utc": "2026-10-31T03:01:36.760065+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independent integrated Phase6 batch. Retained IR01-16 bounded closures preserved; IR18 source/a65 + one-Await fixture3c0 + x86/ARM14 closes that causal finding. IR17 Coordinator135/Kernel4953 source plus exact x86/ARM10 closes that causal finding. Original Root12/sourcePYC and Root2/missing-host-predicate strict qualification failures remain. CLOCK positive/lifecycle, production composition, P0/target/full authoritative gates/release/merge/deployment remain OPEN. No whole component or whole phase acceptance.",
@@ -1113,6 +1113,58 @@
         "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR19-shape-repair\\independent-bounded-closure-f613.json",
         "sha256": "bc8bc3dbe0ed05c1f7135aedd1ef851062a60ddf42088b0f9d043aca30b4315e"
       }
+    },
+    {
+      "id": "P6-IR20",
+      "severity": "MAJOR",
+      "status": "OPEN_REPAIR_SOURCE_CLOSED0_NATIVE_PENDING",
+      "path": "deploy/router/supervisor.py",
+      "source_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+      "source_head": "907c9c91ef7156387418452c73eb84987ab946f9",
+      "lines": [
+        1257,
+        1264,
+        1601,
+        1604,
+        1943,
+        1944,
+        1975,
+        1981,
+        2325,
+        2331
+      ],
+      "finding": "Genuine pending helper group is owned but deliberately unbound until full readiness marker/EOF. _helper_allows includes not group.bound in invalidity test, so a normal pending poll closes the same live helper barrier and requests termination before deadline rather than only holding consumer admission.",
+      "actual_causal": {
+        "receipt": "C:/Users/NSDAA/CRYPTO/.cache/p6-clock3/P6-CLOCK-PENDING1-907-result.json",
+        "receipt_sha256": "2a50e676acf0cd8288fef595a2e9a7b8c6069cbf72e6cfcb9a14fc7e0e550224",
+        "raw_sha256": "38d5f752d55363c630dea8cceb5e7b96d32289f7bb1aebf7746d748cd52f95b6",
+        "archive_sha256": "87d1d700434031ed914321b87d0bc2dbc8d4837226d4148828a418df618af5d5",
+        "files": 2024,
+        "outcomes": {
+          "failed": 1
+        },
+        "exit": 1,
+        "skips": 0,
+        "deselected": 0,
+        "machine": "x86_64",
+        "python": "3.14.8",
+        "source_ZIP_image_before_after_held": true,
+        "independent_all2024_and_ZIP_raw_hash_verified": true,
+        "raw_summary_head": "unknown preserved; external frozen source/manifest/archive bind exact input",
+        "oracle": "test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+        "test_sha256": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+        "reached": "Actual _start_helper fork/setsid/pidfd/start/group producer; live WNOWAIT child, actual PPid/PGID/SID=parent/child/child; no marker yet; consumer false then same-barrier assertion276 FAILS because barrierNone.",
+        "unreached": "Later retain-group/pidfd/alive and real marker/EOF bind/admission assertions; no native passing positive credited. Source requests termination; raw does not separately establish a final killed wait status at the failed assertion.",
+        "classification": "Current-UID native Linux lifecycle with declared directory/endpoint DATA port, not actual Root/mount/factory/P0 acceptance."
+      },
+      "repair_contract": "Only genuinely owned unbound-but-healthy pending group may return False without invalidation/signals. Missing/wrong child/state/group/pid, terminal/uncertain generation, deadline, malformed/partial terminal EOF/marker faults still invalidate through genuine tick/poll. No ready or admission until exact marker+EOF and actual native group bind.",
+      "repair_claim_sha256": "43c04546d8bb3b654336a5d767cdaedb79a7f29cfb7c3ba6227641eda6ea4b31",
+      "lease": "Core only _helper_allows; ROOT exact Image.KERNEL_SHA companion; frozen test8eaf. Mutable source deliberately not reviewed; await READY then review and actual failed1/affected input qualification.",
+      "repair_source_review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\independent-source-review-ed09.json",
+        "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
+      },
+      "repaired_source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d"
     }
   ],
   "new_confirmed_source_findings": [
@@ -4139,6 +4191,27 @@
       "scope": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first69-triage\\independent-fixture3-scope-preflight.json",
       "scope_sha256": "2728fa6f4c7eda143c31984ce9cf5c9fd86108c589d9902e5df88a7d526c7f7d",
       "previous_report_sha256": "7cb05327f8f4ce7a09470692297cdb60380e65faf562d7848531fde8a6c78526"
+    },
+    {
+      "at_utc": "2026-10-31T02:56:33.599922+00:00",
+      "event": "IR20 actual causal1/source order confirmed OPEN; Root observer failure extent and observer-only diagnostic static review recorded",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-causal-and-observer-diagnostic-independent-review.json",
+      "sha256": "8e4bcdca5a6dfc22f3b38b8e9d03ac296a780dba17a72ccb8889bf34835d9e23",
+      "previous_report_sha256": "98b8d329fefdf82026f33a2fa7fefbd3b438484965dfac509abf5bb0a3e53926"
+    },
+    {
+      "at_utc": "2026-10-31T02:58:19.214596+00:00",
+      "event": "IR20 exact two-expression source repair independent CLOSED0 only; native/affected-source integration pending",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\independent-source-review-ed09.json",
+      "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e",
+      "previous_report_sha256": "af5002a3544a70020d6705f86b88e89c3d926c847382cb66404c3aed0a1d5880"
+    },
+    {
+      "at_utc": "2026-10-31T03:01:36.760065+00:00",
+      "event": "Actual observer diagnostic/source predicate verified, no native acceptance; IR20 Image companion exact source pin proof",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-diagnostic-v1\\independent-actual-diagnostic-7005.json",
+      "sha256": "c418488c36833986b5d30114c78c04fe94555f8ddfca4630962e870da973d03f",
+      "previous_report_sha256": "17e601d413319a7be54c35897c68a98f9444bd4d3aff9cddd02967248c1970db"
     }
   ],
   "current_continuation_evidence": {
@@ -7572,8 +7645,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-bounded-closure-7cb05327.json",
-    "sha256": "7cb05327f8f4ce7a09470692297cdb60380e65faf562d7848531fde8a6c78526"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-actual-observer-diagnostic-17e601d4.json",
+    "sha256": "17e601d413319a7be54c35897c68a98f9444bd4d3aff9cddd02967248c1970db"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -7881,7 +7954,7 @@
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
     "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
   },
-  "CLOCK_current_source_status": "IR19 bounded causal source+native9 repair closed onf613. Other8 native failures/input changes, real pending-birth candidate and full CLOCK/target acceptance remain OPEN. Original60PASS9FAIL preserved; no fresh69/77.",
+  "CLOCK_current_source_status": "IR19 bounded closed; IR20 sourceed09/Image29dc companion independently exact, native causal repair pending at input. Actual Root observer-only diagnostic captured parent-vs-observer identity/start-tick equality failure764, not deadline/domain/errno; fields/stage/cause unknown. Root stamp/group/wholeCLOCK/P0/Phase6/merge remain OPEN.",
   "R12_repair3_native_and_second_review": {
     "native": {
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core2\\P6-R12-REPAIR3-2e29-result.json",
@@ -7952,7 +8025,7 @@
     "sha256": "9ee30730d64878c0a7fcac286ddbf11acb42c9f4bf13ae5267812c0983d1b9a6"
   },
   "CLOCK_pending_kernel_readiness_candidate": {
-    "status": "SOURCE_ORDER_CONFIRMED_CANDIDATE_NATIVE_CAUSAL_WITNESS_PENDING_NOT_FORMAL_IR",
+    "status": "SUPERSEDED_BY_ACTUAL_CAUSAL_RED_FORMAL_IR20_OPEN",
     "source_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
     "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
     "path": "deploy/router/supervisor.py",
@@ -7970,7 +8043,11 @@
     ],
     "causal_path": "A genuinely pending/partial readiness marker returns False; group remains unbound until marker+EOF accepted. _helper_allows treats not-bound as invalid, closes barrier and terminates helper. tick reaches consumer rows after starting helper, so valid pending birth can be invalidated before its deadline.",
     "minimal_expected_contract": "Genuine owned pending birth must hold consumer admission without signals/invalidation; only completed marker+EOF+native group binding admits. Deadline/identity/group/EOF corruption remains invalidating. Requires real _start_helper with delayed/partial marker witness before formal finding/repair.",
-    "correction": "The earlier blanket classification of all six helper-barrier failures as fixture-only is withdrawn. Existing missing-_helper_group fixture gap is real but does not rule out this genuine production-order defect. Reclassify as provisional until actual witness."
+    "correction": "The earlier blanket classification of all six helper-barrier failures as fixture-only is withdrawn. Existing missing-_helper_group fixture gap is real but does not rule out this genuine production-order defect. Reclassify as provisional until actual witness.",
+    "actual_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-causal-and-observer-diagnostic-independent-review.json",
+      "sha256": "8e4bcdca5a6dfc22f3b38b8e9d03ac296a780dba17a72ccb8889bf34835d9e23"
+    }
   },
   "IR19_review_cache_writes": [
     "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-ir19-source-wrapper-46335b82.json",
@@ -7984,5 +8061,115 @@
   "CLOCK_fixture3_input_scope_preflight": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first69-triage\\independent-fixture3-scope-preflight.json",
     "sha256": "2728fa6f4c7eda143c31984ce9cf5c9fd86108c589d9902e5df88a7d526c7f7d"
+  },
+  "CLOCK_IR20_causal_and_Root_observer_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-causal-and-observer-diagnostic-independent-review.json",
+    "sha256": "8e4bcdca5a6dfc22f3b38b8e9d03ac296a780dba17a72ccb8889bf34835d9e23"
+  },
+  "CLOCK_IR20_current_finding": {
+    "id": "P6-IR20",
+    "severity": "MAJOR",
+    "status": "OPEN_REPAIR_SOURCE_CLOSED0_NATIVE_PENDING",
+    "path": "deploy/router/supervisor.py",
+    "source_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "source_head": "907c9c91ef7156387418452c73eb84987ab946f9",
+    "lines": [
+      1257,
+      1264,
+      1601,
+      1604,
+      1943,
+      1944,
+      1975,
+      1981,
+      2325,
+      2331
+    ],
+    "finding": "Genuine pending helper group is owned but deliberately unbound until full readiness marker/EOF. _helper_allows includes not group.bound in invalidity test, so a normal pending poll closes the same live helper barrier and requests termination before deadline rather than only holding consumer admission.",
+    "actual_causal": {
+      "receipt": "C:/Users/NSDAA/CRYPTO/.cache/p6-clock3/P6-CLOCK-PENDING1-907-result.json",
+      "receipt_sha256": "2a50e676acf0cd8288fef595a2e9a7b8c6069cbf72e6cfcb9a14fc7e0e550224",
+      "raw_sha256": "38d5f752d55363c630dea8cceb5e7b96d32289f7bb1aebf7746d748cd52f95b6",
+      "archive_sha256": "87d1d700434031ed914321b87d0bc2dbc8d4837226d4148828a418df618af5d5",
+      "files": 2024,
+      "outcomes": {
+        "failed": 1
+      },
+      "exit": 1,
+      "skips": 0,
+      "deselected": 0,
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "source_ZIP_image_before_after_held": true,
+      "independent_all2024_and_ZIP_raw_hash_verified": true,
+      "raw_summary_head": "unknown preserved; external frozen source/manifest/archive bind exact input",
+      "oracle": "test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+      "test_sha256": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+      "reached": "Actual _start_helper fork/setsid/pidfd/start/group producer; live WNOWAIT child, actual PPid/PGID/SID=parent/child/child; no marker yet; consumer false then same-barrier assertion276 FAILS because barrierNone.",
+      "unreached": "Later retain-group/pidfd/alive and real marker/EOF bind/admission assertions; no native passing positive credited. Source requests termination; raw does not separately establish a final killed wait status at the failed assertion.",
+      "classification": "Current-UID native Linux lifecycle with declared directory/endpoint DATA port, not actual Root/mount/factory/P0 acceptance."
+    },
+    "repair_contract": "Only genuinely owned unbound-but-healthy pending group may return False without invalidation/signals. Missing/wrong child/state/group/pid, terminal/uncertain generation, deadline, malformed/partial terminal EOF/marker faults still invalidate through genuine tick/poll. No ready or admission until exact marker+EOF and actual native group bind.",
+    "repair_claim_sha256": "43c04546d8bb3b654336a5d767cdaedb79a7f29cfb7c3ba6227641eda6ea4b31",
+    "lease": "Core only _helper_allows; ROOT exact Image.KERNEL_SHA companion; frozen test8eaf. Mutable source deliberately not reviewed; await READY then review and actual failed1/affected input qualification.",
+    "repair_source_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\independent-source-review-ed09.json",
+      "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
+    },
+    "repaired_source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d"
+  },
+  "CLOCK_Root_first_observer_failure": {
+    "receipt_sha256": "7cb9cbe59e7798d355818b0c1cb090ec2e5bef3ecf4e8bf21a924f436b638e15",
+    "raw_sha256": "4a2a3b930f0d95b4481d9b78e356c0ae355f7eb184431770ec0dd3a9c90b23a8",
+    "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "ZIP_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+    "qualified": false,
+    "resources_held": true,
+    "driver_held": false,
+    "authored_proof_held": false,
+    "exit": 1,
+    "first_control_error_class": "ClockProbeHeldError",
+    "parent_error_class": "AssertionError",
+    "authored_proof_count": 0,
+    "controls_returned": [],
+    "second_group_control": "UNRUN because first failed; no group success or failure inferred",
+    "native_cleanup_complete": true,
+    "source_ZIP_image_instrumentation_held": true,
+    "native_stage_FD_children_process_mount_fences_held": true,
+    "own_full_ID": "532807c555f8fc690e41a45fd2ab567cdc32a021f39b8df983e83a690f9f9553",
+    "own_ID_metadata_exit1_noOOM_remove0_strict_absence": true,
+    "causal_limit": "Original wrapper logs only class. No operation, error number, child/parent failure site, capability, mount or environment root cause is yet established. Prior failed-peer errno13 evidence is a different source/path and may not be substituted. Require sanitized actual trace before causal assertion.",
+    "original_bytes_and_flags_unchanged": true,
+    "Root_or_P0_acceptance": false
+  },
+  "CLOCK_Root_observer_diagnostic_static": {
+    "state": "STATIC_PREPARED_NO_BLOCKING_DIAGNOSTIC_WRAPPER_FINDING_NATIVE_UNRUN",
+    "READY_sha256": "417a959d8ab810a7e17a88decc7e55df7f6e79931e14ae4902a897261817e94b",
+    "PREPARED_sha256": "3d2f568578a3eec273d554bfafb6ffcea5be0ff0b6e0347d7640ffb1962bdcdf",
+    "runner_sha256": "6c976f8b3a8afd1604739760f476ea39e8e3411d0de0fa26e026ec8c694ae2c6",
+    "inner_sha256": "954de60d872a2a14de57dd508cc40b3bf1fe47163bdbff16d5625c1f27901f87",
+    "V5_guard_sha256": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "frozen_inputs_sha256": "d669a659164ee782e4b332bc89de2cd74537eabccc14955614491e6defe3c979",
+    "scope": "Exactly one call of the failed original _native_observer_control on unchanged frozen7005/2024/ZIPe5; no group or successful old Root12/Root2 replay. Original authored body/helpers/source guards unchanged.",
+    "AST_proof": "All15 unchanged inner helpers exact; run_control exact after removing added sanitized_native_error output only; main changes only diagnostic format and requested count2->1; seven runner helpers and resources predicate AST exact. All source/ZIP/native stage/mount/FD/children/process/cap/ownID/six-slot/timeout guards retained. frozen_inputs and V5 exact. All READY artifact pins and embedded inner checked.",
+    "sanitizer": "At most8 exception links/48 frames per link, fixed allowed class enum, source-relative known frozen filenames or fixed wrapper/other frame labels, ASCII<=96 function name+line, actual OSError.errno int0..4095 or null. __cause__ or suppressed __context__ read; no error strings/args/locals/trace formatting/foreign file text. No sys.settrace or product method replacement.",
+    "independent_pure_DATA": "Extracted sanitizer only with stdlib globals; synthetic RuntimeError fromNone with PermissionError13 context preserved class/errno/suppression; private message/filename sentinels absent from JSON. This synthetic errno is DATA, not actual cause. No wrapper/project/test imports, native/Docker or source change.",
+    "known_boundary": "Child _observer_child may discard underlying exception before os._exit78 and close stdio. Parent-only sanitizer cannot recover lost child internals; report that actual boundary if reached instead of inventing errno.",
+    "qualification": "Always qualifiedFalse and outer exit1, including unexpected primitive return. Diagnostic capture/resource completion is metadata only, never native/Root/P0/wholePhase acceptance. ROOT alone executes once; reviewer did not execute."
+  },
+  "CLOCK_IR20_source_repair_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\independent-source-review-ed09.json",
+    "sha256": "e5f7aabfb1a00f377cf65a40224fb13677b8b67790fcc47f0e33ada96b5ebc6e"
+  },
+  "CLOCK_Root_observer_actual_diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-diagnostic-v1\\independent-actual-diagnostic-7005.json",
+    "sha256": "c418488c36833986b5d30114c78c04fe94555f8ddfca4630962e870da973d03f"
+  },
+  "CLOCK_IR20_Image_companion_source_check": {
+    "receipt_sha256": "f4302b52a019861583701e3db32c39d9122aef108dfe72a81a6645789793a9cd",
+    "Kernel_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "Image_sha256": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+    "independent_proof": "Held Image entire module AST equals frozen907 Image405e after restoring ONLY KERNEL_SHA literal. New literal exactly matches actual reviewed Kerneled09. No additional source or native result inferred from reported commitf1fda1246; freeze/native failed1 was still pending at task input.",
+    "IR20_status": "OPEN_NARROW_REPAIR_SOURCE_CLOSED0_FROZEN_NATIVE_PENDING"
   }
 }

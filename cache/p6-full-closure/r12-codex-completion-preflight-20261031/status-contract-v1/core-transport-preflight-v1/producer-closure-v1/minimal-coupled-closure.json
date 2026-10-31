@@ -1,0 +1,119 @@
+{
+  "format": "p6.r12.producer-closure-refinement.v1",
+  "state": "IMMUTABLE_CACHE_PROPOSAL_ROOT_CLAIM_REQUIRED",
+  "scope_not_silently_expanded": "Original proposed4fileCoretransport lease is not released. This explicitly names TWO additional existing Runtime consumers (_prepare,forecast_routes) needed for operationaladmission. Samephysicalfiles, materialsemanticaddendum requiringROOTclaim. No newSI capability, verb, file schema, permission, flag or authoritativeport.",
+  "source_facts": {
+    "legacy_authority": [
+      {
+        "path": "src/trader/agent/brain/runtime.py",
+        "site": "status1106-1130",
+        "fact": "Outside an openSignIn, native currentSession ProviderStatusReport is revalidated then written to _reports. It is not tagged as a correlated officialSTATUS receipt."
+      },
+      {
+        "site": "signin_start1201-1214 /detach1093-1103",
+        "fact": "Newsign-in anddetach clear oldreports/canaries. This prevents an existinglegacyreport completing an openpostsignin but doesnotreplace generaladmissionproof."
+      },
+      {
+        "site": "_prepare1407-1439",
+        "fact": "_reports installed/version_ok/signed_in/account passes firstadmissionguard. PROBE thenneeds added/activeaccount, configuredmodel,budget andrealCoreprobeecho; DECISION additionallyneeds charter/currentcanary. Legacyreport thusis actualadmission input."
+      },
+      {
+        "site": "forecast_routes923-985",
+        "fact": "Legacyreport plus model/canary/activeaccount/budget canseat aFORECASTER. It is not merely UIstatus.",
+        "negative": "A correlatedstatusreportalone stillmustnot bypassmodel/charter/budget/canary/AccountBook/C13."
+      }
+    ],
+    "physicalwork": [
+      {
+        "site": "_installation_quiescent659-679",
+        "fact": "Tracks actualcall_pending, _sending, outbox andsent signinexceptVERIFYING. That assumption is correctforcurrent producer-only source, but not once aSTATUScheck hasbeensent."
+      },
+      {
+        "path": "src/trader/sys/service/server.py",
+        "site": "installation_quiescent666-672 /_finish_session860-898",
+        "fact": "NativeCore connection ownership/lock andcompletewriterclose proven before UID/sessionrelease. Thisdoesnotprove downstreamRootCLIcleanup."
+      },
+      {
+        "path": "src/trader_harness/supervisor/control_worker.py",
+        "site": "_advance671-707 /_cleanup709-737 /_close_pair739-754",
+        "fact": "ExistingR7 pairretained afterVERIFYING, genuinecancel/cleanupACKrequired, uncertainclose retains pair+originaltask; ACCOUNT_CHECKcurrentlyexplicitlyunsupported."
+      },
+      {
+        "path": "src/trader_harness/supervisor/startup.py",
+        "site": "_shutdown_connected376-402 /_serve_connected404-432",
+        "fact": "Actualcomposition waits controls.shutdown thencloses InvocationSession; uncertaincleanup exitsclosedfailure. Core-originEOF has alreadyremovedthereturnchannel, so cannotcarry a latercleanupACK."
+      }
+    ]
+  },
+  "minimum_Core_functions": {
+    "wire": "Closed AccountStatusCheckV1 fivefields and AccountStatusReportV1 fourteenfields underexisting account.check/status.report,envelope1; strictpresence-discrimination/no fallback; existingninefieldStatusIntent andfourteenfieldfile unchanged.",
+    "server": "_application exactnewreportdispatch, preserve nativechannel/currentHELLO/provider/UID/canonical/rate fences.",
+    "runtime_transport": "_begin_status -> actualimmutablepending/fsync -> oneexactcheck queued; _flush validatescurrentpending/expiry/installation atactualsend; privateexchange hasactualSession+StatusIntent, never callerready flag. Newaccount_status validatesmatchingcurrentSession/nonce/account/SID/op/hash/version/tree/time exactlyonce; reportthenDONE_OKrequired.",
+    "runtime_admission_ADDENDUM": "_prepare andforecast_routes must consult an actualcompleted correlatedreceipt for requested/currentactiveaccount andnativeSession/HELLO identity; positivelegacy_reports alone cannot grant, evenwhen statusownerabsent. Promoteonlyaftermatchedpositivereport + currentDONE_OK + exactSTATUS/LOGINretirementconfirmed. Keep _reports ascode/displayfacts or use its valueonlyalongsideexactreceipt; no bool authority. Preserveexistingjob/debit/account/model/charter/canaryguards.",
+    "receipt_lifecycle": "Receipt derivesfrom actualownedpending andreceivedfrozenreport; no CLI/nativecleanupfacts manufacturedbyCore. Bind toactual Session object/nonce/provider/account/codeidentity. Clear/invalidate on actualdetach/newsignin/signout/remove/identitywithdrawal; never setAccountBookactive or resetledgers. AccountswitchstillonlyactualdurableAdmin/C13, no autoaccountselection. Do notinvent reportTTL or require a retired launchfile as perpetualauthority; distinguishlaunchwindow from currentmeasuredaccountfacts.",
+    "runtime_physical_work": "Queued/sending/delivered-unsettled STATUSexchange fences _installation_quiescent andNEWadmission foritsprovider; pureunsentintent doesnotclaimphysicalwork. Cancel/invalidateadmission first but keepexactoperationtuple untilgenuinecleanupcompletionorunknown-debt. Nohealthyexistingcall/otherproviderkill merelytoobtainSTATUS/refresh."
+  },
+  "cancel_contract_correction": {
+    "superseded_proposal": "Earlier scope-callgraph.cancel_and_quiescence.cleanup_only suggestedcleanup-onlyReportV1 afterlocalcancel. Frozen511 forbids emittingreport/DONE_OK for locallycancelled/currentCore-retiredoperations. Preserveearliercachebytesashistorical; doNOTimplementthatoption.",
+    "recommended_existing_frame_only": "Use existingSignInEvent stateCANCELLED as cleanup-only ACK fromthefutureRunner, onlyafteractualstatuscancel_and_wait validatesnativeRootterminal+EOF andownedoutputcleanup. No newfields/verb/R7 frame. Exact currentSession+uniqueSID/account/privatependingoperation+nonce identifytheoneoperation; no calleropboolean.",
+    "Core_consumer": "signin_event mayconsume suchACK for itsretainedlocalCANCELLINGexchange evenifviewalreadyCANCELLED, withoutrevivingview,re-readingretiredpermitaspermission, populatingpositivereports, DONE_OKorAccountBookactive. Thisis proposedclosed-state refinement forROOTreviewbeforeclaim. WrongSID/session/nonce/ordinaryFAILED/noactualRunnerproducer cannotcleardebt.",
+    "normal_negative": "A normal knownclean noncancelled STATUS maysendnegativeReportV1 thenexistingFAILED; localcancel neverReport/DONE_OK. Realcancelrace EXITED0 stillcannotbecomeauthpass.",
+    "wire_preserved": true
+  },
+  "EOF_debt_resolution": {
+    "safe_now": "AtCoreEOF, revokeadmission andretireonlygenuinefileownership; retainprovider-scopedunknownphysicalexchange/debt. Corewriterclose, freshHELLO, PID/UIDpresence, elapsedtime, newcodeprojection, newSIDorlocalfileabsence areNOTRootcleanupfacts. No arbitrarytimer-clear or general_RUNTIMEbroken forunrelatedprovider.",
+    "actual_coupled_producer": "FutureRunner statusowner retains itsrealstream/canceltask; SBox ownsproviderSlotPoollease andHelperSession cancellation; RootownsUIDlock/processgroup/escapedUIDcleanup/realwaitstatus. OnlynativeRootCOMPLETE+actualEOF/typedknownnochild +drainedFDs may release thatownedlease/emitcleanedterminal. Unknownfailure retainsdebt/failsclosed.",
+    "what_is_NOT_in_Core4": "Thereis no independentCoreRootcleanupobserver, noexistingCoreEOF_ACKafterclosedlink,and nocontractauthoritytoinventone. Automaticclear/recovery ofunknownCoreexchange afterdisconnection isUNRESOLVEDuntilactualcoupledowner lifecycleproof; safeunavailable/fallbacktootherproviders ishonest. Do notclaim operationalrecoveryfromcodec/componenttests.",
+    "recovery_limits": "Existing recover_statuses retiresprovenpermissions, neverprovesCLIcleanup/adoptscredentials/relaunchesSTATUS. AfterCore/Runnerrestart oldcorrelatedaccountreceipt mustnotbeadoptedfromlegacyreport orjournalstate alone; current511purpose requiresgenuinecurrentVERIFYING/newcurrentintent. Any broaderstartup/periodic-account-check producer isaseparatelyreviewablePhase6contract, not an implicit14fieldpurposechange here."
+  },
+  "before_operational_merge_closed_coupling": [
+    {
+      "owner": "Core next explicitclaim",
+      "paths": [
+        "src/trader_domain/brain_wire.py",
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/sys/service/server.py",
+        "NEW tests/unit/service/test_brain_account_status_transport.py"
+      ],
+      "required": "Codec+actualnativeServerdispatch+currentintent/outbox/receipt/DONE_OK retirement+TWOadmissionconsumers+physicalwork/cleanup-onlyACK/debt underexplicitclaim. Existingoldfixturesinitiallyreadonly."
+    },
+    {
+      "owner": "ROOT separatefactory/sourceclaim",
+      "paths": [
+        "src/trader/sys/service/brain.py"
+      ],
+      "required": "SameactualClock/Journal publisher recover_statuses+bind_status_contexts beforeactualsessions/tasks, onlywithrealcoupledconsumers/protectedstatusdirCoreRW+readersRO. Missingconsumer staysHELD, neveroldAccountCheckfallback."
+    },
+    {
+      "owner": "Runner later disjointclaim",
+      "paths": [
+        "NEW src/trader_harness/supervisor/account_status.py",
+        "src/trader_harness/supervisor/control_worker.py",
+        "src/trader_harness/supervisor/startup.py onlyifneededactualwiring"
+      ],
+      "required": "CurrentVERIFYINGpair strictcheck ->realboundedSTATUSclient ->nativeRoot/sealedoutput/EOFvalidation ->knownnoncancelledReportbeforeDONE_OK/FAILED; realcancelcleanup thenexistingCANCELLEDACK/noReport. Extendexistingownedshutdown/pairdebt, samefinitebudgets, nohiddenretry."
+    },
+    {
+      "owner": "SafeBox later disjointclaim",
+      "paths": [
+        "NEW src/trader_safebox/attestd/account_status.py",
+        "attestd/protocol.py",
+        "attestd/server.py",
+        "attestd/accounts.py",
+        "attestd/helper_client.py",
+        "attestd/runtime.py"
+      ],
+      "required": "RealCoreRO14field/statuspurposebinding+currentnativeCLOCK; actualproviderlease/Rootfixedstatusargv/drainsealedbytes; NEWstrictwait_closed EOF fence pluscancel; knowncleanup/nochildonly, unknownheld. No MATRIX/CallRun6 enlargement."
+    },
+    {
+      "owner": "IMAGE shared source laterclaim; readonlywhileCLOCK/IR20 active",
+      "paths": [
+        "deploy/router/brain_account_homes.py",
+        "deploy/router/brain_root_policy.py",
+        "deploy/router/brain_spawn_helper.py"
+      ],
+      "required": "STATUS14context/existingregisteredHOMEonly/distinctdurableoneShot/frozenmodelfreeSTATUSshape+UIDnoticeACK/sweep; status-successpostfence; realrawstatuscleanup/RootEOF withoutchangingv1wire."
+    }
+  ],
+  "not_done": "No officialSTATUS executed; no factorybound assertion, no email/signout/canaryproducer, no defaultmodel/charter/paidcall/grant/cap/UID. WholePhase6/sourcegates/integratedreview/target/release/deploy remainopen."
+}

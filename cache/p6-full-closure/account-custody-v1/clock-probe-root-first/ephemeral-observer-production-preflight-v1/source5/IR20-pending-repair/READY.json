@@ -1,0 +1,47 @@
+{
+  "state": "STATIC_READY_IR20_PRODUCTION_REPAIR_NATIVE_UNRUN",
+  "claim_sha256": "43c04546d8bb3b654336a5d767cdaedb79a7f29cfb7c3ba6227641eda6ea4b31",
+  "source": "deploy/router/supervisor.py",
+  "preimage": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+  "sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+  "bytes": 99255,
+  "static": {
+    "Ruff_no_cache_exit": 0,
+    "strict_scoped_mypy_exit": 0,
+    "format_stdin_equal": true,
+    "AST_UTF8_LF_noBOM": true
+  },
+  "proof": {
+    "whole_module_AST_exact_after_restoring_only_Supervisor_helper_allows": true,
+    "method_AST_exact_after_restoring_only_two_expression_deltas": true,
+    "invalidating_guard_terms_held_except_boundFalse": true,
+    "guard_invalidation_body_and_exception_handlers_exact": true,
+    "new_admission": "group.bound and barrier.poll(now)",
+    "pending_behavior": "Healthy same native birth with boundFalse returnsFalse without invalidating; _helper_tick still polls deadlines/marker/EOF and performs actual native bind.",
+    "no_early_bind_or_flag_or_new_authority": true,
+    "all_other_methods_classes_imports_constants_held": true,
+    "old_causal_test_frozen": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+    "test_AST_sha256": "ca645be19ef48861ad9c528bfa2147d571d3eeb9cde5cfb9e82206c8edae91fd"
+  },
+  "artifacts": {
+    "AST-proof.json": "5b744c70a1b530699bf37012d6edba09418ca1e6eadc14570b66ec0c3e8cb84a",
+    "selectors.txt": "f594fa29158d9d659bbcbbc925a238492ae6ad1c300362065f8e48cb77181946",
+    "ruff-first.json": "dd0014cac39e50d9fd5112e4772eaef3c06b11de71b11abe558f6643d5aa2b57",
+    "mypy-first.json": "de55041260dd1226915a4d4f99291aaf1d652e66cd41ed3c58361c224deb8941"
+  },
+  "actual_causal_RED": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock3\\P6-CLOCK-PENDING1-907-result.json",
+    "sha256": "2a50e676acf0cd8288fef595a2e9a7b8c6069cbf72e6cfcb9a14fc7e0e550224",
+    "preserved_untouched": true
+  },
+  "next_focused_selector": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+  "next_expected_cases": 1,
+  "reserved_request_absent": true,
+  "ROOT_companion": "Only supervisor_image.KERNEL_SHA exact final Kernel SHA by ROOT; no Image edit by this agent.",
+  "fixture_input_debt": "Direct20 old + transitive cold23/image1/currentcausal1 dependencies remain separately scoped; no old fixture edits here.",
+  "native_or_Git_run": false,
+  "tests_or_other_production_edited": false,
+  "classification": "IMAGE current helper lifecycle correctness repair; no new UID/cap/ceiling/grant/wire/native bypass. Existing SIZE/classifier/fullgate/integrated review and Phase6 acceptance remain open.",
+  "source_frozen": true,
+  "merge_or_phase_ready": false
+}

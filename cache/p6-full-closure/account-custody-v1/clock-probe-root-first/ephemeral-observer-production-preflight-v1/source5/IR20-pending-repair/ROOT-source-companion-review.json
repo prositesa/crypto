@@ -1,0 +1,65 @@
+{
+  "state": "ROOT_IR20_SOURCE_AND_COMPANION_STATIC_REVIEWED_NATIVE_UNRUN",
+  "kernel_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+  "image_before_sha256": "405eacb67cee8602f0117f8e34329586a27b62394ca2625369c98ccc4cf7dc1f",
+  "image_after_sha256": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+  "Kernel_only_method_AST_delta": true,
+  "Image_only_KERNEL_SHA_literal_AST_delta": true,
+  "actual_source_order": "_helper_allows calls _helper_tick first; it polls original barrier/deadline and binds actual native group. Structural owner/death/uncertain checks and their invalidation remain exact. Healthy unbound returnsFalse without invalidation; bound path still requires barrier.poll. No group flags/PID/UID/caps/grants added.",
+  "causal_test_unchanged": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+  "original_native_failed_result": "2a50e676acf0cd8288fef595a2e9a7b8c6069cbf72e6cfcb9a14fc7e0e550224",
+  "companion_static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "json",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0,
+      "stdout": "[]",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "mypy",
+        "--strict",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR20-pending-repair\\ROOT-image-mypy-cache",
+        "deploy/router/supervisor_image.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "next": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_genuine_pending_helper_holds_consumers_without_invalidating_owned_birth",
+  "expected_cases": 1,
+  "phase_or_merge_ready": false
+}

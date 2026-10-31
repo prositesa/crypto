@@ -1,0 +1,129 @@
+{
+  "state": "AST_PREFLIGHT_EXISTING_ONLY_NEW_NAMES_ARE_NOT_IMPLEMENTED_OR_RUNNABLE",
+  "existing": [
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "line": 543,
+      "AST_sha256": "c00cd1862d5c5da19e0fd5c7ceafaf35581c4ee7598a930a107b3a03bd03d5e9",
+      "kind": "KNOWN_DIRECT_DONE_OK_POSITIVE_DATA_DEBT",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "line": 1041,
+      "AST_sha256": "849f66f99f0e8c8a5b412645049334768c368e44cf98834e6a96f7272454043b",
+      "kind": "KNOWN_DIRECT_DONE_OK_POSITIVE_DATA_DEBT",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_the_verb_tables_are_pinned",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 324,
+      "AST_sha256": "5adecf695506ddc9b299dd9d886674d830c8a46999bc42b3fa05b1a7357953df",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_no_message_field_has_a_default",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 394,
+      "AST_sha256": "942351d08eeeaf44a2146d7a47bf503dc8744e2721c494d016197048742283d1",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_every_message_round_trips_through_its_frame",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 408,
+      "AST_sha256": "05ff7c7acf63364909f4d5d53d1462e256f2558d62d459525d2c3a8a7ef6b7c3",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_a_frame_must_carry_the_body_model_of_its_verb",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 671,
+      "AST_sha256": "4957455f892b43ba982303e48c31d8be9975f8fb635dfa6641210e4697f21978",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_decode_frame_refuses",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 650,
+      "AST_sha256": "0fbcf92f0e52288ed8cad58fc360600714b16474ad978f013b8f8dfda40a7789",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_wire.py::test_a_malformed_status_report_is_refused",
+      "file_sha256": "c64f5a5b7e19bb2a6d6f8bac756d01214e8b6bd392ec92daee17ebfe73ec6e88",
+      "line": 953,
+      "AST_sha256": "042a8a0632375f31e1693d258d4c76db36d93962a971375a48054d72fce6ec02",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_link_server.py::test_signin_events_reach_only_their_open_session_over_the_listener",
+      "file_sha256": "59db2e9149f59197eef697ea356a0483db1438c34cce56835f325c5808a06a4e",
+      "line": 238,
+      "AST_sha256": "1a28229a11b689edd6096e1916a9e4140a8eceeafaa08e8d118ce7064f5e9d7f",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "line": 1004,
+      "AST_sha256": "1e8018aa8ab1452b66e2e998e1f9b53749c494a503bf1d8fac21ee315775ce60",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "line": 489,
+      "AST_sha256": "c1825708860257981830eb6ddf2f255c854e24335bbc90b6729e8ca26fdef8be",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_valid_projection_cannot_heal_existing_owner_or_context_debt",
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "line": 684,
+      "AST_sha256": "476aca8c0727bc1d6f3fa10f7b481f6856a7e211961d6c1ee16fa5cfe01be273",
+      "kind": "AFFECTED_ONLY_IF_DECLARED_SOURCE_BRANCH_CHANGES",
+      "executed": false
+    }
+  ],
+  "new_proposed_selectors": [
+    "tests/unit/service/test_brain_account_status_transport.py::test_status_operation_bodies_round_trip_on_existing_verbs",
+    "tests/unit/service/test_brain_account_status_transport.py::test_present_bad_operation_version_never_falls_back_to_legacy",
+    "tests/unit/service/test_brain_account_status_transport.py::test_status_operation_schema_refuses_unknown_duplicate_or_noncanonical_fields",
+    "tests/unit/service/test_brain_account_status_transport.py::test_same_verb_cannot_carry_foreign_or_subclass_body",
+    "tests/unit/service/test_brain_account_status_transport.py::test_real_current_verifying_publishes_before_exact_check_delivery",
+    "tests/unit/service/test_brain_account_status_transport.py::test_duplicate_verifying_cannot_requeue_or_refresh_operation",
+    "tests/unit/service/test_brain_account_status_transport.py::test_status_check_expiry_or_installation_loss_before_send_refuses_delivery",
+    "tests/unit/service/test_brain_account_status_transport.py::test_actual_listener_matches_pending_sid_operation_context_and_nonce",
+    "tests/unit/service/test_brain_account_status_transport.py::test_foreign_late_duplicate_or_legacy_report_cannot_complete",
+    "tests/unit/service/test_brain_account_status_transport.py::test_done_ok_requires_current_positive_report_then_exact_retirement",
+    "tests/unit/service/test_brain_account_status_transport.py::test_retirement_uncertainty_cannot_become_done_ok_or_checking",
+    "tests/unit/service/test_brain_account_status_transport.py::test_cancelled_status_late_positive_never_admits",
+    "tests/unit/service/test_brain_account_status_transport.py::test_matched_cleanup_only_report_cannot_revive_cancelled_status",
+    "tests/unit/service/test_brain_account_status_transport.py::test_disconnect_keeps_unknown_status_cleanup_debt",
+    "tests/unit/service/test_brain_account_status_transport.py::test_physical_status_fences_refresh_until_correlated_completion",
+    "tests/unit/service/test_brain_account_status_transport.py::test_other_provider_and_existing_call_cleanup_continue",
+    "tests/unit/service/test_brain_account_status_transport.py::test_missing_factory_or_publisher_never_emits_legacy_check_or_done_ok"
+  ],
+  "new_parametrize_name_policy": "No request parameter; proposed parameter names payload_fault/event_fault/identity_fault. Validate actualliteral decorators/ids AFTERclaimedauthoring, beforeROOTnative.",
+  "old_positive2_fixture_retarget": {
+    "write_authorization": "Requires separatelyexplicit2-function lease; initiallyoldtestsreadonly. No CURRENT-only or directDONE_OK fakeproof.",
+    "real_setup": "Beforeattach/start bind actualAccountContextPublisher to sameClock/Journal and construct actualBrainAdmin(contexts=publisher), using existingreal-file/testerUIDdirectory DATA fixture with provisionedlogin/status dirs. ActualAdmin add+signin publishes genuineLOGINlineage, currentVERIFYING publishes realSTATUSfile.",
+    "completion": "Consume ACTUALqueued AccountStatusCheckV1 from real ownedChannel, derive reportSID/op/contextSHA from thatmessage AND actualpending/file (no fabricatedintent); deliver strictReportV1 through realRuntimeconsumer thenexistingDONE_OK. SyntheticpositiveCLI fields explicitlyDATA, not actualRoot/STATUSproof. Preserve all current code secrecy/journal/canary/switch assertions.",
+    "scope_difference": "New dedicated tests must also use actualBrainServer Unixstreamdispatch/canonicalbytes; oldAdmin tests remain declaredChannelpolicyDATA, not nativeUID1001/1131proof.",
+    "no_fake_preexisting_status": "Do not inject _status_pending/_status_receipts, bypass bind preconditions, append providerCHECKING/OK or monkeypatch consumer success."
+  },
+  "no_replay": "No selected tests executed. ROOT chooses changed/failed/newlyaffected scope after claim/exactfreeze, not fulloldgate."
+}

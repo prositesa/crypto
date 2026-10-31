@@ -1,0 +1,122 @@
+{
+  "state": "READONLY_CURRENT_PLAN_AND_PR70_BYTES",
+  "plans": {
+    ".cache/brain-design/PLAN.md": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    ".cache/si-design/PLAN.md": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    ".cache/linux-design/PLAN.md": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+    ".cache/claude-85437152/p7-p10/P78-2-design/design.md": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+    "docs/spec/RULES-PRECEDENCE.md": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "docs/spec/readme-answers.md": "80aa948e83494416ae8923fc0150ef41d7eef4a1d91d8735c3a279532b7d095a",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87"
+  },
+  "source_workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "source": {
+    "src/trader/agent/brain/runtime.py": "1e6b569d301fc8e5b57c03e30c973e7fb89b2cd6382a5dc745f2023c4f49262b",
+    "src/trader_domain/brain_wire.py": "af208c5fac6ffcdfa2e7eb43ff389627675393fa6c6f2ec2ac3f3ce2393ef603",
+    "src/trader/sys/service/server.py": "9971551d7405d4eb1c4c2fbcdc983a7298d4f5db45fda089f8065018b07b3f9f",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809",
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36"
+  },
+  "contracts_unchanged": {
+    "511": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+    "240": "240be04b381017aee70718e2a60c8fc56b6f7a2ce19eedb6be7cf86ef2bef885",
+    "3177492e": "3177492e2bee8f8c0dc35f63b264732c1a42d5bdb35e687a48e73db1b3f1a2d5"
+  },
+  "normative_citations": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        527,
+        533,
+        542,
+        543
+      ],
+      "meaning": "Deterministic IDs/injected clock/boundedwaits/UNKNOWN neverPASS."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        120,
+        171,
+        442,
+        443,
+        899,
+        933,
+        957,
+        958,
+        965,
+        973,
+        975,
+        1565,
+        1566,
+        1567,
+        1568,
+        1569
+      ],
+      "meaning": "C13 activeaccount onlyactualhuman switch, privateaccountHOME metadata, existingverbs, aftersignin officialstatus, accountstates, market unaffected; AMEND6 puts actualCLI/custody in attestd+roothelper and fixesnativepeers."
+    },
+    {
+      "path": ".cache/claude-85437152/p7-p10/P78-2-design/design.md",
+      "lines": [
+        434,
+        435,
+        437,
+        439,
+        440,
+        448,
+        449,
+        450,
+        451
+      ],
+      "meaning": "R6/R7/R9/R11/R12 actualcustody/cleanup; corrected runner STATUS ->DONE_OK, Coreafter-signin canary and no DECISIONbeforepassingcanary. Overrides old899 canaryplacement, not status proof."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "lines": [
+        786,
+        787,
+        788,
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798
+      ],
+      "meaning": "Nativeuid1120 owns actual pipes/frozen roothelper profile+tree invocation, reply onlyafterowned IO; no newgrant/peer schema authority."
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "lines": [
+        789,
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799,
+        800
+      ],
+      "meaning": "EffectiveLinux AMEND6 role/UID/service separation retained."
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "meaning": "Latest2026-10-31 latency-onlySI5 change and HANDOFF cleanup do not change STATUS bodies, admission, cancellation, UID or limits; Phase6 actualproducer work authorized with claimed disjointscope."
+    }
+  ],
+  "no_source_or_native_or_Git_actions": true
+}

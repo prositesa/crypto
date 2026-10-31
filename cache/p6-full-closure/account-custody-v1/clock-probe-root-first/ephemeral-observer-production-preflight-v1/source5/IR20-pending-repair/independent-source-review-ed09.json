@@ -1,0 +1,45 @@
+{
+  "state": "CLOSED0_IR20_NARROW_SOURCE_REPAIR_ONLY_NATIVE_PENDING",
+  "at_utc": "2026-10-31T02:58:19.214596+00:00",
+  "reviewer": "/root/p7_integrated_review same independent batch",
+  "READY_sha256": "3db1715c816c7ea4c57766f5bc7b34d0b3f07004a804d4f5bb76c638def16aec",
+  "source": "deploy/router/supervisor.py",
+  "source_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+  "preimage_sha256": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+  "source_status": "ROOT adopting/committing exact Kernel plus Image.KERNEL_SHA companion; source-only review pins actual held source bytes, not a new commit identity. No mutable Image read or inferred pin qualification.",
+  "reviewed_method": "Supervisor._helper_allows:1948-1986",
+  "disposition": "CLOSED0 no new source finding in exact repair; actual IR20 finding stays OPEN until frozen causal rerun and genuinely affected input qualification.",
+  "independent_AST_proof": {
+    "entire_module_equal_after_restoring_only_helper_allows": true,
+    "helper_allows_equal_after_restoring_exact_two_expression_deltas": true,
+    "guard_delta": "Remove only `not group.bound` from structural-invalidity OR list",
+    "admission_delta": "return group.bound and barrier.poll(now)",
+    "all_other_classes_functions_imports_constants_statements_exception_handlers_invalidation_body_exact": true,
+    "READY_and_static_artifacts_hashes_verified": true,
+    "test_lifecycle_sha256": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+    "test_bytes_exact": true
+  },
+  "invariant_assessment": {
+    "normal_pending": "At1949 unrelated service independent. With helper budget enabled, _helper_tick(now) still runs at1952 BEFORE structural guard and before bound shortcircuit. A genuine same-child/group pending marker read returnsFalse, keeps unbound native lease and consumerFalse without signals. No early marker fabrication or bind/readiness assignment.",
+    "timeout_and_faults": "Unchanged _helper_tick1936-1946 still invokes actual barrier.poll; _helper_live/proc/pidfd fault, bad marker/EOF, deadline or native group.bind errors invalidate through exact old exception handler. Shortcircuit at1983 cannot skip this earlier poll.",
+    "structural_invalidity": "None barrier/group, wrong child/state/pid, terminal or uncertain native group still invalidates unchanged. cleanup timeout/HELD/until and helper restart conditions unchanged.",
+    "completed_admission": "Only actual marker+EOF->endpoint proof+native bind in _helper_tick can make group.bound true. Final barrier.poll(now) remains executed for bound generation, including endpoint/heldFD/live peer checks before admission.",
+    "cleanup_and_authority": "No changes to group birth, lease, process signaling/central reaper, deadlines, byte formats, UIDs, capabilities, source/clock/native guard or grant. Pure pending admission remainsFalse, not a bypass."
+  },
+  "causal_baseline": {
+    "receipt_sha256": "2a50e676acf0cd8288fef595a2e9a7b8c6069cbf72e6cfcb9a14fc7e0e550224",
+    "raw_sha256": "38d5f752d55363c630dea8cceb5e7b96d32289f7bb1aebf7746d748cd52f95b6",
+    "outcome": "Actual1FAIL retained; own samebarrier assertion276 failed before future marker/admission assertions.",
+    "frozen_source": "907c9c91ef7156387418452c73eb84987ab946f9"
+  },
+  "required_next": {
+    "first": "ROOT coherent freeze of ed09 plus exact supervisor_image.KERNEL_SHA=ed09; AST validate same literal frozen causal1 and run failed1 only. Do not infer PASS from static source.",
+    "remaining_affected": "Separate scoped three-fixture input repair and direct20 including old passed negatives; transitive owner/cold23 and Image1 as actual claim input basis, with source pin closure. Preserve existing native69 mixedRED and never claim fresh69/77 from focused counts. ARM/fullgates/full lifecycle/P0 acceptance still open.",
+    "companion_literal": "ROOT exact Image KERNEL_SHA only; required before source-integrated qualification."
+  },
+  "native_or_tests_executed_by_reviewer": false,
+  "source_Git_docs_grants_edits_by_reviewer": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "finding_status": "IR20_OPEN_REPAIR_SOURCE_CLOSED0_NATIVE_PENDING"
+}

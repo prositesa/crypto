@@ -1,0 +1,60 @@
+{
+  "format": "p6.r12.core-transport-proposal.v1",
+  "state": "PROPOSED_NOT_CLAIMED_NOT_IMPLEMENTED",
+  "reuse_contracts": {
+    "contract.json": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+    "core-first-slice.json": "240be04b381017aee70718e2a60c8fc56b6f7a2ce19eedb6be7cf86ef2bef885",
+    "independent-contract-review-core-only.json": "3177492e2bee8f8c0dc35f63b264732c1a42d5bdb35e687a48e73db1b3f1a2d5"
+  },
+  "envelope": {
+    "v": 1,
+    "verbs": [
+      "account.check",
+      "status.report"
+    ],
+    "frame": "existing !I+canonical ASCII compact sorted {body,v,verb}; no LF; global512KiB/canonicalJSON/duplicate/depth/rate unchanged",
+    "new_body_cap_bytes": 8192
+  },
+  "AccountStatusCheckV1": {
+    "existing_verb": "account.check",
+    "exact_fields": [
+      "operation_version",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_sha256"
+    ],
+    "operation_version": "native strict int1; bool/float/string refuse",
+    "all_required_no_defaults": true
+  },
+  "AccountStatusReportV1": {
+    "existing_verb": "status.report",
+    "exact_fields": [
+      "operation_version",
+      "session_id",
+      "operation_id",
+      "context_sha256",
+      "provider_id",
+      "account_id",
+      "installed",
+      "cli_version",
+      "tree_sha256",
+      "version_ok",
+      "signed_in",
+      "auth_method",
+      "reason",
+      "observed_utc_ns"
+    ],
+    "operation_version": "native strict int1",
+    "account_id": "mandatory AccountId, neverNone",
+    "reuse_values": "Existing ProviderStatusReport field validators/installed/version/tree constraints plus exact current intent identity. No terminal/rawoutput/email/plan/cleanup assertion in Core body. Codex actual chatgpt interpretation remains future native Runner parser duty under511, not a claim these Core bytes prove it."
+  },
+  "codec": {
+    "select": "Only these two verbs inspect presence of operation_version; presence chooses V1 schema unconditionally, malformed version/partial/extra body never retries legacy",
+    "exact_models": "LinkFrame.__post_init__ permits exact new model only for matching verb; no subclass/general WireModel bypass; everyother verb exact model unchanged",
+    "legacy": "Keep LINK_BODY_MODELS legacy table stable plus explicit closed alternative table/helper; old AccountCheck/ProviderStatusReport decode unchanged, neither can satisfy a pending status receipt or DONE_OK",
+    "immutable_revalidation": "Reconstruct strict concrete body before consuming, catching model_copy/object.__setattr__ payload forgery",
+    "no_new_authority": "No MATRIX/CallRun6/R7/globalwireversion/UID/grant/model/ports/flags changes"
+  },
+  "retirement": "Same exact immutable9-field StatusIntent derived from14-field protected file. No change to Context publisher/file schema/rootCore custody/currentSID+nonce/journal/recovery. No status replay or refreshwindow after duplicate VERIFYING."
+}

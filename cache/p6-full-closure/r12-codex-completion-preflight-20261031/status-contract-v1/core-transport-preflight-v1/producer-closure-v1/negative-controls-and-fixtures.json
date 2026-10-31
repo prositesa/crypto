@@ -1,0 +1,137 @@
+{
+  "state": "PROPOSED_TESTS_NOT_AUTHORED_EXISTING_AST_REFERENCES_ONLY",
+  "new_proposed_controls": [
+    "legacy_report_cannot_debit_or_send_even_with_status_owner_absent",
+    "legacy_report_and_injected_canary_cannot_create_forecast_route",
+    "report_before_actual_check_delivery_cannot_become_receipt",
+    "positive_report_without_done_ok_keeps_call_admission_held",
+    "current_positive_report_then_done_ok_retires_before_checking",
+    "retirement_uncertainty_cannot_promote_completed_receipt",
+    "other_sid_nonce_account_or_code_identity_cannot_consume_receipt",
+    "queued_status_expired_or_withdrawn_before_send_never_executes",
+    "delivered_status_and_popped_send_remain_physicalwork",
+    "cancel_emits_no_status_report_and_requires_real_cleanup_ack",
+    "wrong_or_unbound_cancelled_event_cannot_clear_status_debt",
+    "late_done_ok_or_report_after_cancel_cannot_restore_admission",
+    "core_eof_retains_unknown_cleanup_without_blocking_other_provider",
+    "fresh_hello_or_code_projection_cannot_clear_old_unknown_work",
+    "same_validated_configuration_preserves_disabled_manual_preparation",
+    "real_core_pipeline_fixture_required_instead_of_legacy_connect_success"
+  ],
+  "existing_references": [
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+      "line": 158,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "af040be9a5a7fef8829fc8a8f978e40fc2c2f7211d6f4f29662f34d982700892",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_missing_owner_context_never_debits_or_sends",
+      "line": 220,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "1a6150332e8613e9bdb669bcb26f5aa99c3931a8163aebc19e1dadcdffab77d1",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_keeps_slot",
+      "line": 279,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "8c8f60d5d08ae1aa9649574f5bf194a55d7e9e2f1c5346a5865a39a331e22759",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed",
+      "line": 313,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "c9a7627e0d2bd822bf0c0b9ead923b63f02597a2032b202920c812862d127792",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+      "line": 354,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "9898a3230f6a302e48f414376992547dd17fec13944b5ed7b36587144f157cc3",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_runtime.py::test_three_native_cli_faults_enter_measured_cooldown_without_account_switch",
+      "line": 407,
+      "file_sha256": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+      "AST_sha256": "8eae1d842e9cc156d24002b20ebac2b95705f2829876ede55af12218b2556af8",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_signin_code_reaches_the_runner_from_memory_and_the_journal_keeps_its_length",
+      "line": 543,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "AST_sha256": "c00cd1862d5c5da19e0fd5c7ceafaf35581c4ee7598a930a107b3a03bd03d5e9",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_admin_accounts.py::test_an_added_account_passes_a_core_canary_then_a_blocked_switch_applies",
+      "line": 1041,
+      "file_sha256": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+      "AST_sha256": "849f66f99f0e8c8a5b412645049334768c368e44cf98834e6a96f7272454043b",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_control_worker.py::test_missing_status_and_logout_abis_close_without_inventing_a_wire_reply",
+      "line": 342,
+      "file_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "AST_sha256": "e0d84e958e3fdaef1617b0264048ece2103c42fe7365860c7295a0cbc142b0d9",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_control_worker.py::test_retired_cancel_cannot_evict_a_new_account_session",
+      "line": 440,
+      "file_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "AST_sha256": "9808a9b272410bb484cd45455b6f810a7c1769e77080d2dcd98fa8e3566d0495",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_control_worker.py::test_cancel_waits_for_genuine_terminal_cleanup_before_cancelling_start_reader",
+      "line": 505,
+      "file_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "AST_sha256": "82f338c1d1d5bcb994c00cbf3a57a62adaa90ecd4cb4708d037cfb81f9d4446f",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_timeout_keeps_original_pending_reader_and_one_cleanup_task",
+      "line": 564,
+      "file_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "AST_sha256": "4e2fe5eb015a17158394de40d4c0707b0c54e10c9a0833563bafe9bf5325e2dc",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/brain/test_control_worker.py::test_cleanup_refusal_keeps_the_pair_and_never_cancels_its_reader_as_if_clean",
+      "line": 596,
+      "file_sha256": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33",
+      "AST_sha256": "000609d7c9227f8943899e47668b6c66c5d8dfceac5e93ef86c2af08aabf8739",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_changed_pin_waits_for_sent_signin_but_verifying_is_not_physical_work",
+      "line": 1004,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "AST_sha256": "1e8018aa8ab1452b66e2e998e1f9b53749c494a503bf1d8fac21ee315775ce60",
+      "executed": false
+    },
+    {
+      "selector": "tests/unit/service/test_brain_installation_refresh.py::test_popped_outbox_send_is_not_quiescent_and_cleanup_frame_still_drains",
+      "line": 489,
+      "file_sha256": "f6f655aca487d6cddb6c268c66575aececbc5416320ffd24494582013ae14fb3",
+      "AST_sha256": "c1825708860257981830eb6ddf2f255c854e24335bbc90b6729e8ca26fdef8be",
+      "executed": false
+    }
+  ],
+  "old2DATA_resolution": "Onlyafterexplicitoldtestlease: bindactualsameClock/JournalContextPublisher BEFOREattach, realBrainAdmin add/start producesLOGIN, actualVERIFYING produces14fieldSTATUS, consumeACTUALoutbox5fieldcheck/currentpending/file then strict14fieldreport beforeDONE_OK. Preservealloriginalcode/journal/canary/switchassertions; declarationDATAnotCLIproof.",
+  "general_fixture_delta": "test_runtime.connect currentlyinjectspositivelegacyReport withnoaccount-add/signin/publisherlineage; activationhelper directlyjournalsACCOUNT_ACTIVATE. Newadmissionguard makesits downstreamdispatch/cycle/poolpositives concretelyunqualified. Cannot simplychangeconnect tofakeReceipt. Newclaimed realcontextfixtureadoption requiresgenuineAdmin/add/SID/statuspipeline andactualfilesystemownedtesterprofile; doNOTsilentlyeditsharedoldhelper/existingtestsunderCore4lease.",
+  "representative_more_affected_paths": [
+    "tests/unit/brain/test_cycle.py",
+    "tests/unit/brain/test_cycle_repair.py",
+    "tests/unit/brain/test_pool_runtime.py"
+  ],
+  "test_input_rule": "Exactcase AST/inputclosure afteractualsourcechanges; no broadGREENreplay. NativeCore1001/1133/1120/1103/readonlymount/RootEOF/reap casesremainROOT-ownedcoupledproof, notordinaryfakeUID/stat.",
+  "SIZE": "Core4source/testfinalbundle judgedbySI4.9; >400requiresrealreviewablesplit, notmultiplecommits orassertioncuts. ExistingPR70SIZE/TEST_WEAKENING debt unchanged."
+}

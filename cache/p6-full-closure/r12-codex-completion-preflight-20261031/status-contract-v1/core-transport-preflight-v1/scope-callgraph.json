@@ -1,0 +1,84 @@
+{
+  "format": "p6.r12.core-transport-scope-callgraph.v1",
+  "state": "CACHE_ONLY_PROPOSAL_UNCLAIMED",
+  "goal": "Actual existing Core BrainServer transport for closed current post-sign-in STATUS intent, strict report correlation and DONE_OK ordering. No claim officialSTATUS execution/factory reachability/accountready.",
+  "proposed_source_paths": [
+    "src/trader_domain/brain_wire.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/server.py"
+  ],
+  "proposed_new_test": "tests/unit/service/test_brain_account_status_transport.py",
+  "read_only_inputs": [
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/sys/service/brain.py",
+    "all existing tests initially",
+    "all IMAGE/Home/Probe/Helper/Kernel/coordinator/current CLOCK scopes",
+    "all Runner/SafeBox source"
+  ],
+  "callgraph": [
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "methods": [
+        "NEW AccountStatusCheckV1",
+        "NEW AccountStatusReportV1",
+        "LinkFrame.__post_init__",
+        "_body_model"
+      ],
+      "effect": "Closed additive five/fourteen-field alternatives under existing envelope1/verbs. No legacy fallback for present malformed operation_version."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "methods": [
+        "NEW account_status(session,report)",
+        "_begin_status",
+        "_relay/_RELAY_VERBS",
+        "_flush",
+        "signin_event/DONE_OK",
+        "_finish_signin/_retire_signin",
+        "_installation_quiescent",
+        "detach/close cancellation/debt lifecycle"
+      ],
+      "effect": "Only real published/fenced StatusIntent may enqueue exactnewcheck once. Private dispatch ownership contains actual Session and intent, phases/receipt; it is not a ready boolean."
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "methods": [
+        "BrainServer._application"
+      ],
+      "effect": "Exact new report type dispatches account_status. Existing native peer/current channel/HELLO/provider/canonical/rate checks remain before it; existing ProviderStatusReport still routes legacy status."
+    }
+  ],
+  "required_order": [
+    "Actual authenticated current Session VERIFYING -> existing _begin_status real publish/fsync and pending fence -> queue exactcheck from actualreturned intent only. DuplicateVERIFYING cannot republish/requeue or rewrite expiry.",
+    "At pop/send recheck same current Session/SID/nonce/actual protectedpending, finite monotonicwindow and current installation; expired/stalecheck neverdelivered. Mark owned SENDING before real _send await, not inferred from queue or a caller flag; track physical exchange through terminal cleanup.",
+    "NewReport: exact type/strict revalidation; actual current native Session/hello.start_nonce and registered owned exchange; provider/account/SID/op/contextSHA all match actualintent. cli_version/tree match HELLO and still-current installation, attachedUTC<=observedUTC<=now, actualpending finitefresh. Wrong/late/duplicate/legacy report cannot make a receipt.",
+    "Store only one immutable correlated report receipt after final fences. Positive is installed/version_ok/signed_in allTrue and reasonNone under511; reportitself nativeRunner observation, not independentSafeBox/Root attestation. No canary/accountactive transition.",
+    "DONE_OK must find that exact current positive receipt and intent, recheck before retire. Retire exact STATUS+LOGIN and confirm retirement before any durableCHECKING/stateDONE_OK. Genuine retirementI/O uncertainty remains debt; never CHECKING on uncertainty. Failed/false/unknown cannotDONE_OK.",
+    "Existingcancel/signout/switch/trueenabled->disabled/stop/sessionloss invalidates positive admission FIRST; keep cancellation and otherprovider cleanup progressing even if a different retirement failed. Unchangedconfig/manualdisabledsignin remainsvalid perlatest repair."
+  ],
+  "cancel_and_quiescence": {
+    "need": "VERIFYING alone currentlyquiescent; once ACCOUNT_CHECK is actually queued/sending/awaitingreport it is physicalwork. New owned-exchange records must fence _installation_quiescent; mere intent/noactualdispatch remainsnotphysical.",
+    "cancel": "Existing SignInCancel only; no newwire. Retire exact Core intent/admission and sendcancel even under installationhold. Preserve old exact operation metadata for cleanup-only reply correlation; cancelled late positive cannot populate reports or DONE_OK.",
+    "cleanup_only": "A fully matched report+terminal event from the same actual Session may close a locallycancelled exchange WITHOUT reauthorizing a retired file/session. This only carries futureRunner-proven knownclean result; cannot claim Root EOF from Core metadata. No renewal/refund/newattempt.",
+    "disconnect_unknown": "Core socketEOF/close does NOT prove RootCLI cleanup. Retain provider-scoped unknownexchange debt instead of silently releasing physicalwork/admission; do not latch unrelatedhealthyproviders or killactivepaidcalls. There is currently NO Core-side independentRootcleanup observer to clear that debt. Precise latercoupled producer/recovery must be claimed; no freshHELLO/socketpresence defaultclean inference.",
+    "stop": "Existing bounded channel send/close ports may cancel+retire, but successful file retirement is not CLI cleanup. Unknown physicalcleanup is explicit helddebt, not success. No new timingdefault/port invented."
+  },
+  "legacy_general_admission_boundary": {
+    "current_source": "Runtime.status outside open sign-in still accepts old ProviderStatusReport and _prepare uses _reports. tests.unit.brain.test_runtime.connect provides synthetic signed-in report.",
+    "bounded_goal": "Never let this legacy path satisfy NEW post-sign-in receipt or DONE_OK. Do not introduce unbound-owner permissive completion to satisfy oldpositivefixtures.",
+    "before_operational_merge": "511 additionally forbids legacy account-only reports as production signed-in admission without concrete current producer. Any broader _prepare/work_authorities gate/retarget of generic connect fixtures must be explicitly included in coupledclosure scope and affected-selector analysis; do not silently expand this small transport claim or claim completeaccountreadiness."
+  },
+  "production_and_later_debt": {
+    "factory": "production_brain currently recoversLogins/bindsLoginContext and invocation only; no bind_status_contexts/recover_statuses. brain.py remains ROOT-reserved and unchanged until actualcoupledconsumers exist.",
+    "Runner": "Need realclosed check dispatcher/currentVERIFYING pair/actual native STATUS client/outputparse+EOF/cleanup/cancellation then correlatedreport BEFORE existingDONE_OK. No synthetic terminal as production proof.",
+    "SafeBox": "Need real request/slot/account14context/status executor/Root EOF-sealed-output codecs and composition; none claimedbyCore.",
+    "IMAGE": "Home STATUS context, distinctdurableclaim/existingHOMEonly/frozenstatusargv/model-free shape/postcompletiontree fence remainsharedClock dependencies, readonlynow.",
+    "canary": "DONE_OK onlyCHECKING; actualCorecanary/manual configuredmodel/charter/budget/currentaccount remainslater. No paidcanary or automaticactivation.",
+    "authority": "No newCore->SBox/deploy imports, grants/CallRun/R7/MATRIX/UIDs/HUMANdefaults."
+  },
+  "classification_SIZE": {
+    "advisory": "CORE/Domain + SERVICE native dispatcher; finalclassifier notrun/notclaimed.",
+    "SIZE": "Finalbundle >400 changedlines requires actualsplit/disposition perSI4.9; source+meaningfultests likelytrigger. Multiplecommits notwaiver; no assertionreduction. ExistingR12PR70 SIZE+mechanicalTEST_WEAKENING debt remainsopen.",
+    "suggested_reviewable_split_if_needed": "Closedcodec/bodygoal with its causaltests, then actualCoretransport/lifecyclegoal with realjournal/listener tests; preserve one exactcoupled ABI proof and independentlyreview/gate final integration. No branches created here."
+  }
+}

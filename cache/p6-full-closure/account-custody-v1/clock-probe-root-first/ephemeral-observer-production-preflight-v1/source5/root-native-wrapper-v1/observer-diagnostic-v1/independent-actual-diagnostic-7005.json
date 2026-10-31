@@ -1,0 +1,72 @@
+{
+  "state": "ACTUAL_DIAGNOSTIC_VERIFIED_NOT_ACCEPTANCE_IDENTITY_BASE_PREDICATE_FAILED",
+  "at_utc": "2026-10-31T03:01:36.760065+00:00",
+  "reviewer": "/root/p7_integrated_review same independent batch",
+  "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+  "all_tracked_files": 2024,
+  "archive_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+  "probe_source_sha256": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+  "coordinator_source_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+  "actual": {
+    "receipt_sha256": "7c842402198d5a2990fc869f5584eaae9f9961442c079befa30a33afa2004bbb",
+    "raw_sha256": "614dc6d1847182bea39b4a6aa044f6951f82cf9dd43ff30062afd67a7c7b560c",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-diagnostic-v1\\bound\\P6-CLOCK-OBSERVER-DIAG-700533e4bd99\\result.json",
+    "state": "DIAGNOSTIC_CAPTURED_NOT_ACCEPTANCE",
+    "exit": 1,
+    "qualified": false,
+    "diagnostic_capture_complete": true,
+    "diagnostic_native_return_observed": false,
+    "resources_held": true,
+    "driver_cleanup_held": true,
+    "group_control_executed": false,
+    "authored_Root_proofs": 0,
+    "controls_returned": [],
+    "source_ZIP_image_instrumentation_before_after_held": true,
+    "Root_caps": "default00000000a80425fb/no additions",
+    "own_container": "815c3b651ff8f9196a489e4950ac2f7dd22696923374c18e44495ef0fac1e9ae",
+    "actual_full_host_identity_mounts_custody_exit1_noOOM_remove0_strict_absence": true,
+    "native_stage_FD_children_process_mount_source_custody_cleanup_held": true,
+    "native_arch_python": "x86_64/Python3.14.8",
+    "snapshot": "2024files/skipped0",
+    "original_Source7005_v2_FAILURE_preserved": true
+  },
+  "exact_failure": {
+    "chain": "poll846 ClockProbeHeldError fromNone; suppressed __context__ poll799 -> _step764 -> _require68 ClockProbeHeldError. Neither link is OSError; errno null.",
+    "path": "deploy/router/brain_clock_probe.py",
+    "line": 764,
+    "predicate": "(snapshot.identities, snapshot.start_ticks) == self.base",
+    "classification": "Parent-held original-peer base and authenticated observer snapshot identities/start-tick equality failed. This is the exact predicate, not a timeout/nonblocking/deadline or root-domain comparison.",
+    "base_producer": "PeerOperation.__init__:668–671 opens actual original-peer view then _base_peer. _base_peer463–485 reads held/path-matched procfs root, peer-process directory and peer namespace directory; _clock_identity at coordinator425–426 is (st_dev,st_ino,st_mode,st_uid,st_gid,st_nlink), followed by original peer stat start_ticks.",
+    "snapshot_producer": "_observer_packet492–505 uses same _base_peer on inherited original-peer view and emits identities/ticks. _step762 receives actual expected observer SCM credentials; _decode_observer763 completed canonical shape/stage/mount-hash/ticks/features decoding before equality764 failed.",
+    "what_is_known": "At least one of the three identity tuples or start_ticks differed from held parent base for the failing accepted PRE/POST packet. Observer delivered valid authenticated snapshot; no child-exit-only or receive/decode failure is shown at this failure site.",
+    "what_is_unknown": [
+      "PRE versus POST at failing packet",
+      "which identity row or scalar field/start tick differed",
+      "actual before/after scalar values",
+      "why the difference occurred",
+      "whether any later root-domain or final native outcome checks would pass"
+    ],
+    "ordering_limit": "The failing packet did not reach subsequent comparisons765–771 against parent root-domain/boot state. _decode_observer had validated internal feature representation/domain coherence. Earlier packets, if any, are not reconstructed from this trace.",
+    "no_inference": "Do not label this EACCES, capability/LSM/dumpable denial, unsupported domain, deadline, observer no-output, or hidden child exception. No actual errno exists in this chain. Own observer birth affecting mutable proc-root metadata is only a source-informed hypothesis until specific field evidence; not a causal conclusion.",
+    "next_if_needed": "A separate bounded fixed-field equality-vector/known-stage diagnostic can distinguish root/process/ns dev/ino/mode/uid/gid/nlink versus start_ticks without foreign text or weakening any native predicate. No such new instrumentation or replay is implemented/authorized by this review."
+  },
+  "static_binding_held": {
+    "prepared_sha256": "3d2f568578a3eec273d554bfafb6ffcea5be0ff0b6e0347d7640ffb1962bdcdf",
+    "runner_sha256": "6c976f8b3a8afd1604739760f476ea39e8e3411d0de0fa26e026ec8c694ae2c6",
+    "inner_sha256": "954de60d872a2a14de57dd508cc40b3bf1fe47163bdbff16d5625c1f27901f87",
+    "actual_binding_equals_prepared": true,
+    "all_original_guard_resource_caps_deadlines_retained": true,
+    "always_qualified_false_outer_exit1": true
+  },
+  "IR20_companion_independent_source_check": {
+    "receipt_sha256": "f4302b52a019861583701e3db32c39d9122aef108dfe72a81a6645789793a9cd",
+    "Kernel_sha256": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "Image_sha256": "29dc5eb69493c8a3ff29f5eb659d19004d11d8b0a943190317c5bf366aa50732",
+    "independent_proof": "Held Image entire module AST equals frozen907 Image405e after restoring ONLY KERNEL_SHA literal. New literal exactly matches actual reviewed Kerneled09. No additional source or native result inferred from reported commitf1fda1246; freeze/native failed1 was still pending at task input.",
+    "IR20_status": "OPEN_NARROW_REPAIR_SOURCE_CLOSED0_FROZEN_NATIVE_PENDING"
+  },
+  "acceptance": "Actual diagnostic capture verified only; no Root CLOCK stamp or primitive success, no group proof, no full daemon/central reaper/target/P0/Phase6/merge acceptance. Preserve all original RED/UNQUAL bytes and flags.",
+  "reviewer_source_Git_native_actions": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

@@ -1,0 +1,100 @@
+{
+  "format": "p6.clock.failed-observer-diagnostic.READY.v1",
+  "state": "BOUND_DIAGNOSTIC_PREPARED_NATIVE_UNRUN",
+  "qualified": false,
+  "diagnostic_only": true,
+  "native_executed": false,
+  "Docker_Git_source_tests_guard_changes": false,
+  "source": {
+    "head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "all_tracked_files": 2024,
+    "ZIP_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+    "pure_export": "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/clock-root-700533e4bd99",
+    "all_before_after_inventory_ZIP_literal_guards_unchanged": true
+  },
+  "original": {
+    "result_sha256": "7cb9cbe59e7798d355818b0c1cb090ec2e5bef3ecf4e8bf21a924f436b638e15",
+    "raw_sha256": "4a2a3b930f0d95b4481d9b78e356c0ae355f7eb184431770ec0dd3a9c90b23a8",
+    "qualified": false,
+    "resources_held": true,
+    "stage_FD_process_mount_cleanup_held": true,
+    "no_authored_Root_proof": true,
+    "group_UNRUN": true,
+    "original_bytes_retained": true
+  },
+  "request_only": [
+    "tests/unit/deploy/test_brain_clock_observer.py::_native_observer_control"
+  ],
+  "count": 1,
+  "group_requested_or_replayed": false,
+  "root12_or_root2_replayed": false,
+  "native_preconditions": {
+    "dedicated_session_leader_Root0": true,
+    "default_CapEff_CapBnd": "00000000a80425fb",
+    "no_added_caps_privileged_securityopts": true,
+    "network": "none",
+    "memory": "4g",
+    "same_six_slots_and_V5_inspector": "71c73a4e42111520269089d9447c4031f442bb5fa1c241d6d6374607a7c9ebf6",
+    "fixed_coordinator": "/usr/local/lib/trader-vps/brain_startup_coordinator.py",
+    "fixed_coordinator_sha256": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "fixed_native_file": "root0:0 exact0644 nlink1, held read-onlyFD/fullfd-pathidentity/hash, owned-inode cleanup; private RW rootfs and /src RO",
+    "source_mocks_or_dumpable_fsuid_setter": false,
+    "authored_operation_cleanup_seconds_unchanged": 5,
+    "worker_timeout_seconds_unchanged": 45,
+    "outer_native_timeout_seconds_unchanged": 300
+  },
+  "trace_gap": {
+    "wrapper_original_catch": "worker catches BaseException then emits only class, losing real traceback/cause context",
+    "source_redaction": "ClockProbe.measure/observe_peer/poll raise fixed error fromNone; suppressed __context__ remains real and recoverable in wrapper",
+    "diagnostic_capture": "bounded real exception/cause/context chain<=8 and frames<=48 each, frozen module/checksite function+line, errno from actual OSError only; never arguments/messages/locals/foreignproccontents",
+    "unknown_errno": "null, never ctypes stale errno or guessed facts",
+    "unrecoverable_child_boundary": "_observer_child deliberately closes stdio and os._exit78 after catch; any discarded child-internal exception cannot be reconstructed by parent-only hook. Report that actual boundary if reached, not invented cause.",
+    "no_trace_or_prod_function_replacement": true
+  },
+  "instrumentation_AST_delta": {
+    "changed_inner_functions": [
+      "run_control",
+      "closed_hook",
+      "main"
+    ],
+    "new_inner_function": [
+      "sanitized_error"
+    ],
+    "all_other_15_inner_functions_exact": true,
+    "source_or_test_functions_changed": false
+  },
+  "static": {
+    "AST_compile_Ruff_E9_F_format": "PASS",
+    "suppressed_context_errno_and_no_private_args_DATA": "PASS",
+    "project_tests_or_Gate_imported": false,
+    "V5_resource_and_mount_instrumentation_predicates": "retained exact from original READY82a5; inspector bytes unchanged"
+  },
+  "execute_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\root-native-wrapper-v1\\observer-diagnostic-v1\\bound\\runner.py",
+    "--label",
+    "P6-CLOCK-OBSERVER-DIAG-700533e4bd99"
+  ],
+  "prepared_sha256": "3d2f568578a3eec273d554bfafb6ffcea5be0ff0b6e0347d7640ffb1962bdcdf",
+  "artifact_pins": {
+    "AST-sanitizer-DATA-proof.json": "97769ebddb148fb8fd55d46fa5c3b9c371f90f78f4d66791cb546720947e9e5e",
+    "format-final.log": "383df188576f1eee9b833e5e2f7d5d2f4b5a2c3a05e57a27613153e344923a48",
+    "ruff-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "template-pins.json": "b786e8c9bfce7d3ea8e83887ce01173002b8d47402d75a4dff36eceb109a42b6",
+    "binding-request.json": "d57076a3c42a5cdc0645406026c459ff13c00cfa6d9e3052984d37b432b079bc",
+    "requirements.json": "3b3dd94529761efbe9d43d43021b5bb7fd61895d72c714b3d84b6b833d09be69",
+    "bound/PREPARED.json": "3d2f568578a3eec273d554bfafb6ffcea5be0ff0b6e0347d7640ffb1962bdcdf",
+    "bound/frozen-proof.json": "ac9ff502f9cf0a3cd902e4a1c30ef7aeab1d5322b6fd6e2295ef78a30ca79add",
+    "bound/module-AST-proof.json": "70865d434abadcc3bfd59d267fc2ad9b0c73b47a18440babce4de6d505b0fcd4",
+    "bound/runner.py": "6c976f8b3a8afd1604739760f476ea39e8e3411d0de0fa26e026ec8c694ae2c6",
+    "bound/container_driver.py": "954de60d872a2a14de57dd508cc40b3bf1fe47163bdbff16d5625c1f27901f87",
+    "bound/frozen_inputs.py": "d669a659164ee782e4b332bc89de2cd74537eabccc14955614491e6defe3c979",
+    "bound/requirements.json": "3b3dd94529761efbe9d43d43021b5bb7fd61895d72c714b3d84b6b833d09be69"
+  },
+  "command_margin": 17176,
+  "runtime_qualification_rule": "Always qualifiedfalse and wrapper exit1. Diagnostic_capture_complete may prove bounded sanitized failure capture plus all original cleanup/resource/source predicates, never native acceptance. A primitive return under instrumentation is recorded only as diagnostic observation.",
+  "P0_full_daemon_central_reaper_phase_acceptance": false,
+  "next": "ROOT reviews immutable pins then executes once. No worker execution or retry."
+}

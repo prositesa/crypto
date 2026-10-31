@@ -1,0 +1,46 @@
+{
+  "state": "READONLY_ASSESSMENT_NO_PROTOTYPE_OR_EXECUTION",
+  "diagnostic": {
+    "path": "source5/root-native-wrapper-v1/observer-diagnostic-v1/bound/P6-CLOCK-OBSERVER-DIAG-700533e4bd99/result.json",
+    "source": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "ZIP": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+    "actual_failure": "Frozen Probe._step764 aggregate identities/start equality; no recorded OSError; no returned observation or Root stamp.",
+    "field_cause": "UNKNOWN",
+    "source_resources_cleanup_held": true,
+    "group_control_executed": false,
+    "Root_or_P0_acceptance": false
+  },
+  "source_facts": [
+    "Coordinator1354689f _clock_identity425-426 includes dev,ino,fullmode,uid,gid,nlink.",
+    "Probe f0669d8c stores self.base before its own observer fork; child PRE repeats actual peer/proc measurement afterward.",
+    "Existing sanitized diagnostic did not record the two compared values; it cannot identify a changed field."
+  ],
+  "primary_reference": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v6.12/fs/proc/root.c",
+    "tag": "v6.12",
+    "function": "proc_root_getattr",
+    "lines": "295-302",
+    "support": "This implementation computes proc-root nlink from proc_root.nlink plus nr_processes(). A process-count-derived value is unsafe to assume stable across a long-lived proc-root identity comparison.",
+    "limit": "Primary-source support for a structural concern, not proof of the running kernel version or this diagnostic's actual field difference."
+  },
+  "minimal_witness_plan": {
+    "owner": "ROOT only after explicit instrumentation claim; no executable candidate prepared here.",
+    "existing_entrypoint": "tests/unit/deploy/test_brain_clock_observer.py::_native_observer_control",
+    "scope": "Failed observer only on exact frozen source and existing Root defaultcaps; no old group/negative replay.",
+    "capture": "Actual constructor base versus actual decoded child PRE identities/start at the failed predicate. Do not consume or replace PRE, alter a guard/source/return value, add wire fields, or manufacture a view.",
+    "output": "Closed role/field names, equality bits and bounded integer differences only. No raw proc/status/mount/features, arbitrary object rendering, account, HOME or credential data.",
+    "controls": [
+      "Only proc-root nlink differs while all other identities/start hold: confirms that exact field difference in the NEW witness only; do not retroactively attribute the old diagnostic or claim own fork was the sole cause.",
+      "Other field/start differs: report that closed field and remain HELD; do not conclude nlink.",
+      "No difference: hypothesis not reproduced; no accepted CLOCK/P0 result.",
+      "If a same-held-view no-fork control also varies, record it; do not invent exact +1 or return-to-baseline process-count facts."
+    ],
+    "retained_requirements": "Actual pidfds, held FD/path/procfs/openat2/mount/source/boot/domain guards, original peer liveness, owned observer reap and strict outer cleanup remain unchanged. No CLOCK reply or Root stamp is synthesized.",
+    "future_negative_requirements": "A later repair must still refuse changed dev/inode/fullmode/uid/gid, target process/ns anchors or start/exit, source/mount/domain changes, denied/partial features and unconfirmed reap. No blanket identity-field removal is authorized."
+  },
+  "next": "Finish readonly turn. ROOT owns any new diagnostic instrumentation. Next resume is separately claimed fixture3 work after PR69/main integration.",
+  "source_or_test_edits": false,
+  "native_or_Git_or_provider_actions": false,
+  "phase_or_merge_ready": false,
+  "historical_tool_rejection": "The first shell-only cache save was blocked by automatic approval review before execution; no specific reason was supplied. This smaller file-only assessment contains no diagnostic program."
+}

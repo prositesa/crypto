@@ -1,0 +1,40 @@
+{
+  "format": "p6.clock.observer-diagnostic.static-proof.v1",
+  "native_executed": false,
+  "Docker_invoked": false,
+  "tests_imported": false,
+  "production_source_or_guards_changed": false,
+  "container_changed_function_AST": [
+    "run_control",
+    "closed_hook",
+    "main"
+  ],
+  "container_new_function_AST": [
+    "sanitized_error"
+  ],
+  "all_other_container_function_AST_exact": true,
+  "requested_control_count": 1,
+  "group_control_requested": false,
+  "sanitizer_DATA": {
+    "suppressed_context_recovered": true,
+    "actual_OSError_errno_preserved": 13,
+    "private_message_args_paths_absent": true,
+    "bounded_frames_chain": true,
+    "DATA_only_not_actual_native_cause": true
+  },
+  "source_7005_retained": true,
+  "protected_root_stage_defaultcaps_native5s_and_cleanup_guards_held": true,
+  "original_result_sha256": "7cb9cbe59e7798d355818b0c1cb090ec2e5bef3ecf4e8bf21a924f436b638e15",
+  "original_log_sha256": "4a2a3b930f0d95b4481d9b78e356c0ae355f7eb184431770ec0dd3a9c90b23a8",
+  "original_qualification_unchanged": true,
+  "semantics": "Diagnostic only; qualified staysfalse and wrapper exit remainsnonzero. Unknown errno is null; cannot reconstruct intentionallydiscarded observer-child exception after os._exit78.",
+  "template_pins": {
+    "runner.template.py": "339652a5d0a39c6bba644450f6613b6440ffd4e042429fe85e73828a59913911",
+    "container_driver.template.py": "49a8fa5977ad5af38f4778790ecb232413daf0ba8b0f7d68dc2609ca4b71606f",
+    "frozen_inputs.py": "d669a659164ee782e4b332bc89de2cd74537eabccc14955614491e6defe3c979",
+    "finalize.py": "0f7cf00bb8d54131b4f9ccc1e973f9600ae8cb79db9368b8c562a6640f2864bd",
+    "requirements.json": "3b3dd94529761efbe9d43d43021b5bb7fd61895d72c714b3d84b6b833d09be69",
+    "binding-request.json": "d57076a3c42a5cdc0645406026c459ff13c00cfa6d9e3052984d37b432b079bc"
+  },
+  "original_qualified": false
+}

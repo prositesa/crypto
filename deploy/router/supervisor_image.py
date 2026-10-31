@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5"
+KERNEL_SHA: Final = "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 STATE: Final = Path("/data/state")

@@ -25,6 +25,8 @@ SPARES_PER_WRITE_HOST: Final = 2
 """The frozen spare count per write host (4.4 "The sender", PLAT-12): one GENERAL and one
 PROTECT pre-opened connection that never carried a request (gate/senders.py)."""
 _PREFIX_BYTES: Final = 4
+_WRITE_PREFIX: Final = b'{"payload":'
+_WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
 _VERB_TEXT: Final = re.compile(r"[a-z][a-z0-9_]{0,31}(?:\.[a-z][a-z0-9_]{0,31}){0,3}", re.ASCII)
 
 
@@ -58,26 +60,18 @@ def decode_write(data: bytes) -> wire.WriteRequest:
 
 
 def _decode(data: bytes) -> wire.WriteRequest:
-    outer: object = json.loads(
-        data.decode("utf-8"),
-        object_pairs_hook=_pairs,
-        parse_float=_non_integer,
-        parse_constant=_non_integer,
-    )
+    """The canonical frame is exactly ``_WRITE_PREFIX`` + the canonical WriteRequest +
+    ``_WRITE_SUFFIX`` (sorted keys, v 1, verb gate.write). ``wire.decode`` refuses any middle
+    that is not the canonical bytes of one WriteRequest, so the frame is checked whole with one
+    strict parse and one encode (SI5 on the router: a second parse of the outer object and a
+    second encode of the payload cost about 0.3 ms of a 2.2 ms write)."""
     if (
-        not isinstance(outer, dict)
-        or set(outer) != {"v", "verb", "payload"}
-        or type(outer["v"]) is not int
-        or outer["v"] != 1
-        or outer["verb"] != "gate.write"
+        len(data) <= len(_WRITE_PREFIX) + len(_WRITE_SUFFIX)
+        or not data.startswith(_WRITE_PREFIX)
+        or not data.endswith(_WRITE_SUFFIX)
     ):
         raise FrameError("invalid gate.write frame")
-    payload = json.dumps(outer["payload"], sort_keys=True, separators=(",", ":")).encode("ascii")
-    value = wire.decode(wire.WriteRequest, payload)
-    canonical = b'{"payload":' + wire.encode(value) + b',"v":1,"verb":"gate.write"}'
-    if canonical != data:
-        raise FrameError("invalid gate.write frame")
-    return value
+    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : -len(_WRITE_SUFFIX)])
 
 
 def _now(clock: Clock) -> int:
@@ -242,9 +236,6 @@ def read_request(connection: AcceptedConnection, *, clock: Clock) -> Request:
         raise
     else:
         return request
-
-
-_WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
 
 
 def read_any(connection: AcceptedConnection, *, clock: Clock) -> wire.WriteRequest | Request:

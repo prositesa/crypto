@@ -18,6 +18,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import pytest
+from scripts.linux_gate import ROUTER_ONLY_REASON, on_router_target
 
 from tests.safebox.gate.fakes import (
     BOOT_A,
@@ -81,6 +82,11 @@ from trader_safebox.vault.clock import SystemClock
 from trader_safebox.wire import GateEffect, GateOutcomeKind, NotReadyReason, Venue
 
 LINUX = pytest.mark.skipif(sys.platform != "linux", reason="Linux sockets, uids and /proc")
+# si-design PLAN 4.4 "Latency targets on the router": judged on the router only (readme-answers
+# 2026-10-29 "Tests on the router itself, never emulated" and 2026-10-31 "SafeBox gate latency
+# target p99 raised to 5 ms"). Only a router run carries the marker; the Docker gate approves this
+# skip for scripts/linux_gate.py ROUTER_ONLY_TESTS alone, and a router run approves no skip.
+ROUTER_ONLY = pytest.mark.skipif(not on_router_target(os.environ), reason=ROUTER_ONLY_REASON)
 CLOCK = SystemClock()
 COOKIE = "flood-test-device-cookie-0001"
 ROOT = Path(__file__).resolve().parents[3]
@@ -642,10 +648,12 @@ def test_protect_writes_obey_the_per_host_cap_and_go_first() -> None:
 # --- the perf assertion -----------------------------------------------------------------------
 
 
+@ROUTER_ONLY
 @LINUX
-def test_the_gate_adds_at_most_3_ms_p99_and_6_ms_p999() -> None:
+def test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999() -> None:
     """The plan's entry point in its own process (as sbox runs: its own heap and threads,
-    switch interval 0.001), never inside the test runner's process."""
+    switch interval 0.001), never inside the test runner's process. The p99 limit is 5 ms
+    (readme-answers 2026-10-31 SI5 p99 5 ms (user)); p99.9 stays 6 ms."""
     done = subprocess.run(
         [sys.executable, "-I", "-m", "trader_safebox.gate.bench"],
         capture_output=True,

@@ -832,11 +832,12 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
     ),
     Grant(
-        "src/trader/adapters/binance/trade_face.py",
+        "src/trader_domain/binance_write.py",
         "SCOPE-STREAM",
         "literal 'newOrderRespType'",
-        "ARCHITECTURE AR-P-05 E8; P5 AMENDMENT 5; Core keyless request builders",
-        "Exact builder data or gate bridge only; mandatory E8 AST guard; no HTTP/signing.",
+        "ARCHITECTURE AR-P-05 E8/E11; P5 AMENDMENT 5; PR20 review M1; the one pure request builder",
+        "Exact builder data only (moved unchanged from the face so TX1 storage and the face "
+        "share one builder); mandatory E8 AST guard; no I/O, HTTP or signing.",
     ),
     Grant(
         "src/trader/adapters/binance/trade_face.py",
@@ -898,6 +899,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "no stream I/O.",
     ),
     Grant(
+        "src/trader/execution/engine.py",
+        "SCOPE-LATER",
+        "class ExecEngine",
+        _PHASE_5 + " E11; section 2 steps 3-7; approved entry to plan, TX1, dispatch and OMS",
+        "Exact ExecEngine definition; injected admission, journal, face and OMS ports only, "
+        "no risk arithmetic, signing, network or trading-authority capability.",
+    ),
+    Grant(
         "src/trader/execution/oms.py",
         "SCOPE-LATER",
         "class OMS",
@@ -919,6 +928,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         _PHASE_5 + " E11; AR-E-04; durable internal outbox delivery",
         "Exact Bus definition; cursor acknowledgement after consumer success only, "
         "no exchange input replay, process startup or trading authority.",
+    ),
+    Grant(
+        "src/trader/bus/timers.py",
+        "SCOPE-LATER",
+        "class Timers",
+        _PHASE_5 + " E11; AR-E-01; the one monotonic deadline heap",
+        "Exact Timers definition; injected monotonic clock only, no sleep, thread, event loop, "
+        "process or trading authority.",
     ),
     Grant(
         "src/trader/execution/ejournal.py",
@@ -1107,6 +1124,55 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "literal 'LISTENKEY_EXPIRE'",
         _PHASE_5 + " E10; RC9.1/AMEND4/5; pure Sim producer",
         "Exact Sim declaration or guarded expiry DATA context; no network/key authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
+    ),
+    Grant(
+        "src/trader/adapters/paper/venue.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E15/AMEND4/5; keyless durable Paper producer",
+        "Exact Paper declaration/expiry DATA only; no private-stream or network authority.",
     ),
 )
 

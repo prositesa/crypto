@@ -80,6 +80,10 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",  # TradFi sessions
+        # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": the ONE additive
+        # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
+        "/fapi/v1/markPriceKlines",
+        "/dapi/v1/markPriceKlines",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -225,8 +229,9 @@ E8_ALLOWED_FINDINGS = MappingProxyType(
                 for finding in (f"method {method}", f"path {path}")
             )
         ),
-        # PLAN E8: the face's own client ids and newOrderRespType RESULT for MARKET/IOC/FOK.
-        "trade_face.py": ("text newClientOrderId", "text newOrderRespType"),
+        # PLAN E8 / E11 M1: the request parameters (client ids, newOrderRespType) are built
+        # by the shared builder trader_domain.binance_write (PR #52); the face names none.
+        "trade_face.py": (),
     }
 )
 
@@ -345,6 +350,8 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",
+        "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
+        "/dapi/v1/markPriceKlines",
     }
 
 
@@ -596,11 +603,11 @@ E8_FACE_PATH = PACKAGE_DIRECTORY / "trade_face.py"
 E8_FACE_IMPORT_USES = frozenset(
     {
         ("asyncio", "timeout"),  # the deadline of the face's pre-RPC preparation, no connection
-        ("fractions", "Fraction"),  # the integer test of a COIN-M contract quantity
-        ("hashlib", "sha256"),  # the digest binding the wire to its durable row; not a signature
+        # fractions and hashlib left the face with PR #52: the quantity test and the wire
+        # digest live in the shared builder trader_domain.binance_write.
     }
 )
-"""The one name the E8 trade face (PLAN task E8) takes from each root beyond the global list."""
+"""The one name the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
 E8_FACE_EXTRA_ROOTS = frozenset(root for root, _ in E8_FACE_IMPORT_USES)
 
 
@@ -763,7 +770,7 @@ def test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root() -
 # --- the E8 face grant is exact: three names, one file, nothing hidden beside it -----------------
 
 
-def test_the_actual_face_takes_exactly_the_three_named_names_and_gets_the_grant() -> None:
+def test_the_actual_face_takes_exactly_its_named_names_and_gets_the_grant() -> None:
     source = E8_FACE_PATH.read_text(encoding="utf-8")
     assert not E8_FACE_EXTRA_ROOTS & ALLOWED_IMPORT_ROOTS
     assert imported_roots(source) - ALLOWED_IMPORT_ROOTS == E8_FACE_EXTRA_ROOTS
@@ -778,10 +785,6 @@ def test_the_actual_face_takes_exactly_the_three_named_names_and_gets_the_grant(
     [
         "import asyncio\nasyncio.timeout(1)",
         "from asyncio import timeout",
-        "import hashlib\nhashlib.sha256(b'')",
-        "from hashlib import sha256",
-        "from fractions import Fraction",
-        "import asyncio\nimport hashlib\nfrom fractions import Fraction\nasyncio.timeout(1)",
     ],
 )
 def test_the_named_names_receive_the_face_grant(snippet: str) -> None:
@@ -802,18 +805,32 @@ def test_the_named_names_receive_the_face_grant(snippet: str) -> None:
         "import asyncio.streams",
         "from asyncio.streams import open_connection",
         "import asyncio\nloop = asyncio",
-        "import hashlib\nhashlib.md5(b'')",
-        "import hashlib\nhashlib.new('sha256')",
-        "from hashlib import sha256 as digest",
-        "from hashlib import pbkdf2_hmac",
-        "from fractions import Fraction as F",
-        "import fractions\nfractions.gcd",
         "import asyncio\nasyncio.timeout(1)\nasyncio.open_connection('h', 1)",
     ],
 )
 def test_any_other_name_or_form_withdraws_the_face_grant(snippet: str) -> None:
     allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
     assert allowed == ALLOWED_IMPORT_ROOTS
+    assert not imported_roots(snippet) <= allowed
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import hashlib\nhashlib.sha256(b'')",
+        "from hashlib import sha256",
+        "from fractions import Fraction",
+        "import asyncio\nimport hashlib\nfrom fractions import Fraction\nasyncio.timeout(1)",
+        "import hashlib\nhashlib.md5(b'')",
+        "from hashlib import pbkdf2_hmac",
+        "import fractions\nfractions.gcd",
+    ],
+)
+def test_the_face_has_no_digest_or_fraction_grant_any_more(snippet: str) -> None:
+    # PR #52: the wire digest and the COIN-M quantity test moved to trader_domain.binance_write,
+    # so hashlib and fractions are outside the face's allowed roots in every form.
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert not {"hashlib", "fractions"} & allowed
     assert not imported_roots(snippet) <= allowed
 
 

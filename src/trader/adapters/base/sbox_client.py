@@ -207,8 +207,22 @@ class SignedVenueClient:
             raise ClientRefusedError("SBOX_PIN_OR_LIMITS_REFUSED")
         return validated
 
-    async def write(self, request: WriteRequest, *, deadline_ns: int) -> GateOutcome:
-        if type(deadline_ns) is not int or deadline_ns <= 0:
+    async def write(
+        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+    ) -> GateOutcome:
+        """``send_by_ns`` ends every step up to and including the frame write; only the
+        reply wait may last until ``deadline_ns``.
+
+        The gate may sign up to its own timeout after it receives the frame (P5 AMENDMENT 5),
+        so the caller's stored horizon covers that signing only while the frame left before
+        its send cutoff (execution.dispatch.send_window). Nothing is retried here.
+        """
+        if (
+            type(deadline_ns) is not int
+            or type(send_by_ns) is not int
+            or send_by_ns <= 0
+            or send_by_ns > deadline_ns
+        ):
             raise ClientRefusedError("SBOX_DEADLINE_REFUSED")
         if sys.platform != "linux":
             raise ClientRefusedError("SBOX_PLATFORM_UNSUPPORTED")
@@ -216,7 +230,7 @@ class SignedVenueClient:
             raise ClientRefusedError("SBOX_SOFTWARE_LOCK_MISSING")
         data, request_id = request_frame(request)
         try:
-            remaining = self._remaining(deadline_ns)
+            remaining = self._remaining(send_by_ns)
         except TimeoutError:
             remaining = 0
         if remaining <= 0:
@@ -224,14 +238,16 @@ class SignedVenueClient:
         # Bound profile/phase producers too; they cannot manufacture a cached pass after timeout.
         try:
             async with asyncio.timeout(remaining):
-                await self._admit(deadline_ns)
-                pin, limits = await self._profile(deadline_ns)
+                await self._admit(send_by_ns)
+                pin, limits = await self._profile(send_by_ns)
         except SoftwareLockRefusedError:
             reason = "SBOX_SOFTWARE_LOCK_CLOSED"
         except TimeoutError:
             reason = "SBOX_PRODUCER_DEADLINE"
         else:
-            return await self._exchange(data, request_id, pin, limits, deadline_ns)
+            return await self._exchange(
+                data, request_id, pin, limits, deadline_ns, send_by_ns=send_by_ns
+            )
         raise ClientRefusedError(reason)
 
     async def _admit(self, deadline_ns: int) -> None:
@@ -251,16 +267,22 @@ class SignedVenueClient:
         pin: ImagePeerPin,
         limits: ChannelLimits,
         deadline_ns: int,
+        *,
+        send_by_ns: int,
     ) -> GateOutcome:
         writer: asyncio.StreamWriter | None = None
         reason = "IO"
         try:
             async with asyncio.timeout(
-                min(limits.connect_timeout_ms / 1000, self._remaining(deadline_ns))
+                min(limits.connect_timeout_ms / 1000, self._remaining(send_by_ns))
             ):
                 reader, writer = await asyncio.open_unix_connection(_SOCKET_PATH)
             self._check_peer(writer, pin)
-            return await self._roundtrip(reader, writer, data, request_id, limits, deadline_ns)
+            # Still before any request byte: a cutoff reached while connecting is NOT_SENT.
+            self._remaining(send_by_ns)
+            return await self._roundtrip(
+                reader, writer, data, request_id, limits, deadline_ns, send_by_ns=send_by_ns
+            )
         except TimeoutError:
             reason = "DEADLINE"
         except OSError:
@@ -278,17 +300,20 @@ class SignedVenueClient:
         request_id: str,
         limits: ChannelLimits,
         deadline_ns: int,
+        *,
+        send_by_ns: int,
     ) -> GateOutcome:
         """Framing only. The production caller must have checked the peer BEFORE this method.
 
         Its timeout belongs here, so after-write failure cannot become a producer refusal.
         Framing fixtures exercise this method without claiming channel authentication.
+        The frame write ends at ``send_by_ns``; the reply wait at ``deadline_ns``.
         """
         phase = ChannelPhase.WRITE
         reason = "IO"
         try:
             async with asyncio.timeout(self._remaining(deadline_ns)):
-                await self._send(writer, data, limits, deadline_ns)
+                await self._send(writer, data, limits, send_by_ns)
                 phase = ChannelPhase.READ
                 reply = await self._receive(reader, limits, deadline_ns)
                 self._remaining(deadline_ns)

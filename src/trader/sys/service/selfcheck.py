@@ -52,6 +52,8 @@ def check(settings: Settings, *, vault_directory: Path) -> bool:
             "store_state",
             "vault_state",
             "preflight_state",
+            "non_flat",
+            "last_protect_verified_ns",
         }:
             return False
         return _vault_metadata(vault_directory)

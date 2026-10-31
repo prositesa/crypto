@@ -54,9 +54,11 @@ from tests.architecture.rules.scope_kr import (
 )
 from tests.architecture.rules.scope_mv import MV_GRANTS
 from tests.architecture.rules.scope_sb import (
+    PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
+    pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
@@ -558,7 +560,8 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     """Retain the exact KR2 identity oracle alongside the pinned SI4 pure signing rows and the
-    pinned SI5 gate I/O rows (.cache/si-design/PLAN.md 4.4 User streams, 4.5 G18, 4.6; scope_sb
+    pinned SI5 gate I/O rows and SI7 local SQL DELETE (.cache/si-design/PLAN.md 4.4 User streams,
+    4.5 G18, 4.6 and SI7 consent ledger; scope_sb
     PINNED_SB_GATE_STREAM, each row's occurrence count pinned in test_tripwires.py): sbox's own
     listenKey and private sessions. The KR rule stays: no other table, and no equal copy of a
     pinned row, exempts a stream finding (.cache/kr-design/PLAN.md KR AMENDMENT 2026-10-23,
@@ -569,11 +572,19 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     kraken = pinned_kraken_stream_grants()
     signing = pinned_safe_box_signing_stream_grants()
     gate = pinned_safe_box_gate_stream_grants()
+    consent = pinned_safe_box_consent_stream_grants()
     assert len(kraken) == len(PINNED_KR_STREAM) == 2
     assert len(signing) == len(PINNED_SB_SIGNING_STREAM) == 9
     assert len(gate) == len(PINNED_SB_GATE_STREAM) == 31
     assert all(row.path.startswith("src/trader_safebox/gate/") for row in gate)
     assert pinned_safe_box_gate_stream_grants(tuple(dataclasses.replace(r) for r in gate)) == ()
-    exempt = signing + gate + kraken
+    assert PINNED_SB_CONSENT_STREAM == (
+        ("src/trader_safebox/ledger.py", "SCOPE-STREAM", "literal 'DELETE'"),
+    )
+    assert len(consent) == len(PINNED_SB_CONSENT_STREAM) == 1
+    assert (
+        pinned_safe_box_consent_stream_grants(tuple(dataclasses.replace(r) for r in consent)) == ()
+    )
+    exempt = signing + gate + consent + kraken
     assert len(stream_rows) == len(exempt)
     assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))

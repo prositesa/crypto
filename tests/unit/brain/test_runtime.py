@@ -163,7 +163,9 @@ def test_real_dispatch_completion_and_duplicate_result_consume_once(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock)
             async with status_data.owned_runtime(
                 runtime, owned_status_files, tmp_path
@@ -231,7 +233,9 @@ def test_missing_owner_context_never_debits_or_sends(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             if changed in {"unknown_auth", "no_activation"}:
                 enabled(journal, clock)
                 if changed != "no_activation":
@@ -310,7 +314,9 @@ def test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock)
             async with status_data.owned_runtime(
                 runtime, owned_status_files, tmp_path
@@ -347,7 +353,9 @@ def test_result_binding_and_forged_nested_native_are_not_consumed(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock)
             async with status_data.owned_runtime(
                 runtime, owned_status_files, tmp_path
@@ -393,7 +401,9 @@ def test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_res
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock, charter=True)
             async with status_data.owned_runtime(
                 runtime, owned_status_files, tmp_path
@@ -452,7 +462,9 @@ def test_three_native_cli_faults_enter_measured_cooldown_without_account_switch(
 ) -> None:
     async def run() -> None:
         clock = ManualClock(old.AT_NS)
-        with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        directory = tmp_path / "journal"
+        directory.mkdir(mode=0o700)
+        with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
             runtime = owner(journal, clock)
             async with status_data.owned_runtime(
                 runtime, owned_status_files, tmp_path

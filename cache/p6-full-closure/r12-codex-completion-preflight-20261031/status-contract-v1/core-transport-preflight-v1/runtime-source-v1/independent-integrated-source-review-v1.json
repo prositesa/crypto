@@ -1,0 +1,228 @@
+{
+  "state": "SAME_BATCH_PR70_CORE_STATUS_TRANSPORT_SOURCE_CLOSED0_NATIVE_AND_COUPLED_INPUTS_OPEN",
+  "at_utc": "2026-10-31T06:45:18.806628+00:00",
+  "reviewer": "/root/p7_integrated_review",
+  "same_integrated_review": true,
+  "new_reviewer_spawned": false,
+  "scope": "PR70 Core STATUS transport/admission increment only. Independent review of exact immutable three-file candidate; prior producer/codec and PR48 IR22 bounded reviews retained, not repeated.",
+  "source_review": {
+    "verdict": "CLOSED0",
+    "blocker_or_major_findings": [],
+    "new_IR_created": false,
+    "meaning": "No concrete source defect found in this bounded frozen delivery; not native, merge, operational STATUS, or Phase6 acceptance."
+  },
+  "workspace": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO",
+  "branch": "codex/p6-status-intent",
+  "observed_baseline_head_from_ROOT": "b828ad002 (docs head with three frozen uncommitted claimed files at review)",
+  "source_head_qualification": "File-SHA frozen source; ROOT has not yet supplied an authoritative native frozen commit/manifest receipt for this new scope.",
+  "claim_sha256": "e2ae25679b8525d534cc34818f179e7324eecf9b9bfab7b6582bc2cd75b8eaec",
+  "source_pins": {
+    "src/trader/agent/brain/runtime.py": "75344d7c81b89139bc4a253191b6b912dd9355f16a508c7341e26a2b033e84da",
+    "src/trader/sys/service/server.py": "52c3cce5b4c8f08d716b0ab6d414c3a6a5b87db22f727fbb4427a77562344351",
+    "tests/unit/service/test_brain_account_status_transport.py": "49b80eb4209594ab7f1ef86b3ceadc43027b247ed5545db860204bc21a79bc5d"
+  },
+  "artifact_pins": {
+    "READY.json": "b1d9e0b04ccf3fec971746a83ffc190687fa88e360321dbb4311175132375319",
+    "API.json": "204cb1b8116f20d6d46e1f9cf3ef91380e5ad6eb86fb1188b17e5b35f01d100e",
+    "source-proof.json": "cff62ab8ad20c1602842fab70a6f5e9503dfc185dac4fc7eb000c9d25d77a4fe",
+    "dependency-pins.json": "8372bf6ba1051e5b05ac2abef49ce996d3a2f99c611d7b024af077c8635a6d75",
+    "old-input-proof.json": "4ae07773a26d06d2f777c391c4b680e04994c877202c534648979a63aa6cdccd",
+    "affected-existing-selectors.json": "e39b27e00d48c079de6188036cb7e8c93f7cc36c2271417c7b979f21c4e12179",
+    "size.json": "02715c335c2a561f34c051f1f80009f1bd0e05ba2793d80c9c6b0d119b18342f",
+    "selectors.json": "deebe75075a2b153e14647eca2cbaa10b88ba68b71a7e0b63bc8dafa4aecc2f4",
+    "runtime.patch": "0e2960b42c125a263012a2cd07662c78f814aea44c04be5412a3b0122bf73ae4",
+    "server.patch": "2b3209f668e19076a1c206160970c25611a826be3a07ff72531ab8990a1781fb"
+  },
+  "dependency_pins": {
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "src/trader/agent/brain/accounts.py": "c79b51db72831cc7768993e40443e6c13760d425913636557be2a1347746a728",
+    "src/trader/agent/brain/budget.py": "b1de589f2cdd830a951d68a0485f82d4ed2a1dbe2505e7a6b3a6d18858584b89",
+    "src/trader/agent/brain/journal.py": "2fdf45d1dd52c953592ae067cb1b91f9ffca53147adec8a0c564d6d05acf69b4",
+    "src/trader/agent/brain/providers_state.py": "0bfb506876cd7df3722e181be98d706d4aadcb0c34c6a763f387a649d2b2c2c0",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/brain_account_context.py": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "src/trader/sys/service/brain_admin.py": "fd8e21da7e083db9b17055a450fe191f7a23ef2289581f5516417765dd2b0080",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_domain/brain_wire.py": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "tests/unit/brain/record_builders.py": "7fbc0c50e65cc3892044cbb25a2ac468d6821efffce656ecf196549f9b7d18a9",
+    "tests/unit/brain/test_admin.py": "a632a2f530d7ba3c41a86d1596c557658fbcc59b9cd5e69595171327447085dd",
+    "tests/unit/brain/test_admin_accounts.py": "729277e27353126cfdf63f320935958c3dedcf0bd366824593def667b4d9a579",
+    "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+    "tests/unit/brain/test_runtime.py": "a5e7f88ef56d03ad7dd7fed4f9d9b45f3d506bb4cede909ab482fd0be2989537",
+    "tests/unit/service/test_brain_account_context.py": "b3e39109a476eab7d7b87ccbfd953258246f907c0696f87086f76d75d187e03f",
+    "tests/unit/service/test_brain_account_status.py": "fa026559b9705927f4b5b3176e2a13f2c040fc42b4aebffd7a8bf8db0a41d075"
+  },
+  "independent_read_only_checks": {
+    "three_immutable_and_live_source_bytes_exact": true,
+    "all_18_dependency_pins_exact": true,
+    "old_existing_class_attributes_headers_exact": true,
+    "runtime_existing_changed_methods_match_author_list_exact": true,
+    "runtime_existing_methods_changed": [
+      "BrainRuntime.__init__",
+      "BrainRuntime._begin_status",
+      "BrainRuntime._finish_signin",
+      "BrainRuntime._flush",
+      "BrainRuntime._installation_quiescent",
+      "BrainRuntime._one",
+      "BrainRuntime._prepare",
+      "BrainRuntime._pump",
+      "BrainRuntime._relay",
+      "BrainRuntime._retire_status",
+      "BrainRuntime.account_switched",
+      "BrainRuntime.check_signin_start",
+      "BrainRuntime.close",
+      "BrainRuntime.configure",
+      "BrainRuntime.detach",
+      "BrainRuntime.forecast_routes",
+      "BrainRuntime.pending_status",
+      "BrainRuntime.signin_event",
+      "BrainRuntime.signin_start",
+      "BrainRuntime.signout",
+      "BrainRuntime.status"
+    ],
+    "runtime_old_method_removal": false,
+    "server_only_changed_existing_method": "BrainServer._application",
+    "test_functions": 18,
+    "literal_cases": 36,
+    "assert_nodes": 110,
+    "literal_parametrize_reserved_request": false,
+    "tests_imported_or_run": false,
+    "no_source_Git_docs_native_Docker_actions": true
+  },
+  "reviewed_guards": [
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        1068,
+        1137,
+        1139,
+        1165
+      ],
+      "conclusion": "Current exact SignInView/Session/HELLO nonce and installation required. Real publisher/checks precede one five-field ACCOUNT_CHECK. Issued StatusIntent retained to prevent duplicate VERIFYING remint; pending binding and actual file rechecked before send."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        935,
+        981,
+        1626,
+        1642
+      ],
+      "conclusion": "One exact 14-field current report: SID/account/op/hash/nonce/version/tree/UTC and current protected intent. DONE_OK requires positive report; both STATUS and LOGIN retirement plus debt check happen before private completed receipt. Codex positive requires chatgpt."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        837,
+        875,
+        1220,
+        1282,
+        1772,
+        1785
+      ],
+      "conclusion": "Both _prepare and forecast_routes require owned current completed receipt. Legacy report is not positive fallback. Existing journal account, model, charter, canary, budget and active/add provenance checks stay in force."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        803,
+        817,
+        884,
+        933,
+        998,
+        1056,
+        1395,
+        1411,
+        1700,
+        1740
+      ],
+      "conclusion": "Only still-queued unsent or genuine clean reported rows can be removed locally. Popped/sending/sent uncertainty retains CANCELLING/UNKNOWN provider debt. Exact current cancellation ACK is cleanup-only; fresh HELLO/new SID/time/permit deletion do not clear UNKNOWN. STATUS and calls share Core admission accounting at configured/min3 while STATUS is active; actual host physical max3 incl LOGIN remains future authoritative SlotPool producer, not proved by DATA tests."
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "lines": [
+        704,
+        722,
+        1314,
+        1338,
+        1413,
+        1441,
+        1483,
+        1493,
+        1597,
+        1609,
+        2228,
+        2255
+      ],
+      "conclusion": "Queued/active/reported/unknown exchanges fence installation quiescence. Actual enabled-to-disabled transition retires pending STATUS; same-disabled manual preparation preserved. Legacy negatives revoke only bound account or actual provider-code context; no unbound startup inventory gains authority. IR18 genuine retirement I/O latch remains independent of transient installation hold."
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "lines": [
+        537,
+        589,
+        608,
+        631,
+        780,
+        791,
+        807,
+        886
+      ],
+      "conclusion": "Only brain.sock application dispatch adds AccountStatusReportV1. Native peer/socket identity, one UID lease, canonical HELLO/current Session, binding/rate/frame limits, close-owned-writer then detach remain. CoreServer public/P5 Admin API untouched. New listener calls in tests are declared DATA seams, not real UID1001/runner-native evidence."
+    }
+  ],
+  "new_test_coverage": {
+    "scope": "18 functions / 36 literal cases; actual journal/Admin/AccountContextPublisher/SystemClock/tester-owned files with explicit installation/listener/cleanup-ACK DATA. No invented production UID, Root operation or canary result.",
+    "covered": [
+      "publish-before-exactly-one check and repeated VERIFYING",
+      "report then DONE_OK and both real permit retirements",
+      "legacy positive refusal including absent STATUS owner",
+      "foreign SID/account/op/hash/version/tree/UTC/nonce and before-send/duplicate report",
+      "negative clean report cannot complete",
+      "queued cancel vs popped/sending cancel and exact cleanup ACK",
+      "EOF/new HELLO/time retains unknown provider debt and allows unrelated provider",
+      "transient installation hold vs retirement I/O debt",
+      "expiry queued/sent",
+      "same disabled validated configuration preserves actual permit identity",
+      "genuine added-account generation0 probe preflight and unchanged budget/canary guards",
+      "account-specific vs code-wide legacy withdrawal",
+      "configured-capacity1 competition across actual exchanges"
+    ]
+  },
+  "prior_evidence_reuse": {
+    "producer_context_byte_pin": "362f6517460d8617ae01a1893917ed9ea8633fdf69bfbf62694c5c0b9dee83ff",
+    "wire_codec_byte_pin": "df369b2f63fe234a5b23eef2ab9d2f1dd23342adbdabf4205be3871043188600",
+    "prior_producer_and_codec_review_reused_not_reopened": true,
+    "prior_Core_intent_43_plus_repair3": "Retained only for their exact prior inputs. Does not qualify changed transport/admission input scopes.",
+    "PR48_IR22_closure_not_rereviewed": "4ab23bf1d0da015d9df037454527cf9d3d4ee0816c468738d461b3978aa5d3a3"
+  },
+  "native_status": {
+    "new36": "UNRUN / no ROOT result supplied at this source-review cutoff",
+    "reviewer_launched_tests": false,
+    "codec133_is_not_Runtime_or_transport_acceptance": true,
+    "affected_existing_17": "OPEN: exact saved selectors/input causes require ROOT-owned genuine fixture qualification. Existing unchanged AST is not unchanged behavior; no old pass inherited.",
+    "affected_packet_sha256": "e39b27e00d48c079de6188036cb7e8c93f7cc36c2271417c7b979f21c4e12179",
+    "new_and_old_call_sending_capacity_fault_paths": "First new36 tests exercise STATUS/STATUS configured capacity with DATA ACK; original real-call debit/send/cancel/quiescent cases still require changed-input qualification; no fake receipt injection."
+  },
+  "mandatory_remaining": [
+    "ROOT frozen source/ZIP identity plus actual new36 result; source-only CLOSED0 cannot qualify native execution.",
+    "17 concrete affected-old scopes: independently preserve original assertions/negative reachability; genuine owned STATUS fixtures and controlled changed expectations under claims, then exact affected native receipts.",
+    "Coupled actual factory binding, Runner STATUS/report/DONE_OK/cancellation-ACK producer after actual SBox/Root terminal+EOF+pipe cleanup. Unknown physical cleanup has no recovery authority implemented here.",
+    "Native Core1001/runner peer, protected status-parent IMAGE provisioning, target/Root/P0 and actual installed production composition.",
+    "Actual Core canary and all unchanged HUMAN/model/charter/budget/account authority; no paid call/activation inferred.",
+    "SIZE final reviewable candidate split: Runtime+424/-51, server+2, test928 lines, CORE>400; multiple commits are not a waiver and no assertion cuts permitted.",
+    "SI925 manual semantic classification and final classifier/SI12 availability debt; required authoritative full gates/mutation/final integrated review/verified merges/release/deployment."
+  ],
+  "SIZE_disposition": {
+    "flag_open": true,
+    "final_split_required": true,
+    "waived": false,
+    "source_review_is_not_final_bundle_review_clearance": true
+  },
+  "merge_ready": false,
+  "operational_STATUS": false,
+  "whole_phase6": "OPEN",
+  "P0_acceptance": false,
+  "preservation": "All retained failures/UNQUAL statuses and prior review bytes remain unchanged; no earlier component is promoted to whole-phase acceptance."
+}

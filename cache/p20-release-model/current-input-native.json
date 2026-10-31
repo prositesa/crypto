@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "task": "Phase20 release_model current-input logical qualification",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "437ffb59e9607d582bbf306e6d42e3d1d5f3ae77",
+  "source_identity": {
+    "head": "437ffb59e9607d582bbf306e6d42e3d1d5f3ae77",
+    "src/trader_domain/release_model.py": "5cb70bcf0dd7077363b7abd599a42093e73d597825355d07322ce98b59434624",
+    "tests/unit/domain/test_release_model.py": "071897eab2c349322927acc4322144166b3eae4b783745f59147d10226513b86",
+    "model_and_test": "byte-identical to Claude reviewed/fixed121b273ba; ordinary main integration and claim docs only"
+  },
+  "host": {"pytest": "229PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "leg_A": {
+    "label": "P20-RELEASE-CURRENT-A",
+    "status": "RUNNING",
+    "scope": "tests/unit/domain/test_release_model.py + tests/architecture",
+    "reason": "current main changed package and architecture inputs; prior24-case results remain old-input evidence"
+  },
+  "leg_B": {"label": "P20-RELEASE-CURRENT-B", "status": "PENDING"},
+  "acceptance": "bounded logical current-input checks only; no activation/deploy/runtime/fullFN31/Phase20 acceptance"
+}

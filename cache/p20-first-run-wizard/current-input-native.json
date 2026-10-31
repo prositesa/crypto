@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "task": "Phase20 wizard_model current-input logical qualification",
+  "owner": "KimiCode session_bf64e024 / win-naji",
+  "claim_commit": "e4fb0de477ba45fff46f596ea555cc04f30b352b",
+  "source_identity": {
+    "head": "e4fb0de477ba45fff46f596ea555cc04f30b352b",
+    "src/trader_domain/wizard_model.py": "25172e6cee2a8496531835ef3b436a5f6e59ae5c7cc7fa477bdb17e8a59e45d2",
+    "tests/unit/domain/test_wizard_model.py": "5505b474ae184f2f545f3284ad14e191c100a55bddf84619385ebab2f320272f",
+    "model_and_test": "byte-identical to Claude reviewed/fixed25fca779c; ordinary main integration and claim docs only"
+  },
+  "host": {"pytest": "342PASS zero other outcomes", "ruff": "GREEN", "format": "GREEN", "mypy_strict": "GREEN"},
+  "leg_A": {
+    "label": "P20-WIZARD-CURRENT-A",
+    "status": "GREEN",
+    "scope": "tests/unit/domain/test_wizard_model.py + tests/architecture",
+    "reason": "current main changed package and architecture inputs; prior21-case results remain old-input evidence",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1720, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 352.35,
+    "snapshot": {"files": 1880, "directories": 174, "skipped": 0}
+  },
+  "leg_B": {
+    "label": "P20-WIZARD-CURRENT-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1720, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "seconds_pytest": 407.52,
+    "snapshot": {"files": 1880, "directories": 174, "skipped": 0}
+  },
+  "acceptance": "bounded logical current-input checks only; no secrets/UI/providers/runtime/fullFN34/Phase20 acceptance"
+}

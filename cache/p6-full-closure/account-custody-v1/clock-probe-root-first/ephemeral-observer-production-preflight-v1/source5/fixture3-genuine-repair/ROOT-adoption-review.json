@@ -1,0 +1,32 @@
+{
+  "state": "ROOT_FIXTURE3_STATIC_ADOPTED_NATIVE_UNRUN",
+  "READY_sha256": "8650b3638bad53ea781c534f3d4f84cbb4b9886f9e710a69009197faba02fd3b",
+  "proofs": {
+    "tests/unit/deploy/test_brain_account_homes.py": {
+      "sha256": "13b2eda1ae0046fe2fc5401f525bc22ba13d5dca3d6fe8576290aa84cbbdc00a",
+      "whole_old_AST_held_outside_claimed_definitions_imports": true,
+      "all_old_signature_decorators_held": true,
+      "old_assertions_missing": [
+        "Assert(test=Compare(left=Attribute(value=Name(id='worker', ctx=Load()), attr='phase', ctx=Load()), ops=[Is()], comparators=[Attribute(value=Attribute(value=Name(id='helper', ctx=Load()), attr='_WorkerPhase', ctx=Load()), attr='NO_LAUNCH', ctx=Load())]))"
+      ]
+    },
+    "tests/unit/deploy/test_brain_account_composition.py": {
+      "sha256": "496e76fe9c84fcadc265f4941da1549a160b3ac0e080c98d5409feeb2f00700d",
+      "whole_old_AST_held_outside_claimed_definitions_imports": true,
+      "all_old_signature_decorators_held": true,
+      "old_assertions_missing": []
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "sha256": "81ae567138fccc877e964b2cf83881739a0e4c5a4835bbe07295bc6501fb803a",
+      "whole_old_AST_held_outside_claimed_definitions_imports": true,
+      "all_old_signature_decorators_held": true,
+      "old_assertions_missing": []
+    }
+  },
+  "actual_review": "Read complete3-file diff. Helper only real _start_helper and actual sole _reap; exact native pidfd/owned unreaped-child signaling and bounded cleanup. No numerical reused-FD cleanup of old generation. Home explicit DATA metadata pump on real SEQPACKET, owned finite joins/failure propagation, public13/request/forbidden side-effect assertions held. Factory injected RuntimePolicy byte acquisition only and static Any view after actual unchanged type assertion; no fake native async producer or production override.",
+  "selectors": {
+    "count": 36,
+    "cases": 45
+  },
+  "phase_or_merge_ready": false
+}

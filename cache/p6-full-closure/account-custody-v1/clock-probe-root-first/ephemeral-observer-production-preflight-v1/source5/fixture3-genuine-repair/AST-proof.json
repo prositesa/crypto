@@ -1,0 +1,51 @@
+{
+  "files": {
+    "tests/unit/deploy/test_brain_account_homes.py": {
+      "changed_definitions": [
+        "test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch"
+      ],
+      "added_definitions": [
+        "_ClockMetadataDataOperation",
+        "_ClockMetadataDataPolicy",
+        "_clock_data_pump",
+        "_clock_data_relay"
+      ],
+      "whole_module_AST_held_outside_claimed_definitions_and_imports": true,
+      "all_old_assertions_held_except_Home_private_phase": true,
+      "old_function_signatures_decorators_held": true,
+      "old_assert_count": 49,
+      "new_assert_count": 63
+    },
+    "tests/unit/deploy/test_brain_account_composition.py": {
+      "changed_definitions": [
+        "test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily"
+      ],
+      "added_definitions": [],
+      "whole_module_AST_held_outside_claimed_definitions_and_imports": true,
+      "all_old_assertions_held_except_Home_private_phase": true,
+      "old_function_signatures_decorators_held": true,
+      "old_assert_count": 27,
+      "new_assert_count": 29
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "changed_definitions": [
+        "_fixture_child",
+        "barrier_owner",
+        "test_old_child_ack_is_not_new_owned_generation"
+      ],
+      "added_definitions": [
+        "_retire_fixture_children"
+      ],
+      "whole_module_AST_held_outside_claimed_definitions_and_imports": true,
+      "all_old_assertions_held_except_Home_private_phase": true,
+      "old_function_signatures_decorators_held": true,
+      "old_assert_count": 160,
+      "new_assert_count": 161
+    }
+  },
+  "Home_only_old_assertion_change": "worker.phase NO_LAUNCH -> METADATA",
+  "helper_program_payload_AST_exact": true,
+  "retirement_has_no_second_consuming_waiter": true,
+  "Kernel_ed09_held": true,
+  "native_run": false
+}

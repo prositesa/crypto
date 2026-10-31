@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "ruff",
+    "check",
+    "--no-cache",
+    "deploy/router/brain_clock_probe.py",
+    "deploy/router/brain_root_policy.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py"
+  ],
+  "exit": 1,
+  "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\n   --> deploy\\router\\brain_clock_probe.py:467:43\n    |\n465 | ) -> tuple[tuple[int, ...], ...]:\n466 |     identities = tuple(guard._clock_identity(info) for info in infos)\n467 |     _require(condition=len(identities) == 3 and all(len(row) == 6 for row in identities))\n    |                                           ^\n468 |     # proc-root nlink tracks process-count changes, including the observer's birth.\n469 |     # Its stable structural identity still fences the held FD against the path.\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `6` with a constant variable\n   --> deploy\\router\\brain_clock_probe.py:467:65\n    |\n465 | ) -> tuple[tuple[int, ...], ...]:\n466 |     identities = tuple(guard._clock_identity(info) for info in infos)\n467 |     _require(condition=len(identities) == 3 and all(len(row) == 6 for row in identities))\n    |                                                                 ^\n468 |     # proc-root nlink tracks process-count changes, including the observer's birth.\n469 |     # Its stable structural identity still fences the held FD against the path.\n    |\n\nFound 2 errors.\n",
+  "stderr": "",
+  "source": {
+    "deploy/router/brain_clock_probe.py": "d7646bb1538d6b0fb02b26c3db66d8d6c55b61829ea171455158a09bd9a0e3bd",
+    "deploy/router/brain_root_policy.py": "bebab73c227c36aa918c5b8e9b480302dddb71c012a634212dd6b2115630d335",
+    "tests/unit/deploy/test_image_context.py": "be892e59d8d7e74133f27adc03b604825484273927d4f4276db9d153d9a834b9",
+    "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972"
+  }
+}

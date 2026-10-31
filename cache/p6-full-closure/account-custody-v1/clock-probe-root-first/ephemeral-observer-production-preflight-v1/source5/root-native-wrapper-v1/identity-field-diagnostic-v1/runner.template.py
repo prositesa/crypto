@@ -1,0 +1,163 @@
+"""UNBOUND new native Root clock runner; ROOT alone may execute bound copy."""
+import argparse
+import base64
+import hashlib
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+assert sys.flags.isolated == 1 and sys.dont_write_bytecode, 'HOST_MUST_INVOKE_I_B_BEFORE_SOURCE_IMPORT'
+BINDING = None
+CONTAINER_DRIVER = None
+HERE = Path(__file__).resolve().parent
+STEP = 'native-root-clock-observer-diagnostic'
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def load(path, name, pin):
+    assert sha(path) == pin
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+def image_id(requirements):
+    result = subprocess.run(['docker', 'image', 'inspect', requirements['image_tag'], '--format', '{{.Id}}'], capture_output=True, check=False, timeout=30)
+    if result.returncode != 0:
+        raise RuntimeError('CLOCK_IMAGE_UNAVAILABLE')
+    value = result.stdout.decode('ascii').strip()
+    assert value == requirements['image']
+    return value
+
+def envelope():
+    data = CONTAINER_DRIVER.encode('utf-8')
+    packed = base64.b64encode(zlib.compress(data, 9)).decode('ascii')
+    digest = hashlib.sha256(data).hexdigest()
+    return f"import base64,zlib,hashlib;d=zlib.decompress(base64.b64decode({packed!r}));assert hashlib.sha256(d).hexdigest()=={digest!r};exec(compile(d,'<owned-clock-driver>','exec'),{{'__name__':'__main__'}})"
+
+def strict_mounts(row):
+    assert row['readonly_rootfs'] is False and row['tmpfs'] == {}
+    assert set(row['configured_volumes']) <= {'/scratch'}
+    expected = {'/src': ('bind', False), '/scratch': ('volume', True), '/root-clock-frozen-manifest.json': ('bind', False)}
+    assert len(row['mounts']) == len(expected)
+    assert {mount['destination'] for mount in row['mounts']} == set(expected)
+    assert all(((mount['type'], mount['rw']) == expected[mount['destination']] for mount in row['mounts']))
+    return True
+
+def instrumentation_inventory(output):
+    expected = {'runner.py', 'container_driver.py', 'frozen_inputs.py', 'requirements.json', 'frozen-proof.json', 'module-AST-proof.json', 'PREPARED.json'}
+    result = {}
+    for path in HERE.rglob('*'):
+        if path.is_relative_to(output):
+            continue
+        assert not path.is_symlink() and (not path.is_junction())
+        if path.is_file():
+            relative = path.relative_to(HERE).as_posix()
+            assert relative in expected
+            result[relative] = sha(path)
+        else:
+            assert path.is_dir()
+    assert set(result) == expected
+    return result
+
+def main():
+    assert type(BINDING) is dict and BINDING['format'] == 'p6.clock.root-observer-diagnostic.bound.v1'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--label', required=True)
+    args = parser.parse_args()
+    assert re.fullmatch('P6-CLOCK-OBSERVER-DIAG-[A-Za-z0-9_.-]{1,48}', args.label)
+    proof = json.loads((HERE / 'frozen-proof.json').read_text(encoding='utf-8'))
+    assert proof['binding'] == BINDING and proof['runner_sha256'] == sha(Path(__file__))
+    assert proof['inner_sha256'] == hashlib.sha256(CONTAINER_DRIVER.encode('utf-8')).hexdigest()
+    assert sha(HERE / 'module-AST-proof.json') == proof['module_AST_proof_sha256']
+    common = load(HERE / 'frozen_inputs.py', 'p6_clock_inputs', proof['inputs_sha256'])
+    requirements = json.loads((HERE / 'requirements.json').read_text(encoding='utf-8'))
+    assert sha(HERE / 'requirements.json') == proof['requirements_sha256']
+    frozen = Path(BINDING['frozen'])
+    manifest, critical, native_ast = common.validate(frozen, BINDING, requirements)
+    assert critical == BINDING['critical_pins'] and native_ast == BINDING['native_ast']
+    manifest_raw = (frozen / 'manifest.json').read_bytes()
+    inspector_path = Path(requirements['inspector_path'])
+    resource = load(inspector_path, 'p6_clock_owned_resource', requirements['inspector_sha256'])
+    assert resource.IMAGE == requirements['image']
+    instrumentation = {'runner.py': sha(Path(__file__)), 'container_driver.py': sha(HERE / 'container_driver.py'), 'frozen_inputs.py': sha(HERE / 'frozen_inputs.py'), 'requirements.json': sha(HERE / 'requirements.json'), 'frozen-proof.json': sha(HERE / 'frozen-proof.json'), 'module-AST-proof.json': sha(HERE / 'module-AST-proof.json')}
+    assert instrumentation['container_driver.py'] == proof['inner_sha256']
+    image_before = image_id(requirements)
+    gate = load(frozen / 'source/scripts/linux_gate.py', 'p6_clock_frozen_gate', requirements['gate_sha256'])
+    assert (gate.SLOT_COUNT, gate.SLOT_PREFIX, gate.SLOT_WAIT_S, gate.SLOT_POLL_S) == (6, 'trader-linux-slot-', 7200, 10)
+    assert gate.MEMORY_LIMIT == '4g'
+    output = HERE / args.label
+    instrumentation_tree = instrumentation_inventory(output)
+    output.mkdir()
+    bootstrap = envelope()
+    assert len(subprocess.list2cmdline([bootstrap])) + 8000 < 30000
+    command = gate.inner_command('run', rest=(gate.VENV_PYTHON, '-I', '-B', '-c', bootstrap, BINDING['manifest_sha256'], BINDING['head'], BINDING['archive_sha256'], str(BINDING['file_count'])))
+    command = (command[0], '-B', *command[1:])
+    spec = gate.ContainerSpec(image=requirements['image_tag'], command=command, user='0:0', network=False, mounts=(gate.source_mount(frozen / 'source'), gate.Mount(target=gate.SCRATCH), gate.Mount(target=requirements['manifest_target'], source=str(frozen / 'manifest.json'), kind='bind', readonly=True)), labels=((gate.LABEL_KEY, '1'), (gate.LABEL_KEY + '.label', args.label), (gate.LABEL_KEY + '.step', STEP), ('trader.root-audit.owner', args.label)))
+    argv = gate.create_args(spec, 'trader-linux-slot-0')
+    assert spec.platform == 'linux/amd64' and spec.user == '0:0' and (not spec.env) and (not spec.network)
+    assert all((flag not in argv for flag in ('--privileged', '--cap-add', '--security-opt')))
+    assert argv[argv.index('--memory') + 1] == '4g' and argv[argv.index('--network') + 1] == 'none'
+    receipt = {'state': 'RUNNING', 'qualified': False, 'phase_ready': False, 'binding': BINDING, 'label': args.label, 'image_before': image_before, 'resource_inspector_sha256': requirements['inspector_sha256'], 'native_controls': 1, 'old_root12_or_root2_replayed': False}
+    result_path = output / 'result.json'
+    result_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8', newline='\n')
+    completed = ownership = None
+    try:
+        completed, ownership = resource.run_owned_slot(spec, output / 'raw.log', requirements['native_timeout_s'], gate, args.label, expected_step=STEP)
+    finally:
+        owned = output / 'owned-container.json'
+        if owned.exists():
+            receipt['owned_container'] = json.loads(owned.read_text(encoding='utf-8'))
+        try:
+            common.validate(frozen, BINDING, requirements)
+            assert {name: sha(HERE / name) for name in instrumentation} == instrumentation
+            assert sha(inspector_path) == requirements['inspector_sha256']
+            assert instrumentation_inventory(output) == instrumentation_tree
+            receipt['instrumentation_before_after_held'] = True
+            assert (frozen / 'manifest.json').read_bytes() == manifest_raw
+            receipt['source_zip_manifest_before_after_held'] = True
+        except BaseException:
+            receipt['source_zip_manifest_before_after_held'] = False
+            receipt['instrumentation_before_after_held'] = False
+        try:
+            receipt['image_after'] = image_id(requirements)
+        except BaseException:
+            receipt['image_after'] = None
+        if completed is None:
+            receipt['state'] = 'INTERRUPTED_OR_INFRA_UNQUALIFIED'
+        result_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8', newline='\n')
+    receipt['state'] = 'NATIVE_ROOT_CLOCK_RED_OR_UNQUALIFIED'
+    result_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8', newline='\n')
+    raw_path = output / 'raw.log'
+    assert raw_path.stat().st_size <= 2 * 1024 * 1024
+    raw = raw_path.read_text(encoding='utf-8', errors='strict')
+    objects = []
+    for line in raw.splitlines():
+        if line.startswith('{'):
+            objects.append(json.loads(line))
+    pre = [value for value in objects if type(value) is dict and value.get('status') == 'CLOCK_DRIVER_PRECONDITIONS']
+    final = [value for value in objects if type(value) is dict and value.get('status') == 'CLOCK_DRIVER_FINAL']
+    workers = [value for value in objects if type(value) is dict and value.get('status') == 'CLOCK_PRIMITIVE_WORKER_FINAL']
+    observers = [value for value in objects if type(value) is dict and value.get('status') == 'NATIVE_CLOCK_OBSERVER_PROOF']
+    groups = [value for value in objects if type(value) is dict and value.get('status') == 'NATIVE_CLOCK_GROUP_BIRTH_PROOF']
+    errors = [value for value in objects if type(value) is dict and value.get('status') == 'CLOCK_PRIMITIVE_WORKER_ERROR']
+    native = completed.result or {}
+    snapshot = native.get('steps', {}).get('snapshot', {})
+    resources = bool(not completed.timed_out and ownership and ownership['cleanup_completed'] and ownership['removed'] and ownership['created'] and ownership['started_immediately'] and (ownership['foreign_touches'] == 0) and (ownership['immediate_inspect']['state'] == 'exited') and (not ownership['immediate_inspect']['oom']) and (ownership['immediate_inspect']['exit_code'] == completed.exit_code) and ('after_owned_kill_inspect' not in ownership) and ('timeout_observation' not in ownership) and receipt['source_zip_manifest_before_after_held'] and receipt['instrumentation_before_after_held'] and (receipt['image_after'] == image_before) and (snapshot.get('files') == BINDING['file_count']) and (snapshot.get('skipped') == 0) and (native.get('python') == '3.14.8') and (native.get('machine') == 'x86_64'))
+    if resources:
+        strict_mounts(ownership['immediate_inspect'])
+    cleanup = bool(len(pre) == len(final) == 1 and pre[0]['root']['uid'] == pre[0]['root']['gid'] == [0, 0, 0] and (pre[0]['root']['cap_eff'] == pre[0]['root']['cap_bnd'] == '00000000a80425fb') and pre[0]['source_readonly'] and (pre[0]['requested_controls'] == final[0]['controls_requested'] == 1) and final[0]['native_cleanup_complete'] and (final[0]['checks']['children_after'] == []) and final[0]['checks']['root_staged_source_removed'] and all((final[0]['checks'][key] for key in ('source_identity_held', 'work_identity_held', 'root_identity_held', 'fd_identity_held', 'process_identity_held', 'run_mount_identity_held', 'fixed_parent_mount_identity_held'))) and (final[0]['full_daemon_or_central_reaper_or_P0'] is False) and (final[0]['phase_ready'] is False) and (not groups))
+    captured = bool(resources and cleanup and (len(errors) == 1) and (errors[0]['function'] == '_native_observer_control') and (errors[0]['error_class'] == 'ClockProbeHeldError') and (errors[0]['sanitized_native_error']['arguments_or_locals_logged'] is False) and (errors[0]['sanitized_native_error']['production_source_or_guard_changed'] is False) and (1 <= len(errors[0]['sanitized_native_error']['chain']) <= 8) and errors[0]['sanitized_native_error']['chain'][0]['frames'] and final[0]['original_failure_reraised'] and (final[0]['returned'] == []) and (completed.exit_code != 0))
+    returned = bool(resources and cleanup and (not errors) and (len(workers) == len(observers) == 1) and (workers[0]['function'] == '_native_observer_control') and (workers[0]['pid'] == workers[0]['session']) and (workers[0]['root']['uid'] == workers[0]['root']['gid'] == [0, 0, 0]) and workers[0]['cleanup_complete'] and (workers[0]['children_after'] == []) and (workers[0]['fd_before'] == workers[0]['fd_after']) and (observers[0]['observer_native_exit_status'] == 0) and observers[0]['original_peer_alive_after_observer_reap'] and (completed.exit_code == 0) and (native.get('steps', {}).get('run', {}).get('exit') == 0))
+    receipt.update(state='DIAGNOSTIC_CAPTURED_NOT_ACCEPTANCE' if captured else 'DIAGNOSTIC_PRIMITIVE_RETURNED_NOT_ACCEPTANCE' if returned else 'DIAGNOSTIC_RED_OR_UNQUALIFIED', qualified=False, diagnostic_only=True, diagnostic_capture_complete=captured, diagnostic_native_return_observed=returned, bounded_only=True, exit=completed.exit_code, timed_out=completed.timed_out, resources_held=resources, driver_cleanup_held=cleanup, diagnostics=errors, native=native, preconditions=pre, final_reports=final, root_proofs=observers, log_sha256=sha(raw_path), provider_or_signature_acceptance=False, target_or_P0_acceptance=False, full_daemon_or_central_reaper_acceptance=False, group_control_executed=False, identity_field_diagnostics=[value for value in objects if type(value) is dict and value.get('status') == 'CLOCK_IDENTITY_EQUALITY_DIAGNOSTIC'])
+    result_path.write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8', newline='\n')
+    print(json.dumps({name: receipt[name] for name in ('state', 'qualified', 'exit', 'log_sha256')}), flush=True)
+    return 1
+if __name__ == '__main__':
+    raise SystemExit(main())

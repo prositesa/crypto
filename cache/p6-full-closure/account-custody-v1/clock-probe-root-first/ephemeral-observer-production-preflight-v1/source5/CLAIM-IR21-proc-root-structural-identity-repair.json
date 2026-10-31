@@ -1,0 +1,23 @@
+{
+  "format": "p6.IR21-proc-root-structural-identity-claim.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "state": "RESERVED_NOT_RELEASED_UNTIL_FIXTURE3_STATIC_ADOPTION_COMMIT",
+  "finding": "IR21 MAJOR: genuine Root observer PRE was rejected only because proc-root st_nlink differs from parent pre-fork base; original peer/ns identities and ticks all match. Actual source trace at unchanged764 shows no field except root nlink differs. Linux proc-root nlink is a mutable process-count-related kernel statistic; never identify a peer by it. Instrumentation diagnoses rejection, not positive Root/equality/phase acceptance or attribution of every count change specifically to this fork.",
+  "diagnostic_result_sha256": "b89ce68ca69e974ebb7b8ebe6cd28ca2b1ff0474b7e71869c3ca1febcb78d518",
+  "diagnostic_raw_sha256": "288a5850237573b0d69b6a56e9ddf6a31d3609424d867e3fb52f98d1dd8d475a",
+  "original_failures": [
+    "7cb9cbe5",
+    "7c842402"
+  ],
+  "write_preimages": {
+    "deploy/router/brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+    "deploy/router/brain_root_policy.py": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+    "tests/unit/deploy/test_image_context.py": "5896f3f1e97b60bfcfff0c30f83d9b04111a9b90be3f8c43aa9bb1e07f2387f0"
+  },
+  "new_test": "tests/unit/deploy/test_brain_clock_proc_identity.py",
+  "exact_scope": "Probe: one pure structural projection helper and only _base_peer calls into it for held-FD/path tuples. For proc-root retain dev/ino/mode/uid/gid and all real procfs/mount/FD/path checks; omit only volatile root nlink from long-lived identity. Preserve full six-field peer/ns identity including nlink, start_ticks, pidfd liveness, credentials, source hash, domain/pre/post and real reap-before-stamp checks. Do NOT change coordinator._clock_identity globally or insert fake counter/sentinel. RootPolicy only exact new _PRODUCTION_PROBE_SHA literal, context test only exact Probe hash literal. New DATA invariants explicitly test that other identity fields and peer/ns link counts stay fenced, no native UID/stamp claim.",
+  "native": "ROOT after coherent committed freeze: new pure invariant cases + changed context pin and claimed fixture direct20/transitive23+1+causal1. New exact source positive Root wrapper for failed observer only, no traced/instrumented acceptance, existing native control AST unchanged; actual group remains unrun. Retain all failures and default V5 resource/source/stage/cleanup/deadline guards. No target or P0/daemon/central-reaper claim from primitive.",
+  "production_freeze_coordination": "No ROOT edit until Coreauthor fixture3 READY has been reviewed/adopted/committed, then amend existing freeze explicitly. Current fixture3 author owns only his3 test files, never these4.",
+  "classification": "Existing private IMAGE CLOCK identity correctness, no public13/CLOCK3/CallRun6/R7/MATRIX/UID/cap/ceiling/authority expansion. Exact private identity shape changes from root6 to root5; record manual classifier and existing SIZE/SI925/fullgates/integrated review debt, no waiver.",
+  "phase_or_merge_ready": false
+}

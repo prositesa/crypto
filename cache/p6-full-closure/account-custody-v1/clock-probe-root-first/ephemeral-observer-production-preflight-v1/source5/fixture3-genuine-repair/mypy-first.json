@@ -1,0 +1,24 @@
+{
+  "exit": 1,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-I",
+    "-B",
+    "-m",
+    "mypy",
+    "--strict",
+    "--follow-imports=silent",
+    "--cache-dir",
+    "C:/Users/NSDAA/CRYPTO/.cache/p6-full-closure/account-custody-v1/clock-probe-root-first/ephemeral-observer-production-preflight-v1/source5/mypy-cache",
+    "tests/unit/deploy/test_brain_account_homes.py",
+    "tests/unit/deploy/test_brain_account_composition.py",
+    "tests/unit/deploy/test_brain_helper_barrier.py"
+  ],
+  "stdout": "tests\\unit\\deploy\\test_brain_account_composition.py:96: error: Non-overlapping identity check (left operand type: \"_NativeProbe\", right operand type: \"_ProbeData\")  [comparison-overlap]\ntests\\unit\\deploy\\test_brain_account_composition.py:97: error: Statement is unreachable  [unreachable]\ntests\\unit\\deploy\\test_brain_account_composition.py:114: error: Unused \"type: ignore\" comment  [unused-ignore]\nFound 3 errors in 1 file (checked 3 source files)\n",
+  "stderr": "",
+  "source": {
+    "tests/unit/deploy/test_brain_account_homes.py": "6a0b7ba59fbe0bbc3072308d105a10ef6e73ad2c67341d462b562126440dde57",
+    "tests/unit/deploy/test_brain_account_composition.py": "040689ca0bcd2841b01bab22b42797cd625da82a647bb3e2f3c3a722c086a08c",
+    "tests/unit/deploy/test_brain_helper_barrier.py": "81ae567138fccc877e964b2cf83881739a0e4c5a4835bbe07295bc6501fb803a"
+  }
+}

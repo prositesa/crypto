@@ -9,6 +9,7 @@ head = output(repo, "rev-parse", "HEAD")
 assert output(repo, "branch", "--show-current") == "claude/p6-attestd-runkinds"
 assert output(root, "branch", "--show-current") == "main"
 assert not output(root, "status", "--porcelain", "docs/HANDOFF.md")
+assert not output(root, "diff", "--cached", "--name-only")
 source = (repo / "docs/HANDOFF.md").read_text(encoding="utf-8").splitlines()
 current = next(line for line in source if line.startswith("- **P6 integrated startup CURRENT CLAIM"))
 path = root / "docs/HANDOFF.md"
@@ -20,20 +21,20 @@ values = {
     "- 2026-10-30 (ROOT الحالي": next(line for line in source if line.startswith("- 2026-10-30 (ROOT الحالي")),
 }
 for prefix in (
-    "| P6 IR15 actual Core startup orphan recovery |",
-    "| P6 Core private temporary collision |",
-    "| P6 affected Core factory custody fixtures |",
-    "| P6 native target frozen validation |",
-    "| P6 IMAGE helper generation readiness barrier |",
-    "| P6 helper-generation old input fixtures |",
-    "| P6 model-independent local VERSION observer |",
-    "| P6 observed-install cold startup and Core live refresh |",
-    "| P6 IR18 source withdrawal during real signin |",
     "| P6 R12 protected Core STATUS intent |",
     "| P6 CLOCK ephemeral observer lifetime |",
     "| P6 Phase5 authority producer dependencies |",
 ):
     values[prefix] = next(line for line in source if line.startswith(prefix))
+finished_prefixes = (
+    "| P6 IR15 actual Core startup orphan recovery |",
+    "| P6 Core private temporary collision |",
+    "| P6 affected Core factory custody fixtures |",
+    "| P6 affected old account fixture qualification |",
+    "| P6 IR18 source withdrawal during real signin |",
+)
+assert not any(line.startswith(finished_prefixes) for line in source)
+lines = [line for line in lines if not line.startswith(finished_prefixes)]
 for prefix, value in values.items():
     indexes = [i for i, line in enumerate(lines) if line.startswith(prefix)]
     if indexes:
@@ -46,8 +47,9 @@ for prefix, value in values.items():
 at = next(i for i, line in enumerate(lines) if line.startswith("| Phase 6 full closure ("))
 lines[at] = (
     "| Phase 6 full closure (then 7, then 8) | ROOT Codex01a187fc / win-naji; explicit user Kimi takeover | "
-    + current.split("):** ", 1)[1]
-    + f" Canonical coordination sourcePR48{head[:9]}; PR48 code not main accepted. |"
+    + f"OPEN; PR48/70 DRAFT. Current evidence and exact next step in Now, sourcePR48 {head[:9]}. "
+    + "Actual pending-helper causal witness passes; genuine fixture qualification, Root CLOCK and operational STATUS remain open. "
+    + "Reviewed PR69/main dependency integrated in PR48, no Phase6 code accepted on main. |"
 )
 
 assert path.read_bytes() == original

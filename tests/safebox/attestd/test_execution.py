@@ -199,6 +199,7 @@ class Pipes:
                 reason="CANCELLED" if mode in {"prompt", "cancel"} else "EXITED",
             )
         await asyncio.get_running_loop().sock_sendall(self.right, frame(packet))
+        self.right.shutdown(socket.SHUT_WR)
 
     def close(self) -> None:
         transport._close(self.all)

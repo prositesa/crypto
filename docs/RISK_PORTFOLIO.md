@@ -410,7 +410,7 @@ Phase 4 (M§84) passes only when these pass:
 
 ## Open questions for the user
 
-**Status 2026-10-09 (`spec/readme-answers.md`).** None of RQ-01 to RQ-08 was answered individually; the user accepted the recommended default of every README question not listed in the answers ("ALL OTHER RD-Q"): RQ-01 and RQ-07 are RD-Q-08, RQ-02 and RQ-08 are RD-Q-07, RQ-03 is RD-Q-09, RQ-04 is part of RD-Q-40 (no distance-to-target projection), RQ-06 is RD-Q-11. RQ-05 is affected by the RD-Q-29 clarification (no staged allocation) as the row says. RQ-06 now has two external families to choose between (Claude and ChatGPT, Gemini disabled in v1, RD-Q-24), plus the local model.
+**Status 2026-10-09 (`spec/readme-answers.md`).** None of RQ-01 to RQ-08 was answered individually; the user accepted the recommended default of every README question not listed in the answers ("ALL OTHER RD-Q"): RQ-01 and RQ-07 are RD-Q-08, RQ-02 and RQ-08 are RD-Q-07, RQ-03 is RD-Q-09, RQ-04 is part of RD-Q-40 (no distance-to-target projection), RQ-06 is RD-Q-11. RQ-05 is affected by the RD-Q-29 clarification (no staged allocation) as the row says. RQ-06 now has two external families to choose between (Claude and ChatGPT, Gemini disabled in v1, RD-Q-24), plus the local model (status 2026-10-29: superseded, Gemini is a connected provider since the amendment of M§4 and M§80 of 2026-10-15 and the decision of 2026-10-23, `spec/gemini-priority-2026-10-23.md`, so the gemini family is a further choice).
 
 | ID | Question | Recommended default |
 |---|---|---|
@@ -440,7 +440,7 @@ Source: `spec/readme-answers.md` (the user's answers of 2026-10-09). This is ali
 | RD-Q-21 | 2 (after the fraction-and-R sentence) | Default adopted: fractions and R to the external providers; the local model may see absolute equity |
 | RD-Q-06 and RD-Q-10 | 1 (new paragraph) | Confirmed, no change to the rules: procedural guardrails only, slew cap OFF, no numeric cap on the AI's authority |
 
-Reviewed, no change needed: RD-Q-03 (the software live lock is not touched here), RD-Q-22 to RD-Q-25 (RK-02 and RQ-06 stand; with Gemini disabled the two external families are Claude and ChatGPT), RD-Q-28, RD-Q-36, RD-Q-40 (RK-75 keeps the benchmarks in `dash` only, whichever UI shows them), RD-Q-42 (gate G05 already blocks real entries on battery: `NTC.POWER_ON_BATTERY` for LIVE). Kept as non-negotiables: the AI-authored limits with the loss-event lock (RK-28), the flat-book release (RK-30), the ladder (RK-52, RK-53), no martingale and no loss chasing (RK-54 to RK-56), the benchmark isolation (RK-75 to RK-79), the reduce-only path that no limit can block (RK-11, RK-92), the kill-switch layers (11), exchange-side protection and withdrawals disabled.
+Reviewed, no change needed: RD-Q-03 (the software live lock is not touched here), RD-Q-22 to RD-Q-25 (RK-02 and RQ-06 stand; with Gemini disabled the two external families are Claude and ChatGPT; status 2026-10-29: superseded, Gemini is connected since 2026-10-15 and 2026-10-23, `spec/gemini-priority-2026-10-23.md`), RD-Q-28, RD-Q-36, RD-Q-40 (RK-75 keeps the benchmarks in `dash` only, whichever UI shows them), RD-Q-42 (gate G05 already blocks real entries on battery: `NTC.POWER_ON_BATTERY` for LIVE). Kept as non-negotiables: the AI-authored limits with the loss-event lock (RK-28), the flat-book release (RK-30), the ladder (RK-52, RK-53), no martingale and no loss chasing (RK-54 to RK-56), the benchmark isolation (RK-75 to RK-79), the reduce-only path that no limit can block (RK-11, RK-92), the kill-switch layers (11), exchange-side protection and withdrawals disabled.
 
 New residual risks stated by this amendment: RK-X01 (first real fills on unchecked estimates, full allocation), RK-X02 (resting entries fill after a limit change or, with the PC off, with no stop), RK-X03 (thin symbols in the universe), RK-X04 (no off-PC alert), RK-X05 (L1, no second factor).
 
@@ -449,3 +449,10 @@ Not decided by the answers (left open, not decided here):
 1. CLOSED 2026-10-09 (review finding DA-02, fail closed): a loss latch of any breach action and a no-trade condition cancel a working entry by id (GL BK-07, EXECUTION EX-77, RK-T13 (b)). It was written here as an open item although RD-Q-13 and RD-Q-42, which the user did not change, already settle it.
 2. UNDECIDED-FIRST-LIVE (RD-Q-48, RD-Q-49): whether the AI-authored `PromotionPolicy` may still set an allocation cap below 1 (UD-17 item 6 gives the AI that authority; the user's choice is no staged allocation), and how the ladder predicate of RK-52 ("the strategy holds a live tier whose latest `Promo` live gate passed") reads when LEARNING_RESEARCH defines its tiers without CONTROLLED_LIVE. RK-52 is unchanged here.
 
+## Amendments 2026-10-29 (phases 7 and 8: owner-document alignment)
+
+Source: `spec/RULES-PRECEDENCE.md` (the amendment of M§4 and M§80 of 2026-10-15) and `spec/gemini-priority-2026-10-23.md`. Status notes only; the 2026-10-09 wording stays visible and no rule of this document changes.
+
+| Passage | Change |
+|---|---|
+| Open questions (status of 2026-10-09, RQ-06), Amendments 2026-10-09 ("Reviewed, no change needed") | "Gemini disabled in v1" marked superseded: Gemini is a connected provider, so the gemini family is a further choice for RQ-06 |

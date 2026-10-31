@@ -3,12 +3,26 @@
 The existing pending risk-record and H1 writers are used in one transaction.
 The complete canonical native financial graph is append-only and audit-bound.
 No SQL connection, risk calculation or LIVE authority is created here.
+
+Bounded rows (P5 lane RiskDelta, P4 R8 rules): row 1 holds the complete genesis graph; every
+later row holds ONE canonical step (``durable_state.FinancialStep``) that names its parent row
+by digest. ``snapshot_sha256`` stays the SHA-256 of the stored body and the audit payload keeps
+its original shape, so a step is bound exactly as a snapshot was. Each writer keeps the graph of
+the head it verified; a publication checks and appends only its own step, and a changed head row
+falls back to verifying and replaying the whole history from row 1. A complete row written
+before this change (any row whose body is a snapshot) still reads back.
+
+The head's whole-ledger digest (compared with the latest RESERVATION_LEDGER observation) is
+computed once per installed ledger and kept on the head, and a TX1 dispatch step is checked
+once. Verification debt outside this lane: ``keep_pending`` still loads/updates every H1 row and
+writes the whole ledger into the RESERVATION_LEDGER payload, and ``last_snapshot`` parses that
+whole payload, so those costs still grow with the retained H1 items (see ``durable_state``).
 """
 
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Final
 from weakref import WeakKeyDictionary
 
@@ -17,7 +31,18 @@ from trader.risk.durable_repository import (
     _issue_native_financial_store,
     native_method_matches,
 )
-from trader.risk.durable_state import NativeFinancialState, audit_records, decode_state
+from trader.risk.durable_state import (
+    FinancialHead,
+    FinancialStep,
+    PreparedStep,
+    ReservationIndex,
+    StepBase,
+    audit_records,
+    decode_state,
+    decode_step,
+    is_step_body,
+    prepare_step,
+)
 from trader.risk.memory_store import DecisionReceipt, EvaluationRequest
 from trader.store.audit_db import AuditContext, AuditLog, now
 from trader.store.connection import WriterConnection
@@ -32,10 +57,11 @@ from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_publication import FillPublicationData, OrderOutcomeData
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
-from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord
+from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, canonical_json
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
+    ReservationLedger,
     confirm_terminal,
     mark_dispatched,
 )
@@ -45,6 +71,8 @@ from trader_domain.risk_reservations import mark_unknown as native_mark_unknown
 
 @dataclass(frozen=True, slots=True)
 class FinancialPublication:
+    """The complete committed graph at the head (``load``): restart and inspection only."""
+
     sequence: int
     snapshot: bytes
     sha256: str
@@ -54,20 +82,46 @@ class FinancialPublication:
     ts_utc_ns: int
 
 
+@dataclass(frozen=True, slots=True)
+class PublicationRow:
+    """One verified stored row: its body is the genesis snapshot or one step."""
+
+    sequence: int
+    body: bytes
+    sha256: str
+    previous_sha256: str | None
+    risk_head: str
+    audit_sequence: int
+    ts_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Verified:
+    row: PublicationRow
+    head: FinancialHead
+
+
 _COLUMNS: Final = (
     "seq,snapshot_json,snapshot_sha256,previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns"
 )
-# The publication head each single-writer connection last verified (this process only). A
-# work bound for the writer's hot path, never authority: the head row must still hold the
-# same bytes, otherwise the whole history is verified again from seq 1.
-_VERIFIED: Final[WeakKeyDictionary[WriterConnection, FinancialPublication]] = WeakKeyDictionary()
+# The publication head each single-writer connection last verified (this process only), with
+# the complete graph of that head. A work bound for the writer's hot path, never authority: the
+# head row must still hold the same bytes, otherwise the whole history is verified again from
+# seq 1. An entry is removed BEFORE its graph is advanced and stored again only after the row
+# is written, so a failed publication never leaves a half-advanced graph behind.
+_VERIFIED: Final[WeakKeyDictionary[WriterConnection, _Verified]] = WeakKeyDictionary()
 
 
 def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _payload(row: FinancialPublication) -> dict[str, object]:
+def _ledger_hash(ledger: ReservationLedger) -> str:
+    """The digest ``keep_pending`` records for exactly this ledger."""
+    return hashlib.sha256(canonical_json(ledger_data(ledger)).encode("ascii")).hexdigest()
+
+
+def _payload(row: PublicationRow) -> dict[str, object]:
     return {
         "table": "risk_publication",
         "sequence": row.sequence,
@@ -75,6 +129,56 @@ def _payload(row: FinancialPublication) -> dict[str, object]:
         "previous_snapshot_sha256": row.previous_sha256,
         "risk_head": row.risk_head,
     }
+
+
+def _head_ledger_hash(head: FinancialHead) -> str:
+    """``_ledger_hash`` of the head's ledger, computed once per installed ledger object."""
+    known = head.ledger_hash
+    if known is not None and known[0] is head.ledger:
+        return known[1]
+    digest = _ledger_hash(head.ledger)
+    head.ledger_hash = (head.ledger, digest)
+    return digest
+
+
+def _observed_ledger(
+    writer: WriterConnection, ledger: ReservationLedger, digest: str, reason: str
+) -> None:
+    """The latest H1 observation records exactly ``ledger`` (``digest`` is its ledger hash)."""
+    observation = last_snapshot(writer, RiskBook.LIVE)
+    if (
+        observation is None
+        or observation.get("ledger_revision") != ledger.revision
+        or observation.get("ledger_hash") != digest
+    ):
+        raise AuditWriteError(reason)
+
+
+def _observed_head(writer: WriterConnection, head: FinancialHead, reason: str) -> None:
+    _observed_ledger(writer, head.ledger, _head_ledger_hash(head), reason)
+
+
+def _successor_base(prepared: PreparedStep, parent: FinancialHead) -> StepBase:
+    """The coordinates after ``prepared`` for a following pure H1 step of the same entry."""
+    return StepBase(
+        prepared.head,
+        prepared.revision,
+        prepared.states,
+        prepared.ledger,
+        parent.receipts,
+        parent.contexts,
+        ReservationIndex(prepared.appended, parent.reservations),
+    )
+
+
+def _same_coordinates(head: FinancialHead, base: StepBase) -> bool:
+    """``head`` is exactly the parent ``base`` a pure H1 step was checked against."""
+    return (
+        head.head == base.head
+        and head.revision == base.revision
+        and head.states == base.states
+        and head.ledger == base.ledger
+    )
 
 
 class RiskPublicationRepository:
@@ -97,54 +201,109 @@ class RiskPublicationRepository:
         current = self.load()
         return None if current is None else current.snapshot
 
+    def head_digest(self) -> str | None:
+        """The verified head's digest: the bounded identity a native owner compares."""
+        row = self.owner.call(self._read)
+        return None if row is None else row.sha256
+
     def native_binding(self) -> NativeFinancialStore:
         self._verify_native_owner()
-        methods = (self.load_snapshot, self.publish, self._verify_native_owner, self.publish_entry)
+        methods = (
+            self.load_snapshot,
+            self.publish,
+            self._verify_native_owner,
+            self.publish_entry,
+            self.head_digest,
+        )
         originals = (
             RiskPublicationRepository.load_snapshot,
             RiskPublicationRepository.publish,
             RiskPublicationRepository._verify_native_owner,
             RiskPublicationRepository.publish_entry,
+            RiskPublicationRepository.head_digest,
         )
         for operation, original in zip(methods, originals, strict=True):
             if not native_method_matches(operation, self, original):
                 raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_OPERATION_CHANGED")
         return _issue_native_financial_store(*methods)
 
-    def _verified_head(self, writer: WriterConnection) -> FinancialPublication | None:
+    def _cached(self, writer: WriterConnection) -> _Verified | None:
         """This writer's last verified head, only while its committed row is unchanged."""
         cached = _VERIFIED.get(writer)
         if cached is None:
             return None
+        row = cached.row
         rows = writer.query(
             "SELECT " + _COLUMNS + " FROM risk_publication WHERE seq=?",  # noqa: S608 - fixed columns
-            (cached.sequence,),
+            (row.sequence,),
         )
         expected = (
-            cached.sequence,
-            cached.snapshot.decode("ascii"),
-            cached.sha256,
-            cached.previous_sha256,
-            cached.risk_head,
-            cached.audit_sequence,
-            cached.ts_utc_ns,
+            row.sequence,
+            row.body.decode("ascii"),
+            row.sha256,
+            row.previous_sha256,
+            row.risk_head,
+            row.audit_sequence,
+            row.ts_utc_ns,
         )
         return cached if rows == [expected] else None
 
-    def _history(self, writer: WriterConnection) -> FinancialPublication | None:
-        """The verified head of the append-only history.
+    @staticmethod
+    def _row(values: tuple[object, ...], index: int, previous: str | None) -> PublicationRow:
+        seq, body, digest, prior, risk_head, audit_seq, timestamp = values
+        if (
+            type(seq) is not int
+            or seq != index
+            or type(body) is not str
+            or type(digest) is not str
+            or prior != previous
+            or type(risk_head) is not str
+            or type(audit_seq) is not int
+            or audit_seq <= 0
+            or type(timestamp) is not int
+            or timestamp < 0
+        ):
+            raise AuditWriteError("DB_FINANCIAL_HISTORY_CHANGED")
+        data = body.encode("ascii")
+        if _digest(data) != digest:
+            raise AuditWriteError("DB_FINANCIAL_BYTES_CHANGED")
+        return PublicationRow(seq, data, digest, prior, risk_head, audit_seq, timestamp)
 
-        The first read of a writer (startup) verifies every row and the whole audit chain.
-        Later reads verify only the rows and audit rows after the head this writer already
-        verified, so the single writer's hot path does not grow with the history; any
-        change of that head row falls back to the full verification.
+    @staticmethod
+    def _advance(head: FinancialHead | None, row: PublicationRow) -> FinancialHead:
+        if is_step_body(row.body):
+            if head is None:
+                raise AuditWriteError("DB_FINANCIAL_GENESIS_REQUIRED")
+            step = decode_step(row.body)
+            head.commit(head.prepare(step), row.sha256)
+            result = head
+        else:
+            # The genesis graph, or a complete row written before bounded steps existed.
+            state = decode_state(row.body)
+            if head is not None and (
+                state.books[0].revision != head.revision + 1
+                or state.records[: len(head.records)] != tuple(head.records)
+            ):
+                raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
+            result = FinancialHead(state, row.sha256)
+        if result.head != row.risk_head or result.revision != row.sequence - 1:
+            raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
+        return result
+
+    def _history(self, writer: WriterConnection) -> _Verified | None:
+        """The verified head of the append-only history and its complete graph.
+
+        The first read of a writer (startup) verifies every row and the whole audit chain and
+        replays every step from the genesis snapshot. Later reads verify and apply only the
+        rows after the head this writer already verified, so the single writer's hot path does
+        not grow with the history; any change of that head row falls back to the full one.
         """
         require_full(writer)
         cacheable = type(writer) is WriterConnection
-        start = self._verified_head(writer) if cacheable else None
+        start = self._cached(writer) if cacheable else None
         rows = writer.query(
             "SELECT " + _COLUMNS + " FROM risk_publication WHERE seq>? ORDER BY seq",  # noqa: S608 - fixed columns
-            (0 if start is None else start.sequence,),
+            (0 if start is None else start.row.sequence,),
         )
         if start is None and not rows:
             return None
@@ -153,361 +312,334 @@ class RiskPublicationRepository:
             audit.verify()
         else:
             audit.verify_new()
-        previous = None if start is None else start.sha256
+        if not rows and start is not None:
+            return start
+        if cacheable:
+            _VERIFIED.pop(writer, None)
         result = start
-        first = 1 if start is None else start.sequence + 1
+        first = 1 if start is None else start.row.sequence + 1
         for index, values in enumerate(rows, start=first):
-            seq, body, digest, prior, risk_head, audit_seq, timestamp = values
-            if (
-                type(seq) is not int
-                or seq != index
-                or type(body) is not str
-                or type(digest) is not str
-                or prior != previous
-                or type(risk_head) is not str
-                or type(audit_seq) is not int
-                or audit_seq <= 0
-                or type(timestamp) is not int
-                or timestamp < 0
-            ):
-                raise AuditWriteError("DB_FINANCIAL_HISTORY_CHANGED")
-            data = body.encode("ascii")
-            if _digest(data) != digest:
-                raise AuditWriteError("DB_FINANCIAL_BYTES_CHANGED")
-            result = FinancialPublication(seq, data, digest, prior, risk_head, audit_seq, timestamp)
-            if audit.payload(audit_seq) != _payload(result):
+            row = self._row(values, index, None if result is None else result.row.sha256)
+            if audit.payload(row.audit_sequence) != _payload(row):
                 raise AuditWriteError("DB_FINANCIAL_AUDIT_CHANGED")
-            previous = digest
+            result = _Verified(row, self._advance(None if result is None else result.head, row))
         if result is None:
             raise AuditWriteError("DB_FINANCIAL_HISTORY_MISSING")
         if cacheable:
             _VERIFIED[writer] = result
         return result
 
-    def _read(self, writer: WriterConnection) -> FinancialPublication | None:
+    def _verified(self, writer: WriterConnection) -> _Verified | None:
         result = self._history(writer)
-        if result is None:
-            return None
-        state = decode_state(result.snapshot)
-        if state.head != result.risk_head or state.books[0].revision != result.sequence - 1:
-            raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
-        observation = last_snapshot(writer, RiskBook.LIVE)
-        if observation is None or observation.get("ledger") != ledger_data(state.books[0].ledger):
-            raise AuditWriteError("DB_FINANCIAL_LEDGER_CHANGED")
+        if result is not None:
+            _observed_head(writer, result.head, "DB_FINANCIAL_LEDGER_CHANGED")
         return result
 
+    def _read(self, writer: WriterConnection) -> PublicationRow | None:
+        result = self._verified(writer)
+        return None if result is None else result.row
+
     def load(self) -> FinancialPublication | None:
-        return self.owner.call(self._read)
+        def read(writer: WriterConnection) -> FinancialPublication | None:
+            result = self._verified(writer)
+            if result is None:
+                return None
+            row = result.row
+            return FinancialPublication(
+                row.sequence,
+                result.head.snapshot(),
+                row.sha256,
+                row.previous_sha256,
+                row.risk_head,
+                row.audit_sequence,
+                row.ts_utc_ns,
+            )
 
-    def publish(self, before: bytes | None, after: bytes) -> FinancialPublication:
-        proposed = decode_state(after)
-        prior = None if before is None else decode_state(before)
-        if prior is not None and proposed.records[: len(prior.records)] != prior.records:
-            raise AuditWriteError("DB_FINANCIAL_RECORD_PREFIX_CHANGED")
-        if prior is None and (
-            proposed.head != GENESIS_HASH or proposed.records or proposed.receipts
-        ):
-            raise AuditWriteError("DB_FINANCIAL_GENESIS_REQUIRED")
-        if prior is None and proposed.books[0].revision != 0:
-            raise AuditWriteError("DB_FINANCIAL_GENESIS_REVISION_REQUIRED")
-        if (
-            prior is not None
-            and before != after
-            and (proposed.books[0].revision != prior.books[0].revision + 1)
-        ):
-            raise AuditWriteError("DB_FINANCIAL_SUCCESSOR_REVISION_REQUIRED")
-        records = audit_records(proposed)
-        new_records = records if prior is None else records[len(prior.records) :]
+        return self.owner.call(read)
 
-        def write(writer: WriterConnection) -> FinancialPublication:
+    def _append(
+        self,
+        writer: WriterConnection,
+        current: _Verified | None,
+        body: bytes,
+        prepared: PreparedStep | None,
+    ) -> _Verified:
+        """Write one verified row and advance the cached graph (pop first, store after)."""
+        cacheable = type(writer) is WriterConnection
+        if cacheable:
+            _VERIFIED.pop(writer, None)
+        sequence = 1 if current is None else current.row.sequence + 1
+        digest = _digest(body)
+        prior_digest = None if current is None else current.row.sha256
+        if current is None or prepared is None:
+            if current is not None:
+                raise AuditWriteError("DB_FINANCIAL_STEP_REQUIRED")
+            head = FinancialHead(decode_state(body), digest)
+        else:
+            head = current.head
+            head.commit(prepared, digest)
+        if head.revision != sequence - 1:
+            raise AuditWriteError("DB_FINANCIAL_RISK_COORDINATE_CHANGED")
+        timestamp = now(self.owner.clock)
+        draft = PublicationRow(sequence, body, digest, prior_digest, head.head, 0, timestamp)
+        audit = AuditLog(writer, self.owner.clock).append_pending(
+            "RISK_FINANCIAL_PUBLICATION",
+            _payload(draft),
+            AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
+        )
+        writer.execute(
+            "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
+            "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
+            "VALUES(?,?,?,?,?,?,?,?)",
+            (
+                sequence,
+                RiskBook.LIVE.value,
+                body.decode("ascii"),
+                digest,
+                prior_digest,
+                head.head,
+                audit.sequence,
+                timestamp,
+            ),
+        )
+        result = _Verified(
+            PublicationRow(
+                sequence, body, digest, prior_digest, head.head, audit.sequence, timestamp
+            ),
+            head,
+        )
+        if cacheable:
+            _VERIFIED[writer] = result
+        return result
+
+    @staticmethod
+    def _proposal(parent: str | None, body: bytes) -> FinancialStep | None:
+        if type(body) is not bytes:
+            raise AuditWriteError("DB_FINANCIAL_BODY_REQUIRED")
+        if parent is None:
+            proposed = decode_state(body)
+            if proposed.head != GENESIS_HASH or proposed.records or proposed.receipts:
+                raise AuditWriteError("DB_FINANCIAL_GENESIS_REQUIRED")
+            if proposed.books[0].revision != 0:
+                raise AuditWriteError("DB_FINANCIAL_GENESIS_REVISION_REQUIRED")
+            return None
+        if type(parent) is not str:
+            raise AuditWriteError("DB_FINANCIAL_PARENT_REQUIRED")
+        step = decode_step(body)
+        if step.parent != parent:
+            raise AuditWriteError("DB_FINANCIAL_STEP_PARENT_CHANGED")
+        return step
+
+    def publish(self, parent: str | None, body: bytes) -> PublicationRow:
+        """Append the genesis snapshot (``parent`` None) or ONE step on the head ``parent``."""
+        step = self._proposal(parent, body)
+
+        def write(writer: WriterConnection) -> PublicationRow:
             with writer.transaction():
-                current = self._read(writer)
-                if current is not None and current.snapshot == after:
-                    if before == after or current.previous_sha256 == (
-                        None if before is None else _digest(before)
-                    ):
-                        return current
-                    raise AuditWriteError("DB_FINANCIAL_REPLAY_PARENT_CHANGED")
-                if (current is None) != (before is None) or (
-                    current is not None and current.snapshot != before
-                ):
-                    raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
-                if current is None and writer.query(
-                    "SELECT risk_record_hash FROM audit_log "
-                    "WHERE risk_record_hash IS NOT NULL LIMIT 1"
-                ):
-                    raise AuditWriteError("DB_FINANCIAL_UNOWNED_HISTORY")
-                for record in new_records:
-                    append_pending(writer, self.owner, record)
-                keep_pending(
-                    writer,
-                    self.owner,
-                    proposed.books[0].ledger,
-                    None if prior is None else prior.books[0].ledger.revision,
-                )
-                sequence = 1 if current is None else current.sequence + 1
-                digest = _digest(after)
-                prior_digest = None if current is None else current.sha256
-                timestamp = now(self.owner.clock)
-                row = FinancialPublication(
-                    sequence, after, digest, prior_digest, proposed.head, 0, timestamp
-                )
-                audit = AuditLog(writer, self.owner.clock).append_pending(
-                    "RISK_FINANCIAL_PUBLICATION",
-                    _payload(row),
-                    AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
-                )
-                writer.execute(
-                    "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
-                    "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
-                    "VALUES(?,?,?,?,?,?,?,?)",
-                    (
-                        sequence,
-                        RiskBook.LIVE.value,
-                        after.decode("ascii"),
-                        digest,
-                        prior_digest,
-                        proposed.head,
-                        audit.sequence,
-                        timestamp,
-                    ),
-                )
-                return FinancialPublication(
-                    sequence, after, digest, prior_digest, proposed.head, audit.sequence, timestamp
-                )
+                return self._publish_pending(writer, parent, body, step).row
 
         return self.owner.call(write)
 
     def _publish_pending(
-        self, writer: WriterConnection, before: bytes | None, after: bytes
-    ) -> FinancialPublication:
-        """The original complete native publication body inside one caller transaction."""
-        proposed = decode_state(after)
-        prior = None if before is None else decode_state(before)
-        if prior is not None and proposed.records[: len(prior.records)] != prior.records:
-            raise AuditWriteError("DB_FINANCIAL_RECORD_PREFIX_CHANGED")
-        if prior is None and (
-            proposed.head != GENESIS_HASH or proposed.records or proposed.receipts
-        ):
-            raise AuditWriteError("DB_FINANCIAL_GENESIS_REQUIRED")
-        if prior is None and proposed.books[0].revision != 0:
-            raise AuditWriteError("DB_FINANCIAL_GENESIS_REVISION_REQUIRED")
-        if (
-            prior is not None
-            and before != after
-            and (proposed.books[0].revision != prior.books[0].revision + 1)
-        ):
-            raise AuditWriteError("DB_FINANCIAL_SUCCESSOR_REVISION_REQUIRED")
-        records = audit_records(proposed)
-        new_records = records if prior is None else records[len(prior.records) :]
-
-        current = self._read(writer)
-        if current is not None and current.snapshot == after:
-            if before == after or current.previous_sha256 == (
-                None if before is None else _digest(before)
-            ):
+        self,
+        writer: WriterConnection,
+        parent: str | None,
+        body: bytes,
+        step: FinancialStep | None,
+    ) -> _Verified:
+        """The complete native publication of one step inside one caller transaction."""
+        current = self._verified(writer)
+        if current is not None and current.row.body == body:
+            if current.row.previous_sha256 == parent:
                 return current
             raise AuditWriteError("DB_FINANCIAL_REPLAY_PARENT_CHANGED")
-        if (current is None) != (before is None) or (
-            current is not None and current.snapshot != before
+        if (current is None) != (parent is None) or (
+            current is not None and current.row.sha256 != parent
         ):
             raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
-        if current is None and writer.query(
-            "SELECT risk_record_hash FROM audit_log WHERE risk_record_hash IS NOT NULL LIMIT 1"
-        ):
-            raise AuditWriteError("DB_FINANCIAL_UNOWNED_HISTORY")
-        for record in new_records:
+        if current is None:
+            if writer.query(
+                "SELECT risk_record_hash FROM audit_log WHERE risk_record_hash IS NOT NULL LIMIT 1"
+            ):
+                raise AuditWriteError("DB_FINANCIAL_UNOWNED_HISTORY")
+            genesis = decode_state(body)
+            for record in audit_records(genesis):
+                append_pending(writer, self.owner, record)
+            keep_pending(writer, self.owner, genesis.books[0].ledger, None)
+            return self._append(writer, None, body, None)
+        if step is None:
+            raise AuditWriteError("DB_FINANCIAL_STEP_REQUIRED")
+        return self._write_step(writer, current, body, current.head.prepare(step))
+
+    def _write_step(
+        self, writer: WriterConnection, current: _Verified, body: bytes, prepared: PreparedStep
+    ) -> _Verified:
+        """The step's own records and H1 ledger through the original writers, then its row."""
+        for record in prepared.audit:
             append_pending(writer, self.owner, record)
-        keep_pending(
-            writer,
-            self.owner,
-            proposed.books[0].ledger,
-            None if prior is None else prior.books[0].ledger.revision,
-        )
-        sequence = 1 if current is None else current.sequence + 1
-        digest = _digest(after)
-        prior_digest = None if current is None else current.sha256
-        timestamp = now(self.owner.clock)
-        row = FinancialPublication(
-            sequence, after, digest, prior_digest, proposed.head, 0, timestamp
-        )
-        audit = AuditLog(writer, self.owner.clock).append_pending(
-            "RISK_FINANCIAL_PUBLICATION",
-            _payload(row),
-            AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
-        )
-        writer.execute(
-            "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
-            "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
-            "VALUES(?,?,?,?,?,?,?,?)",
-            (
-                sequence,
-                RiskBook.LIVE.value,
-                after.decode("ascii"),
-                digest,
-                prior_digest,
-                proposed.head,
-                audit.sequence,
-                timestamp,
-            ),
-        )
-        return FinancialPublication(
-            sequence, after, digest, prior_digest, proposed.head, audit.sequence, timestamp
-        )
+        if prepared.ledger is not current.head.ledger:
+            keep_pending(writer, self.owner, prepared.ledger, current.head.ledger.revision)
+        return self._append(writer, current, body, prepared)
 
     def _dispatch_checkpoint_pending(
-        self, writer: WriterConnection, previous: FinancialPublication, after: bytes
-    ) -> FinancialPublication:
-        """Close the actual TX1 ledger step, with its entire native history still pinned."""
+        self,
+        writer: WriterConnection,
+        previous: _Verified,
+        body: bytes | None,
+        step: FinancialStep | None,
+        prepared: PreparedStep | None,
+        base: StepBase,
+    ) -> _Verified:
+        """Close the actual TX1 ledger step on its exact verified parent.
+
+        ``prepared`` is the check of ``step`` (decoded from ``body``) that ``_entry_final`` made
+        against ``base``; it is reused only while the verified head is exactly that parent.
+        """
         current = self._history(writer)
-        if current != previous:
+        if current is None or current.row != previous.row:
             raise AuditWriteError("DB_FINANCIAL_TX1_PARENT_CHANGED")
-        prior = decode_state(previous.snapshot)
-        state = decode_state(after)
         if (
-            state.head != prior.head
-            or state.records != prior.records
-            or state.books[0].revision != previous.sequence
-            or prior.books[0].revision != previous.sequence - 1
+            body is None
+            or step is None
+            or prepared is None
+            or step.parent != current.row.sha256
+            or not _same_coordinates(current.head, base)
+            or not prepared.ledger_only
+            or prepared.revision != current.row.sequence
         ):
             raise AuditWriteError("DB_FINANCIAL_TX1_COORDINATE_CHANGED")
-        observed = last_snapshot(writer, RiskBook.LIVE)
-        if observed is None or observed.get("ledger") != ledger_data(state.books[0].ledger):
-            raise AuditWriteError("DB_FINANCIAL_TX1_LEDGER_CHANGED")
-        sequence = previous.sequence + 1
-        digest = _digest(after)
-        timestamp = now(self.owner.clock)
-        row = FinancialPublication(
-            sequence, after, digest, previous.sha256, state.head, 0, timestamp
-        )
-        audit = AuditLog(writer, self.owner.clock).append_pending(
-            "RISK_FINANCIAL_PUBLICATION",
-            _payload(row),
-            AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
-        )
-        writer.execute(
-            "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
-            "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) "
-            "VALUES(?,?,?,?,?,?,?,?)",
-            (
-                sequence,
-                RiskBook.LIVE.value,
-                after.decode("ascii"),
-                digest,
-                previous.sha256,
-                state.head,
-                audit.sequence,
-                timestamp,
-            ),
-        )
-        return FinancialPublication(
-            sequence, after, digest, previous.sha256, state.head, audit.sequence, timestamp
-        )
+        digest = _ledger_hash(prepared.ledger)
+        _observed_ledger(writer, prepared.ledger, digest, "DB_FINANCIAL_TX1_LEDGER_CHANGED")
+        result = self._append(writer, current, body, prepared)
+        result.head.ledger_hash = (prepared.ledger, digest)
+        return result
 
-    def _entry_data(
-        self,
+    @staticmethod
+    def _entry_receipt(
         intent: TradeIntent,
-        decision: bytes,
-        after: bytes,
+        decided: PreparedStep | None,
+        head: FinancialHead,
+    ) -> DecisionReceipt:
+        key = (intent.book, intent.intent_id)
+        receipt = dict(decided.receipts).get(key) if decided is not None else None
+        if receipt is None:
+            receipt = head.receipts.get(key)
+        if (
+            receipt is None
+            or type(receipt.request) is not EvaluationRequest
+            or receipt.request.intent != intent
+            or type(receipt.records[-1]) is not RiskCheckRecord
+        ):
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
+        return receipt
+
+    @staticmethod
+    def _entry_final(
+        receipt: DecisionReceipt,
+        proposed: StepBase,
+        dispatch: FinancialStep | None,
+        parent: str,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
-    ) -> tuple[NativeFinancialState, NativeFinancialState, DecisionReceipt]:
-        proposed = decode_state(decision)
-        final = decode_state(after)
-        if record is not None and type(record) is not DispatchRecord:
-            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECORD_REQUIRED")
-        intent = intent_copy(intent)
-        receipts = [
-            receipt
-            for _, receipt in proposed.receipts
-            if type(receipt.request) is EvaluationRequest and receipt.request.intent == intent
-        ]
-        if len(receipts) != 1 or type(receipts[0].records[-1]) is not RiskCheckRecord:
-            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECEIPT_REQUIRED")
-        receipt = receipts[0]
-        intent = receipt.request.intent
+    ) -> tuple[ReservationLedger, PreparedStep | None]:
+        """The ledger after the dispatch fact (the original H1 transition, step-checked) and
+        that check of the dispatch step against ``proposed`` (None: no dispatch step)."""
         approval = receipt.answer.approval
         if approval is None:
-            if record is not None or event is not None or after != decision:
+            if record is not None or event is not None or dispatch is not None:
                 raise AuditWriteError("DB_FINANCIAL_TX1_REFUSED_ENTRY")
-        else:
-            if (
-                record is None
-                or type(event) is not ReservationEvent
-                or event.kind is not ReservationEventKind.DISPATCH
-                or approval.reservation_id is None
-            ):
-                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REQUIRED")
-            step = mark_dispatched(proposed.books[0].ledger, approval.reservation_id, event)
-            if step.faults or not (step.changed or step.duplicate):
-                raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED")
-            expected = (
-                proposed
-                if step.duplicate
-                else replace(
-                    proposed,
-                    books=(
-                        replace(
-                            proposed.books[0],
-                            revision=proposed.books[0].revision + 1,
-                            ledger=step.ledger,
-                        ),
-                    ),
-                )
-            )
-            if final != expected:
+            return proposed.ledger, None
+        if (
+            record is None
+            or type(event) is not ReservationEvent
+            or event.kind is not ReservationEventKind.DISPATCH
+            or approval.reservation_id is None
+        ):
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REQUIRED")
+        step = mark_dispatched(proposed.ledger, approval.reservation_id, event)
+        if step.faults or not (step.changed or step.duplicate):
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_DISPATCH_REFUSED")
+        if step.duplicate:
+            if dispatch is not None:
                 raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
+            return proposed.ledger, None
+        if dispatch is None or dispatch.parent != parent:
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
+        final = prepare_step(proposed, dispatch)
+        if not final.ledger_only or final.ledger != step.ledger:
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
+        return final.ledger, final
 
-        return proposed, final, receipt
-
-    def publish_entry(  # noqa: C901 - fixed native transaction guards stay together
+    def publish_entry(  # noqa: C901, PLR0915 - fixed native transaction guards stay together
         self,
         original_writer: object,
-        before: bytes,
-        decision: bytes,
-        after: bytes,
+        parent: str,
+        decision: bytes | None,
+        dispatch: bytes | None,
         intent: TradeIntent,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
     ) -> None:
-        """Commit actual native decision, intent and TX1 in ONE FULL writer transaction."""
+        """Commit actual native decision, intent and TX1 in ONE FULL writer transaction.
+
+        ``decision`` is the decision step on ``parent`` (None: the decision was committed
+        before); ``dispatch`` is the dispatch step after it (None: nothing to dispatch).
+        """
         if type(original_writer) is not WriterThread or self.owner is not original_writer:
             raise AuditWriteError("DB_FINANCIAL_TX1_ORIGINAL_WRITER_CHANGED")
         self._verify_native_owner()
         bound = RiskPublicationRepository(original_writer)
-        proposed, final, receipt = self._entry_data(intent, decision, after, record, event)
-        intent = receipt.request.intent
-        approval = receipt.answer.approval
+        if record is not None and type(record) is not DispatchRecord:
+            raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_RECORD_REQUIRED")
+        if type(parent) is not str:
+            raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
+        intent = intent_copy(intent)
+        decision_step = None if decision is None else self._proposal(parent, decision)
+        dispatch_step = None if dispatch is None else decode_step(dispatch)
 
         def write(writer: WriterConnection) -> None:
             require_full(writer)
             with writer.transaction():
                 if self.owner is not original_writer:
                     raise AuditWriteError("DB_FINANCIAL_TX1_ORIGINAL_WRITER_CHANGED")
-                previous = bound._read(writer)
-                if previous is None or previous.snapshot != before:
+                previous = bound._verified(writer)
+                if previous is None or previous.row.sha256 != parent:
                     raise AuditWriteError("DB_FINANCIAL_CAS_LOST")
-                if decision != before:
-                    previous = bound._publish_pending(writer, before, decision)
+                head = previous.head
+                decided = None if decision_step is None else head.prepare(decision_step)
+                receipt = self._entry_receipt(intent, decided, head)
+                proposed = head.base() if decided is None else _successor_base(decided, head)
+                step_parent = parent if decision is None else _digest(decision)
+                final, dispatched = self._entry_final(
+                    receipt, proposed, dispatch_step, step_parent, record, event
+                )
+                approval = receipt.answer.approval
+                if decision is not None and decided is not None:
+                    previous = bound._write_step(writer, previous, decision, decided)
                 intents = IntentRepository(original_writer, timeout_ms=500)
                 if record is not None and writer.query(
                     "SELECT dk FROM dispatch WHERE dk=?", (key_text(record.key),)
                 ):
-                    if before != decision or after != decision or approval is None or event is None:
+                    if (
+                        decision is not None
+                        or dispatch is not None
+                        or approval is None
+                        or event is None
+                    ):
                         raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_CHANGED")
                     replay = intents.tx1_pending(
                         writer,
-                        intent=intent,
+                        intent=receipt.request.intent,
                         approval=approval,
                         verdict=receipt.answer.verdict,
                         dispatch=record,
-                        ledger=proposed.books[0].ledger,
+                        ledger=proposed.ledger,
                         event=event,
                     )
-                    if not replay.duplicate or replay.ledger != final.books[0].ledger:
+                    if not replay.duplicate or replay.ledger != final:
                         raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_LEDGER_CHANGED")
                     return
-                intents.receive_pending(writer, intent)
+                intents.receive_pending(writer, receipt.request.intent)
                 check = receipt.records[-1]
                 if type(check) is not RiskCheckRecord:
                     raise AuditWriteError("DB_FINANCIAL_TX1_RISK_CHECK_REQUIRED")
@@ -518,175 +650,116 @@ class RiskPublicationRepository:
                     raise AuditWriteError("DB_FINANCIAL_TX1_DISPATCH_DISAPPEARED")
                 committed = intents.tx1_pending(
                     writer,
-                    intent=intent,
+                    intent=receipt.request.intent,
                     approval=approval,
                     verdict=receipt.answer.verdict,
                     dispatch=record,
-                    ledger=proposed.books[0].ledger,
+                    ledger=proposed.ledger,
                     event=event,
                 )
-                if committed.duplicate or committed.ledger != final.books[0].ledger:
+                if committed.duplicate or committed.ledger != final:
                     raise AuditWriteError("DB_FINANCIAL_TX1_COMMITTED_LEDGER_CHANGED")
-                bound._dispatch_checkpoint_pending(writer, previous, after)
+                bound._dispatch_checkpoint_pending(
+                    writer, previous, dispatch, dispatch_step, dispatched, proposed
+                )
                 actual = bound._read(writer)
-                if actual is None or actual.snapshot != after:
+                if actual is None or dispatch is None or actual.sha256 != _digest(dispatch):
                     raise AuditWriteError("DB_FINANCIAL_TX1_FINAL_SNAPSHOT_CHANGED")
 
         original_writer.call(write)
 
+    def _lifecycle_pending(  # noqa: PLR0913 - the fixed native OMS facts
+        self,
+        writer: WriterConnection,
+        before: str,
+        candidates: tuple[bytes, ...],
+        events: tuple[ReservationEvent, ...],
+        *,
+        reservation_id: str,
+        ledgers: tuple[ReservationLedger, ReservationLedger],
+        fresh: ReservationEventKind,
+        prefix: str,
+    ) -> None:
+        """Close original OMS SQL effects with one pure H1 step per lifecycle fact."""
+        current = self._history(writer)
+        if current is None or current.row.sha256 != before:
+            raise AuditWriteError(prefix + "_PARENT_CHANGED")
+        prior = current.head.ledger
+        if prior != ledgers[0] or len(candidates) != len(events):
+            raise AuditWriteError(prefix + "_PREPARED_LEDGER_CHANGED")
+        for raw, event in zip(candidates, events, strict=True):
+            if event.kind is fresh is ReservationEventKind.FILL:
+                step = native_apply_fill(prior, reservation_id, event)
+            elif event.kind is fresh is ReservationEventKind.UNKNOWN:
+                step = native_mark_unknown(prior, reservation_id, event)
+            elif event.kind is ReservationEventKind.TERMINAL:
+                step = confirm_terminal(prior, reservation_id, event)
+            else:
+                raise AuditWriteError(prefix + "_LIFECYCLE_KIND_REFUSED")
+            if step.duplicate or step.faults or not step.changed:
+                raise AuditWriteError(prefix + "_LIFECYCLE_NOT_FRESH")
+            proposal = decode_step(raw)
+            if proposal.parent != current.row.sha256:
+                raise AuditWriteError(prefix + "_COMPLETE_SUCCESSOR_CHANGED")
+            prepared = current.head.prepare(proposal)
+            if (
+                not prepared.ledger_only
+                or prepared.ledger != step.ledger
+                or prepared.revision != current.row.sequence
+            ):
+                raise AuditWriteError(prefix + "_COMPLETE_SUCCESSOR_CHANGED")
+            current = self._append(writer, current, raw, prepared)
+            prior = prepared.ledger
+        if prior != ledgers[1]:
+            raise AuditWriteError(prefix + "_FINAL_LEDGER_CHANGED")
+        # The head's ledger equals ``ledgers[1]``; its digest is computed once and kept.
+        _observed_head(writer, current.head, prefix + "_FINAL_LEDGER_CHANGED")
+        actual = self._read(writer)
+        expected = _digest(candidates[-1]) if candidates else before
+        if actual is None or actual.sha256 != expected:
+            raise AuditWriteError(prefix + "_FINAL_CHECKPOINT_CHANGED")
+
     def complete_fill_pending(
         self,
         writer: WriterConnection,
-        before: bytes,
+        before: str,
         candidates: tuple[bytes, ...],
         data: FillPublicationData,
     ) -> None:
-        """Close original OMS SQL effects with the complete native financial checkpoint chain."""
+        """Close original OMS SQL effects with the native financial step chain."""
         require_full(writer)
         if type(data) is not FillPublicationData:
             raise AuditWriteError("DB_FINANCIAL_OMS_NATIVE_DATA_REQUIRED")
-        previous = self._history(writer)
-        if previous is None or previous.snapshot != before:
-            raise AuditWriteError("DB_FINANCIAL_OMS_PARENT_CHANGED")
-        prior = decode_state(before)
-        if prior.books[0].ledger != data.ledger_before or len(candidates) != len(data.events):
-            raise AuditWriteError("DB_FINANCIAL_OMS_PREPARED_LEDGER_CHANGED")
-        for raw, event in zip(candidates, data.events, strict=True):
-            state = decode_state(raw)
-            if event.kind is ReservationEventKind.FILL:
-                step = native_apply_fill(prior.books[0].ledger, data.reservation_id, event)
-            elif event.kind is ReservationEventKind.TERMINAL:
-                step = confirm_terminal(prior.books[0].ledger, data.reservation_id, event)
-            else:
-                raise AuditWriteError("DB_FINANCIAL_OMS_LIFECYCLE_KIND_REFUSED")
-            if step.duplicate or step.faults or not step.changed:
-                raise AuditWriteError("DB_FINANCIAL_OMS_LIFECYCLE_NOT_FRESH")
-            expected = replace(
-                prior,
-                books=(
-                    replace(
-                        prior.books[0], revision=prior.books[0].revision + 1, ledger=step.ledger
-                    ),
-                ),
-            )
-            if state != expected or state.books[0].revision != previous.sequence:
-                raise AuditWriteError("DB_FINANCIAL_OMS_COMPLETE_SUCCESSOR_CHANGED")
-            sequence = previous.sequence + 1
-            digest = _digest(raw)
-            timestamp = now(self.owner.clock)
-            row = FinancialPublication(
-                sequence, raw, digest, previous.sha256, state.head, 0, timestamp
-            )
-            audit = AuditLog(writer, self.owner.clock).append_pending(
-                "RISK_FINANCIAL_PUBLICATION",
-                _payload(row),
-                AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
-            )
-            writer.execute(
-                "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
-                "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) VALUES(?,?,?,?,?,?,?,?)",
-                (
-                    sequence,
-                    RiskBook.LIVE.value,
-                    raw.decode("ascii"),
-                    digest,
-                    previous.sha256,
-                    state.head,
-                    audit.sequence,
-                    timestamp,
-                ),
-            )
-            previous = FinancialPublication(
-                sequence, raw, digest, previous.sha256, state.head, audit.sequence, timestamp
-            )
-            prior = state
-        observed = last_snapshot(writer, RiskBook.LIVE)
-        if (
-            prior.books[0].ledger != data.ledger_after
-            or observed is None
-            or observed.get("ledger") != ledger_data(data.ledger_after)
-        ):
-            raise AuditWriteError("DB_FINANCIAL_OMS_FINAL_LEDGER_CHANGED")
-        actual = self._read(writer)
-        expected_snapshot = candidates[-1] if candidates else before
-        if actual is None or actual.snapshot != expected_snapshot:
-            raise AuditWriteError("DB_FINANCIAL_OMS_FINAL_CHECKPOINT_CHANGED")
+        self._lifecycle_pending(
+            writer,
+            before,
+            candidates,
+            data.events,
+            reservation_id=data.reservation_id,
+            ledgers=(data.ledger_before, data.ledger_after),
+            fresh=ReservationEventKind.FILL,
+            prefix="DB_FINANCIAL_OMS",
+        )
 
     def complete_order_outcome_pending(
         self,
         writer: WriterConnection,
-        before: bytes,
+        before: str,
         candidates: tuple[bytes, ...],
         data: OrderOutcomeData,
     ) -> None:
-        """Close original OMS SQL effects with the complete native financial checkpoint chain."""
+        """Close original OMS SQL effects with the native financial step chain."""
         require_full(writer)
         if type(data) is not OrderOutcomeData:
             raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_NATIVE_DATA_REQUIRED")
         events = () if data.lifecycle is None else (data.lifecycle,)
-        previous = self._history(writer)
-        if previous is None or previous.snapshot != before:
-            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_PARENT_CHANGED")
-        prior = decode_state(before)
-        if prior.books[0].ledger != data.ledger_before or len(candidates) != len(events):
-            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_PREPARED_LEDGER_CHANGED")
-        for raw, event in zip(candidates, events, strict=True):
-            state = decode_state(raw)
-            if event.kind is ReservationEventKind.UNKNOWN:
-                step = native_mark_unknown(prior.books[0].ledger, data.reservation_id, event)
-            elif event.kind is ReservationEventKind.TERMINAL:
-                step = confirm_terminal(prior.books[0].ledger, data.reservation_id, event)
-            else:
-                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_LIFECYCLE_KIND_REFUSED")
-            if step.duplicate or step.faults or not step.changed:
-                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_LIFECYCLE_NOT_FRESH")
-            expected = replace(
-                prior,
-                books=(
-                    replace(
-                        prior.books[0], revision=prior.books[0].revision + 1, ledger=step.ledger
-                    ),
-                ),
-            )
-            if state != expected or state.books[0].revision != previous.sequence:
-                raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_COMPLETE_SUCCESSOR_CHANGED")
-            sequence = previous.sequence + 1
-            digest = _digest(raw)
-            timestamp = now(self.owner.clock)
-            row = FinancialPublication(
-                sequence, raw, digest, previous.sha256, state.head, 0, timestamp
-            )
-            audit = AuditLog(writer, self.owner.clock).append_pending(
-                "RISK_FINANCIAL_PUBLICATION",
-                _payload(row),
-                AuditContext("SYSTEM", "risk.financial.publication", RiskBook.LIVE),
-            )
-            writer.execute(
-                "INSERT INTO risk_publication(seq,book,snapshot_json,snapshot_sha256,"
-                "previous_snapshot_sha256,risk_head,audit_seq,ts_utc_ns) VALUES(?,?,?,?,?,?,?,?)",
-                (
-                    sequence,
-                    RiskBook.LIVE.value,
-                    raw.decode("ascii"),
-                    digest,
-                    previous.sha256,
-                    state.head,
-                    audit.sequence,
-                    timestamp,
-                ),
-            )
-            previous = FinancialPublication(
-                sequence, raw, digest, previous.sha256, state.head, audit.sequence, timestamp
-            )
-            prior = state
-        observed = last_snapshot(writer, RiskBook.LIVE)
-        if (
-            prior.books[0].ledger != data.ledger_after
-            or observed is None
-            or observed.get("ledger") != ledger_data(data.ledger_after)
-        ):
-            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_FINAL_LEDGER_CHANGED")
-        actual = self._read(writer)
-        expected_snapshot = candidates[-1] if candidates else before
-        if actual is None or actual.snapshot != expected_snapshot:
-            raise AuditWriteError("DB_FINANCIAL_OMS_OUTCOME_FINAL_CHECKPOINT_CHANGED")
+        self._lifecycle_pending(
+            writer,
+            before,
+            candidates,
+            events,
+            reservation_id=data.reservation_id,
+            ledgers=(data.ledger_before, data.ledger_after),
+            fresh=ReservationEventKind.UNKNOWN,
+            prefix="DB_FINANCIAL_OMS_OUTCOME",
+        )

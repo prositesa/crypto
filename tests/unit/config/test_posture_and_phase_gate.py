@@ -1,11 +1,13 @@
 """Start posture (D-14, D-15) and the phase gate: AR-P-01 exit checks and the software live lock."""
 
 import itertools
+import re
 
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from tests.conftest import PROJECT_ROOT
 from tests.unit.config.support import valid_bootstrap
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
@@ -135,6 +137,141 @@ def test_phase_4_example_count_is_evidence_for_a_result_not_a_truthy_gate_value(
     )
     assert not verdict.passed
     assert verdict.failed == ("property_cases",)
+
+
+# --- Phase 5: AR-P-05 plus the Phase 5 plan's acceptance -------------------------------------
+PHASE_5_AR_NAMES = (
+    "duplicate_orders",
+    "unprotected_after_recovery",
+    "live_writes_enabled",
+    "required_sim_contracts",
+)
+PHASE_5_NAMES = (
+    *PHASE_5_AR_NAMES,
+    "categorical_gate_refusals",
+    "p_file_limits",
+    "router_arm64_green",
+    "container_checks_green",
+    "hardening_h1_pass",
+    "hardening_h2_pass",
+    "hardening_h3_pass",
+    "hardening_h4_pass",
+    "hardening_h5_pass",
+    "verifier_v_pass",
+    "user_acceptance_checks",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+AR_P_05_ROW = "| AR-P-05 |"
+
+
+def _ar_p_05_exit_cell() -> str:
+    text = (PROJECT_ROOT / "docs" / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    rows = [line for line in text.splitlines() if line.startswith(AR_P_05_ROW)]
+    assert len(rows) == 1
+    return rows[0].rstrip().rstrip("|").rsplit("|", 1)[1]
+
+
+def test_phase_5_registration_requires_evidence_and_does_not_record_acceptance() -> None:
+    assert exit_names(5) == PHASE_5_NAMES
+    absent = evaluate_phase_exit(5, {})
+    assert not absent.passed
+    assert absent.missing == PHASE_5_NAMES
+    assert evaluate_phase_exit(5, dict.fromkeys(PHASE_5_NAMES, True)).passed
+
+
+def test_phase_5_names_are_the_ar_p_05_exit_cell_in_order_then_the_plan_and_common_ones() -> None:
+    """AR-P-05 is the owner of the first four names; the plan's acceptance adds, never removes."""
+    cell = _ar_p_05_exit_cell()
+    assert tuple(re.findall(r"`([a-z_]+)` =", cell)) == PHASE_5_AR_NAMES
+    assert k.PHASE_5_AR_EXIT_NAMES == PHASE_5_AR_NAMES
+    assert exit_names(5)[: len(PHASE_5_AR_NAMES)] == PHASE_5_AR_NAMES
+    assert exit_names(5)[-len(k.COMMON_EXIT_NAMES) :] == k.COMMON_EXIT_NAMES
+    assert len(set(exit_names(5))) == len(exit_names(5))
+    assert [k.phase_exit_key_name(5, name) for name in exit_names(5)] == [
+        f"phase.05.exit.{name}" for name in PHASE_5_NAMES
+    ]
+
+
+@pytest.mark.parametrize("name", PHASE_5_NAMES)
+def test_no_phase_5_evidence_or_human_approval_can_be_omitted(name: str) -> None:
+    results = dict.fromkeys(PHASE_5_NAMES, True)
+    del results[name]
+    verdict = evaluate_phase_exit(5, results)
+    assert not verdict.passed
+    assert verdict.missing == (name,)
+
+
+@pytest.mark.parametrize("name", PHASE_5_NAMES)
+def test_a_false_phase_5_result_fails_the_gate(name: str) -> None:
+    verdict = evaluate_phase_exit(5, {**dict.fromkeys(PHASE_5_NAMES, True), name: False})
+    assert not verdict.passed
+    assert verdict.failed == (name,)
+
+
+def test_phase_5_measured_values_are_evidence_not_a_passed_result() -> None:
+    """Recording the measurement (0 duplicates, live writes false, a case count) instead of the
+    check's result fails closed: only the boolean true passes, and false never reads as "off"."""
+    measured: dict[str, object] = {
+        "duplicate_orders": 0,
+        "unprotected_after_recovery": 0,
+        "live_writes_enabled": False,
+        "required_sim_contracts": 87,
+        "categorical_gate_refusals": 0,
+    }
+    verdict = evaluate_phase_exit(5, {**dict.fromkeys(PHASE_5_NAMES, True), **measured})
+    assert not verdict.passed
+    assert verdict.failed == tuple(name for name in PHASE_5_NAMES if name in measured)
+
+
+def test_registering_phase_5_does_not_open_the_live_lock() -> None:
+    """Phase 5 exit names are names only: passed rows for 1..5 are far from the lock (AR-D-04)."""
+    assert not live_lock_open({1, 2, 3, 4, 5}, k.LIVE_LOCK_PHASE)
+    assert k.REQUIRED_EXIT_RESULT is True
+
+
+PHASE_5_REPORT = PROJECT_ROOT / "docs" / "evidence" / "phase-5" / "report.md"
+EXIT_ROW = re.compile(r"\| `([a-z0-9_]+)` \|([^|]+)\|([^|]+)\|([^|]+)\|")
+# P5 PLAN AMENDMENT 5 widens H1-H5 and V to the safe-box write path. A report row citing plan
+# section 10 alone would let a verifier close the check without that scope.
+AMENDMENT_5_SCOPE = {
+    "hardening_h1_pass": ("gate.write", "GUARD.RATE retry racing the original"),
+    "hardening_h2_pass": ("CP-SBX", "CP-PWR", "write.status UNKNOWN across a boot-id change"),
+    "hardening_h3_pass": ("gate adversary", "peer spoofing"),
+    "hardening_h4_pass": ("sbox view differences", "GUARD_BACKSTOP"),
+    "hardening_h5_pass": ("gate mutation",),
+    "verifier_v_pass": (
+        "no signer, no vault and no listenKey in any core module",
+        "core sends no signed or non-GET request to an exchange host",
+    ),
+}
+
+
+def _report_exit_rows() -> dict[str, tuple[str, str]]:
+    """The report's section 1 table: name -> ("Passes when", "Source")."""
+    text = PHASE_5_REPORT.read_text(encoding="utf-8")
+    section = text.split("## 1. Exit checks", 1)[1].split("\n## 2.", 1)[0]
+    rows: dict[str, tuple[str, str]] = {}
+    for line in section.splitlines():
+        match = EXIT_ROW.fullmatch(line)
+        if match is not None:
+            assert match[1] not in rows
+            rows[match[1]] = (match[2].strip(), match[3].strip())
+    return rows
+
+
+def test_the_phase_5_report_lists_every_exit_name_in_registry_order() -> None:
+    assert tuple(_report_exit_rows()) == exit_names(5) == PHASE_5_NAMES
+
+
+@pytest.mark.parametrize("name", sorted(AMENDMENT_5_SCOPE))
+def test_the_report_carries_amendment_5_scope_for_hardening_and_the_verifier(name: str) -> None:
+    passes_when, source = _report_exit_rows()[name]
+    assert "plan section 10" in source
+    assert "AMENDMENT 5" in source
+    for item in AMENDMENT_5_SCOPE[name]:
+        assert item in passes_when
 
 
 @pytest.mark.parametrize("name", sorted(PHASE_1_RESULTS))

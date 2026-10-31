@@ -28,12 +28,13 @@ from trader.adapters.base import (
     READ_METHODS,
     ExchangeAdapter,
     ReadOnlyAdapterView,
+    face_context,
     prove_read_only,
     public_surface,
     write_names,
 )
 from trader.adapters.base.transport import HttpMethod
-from trader.adapters.binance import BinanceAdapter
+from trader.adapters.binance import BinanceAdapter, trade_face
 from trader.adapters.binance.budget import Lane
 from trader.adapters.binance.endpoints import READ_ENDPOINTS, HostKind
 from trader.adapters.binance.market_endpoints import MARKET_ENDPOINTS
@@ -80,6 +81,10 @@ MARKET_PATHS = frozenset(
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",  # TradFi sessions
+        # .cache/p5-design/PLAN.md E15 and "Allowed edits to Phase 1-4 files": the ONE additive
+        # public read fetch_mark_price_klines (GET /fapi/v1/markPriceKlines and the dapi twin)
+        "/fapi/v1/markPriceKlines",
+        "/dapi/v1/markPriceKlines",
     }
 )
 ALLOWED_PATHS = PHASE_2_PATHS | MARKET_PATHS
@@ -225,8 +230,9 @@ E8_ALLOWED_FINDINGS = MappingProxyType(
                 for finding in (f"method {method}", f"path {path}")
             )
         ),
-        # PLAN E8: the face's own client ids and newOrderRespType RESULT for MARKET/IOC/FOK.
-        "trade_face.py": ("text newClientOrderId", "text newOrderRespType"),
+        # PLAN E8 / E11 M1: the request parameters (client ids, newOrderRespType) are built
+        # by the shared builder trader_domain.binance_write (PR #52); the face names none.
+        "trade_face.py": (),
     }
 )
 
@@ -345,6 +351,8 @@ def test_the_market_table_is_exactly_the_documented_market_list() -> None:
         "/dapi/v1/premiumIndex",
         "/dapi/v1/fundingRate",
         "/fapi/v1/tradingSchedule",
+        "/fapi/v1/markPriceKlines",  # P5 PLAN E15: the one additive read
+        "/dapi/v1/markPriceKlines",
     }
 
 
@@ -492,11 +500,14 @@ E8_WRITE_CLASSES = MappingProxyType(
                 "set_margin_type",
             }
         ),
-        # AMENDMENT 5 E8 and the E7/SI5 ABI v1: the one RPC the face calls is gate.write.
-        "trader.adapters.binance.trade_face.GateWriter": frozenset({"write"}),
     }
 )
 """The only I/O classes of the package with a write name; each surface is exact, not a subset."""
+
+GATE_WRITER_SURFACE = frozenset({"write"})
+"""AMENDMENT 5 E8 and the E7/SI5 ABI v1: the one RPC the face calls is gate.write. MV17/MV18
+moved GateWriter to the shared face records (trader.adapters.base.face_context), outside this
+package's walk; its surface stays pinned exactly below."""
 
 
 def test_no_class_that_does_io_has_a_write_name() -> None:
@@ -522,6 +533,14 @@ def test_no_class_that_does_io_has_a_write_name() -> None:
                 checked.append(cls.__qualname__)
     assert {"BinanceAdapter", "BinanceMarketClient", "ReadClient", "_TimeProbe"} <= set(checked)
     assert sorted(exact) == sorted(E8_WRITE_CLASSES)
+
+
+def test_the_gate_writer_the_face_calls_has_exactly_the_one_write_rpc() -> None:
+    """The Binance face's GateWriter is the shared face-records class, whose surface is exact."""
+    assert vars(trade_face)["GateWriter"] is face_context.GateWriter
+    assert face_context.GateWriter.__module__ == "trader.adapters.base.face_context"
+    assert set(public_surface(face_context.GateWriter)) == GATE_WRITER_SURFACE
+    assert inspect.iscoroutinefunction(face_context.GateWriter.write)
 
 
 # --- imports and output: the package can neither reach a secret nor print one -------------------
@@ -557,14 +576,19 @@ def imported_roots(source: str) -> set[str]:
     return roots
 
 
+DIGEST_GRANT_FILES = frozenset({"client.py", "user_stream.py"})
+"""client.py hashes an already-bounded response body; user_stream.py (P5 E9) hashes each relayed
+frame for its overlap dedupe. Both take exactly ``from hashlib import sha256``."""
+
+
 def allowed_import_roots_for_source(path: Path, source: str) -> frozenset[str]:
-    """One explicit client import for hashing an already-bounded response body.
+    """One explicit digest import (``DIGEST_GRANT_FILES``) for hashing bounded text.
 
     The original global list stays unchanged. No other path or hashlib import
     form receives this source-specific grant; unrelated forbidden roots remain
     forbidden even next to the permitted digest import.
     """
-    if path != PACKAGE_DIRECTORY / "client.py":
+    if path not in {PACKAGE_DIRECTORY / name for name in DIGEST_GRANT_FILES}:
         return ALLOWED_IMPORT_ROOTS
     hash_imports = [
         node
@@ -591,11 +615,11 @@ E8_FACE_PATH = PACKAGE_DIRECTORY / "trade_face.py"
 E8_FACE_IMPORT_USES = frozenset(
     {
         ("asyncio", "timeout"),  # the deadline of the face's pre-RPC preparation, no connection
-        ("fractions", "Fraction"),  # the integer test of a COIN-M contract quantity
-        ("hashlib", "sha256"),  # the digest binding the wire to its durable row; not a signature
+        # fractions and hashlib left the face with PR #52: the quantity test and the wire
+        # digest live in the shared builder trader_domain.binance_write.
     }
 )
-"""The one name the E8 trade face (PLAN task E8) takes from each root beyond the global list."""
+"""The one name the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
 E8_FACE_EXTRA_ROOTS = frozenset(root for root, _ in E8_FACE_IMPORT_USES)
 
 
@@ -758,7 +782,7 @@ def test_the_actual_client_uses_the_one_exact_digest_grant_and_no_other_root() -
 # --- the E8 face grant is exact: three names, one file, nothing hidden beside it -----------------
 
 
-def test_the_actual_face_takes_exactly_the_three_named_names_and_gets_the_grant() -> None:
+def test_the_actual_face_takes_exactly_its_named_names_and_gets_the_grant() -> None:
     source = E8_FACE_PATH.read_text(encoding="utf-8")
     assert not E8_FACE_EXTRA_ROOTS & ALLOWED_IMPORT_ROOTS
     assert imported_roots(source) - ALLOWED_IMPORT_ROOTS == E8_FACE_EXTRA_ROOTS
@@ -773,10 +797,6 @@ def test_the_actual_face_takes_exactly_the_three_named_names_and_gets_the_grant(
     [
         "import asyncio\nasyncio.timeout(1)",
         "from asyncio import timeout",
-        "import hashlib\nhashlib.sha256(b'')",
-        "from hashlib import sha256",
-        "from fractions import Fraction",
-        "import asyncio\nimport hashlib\nfrom fractions import Fraction\nasyncio.timeout(1)",
     ],
 )
 def test_the_named_names_receive_the_face_grant(snippet: str) -> None:
@@ -797,18 +817,32 @@ def test_the_named_names_receive_the_face_grant(snippet: str) -> None:
         "import asyncio.streams",
         "from asyncio.streams import open_connection",
         "import asyncio\nloop = asyncio",
-        "import hashlib\nhashlib.md5(b'')",
-        "import hashlib\nhashlib.new('sha256')",
-        "from hashlib import sha256 as digest",
-        "from hashlib import pbkdf2_hmac",
-        "from fractions import Fraction as F",
-        "import fractions\nfractions.gcd",
         "import asyncio\nasyncio.timeout(1)\nasyncio.open_connection('h', 1)",
     ],
 )
 def test_any_other_name_or_form_withdraws_the_face_grant(snippet: str) -> None:
     allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
     assert allowed == ALLOWED_IMPORT_ROOTS
+    assert not imported_roots(snippet) <= allowed
+
+
+@pytest.mark.parametrize(
+    "snippet",
+    [
+        "import hashlib\nhashlib.sha256(b'')",
+        "from hashlib import sha256",
+        "from fractions import Fraction",
+        "import asyncio\nimport hashlib\nfrom fractions import Fraction\nasyncio.timeout(1)",
+        "import hashlib\nhashlib.md5(b'')",
+        "from hashlib import pbkdf2_hmac",
+        "import fractions\nfractions.gcd",
+    ],
+)
+def test_the_face_has_no_digest_or_fraction_grant_any_more(snippet: str) -> None:
+    # PR #52: the wire digest and the COIN-M quantity test moved to trader_domain.binance_write,
+    # so hashlib and fractions are outside the face's allowed roots in every form.
+    allowed = allowed_import_roots_for_file(E8_FACE_PATH, snippet)
+    assert not {"hashlib", "fractions"} & allowed
     assert not imported_roots(snippet) <= allowed
 
 

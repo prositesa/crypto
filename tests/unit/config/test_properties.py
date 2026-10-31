@@ -19,7 +19,10 @@ from hypothesis import strategies as st
 from tests.unit.config.support import bootstrap_text, raw_row, row, valid_bootstrap
 from tests.unit.config.test_kraken_keys import KR1_DEFAULTS
 from tests.unit.config.test_map_keys import MAP_DEFAULTS
+from tests.unit.config.test_protection_keys import DEFAULTS as PHASE_5_PROTECTION_DEFAULTS
+from tests.unit.config.test_recon_keys import EXPECTED as RECON_DEFAULTS
 from tests.unit.config.test_risk_keys import AGGREGATE_DEFAULTS, PHASE_4_DEFAULTS
+from tests.unit.config.test_tool_keys import DEFAULTS as PHASE_5_TOOL_DEFAULTS
 from trader.config import ConfigError, IssueKind, build_settings, default_registry, parse_bootstrap
 from trader.config import keys as k
 from trader.config.keys import decimal_key
@@ -149,6 +152,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "exec.ejournal.prealloc_mb",  # P5 E5: EXECUTION EX-15 (megabytes)
     "exec.ejournal.spare_files",  # P5 E5: EXECUTION EX-15 (a count)
     "exec.ejournal.retain_days",  # P5 E5: EXECUTION EX-18 (days)
+    "stream.user.keepalive_s",  # P5 E9, L-G (seconds)
+    "stream.user.silence_s",  # P5 E9, L-F (seconds)
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",
@@ -206,6 +211,9 @@ EXPECTED_TYPES: Final[Mapping[str, type]] = MappingProxyType(
         **{name: type(value) for name, value in MAP_DEFAULTS.items()},  # task MV2
         **{name: type(value) for name, value in AGGREGATE_DEFAULTS.items()},  # task MV14
         **{name: type(value) for name, value in KR1_DEFAULTS.items()},  # task KR1
+        **{name: type(value) for name, value in PHASE_5_PROTECTION_DEFAULTS.items()},  # P5 E12
+        **{name: type(value) for name, value in PHASE_5_TOOL_DEFAULTS.items()},  # P5 E14
+        **{name: type(value) for name, value in RECON_DEFAULTS.items()},  # P5 E13
     }
 )
 

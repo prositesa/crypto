@@ -385,6 +385,26 @@ class DbJournal:
         action = "DISPATCH_NOT_SENT" if state == "NOT_SENT" else "DISPATCH_OUTCOME"
         self._replace_pending(writer, row, old, action, announce=False)
 
+    def never_sent(self, key: DispatchKey) -> None:
+        """O2 of a system row (P5 E12 SystemLedger): settle a CREATED dispatch row NOT_SENT.
+
+        Only a row that never committed TX2 (no byte of it can have left) may be settled; a
+        SENT row is refused (DB_DISPATCH_CLOSE_FROM_STATE_REFUSED) and an already NOT_SENT row
+        is kept as first written. A LIVE placement's order row is not touched here: the OMS
+        outcome path settles orders. No send authority or exchange fact is created.
+        """
+        key_text(key)
+        checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+
+        def apply(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                self.close_pending(
+                    writer, checked, state="NOT_SENT", outcome_class="NOT_SENT", exchange_id=None
+                )
+
+        self._io(apply)
+
     def mark_sent(self, key: DispatchKey) -> None:
         # Validate before submitting even when the writer queue is delayed.
         key_text(key)
@@ -442,6 +462,33 @@ class DbJournal:
         def read(writer: WriterConnection) -> bool:
             row = load_row(writer, DispatchRow, (text,), self.clock)
             return row is not None and row.state != "CREATED"
+
+        return self._io(read)
+
+    def dispatch_state(self, key: DispatchKey) -> str | None:
+        """The committed dispatch row state of one key, or None when TX1 never committed it.
+
+        DATA for an idempotent caller only: an existing row of any state is never a reason
+        to build, store or hand a second request for the same key.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> str | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else row.state
+
+        return self._io(read)
+
+    def record(self, key: DispatchKey) -> DispatchRecord | None:
+        """The committed original DispatchRecord of one key, or None when TX1 never stored it.
+
+        DATA for the ExecEngine's restart scan only; never a right to build or send again.
+        """
+        text = key_text(key)
+
+        def read(writer: WriterConnection) -> DispatchRecord | None:
+            row = load_row(writer, DispatchRow, (text,), self.clock)
+            return None if row is None else _record(row)
 
         return self._io(read)
 

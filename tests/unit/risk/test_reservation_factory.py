@@ -39,7 +39,7 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
-from trader_domain.risk_inputs import BracketBasis, CanarySource, GuardLeverageBound
+from trader_domain.risk_inputs import BracketBasis, CanarySource, GuardLeverageBound, PoolBalance
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_money import MONEY_QUANTUM, cost_to_open
 from trader_domain.risk_ports import GateAnswer
@@ -209,10 +209,12 @@ def _bundle(case: FamilyCase) -> tuple[DecisionContextV2, GateAnswer]:
     answer = evaluate(*case)
     if answer.approval is not None:
         assert verify_approval(*case, answer)
+    legacy_guard = case[5].guard
+    assert legacy_guard is None or isinstance(legacy_guard, GuardFacts)
     context = DecisionContextV2.capture(
         *case,
         original_ceiling=case[5].ceiling,
-        original_guard=case[5].guard,
+        original_guard=legacy_guard,
         expected_answer=answer,
         release_sha256=_RELEASE,
         record_prev_hash=GENESIS_HASH,
@@ -324,7 +326,9 @@ def test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size(
     family = next(row for row in case[2].families if row.family is ContractFamily.CRYPTO_PERPETUAL)
     assert answer.approval.target_leverage == family.max_leverage == 5
     assert case[1].fees[0].taker_rate == 0
-    equity = Fraction(case[1].accounts[0].pools[0].wallet_balance)
+    legacy_pool = case[1].accounts[0].pools[0]
+    assert isinstance(legacy_pool, PoolBalance)
+    equity = Fraction(legacy_pool.wallet_balance)
     stress_budget = equity * Fraction(case[2].max_position_stress_fraction)
     move = Fraction(case[4].stress_moves[("BTC", PositionDirection.LONG)])
     # ISOLATED stress is min(N*move,N/L), with this genuine fixture's zero closing fee.

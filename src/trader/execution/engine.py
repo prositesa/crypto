@@ -58,12 +58,13 @@ from trader.execution.intake import (
     ownership_refusal,
 )
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.execution.system import SystemLedger, SystemReport, SystemStatus, SystemWrite
 from trader_domain.binance_write import WriteBuildError, build_write_request, frame_sha256
 from trader_domain.clock import NS_PER_MS, Clock
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import (
     EvidenceSource,
     LocalAction,
@@ -74,12 +75,20 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import PlanFacts, Refusal, plan_dispatch
-from trader_domain.guard_wire import GateOrigin, encode
+from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, encode
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, TradeIntent
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+from trader_domain.venue_models import (
+    AlgoRequest,
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    SettingRequest,
+    VenueOrder,
+    VenueResult,
+)
 from trader_domain.venue_ports import VenueWrites
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import InstrumentKey
@@ -238,6 +247,94 @@ class OutcomePublisher(Protocol):
     ) -> OrderOutcomeTransition: ...
 
 
+_SYSTEM_PURPOSES: Final = frozenset(
+    {
+        DispatchPurpose.PROTECT_STOP,
+        DispatchPurpose.PROTECT_TP,
+        DispatchPurpose.PROTECT_TRAIL,
+        DispatchPurpose.CANCEL_ENTRY,
+        DispatchPurpose.CLEANUP,
+        DispatchPurpose.SETTING_MARGIN,
+        DispatchPurpose.SETTING_LEVERAGE,
+        DispatchPurpose.EMERGENCY,
+        DispatchPurpose.OUTAGE_CLOSE,
+        DispatchPurpose.KILL_FLATTEN,
+        DispatchPurpose.LIQ_REDUCE,
+    }
+)
+_SETTING_PURPOSES: Final = {
+    WriteOperation.LEVERAGE: DispatchPurpose.SETTING_LEVERAGE,
+    WriteOperation.MARGIN_TYPE: DispatchPurpose.SETTING_MARGIN,
+}
+
+
+def _system_operation(request: SystemWrite) -> WriteOperation:
+    """The one native verb of a system write; an entry (PRIMARY) never takes this path."""
+    if type(request) is OrderRequest:
+        operation = WriteOperation.ORDER_NEW
+    elif type(request) is AlgoRequest:
+        operation = WriteOperation.ALGO_NEW
+    elif type(request) is CancelRequest:
+        operation = (
+            WriteOperation.ALGO_CANCEL
+            if request.store is OrderStore.ALGO
+            else WriteOperation.ORDER_CANCEL
+        )
+    elif type(request) is SettingRequest:
+        operation = (
+            WriteOperation.LEVERAGE if request.leverage is not None else WriteOperation.MARGIN_TYPE
+        )
+    else:
+        raise ExecEngineError("EXEC_SYSTEM_WRITE_REQUIRED")
+    purpose = request.dispatch_key.purpose
+    if purpose is DispatchPurpose.PRIMARY:
+        raise ExecEngineError("EXEC_SYSTEM_PRIMARY_REFUSED")
+    if purpose not in _SYSTEM_PURPOSES:
+        raise ExecEngineError("EXEC_SYSTEM_PURPOSE_REFUSED")
+    setting = _SETTING_PURPOSES.get(operation)
+    if (setting is not None) != (purpose in _SETTING_PURPOSES.values()) or (
+        setting is not None and purpose is not setting
+    ):
+        raise ExecEngineError("EXEC_SYSTEM_PURPOSE_REFUSED")
+    return operation
+
+
+def _system_envelope(
+    request: SystemWrite, envelope: GateEnvelope | None, origin: GateOrigin
+) -> None:
+    """A system placement only reduces; a setting declares SETTING; a cancel declares nothing."""
+    if type(origin) is not GateOrigin:
+        raise ExecEngineError("EXEC_SYSTEM_ORIGIN_REFUSED")
+    if isinstance(request, OrderRequest | AlgoRequest):
+        reducing = request.reduce_only or (
+            isinstance(request, AlgoRequest) and request.close_position
+        )
+        if (
+            not reducing
+            or envelope is None
+            or envelope != request.envelope
+            or envelope.effect is not GateEffect.RISK_REDUCING
+            or envelope.origin is not origin
+        ):
+            raise ExecEngineError("EXEC_SYSTEM_RISK_INCREASE_REFUSED")
+    elif isinstance(request, SettingRequest):
+        if envelope is None or envelope.effect is not GateEffect.SETTING:
+            raise ExecEngineError("EXEC_SYSTEM_SETTING_ENVELOPE_REFUSED")
+        if envelope.origin is not origin:
+            raise ExecEngineError("EXEC_SYSTEM_ORIGIN_REFUSED")
+    elif envelope is not None:
+        raise ExecEngineError("EXEC_SYSTEM_CANCEL_ENVELOPE_REFUSED")
+
+
+@dataclass(frozen=True, slots=True)
+class _SystemBinding:
+    family: ContractFamily
+    envelope: GateEnvelope | None
+    origin: GateOrigin
+    trade_id: str | None
+    safety_exit: bool
+
+
 @dataclass(frozen=True, slots=True)
 class _Stored:
     request: OrderRequest
@@ -265,6 +362,7 @@ class ExecEngine:
         intake: IntentIntake,
         timing: ExecTiming,
         boot_id: str,
+        system: SystemLedger | None = None,
     ) -> None:
         if (
             type(intake) is not IntentIntake
@@ -290,6 +388,7 @@ class ExecEngine:
         self._timing = timing
         self._bounds = acceptance_bounds(timing)
         self._boot_id = boot_id
+        self._system = system
         # This process instance has begun a submit: from then on a row may be in flight, so
         # resume() is refused. The kernel boot id cannot tell this (a supervisor restart of
         # core keeps it), so it never decides which rows resume may settle.
@@ -523,6 +622,206 @@ class ExecEngine:
                 elif state == "SENT":
                     reports.append(self._unknown(record))
         return tuple(reports)
+
+    async def resume_system(self) -> tuple[SystemReport, ...]:
+        """Restart scan of the system rows (P5 E12) earlier instances left, before this
+        instance's first write (refused EXEC_RESUME_AFTER_SUBMIT afterwards, as resume()).
+
+        A CREATED system row never committed TX2, so no byte of it can have left: the ledger
+        settles it never-sent and the Guard decides again (a stop is re-placed under a new
+        attempt). A SENT row is reported UNKNOWN_OUTCOME with its client id for the Guard's
+        query and for reconciliation; nothing is sent or resent here.
+        """
+        if self._submitted:
+            raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
+        if self._system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        reports: list[SystemReport] = []
+        for key in self._journal.load_keys():
+            if key.purpose not in _SYSTEM_PURPOSES:
+                continue
+            record = self._journal.record(key)
+            if type(record) is not DispatchRecord or record.key != key:
+                continue
+            lock = self._locks.setdefault(record.instrument, asyncio.Lock())
+            async with lock:
+                state = self._journal.dispatch_state(key)
+                if state == "CREATED":
+                    self._system.never_sent(key)
+                    reports.append(SystemReport(key, SystemStatus.NOT_SENT, record.client_id))
+                elif state == "SENT":
+                    reports.append(
+                        SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, record.client_id)
+                    )
+        return tuple(reports)
+
+    async def submit_system(
+        self,
+        request: SystemWrite,
+        *,
+        family: ContractFamily,
+        envelope: GateEnvelope | None,
+        origin: GateOrigin,
+        trade_id: str | None,
+        safety_exit: bool,
+        deadline_ns: int,
+    ) -> SystemReport:
+        """One protective, closing, cancel or setting write (P5 E12), never an entry.
+
+        The Guard and the settings writer build the native request; the engine stores it once
+        (TX1 through the SystemLedger, with the same canonical builder as an entry), claims TX2
+        and hands exactly one write to the venue under the per-instrument lock. A key that
+        already has a row is a DUPLICATE and nothing is sent again. No risk is evaluated here:
+        a system placement only reduces (reduce-only or whole-position), and a setting carries
+        its SETTING envelope. Nothing is retried; the caller's machine reads the result.
+        """
+        if self._system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        operation = _system_operation(request)
+        _system_envelope(request, envelope, origin)
+        if (type(family), type(safety_exit)) != (ContractFamily, bool) or not (
+            family.is_known and (trade_id is None or type(trade_id) is str)
+        ):
+            raise ExecEngineError("EXEC_SYSTEM_BINDING_REFUSED")
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        self._submitted = True
+        key = request.dispatch_key
+        lock = self._locks.setdefault(request.key, asyncio.Lock())
+        async with lock:
+            state = self._journal.dispatch_state(key)
+            if state is not None:
+                # The row's own state tells the caller whether its NEXT attempt may decide
+                # again (NOT_SENT) or the write may be in flight (CREATED, SENT, OUTCOME).
+                return SystemReport(
+                    key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state=state
+                )
+            uncertainty = self._uncertainty.uncertainty_ns()
+            if (
+                type(uncertainty) is not int
+                or uncertainty < 0
+                or uncertainty > self._bounds.clock_uncertainty_ns
+            ):
+                return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CLOCK_SKEW)
+            record = self._system_record(
+                operation,
+                request,
+                _SystemBinding(family, envelope, origin, trade_id, safety_exit),
+                deadline_ns,
+            )
+            if record is None:
+                return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CALC_FAILURE)
+            try:
+                self._system.reserve(record)
+            except JournalConflictError:
+                # The key or the placement id already has a row: nothing is sent again.
+                return SystemReport(
+                    key,
+                    SystemStatus.DUPLICATE,
+                    code=RiskCode.DUPLICATE_INTENT,
+                    row_state=self._journal.dispatch_state(key),
+                )
+            return await self._system_handoff(operation, request, record)
+
+    def _system_record(
+        self,
+        operation: WriteOperation,
+        request: SystemWrite,
+        binding: _SystemBinding,
+        deadline_ns: int,
+    ) -> DispatchRecord | None:
+        key = request.dispatch_key
+        envelope = binding.envelope
+        placement: OrderRequest | AlgoRequest | None = (
+            request if isinstance(request, OrderRequest | AlgoRequest) else None
+        )
+        if isinstance(request, OrderRequest | AlgoRequest | CancelRequest):
+            wire_client: str | None = request.client_id
+        else:
+            wire_client = request_id(key)
+        if wire_client is None:
+            return None
+        try:
+            wire = build_write_request(
+                operation,
+                request,
+                endpoint_id=self._row(operation, request.scope.segment).endpoint_id,
+                request_id=request_id(key),
+                client_id=wire_client,
+                envelope=envelope,
+            )
+        except WriteBuildError:
+            # A shape the gate refuses categorically is never stored or sent.
+            return None
+        digest = frame_sha256(wire)
+        kind: JournalOrderKind | None = None
+        if isinstance(placement, OrderRequest):
+            kind = JournalOrderKind.ORDER
+        elif isinstance(placement, AlgoRequest):
+            kind = JournalOrderKind.ALGO
+        return DispatchRecord(
+            key=key,
+            scope=request.scope,
+            instrument=request.key,
+            family=binding.family,
+            kind=kind,
+            client_id=None if placement is None else placement.client_id,
+            canonical_request=encode(wire),
+            request_hash=digest,
+            side=None if placement is None else placement.side,
+            quantity=None if placement is None else placement.quantity,
+            reduce_only=False if placement is None else placement.reduce_only,
+            origin=binding.origin,
+            trade_id=binding.trade_id,
+            safety_exit=binding.safety_exit,
+            journal_source="DB",
+            recv_window_ms=self._timing.recv_window_write_ms,
+            horizon_local_ns=stored_horizon_ns(deadline_ns, self._timing, self._bounds),
+            gate_request_sha256=digest,
+            tx2_boot_id=self._boot_id,
+            sign_ts_ms=None,
+        )
+
+    async def _system_handoff(
+        self, operation: WriteOperation, request: SystemWrite, record: DispatchRecord
+    ) -> SystemReport:
+        key = record.key
+        system = self._system
+        if system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        _, latest_sign = send_window(record, self._bounds)
+        try:
+            observation = await dispatch(
+                self._journal,
+                self._writes,
+                operation,
+                self._row(operation, record.scope.segment),
+                request,
+                record,
+                self._clock,
+                boot_id=self._boot_id,
+                deadline_ns=latest_sign,
+                bounds=self._bounds,
+            )
+        except DispatchBindingError:
+            if self._journal.dispatch_state(key) == "CREATED":
+                system.never_sent(key)
+                return SystemReport(key, SystemStatus.NOT_SENT, client_id=record.client_id)
+            return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
+        if observation.stage is DispatchStage.NOT_SENT:
+            system.never_sent(key)
+            return SystemReport(
+                key, SystemStatus.NOT_SENT, client_id=record.client_id, result=observation.result
+            )
+        if observation.stage is DispatchStage.ALREADY_HANDED:
+            return SystemReport(
+                key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state="SENT"
+            )
+        if observation.stage is DispatchStage.CLAIMED_NOT_SENT or observation.result is None:
+            return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
+        return SystemReport(
+            key, SystemStatus.RECORDED, client_id=record.client_id, result=observation.result
+        )
 
     def _unknown(self, record: DispatchRecord) -> ExecutionReport:
         return ExecutionReport(

@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_IR01_18_BOUNDED_FINDINGS_CLOSED_ROOT_CLOCK_ROOT_GATE_AND_FULL_PHASE6_OPEN_NO_MERGE",
-  "at_utc": "2026-10-31T01:55:56.637571+00:00",
+  "status": "SAME_BATCH_IR01_18_BOUNDED_CLOSED_CLOCK_VALID_UID_COLLISION_OPEN_ACTUAL69_RED_NO_PHASE_MERGE",
+  "at_utc": "2026-10-31T02:27:11.706332+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME continuing independent integrated Phase6 batch. Retained IR01-16 bounded closures preserved; IR18 source/a65 + one-Await fixture3c0 + x86/ARM14 closes that causal finding. IR17 Coordinator135/Kernel4953 source plus exact x86/ARM10 closes that causal finding. Original Root12/sourcePYC and Root2/missing-host-predicate strict qualification failures remain. CLOCK positive/lifecycle, production composition, P0/target/full authoritative gates/release/merge/deployment remain OPEN. No whole component or whole phase acceptance.",
@@ -1077,6 +1077,33 @@
         "sha256": "7b1ee61e4405320dab86e6794567f3ee45e6803f338c6c7ff31d3a59669e18bc"
       },
       "reason": "Exact narrow repair independent source CLOSED0; actual same causal2 and new negative debt/foreign-SID controls passed. Genuine delivery-order fixture repaired by one Await only, failed2 x86 PASS and source-bound native ARM14 PASS. No broken reset or bypass of final freshness."
+    },
+    {
+      "id": "CLOCK-PRIVATE-UID-COLLISION",
+      "formal_IR_number": "ROOT-assigned later; none invented by this reviewer",
+      "severity": "MAJOR",
+      "status": "OPEN_CONFIRMED_BY_SOURCE_AND_ACTUAL_NATIVE_CAUSAL_RED",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        2395,
+        2408,
+        2412,
+        2419,
+        2428
+      ],
+      "source_sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+      "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+      "finding": "Metadata dispatch uses payload.startswith(b\"M\") before exact4-byte CLI UID decoding. Native little-endian _UID_NOTICE.pack(1101) is4d040000 (M followed by04/00/00), so the existing valid Claude CLI UID1101 is misclassified as65-byte CLOCK metadata and refused before ACK. This blocks legitimate Claude launch/signin and can fail the daemon UID-control loop.",
+      "actual_causal_control": "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+      "actual_control_source_lines": [
+        1094,
+        1126
+      ],
+      "causal_facts": "Real fork/socket calls unchanged _announce_uid(child,1101,SystemClock()), parent production _record_worker_uid rejects clock metadata control. This is not an old fake UID/custody fixture or new Root authority claim.",
+      "expected_legacy_bytes_hex": "4d040000",
+      "minimal_fix": "Disambiguate exact closed packet shapes: metadata requires BOTH exact65-byte length and M prefix (with all existing nonce/rights/flags/phase checks). Exact4-byte permitted UID1101 must continue through unchanged UID table/ACK branch. Unknown lengths/prefixes/rights/truncation remain refused. No UID/table/public protocol widening.",
+      "required_qualification": "Preserve original actual UID failure and native69 RED. ROOT claim minimal production dispatch repair; run the failed genuine UID ACK control and relevant exact private metadata/legacy UID shape controls only after frozen source proof. A finite actual valid UID table regression is reasonable; new33 unrelated passes need no blanket replay if input proof holds.",
+      "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN."
     }
   ],
   "new_confirmed_source_findings": [
@@ -2819,6 +2846,12 @@
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\independent-source-test-review.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-r12-disabled-repair2-e27040ab.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-source7-9730ff53.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first-native69-diagnosis.json",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock69-uid-collision-676073d0.json",
       "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json"
     ],
     "public_primary_documentation_web_calls": 4
@@ -4049,6 +4082,34 @@
       "review": {
         "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\independent-source-test-review.json",
         "sha256": "d861a4cbcee220c7639a41af6cdcb46dec5118c0b3dfd295c36f8a1624f3ef31"
+      },
+      "merge_ready": false,
+      "whole_phase6": "OPEN"
+    },
+    {
+      "at_utc": "2026-10-31T02:21:07.234887+00:00",
+      "state": "CLOSED0_NARROW_SOURCE7_REVIEW_NATIVE_UNRUN_EXPLICIT_COMPOSITION_AND_ACCEPTANCE_DEBT_OPEN",
+      "prior_report": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-source7-9730ff53.json",
+        "sha256": "9730ff53187bc4624c36403ef671bdff5579c537bd8d3ff889ad3c746b0513b4"
+      },
+      "review": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
+        "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
+      },
+      "merge_ready": false,
+      "whole_phase6": "OPEN"
+    },
+    {
+      "at_utc": "2026-10-31T02:27:11.706332+00:00",
+      "state": "ACTUAL_FIRST_CLOCK69_RED_ONE_CONFIRMED_UID_SOURCE_FINDING_EIGHT_CHANGED_INPUT_DEBTS",
+      "prior_report": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock69-uid-collision-676073d0.json",
+        "sha256": "676073d0dfce9082df664f6c5fd55d42e758ebb24e8d5c708355d10e9cb925fa"
+      },
+      "diagnosis": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first-native69-diagnosis.json",
+        "sha256": "98687cda948ef63a042e4bdcb4a5355e3cd2ee2dd392ff3b4540e327206ce685"
       },
       "merge_ready": false,
       "whole_phase6": "OPEN"
@@ -7485,8 +7546,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-r12-disabled-repair2-e27040ab.json",
-    "sha256": "e27040ab552ae639c0c38b0db7218bb98f4ad8c77374fdf36550ae9ac7484b96"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock69-uid-collision-676073d0.json",
+    "sha256": "676073d0dfce9082df664f6c5fd55d42e758ebb24e8d5c708355d10e9cb925fa"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -7781,7 +7842,7 @@
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\independent-source-review.json",
     "sha256": "5b81ce5cd4045ae1b063c377c37fe7dde2e9f2dcf88f73a48a68404890fd43a5"
   },
-  "R12_current_component_status": "CLOSED0_NARROW_REPAIR2_SOURCE_AND_TEST_COVERAGE_NATIVE3_UNRUN_FLAGS_AND_COUPLED_ACCEPTANCE_OPEN",
+  "R12_current_component_status": "BOUNDED_REPAIR3_ACTUAL_PASS_PRIOR43_RETAINED_SOURCE_REVIEW_CLOSED0_COUPLED_SIZE_FINAL_REVIEW_ACCEPTANCE_OPEN",
   "R12_first_native_CURRENT_normative_diagnosis": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\explicit-disable-current-normative-diagnosis.json",
     "sha256": "3b19a5723a73b194a963da6b42c46b5de6300acbd5ed8ae4daf4972831c85afe"
@@ -7789,5 +7850,66 @@
   "R12_disabled_idempotence_repair2_review": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\independent-source-test-review.json",
     "sha256": "d861a4cbcee220c7639a41af6cdcb46dec5118c0b3dfd295c36f8a1624f3ef31"
+  },
+  "CLOCK_source7_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
+    "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
+  },
+  "CLOCK_current_source_status": "OPEN_CONFIRMED_VALID_UID_METADATA_DISPATCH_COLLISION_AND_NATIVE_COMPOSITION_DEBT",
+  "R12_repair3_native_and_second_review": {
+    "native": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-r12-core2\\P6-R12-REPAIR3-2e29-result.json",
+      "sha256": "081d30a91ff1b5c3aaade0a620faca9d3e54be56ab469bb7efc05d26abbb5e06"
+    },
+    "log_sha256": "eea138b23a4cc63e9f69247805a096fa20b1c8e1af1115aeab2777ed66d9867e",
+    "actual_outcomes": {
+      "passed": 3
+    },
+    "qualified_focused": true,
+    "source_head": "2e29bb65bc27783ffa7359595162a464e38c1fe0",
+    "file_count": 2023,
+    "archive_sha256": "6ce8c6f9fc16c9d56145405f4a5095423b3b0a11dfad93d5377beac077f0410c",
+    "native_log_ZIP_and3_critical_sourcepins_independently_verified": true,
+    "native_report_before_after_empty_and_same_image": true,
+    "ROOT_second_repair_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\core-only-source\\disabled-idempotence-repair\\ROOT-independent-repair-review.json",
+      "sha256": "50ea9135d702ae112b260dd19c6816774e7f242756f60e54030ee7e1401a4a30"
+    },
+    "second_independent_nonproduction_author_basis": "ROOT expressly confirms ownership/independence for repair only; reviewer read50ea receipt. This does not fill review requirements for the eventual broader coupled candidate.",
+    "prior43_qualification": "Retained by exact AST+changed-input proof; original43PASS1FAIL receipt remains RED. No fresh46 run/claim.",
+    "SIZE_TEST_WEAKENING_flags_waived": false,
+    "merge_ready": false,
+    "whole6": "OPEN"
+  },
+  "CLOCK_first_native69_diagnosis": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\first-native69-diagnosis.json",
+    "sha256": "98687cda948ef63a042e4bdcb4a5355e3cd2ee2dd392ff3b4540e327206ce685"
+  },
+  "CLOCK_current_source_finding": {
+    "id": "CLOCK-PRIVATE-UID-COLLISION",
+    "formal_IR_number": "ROOT-assigned later; none invented by this reviewer",
+    "severity": "MAJOR",
+    "status": "OPEN_CONFIRMED_BY_SOURCE_AND_ACTUAL_NATIVE_CAUSAL_RED",
+    "path": "deploy/router/brain_spawn_helper.py",
+    "lines": [
+      2395,
+      2408,
+      2412,
+      2419,
+      2428
+    ],
+    "source_sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "finding": "Metadata dispatch uses payload.startswith(b\"M\") before exact4-byte CLI UID decoding. Native little-endian _UID_NOTICE.pack(1101) is4d040000 (M followed by04/00/00), so the existing valid Claude CLI UID1101 is misclassified as65-byte CLOCK metadata and refused before ACK. This blocks legitimate Claude launch/signin and can fail the daemon UID-control loop.",
+    "actual_causal_control": "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "actual_control_source_lines": [
+      1094,
+      1126
+    ],
+    "causal_facts": "Real fork/socket calls unchanged _announce_uid(child,1101,SystemClock()), parent production _record_worker_uid rejects clock metadata control. This is not an old fake UID/custody fixture or new Root authority claim.",
+    "expected_legacy_bytes_hex": "4d040000",
+    "minimal_fix": "Disambiguate exact closed packet shapes: metadata requires BOTH exact65-byte length and M prefix (with all existing nonce/rights/flags/phase checks). Exact4-byte permitted UID1101 must continue through unchanged UID table/ACK branch. Unknown lengths/prefixes/rights/truncation remain refused. No UID/table/public protocol widening.",
+    "required_qualification": "Preserve original actual UID failure and native69 RED. ROOT claim minimal production dispatch repair; run the failed genuine UID ACK control and relevant exact private metadata/legacy UID shape controls only after frozen source proof. A finite actual valid UID table regression is reasonable; new33 unrelated passes need no blanket replay if input proof holds.",
+    "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN."
   }
 }

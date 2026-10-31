@@ -1,0 +1,15 @@
+{
+  "deploy/router/supervisor_image.py": {
+    "before": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+    "after": "405eacb67cee8602f0117f8e34329586a27b62394ca2625369c98ccc4cf7dc1f",
+    "only": "KERNEL_SHA actualfinalsource1de",
+    "whole_other_AST_held": true
+  },
+  "tests/unit/deploy/test_image_context.py": {
+    "before": "c3c29323e28c2a4f47bd6707ec1fd23a65d89557c93e606a87ff3ee5957b9c44",
+    "after": "5896f3f1e97b60bfcfff0c30f83d9b04111a9b90be3f8c43aa9bb1e07f2387f0",
+    "only": "actualHome323/Probef066 inputpin literals; priorchangedProbe literal context proof reused, no repeated old failure",
+    "whole_other_AST_assertions_payloads_held": true,
+    "context25_and_4wheels_held": true
+  }
+}

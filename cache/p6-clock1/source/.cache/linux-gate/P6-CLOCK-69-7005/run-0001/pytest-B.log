@@ -1,0 +1,305 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_brain_clock_observer.py::test_metadata_worker_death_keeps_slot_until_actual_operation_closes tests/unit/deploy/test_brain_clock_observer.py::test_stop_never_restarts_metadata_cleanup_budget_or_discards_unclosed_owner tests/unit/deploy/test_brain_clock_observer.py::test_metadata_result_cannot_precede_genuine_operation_terminal_state tests/unit/deploy/test_brain_clock_observer.py::test_metadata_phase_never_reinterprets_unapproved_cli_uid_notice tests/unit/deploy/test_brain_clock_observer.py::test_original_worker_deadline_refuses_before_metadata_control_bytes tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_credentials_are_measured_not_relabelled tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_refuses_and_closes_unexpected_received_rights tests/unit/deploy/test_brain_clock_observer.py::test_protected_budget_data_never_coerces_boolean_or_out_of_bound_wait tests/unit/deploy/test_brain_clock_observer.py::test_intentional_post_exit_zero_reap_is_accepted_without_alive_observer_race tests/unit/deploy/test_brain_clock_observer.py::test_no_root_stamp_after_deadline_or_changed_original_or_root_fences tests/unit/deploy/test_brain_clock_observer.py::test_original_peer_pre_mismatch_never_reads_root_monotonic tests/unit/deploy/test_brain_clock_observer.py::test_owned_close_fault_never_retries_a_retired_reused_foreign_fd tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_unbound_rollback_never_signals_inherited_parent_group tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_consumed_leader_retires_numeric_group_before_later_callback_failure tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_binds_only_actual_native_own_session tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_incomplete_native_census_is_never_an_empty_cleanup_proof tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_kernel_abort_does_not_restart_an_expired_application_stop_budget tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch tests/unit/deploy/test_brain_account_homes.py::test_clock_native_failure_closes_without_exit_or_cleanup_shaped_reply tests/unit/deploy/test_brain_account_homes.py::test_clock_rechecks_same_socket_peer_after_native_observation tests/unit/deploy/test_brain_account_homes.py::test_clock_extra_input_refuses_before_observer tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack tests/unit/deploy/test_brain_helper_barrier.py::test_complete_marker_without_eof_remains_pending tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation tests/unit/deploy/test_brain_helper_barrier.py::test_pending_timeout_keeps_ssh_independent tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout tests/unit/deploy/test_brain_helper_barrier.py::test_actual_exec_grants_only_fd4_and_never_fd3_or_other_parent_fds tests/unit/deploy/test_brain_helper_barrier.py::test_exec_error_readiness_pipe_is_eof_and_never_success tests/unit/deploy/test_brain_helper_barrier.py::test_real_fork_pidfd_failure_reaps_child_and_closes_private_pipe tests/unit/deploy/test_supervisor.py::test_stop_order_and_budgets_are_idempotent tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels
+......................................FF.....F..F....F.FFF.F.........    [100%]
+=================================== FAILURES ===================================
+______ test_worker_uid_is_acknowledged_before_a_root_worker_can_continue _______
+
+    def test_worker_uid_is_acknowledged_before_a_root_worker_can_continue() -> None:
+        read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+        parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        with parent, child:
+            pid = os.fork()
+            if pid == 0:
+                os.close(read_fd)
+                parent.close()
+                try:
+                    helper._announce_uid(child, 1101, SystemClock())
+                except helper.HelperError:
+                    os._exit(70)
+                os.write(write_fd, b"AFTER_ACK")
+                os.close(write_fd)
+                os._exit(0)
+            child.close()
+            os.close(write_fd)
+            reaped = False
+            try:
+                assert select.select([parent], [], [], 5)[0] == [parent]
+                assert select.select([read_fd], [], [], 0)[0] == []
+                worker = helper._WorkerLease(parent)
+>               helper._record_worker_uid(worker, acknowledge=True)
+
+tests/unit/deploy/test_brain_spawn_helper.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/brain_spawn_helper.py:2409: in _record_worker_uid
+    _record_metadata_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+worker = _WorkerLease(control=<socket.socket [closed] fd=-1, family=1, type=5, proto=0>, uid=None, phase=<_WorkerPhase.WAITING_...nce=None, wait_status=None, metadata_failed=False, metadata_sent=False, cleanup_timeout_ns=None, cleanup_started=False)
+packet = (b'M\x04\x00\x00', [], 1073741824), acknowledge = True, policy = None
+clock = None
+
+    def _record_metadata_request(
+        worker: _WorkerLease,
+        packet: tuple[bytes, list[tuple[int, int, bytes]], int],
+        *,
+        acknowledge: bool,
+        policy: RootPolicy | None,
+        clock: ClockPort | None,
+    ) -> None:
+        payload, ancillary, flags = packet
+        if (
+            len(payload) != _METADATA_NOTICE_BYTES
+            or ancillary
+            or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+            or not _CLOCK_NONCE.fullmatch(payload[1:].decode("ascii", errors="replace"))
+        ):
+>           raise HeldError("clock metadata control refused")
+E           deploy.router.brain_spawn_helper.HeldError: clock metadata control refused
+
+deploy/router/brain_spawn_helper.py:2359: HeldError
+_ test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7404b5f97e70>
+tmp_path = PosixPath('/scratch/basetemp/test_clock_metadata_never_ente0')
+
+    def test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch(
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+    ) -> None:
+        # Unit scheduling/authentication seam only, never native UID1120/kernel proof.
+        events: list[str] = []
+        monkeypatch.setattr(helper, "_root_main", lambda: None)
+        monkeypatch.setattr(helper, "_peer", lambda _connection: _UNIT_PEER)
+    
+        def forbidden(*_args: object, **_kwargs: object) -> object:
+            raise AssertionError("metadata attempted CLI side effect")
+    
+        for name in ("_announce_uid", "_sweep_orphans", "_stage", "_spawn", "_spawn_pty"):
+            monkeypatch.setattr(helper, name, forbidden)
+        left, right = socket.socketpair()
+        private, parent = socket.socketpair()
+        lease = helper._LeasedPolicy(
+            _ClockUnitPolicy(events), tmp_path, private, helper.MonotonicClock()
+        )
+        try:
+            payload = _clock_payload()
+            right.sendall(helper._LENGTH.pack(len(payload)) + payload)
+>           result = helper.serve_connection(
+                left,
+                policy=lease,
+                clock=helper.MonotonicClock(),
+                run_root=tmp_path / "never-created",
+                request_timeout_ms=1000,
+            )
+
+tests/unit/deploy/test_brain_account_homes.py:720: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/brain_spawn_helper.py:1990: in serve_connection
+    result = _serve_connection(
+deploy/router/brain_spawn_helper.py:1530: in _serve_connection
+    observation = _clock_operation(
+deploy/router/brain_spawn_helper.py:1485: in _clock_operation
+    policy.clock_observation(peer, nonce, deadline_ns=deadline_ns)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <deploy.router.brain_spawn_helper._LeasedPolicy object at 0x7404b7465a90>
+peer = (4321, 1120, 1120)
+nonce = 'ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff'
+deadline_ns = 4265343564265
+
+    def clock_observation(
+        self, peer: tuple[int, int, int], nonce: str, *, deadline_ns: int | None = None
+    ) -> ClockObservation:
+        if self.descriptor is not None or self.acknowledged_uid is not None:
+            raise HeldError("clock metadata cannot use a CLI lease")
+        if self.control is None:
+            # Existing direct Root DATA/test seam; actual workers always own control.
+            observe = getattr(self.policy, "clock_observation", None)
+            if not callable(observe):
+                raise HeldError("native IMAGE clock observation owner unavailable")
+            result = observe(peer, nonce)
+            if type(result) is not ClockObservation:
+                raise HeldError("native IMAGE clock observation unavailable")
+            return result
+        if self.clock is None or type(deadline_ns) is not int:
+            raise HeldError("clock metadata deadline unavailable")
+        control = self.control
+        remaining = deadline_ns - _now(self.clock)
+        if remaining <= 0 or not select.select([], [control], [], _seconds(remaining))[1]:
+            raise HeldError("clock metadata deadline")
+        data = b"M" + nonce.encode("ascii")
+        if len(data) != _METADATA_NOTICE_BYTES or control.send(data) != len(data):
+            raise HeldError("clock metadata control unavailable")
+        remaining = deadline_ns - _now(self.clock)
+        if remaining <= 0 or not select.select([control], [], [], _seconds(remaining))[0]:
+>           raise HeldError("clock metadata deadline")
+E           deploy.router.brain_spawn_helper.HeldError: clock metadata deadline
+
+deploy/router/brain_spawn_helper.py:2177: HeldError
+___ test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7404b5d8e740>
+
+    def test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        # DATA-only composition seam: no root UID/file/mount/native kernel approval.
+        observed: list[tuple[Path, object]] = []
+        probe = _ProbeData()
+        home_module = homes
+        monkeypatch.setattr(home_module, "require_root", lambda: None)
+        monkeypatch.setattr(policy, "_production_probe", lambda: probe)
+    
+        def inventory(
+            cls: type[policy.RootPolicy], release: Path, *, account_homes: object = None
+        ) -> policy.RootPolicy:
+            observed.append((release, account_homes))
+            result = object.__new__(cls)
+            result.account_homes = cast("homes.AccountHomes", account_homes)
+            return result
+    
+        monkeypatch.setattr(policy.RootPolicy, "from_paths", classmethod(inventory))
+        release = Path("/opt/brain-sb/actual_selected_slot")
+>       result = policy.RootPolicy.production_from_paths(release)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_brain_account_composition.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'deploy.router.brain_root_policy.RootPolicy'>
+trusted_release = PosixPath('/opt/brain-sb/actual_selected_slot')
+
+    @classmethod
+    def production_from_paths(cls, trusted_release: Path) -> RootPolicy:
+        """Actual helper composition; no caller-selectable probe, clock or HOME owner."""
+        try:
+            accounts.require_root()
+            owner = accounts.AccountHomes(_AccountMeasurements())
+            policy = cls.from_paths(trusted_release, account_homes=owner)
+            policy.clock_limits = _clock_budgets()
+        except (accounts.AccountError, OSError, RuntimeError, ImportError):
+>           raise helper.HeldError("production IMAGE account factory unavailable") from None
+E           deploy.router.brain_spawn_helper.HeldError: production IMAGE account factory unavailable
+
+deploy/router/brain_root_policy.py:1004: HeldError
+_____ test_supervisor_holds_consumers_until_owned_helper_generation_ready ______
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7de80>
+
+    def test_supervisor_holds_consumers_until_owned_helper_generation_ready(
+        barrier_owner: sup.Supervisor,
+    ) -> None:
+        owner = barrier_owner
+        child = _fixture_child(owner, "brain-helper")
+        assert child.pid_fd is not None
+        descriptor = _ready_descriptor(child)
+        assert descriptor is not None
+        assert os.get_blocking(descriptor) is False
+        assert os.get_inheritable(descriptor) is False
+        assert owner._helper_allows("sshd", 0)
+        assert not owner._helper_allows("attestd", 0)
+        assert not owner._helper_allows("runner@codex_cli", 0)
+>       _acknowledge(owner, child)
+
+tests/unit/deploy/test_brain_helper_barrier.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7de80>
+child = Child(pid=66, log_fd=16, ready_fd=None, pid_fd=None)
+
+    def _acknowledge(owner: sup.Supervisor, child: sup.Child) -> None:
+>       assert _ready_descriptor(child) is not None
+E       assert None is not None
+E        +  where None = _ready_descriptor(Child(pid=66, log_fd=16, ready_fd=None, pid_fd=None))
+
+tests/unit/deploy/test_brain_helper_barrier.py:399: AssertionError
+__________________ test_endpoint_mutation_revokes_actual_ack ___________________
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e120>
+
+    def test_endpoint_mutation_revokes_actual_ack(
+        barrier_owner: sup.Supervisor,
+    ) -> None:
+        owner = barrier_owner
+        child = _fixture_child(owner, "brain-helper")
+        _acknowledge(owner, child)
+>       assert owner._helper_allows("attestd", 0)
+E       AssertionError: assert False
+E        +  where False = _helper_allows('attestd', 0)
+E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e120>._helper_allows
+
+tests/unit/deploy/test_brain_helper_barrier.py:459: AssertionError
+___________________ test_socket_replacement_cannot_reuse_ack ___________________
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7dbe0>
+
+    def test_socket_replacement_cannot_reuse_ack(barrier_owner: sup.Supervisor) -> None:
+        owner = barrier_owner
+        child = _fixture_child(owner, "brain-helper")
+        _acknowledge(owner, child)
+>       assert owner._helper_allows("attestd", 0)
+E       AssertionError: assert False
+E        +  where False = _helper_allows('attestd', 0)
+E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x7404b5d7dbe0>._helper_allows
+
+tests/unit/deploy/test_brain_helper_barrier.py:485: AssertionError
+________________ test_old_child_ack_is_not_new_owned_generation ________________
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e270>
+
+    def test_old_child_ack_is_not_new_owned_generation(barrier_owner: sup.Supervisor) -> None:
+        owner = barrier_owner
+        old_child = _fixture_child(owner, "brain-helper")
+        _acknowledge(owner, old_child)
+>       assert owner._helper_allows("attestd", 0)
+E       AssertionError: assert False
+E        +  where False = _helper_allows('attestd', 0)
+E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e270>._helper_allows
+
+tests/unit/deploy/test_brain_helper_barrier.py:503: AssertionError
+_________ test_helper_death_reaps_old_consumers_before_new_generation __________
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e3c0>
+
+    def test_helper_death_reaps_old_consumers_before_new_generation(
+        barrier_owner: sup.Supervisor,
+    ) -> None:
+        owner = barrier_owner
+        helper_child = _fixture_child(owner, "brain-helper")
+        _acknowledge(owner, helper_child)
+>       assert owner._helper_allows("attestd", 0)
+E       AssertionError: assert False
+E        +  where False = _helper_allows('attestd', 0)
+E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x7404b5d7e3c0>._helper_allows
+
+tests/unit/deploy/test_brain_helper_barrier.py:530: AssertionError
+___ test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap ____
+
+barrier_owner = <deploy.router.supervisor.Supervisor object at 0x7404b5d7d940>
+
+    def test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap(
+        barrier_owner: sup.Supervisor,
+    ) -> None:
+        owner = barrier_owner
+        helper_child = _fixture_child(owner, "brain-helper")
+        _acknowledge(owner, helper_child)
+>       assert owner._helper_allows("attestd", 0)
+E       AssertionError: assert False
+E        +  where False = _helper_allows('attestd', 0)
+E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x7404b5d7d940>._helper_allows
+
+tests/unit/deploy/test_brain_helper_barrier.py:578: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue
+FAILED tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch
+FAILED tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation
+FAILED tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap
+9 failed, 60 passed in 2.81s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-31T02:17:32.762121+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89328, "steps": {"snapshot": {"exit": 0, "seconds": 19.4, "tail": "{\"files\": 2024, \"directories\": 175, \"skipped\": 0}", "files": 2024, "directories": 175, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 9, "passed": 60}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue", "kind": "failed", "fingerprint": "3a8cd529086023753aac2eb24d2e174acbb242cb110942c73681cc725630f055", "lines": ["E           deploy.router.brain_spawn_helper.HeldError: clock metadata control refused"]}, {"id": "tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch", "kind": "failed", "fingerprint": "bcc8809532cdf7a1a1c73f5ac84b3f9a507d23b145120f95ac648f3feb6e96a3", "lines": ["E           deploy.router.brain_spawn_helper.HeldError: clock metadata deadline"]}, {"id": "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily", "kind": "failed", "fingerprint": "c159814558a4ef7e163dd479826df529e76e1a20c7795298f347359eba8e88a8", "lines": ["E           deploy.router.brain_spawn_helper.HeldError: production IMAGE account factory unavailable"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready", "kind": "failed", "fingerprint": "de88988600efcdf48e3052638781748164e598b926489fbce890db29d8dc5173", "lines": ["E       assert None is not None", "E        +  where None = _ready_descriptor(Child(pid=N, log_fd=16, ready_fd=None, pid_fd=None))"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack", "kind": "failed", "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6", "lines": ["E       AssertionError: assert False", "E        +  where False = _helper_allows('attestd', 0)", "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack", "kind": "failed", "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6", "lines": ["E       AssertionError: assert False", "E        +  where False = _helper_allows('attestd', 0)", "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation", "kind": "failed", "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6", "lines": ["E       AssertionError: assert False", "E        +  where False = _helper_allows('attestd', 0)", "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation", "kind": "failed", "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6", "lines": ["E       AssertionError: assert False", "E        +  where False = _helper_allows('attestd', 0)", "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"]}, {"id": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap", "kind": "failed", "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6", "lines": ["E       AssertionError: assert False", "E        +  where False = _helper_allows('attestd', 0)", "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"]}], "skips": {}}}}}

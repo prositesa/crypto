@@ -1,0 +1,19 @@
+{
+  "claim_sha256": "fbdb55f51499d8afc7d9a125dae0273bfb92922023c69d81f70f342fbd247e59",
+  "preimages": {
+    "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "tests/unit/deploy/test_brain_clock_observer.py": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb"
+  },
+  "production_entire_module_AST_equal_after_restoring_one_conditional": true,
+  "conditional_before": "payload.startswith(b'M')",
+  "conditional_after": "len(payload) == _METADATA_NOTICE_BYTES and payload.startswith(b'M')",
+  "old_test_entire_module_AST_equal_after_removing_only_4_added_functions": true,
+  "old_assertions_payloads_parametrization_helpers_native_functions_held": true,
+  "added_functions": [
+    "_wait_notice_child",
+    "test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+    "test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+    "test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+  ],
+  "no_old_test_edit": true
+}

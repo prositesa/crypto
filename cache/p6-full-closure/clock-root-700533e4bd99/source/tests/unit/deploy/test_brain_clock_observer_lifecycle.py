@@ -1,0 +1,366 @@
+"""Synthetic scheduling tests and separately-authored native group witnesses.
+
+Ordinary tests do not prove Root/process/namespace authority. The closed native
+function must be invoked by ROOT in an owned throwaway Linux process; it is not
+collected as a passing ROOT_REQUIRED pytest case. No provider/credential IO.
+"""
+
+# ruff: noqa: INP001 -- Existing standalone deploy test namespace.
+from __future__ import annotations
+
+import json
+import os
+import select
+import signal
+import sys
+from contextlib import suppress
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from deploy.router import supervisor as kernel
+
+from trader_domain.clock import SystemClock
+
+
+def test_group_unbound_rollback_never_signals_inherited_parent_group(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Synthetic native-owned fork ID; no process is signalled by this unit test."""
+    signals: list[tuple[str, int, int]] = []
+    monkeypatch.setattr(os, "kill", lambda pid, number: signals.append(("pid", pid, number)))
+    monkeypatch.setattr(
+        kernel, "_signal_group", lambda pid, number: signals.append(("group", pid, number))
+    )
+    group = kernel._HelperGroup(pid=234)
+    kernel._rollback_spawn(234, group)
+    assert signals == [("pid", 234, signal.SIGKILL)]
+    assert not group.bound
+    assert not group.terminal
+    assert group.pid == 234  # Still owned/unreaped, never a guessed cleanup receipt.
+
+
+def test_consumed_leader_retires_numeric_group_before_later_callback_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    signalled: list[int] = []
+    monkeypatch.setattr(kernel, "_signal_group", lambda pid, _number: signalled.append(pid))
+    monkeypatch.setattr(os, "kill", lambda pid, _number: signalled.append(pid))
+    group = kernel._HelperGroup(pid=234, bound=True, terminal=True)
+    group.consumed(234)
+    group.kill()
+    assert signalled == []
+    assert group.pid is None
+    assert not group.bound
+    assert group.terminal
+
+
+def test_group_binds_only_actual_native_own_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    group = kernel._HelperGroup(pid=234, start=11)
+    monkeypatch.setattr(os, "getpid", lambda: 100)
+    monkeypatch.setattr(kernel, "_proc_group_record", lambda _pid: (100, 100, 100, 11))
+    with pytest.raises(kernel.SupervisorError, match="not ready"):
+        group.bind()
+    assert not group.bound
+    monkeypatch.setattr(kernel, "_proc_group_record", lambda _pid: (100, 234, 234, 11))
+    group.bind()
+    assert vars(group)["bound"] is True
+    assert group.start == 11
+
+
+@pytest.mark.parametrize("defect", ["wrong-parent", "duplicate", "malformed"])
+def test_incomplete_native_census_is_never_an_empty_cleanup_proof(
+    monkeypatch: pytest.MonkeyPatch, defect: str
+) -> None:
+    monkeypatch.setattr(os, "getpid", lambda: 100)
+    raw = {"wrong-parent": b"234 ", "duplicate": b"234 234 ", "malformed": b"234 unknown "}[defect]
+    monkeypatch.setattr(kernel, "_proc_group_read", lambda _pid, _name: raw)
+    own = (os.getppid(), os.getpgrp(), os.getsid(0), 10)
+    monkeypatch.setattr(
+        kernel, "_proc_group_record", lambda pid: own if pid == 100 else (99, 234, 234, 11)
+    )
+    with pytest.raises(kernel.SupervisorError):
+        kernel._native_children()
+
+
+def _synthetic_reaper(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[kernel.Supervisor, kernel._HelperGroup, list[int], dict[int, tuple[int, int, int, int]]]:
+    owner = object.__new__(kernel.Supervisor)
+    group = kernel._HelperGroup(pid=234, start=11, bound=True, terminal=True)
+    group.members[235] = (-1, (100, 234, 234, 12))
+    ordinary = kernel.Runtime(kernel.ServiceSpec("sshd", ("/usr/bin/true",), Path("/")))
+    ordinary.child = kernel.Child(236, -1)
+    owner.services = {"sshd": ordinary}
+    owner._installation_run = None
+    owner._helper_group = group
+    records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}
+    consumed: list[int] = []
+    monkeypatch.setattr(kernel, "_signal_group", lambda _pid, _number: None)
+    monkeypatch.setattr(os, "close", lambda _fd: None)
+    monkeypatch.setattr(kernel.Supervisor, "_invalidate_helper", lambda _self, _now: None)
+
+    def capture(_group: kernel._HelperGroup) -> dict[int, tuple[int, int, int, int]]:
+        return dict(records)
+
+    monkeypatch.setattr(kernel._HelperGroup, "capture", capture)
+
+    def waitid(kind: int, pid: int, _flags: int) -> SimpleNamespace | None:
+        assert kind != os.P_ALL  # Held anchor cannot spin/starve others via P_ALL.
+        assert pid != 234
+        return SimpleNamespace(si_pid=pid) if pid in records else None
+
+    monkeypatch.setattr(os, "waitid", waitid)
+
+    def consume(_self: kernel.Supervisor, pid: int, _now: int) -> None:
+        consumed.append(pid)
+        records.pop(pid)
+        group.consumed(pid)
+        if pid == 236:
+            ordinary.child = None
+
+    monkeypatch.setattr(kernel.Supervisor, "_consume_child", consume)
+    return owner, group, consumed, records
+
+
+def test_held_leader_is_last_and_unrelated_ready_exit_still_progresses(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner, group, consumed, _records = _synthetic_reaper(monkeypatch)
+    owner._reap_helper_group(100)
+    assert consumed == [235, 236, 234]
+    assert group.members == {}
+    assert owner._helper_group is None
+    assert owner.services["sshd"].child is None
+
+
+def test_denied_census_holds_admission_but_does_not_starve_known_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner, group, consumed, _records = _synthetic_reaper(monkeypatch)
+
+    def denied(_group: kernel._HelperGroup) -> dict[int, tuple[int, int, int, int]]:
+        raise PermissionError
+
+    monkeypatch.setattr(kernel._HelperGroup, "capture", denied)
+    owner._reap_helper_group(100)
+    assert consumed == [235, 236]
+    assert owner._helper_group is group
+    assert group.uncertain
+    assert 234 not in consumed
+
+
+def test_kernel_abort_does_not_restart_an_expired_application_stop_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Synthetic Clock/debt only: expiry cannot create a fresh cleanup window."""
+    owner = object.__new__(kernel.Supervisor)
+    owner._helper_group = kernel._HelperGroup(pid=234)
+    owner.clock = kernel.NativeClock()
+    monkeypatch.setattr(owner.clock, "mono_ns", lambda: 30 * kernel.NS)
+    owner.helper_timeout_ns = 120 * kernel.NS
+    owner._helper_cleanup_until = 120 * kernel.NS
+    owner.stopping_at, owner.ssh_stop_at = 0, None
+    reaped: list[int] = []
+    monkeypatch.setattr(kernel, "_signal_descendants", lambda _number: None)
+    monkeypatch.setattr(kernel._HelperGroup, "kill", lambda _group: None)
+    monkeypatch.setattr(kernel.Supervisor, "_reap", lambda _self, now: reaped.append(now))
+
+    def forbidden_wait(*_args: object) -> None:
+        raise AssertionError("expired stop was extended")
+
+    monkeypatch.setattr(select, "select", forbidden_wait)
+    with pytest.raises(kernel.SupervisorError, match="cleanup unconfirmed"):
+        owner._abort_helper_group()
+    assert reaped == [30 * kernel.NS]
+    assert owner._helper_group.pid == 234
+    assert not owner._helper_group.terminal
+
+
+def test_close_refuses_retained_group_debt_after_service_row_disappears() -> None:
+    owner = object.__new__(kernel.Supervisor)
+    owner.services = {}
+    owner._installation_run = None
+    owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
+    with pytest.raises(kernel.SupervisorError, match="live children"):
+        owner.close()
+    assert owner._helper_group.pid == 234
+
+
+def test_retained_group_debt_does_not_release_kernel_resources(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    owner = object.__new__(kernel.Supervisor)
+    owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
+    closed: list[str] = []
+    owner.logs = object.__new__(kernel.LogSink)
+    owner.keys = object.__new__(kernel.KeyPayload)
+    monkeypatch.setattr(kernel.LogSink, "close", lambda _self: closed.append("logs"))
+    monkeypatch.setattr(kernel.KeyPayload, "close", lambda _self: closed.append("keys"))
+    owner._close_finished_resources()
+    assert closed == []
+    assert owner._helper_group.pid == 234
+    owner._helper_group = None
+    owner._close_finished_resources()
+    assert closed == ["logs", "keys"]
+
+
+_NATIVE_WAIT_SECONDS = 5
+
+
+def _native_now() -> float:
+    return SystemClock().monotonic_ns() / 1_000_000_000
+
+
+def _native_read_observer(child: kernel.Child, deadline: float) -> int:
+    raw = bytearray()
+    while b"\n" not in raw:
+        remaining = deadline - _native_now()
+        if remaining <= 0 or not select.select([child.log_fd], [], [], remaining)[0]:
+            raise RuntimeError("OWNED_HELPER_FIXTURE_TIMEOUT")
+        part = os.read(child.log_fd, 128)
+        if not part:
+            raise RuntimeError("OWNED_HELPER_FIXTURE_EOF")
+        raw.extend(part)
+        if len(raw) > 128:
+            raise RuntimeError("OWNED_HELPER_FIXTURE_LIMIT")
+    observer = int(bytes(raw).splitlines()[0])
+    assert observer > 0
+    while kernel._proc_group_read(observer, "stat").rsplit(b") ", 1)[1].split()[0] != b"T":
+        if _native_now() >= deadline:
+            raise RuntimeError("OWNED_OBSERVER_STOP_TIMEOUT")
+        select.select([], [], [], min(0.001, max(0, deadline - _native_now())))
+    return observer
+
+
+def _native_close_peer(peer: int, peer_fd: int) -> None:
+    try:
+        with suppress(ProcessLookupError):
+            signal.pidfd_send_signal(peer_fd, signal.SIGKILL)
+        deadline = _native_now() + _NATIVE_WAIT_SECONDS
+        while os.waitid(os.P_PIDFD, peer_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None:
+            if _native_now() >= deadline:
+                raise RuntimeError("OWNED_ORIGINAL_PEER_REAP_TIMEOUT")
+            select.select([], [], [], min(0.001, max(0, deadline - _native_now())))
+        actual, _status = os.waitpid(peer, 0)
+        assert actual == peer
+    finally:
+        os.close(peer_fd)
+
+
+def _native_finish_group(group: kernel._HelperGroup, peer_fd: int) -> int:
+    """Dedicated Root fixture only: native leader stays WNOWAIT through child reap."""
+    deadline = _native_now() + _NATIVE_WAIT_SECONDS
+    group.kill()
+    while not group.observe_terminal():
+        if _native_now() >= deadline:
+            raise RuntimeError("OWNED_HELPER_TERMINAL_TIMEOUT")
+        select.select([], [], [], min(0.001, max(0, deadline - _native_now())))
+    group.kill()
+    while True:
+        group.capture()
+        for pid in tuple(group.members):
+            observed = os.waitid(
+                os.P_PIDFD, group.members[pid][0], os.WEXITED | os.WNOHANG | os.WNOWAIT
+            )
+            if observed is not None:
+                actual, status = os.waitpid(pid, 0)
+                assert actual == pid
+                assert os.WIFSIGNALED(status)
+                group.consumed(pid)
+        remaining = group.capture()
+        if not group.members and not any(
+            pid != group.pid and record[1:3] == (group.pid, group.pid)
+            for pid, record in remaining.items()
+        ):
+            break
+        if _native_now() >= deadline:
+            raise RuntimeError("OWNED_OBSERVER_REAP_TIMEOUT")
+        select.select([], [], [], min(0.001, max(0, deadline - _native_now())))
+    assert os.waitid(os.P_PIDFD, peer_fd, os.WEXITED | os.WNOHANG | os.WNOWAIT) is None
+    assert group.pid is not None
+    leader = group.pid
+    actual, status = os.waitpid(leader, 0)
+    group.consumed(actual)
+    assert actual == leader
+    assert os.WIFSIGNALED(status)
+    group.close()
+    return status
+
+
+def _native_group_birth_control() -> None:
+    """ROOT executes in an isolated dedicated throwaway process, never pytest.
+
+    Real Root/subreaper/group/adoption witness; helper/peer programs are synthetic
+    process DATA, not an approved attestd deployment or CLOCK read-rights proof.
+    """
+    if sys.platform != "linux" or os.getresuid() != (0, 0, 0) or os.getresgid() != (0, 0, 0):
+        raise RuntimeError("ROOT_REQUIRED")
+    kernel.harden_root()
+    peer = os.fork()
+    if peer == 0:
+        os.setsid()
+        os.setgroups([])
+        os.setresgid(1120, 1120, 1120)
+        os.setresuid(1120, 1120, 1120)
+        while True:
+            signal.pause()
+    peer_fd = os.pidfd_open(peer)
+    group = kernel._HelperGroup()
+    child: kernel.Child | None = None
+    leader_reaped = False
+    script = """import os,signal
+child=os.fork()
+if child==0:
+ os.setgroups([])
+ os.setresgid(1120,1120,1120)
+ os.setresuid(1120,1120,1120)
+ os.kill(os.getpid(),signal.SIGSTOP)
+ signal.pause()
+else:
+ print(child,flush=True)
+ os.kill(os.getpid(),signal.SIGSTOP)
+ signal.pause()
+"""
+    try:
+        child = kernel._fork_exec(
+            (sys.executable, "-I", "-B", "-c", script),
+            Path("/"),
+            {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"},
+            None,
+            track_pidfd=True,
+            helper_group=group,
+        )
+        deadline = _native_now() + _NATIVE_WAIT_SECONDS
+        observer = _native_read_observer(child, deadline)
+        group.bind()
+        assert os.getpgid(observer) == os.getsid(observer) == child.pid
+        status = _native_finish_group(group, peer_fd)
+        leader_reaped = True
+        sys.stdout.write(
+            json.dumps(
+                {
+                    "status": "NATIVE_CLOCK_GROUP_BIRTH_PROOF",
+                    "root_uid": os.getuid(),
+                    "leader": child.pid,
+                    "observer": observer,
+                    "original_peer_alive": True,
+                    "group_members_reaped_before_leader": True,
+                    "observer_was_stopped_before_pdeath": True,
+                    "native_terminal_status": status,
+                    "synthetic_process_DATA": True,
+                    "P0_or_phase_acceptance": False,
+                }
+            )
+            + "\n"
+        )
+        sys.stdout.flush()
+    finally:
+        try:
+            if group.pid is not None and not leader_reaped:
+                _native_finish_group(group, peer_fd)
+        finally:
+            if child is not None:
+                os.close(child.log_fd)
+                kernel._close_child_channels(child)
+            _native_close_peer(peer, peer_fd)

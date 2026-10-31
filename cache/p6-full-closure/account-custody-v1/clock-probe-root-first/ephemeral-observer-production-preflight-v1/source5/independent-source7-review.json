@@ -1,0 +1,215 @@
+{
+  "state": "CLOSED0_NARROW_SOURCE7_REVIEW_NATIVE_UNRUN_EXPLICIT_COMPOSITION_AND_ACCEPTANCE_DEBT_OPEN",
+  "at_utc": "2026-10-31T02:21:07.234887+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\READY.json",
+    "sha256": "ec40d29281a971826f79594d12b0536f1885d6750787caf0b9a9013436fa035c"
+  },
+  "v3_design": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\birth-generation-contract-v3.json",
+    "sha256": "7e319b342d81b53cf0f0781c6a79cd02413219937f4f4eaffa47a731680a9a9f"
+  },
+  "independent_design_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\independent-birth-lifecycle-review-4953.json",
+    "sha256": "2f1676573828496fe497467350492583bc6cf42abffa0b3a2f5e47872390e44d"
+  },
+  "claim_sha256": "38ce16aef9c7f14dcfab52c6c2ceeec9bc4ae73657e012e73bc10de143d61976",
+  "source_pins": {
+    "deploy/router/brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+    "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "deploy/router/brain_root_policy.py": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "tests/unit/deploy/test_brain_clock_observer.py": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "815fbbd659df012752e1e661347ef5e513fe7e6f8f2b106cca8b41ef243e8a17"
+  },
+  "read_basis": "Exact held Source7 WT bytes, SHA verified before/after review; claimed preimages and retained4953 evidence. Root-owned Image/context pin adoption and final tracked Git/ZIP freeze are separate, not inferred. No source/native change by reviewer.",
+  "findings": [],
+  "source_review_disposition": "CLOSED0 for stated new5 production+2 test source delta. No confirmed new blocker/major defect found. This is not a claim that actual Root CLOCK or full helper-generation cleanup is accepted. Unproven older worker-birth lifecycle condition and native coverage limits below remain explicit.",
+  "independent_scope_verification": {
+    "AST_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\AST-scope-proof.json",
+      "sha256": "06a1b034a0db1f829917faf06690eac70bca8f550aa4fb49ee2693e5fcd38d45"
+    },
+    "all_declared_READY_artifact_hashes_exact": true,
+    "all28_named_legacy_guard_AST_hashes_verified": true,
+    "Probe_all27_old_functions_exact": true,
+    "Home_all41_old_functions_exact": true,
+    "helper_changed9_other131_exact": true,
+    "RootPolicy_changed2_other48_exact": true,
+    "Kernel_changed10_other90_exact": true,
+    "no_existing_function_deletion": true,
+    "public_CLOCK3_13_CallRun6_R7_MATRIX_UID_caps_ceilings_coordinator_held": true,
+    "old_guard_hold_not_behavior_equivalence": "New native ownership/adapter/budget inputs are separately reviewed; old source AST alone is not credited as unchanged runtime behavior."
+  },
+  "source_assessment": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        777,
+        1054,
+        1062,
+        1107,
+        1556,
+        1570
+      ],
+      "assessment": "Native fork birth lease exists before helper return/ready; GROUP_UNBOUND never signals observed Kernel parent PGID. Independent pidfd/start is retained even if subsequent setup fails. Helper-only rollback leaves leader owned/unreaped, generic fork behavior held. Native helper group binds only own helper PID==PGID==SID after native observation."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        990,
+        1023,
+        2103,
+        2214
+      ],
+      "assessment": "Strict native procfs/direct-child/PPid/group/session/start/fd census, not best-effort descendant emptiness. Held helper zombie anchors numeric group. Central bounded exact-PID WNOWAIT path services known ready unrelated exits without P_ALL repeated-leader spin; member status consumed once before leader. Actual leader reap immediately retires group.pid before later callbacks, so retained lease cannot signal reused numeric group. Partial/denied census holds admission."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        1922,
+        1987,
+        2088,
+        2100,
+        2350,
+        2371,
+        2441,
+        2501
+      ],
+      "assessment": "Persistent group debt reaches helper admission/restart/stop/abort/serve-return/finally/close. Independent lease survives original Child/barrier descriptor close. Timeout clamps already-active helper/application/SSH deadlines; unconfirmed cleanup retains debt and refuses clean return/resource closure. Actual Kernel death/PID1 recovery remains outside this proof."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        2344,
+        2531,
+        2598,
+        2635,
+        2700,
+        2847
+      ],
+      "assessment": "Actual accept-time public SO_PEERCRED retained per Root worker; private metadata phase disjoint from fixed CLI UID notice. Begin operation retained before first native observer fork. Daemon sole observer waiter; worker wait state and max3 lease remain until operation truly closes, even after worker reap/EOF. Begin/poll loop allows other UID-control/exits. No UID1120 sweep, no public caller PID/path/deadline/UID or fake NO_LAUNCH descendant claim."
+    },
+    {
+      "path": "deploy/router/brain_clock_probe.py",
+      "lines": [
+        463,
+        485,
+        555,
+        648,
+        651,
+        865
+      ],
+      "assessment": "Daemon opens ORIGINAL peer view and owns Root boot/domain/mount/source/mono. Direct noexec observer inherits exact peer handles, closes unrelated FDs, lowers actual UID/GID/fs1120/groups/caps0/nnp1/core0/077/natural dumpable0 and keeps helper group. Per-message SCM_CREDENTIALS verifies actual child identity; Root socketpair cached credentials are not relabelled. PRE/POST read original peer only, compare actual Root current domain before stamp, and exact terminal exit0/reap precedes result. Original peer liveness/current anchors and Root source/mount fences remain. Close retires each FD before syscall so retry cannot hit a reused descriptor."
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "lines": [
+        733,
+        936,
+        999,
+        1007,
+        1183,
+        1193
+      ],
+      "assessment": "Typed operation adapters use same actual Home/Probe classes and updated exact protected source pins; new fixed protected RuntimePolicy reader supplies finite existing frame/cleanup values without mutable code/default fallback. Actual workers use private daemon operation; retained direct Root synchronous seam remains old honest-refusal path, not a caller-selected production bypass."
+    },
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "lines": [
+        764,
+        787
+      ],
+      "assessment": "Additive exact UID1120 peer operation adapter only. Existing HOME/catalog/one-shot/context and all old native guards remain; no credential, provisioning, signing, model or account-authority extension."
+    }
+  ],
+  "deadline_review": {
+    "worker": "Original absolute5s scheduling deadline captured before receiving public CLOCK; private send/receive and final result use remaining budget, no reset per phase.",
+    "daemon": "Earlier own-local accept deadline narrows to protected frame and existing5s ceiling, never trusts incoming absolute mono; Root certificate stamp comes only from guarded Root _mono.",
+    "cleanup": "Protected cleanup deadlines retained per worker, clamped to active stop16s/TERM5s and Kernel app25s/SSH3s stages. Expiry may retain HELD owned resources; no late stamp, false cleanup or new generation. Native schedule/budget behavior still needs actual source-bound controls."
+  },
+  "new_test_review": {
+    "new_functions": 21,
+    "new_literal_cases": 33,
+    "all_new_functions_and_bodies_read": true,
+    "literal_reserved_request_absent": true,
+    "selectors": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\selectors.json",
+      "sha256": "ba61aaaa9444e135ae713fd940cf67f6eed66962a7c0e7c55913996658127e93"
+    },
+    "all_old27_function_AST_refs_35_case_counts_verified": true,
+    "ordinary_extent": "Explicit synthetic PID/proc/schedule/native-port DATA tests plus real same-user socket credentials/SCM_RIGHTS close/FD reuse. No pytest ROOT_REQUIRED passing branch, fake UID/stat authority or native production acceptance is claimed. Tests meaningfully guard refusal/final stamp ordering, debt/slots, no timer reset, no parent-group signal, central progress/close/resource custody.",
+    "native_underscore_witnesses": [
+      {
+        "path": "tests/unit/deploy/test_brain_clock_observer.py",
+        "function": "_native_observer_control",
+        "lines": [
+          447,
+          572
+        ],
+        "proves_if_actually_passed": "Isolated Root session-leader Probe.PeerOperation path against a genuine exec UID1120 peer with actual drop/read rights/PRE/Root stamp/POST/exit/reap and original peer alive.",
+        "does_not_prove": "Does not execute actual helper daemon accepted-worker private relay or Kernel.Supervisor integration."
+      },
+      {
+        "path": "tests/unit/deploy/test_brain_clock_observer_lifecycle.py",
+        "function": "_native_group_birth_control",
+        "lines": [
+          291,
+          366
+        ],
+        "proves_if_actually_passed": "Native Root subreaper/fork/session/group/adoption stopped-before-PDEATH primitive, exact peer kept alive and members consumed before leader.",
+        "does_not_prove": "Its _native_finish_group251-288 manually calls waitpid; it does not run actual Supervisor._reap/_reap_helper_group. No complete production central-reaper/daemon-worker integration proof."
+      }
+    ],
+    "native_executed": false
+  },
+  "open_composition_condition_preexisting_worker_birth": {
+    "state": "READONLY_CAUSAL_CANDIDATE_NOT_NATIVE_PROVEN_NOT_NEW_IR",
+    "path": "deploy/router/brain_spawn_helper.py",
+    "source_sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "lines": [
+      2307,
+      2314
+    ],
+    "related_kernel_path": "deploy/router/supervisor.py::_HelperGroup.capture990-1013",
+    "facts": "Retained old worker identity calls setpgid(0,0) before arming PDEATHSIG+checking parent. A Root worker stopped in that gap then daemon-killed is in helper SID but its own PGID. New group census filters PGID==SID==helperPID, so it excludes that worker. The worker cannot start CLI/CLOCK until resuming and failing parent identity; nevertheless a stopped Root child can outlive released observer group unless another actual owner closes it.",
+    "disposition": "This ordering predates Source7; do not relabel observer-only group proof as complete helper-worker cleanup or silently reopen IR04 without input/native causal qualification. ROOT notified for a precise future worker-birth/adoption control and ownership disposition before whole6 acceptance. No Root/UID sweep or unclaimed source expansion is requested."
+  },
+  "native_and_integration_required": [
+    "First33 new ordinary +35 concretely affected old cases remain UNRUN at this source review. Root-known synchronous-control/old factory-budget/group-fixture input debts must preserve actual failures before claimed corrections. No wholefile/prior GREEN replay requested.",
+    "Run the two actual Root witnesses as distinct primitive controls after qualified owner/resource/source guard preparation; they cannot alone close actual Root CLOCK positive or production central-reaper composition.",
+    "Actual accepted Root helper daemon+worker+observer public CLOCK13 path and actual Kernel adoption/reaper/stop/failure windows need frozen-source native qualification, preserving original EACCES diagnostic.",
+    "Root updates only actual Image KERNEL_SHA and concretely affected Probe context-pin literal, proves exact source/literal/manifest/closed image closure, then affected architecture inputs before full gate.",
+    "Actual target Root qualification depends on the qualified/merged official root runner requirement; ordinary ARM is not Root/P0 proof.",
+    "Final candidate SIZE split/manual IMAGE and SI925/fullgate/integrated review/release/PID1/P0/target/deployment/verified merge/whole6 remain OPEN. Future SI12 classifier not implemented; no classifier PASS."
+  ],
+  "Root_pin_companions": "Not authored or approved as source by this reviewer here. Root-owned actual ImageKERNEL_SHA must become 1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c; any test literal must bind actual Probe f0669d8c. Final adopted freeze requires explicit qualification.",
+  "statics": {
+    "ruff": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\ruff-final.json",
+      "sha256": "b642ce8f208e0b6e275779616461d627826911e65f3122803b636a5f45abf162"
+    },
+    "mypy": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\mypy-final.json",
+      "sha256": "d168ae63836b6879efe67c01b3b2866ace0b9a6d4effaafc99d2cbdbb5587608"
+    },
+    "reported_all7_exit0_and_format_equal": true,
+    "reviewer_reran_statics": false,
+    "earlier_failures_preserved": true
+  },
+  "source_review_closed": true,
+  "native_qualified": false,
+  "Root_CLOCK_positive_accepted": false,
+  "whole_helper_cleanup_accepted": false,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "reviewer_actions": {
+    "source_tests_docs_edits": 0,
+    "Git_mutations": 0,
+    "native_tests_Docker_router_provider_credentials": 0,
+    "new_reviewers": 0,
+    "cache_only": true
+  }
+}

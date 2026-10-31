@@ -1,0 +1,267 @@
+{
+  "head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+  "archive_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+  "file_count": 2024,
+  "all_git_blobs_match": true,
+  "source_basis": "committed Git tree only; separately-owned uncommitted files excluded",
+  "worktree_status_at_freeze": "",
+  "state": "RED_OR_UNQUALIFIED",
+  "label": "P6-CLOCK-69-7005",
+  "leg": "B",
+  "selectors": [
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_worker_death_keeps_slot_until_actual_operation_closes",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_stop_never_restarts_metadata_cleanup_budget_or_discards_unclosed_owner",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_result_cannot_precede_genuine_operation_terminal_state",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_phase_never_reinterprets_unapproved_cli_uid_notice",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_original_worker_deadline_refuses_before_metadata_control_bytes",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_credentials_are_measured_not_relabelled",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_refuses_and_closes_unexpected_received_rights",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_protected_budget_data_never_coerces_boolean_or_out_of_bound_wait",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_intentional_post_exit_zero_reap_is_accepted_without_alive_observer_race",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_no_root_stamp_after_deadline_or_changed_original_or_root_fences",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_original_peer_pre_mismatch_never_reads_root_monotonic",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_owned_close_fault_never_retries_a_retired_reused_foreign_fd",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_unbound_rollback_never_signals_inherited_parent_group",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_consumed_leader_retires_numeric_group_before_later_callback_failure",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_binds_only_actual_native_own_session",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_incomplete_native_census_is_never_an_empty_cleanup_proof",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_kernel_abort_does_not_restart_an_expired_application_stop_budget",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_native_failure_closes_without_exit_or_cleanup_shaped_reply",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_rechecks_same_socket_peer_after_native_observation",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_extra_input_refuses_before_observer",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_complete_marker_without_eof_remains_pending",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_pending_timeout_keeps_ssh_independent",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_exec_grants_only_fd4_and_never_fd3_or_other_parent_fds",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_exec_error_readiness_pipe_is_eof_and_never_success",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_real_fork_pidfd_failure_reaps_child_and_closes_private_pipe",
+    "tests/unit/deploy/test_supervisor.py::test_stop_order_and_budgets_are_idempotent",
+    "tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+    "tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+    "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock1\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CLOCK-69-7005",
+    "--",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_worker_death_keeps_slot_until_actual_operation_closes",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_stop_never_restarts_metadata_cleanup_budget_or_discards_unclosed_owner",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_result_cannot_precede_genuine_operation_terminal_state",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_metadata_phase_never_reinterprets_unapproved_cli_uid_notice",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_original_worker_deadline_refuses_before_metadata_control_bytes",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_credentials_are_measured_not_relabelled",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_socket_refuses_and_closes_unexpected_received_rights",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_protected_budget_data_never_coerces_boolean_or_out_of_bound_wait",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_intentional_post_exit_zero_reap_is_accepted_without_alive_observer_race",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_no_root_stamp_after_deadline_or_changed_original_or_root_fences",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_original_peer_pre_mismatch_never_reads_root_monotonic",
+    "tests/unit/deploy/test_brain_clock_observer.py::test_owned_close_fault_never_retries_a_retired_reused_foreign_fd",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_unbound_rollback_never_signals_inherited_parent_group",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_consumed_leader_retires_numeric_group_before_later_callback_failure",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_group_binds_only_actual_native_own_session",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_incomplete_native_census_is_never_an_empty_cleanup_proof",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_held_leader_is_last_and_unrelated_ready_exit_still_progresses",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_denied_census_holds_admission_but_does_not_starve_known_exit",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_kernel_abort_does_not_restart_an_expired_application_stop_budget",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_close_refuses_retained_group_debt_after_service_row_disappears",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py::test_retained_group_debt_does_not_release_kernel_resources",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_notice_absent_or_unapproved_never_gets_an_ack",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_control_eof_before_ack_is_no_launch_without_sweeping_other_providers",
+    "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_native_failure_closes_without_exit_or_cleanup_shaped_reply",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_rechecks_same_socket_peer_after_native_observation",
+    "tests/unit/deploy/test_brain_account_homes.py::test_clock_extra_input_refuses_before_observer",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+    "tests/unit/deploy/test_brain_account_composition.py::test_actual_probe_source_is_compiled_from_verified_bytes_without_reloading_home",
+    "tests/unit/deploy/test_brain_account_composition.py::test_production_probe_refuses_a_different_home_module_before_code_read",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_partial_wrong_extra_ack_never_releases_consumers",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_complete_marker_without_eof_remains_pending",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_pending_timeout_keeps_ssh_independent",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_control_socket_stays_responsive_during_pending_and_timeout",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_actual_exec_grants_only_fd4_and_never_fd3_or_other_parent_fds",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_exec_error_readiness_pipe_is_eof_and_never_success",
+    "tests/unit/deploy/test_brain_helper_barrier.py::test_real_fork_pidfd_failure_reaps_child_and_closes_private_pipe",
+    "tests/unit/deploy/test_supervisor.py::test_stop_order_and_budgets_are_idempotent",
+    "tests/unit/deploy/test_supervisor.py::test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+    "tests/unit/deploy/test_supervisor.py::test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+    "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+    "tests/unit/deploy/test_image_context.py::test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels"
+  ],
+  "before": [],
+  "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "literal_AST_preflight": true,
+  "reserved_request_absent": true,
+  "exit": 1,
+  "seconds": 30.238127399934456,
+  "after": [],
+  "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "summary": {
+    "label": "P6-CLOCK-69-7005",
+    "head": "unknown",
+    "verdict": "RED",
+    "findings": [
+      "step pytest-B failed with exit 1",
+      "failed: tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+      "failed: tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch",
+      "failed: tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+      "failed: tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap"
+    ],
+    "started_utc": "2026-10-31T02:17:32.762121+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 89328,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 19.4,
+        "tail": "{\"files\": 2024, \"directories\": 175, \"skipped\": 0}",
+        "files": 2024,
+        "directories": 175,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 1,
+        "seconds": 4.5,
+        "tail": "",
+        "report": {
+          "exit_status": 1,
+          "outcomes": {
+            "failed": 9,
+            "passed": 60
+          },
+          "deselected": 0,
+          "failures": [
+            {
+              "id": "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+              "kind": "failed",
+              "fingerprint": "3a8cd529086023753aac2eb24d2e174acbb242cb110942c73681cc725630f055",
+              "lines": [
+                "E           deploy.router.brain_spawn_helper.HeldError: clock metadata control refused"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch",
+              "kind": "failed",
+              "fingerprint": "bcc8809532cdf7a1a1c73f5ac84b3f9a507d23b145120f95ac648f3feb6e96a3",
+              "lines": [
+                "E           deploy.router.brain_spawn_helper.HeldError: clock metadata deadline"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily",
+              "kind": "failed",
+              "fingerprint": "c159814558a4ef7e163dd479826df529e76e1a20c7795298f347359eba8e88a8",
+              "lines": [
+                "E           deploy.router.brain_spawn_helper.HeldError: production IMAGE account factory unavailable"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+              "kind": "failed",
+              "fingerprint": "de88988600efcdf48e3052638781748164e598b926489fbce890db29d8dc5173",
+              "lines": [
+                "E       assert None is not None",
+                "E        +  where None = _ready_descriptor(Child(pid=N, log_fd=16, ready_fd=None, pid_fd=None))"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+              "kind": "failed",
+              "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = _helper_allows('attestd', 0)",
+                "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+              "kind": "failed",
+              "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = _helper_allows('attestd', 0)",
+                "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+              "kind": "failed",
+              "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = _helper_allows('attestd', 0)",
+                "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+              "kind": "failed",
+              "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = _helper_allows('attestd', 0)",
+                "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+              ]
+            },
+            {
+              "id": "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap",
+              "kind": "failed",
+              "fingerprint": "eaa5275fbd3ed8ff7de6af7e4daf5539ce576b326ccd21d5d0198f07fc9f86a6",
+              "lines": [
+                "E       AssertionError: assert False",
+                "E        +  where False = _helper_allows('attestd', 0)",
+                "E        +    where _helper_allows = <deploy.router.supervisor.Supervisor object at 0x?>._helper_allows"
+              ]
+            }
+          ],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "qualified": false,
+  "log_sha256": "ed05515b22edd31d7df2c817945129b50a3f40930452dc49369d0b86c95664a4"
+}

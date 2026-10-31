@@ -1,0 +1,172 @@
+{
+  "state": "READONLY_PREPARATION_DESIGN_ONLY_NOT_EXECUTABLE_READY",
+  "priority": "IR19 repair2 static READY09cd; actual native/fixture8 claims and outcomes belong to ROOT. This Source7005 read-only harness proposal remains unexecuted/unclaimed.",
+  "pins": {
+    "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "deploy/router/brain_clock_probe.py": "f0669d8c86c6f592abcb79555cdbe2b472345ead3a0c5084c40cc110633fe2d0",
+    "deploy/router/brain_root_policy.py": "e5fa37a6c87022313fcae584a6b6079f3b66f739c45cf878761132558374bacd",
+    "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+    "deploy/router/supervisor.py": "1de052f31501df0ba8c7f072e7fe916b6f9c2b16b349a609e186a2efb7b5e94c",
+    "deploy/router/supervisor_image.py": "405eacb67cee8602f0117f8e34329586a27b62394ca2625369c98ccc4cf7dc1f",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "tests/unit/deploy/test_brain_clock_observer.py": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb",
+    "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "815fbbd659df012752e1e661347ef5e513fe7e6f8f2b106cca8b41ef243e8a17",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "989c9a346f62f4dfefcc27d457f91e09282e920f3b038f803379c1a21a2cbe30"
+  },
+  "locations": {
+    "deploy/router/brain_spawn_helper.py::_worker_identity": {
+      "line": 2307,
+      "end": 2314,
+      "AST_sha256": "91650d74cc926e161a4091e9d2ac15156271fb06d61328c34336f5a42103fff0"
+    },
+    "deploy/router/brain_spawn_helper.py::_fork_worker": {
+      "line": 2791,
+      "end": 2847,
+      "AST_sha256": "b43e9ee3c79265e7a57cb92fdcbb87240c359e3431a5566bdb30c3f56ca91689"
+    },
+    "deploy/router/brain_spawn_helper.py::_worker": {
+      "line": 2277,
+      "end": 2304,
+      "AST_sha256": "844a80a6eae3d9d361e04648aeb5471c673178982a66a14e8ce140f008ffc458"
+    },
+    "deploy/router/brain_spawn_helper.py::_record_metadata_request": {
+      "line": 2344,
+      "end": 2392,
+      "AST_sha256": "dbe603f530ef10490a359862af60fa4082827a56ef0a90a9290e8845ff8266fd"
+    },
+    "deploy/router/brain_spawn_helper.py::_poll_metadata": {
+      "line": 2447,
+      "end": 2491,
+      "AST_sha256": "4a4ad9f82ad578ec792a46dc5181f4a792efe7c64c969f7ca87f8c4baffd3521"
+    },
+    "deploy/router/brain_spawn_helper.py::_LeasedPolicy.clock_observation": {
+      "line": 2152,
+      "end": 2244,
+      "AST_sha256": "7d053265dbba8b436b825d2816b2851f82f5962adc946cac5f75daaf19c58523"
+    },
+    "deploy/router/brain_clock_probe.py::PeerOperation.poll": {
+      "line": 784,
+      "end": 847,
+      "AST_sha256": "5376fbe112b36c4e46121475fd79e31ed7ec5835d64bf9c97fdad2ded24f2e5c"
+    },
+    "deploy/router/brain_root_policy.py::RootPolicy.production_from_paths": {
+      "line": 996,
+      "end": 1006,
+      "AST_sha256": "f1652b69b7969d3d0c8096584cdab798191d4637eb218d1d0f1d38f60b899df1"
+    },
+    "deploy/router/brain_root_policy.py::RootPolicy.begin_clock_observation": {
+      "line": 1184,
+      "end": 1192,
+      "AST_sha256": "24b2ff8ef6a5c4be807f6dd3ad89a751295b01b4d88bee5fb047320a68822e7f"
+    },
+    "deploy/router/supervisor.py::_HelperGroup.capture": {
+      "line": 990,
+      "end": 1013,
+      "AST_sha256": "535d43a9703791159edf17b3ae43edd090bce97558c6b901b7778a851c2402f8"
+    },
+    "deploy/router/supervisor.py::Supervisor._reap_helper_group": {
+      "line": 2149,
+      "end": 2184,
+      "AST_sha256": "683f394b2e70058e06b8cf9349b98c0d6ab762adbbfcad79a7df13966842b8d0"
+    },
+    "deploy/router/supervisor.py::Supervisor._reap_known_children": {
+      "line": 2130,
+      "end": 2147,
+      "AST_sha256": "de18ebc2a05100d08f33254847e1c7828801dabb9a6f3c1e5c19a60c5fb5f0c7"
+    },
+    "src/trader_safebox/attestd/helper_client.py::HelperClient.measure": {
+      "line": 886,
+      "end": 944,
+      "AST_sha256": "6b9bb76782e455b5f3300e7690f774aba060b83cb32b694092d6b611daab8cf2"
+    }
+  },
+  "integrated_CLOCK_harness": {
+    "goal": "Qualify real authenticated UID1120 HelperClient.measure -> helper daemon -> worker -> private metadata operation -> real RootPolicy/Home/Probe -> observer -> daemon exit0/reap -> worker public 13-field reply; independently qualify actual Supervisor central reaper.",
+    "real_factory_inputs": [
+      "Root-owned immutable exact Source7 helper/policy/Home/Probe/coordinator under the existing protected fixed IMAGE paths; no guard/path/hash patch.",
+      "Actual fixed /run/brain/runtime-policy.json canonical10-field protected engineering DATA; label fixture DATA and preserve all custody/finite-budget checks.",
+      "RootPolicy.production_from_paths additionally requires actual protected /opt/brain-sb/<sv>/root.trust.json and deciders.toml. An absent approved installed release is a concrete top-level-factory prerequisite, not grounds to synthesize approval. CLOCK does not select a profile/model/account or run a CLI."
+    ],
+    "scope_choices": [
+      {
+        "name": "Full default-factory relay",
+        "needs": "A genuinely installed approved public release input or explicit ROOT-reviewed synthetic installer DATA fixture qualification. Never relabel a fixture root.trust record as actual signed release approval.",
+        "calls": "Actual helper entry/serve_forever/default production_from_paths; native ServiceSpec.command UID1120 client using actual HelperClient.measure and same SystemClock. Fixed socket and local client nonce/PID/start/proc/ns brackets held."
+      },
+      {
+        "name": "Default CLOCK engine relay only",
+        "needs": "If genuine release approval input is absent, use an explicitly DATA factory-composition seam; real begin_clock_observation/_AccountMeasurements/AccountHomes/native guard and protected budgets remain unchanged.",
+        "limitation": "Does not prove production_from_paths/install authority or full IMAGE caller. No fake account/approval/Root receipt; not full Phase6 acceptance."
+      }
+    ],
+    "central_reaper_integration": [
+      "Construct actual Supervisor with real SafeDirectory/LogSink/empty fixture KeyPayload DATA and declared services; preserve role/state-owner validation for any production-shaped serve claim.",
+      "Start helper through actual native helper birth owner, retain independent helper leader pidfd, and keep the exact original UID1120 peer alive.",
+      "Exercise actual Supervisor._reap, not the manually waited _native_group_birth_control helper. Observe native WNOWAIT leader and adopted observer/member identities before any consuming wait.",
+      "Assert group debt prevents new helper/attestd/runner admission while any exact owned child remains; consume adopted children via central waiter and leader LAST.",
+      "Outer fixture cleanup uses only its native birth PIDs/pidfds/start identities and is separately recorded. It cannot convert failed product cleanup into PASS."
+    ],
+    "actual_observation_proof": [
+      "Public CLOCK response must be produced by the actual daemon/worker; no test-fabricated CLOCK JSON.",
+      "Actual accepted peer PID/UID/GID from SO_PEERCRED matches the client current PID/start and both process/ns inode anchors.",
+      "Actual request/Root observation deadlines stay finite and use existing protected budgets; no clock-domain inference from fork.",
+      "No stamped result before native observer intentional exit0+reap; original peer pidfd remains alive; actual latency measured separately from SI5 write-signing SLO.",
+      "All source/ZIP/image/caps/Root identity/FD/children/fixtures beforeafter held by ROOT-owned strict wrapper."
+    ],
+    "unexecuted": true
+  },
+  "worker_birth_gap": {
+    "status": "STATIC_SOURCE_CANDIDATE_NO_NATIVE_CAUSAL_RED_YET",
+    "actual_order": "_worker_identity: os.setpgid(0,0); signal handler; CDLL; PR_SET_PDEATHSIG; getppid equality; subreaper. Protected function is unchanged from the pre-Source7 helper baseline.",
+    "gap": "After setpgid and before PDEATHSIG, a stopped/root worker has PGID=workerPID and SID=helperPID. Daemon SIGKILL does not install a not-yet-set pdeath signal. After native adoption, _HelperGroup.capture excludes it because it requires PGID==SID==helperPID. _reap_known_children only consumes terminal children, so a stopped adopted Root worker may remain while the helper leader/group lease is released.",
+    "causal_schedule": [
+      "Dedicated native Root/subreaper owner; actual helper native birth/session; actual UID1120 original peer remains alive.",
+      "External source-pinned trace/schedule fence stops only the actual _worker_identity frame after successful native setpgid and before its prctl line. Do not edit function code, replace prctl/getppid, set pdeath/dumpable/fsuid, or fabricate a PID notice.",
+      "Parent independently pins actual worker PID with pidfd, native start/status/PPID/PGID/SID and actual stopped T state. Announced PID alone is not authority.",
+      "Kill exact owned helper through its pidfd; confirm real terminal WNOWAIT leader and worker actual adoption to live Kernel.",
+      "Invoke actual Supervisor._reap; record whether the exact worker is terminal/reaped or the generation lease remains. Expected current causal violation is lease release while that native worker remains stopped/alive; do not claim it until ROOT executes.",
+      "Always clean only exact native fixture-owned worker/peer/helper handles afterward and record outer cleanup separately. A successful outer cleanup does not repair product debt or qualify the failed path."
+    ],
+    "original_peer_controls": "The real UID1120 peer is a separate native owned process with distinct PID/start/pidfd. No signal/UID sweep targets it; prove alive at the product-result observation, then terminate/reap only under outer fixture ownership.",
+    "smallest_future_repair_candidate_after_RED": "Use the held helper SID birth generation to capture actual adopted same-session Root workers, even with distinct PGIDs; signal their individually validated pidfds and centrally reap them before consuming the helper leader. Keep the helper leader WNOWAIT anchor until the final census. No UID0 sweep or guessed PID registry. Exact source lease would be Kernel capture/signal/reaper predicates plus NEW lifecycle native control, with ROOT-only Image KERNEL_SHA/context pin companion. No helper identity/caps/public protocol change is assumed.",
+    "proof_limitation": "Worker pre-pdeath gap is not observer birth ownership; the new direct observer remains in helper PGID. Kernel/PID1 SIGKILL recovery remains existing P0 scope."
+  },
+  "IR04_overlap": {
+    "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\integrated-review-20261030.json",
+    "review_sha256": "46335b82fa2990236547b905ae6393e959e424e335587759e7b3687c456f95d0",
+    "id": "P6-IR-04",
+    "status": "CLOSED_IN_REVIEWED_SOURCE for its bounded dedicated CLI UID escape/startup sweep scope",
+    "facts": {
+      "id": "P6-IR-04",
+      "severity": "MAJOR",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "finding": "worker/daemon restart leaves escaped dedicated UID descendants until next call",
+      "owner": "p6_helper_runtime",
+      "reviewed_source_sha256": "f05e086eef5b19b471205bc1581003962fd5758b7149489afb3b8b79896633a7",
+      "status": "CLOSED_IN_REVIEWED_SOURCE",
+      "repaired_source_sha256": "744d3de825a250ea2113c6a005f8ffa02a7509aa2310afd5c917caddf51b0b17",
+      "repaired_lines": [
+        1764,
+        1815,
+        1866,
+        1934,
+        1999,
+        2053,
+        2075,
+        2119
+      ],
+      "reason": "Exclusive-lock startup sweeps every fixed dedicated CLI UID before bind/listen; graceful bounded worker stop followed by forced stop and independent daemon UID cleanup. Per-worker authenticated UID notice/ACK prevents CLI launch until parent custody is recorded. Clean private-channel EOF before ACK is explicit NO_LAUNCH and cannot stop daemon or sweep another active provider; malformed/nonempty/unapproved control remains HELD. Real refusal/disconnect/held-then-success, UID1101 worker death while UID1102 survives, and daemon death plus startup sweep of escaped1102 controls passed.",
+      "evidence": [
+        "helper_B29",
+        "helper_lifecycle_root3"
+      ]
+    },
+    "difference": "IR04 witnesses UID1101 worker death cleanup while UID1102 survives, then daemon death/startup sweep of escaped dedicated CLI descendants. They do not stop a UID0 worker between native setpgid and first PDEATHSIG, nor exercise the new Kernel adopted-session central reaper in that window. Preserve its closure/evidence; qualify this distinct Root worker lifecycle candidate without replaying the old passed UID controls."
+  },
+  "next": "ROOT claims a closed causal test/harness scope after actual69 repair. No extra source lease or executable/native-ready claim issued here.",
+  "source_edits": false,
+  "native_execution": false,
+  "Git_or_provider_actions": false,
+  "merge_or_phase_acceptance": false,
+  "revision": "IR04 actual issues[] row captured; original report a1c2158 preserved as incomplete extraction, no implementation/native claim."
+}

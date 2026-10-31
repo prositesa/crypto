@@ -1,0 +1,81 @@
+{
+  "state": "STATIC_READY_IR19_REPAIR_NATIVE_UNRUN",
+  "claim_sha256": "fbdb55f51499d8afc7d9a125dae0273bfb92922023c69d81f70f342fbd247e59",
+  "source": {
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "bytes": 103354
+    },
+    "tests/unit/deploy/test_brain_clock_observer.py": {
+      "sha256": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "bytes": 26039
+    }
+  },
+  "static": {
+    "Ruff_no_cache_exit": 0,
+    "strict_scoped_mypy_exit": 0,
+    "format_via_stdin_equal": true,
+    "AST_UTF8_LF_noBOM": true
+  },
+  "proof": {
+    "claim_sha256": "fbdb55f51499d8afc7d9a125dae0273bfb92922023c69d81f70f342fbd247e59",
+    "preimages": {
+      "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+      "tests/unit/deploy/test_brain_clock_observer.py": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb"
+    },
+    "production_entire_module_AST_equal_after_restoring_one_conditional": true,
+    "conditional_before": "payload.startswith(b'M')",
+    "conditional_after": "len(payload) == _METADATA_NOTICE_BYTES and payload.startswith(b'M')",
+    "old_test_entire_module_AST_equal_after_removing_only_4_added_functions": true,
+    "old_assertions_payloads_parametrization_helpers_native_functions_held": true,
+    "added_functions": [
+      "_wait_notice_child",
+      "test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+      "test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+      "test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer"
+    ],
+    "no_old_test_edit": true
+  },
+  "selectors": {
+    "state": "AST_ONLY_NOT_COLLECTED_OR_EXECUTED",
+    "failed_old": [
+      "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue"
+    ],
+    "new": [
+      {
+        "selector": "tests/unit/deploy/test_brain_clock_observer.py::test_real_private_fork_uid1101_ack_is_not_a_metadata_notice",
+        "cases": 1,
+        "AST_sha256": "83938d97bde1ef17a37ee40c118664ad11bec5b2bdcfb79a460b5dab3ca7e694"
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_clock_observer.py::test_malformed_private_metadata_shapes_never_become_uid_or_observer",
+        "cases": 6,
+        "AST_sha256": "15ec554a7d4af42c477e56ab6e78527ced149a0354f2b83cfa5bf588086d46bc"
+      },
+      {
+        "selector": "tests/unit/deploy/test_brain_clock_observer.py::test_exact_metadata_shape_stays_metadata_without_fabricating_a_producer",
+        "cases": 1,
+        "AST_sha256": "c64d6bfdc9a6fd35afd8dd2fccecd7e1f4bd5ead07707a63d7e03b7c65178fb9"
+      }
+    ],
+    "new_cases": 8,
+    "expected_focused_cases": 9,
+    "reserved_request_absent": true,
+    "preserved60": "Source7005 historical actual60 passes retained; no fresh69 claim. Other parser paths and all old test AST held.",
+    "fixture8_separate": true
+  },
+  "artifacts": {
+    "AST-proof.json": "171bba7c342030423008bf03159a44263b34f582ab0de0bf528807bea1fc8c0d",
+    "selectors.json": "799c687338b6b7fddf90a031c36e8341510df9becfc52a9e93af58586f2976ba",
+    "selectors.txt": "169d6de5171ba6f0be969d046ddad82c1cec1d5d65a6774be26f591fd0d7b40e",
+    "ruff-first.json": "ee5da801b1d91c832aa6ab85caa0b3041df3fa87a7e029aa9afc09c3a264096e",
+    "mypy-first.json": "0022c5d0ef80c821588b1af4ff970bc449ebe1be6f1ddc113db2dedafc432c5f"
+  },
+  "actual_cause": "UID1101 legacy 4-byte value 4d040000 collided with new M metadata prefix; exact65byte shape+tag restores unmodified UID allow-list/ACK and keeps strict metadata checks.",
+  "classification": "Existing private IMAGE framing defect repair; no new UID/verb/cap/grant/public protocol or Root authority.",
+  "ROOT_companion": "Only concretely affected helper context-pin literal if needed; Kernel/Image KERNEL_SHA unchanged.",
+  "old8fixture_repairs": "Separate pending claim; no edits here.",
+  "native_or_Git_run": false,
+  "source_frozen": true,
+  "merge_or_phase_ready": false
+}

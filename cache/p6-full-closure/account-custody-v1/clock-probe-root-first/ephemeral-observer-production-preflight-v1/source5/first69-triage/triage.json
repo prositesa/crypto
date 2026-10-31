@@ -1,0 +1,121 @@
+{
+  "state": "READONLY_CAUSAL_TRIAGE_NO_EDITS_OR_EXECUTION",
+  "actual": {
+    "head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "count": 2024,
+    "ZIP": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock1\\P6-CLOCK-69-7005-result.json",
+    "result_sha256": "f717b4ef8d501101259ee4e3ebc26756923bf239d36d3d3e13b1aede6d654732",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock1\\P6-CLOCK-69-7005.log",
+    "raw_sha256": "ed05515b22edd31d7df2c817945129b50a3f40930452dc49369d0b86c95664a4",
+    "outcomes": {
+      "passed": 60,
+      "failed": 9
+    },
+    "all_new33_and_context1_passed": true,
+    "original_RED_untouched": true
+  },
+  "preimages": {
+    "deploy/router/brain_spawn_helper.py": {
+      "sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+      "bytes": 103311
+    },
+    "tests/unit/deploy/test_brain_clock_observer.py": {
+      "sha256": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb",
+      "bytes": 21730
+    },
+    "tests/unit/deploy/test_brain_account_homes.py": {
+      "sha256": "947e0f8d58efc2b689f585fab82d4963240cb54a59def65ec6ae534d2fd624cb",
+      "bytes": 32173
+    },
+    "tests/unit/deploy/test_brain_account_composition.py": {
+      "sha256": "e1caa8b3ae36bd327c20d7fe8b9d5fdfcdacea08394b280f365201912c24fece",
+      "bytes": 11217
+    },
+    "tests/unit/deploy/test_brain_helper_barrier.py": {
+      "sha256": "5271f5b5debc4980e671baefe3c49ddf9277278e6153600df91b85118ca13667",
+      "bytes": 48010
+    }
+  },
+  "causes": [
+    {
+      "classification": "CONFIRMED_PRODUCTION_FRAMING_DEFECT",
+      "selectors": [
+        "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue"
+      ],
+      "actual_payload_hex": "4d040000",
+      "source": "brain_spawn_helper._record_worker_uid dispatches every startswith(M) before 4-byte UID decoding",
+      "evidence": "Actual trace packet is b'M\\x04\\x00\\x00'; _announce_uid sends existing approved UID1101 via _UID_NOTICE.pack, then parser calls 65-byte metadata check and refuses. No fixture authority/input is missing.",
+      "minimal_fix": "Dispatch the metadata phase only for the exact 65-byte tag+nonce shape; preserve existing 4-byte UID length/allow-list/ACK branch and malformed metadata refusal. Do not change UIDs or the UID binary ABI.",
+      "proposed_write_paths": [
+        "deploy/router/brain_spawn_helper.py::_record_worker_uid",
+        "tests/unit/deploy/test_brain_clock_observer.py::new shape-collision regression only"
+      ],
+      "existing_failed_real_regression": "Existing real fork UID1101 ACK test is the causal regression. Additional closed-shape DATA cases must be declared DATA and are not native Root proof."
+    },
+    {
+      "classification": "TEST_PRIVATE_RELAY_INPUT_ABSENT",
+      "selectors": [
+        "tests/unit/deploy/test_brain_account_homes.py::test_clock_metadata_never_enters_uid_lease_sweep_or_cli_and_retires_no_launch"
+      ],
+      "actual": "Clock metadata deadline at _LeasedPolicy.clock_observation select waiting for private daemon reply. Test supplies a private socketpair but no daemon reader.",
+      "boundary": "Production must continue to require its same actual daemon owner; no legacy guess or fabricated CLOCK reply.",
+      "preferred_test_scope": "Keep the existing synthetic peer/stamp classification. Add a bounded explicitly DATA private-control pump using the real parser/poll/send path, and assert actual private METADATA state instead of falsely relabelling a completed metadata operation as NO_LAUNCH. Existing request/reply payload and public 13-field assertions stay exact.",
+      "alternative_limits": "Retargeting this old test to the existing control=None direct DATA seam could preserve its old NO_LAUNCH semantics, but would not qualify the new relay and must not be described as relay coverage. A real integrated native relay witness remains required either way.",
+      "necessary_assertion_exception": "If using the preferred relay fixture, the last private phase assertion must explicitly change from NO_LAUNCH to METADATA with uid=None and a closed DATA operation; no native cleanup claim."
+    },
+    {
+      "classification": "TEST_PROTECTED_BUDGET_INPUT_ABSENT",
+      "selectors": [
+        "tests/unit/deploy/test_brain_account_composition.py::test_production_factory_uses_one_probe_and_same_loaded_home_types_lazily"
+      ],
+      "actual": "Fixed public error production IMAGE account factory unavailable after production_from_paths.",
+      "source_reason": "The DATA test substitutes require_root, _production_probe and from_paths; the newly real _clock_budgets fixed file owner is the remaining unprovided dependency. No observed errno is asserted because the production exception deliberately suppresses underlying details.",
+      "minimal_fixture": "Inject declared finite budget DATA via monkeypatch _clock_budgets -> (5000,120000), keeping production load() fixed-path/custody/closed10-field schema unchanged. Preserve all old lazy-probe/same-loaded-types assertions; add expected clock_limits assertion.",
+      "native_gap": "Actual protected runtime-budget reader custody still needs real Root fixture/native qualification; this unit seam cannot prove it."
+    },
+    {
+      "classification": "TEST_NATIVE_HELPER_GROUP_INPUT_ABSENT",
+      "selectors": [
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_supervisor_holds_consumers_until_owned_helper_generation_ready",
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_endpoint_mutation_revokes_actual_ack",
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_socket_replacement_cannot_reuse_ack",
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_old_child_ack_is_not_new_owned_generation",
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_helper_death_reaps_old_consumers_before_new_generation",
+        "tests/unit/deploy/test_brain_helper_barrier.py::test_cleanup_timeout_latches_held_after_real_ready_and_actual_kill_reap"
+      ],
+      "actual": "One ready descriptor already None after correct invalidation; five initial expected-positive _helper_allows are False.",
+      "source_reason": "_fixture_child bypasses the new native _start_helper birth/group owner by calling generic _fork_exec(...ready_fd=4). _helper_allows now correctly refuses missing native group and invalidates the old barrier.",
+      "minimal_fixture_scope": [
+        "barrier_owner teardown",
+        "_fixture_child helper-only branch",
+        "test_old_child_ack_is_not_new_owned_generation scheduling/cleanup only as needed"
+      ],
+      "requirements": [
+        "Use actual _start_helper or the genuine native fork/birth producer; never set bound/terminal/verified flags or fabricate stat/pidfds.",
+        "Teardown must stop and join through actual Kernel central waiter before releasing the group; current _kill_child manually consumes helper too early.",
+        "Old-child ACK negative currently overlaps two live helper rows. Genuine production will not start a new helper while the prior group is owned. Retain the old barrier object after actual old helper retirement, then create a fresh actual owner generation and inject the stale object; keep native child/payload assertions where still meaningful and document any necessary expected-input change.",
+        "Do not close original/current barriers or manually reap their leaders as a substitute for the independent native group lease/central waiter."
+      ],
+      "no_production_change": "Kernel readiness/group guards remain frozen. Six failed cases only are initially requalified, plus additional passed cases only when a changed shared fixture is concretely exercised."
+    }
+  ],
+  "claim_recommendation": {
+    "production": [
+      "deploy/router/brain_spawn_helper.py only _record_worker_uid shape discriminator"
+    ],
+    "tests": [
+      "tests/unit/deploy/test_brain_clock_observer.py new bounded discriminator controls",
+      "tests/unit/deploy/test_brain_account_homes.py only named failed fixture and optional new DATA relay helper",
+      "tests/unit/deploy/test_brain_account_composition.py only named failed budget DATA fixture",
+      "tests/unit/deploy/test_brain_helper_barrier.py only genuine helper birth/central cleanup shared fixtures plus stale-generation scheduling if needed"
+    ],
+    "ROOT_companion": "Actual helper source SHA changes require only Root-owned concretely affected context pin literal, not Kernel/Image KERNEL_SHA change.",
+    "no_scope": [
+      "No Probe/Home/RootPolicy/Kernel production repair for these nine",
+      "No native/Git/HANDOFF/docs/grants/provider action by this agent"
+    ]
+  },
+  "prior_passes": "Keep all original 60 passes historical/qualified on source7005; do not claim a fresh69. New source/test changes justify only failed9 plus literal new/actually affected shared-fixture cases.",
+  "separate_unproven_worker_gap": "Pre-PDEATH Root worker PGID!=helperPGID but SID==helperSID can be excluded by current helper-group capture. This is a separate read-only lifecycle candidate; no native causal failure has yet been executed/claimed, and the primitive observer witness does not qualify it."
+}

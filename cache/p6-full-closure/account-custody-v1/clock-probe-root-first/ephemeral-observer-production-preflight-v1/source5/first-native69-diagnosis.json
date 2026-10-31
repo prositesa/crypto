@@ -1,0 +1,120 @@
+{
+  "state": "ACTUAL_FIRST_CLOCK69_RED_ONE_CONFIRMED_UID_SOURCE_FINDING_EIGHT_CHANGED_INPUT_DEBTS",
+  "at_utc": "2026-10-31T02:27:11.706332+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "prior_source_review_immutable": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\independent-source7-review.json",
+    "sha256": "92cae5c50d1d11303f2b34c3f0734f7b6a3c11ea3ee1f45325d3b6de0ea3924b"
+  },
+  "native_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock1\\P6-CLOCK-69-7005-result.json",
+    "sha256": "f717b4ef8d501101259ee4e3ebc26756923bf239d36d3d3e13b1aede6d654732"
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-clock1\\P6-CLOCK-69-7005.log",
+    "sha256": "ed05515b22edd31d7df2c817945129b50a3f40930452dc49369d0b86c95664a4"
+  },
+  "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+  "file_count": 2024,
+  "archive_sha256": "e5b130adfd216dca51a6dcd165acfd85bff8ba23d3d5eef1e16986c75df5928f",
+  "before_after_guard_reports": {
+    "before": [],
+    "after": [],
+    "image_before": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "image_after": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "actual_outcomes": {
+    "failed": 9,
+    "passed": 60
+  },
+  "no_skips_deselection_errors": true,
+  "original_whole_result_remains_RED_OR_UNQUALIFIED": true,
+  "independently_verified": "Raw hash + untouched official summary match, frozen ZIP SHA held; exact dispatcher/source pins,49-selector frozen AST inventory total69 and failure IDs checked. No native/test import run by reviewer.",
+  "bounded_pass_extent": {
+    "selected_functions": 49,
+    "literal_cases": 69,
+    "new_clock_functions": 21,
+    "new_clock_cases": 33,
+    "new33_actual_pass_basis": "Exact frozen dispatch has all33 cases; every failure ID belongs to old selected scope, and report has only60passed+9failed/no skips/errors/deselection. Thus selected new33 passed in the mixed RED run; no separate33 run is invented.",
+    "closed_image_context_cases": 1,
+    "context_actual_pass_basis": "Exact selected context function is one case and absent from all failure IDs under same strict69 dispatch.",
+    "old_selected_cases": 35,
+    "old_failed_cases": 9,
+    "old_passed_cases": 26,
+    "whole69_green": false,
+    "pass_reuse": "Preserve actual bounded outcomes. Requalify any concrete changed source/fixture inputs; do not silently call a repaired future run fresh69."
+  },
+  "confirmed_source_finding": {
+    "id": "CLOCK-PRIVATE-UID-COLLISION",
+    "formal_IR_number": "ROOT-assigned later; none invented by this reviewer",
+    "severity": "MAJOR",
+    "status": "OPEN_CONFIRMED_BY_SOURCE_AND_ACTUAL_NATIVE_CAUSAL_RED",
+    "path": "deploy/router/brain_spawn_helper.py",
+    "lines": [
+      2395,
+      2408,
+      2412,
+      2419,
+      2428
+    ],
+    "source_sha256": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "source_head": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+    "finding": "Metadata dispatch uses payload.startswith(b\"M\") before exact4-byte CLI UID decoding. Native little-endian _UID_NOTICE.pack(1101) is4d040000 (M followed by04/00/00), so the existing valid Claude CLI UID1101 is misclassified as65-byte CLOCK metadata and refused before ACK. This blocks legitimate Claude launch/signin and can fail the daemon UID-control loop.",
+    "actual_causal_control": "tests/unit/deploy/test_brain_spawn_helper.py::test_worker_uid_is_acknowledged_before_a_root_worker_can_continue",
+    "actual_control_source_lines": [
+      1094,
+      1126
+    ],
+    "causal_facts": "Real fork/socket calls unchanged _announce_uid(child,1101,SystemClock()), parent production _record_worker_uid rejects clock metadata control. This is not an old fake UID/custody fixture or new Root authority claim.",
+    "expected_legacy_bytes_hex": "4d040000",
+    "minimal_fix": "Disambiguate exact closed packet shapes: metadata requires BOTH exact65-byte length and M prefix (with all existing nonce/rights/flags/phase checks). Exact4-byte permitted UID1101 must continue through unchanged UID table/ACK branch. Unknown lengths/prefixes/rights/truncation remain refused. No UID/table/public protocol widening.",
+    "required_qualification": "Preserve original actual UID failure and native69 RED. ROOT claim minimal production dispatch repair; run the failed genuine UID ACK control and relevant exact private metadata/legacy UID shape controls only after frozen source proof. A finite actual valid UID table regression is reasonable; new33 unrelated passes need no blanket replay if input proof holds.",
+    "source_review_correction": "Prior independent-source7-review92ca source-only CLOSED0 missed the binary-prefix overlap. It remains immutable and is superseded for this dispatch finding; integrated CLOCK source review is now OPEN."
+  },
+  "eight_other_failures": {
+    "Homes_clock_private_fixture": {
+      "path": "tests/unit/deploy/test_brain_account_homes.py",
+      "lines": [
+        698,
+        768
+      ],
+      "failure": "clock metadata deadline",
+      "cause": "Existing DATA fixture creates private socket control but has no daemon reader/broker and assumes synchronous _LeasedPolicy delegation + NO_LAUNCH. Production now uses disjoint METADATA phase and actual observer lifecycle.",
+      "safe_input_remedy": "Claim explicit DATA transport/daemon-operation fixture that consumes actual private M packet and supplies closed completed operation semantics; retain all public13 canonical reply/no CLI-stage/UID-lease/sweep assertions. Do not weaken production to fallback/default or mislabel metadata descendants NO_LAUNCH."
+    },
+    "factory_budget_owner_fixture": {
+      "path": "tests/unit/deploy/test_brain_account_composition.py",
+      "lines": [
+        59,
+        102
+      ],
+      "failure": "production IMAGE account factory unavailable",
+      "cause": "Fake from_paths only provides AccountHomes; it supplies no newly required fixed protected RuntimePolicy clock-budget owner.",
+      "safe_input_remedy": "Claim explicit test DATA budget-owner seam with same bounded values while retaining actual production missing/unsafe protected-file refusal. No production defaults or chmod/UID fabrication."
+    },
+    "barrier_native_group_fixture6": {
+      "path": "tests/unit/deploy/test_brain_helper_barrier.py",
+      "producer_lines": [
+        284,
+        349,
+        352,
+        387
+      ],
+      "failures": "Six selected positive barrier/generation tests fail at missing readiness descriptor or _helper_allows false.",
+      "cause": "_fixture_child manually calls _fork_exec and installs only row+_helper_barrier, bypassing new _start_helper/_HelperGroup birth. Missing independent native group is a genuine changed input; production correctly refuses helper-dependent admission.",
+      "safe_input_remedy": "Claim fixture update to actual native group birth/bind and central owned reaping/cleanup, preserving actual inode/FD/marker/EOF/session facts. Do not set group.bound/UID/stat fake flags or weaken production group guard.",
+      "negative_scope_qualification": "Changes to shared fixture producer also affect previously-passing negative ACK/generation controls. Qualify exactly selected fixture-dependent positive AND negative cases with real group input; this is concrete changed-input verification, not blanket GREEN replay. Existing negative pass outcomes remain historical but cannot automatically certify intended guard under new fixture."
+    }
+  },
+  "no_new_fixture_production_IRs": "Only valid UID collision is currently a confirmed new source finding. Other8 diagnoses are bounded source/input paths; preserve actual RED and qualify after exact claimed fixture repair. No permissive source patch requested for those fixtures.",
+  "worker_birth_condition": "Separate retained pre-PDEATH worker-own-PGID condition remains unproven composition debt, not a confirmed new IR and not solved by the observer-only primitive witnesses.",
+  "remaining": "Actual Root daemon-worker publicCLOCK path and production Kernel central-reaper qualification, owned Root resources/source/target/PR69 requirement, SIZE/manualIMAGE/SI925 future-classifier/fullgates/final reviews/P0/release/deploy/whole6 remain OPEN. No Root native witness was run by this reviewer.",
+  "merge_ready": false,
+  "phase6_ready": false,
+  "reviewer_actions": {
+    "source_tests_docs_edits": 0,
+    "Git_mutations": 0,
+    "native_tests_Docker_router": 0,
+    "cache_only_writes": true
+  }
+}

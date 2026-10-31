@@ -1,0 +1,22 @@
+{
+  "format": "p6.clock.IR19-shape-disjoint-private-control-claim.v1",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "classification": "IMAGE/privateprotocol production defect repair, not newgrant; existingfinalSIZEdebt remains",
+  "base_source": "700533e4bd996a6545085e5cdd6850e84d75d1b9",
+  "native_result_sha256": "f717b4ef8d501101259ee4e3ebc26756923bf239d36d3d3e13b1aede6d654732",
+  "native_log_sha256": "ed05515b22edd31d7df2c817945129b50a3f40930452dc49369d0b86c95664a4",
+  "finding": "P6-IR19 MAJOR actual valid legacy UID1101 pack=4d040000 is mistaken for65byte metadata by startswithM and refused before ACK. Actualnativefailure matches independent/sourceowner diagnosis.",
+  "write_paths": [
+    "deploy/router/brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_clock_observer.py"
+  ],
+  "preimages": {
+    "deploy/router/brain_spawn_helper.py": "3bd70372d591c13aceb5db14b3ac8de74246b3f42bbf2a9030370d9616e57941",
+    "tests/unit/deploy/test_brain_clock_observer.py": "12918dffa5c864cae5b9307b0fbea1fa0344c138c95cc64acfda0cc3deb770fb"
+  },
+  "repair": "Classify metadata only by exactclosed65byte shape+tag, keepstrictnonce/flags/rights/state and all exact4byte UID allowlist/ACK behavior. Add real fork/socket validM-prefixUID regression and malformed/boundary cases; no newUID/cap/table grants.",
+  "oldtests": "No oldtest edits in this repair; separate8 actualmissingfixtureproducer cases require scopedinputclaims. Do not fakegroup.bound/adopted facts/UID/stat or eraseassertions.",
+  "source_frozen_other7": true,
+  "native_after": "OnlyfailedvalidACK +newregression andconcretelychangedparserboundaryscope, previous60 retainedbyactualinputproof; ROOT only",
+  "no_phase_or_merge_ready": true
+}

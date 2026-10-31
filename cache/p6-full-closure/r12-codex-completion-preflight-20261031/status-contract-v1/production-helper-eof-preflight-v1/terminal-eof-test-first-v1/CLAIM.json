@@ -1,0 +1,29 @@
+{
+  "format": "p6.helper-terminal-eof-test-first-claim.v1",
+  "owner": "ROOT01a187fc / p6_helper_runtime / win-naji",
+  "proposal_sha256": "42585ca704d14ebfb7e775f3ec2627e1bdb0a1db4c053ba393bc13ace1842bed",
+  "preclaim_proposal_status": "Planning evidence only, not source/native qualification; readonly assignment did not authorize new source changes. Preserve original proposal bytes.",
+  "source_before_docs": "c461ce9bc9a0cd56ba7d4d8eefa5beefb9e91a76",
+  "allowed_writes": [
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO\\tests\\safebox\\attestd\\test_helper_terminal_eof.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\r12-codex-completion-preflight-20261031\\status-contract-v1\\production-helper-eof-preflight-v1\\terminal-eof-test-first-v1"
+  ],
+  "source_frozen": "All production, especially helper_client.py16bd and Root CLOCK/Kernel/Image/helper/Runtime/Server, plus all old tests/fixtures frozen until ROOT baseline result and separate production fix claim.",
+  "goal": "Meaningful real socket/pipe/PTY lifecycle tests of existing HelperSession/HelperExecution/HelperSignInPort terminal-only completion gap. Actual native socket peer EOF before physical-cleanup/signin completion; no new unused wait_closed API.",
+  "literal_functions": [
+    "test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+    "test_closed_terminal_returns_exact_raw_receipt_once",
+    "test_trailing_data_or_rights_closes_received_fds_and_holds",
+    "test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt",
+    "test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+    "test_typed_refusal_requires_same_closed_stream_before_no_child_classification",
+    "test_real_execution_and_signin_ports_cannot_finish_on_receipt_only"
+  ],
+  "constraints": "Retain current wire5/14/refusal/rawstatus, Root authentication, roles/UID/caps, all frame/cleanup/absolute deadlines and one-control/one-waiter semantics. Direct DATA sockets labelled tester credentials, no fake Root/native facts/private signed-in receipt or approval. Existing status-context/pipe/input/FD ownership tests and old defaults unchanged; no secret/realCLI/paid/LIVE calls.",
+  "author": "Only new test and claimed cache proof/static preparation; no native/Docker/Git/docs/memory or old fixture repair. AST selectors/casecount/reserved request validated before ROOT first causal baseline. No production edit until a fresh claim.",
+  "future": "ROOT adopts/commits frozen tests with HANDOFF and first baseline records expected current bug RED; source repair only after actual causal evidence; carry integrated batch review beforemerge.",
+  "effective_contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "producerclosure_sha256": "0c4bf6469cc58c46d79daf38db4762b07978e58ce42bdf3c67aeecd46cb0c980",
+  "source_helper_pin": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+  "phase_ready": false
+}

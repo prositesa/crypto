@@ -1,0 +1,136 @@
+{
+  "state": "STRICT_V5_IR23_PACKET_PREDICATE_DIAGNOSTIC_PREPARED_NATIVE_UNRUN",
+  "qualified": false,
+  "native_executed": false,
+  "phase_ready": false,
+  "claim_sha256": "f376758393a5d0f94c69f30f9736e6cc393241e2ad7b4587ef27c43285428f71",
+  "PREPARED": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-d2\\bound\\PREPARED.json",
+  "PREPARED_sha256": "7785f2cc38ab9c5ff23c3f4c75caa08283e3eff03b2683fdfac75857c7c6dc5d",
+  "execute_argv": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-B",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-d2\\bound\\runner.py",
+    "--label",
+    "P6-CLOCK-ROOT-IR23-packet-predicate-diagnostic"
+  ],
+  "margin": 27884,
+  "binding": {
+    "format": "p6.clock.root-daemon-relay.bound.v1",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-ir23-d2",
+    "head": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+    "archive_sha256": "c7e6759943ae6a4f9d5a8b7e8147a84a0afac1c0619c2e6a6d65fe8e875abd01",
+    "manifest_sha256": "98fbc9d220e2e322e4f7f0f50acdb8edaf240dd9c9d844196a72d48d95ad1ff8",
+    "file_count": 2031,
+    "native_ast": {
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py::_native_clock_daemon_relay_control": "7b5f390a3cfa38b6f3a6c7bed15a11a1d136f6c10d09590d0101864da7417fa8"
+    },
+    "critical_pins": {
+      "scripts/linux_gate.py": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+      "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "deploy/router/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "deploy/router/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "deploy/router/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "deploy/router/brain_spawn_helper.py": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+      "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+      "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+      "tests/unit/deploy/test_brain_clock_observer.py": "6dbc0da70b827a0c01b5f424805212c41f979636e96fa56899aac52429b27519",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+      "tests/unit/deploy/test_brain_clock_proc_identity.py": "a0947eae603b3101ef3cff8250281eb9efd21a10c57b888cf7814ea339cc4972",
+      "tests/unit/deploy/test_image_context.py": "dd5ce9e293505bed0387a0a28c0c83080040e2ec34a2283eb838637457c7db73",
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e",
+      "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43"
+    },
+    "stage_hashes": {
+      "/usr/local/lib/trader-vps/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "/usr/local/lib/trader-vps/brain_clock_probe.py": "259b6ddff0f614e0e164498865614f6230748413c074484b558af55c678e9cf3",
+      "/usr/local/lib/trader-vps/brain_account_homes.py": "323081ace9a36ba09bc18154df349da798460662fa446168d086543c7f42de07",
+      "/usr/local/lib/trader-vps/brain_root_policy.py": "ae972b63524ddceb100efa19e74b6bbfd038f2e3cdbced30d04aa3893846989d",
+      "/usr/local/lib/trader-vps/brain_spawn_helper.py": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+      "/run/brain/runtime-policy.json": "4af79eceb5b1912a04237821a4eac9004d5d3eae5f73b8ca3cafaafa306cf739"
+    },
+    "control_kind": "positive"
+  },
+  "delta": "Only source-pinned single _receive frame postmortem eight booleans, one worker report field and closed diagnostic_judge key/validation. All other old functions exact; whole modules restored by removing these exact additions plus binding normalization.",
+  "metadata": {
+    "OBSERVED": [
+      "ancillary_empty",
+      "flags_only_cmsg_cloexec",
+      "flags_zero",
+      "msg_ctrunc",
+      "msg_trunc",
+      "payload_empty",
+      "payload_within_cap",
+      "unknown_flag_bits"
+    ],
+    "UNAVAILABLE": "predicates=null on any failed strict guard; never invent false/native facts",
+    "source_and_code": "e585, exact namespace[_receive].__code__ identity, firstline356/failingline362, single match/full trace scanned within64",
+    "type_guards": "raw exactbytes, rights exactlist, flags exactint uint32",
+    "reads": "only existing raw/rights/flags; no enumeration/copy/dump of f_locals",
+    "never_emitted": "payload/length/count/flags integers/ancillary elements/FDs/address/args/extra paths",
+    "remote_EOF206": "UNOBSERVED"
+  },
+  "held": "77literal reasons/208ranges/fivepaths/context4/frame8/scan64; sourcec075/2031/ZIPc7e/helper4b0d/teste585; resource71c73/defaultcaps/netnone4g/5/45/300/6slotswait7200/SRCRO/privateRWrootfs/FDprocessmount/custody/onlyowned64IDremove and all passed/driver/proof conjunctions unchanged. Original failure reraised nonzero, qualifiedfalse.",
+  "statics": [
+    {
+      "tool": "locked Ruff E9/F --isolated --no-cache",
+      "exit": 0
+    },
+    {
+      "tool": "strict mypy narrow capture and combined diagnostic judge",
+      "files": 2,
+      "exit": 0
+    },
+    {
+      "tool": "pure DATA closed metadata schema",
+      "positive": 3,
+      "negative": 56,
+      "exit": 0
+    },
+    {
+      "tool": "AST/sourceZIP/selectors/reserved-request/UTF8LF/compile",
+      "exit": 0
+    }
+  ],
+  "historical_static": "mypy-first.txt retains initial three redundant casts; removed only redundant annotations before final source freeze. No broad style lint replay.",
+  "prior_actual_failure_preserved": {
+    "result_sha256": "ae69622dd092f4b8106fcfa197803ffebceff85b78861e6c3349f848018549ba",
+    "raw_sha256": "9c96ae05b69951f5250e318d33254124ef8ccb2185e0466be0f0dc072a34b96b",
+    "cause": "compound packet predicate still UNKNOWN until ROOT actualdiagnostic",
+    "peer_UID1120_unproved": true,
+    "negative_unrun": true
+  },
+  "cache_artifacts": {
+    "AST-D2-rebind-proof.json": "5cdf360ea437b0efc37caaabe6f97cdc92346f62166e0336a7c311f82a23ec19",
+    "AST-delta.patch": "91288d3e291deff68f545951f039e72aaf62f72e9b1b01d5542325064644d6c0",
+    "AST-exact-delta.json": "64b255f7d34226cfdd8c4ef4dbeb0e96e89dc25625a600e4b6b993aae981b839",
+    "binding-request.json": "3c67f9e18a49774e4cadd45f5e9930eead3be634fb0879bc0ca1a39fe68a9ac0",
+    "check_packet_data.py": "ec55201c37586bed2fa3123627427479cf068a5dba5a408f397e6e168de6ef26",
+    "CLAIM.json": "f376758393a5d0f94c69f30f9736e6cc393241e2ad7b4587ef27c43285428f71",
+    "DATA-export-proof.json": "bb3183969f0bccb52118e4f8661105b9067f100855e42a054f1ca187f05c6ae8",
+    "DATA-output.txt": "b179f5217ed2b00bd7bc266b15d03152769a5ef0896c04bdf565d61c37bb9dca",
+    "DATA-schema-proof.json": "4a3e1f9cbb127041cdd440a83b396da9c4fa0a0c5f12c25441eaa40eb2825fb1",
+    "diagnostic.py": "3144f0e8d0c58c5a6995e1a5de409fe492b76d5521199d7aee84a7714810877f",
+    "finalize_ready.py": "e3d257d7c2a403211b62e19a24b171254fabceb9e354154e07d8c54d75c8716e",
+    "mypy-final.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "mypy-first.txt": "d08b7bb6f5d77c3251c0a36da0af7a0cabc01f843809d993da7f9f2bb262182b",
+    "mypy.txt": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "packet_helper.py": "c561a6b46caccb6877f471c418efbd4e068a1ca1272dbacf8a6f6ea6fbf48e23",
+    "prepare-output.txt": "3ddcf06ad17b1cf4fb8bfc88692b4b77a8c46836d1ab8496b301525302155a09",
+    "prepare.py": "03520ab29430e29b3c1372e22b9525ba71af7e4d91b7e0762d793c72ad156531",
+    "ruff-final.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-finalizer.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "bound_artifacts": {
+    "container_driver.py": "20fbd72027a2506a85e5e473590ef8724d010e70f21420a2b487c23ba3f10cf8",
+    "frozen-proof.json": "ced8253034f4ce87298bc1e2f2bb586902ebb087656148ddae59025b86120012",
+    "frozen_inputs.py": "6f613ee2ea3e4e85259e6b6ce5b829cda94f1872a2cb67210463d732b82eca8f",
+    "module-AST-proof.json": "d1d739c79f4daacdbd363f4d507d5bd84c877cff31a3fa876dcc35656b1e7f3c",
+    "PREPARED.json": "7785f2cc38ab9c5ff23c3f4c75caa08283e3eff03b2683fdfac75857c7c6dc5d",
+    "requirements.json": "913384952b57b995344439d89a3232fd14793803972bb483c367f7d4f6889204",
+    "runner.py": "d6b43b143e05bc16619482fbd016dd36c58dcee4192995fe96c0093d5a3ec9a7"
+  },
+  "next": "ROOT first actual packet-only predicate diagnostic; same integrated review later. No source patch, no native run by author, no productIR/Root/P0/target/release/phase acceptance."
+}

@@ -1,0 +1,51 @@
+--- runner.py/BEFORE/diagnostic_judge
++++ runner.py/CURRENT/diagnostic_judge
+@@ -4,7 +4,7 @@
+         if type(value) is not dict:
+             return False
+         row = cast('dict[str, object]', value)
+-        if set(row) != {'status', 'function', 'failure', 'paths_before', 'paths_after', 'source_unchanged', 'diagnostic_only', 'qualified'}:
++        if set(row) != {'status', 'function', 'failure', 'paths_before', 'paths_after', 'source_unchanged', 'diagnostic_only', 'qualified', 'packet_predicates'}:
+             return False
+         if row['status'] != 'CLOCK_EARLY_FAILURE_DIAGNOSTIC' or row['function'] != '_native_clock_daemon_relay_control':
+             return False
+@@ -49,6 +49,8 @@
+                     return False
+                 if not any((frame['function'] == name and first <= frame['line'] <= last for name, first, last in DIAG_FRAMES.get(frame['path'], []))):
+                     return False
++        if not packet_predicate_judge(row['packet_predicates']):
++            return False
+         return True
+     except (ValueError, TypeError, KeyError, AttributeError):
+         return False
+--- container_driver.py/BEFORE/diagnostic_judge
++++ container_driver.py/CURRENT/diagnostic_judge
+@@ -4,7 +4,7 @@
+         if type(value) is not dict:
+             return False
+         row = cast('dict[str, object]', value)
+-        if set(row) != {'status', 'function', 'failure', 'paths_before', 'paths_after', 'source_unchanged', 'diagnostic_only', 'qualified'}:
++        if set(row) != {'status', 'function', 'failure', 'paths_before', 'paths_after', 'source_unchanged', 'diagnostic_only', 'qualified', 'packet_predicates'}:
+             return False
+         if row['status'] != 'CLOCK_EARLY_FAILURE_DIAGNOSTIC' or row['function'] != '_native_clock_daemon_relay_control':
+             return False
+@@ -49,6 +49,8 @@
+                     return False
+                 if not any((frame['function'] == name and first <= frame['line'] <= last for name, first, last in DIAG_FRAMES.get(frame['path'], []))):
+                     return False
++        if not packet_predicate_judge(row['packet_predicates']):
++            return False
+         return True
+     except (ValueError, TypeError, KeyError, AttributeError):
+         return False
+--- container_driver.py/BEFORE/worker
++++ container_driver.py/CURRENT/worker
+@@ -19,7 +19,7 @@
+         control()
+     except BaseException as error:
+         failure = error
+-        print(json.dumps({'status': 'CLOCK_EARLY_FAILURE_DIAGNOSTIC', 'function': function, 'failure': diagnostic_chain(error), 'paths_before': directory_before, 'paths_after': diagnostic_paths(), 'source_unchanged': digest(WORK / path) == FILES[path], 'diagnostic_only': True, 'qualified': False}), flush=True)
++        print(json.dumps({'status': 'CLOCK_EARLY_FAILURE_DIAGNOSTIC', 'function': function, 'failure': diagnostic_chain(error), 'paths_before': directory_before, 'paths_after': diagnostic_paths(), 'source_unchanged': digest(WORK / path) == FILES[path], 'diagnostic_only': True, 'qualified': False, 'packet_predicates': packet_predicates(error, namespace)}), flush=True)
+     try:
+         assert children() == []
+         no_waitable_children()

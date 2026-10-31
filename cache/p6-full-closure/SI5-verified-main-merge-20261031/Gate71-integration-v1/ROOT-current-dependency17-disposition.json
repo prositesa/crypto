@@ -1,0 +1,34 @@
+{
+  "format": "p6.gate71.current-dependency17-native-disposition.v1",
+  "source": "81fe06d02f39f874e10d8abca82c00c76db78e4b",
+  "archive_sha256": "9161bb0903e59fae748f958e69eafabff60a1f4e756e28bd4fb21cfd818a1074",
+  "file_count": 2029,
+  "result_sha256": "45fe44ea853dc54b1473cc9ffab7c11fb697fd63c41c894654f000d67f4c0b76",
+  "raw_sha256": "e5a4ee7533732a903cdf44960aae10df973dddd27ad45a4561786b8ee438efab",
+  "actual_native_passed": 17,
+  "qualified": true,
+  "whole_gate_ready": false,
+  "phase_ready": false,
+  "scope": "Bounded Gate71 changed/transitive dependency cohort only, plus retained current arch2 exact-input bridge",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker_leg",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_removes_what_runs_left_only_while_no_run_holds_the_lock",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_with_a_wrong_snapshot_or_no_inner_result_is_incomplete",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_a_second_router_job_is_refused_while_one_runs",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_router_inner_drops_to_the_test_uid_after_the_lock_and_gives_it_the_pack",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_the_control_directory_a_killed_broker_left_is_removed_under_the_lock",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_each_part_gets_a_fresh_private_directory_on_the_local_disk_under_the_lock",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints",
+    "tests/unit/scaffold/test_linux_gate.py::test_run_dependent_parts_of_a_line_are_replaced"
+  ],
+  "prior_current_arch2_result": "da1bce623221df6499240aa93e7f17b569009eb672969f59f830282f64a17176",
+  "full_archives_delta": [
+    "docs/HANDOFF.md"
+  ],
+  "source_zip_image_held": true,
+  "no_arch2_or_broad2152_replay": true
+}

@@ -1,0 +1,254 @@
+{
+  "status": "CLOSED_BOUNDED_PR70_CURRENT_GATE71_DEPENDENCY_INPUT_SCOPE_FIRST17_PLUS_PRIOR_CURRENT2",
+  "at_utc": "2026-10-31T10:05:46.154051+00:00",
+  "reviewer": "/root/p7_integrated_review SAME integrated PR48/70 batch",
+  "owner": "Claude owns Gate; no source/Git/native/doc action by reviewer",
+  "source_impact_basis": {
+    "receipt_sha256": "b382a367d50ef47704b5aebd7fdc013d86354a18e39bbc35af4625e80e4021fc",
+    "selector_basis_sha256": "cade6d1f0fe39da8bd628dbdceabee17a96cd75c9a571f82c19825731eae0973",
+    "Gate_sha256": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "main_PR71": "ROOT verifiedmerge13db/head23365; PR70 ordinarymergeeac51a6 imports exactGate178b/routertestb5b; currentinputs verified through actualfrozen manifests, no Gitoperation here."
+  },
+  "upstream_original_evidence": [
+    {
+      "label": "scratch-local-a",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-a\\run-0001\\summary.json",
+      "summary_sha256": "74dbe15a76ddd55ac63becdfad4bc943a78a0175eac50f5bb23f77e08787b89d",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-a\\run-0001\\pytest-A.log",
+      "raw_sha256": "b77360130c28cc7983fb1576532205e1a013504a0472849d06400f17b6f3aea8",
+      "original_verdict": "GREEN",
+      "original_head": "unknown",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "reported_outcome": {
+        "pytest-A": {
+          "passed": 2152
+        }
+      },
+      "snapshot_files": 1879,
+      "source_qualification": "HISTORICAL_NATIVE_EXECUTION_ONLY_NO_CONTEMPORANEOUS_SOURCE_BRACKET_FOUND"
+    },
+    {
+      "label": "scratch-local-b",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-b\\run-0001\\summary.json",
+      "summary_sha256": "cd41258413285880f1a7daec53be83a6306ae1257c17223fd1f92685795f8759",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-b\\run-0001\\pytest-B.log",
+      "raw_sha256": "126007f5ae48645f4ab2a1e25c3b43a28c446b6d743a739f266f8c7c6407651a",
+      "original_verdict": "GREEN",
+      "original_head": "unknown",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "reported_outcome": {
+        "pytest-B": {
+          "passed": 2152
+        }
+      },
+      "snapshot_files": 1879,
+      "source_qualification": "HISTORICAL_NATIVE_EXECUTION_ONLY_NO_CONTEMPORANEOUS_SOURCE_BRACKET_FOUND"
+    },
+    {
+      "label": "scratch-local-tools",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-tools\\run-0001\\summary.json",
+      "summary_sha256": "d1813d9176ece34e4e738f00a1aaadb1229a2197cffb4b0ec91f51482e531773",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-tools\\run-0001\\tools.log",
+      "raw_sha256": "2016595269cd4c520f5d8392f45cbf9c66318c3e8239260e75837f61bb5f9f0e",
+      "original_verdict": "GREEN",
+      "original_head": "unknown",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "reported_outcome": {},
+      "snapshot_files": 1879,
+      "source_qualification": "HISTORICAL_NATIVE_EXECUTION_ONLY_NO_CONTEMPORANEOUS_SOURCE_BRACKET_FOUND"
+    },
+    {
+      "label": "scratch-local-store",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-store\\run-0001\\summary.json",
+      "summary_sha256": "64f8c3ef9e0dd2574dd370844416a20a4c4377e760f2e55f7d0f4e169504ba53",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-store\\run-0001\\router-pytest-B.log",
+      "raw_sha256": "dfcc1ce8460a5a8e5f9ce0c77af14941eb3e607820dfc2f4382c94716b807b21",
+      "original_verdict": "GREEN",
+      "original_head": "unknown",
+      "machine": "aarch64",
+      "python": "3.14.8",
+      "reported_outcome": {
+        "pytest-B": {
+          "passed": 755
+        }
+      },
+      "snapshot_files": 1877,
+      "source_qualification": "HISTORICAL_NATIVE_EXECUTION_ONLY_NO_CONTEMPORANEOUS_SOURCE_BRACKET_FOUND"
+    },
+    {
+      "label": "scratch-local-focus",
+      "summary_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-focus\\run-0001\\summary.json",
+      "summary_sha256": "c7270a5a8ba12e331750a048ffc39f3fb9e8ed240ada52a592d0b16744ee7050",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a6cdfef4536ed48f5\\.cache\\linux-gate\\scratch-local-focus\\run-0001\\pytest-A.log",
+      "raw_sha256": "8fbedfd137622eb69337efa1a15cb6fa1fbd50205ddb712d944488323eff3bfc",
+      "original_verdict": "RED",
+      "original_head": "unknown",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "reported_outcome": {
+        "pytest-A": {
+          "failed": 1,
+          "passed": 148
+        }
+      },
+      "snapshot_files": 1879,
+      "source_qualification": "HISTORICAL_NATIVE_EXECUTION_ONLY_NO_CONTEMPORANEOUS_SOURCE_BRACKET_FOUND"
+    }
+  ],
+  "upstream_exact_reuse_disposition": {
+    "status": "DO_NOT_RETROQUALIFY_PR71_NATIVE_SOURCE_INPUTS",
+    "actual_facts": "Read original23365 authorWT cache. A/B each2152pass/noother; tools6zeroexit/32contracts; actualrouterBstore755pass/aarch64/Python3.14.8/removedtrue/pack1877. Raw andsummary source paths+hashes retainedabove. Sourceunknown metadata retained. Focus149 remains originalRED148P1F with unstable iterdir listorder at test_router_clean_removes_what_runs_left_only_while_no_run_holds_the_lock; no file/result rewrite.",
+    "concrete_gap": "Exactrun folders have summary/log only; authorWT.cache has linux-gate and ruff only. No saved inputmanifest/ZIP/before-and-after-sourcehash or equivalent native-snapshot identity receipt found in this boundedsearch. Summaryhead=unknown; x86snapshot1879 vs routerpack1877. CurrentWTGate178b/routertestb5b/commontestc5f9+14meaningfulinputs match currentPR70 frozen inputs NOW, but retrospective equality/authorPRbody/currentHEAD23365/mtime cannot identify what was copied beforeandafter those runs. Original GREENexecution verdicts remain unchanged; no manufactured qualifiedsnapshot or fullGateGREEN.",
+    "current_solution": "After actualcurrentarch2, ROOT claimed firstcurrent13functions17cases to close missing inputqualification under exactfrozen source. No broad2152/tools/router755 replay, no arch2repeat. Upstream raw evidence remains historical and cannot qualify currentwholetools/target acceptance."
+  },
+  "present_input_hashes_WT23365_equal_current_frozen": {
+    "scripts/linux_gate.py": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "tests/unit/scaffold/test_linux_gate_router.py": "b5b016a28db5cec362fff1b3f89b91d4878878318372843e9d509105eec5db6c",
+    "tests/unit/scaffold/test_linux_gate.py": "c5f9fe419380758338d26496a7b489da3f67372f1dabadebd1290b779ea838bc",
+    "scripts/linux_uid_peer_fixture.py": "0e768e005e9005d82fb34b6a9ec40dbca6dd49310d00bfdcd42e492ccb4cd373",
+    "scripts/sync_state.py": "58d7b0e59f3f14091cb9e254d3c94dfb0aecd9c8d331778b0096569079bacd8e",
+    "tests/unit/scaffold/test_layout.py": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "scripts/__init__.py": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67",
+    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
+    "tests/unit/scaffold/__init__.py": "3b96d3fdd8b6739d7d7be067b676120dbaa151e03b5836b6c092b2ffe23574c0",
+    "pyproject.toml": "ce7d0c9bea251f9a7f3aa43a269a86d48810128122e23058887fa581982852dc",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf"
+  },
+  "current_architecture2": {
+    "source": "acfc4cb7ffdbe69f705ef53e993611416e04bc09",
+    "file_count": 2029,
+    "ZIP": "04d45b334a802a40270aff6062ef7fd7cbabd2af2fb2dcff4b5aa50b6808a009",
+    "result_sha256": "da1bce623221df6499240aa93e7f17b569009eb672969f59f830282f64a17176",
+    "raw_sha256": "c81d85d295d741864a13f45936e69ad387abef1f6cc903e0e61f38089d98d678",
+    "actual_passed": 2,
+    "exit": 0,
+    "qualified_focused": true,
+    "selectors": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+    ],
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "native": "x86_64/Python3.14.8, noother/skip/deselect, before=[]/after=[], imageheld; all2029 frozen expectedfiles+ZIPfilemember hashes independently verified."
+  },
+  "first_current_dependency17": {
+    "source": "81fe06d02f39f874e10d8abca82c00c76db78e4b",
+    "file_count": 2029,
+    "ZIP": "9161bb0903e59fae748f958e69eafabff60a1f4e756e28bd4fb21cfd818a1074",
+    "result_sha256": "45fe44ea853dc54b1473cc9ffab7c11fb697fd63c41c894654f000d67f4c0b76",
+    "raw_sha256": "e5a4ee7533732a903cdf44960aae10df973dddd27ad45a4561786b8ee438efab",
+    "actual_passed": 17,
+    "exit": 0,
+    "qualified_focused": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "native": "x86_64/Python3.14.8, noother/skip/deselect, before=[]/after=[], imageheld; all2029 frozen expectedfiles+ZIPfilemember hashes independently verified. Gateplugin/moduleimports and exact selectedrouter/common functions actually ran undernew178b.",
+    "selector_AST_count_and_fixture_inputs": [
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_the_inner_run_of_a_part_uses_its_own_directory_and_the_cached_venv",
+        "cases": 1,
+        "pytest_arguments": "",
+        "definition_AST_sha256": "bb817a399b497c425768be06c25e9235a49a6c2310057e8236443426ef8702b1"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_socket_in_a_tests_tmp_path_fits_sun_path_on_the_router_as_in_a_docker_leg",
+        "cases": 1,
+        "pytest_arguments": "",
+        "definition_AST_sha256": "fe03dfbbf2afcf007c8b0c014bcc847fe5a64f7bf8ef73fabca4e12416b42a8d"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_stops_the_runs_process_group_before_it_removes_the_directory",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path",
+        "definition_AST_sha256": "965d9134510b13c06c2cc681a67010f0428d47425ab4eaca3e5636c21cbd93ee"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_router_clean_removes_what_runs_left_only_while_no_run_holds_the_lock",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path, capsys: pytest.CaptureFixture[str]",
+        "definition_AST_sha256": "1eab52fc5314cbd66b44f99cd2b3d08896894e7a9828d4ff958441f3456b0d83"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_runs_its_part_in_a_fresh_tree_and_writes_its_result",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path, capsys: pytest.CaptureFixture[str]",
+        "definition_AST_sha256": "9e5e8f3ff00ee0abb51c4ba1903286da7cf3bca3385c37be4fc6477e67af0992"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_both_legs_run_one_after_the_other_each_in_its_own_fresh_tree",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path",
+        "definition_AST_sha256": "25ecb406eb10eb340f796da1b1a2fae0edce9b3f27ce1f5fcb5ff53b4e023f66"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_router_job_with_a_wrong_snapshot_or_no_inner_result_is_incomplete",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path",
+        "definition_AST_sha256": "694a745a1d96dee83a0b5f79ba25ade2d16417310e841a07cea68e540b1c5e47"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_a_second_router_job_is_refused_while_one_runs",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path, capsys: pytest.CaptureFixture[str]",
+        "definition_AST_sha256": "195acf701fdc9651a87a2a52efdaa0f05ff6a058358475c9d0877468b6bc7ff2"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_router_inner_drops_to_the_test_uid_after_the_lock_and_gives_it_the_pack",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path",
+        "definition_AST_sha256": "a816c47132be508e7a944b26f7aa2b0b995dcf65a320063a5537d940b04b3185"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_the_control_directory_a_killed_broker_left_is_removed_under_the_lock",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path, capsys: pytest.CaptureFixture[str]",
+        "definition_AST_sha256": "0ba3b205e35d0afef1df0a6a1089e9174d10d32adc87f2c802c766ed30dc189e"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_each_part_gets_a_fresh_private_directory_on_the_local_disk_under_the_lock",
+        "cases": 1,
+        "pytest_arguments": "tmp_path: Path, capsys: pytest.CaptureFixture[str]",
+        "definition_AST_sha256": "e12c8a2250b2241925ce339b15f5343f4675aaaa074b23975e45d739c566ba52"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate_router.py::test_the_result_of_a_router_run_normalises_its_run_directory_in_fingerprints",
+        "cases": 1,
+        "pytest_arguments": "",
+        "definition_AST_sha256": "3eb4998f28878e352f4ad8985ab01697687f1b7de9c372582b204fea78f30c3d"
+      },
+      {
+        "selector": "tests/unit/scaffold/test_linux_gate.py::test_run_dependent_parts_of_a_line_are_replaced",
+        "cases": 5,
+        "pytest_arguments": "raw: str, normalised: str",
+        "definition_AST_sha256": "55abe1718d99ec5e710e0f007d722a769b041603cc4891bf7989538d4ae38de5"
+      }
+    ]
+  },
+  "actual_input_bridge": {
+    "full_manifest_delta_arch2_to_dep17": [
+      "docs/HANDOFF.md"
+    ],
+    "all2029_filekeys_equal": true,
+    "other2028bytes_exact": true,
+    "CODE_ROOTS_src_tests_scripts_tools_inputs_exact_between_runs": true,
+    "disjoint_selectors": true,
+    "qualification": "Retain actualcurrentarch2 because whole scannedcode/package/grant/config/test inputs exact; no replay. First13functions17cases consists router12wholefunctions plus normalization1function5literalrows. Fresh17+retainedcurrent2 only; NOT fresh19/2152/4304/wholeGate.",
+    "defaults": "Only standard pytest tmp_path/capsys fixtures and5raw/normalised parameterrows required byselectedfunctions; no laptop fixture/autouse override, no bracketfilter, no request parameter, no changedtimeout/assertion. Existing tests.conftest byteexact a7b7: registers sameHypothesis profiles, collectionhook adds topdirectory marker only, no filtering; these are ordinaryselected unitcases. _side/_Child/_Drops and other helpers are exact currentrouter module bytes, actualtesterUID DATAprofile not nativeRoot proof."
+  },
+  "compatibility_retained": "b382 actual12API AST+10constants and26commonGate definitions/source-call proof retained on exact178b; ResourceRoot71c73 unchanged. _run_parts trulyrouter-only; shared/data/s failurefingerprint effect covered bycurrentnormalizer cases. Oldfc59RootD2/IR23/currentCore54/old13 receipts retain originalsources, neverrebound to178b.",
+  "conclusion": "Bounded PR70 Gate71 dependency import/input/architecture qualification CLOSED using actualcurrent2+firstcurrent17. No missing conditional19 dependency testscope remains for this exactsource. PR48 has not been shown ordinarilyimported/currentinputqualified here; its isolatedRootIR23 runs deliberately remain oldfc59. No wholegate/target/runtime/Root/P0/phase acceptance inferred.",
+  "remaining_open": [
+    "Wholeauthoritative A/B/tools/property/mutation/finalintegrated acceptance and actualfinalSIZE/manualclassification/SI925 requirements",
+    "PR48 actualordinarymain/currentinput integration beforeits fullgate/target/release; no cachevalidatorpin waiver",
+    "CurrentRootCLOCKcoupledpositive remainsRED6043/UNKNOWN despiteverifiedcold711/readiness; post-readydiag47340 pending, no mutablecache inspected",
+    "Actualcoupled factory/roles/nativeCore1001/UID1120/Root/target/P0/release/deployment/wholePhase6"
+  ],
+  "operations": "Readonly exactauthorWT71 generatedevidence/source/hash/AST/ZIP inspection only, no edits/unlock/process actions there. One logdisplay attempted cp1256 boxdrawing and stopped; rawbytes untouched and subsequent boundedUTF8 metadata reads succeeded. No project/test import/native/Git/Docker/router/HANDOFF/source action. Only this componentreceipt and sameintegratedreport written.",
+  "whole_gate_ready": false,
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

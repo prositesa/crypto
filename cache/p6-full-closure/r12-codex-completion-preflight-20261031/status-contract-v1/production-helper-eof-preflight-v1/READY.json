@@ -1,0 +1,11 @@
+{
+  "actual_driven_callers": "Production Runtime._production_composition creates one HelperClient and AccountBindings; _Server constructs real HelperExecution and HelperSignInPort. Execution._collect waits session.wait then drains real owned pipes; HelperSignInPort.wait and OwnedPty cleanup also use session.wait/close. R7 VERIFYING therefore depends on this real primitive today. Changing these existing paths is driven without enabling unsupported STATUS.",
+  "author_source_native_Git_actions": false,
+  "proposal_sha256": "42585ca704d14ebfb7e775f3ec2627e1bdb0a1db4c053ba393bc13ace1842bed",
+  "source_helper_client_sha256": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+  "state": "BOUNDED_READONLY_PROPOSAL_READY_NO_SOURCE_LEASE",
+  "write_proposal": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "NEW tests/safebox/attestd/test_helper_terminal_eof.py"
+  ]
+}

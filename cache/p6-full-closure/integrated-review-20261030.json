@@ -1,6 +1,6 @@
 {
-  "status": "SAME_BATCH_PR70_TRANSITIVE54_PLUS_RETAINED9_CLOSED_CLOCK_D2_FIFTH_PATH_PREPARED_NATIVE_UNRUN",
-  "at_utc": "2026-10-31T09:19:27.605660+00:00",
+  "status": "SAME_BATCH_GATE71_PR70_DEPENDENCY_CLOSED_IR23_POSTREADY_PRIVATE_PACKET_DIAGNOSTIC_UNQUALIFIED_PHASE6_OPEN",
+  "at_utc": "2026-10-31T10:09:12.170244+00:00",
   "reviewer": "/root/p7_integrated_review (independent P6 batch)",
   "owner": "ROOT01a187fc / win-naji",
   "scope": "SAME integrated Phase6 batch. Current PR70 failed2 fixture/native10 plus exact prior26 input qualification closes that bounded new-test failure scope only. Original34P2F remainsRED; no fresh36/44 or old17/operational STATUS/fullgate claim. PR48 closedIR22/oldRootobserver retained; new relay witness source-only review separate. SIZE/finalsplit/manualflags/SI925/target/P0/gates/merge/phase/release remainOPEN.",
@@ -1294,6 +1294,80 @@
         "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR22-native-census\\independent-bounded-closure-f398.json",
         "sha256": "4ab23bf1d0da015d9df037454527cf9d3d4ee0816c468738d461b3978aa5d3a3"
       }
+    },
+    {
+      "id": "P6-IR23",
+      "severity": "MAJOR_AVAILABILITY_BOOTSTRAP",
+      "status": "OPEN_SOURCE_REPAIRED_COLD_BOUNDARY_VERIFIED_COUPLED_POSITIVE_RED",
+      "title": "Kernel-launched helper cannot initialize missing calls directory under its real umask077.",
+      "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        57,
+        602,
+        608,
+        610,
+        2678,
+        2681,
+        2682,
+        2683,
+        2684,
+        2686
+      ],
+      "source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "companion_source": {
+        "deploy/router/supervisor.py": {
+          "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+          "lines": [
+            740,
+            747,
+            768,
+            1412,
+            1448,
+            1911,
+            1918,
+            1926,
+            1950
+          ]
+        },
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+          "sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+          "lines": [
+            111,
+            337,
+            345,
+            707,
+            735,
+            738,
+            739,
+            744,
+            748,
+            750,
+            784,
+            790,
+            792,
+            802,
+            967,
+            1001,
+            1042,
+            1043,
+            1076
+          ]
+        }
+      },
+      "causal_path": "Real fixture Supervisor.start(brain-helper) -> _start_helper -> _fork_exec -> _child_exec setsid/umask077 then execve helper entry; _helper_entry loads exact protected helper884 and calls actual serve_forever. It validates existing /run/brain711, creates absent calls with mkdir711, then immediately applies unchanged exact711 guard. Native observed new calls is Root0:0 directory040700, matching0711 & ~0077. The strict mode predicate necessarily refuses before daemon lock/listen/readiness; native fixture observes helper terminal before ready.",
+      "native_facts": "D2 actual calls ABSENT before, DIRECTORY after with full9 [84,235037,16832,0,0,2,4096,1793438543334646853,1793438543334646853];16832=040700. Actual preconditions RootUID/GID0/defaultcaps; no staffGID or syntheticstat patch. Raw native diagnostic/pre/final exactly match result JSON.",
+      "no_alternate_creator": "Executed fixture.start creates only IMAGE755,RUN711,private700 plus run/logs/state700. _directory normalizes only those newly-created fixture paths; no calls precreation. budget.publish operates fixed runtime-policy.json under held existing parent; no mkdir or calls mutation. _helper_entry/_root/_ClockEngineData do not create calls or reset umask. Frozen wrapper diagnostic_paths only lstats calls; stage_coordinator is not invoked to pre-stage this fixture. In the executed owned single-helper startup path, serve_forever2683 is the sole calls creator. Cleanup lstat fails identity comparison before rmdir and never chmods it; no cleanup-generated mode.",
+      "secondary_failure": "Fixture.runtime_paths records calls identity only after readiness802. Early helper failure leaves no owned-runtime-path record; close1001 -> _remove_runtime967 refuses existing unrecorded calls. This masks the original helper-before-ready error but does not explain away its independent mode mismatch. Native stage cleanup remains false and no product/stage audit marker appears.",
+      "minimal_required_fix": "Normalize only this helper-invocation newly-created calls inode to intended0711 using held native Root-owned nofollow directory FD and path/FD/parent identity fences, then retain unchanged strict _directory validation. Preserve existing-path handling as strict refusal; do not chmod/heal existing700/foreign/symlink/replacement, allow700, change global umask, pre-stage calls, grant authority, or alter caps/budgets/deadlines. Review actual implementation and source-pin companions separately after fresh claim.",
+      "required_checks": [
+        "Actual changed-source Root cold start under real Kernel umask077 reaches existing readiness with calls exact0711 and genuine native identity; no fixture umask/stat/UID/ready override",
+        "New/existing unsafe-path and replacement controls keep existing700/symlink/foreign objects untouched and HELD; newly-created nofollow FD cleanup/failure identity fences held",
+        "Same independent batch source delta/pin closure plus genuinely affected ordinary/native/target scopes; failed actual relay positive remains prerequisite and negative remainsUNRUN until initialization established",
+        "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
+      ],
+      "source_repair": "4b0d/READY9616 independently CLOSED0 under f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92; tuple5/nativeRoot protected-parent scope explicit; actual changed-source coldpositive pending. Finding staysOPEN.",
+      "actual_native_review": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a"
     }
   ],
   "new_confirmed_source_findings": [
@@ -1762,6 +1836,78 @@
         "reported_to_root": true,
         "new_finding_id": false
       }
+    },
+    {
+      "id": "P6-IR23",
+      "severity": "MAJOR_AVAILABILITY_BOOTSTRAP",
+      "status": "OPEN_CONFIRMED_NATIVE_COLD_BOOTSTRAP_MODE_MISMATCH",
+      "title": "Kernel-launched helper cannot initialize missing calls directory under its real umask077.",
+      "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        57,
+        602,
+        608,
+        610,
+        2678,
+        2681,
+        2682,
+        2683,
+        2684,
+        2686
+      ],
+      "source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "companion_source": {
+        "deploy/router/supervisor.py": {
+          "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+          "lines": [
+            740,
+            747,
+            768,
+            1412,
+            1448,
+            1911,
+            1918,
+            1926,
+            1950
+          ]
+        },
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+          "sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+          "lines": [
+            111,
+            337,
+            345,
+            707,
+            735,
+            738,
+            739,
+            744,
+            748,
+            750,
+            784,
+            790,
+            792,
+            802,
+            967,
+            1001,
+            1042,
+            1043,
+            1076
+          ]
+        }
+      },
+      "causal_path": "Real fixture Supervisor.start(brain-helper) -> _start_helper -> _fork_exec -> _child_exec setsid/umask077 then execve helper entry; _helper_entry loads exact protected helper884 and calls actual serve_forever. It validates existing /run/brain711, creates absent calls with mkdir711, then immediately applies unchanged exact711 guard. Native observed new calls is Root0:0 directory040700, matching0711 & ~0077. The strict mode predicate necessarily refuses before daemon lock/listen/readiness; native fixture observes helper terminal before ready.",
+      "native_facts": "D2 actual calls ABSENT before, DIRECTORY after with full9 [84,235037,16832,0,0,2,4096,1793438543334646853,1793438543334646853];16832=040700. Actual preconditions RootUID/GID0/defaultcaps; no staffGID or syntheticstat patch. Raw native diagnostic/pre/final exactly match result JSON.",
+      "no_alternate_creator": "Executed fixture.start creates only IMAGE755,RUN711,private700 plus run/logs/state700. _directory normalizes only those newly-created fixture paths; no calls precreation. budget.publish operates fixed runtime-policy.json under held existing parent; no mkdir or calls mutation. _helper_entry/_root/_ClockEngineData do not create calls or reset umask. Frozen wrapper diagnostic_paths only lstats calls; stage_coordinator is not invoked to pre-stage this fixture. In the executed owned single-helper startup path, serve_forever2683 is the sole calls creator. Cleanup lstat fails identity comparison before rmdir and never chmods it; no cleanup-generated mode.",
+      "secondary_failure": "Fixture.runtime_paths records calls identity only after readiness802. Early helper failure leaves no owned-runtime-path record; close1001 -> _remove_runtime967 refuses existing unrecorded calls. This masks the original helper-before-ready error but does not explain away its independent mode mismatch. Native stage cleanup remains false and no product/stage audit marker appears.",
+      "minimal_required_fix": "Normalize only this helper-invocation newly-created calls inode to intended0711 using held native Root-owned nofollow directory FD and path/FD/parent identity fences, then retain unchanged strict _directory validation. Preserve existing-path handling as strict refusal; do not chmod/heal existing700/foreign/symlink/replacement, allow700, change global umask, pre-stage calls, grant authority, or alter caps/budgets/deadlines. Review actual implementation and source-pin companions separately after fresh claim.",
+      "required_checks": [
+        "Actual changed-source Root cold start under real Kernel umask077 reaches existing readiness with calls exact0711 and genuine native identity; no fixture umask/stat/UID/ready override",
+        "New/existing unsafe-path and replacement controls keep existing700/symlink/foreign objects untouched and HELD; newly-created nofollow FD cleanup/failure identity fences held",
+        "Same independent batch source delta/pin closure plus genuinely affected ordinary/native/target scopes; failed actual relay positive remains prerequisite and negative remainsUNRUN until initialization established",
+        "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
+      ]
     }
   ],
   "input_qualification": {
@@ -3762,6 +3908,41 @@
         "reviewer_native_runs": 0,
         "live_helper_barrier_or_IR16_WIP_reviewed": false
       }
+    },
+    {
+      "id": "P6-IR23",
+      "status": "OPEN_CONFIRMED_NATIVE_COLD_BOOTSTRAP_MODE_MISMATCH",
+      "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        57,
+        602,
+        608,
+        610,
+        2678,
+        2681,
+        2682,
+        2683,
+        2684,
+        2686
+      ],
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-cause-review.json",
+      "sha256": "4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3",
+      "original_wrapper_qualified": false,
+      "causal_evidence_held": false
+    },
+    {
+      "id": "CLOCK_POSITIVE_C075_UNKNOWN_ASSERTION",
+      "status": "OPEN_ACTUAL_DIAGNOSTIC_BOUND_TO_PRIVATE_PACKET_GUARD_TERM_UNRESOLVED",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
+      "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+      "result_sha256": "60437cc7925a7d5bea70833038d7c3b8c1b9139e65f759304540d7414804b1d3",
+      "source_head": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+      "qualified": false,
+      "driver_held": true,
+      "authored_proof_held": false,
+      "diagnostic_review_sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
+      "no_product_IR": true
     }
   ],
   "resolved_actual_failures": [
@@ -4512,6 +4693,48 @@
       "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-prepared-review.json",
       "sha256": "7bd0588e6b33e80b33562ec7b1a89403297d358344c88f5ad0cf5a4cf2f0e211",
       "previous_report_sha256": "134aa27d25879bd89226ad9b5b9545ca9919004a3cb6f3ab6c0d167c9e6e7c98"
+    },
+    {
+      "at_utc": "2026-10-31T09:29:33.577007+00:00",
+      "scope": "Actual D2 fixed calls metadata/source-causal IR23",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-cause-review.json",
+      "sha256": "4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3",
+      "previous_report_sha256": "b0a020d790ac6c7591db040e9328d9eca9934f9c9e7801e310bb13cf1c9d29dc"
+    },
+    {
+      "at_utc": "2026-10-31T09:35:56.455231+00:00",
+      "scope": "IR23 helper4b0d new-calls branch source repair review",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-source-review.json",
+      "sha256": "f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92",
+      "previous_report_sha256": "14bcbe6ae1351c10e3ffe70634e05405ba725c9cf64f1dc8b77accc99fd7b04f"
+    },
+    {
+      "at_utc": "2026-10-31T09:43:37.807679+00:00",
+      "scope": "Gate71 dependency actual source/call/API/selector impact",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-source-impact-review.json",
+      "sha256": "b382a367d50ef47704b5aebd7fdc013d86354a18e39bbc35af4625e80e4021fc",
+      "previous_report_sha256": "7fd9bb7b690f9daf40ca0d56b3de2bba05c823b160bf706d51a4172eb58ba53f"
+    },
+    {
+      "at_utc": "2026-10-31T09:49:00.499245+00:00",
+      "scope": "IR23c075 p/n binding and actual firstpositive cold-substep/fullRED disposition",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
+      "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+      "previous_report_sha256": "fd9f55ad749cc4bb479e56efc1174ad95252f632849d768cf8ccb76b02818129"
+    },
+    {
+      "at_utc": "2026-10-31T10:05:46.154051+00:00",
+      "scope": "Gate71 upstreamsourcegap preserved/currentPR70 actual2+17 qualification",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-current-dependency-qualification.json",
+      "sha256": "8b4a2a1051feabccd3645aa330c8c79df29d55221796803ab432d3244e6f3ad0",
+      "previous_report_sha256": "0d1423f8325fa8ed8ccac39a3f77cd22b178632313b69aab8d0a549c6045c0b7"
+    },
+    {
+      "at_utc": "2026-10-31T10:09:12.170244+00:00",
+      "scope": "Currentc075 post-ready diagnostic binding/actualcapturedpacketguard",
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\post-ready-diagnostic-v1\\independent-actual-review.json",
+      "sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
+      "previous_report_sha256": "02a27e0cfd10a9dd52e0cff95c4650281c34ccea4bee43611f8a3c11655bab36"
     }
   ],
   "current_continuation_evidence": {
@@ -7945,8 +8168,8 @@
     "status": "STATIC_READY_ONLY_FOR_GENUINE_NEW_ROOT_WITHDRAW_SCOPE_NATIVE_UNRUN_NO_OLD_REPLAY"
   },
   "previous_report_backup_current": {
-    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-clock-D2-prepared-134aa27d.json",
-    "sha256": "134aa27d25879bd89226ad9b5b9545ca9919004a3cb6f3ab6c0d167c9e6e7c98"
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\review-before-postready-diag-02a27e0c.json",
+    "sha256": "02a27e0cfd10a9dd52e0cff95c4650281c34ccea4bee43611f8a3c11655bab36"
   },
   "IR17_repair_114_integrated_review": {
     "state": "REPAIR_DELTA_REVIEWED_IR17_REMAINS_OPEN_WITH_COMPOSITION_ADDENDUM_AND_FAILED_ORDINARY_SETUP",
@@ -8695,13 +8918,16 @@
     "sha256": "accc83569f027399fcf337ca4e1c6f6d06834be1acc0de572acafe199294819a"
   },
   "CLOCK_actual_daemon_relay_witness_current": {
-    "test_source_sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+    "test_source_sha256": "e58587f04642c587658b7df518b1476846d7a3559a463f62fd185a117b6e681e",
     "source9412_preparation900c": "Historical source/preparation-only CLOSED0; not actual native acceptance",
-    "actual_positive": "7cfb/4cb3 exit1 resourcesheld true driver/authored false, no product/stageaudit, fixedstaging removal false, outercontainer+FDprocess cleanup held; exact causeUNKNOWN",
-    "diagnostic35533": "ActualD1 d8a8/raw8061 reviewed6470, diagnostic-only/unqualified: cleanup code masks earlier helper exited-before-ready; staffGIDdisproved. D2 five-path-only prepared/source-delta reviewed 7bd0588e6b33e80b33562ec7b1a89403297d358344c88f5ad0cf5a4cf2f0e211 on unchanged18c/bda/fc59; nativeUNRUN, actualcalls mode/helperfirstcauseOPEN, no productionIR/fix/cleanup relaxation.",
-    "negative": "UNRUN; shared init unestablished; no production IR yet",
+    "actual_positive": "Currentc075/2031/ZIPc7e actual6043/rawcee1 exit1/qualifiedfalse/authoredfalse; driver+resources/nativecleanupheld, originalAssertionError causeUNKNOWN/cleanupErrorNone/no productmarker. Actualcalls711+helper-ready boundary verified; no fullpositivePASS. Review269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+    "diagnostic35533": "D1 d8a8 preserves cleanupmask/helper-before-ready, staffGIDdisproved. ActualD2 775e/raw759b independently reviewed 4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3 confirms missing calls -> nativeRoot0:0 mode040700. P6-IR23 OPEN cold-bootstrap mode mismatch at Helper8842683/2684 under Kernel077747. Result remains qualifiedfalse/causal_evidencefalse/driverfalse; negative/relay-positive/Root/fullfactory/P0/wholephaseOPEN. Repair source not reviewed.",
+    "negative": "UNRUN; no positive publicCLOCK/peerACK/observer/group success inherited",
     "factory_P0_phase_SIZE_gates": "OPEN",
-    "merge_ready": false
+    "merge_ready": false,
+    "historical_positive18c": "7cfb/4cb3 exit1 resourcesheld true driver/authored false, no product/stageaudit, fixedstaging removal false, outercontainer+FDprocess cleanup held; exact causeUNKNOWN",
+    "helper_source_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+    "postready_diagnostic": "b727/615b source/framework rebindC0; actualae696/raw9c96 capturedPRIVATE_FIXTURE_PACKET_REFUSED atcontrol1043->peer_start823->_receive362->_require78. Driver/resources/nativecleanupheld, qualified/authored/causalfalse. BeforeJSONdecode/nativepeer1120ACKvalidation/MEASURE; failedcompoundtermunknown, no newproductIR. Receiptb8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66"
   },
   "CLOCK_manual_group1_ir22_retained_review": {
     "state": "BOUNDED_NATIVE_ROOT_GROUP1_IR22_PASS_ONLY",
@@ -8771,7 +8997,157 @@
     "native_executed": false
   },
   "main71_Gate_dependency_current": {
-    "this_diagnostic": "Intentionally frozen18c/fc59 to observe unchangedHelper884. Old bounded receipts are not rebound to currentmain.",
-    "Root_reported_main": "PR71 verifiedmerged13db000fba55b4ed4cfe37cfa81db7ee5b904e2c/Gate178b6c94; frozenfc59 remains original. Root reports entireGateclass exact but RouterSide/_router_job/_run_parts/clean_scratch/router_clean_main/router_inner_main/router_paths/unpack_part +helpers changed. This reviewer does not infer allx86 unaffected. ROOT currentmain import/affected architecture/API qualification required before newtarget/fullgates/release; Claude ownsGate."
+    "state": "CLOSED_BOUNDED_PR70_CURRENT_INPUT_SCOPE_FIRST17_PLUS_PRIOR2",
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-current-dependency-qualification.json",
+    "sha256": "8b4a2a1051feabccd3645aa330c8c79df29d55221796803ab432d3244e6f3ad0",
+    "Gate178b": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "PR70": "Ordinaryimporteac; actualcurrentarch2acfc+dep17_81fe qualified, onlyHANDOFFdelta",
+    "PR48": "Actual ordinaryimport/currentinput qualification notprovenhere; oldfc59diagnostic/componentreceipts unchanged",
+    "full_gate_ready": false
+  },
+  "CLOCK_IR23_current_finding": {
+    "finding": {
+      "id": "P6-IR23",
+      "severity": "MAJOR_AVAILABILITY_BOOTSTRAP",
+      "status": "OPEN_CONFIRMED_NATIVE_COLD_BOOTSTRAP_MODE_MISMATCH",
+      "title": "Kernel-launched helper cannot initialize missing calls directory under its real umask077.",
+      "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        57,
+        602,
+        608,
+        610,
+        2678,
+        2681,
+        2682,
+        2683,
+        2684,
+        2686
+      ],
+      "source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+      "companion_source": {
+        "deploy/router/supervisor.py": {
+          "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+          "lines": [
+            740,
+            747,
+            768,
+            1412,
+            1448,
+            1911,
+            1918,
+            1926,
+            1950
+          ]
+        },
+        "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+          "sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+          "lines": [
+            111,
+            337,
+            345,
+            707,
+            735,
+            738,
+            739,
+            744,
+            748,
+            750,
+            784,
+            790,
+            792,
+            802,
+            967,
+            1001,
+            1042,
+            1043,
+            1076
+          ]
+        }
+      },
+      "causal_path": "Real fixture Supervisor.start(brain-helper) -> _start_helper -> _fork_exec -> _child_exec setsid/umask077 then execve helper entry; _helper_entry loads exact protected helper884 and calls actual serve_forever. It validates existing /run/brain711, creates absent calls with mkdir711, then immediately applies unchanged exact711 guard. Native observed new calls is Root0:0 directory040700, matching0711 & ~0077. The strict mode predicate necessarily refuses before daemon lock/listen/readiness; native fixture observes helper terminal before ready.",
+      "native_facts": "D2 actual calls ABSENT before, DIRECTORY after with full9 [84,235037,16832,0,0,2,4096,1793438543334646853,1793438543334646853];16832=040700. Actual preconditions RootUID/GID0/defaultcaps; no staffGID or syntheticstat patch. Raw native diagnostic/pre/final exactly match result JSON.",
+      "no_alternate_creator": "Executed fixture.start creates only IMAGE755,RUN711,private700 plus run/logs/state700. _directory normalizes only those newly-created fixture paths; no calls precreation. budget.publish operates fixed runtime-policy.json under held existing parent; no mkdir or calls mutation. _helper_entry/_root/_ClockEngineData do not create calls or reset umask. Frozen wrapper diagnostic_paths only lstats calls; stage_coordinator is not invoked to pre-stage this fixture. In the executed owned single-helper startup path, serve_forever2683 is the sole calls creator. Cleanup lstat fails identity comparison before rmdir and never chmods it; no cleanup-generated mode.",
+      "secondary_failure": "Fixture.runtime_paths records calls identity only after readiness802. Early helper failure leaves no owned-runtime-path record; close1001 -> _remove_runtime967 refuses existing unrecorded calls. This masks the original helper-before-ready error but does not explain away its independent mode mismatch. Native stage cleanup remains false and no product/stage audit marker appears.",
+      "minimal_required_fix": "Normalize only this helper-invocation newly-created calls inode to intended0711 using held native Root-owned nofollow directory FD and path/FD/parent identity fences, then retain unchanged strict _directory validation. Preserve existing-path handling as strict refusal; do not chmod/heal existing700/foreign/symlink/replacement, allow700, change global umask, pre-stage calls, grant authority, or alter caps/budgets/deadlines. Review actual implementation and source-pin companions separately after fresh claim.",
+      "required_checks": [
+        "Actual changed-source Root cold start under real Kernel umask077 reaches existing readiness with calls exact0711 and genuine native identity; no fixture umask/stat/UID/ready override",
+        "New/existing unsafe-path and replacement controls keep existing700/symlink/foreign objects untouched and HELD; newly-created nofollow FD cleanup/failure identity fences held",
+        "Same independent batch source delta/pin closure plus genuinely affected ordinary/native/target scopes; failed actual relay positive remains prerequisite and negative remainsUNRUN until initialization established",
+        "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
+      ]
+    },
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-cause-review.json",
+    "sha256": "4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3",
+    "source_repair_review": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-source-review.json",
+      "sha256": "f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92",
+      "status": "SourceCLOSED0; actualnative/sourcebinding pending, IR23OPEN"
+    },
+    "actual_native_current": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
+      "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+      "status": "Actualcalls711/helper-ready/cleanup boundary verified; fullpositive6043 remainsRED_UNKNOWN, integratedIR23acceptanceOPEN"
+    },
+    "actual_postready_diagnostic": {
+      "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\post-ready-diagnostic-v1\\independent-actual-review.json",
+      "sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
+      "status": "Actualfixture packetguard captured, termunresolved. No acceptance/newproductIR; coupledpositiveOPEN"
+    }
+  },
+  "CLOCK_actual_D2_coldstart_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\actual-clock-relay-native-v1\\root-wrapper-v1\\independent-D2-cause-review.json",
+    "sha256": "4b22aa229aff8348b527539286b0818d395cf4f65a6574af07c0f6cbbd5359c3",
+    "actual_result_sha256": "775e2ef7e12ac3a269b233e660ac7c809f59071dbafc7e2ceb69161d1759f314",
+    "raw_sha256": "759b36ac5de0dc6476bd25baf9df79d8df1cd16cb46de79e3d77b5a8a8471777",
+    "qualified": false,
+    "causal_evidence_held": false,
+    "finding": "P6-IR23 OPEN; observed calls040700 under Kernel077 conflicts strict0711; no alternate creator in executed startup path."
+  },
+  "CLOCK_IR23_source_repair_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-source-review.json",
+    "sha256": "f975006d3fd53dffe3ce7fbf477c0b193918c42cdc1445578d22b4efa3b9ca92",
+    "state": "CLOSED0_SOURCE_REPAIR_ONLY_IR23_NATIVE_COLD_START_PENDING",
+    "helper_sha256": "4b0d031e77bae4399aeb0e5a95604f4833f43e9d61e32a7eae64412eca4dd096",
+    "READY_sha256": "96168c14b1783269154bc5673950b8781a0eb4c7f60c150191831bf7f86261ab"
+  },
+  "Gate71_dependency_source_impact_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-source-impact-review.json",
+    "sha256": "b382a367d50ef47704b5aebd7fdc013d86354a18e39bbc35af4625e80e4021fc",
+    "status": "SOURCE_DEPENDENCY_IMPACT_CLOSED_POSTMERGE_INPUT_AND_ARCH_QUALIFICATION_OPEN",
+    "old_Gate": "fc59c869f6c96145c30a36d1e9fcdc9d307f4bcf7d3db4110dd417bc6b563ab5",
+    "main_Gate": "178b6c94c525a5b996c9fa0c0a6440eafa49ffa9ffb518865175609aed5e8107",
+    "API12_constants10": "exact sourcecompatible",
+    "postmerge_architecture": [
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+    ],
+    "native_executed": false
+  },
+  "CLOCK_IR23_binding_actual_first_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\independent-binding-native-first-review.json",
+    "sha256": "269846582a719bb5584bcd709f4b41c9dae2287eac8a05584de956dfc41eb57a",
+    "state": "BINDING_CLOSED0_ACTUAL_COLD_BOUNDARY_VERIFIED_FULL_POSITIVE_RED_CAUSE_UNKNOWN",
+    "actual_result_sha256": "60437cc7925a7d5bea70833038d7c3b8c1b9139e65f759304540d7414804b1d3",
+    "raw_sha256": "cee107e1bc298ccedbeb317037c130ce960f9d2d81d8b2769b26d38d231d6a4f"
+  },
+  "Gate71_current_dependency_qualification": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\SI5-verified-main-merge-20261031\\Gate71-integration-v1\\independent-current-dependency-qualification.json",
+    "sha256": "8b4a2a1051feabccd3645aa330c8c79df29d55221796803ab432d3244e6f3ad0",
+    "status": "CLOSED_BOUNDED_PR70_CURRENT_GATE71_DEPENDENCY_INPUT_SCOPE_FIRST17_PLUS_PRIOR_CURRENT2",
+    "current_arch2_result": "da1bce623221df6499240aa93e7f17b569009eb672969f59f830282f64a17176",
+    "current_dep17_result": "45fe44ea853dc54b1473cc9ffab7c11fb697fd63c41c894654f000d67f4c0b76",
+    "upstream": "OriginalA/B2152/tools/store755 execution retained; exactsourcegap notretroqualified",
+    "scope": "Firstcurrent17 + retainedcurrent2 only, no wholeGate/target/Root/phaseclaim"
+  },
+  "CLOCK_IR23_postready_actual_diagnostic_review": {
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR23-cold-calls-mode-v1\\post-ready-diagnostic-v1\\independent-actual-review.json",
+    "sha256": "b8b1a4002f300c8c8daa46a6e631e9f89c0ef20eb87c309cbee6ec0046277d66",
+    "state": "ACTUAL_POST_READY_DIAGNOSTIC_CAPTURED_PRIVATE_PACKET_COMPOUND_REFUSAL_NO_ACCEPTANCE",
+    "actual_result_sha256": "ae69622dd092f4b8106fcfa197803ffebceff85b78861e6c3349f848018549ba",
+    "raw_sha256": "9c96ae05b69951f5250e318d33254124ef8ccb2185e0466be0f0dc072a34b96b",
+    "qualified": false,
+    "cause_bound": "PRIVATE_FIXTURE_PACKET_REFUSED compoundguard at_receive362, actualfailedtermUNKNOWN; no productIR"
   }
 }

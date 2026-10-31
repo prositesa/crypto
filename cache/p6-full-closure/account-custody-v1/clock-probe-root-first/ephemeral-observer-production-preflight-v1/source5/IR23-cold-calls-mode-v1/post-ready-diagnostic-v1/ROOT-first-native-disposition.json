@@ -1,0 +1,37 @@
+{
+  "format": "p6.ir23.post-ready-first-diagnostic-disposition.v1",
+  "result_sha256": "ae69622dd092f4b8106fcfa197803ffebceff85b78861e6c3349f848018549ba",
+  "raw_sha256": "9c96ae05b69951f5250e318d33254124ef8ccb2185e0466be0f0dc072a34b96b",
+  "source": "c0758016577324c92c0ec52c7227e5e2f858bf7f",
+  "archive_sha256": "c7e6759943ae6a4f9d5a8b7e8147a84a0afac1c0619c2e6a6d65fe8e875abd01",
+  "qualified": false,
+  "phase_ready": false,
+  "state": "DIAGNOSTIC_CAPTURE_ONLY_NO_ACCEPTANCE",
+  "actual_reason": "PRIVATE_FIXTURE_PACKET_REFUSED",
+  "actual_source_frames": [
+    {
+      "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "function": "_native_clock_daemon_relay_control",
+      "line": 1043
+    },
+    {
+      "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "function": "peer_start",
+      "line": 823
+    },
+    {
+      "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "function": "_receive",
+      "line": 362
+    },
+    {
+      "path": "/work/tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "function": "_require",
+      "line": 78
+    }
+  ],
+  "original_positive_preserved": "60437cc7925a7d5bea70833038d7c3b8c1b9139e65f759304540d7414804b1d3",
+  "meaning": "Fresh run locates compound private fixture packet predicate at first peer_start receive, before public CLOCK request/result. No production IR inferred; no rawlength/ancillary/flags values captured.",
+  "next": "Source-only finite preflight to distinguish predicate; preserve no-locals/no-payload guard, claim any new closed metadata scope before writing. No guessed flags fix, no negative until causal precondition resolved.",
+  "driver_resources_and_source_zip_image_held": true
+}

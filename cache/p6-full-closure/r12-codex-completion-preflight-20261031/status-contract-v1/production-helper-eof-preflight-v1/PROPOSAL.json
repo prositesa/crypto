@@ -1,0 +1,94 @@
+{
+  "Root_reported_HEAD": "71169a6a5; author performed no Git operation",
+  "STATUS_coupled_next_debt": {
+    "Factory": "brain.py504-507 has only recover_logins/bind_login_contexts, no recover_statuses/bind_status_contexts. Actual protected status dir/mount provisioning still required; Core publisher creates no dirs.",
+    "IMAGE_ROOT_readonly": "RootPolicy.resolve875-876 explicitly HELD; homes.resolve771-775 accepts login or calls only, not status path. Need claimed Root-owned status14 context/one-shot/current-custody/finalfence plus exact model-free private shape. This source is Root/CLOCK-owned, not author write scope.",
+    "Runner": "InvocationSession already permits ACCOUNT_CHECK to control queue and STATUS_REPORT replies; ControlWorker._dispatch still raises unsupported_core_control_abi; pair survives VERIFYING awaiting future operation. Needs new strict5 consumer/currentpair + real local status client/report14/DONE and cleanup-only CANCELLED correlation.",
+    "SafeBox": "AttestRequest497 is CallRun|R7 only; AccountBindings.for_call534-537 and HelperClient._request730 explicitly reject STATUS; no separate model-free correlated request/output/refusal producer.",
+    "interpretation": "Existing parser is local auth presence only and checks any matching line; future STATUS producer must enforce exact channel/line/native exit/stop/cleanup before reuse. No email/logout/appserver/canary/paid expansion.",
+    "profile": "Existing Codex0.162.1 frozen status argv login,status; table tree pin empty and CODEX_SPEC.tree None are not ready facts. A genuine signed installed ready profile/current measured tree remains prerequisite; no desired pins as observation."
+  },
+  "affected_old_inputs": [
+    {
+      "fact": "root_fixture282-286 sends terminal then returns without shutdown/EOF; positive fixture must later provide actual shutdown after frame under claim, preserving all original assertions.",
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_cancel_is_one_byte_and_waits_for_complete_cleanup"
+    },
+    {
+      "fact": "root_fixture315-319 likewise sends frame without EOF.",
+      "selector": "tests/safebox/attestd/test_helper_client.py::test_cancel_during_start_finishes_grant_then_waits_for_actual_cleanup"
+    },
+    {
+      "definition": "tests/safebox/attestd/test_execution.py::Pipes.peer",
+      "fact": "201 sends terminal; control socket closes only fixture teardown203-215 after execute returns, so old positive fixture lacks required EOF."
+    },
+    {
+      "fact": "443 sends terminal but waits before root socket close; actual EOF must be added as specific DATA input after claim/first meaningful failure, not a guard waiver.",
+      "selector": "tests/safebox/attestd/test_execution.py::test_bound_signin_owns_pty_and_wait_requires_normal_raw_exit"
+    }
+  ],
+  "author_actions": "READONLY source/cache evidence only; no source/test/Git/docs/native/Docker/CLI/provider/credential operations. Missing-path/quoted-js search errors had no source effects.",
+  "branch": "codex/p6-status-intent",
+  "closed_implementation": {
+    "bounds": "Use only existing frame_timeout_ms, cleanup_timeout_ms and per-session absolute monotonic deadline. EOF deadline narrows with min(existing operation deadline, existing frame ceiling); no new timing default/grace/retry/sleep/extra worker/socket/slot.",
+    "cancel": "Same single C and one waiter; cancellation waits the same terminal+EOF proof or remains held. Receipt-only, socket close, timeout, local cancellation and pipe EOF do not clear physical debt or permit sign-in completion. Explicit Root cleanup FAILED remains held even with EOF.",
+    "downstream": "Existing execution still requires actual stdout/stderr draining and input delivery. Root raw completion does not itself mean signed-in; new primitive returns unchanged facts only. No legacy status.parse or DONE_OK shortcut.",
+    "peer": "Keep authenticate_root before request bytes unchanged. Derive actual SO_PEERCRED native tuple from this owned socket, retain it privately and compare at completion; production provenance remains actual _connect Root0, never supplied flags. Direct unit-session pair tests explicitly DATA/nonRoot and are not Root-auth acceptance.",
+    "refusal": "A valid pre-spawn helper.refusal still has no raw wait fields. Only propagate its COMPLETE no-child classification after same connection EOF/no trailing/no rights within existing frame deadline. Unknown/truncated/untyped/failed closure holds; never turn it into a cleaned refusal.",
+    "terminal": "Read exactly current canonical terminal frame with existing raw wait codec; do not set _complete while only that frame is available. Await one native recvmsg EOF; refuse any data, SCM_RIGHTS, truncated control flags or changed peer, closing every newly received owned FD. Set complete only after genuine terminal+closed connection; no pipe EOF substitute."
+  },
+  "contracts": {
+    "contract511": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+    "effective_plans": "Reuse unchanged Brain854c7307 AMENDMENT6 / SIfef05b2e SI6A / Linux39918b4d AMENDMENT6 / P78 correctedR12 pins already frozen in511; no new capability mapping",
+    "producerclosure0c4": "0c4bf6469cc58c46d79daf38db4762b07978e58ce42bdf3c67aeecd46cb0c980"
+  },
+  "exact_missing_branch": {
+    "HelperClient._grant": "1023-1027 treats typed pre-spawn COMPLETE refusal as settled and closes without proving same Root EOF; _abandon_start1064-1067 trusts that classification.",
+    "HelperSession._terminal": "helper_client.py801-816 decodes frame then sets _complete=True without reading EOF. wait818-821 and cancel_and_wait823-834 depend on it.",
+    "existing_clock": "CLOCK metadata already checks closed stream separately at671-675. Leave CLOCK methods/codec and IMAGE sources readonly; do not factor/relax them."
+  },
+  "existing_unchanged_negative_controls": "Native nonRoot auth refusal, EOF without terminal, malformed raw wait/type/duplicate JSON/refusal, cleanup FAILED, pipe EOF not terminal remain valid; select only genuinely affected cases after exact source change, no broad old green replay.",
+  "integration_source_debt": "Parent identifies retained PR48 CLOCK HelperClient source16bd. PR70 actual helper_client SHA is pinned below, not assumed identical to16bd. Any later ordinary integration must preserve both full source/AST branches, qualify changed inputs/architecture/production composition, and must NOT inherit existing Root-positive/CLOCK acceptance for new EOF behavior.",
+  "minimal_proposed_write_files": [
+    "src/trader_safebox/attestd/helper_client.py",
+    "NEW tests/safebox/attestd/test_helper_terminal_eof.py"
+  ],
+  "new_proposed_literal_test_functions": [
+    "test_terminal_frame_alone_remains_pending_until_real_peer_eof",
+    "test_closed_terminal_returns_exact_raw_receipt_once",
+    "test_trailing_data_or_rights_closes_received_fds_and_holds",
+    "test_terminal_eof_timeout_or_waiter_cancel_preserves_held_debt",
+    "test_cancel_sends_one_control_and_waits_for_terminal_plus_eof",
+    "test_typed_refusal_requires_same_closed_stream_before_no_child_classification",
+    "test_real_execution_and_signin_ports_cannot_finish_on_receipt_only"
+  ],
+  "one_goal": "Produce actual helper closed completion on the EXISTING wait/cancel/close paths: strict native Root terminal/refusal PLUS same native socket-peer EOF, no trailing bytes/ancillary/new FDs, before marking complete or releasing helper cleanup ownership. No unused wait_closed API.",
+  "pending": "ROOT before-source claim, exact test-first/native scope and integrated review. This concrete driven prerequisite alone is not full STATUS/PR70/Phase6 closure.",
+  "precise_source_scope": [
+    "Private native peer-tuple capture/compare + bounded no-rights EOF helper (no caller verification flag/UID/PID/path).",
+    "HelperSession.__init__ only if needed to retain actual kernel peer identity; _terminal/wait/cancel_and_wait/close only as needed to keep one shielded reader and terminal+EOF completion. Preserve existing public return TerminalReceipt and terminal/refusal codecs.",
+    "HelperClient._grant and cancellation-start abandonment only where typed no-child refusal must also have closed same-Root stream. No status request/model/grant/UID/Root helper wire changes."
+  ],
+  "source_pins": {
+    "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "src/trader/sys/service/brain.py": "fbb877cf0fa3132f695a3b4db0550924ca9cddae842200646e5b19fdbf40a7a2",
+    "src/trader_domain/brain_specs.py": "7b53198119f9d97401175f1a99f37c3fd3a87ebdb2ad194d2c6c878c5c432659",
+    "src/trader_harness/supervisor/control_worker.py": "bed52a70329039ad3e4e69ad4f23b6af7653e38b0318c9d631a4dddbe7ed6a4e",
+    "src/trader_harness/supervisor/invocation.py": "f0a6cfe395e107ba38a3a31022162c9aad4e3cc25a4873d4c5594ef1f7d475d3",
+    "src/trader_harness/supervisor/startup.py": "11125a321a5f00b724b0de34020e3c866543561775716fcd1418239e4aff78e3",
+    "src/trader_safebox/attestd/accounts.py": "65d91287c92f354876d4fc649a78efe5aed792d18887186e9fe6e5d13dd8d9b5",
+    "src/trader_safebox/attestd/data/deciders.toml": "6a217613c8f3e212a9d10ab005da95a42b156436f14e6946bc025c35f1ff7cea",
+    "src/trader_safebox/attestd/execution.py": "b48595501555483087a28c0e53f52217dab4cf899d3551478b69fcfbe2494520",
+    "src/trader_safebox/attestd/helper_client.py": "16bd6784d414e2e73e4bbced45cb9282a2581671c3632fa0c4320dc557508d43",
+    "src/trader_safebox/attestd/protocol.py": "873b0685ef60364e87e663137d5e3113b0869de8aa706f4075a372e0567e0f94",
+    "src/trader_safebox/attestd/runtime.py": "50c6ab317a6c90304856532ae7e3c7e98bf6c462a7a89b54bc2e01aaf02c9d36",
+    "src/trader_safebox/attestd/server.py": "b5332450297ad0b51b06f738f35738a6ed38d4f4d3491b532bcd9088a6f39809",
+    "tests/safebox/attestd/test_execution.py": "165f38d933df2bd5cc4940bc67cf637706a093428c4a70e8c58dbc820a715537",
+    "tests/safebox/attestd/test_helper_client.py": "19f8f95c3e8e45675b1459356e002d6ecfedbdf0260ee1825ea53d604ffea04a",
+    "tests/safebox/attestd/test_runtime.py": "fd8a00a45ed25e552c939da802829c535b87531d0012a9e4761e7e21a4c8f9d1",
+    "tests/unit/brain/test_control_worker.py": "b8fa991e7a87149ea1469bdd91dbd9049941e8103f2c4bd713871531e5068f33"
+  },
+  "state": "READONLY_BOUNDED_PRODUCTION_PREREQUISITE_PROPOSAL_SOURCE_UNCLAIMED",
+  "test_mechanics": "Real AF_UNIX socketpair/pipe/PTY/events and actual descriptor lifecycle; ordinary measured tester credentials labelled low-level DATA, no fake Root UID/stat. Native Root0+1120 guard witness is ROOT-owned if required; no inheritance from CLOCK Root-positive controls. Test-first causal baseline should show current frame-only completion before repair.",
+  "why_actual_driven": "Production Runtime._production_composition creates one HelperClient and AccountBindings; _Server constructs real HelperExecution and HelperSignInPort. Execution._collect waits session.wait then drains real owned pipes; HelperSignInPort.wait and OwnedPty cleanup also use session.wait/close. R7 VERIFYING therefore depends on this real primitive today. Changing these existing paths is driven without enabling unsupported STATUS."
+}

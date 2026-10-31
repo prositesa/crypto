@@ -1,0 +1,87 @@
+{
+  "functions": {
+    "runner.py": {
+      "changed_old_functions": [
+        "diagnostic_judge"
+      ],
+      "unchanged_old_functions": [
+        "_j_bool",
+        "_j_dict",
+        "_j_int",
+        "_j_need",
+        "_j_negative",
+        "_j_peer",
+        "_j_positive",
+        "_j_stage",
+        "_j_stamp",
+        "diagnostic_chain",
+        "diagnostic_paths",
+        "envelope",
+        "image_id",
+        "instrumentation_inventory",
+        "judge_authored",
+        "load",
+        "main",
+        "outer_authored_proof",
+        "sha",
+        "strict_mounts"
+      ],
+      "new_functions": [
+        "packet_predicates",
+        "packet_predicate_judge"
+      ],
+      "old_sha256": "d367d3959ec33cef040edbe7473e80a14fd418d90f8c077042c6ae0bb1cf661e",
+      "current_sha256": "d6b43b143e05bc16619482fbd016dd36c58dcee4192995fe96c0093d5a3ec9a7"
+    },
+    "container_driver.py": {
+      "changed_old_functions": [
+        "diagnostic_judge",
+        "worker"
+      ],
+      "unchanged_old_functions": [
+        "_j_bool",
+        "_j_dict",
+        "_j_int",
+        "_j_need",
+        "_j_negative",
+        "_j_peer",
+        "_j_positive",
+        "_j_stage",
+        "_j_stamp",
+        "_private_rootfs_view",
+        "children",
+        "closed_hook",
+        "descriptors",
+        "diagnostic_chain",
+        "diagnostic_paths",
+        "digest",
+        "directory_stamp",
+        "file_stamp",
+        "fixture_absence",
+        "inventory",
+        "judge_authored",
+        "loaded_sources",
+        "main",
+        "no_waitable_children",
+        "processes",
+        "root_identity",
+        "run_control",
+        "stage_check",
+        "stage_coordinator",
+        "stage_remove"
+      ],
+      "new_functions": [
+        "packet_predicates",
+        "packet_predicate_judge"
+      ],
+      "old_sha256": "df71f6cba28a61b755201599df292d87cfc2c05ab96222e12227ca3866b4124f",
+      "current_sha256": "20fbd72027a2506a85e5e473590ef8724d010e70f21420a2b487c23ba3f10cf8"
+    }
+  },
+  "all_other_original_functions_exact": true,
+  "whole_module_after_exact_reverse_claimed_nodes_and_binding_held": true,
+  "requirements_only_step_changed": true,
+  "resource_inspector_and_conjunctions_held": true,
+  "UTF8_LF_compile_all": true,
+  "new_helper_AST_equal_in_both_runners": true
+}

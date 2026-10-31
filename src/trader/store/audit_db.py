@@ -256,6 +256,22 @@ class AuditLog:
                     raise AuditIntegrityError("AUDIT_ROW_CHANGED")
                 expected = AuditHead(self.database_name, expected.sequence + 1, digest)
 
+    def rows_with_prefix(self, prefix: str) -> tuple[tuple[str, JsonObject], ...]:
+        """(action, payload) of every row whose action starts with ``prefix``, in seq order:
+        P5 E16/E17 read the durable control rows (``control.``) back at start."""
+        if type(prefix) is not str or not prefix.isascii() or not prefix.endswith("."):
+            raise AuditIntegrityError("AUDIT_PREFIX_REFUSED")
+        rows = self.handle.query(
+            "SELECT action,payload_json FROM audit_log WHERE substr(action,1,?)=? ORDER BY seq",
+            (len(prefix), prefix),
+        )
+        found: list[tuple[str, JsonObject]] = []
+        for action, payload in rows:
+            if type(action) is not str or type(payload) is not str:
+                raise AuditIntegrityError("AUDIT_ROW_REFUSED")
+            found.append((action, plain_object(loads_strict(payload.encode("ascii")))))
+        return tuple(found)
+
     def payload(self, sequence: int) -> JsonObject:
         rows = self.handle.query("SELECT payload_json FROM audit_log WHERE seq=?", (sequence,))
         if not rows or type(rows[0][0]) is not str:

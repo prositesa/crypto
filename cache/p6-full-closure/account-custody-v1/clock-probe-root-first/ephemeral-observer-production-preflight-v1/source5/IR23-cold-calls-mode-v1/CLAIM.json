@@ -1,0 +1,28 @@
+{
+  "state": "ROOT_IR23_ACTUAL_COLD_START_MODE_REPAIR_CLAIM_BEFORE_SOURCE_EDIT",
+  "owner": "ROOT01a187fc / p6_core_invocation author / win-naji",
+  "PR": 48,
+  "base": "078b492d2d707b12c4a52d4dab1150331f561a31",
+  "finding": "IR23/COLD-CALLS-DIRECTORY-UMASK",
+  "severity": "MAJOR",
+  "source_before_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+  "serve_forever_before_AST_sha256": "e9fd8d376763d01d41729e899d06cd57a646df3cb5c7a2e875eb0469b1151028",
+  "actual_causal_evidence": {
+    "D2_result_sha256": "775e2ef7e12ac3a269b233e660ac7c809f59071dbafc7e2ceb69161d1759f314",
+    "D2_raw_sha256": "759b36ac5de0dc6476bd25baf9df79d8df1cd16cb46de79e3d77b5a8a8471777",
+    "source": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "tracked": 2031,
+    "zip": "6def5a03bf1284d7cce60e45ca2926bc882e16dc48067663a17bac8ccbca80b5",
+    "mode": "calls ABSENT->actualRoot0:GID0 DIRECTORY040700, sourceKernel child fixedumask077 beforeexec, helperserve mkdir0711 then exact0711_guard beforelock/listen/READY. No alternative creator inactualFixture/budget/wrapper path.",
+    "failure": "OriginalhelperexitBeforeReady masked by fixturecallsregistrationcleanup refusal. D1 disproved GID; no fchown warranted. Specific workerbirth causal_evidence_held staysfalse, not relabelled; fullrelay/Root/P0/phase not accepted."
+  },
+  "write_scope": {
+    "deploy/router/brain_spawn_helper.py": "ONLY serve_forever successful NEW calls.mkdir branch; no other production definitions/helpers/imports/constants/schema changes."
+  },
+  "required_repair": "Only freshly-created calls directory: obtain nofollow CLOEXEC DIRECTORY FD, verify held/path exact native identity/fulltype/UIDGID0 against the just-created inode, fchmod that owned FD to existing literal _RUN_MODE0711, then verify held/path sameidentity/rootownership/exact0711 beforeclose. Keep following _directory(runs,0,_RUN_MODE) and existing-directory behavior exact. Do not chmod pre-existing path or follow symlink. No fchown/globalumask change/precreate/0711->0700 guard relaxation/newUID/cap/grant/budget/timer/nativeidentity replacement.",
+  "proof": "Entire helpermodule AST exact after restoring only successfulnewmkdirbranch; full oldserve remainder/oldtests/asserts/params/protocol/mode constants held. ScopedRuff no-cache/format/strictmypy +UTF8LF/AST/reservedrequest/pins, sourcecopy/READY. No ordinary mock test merely mirroring fchmod: unchanged actualuntraced fullcoldV5positive is meaningfulregression. If a focused behavior test is needed propose scope beforeedit.",
+  "ROOT_companion_only": "ROOT later updates ONLY literal helperSHA in newnative test _PINS and any exact required existing code/test pin found by boundedrg, underexplicitcompanionclaim; author doesnotedit other files. Same original two nativecontrol AST/hardening/observer/group source held. Frozen18c/D1/D2/p/n/cache receipts remainimmutable, no oldpositive reclassification.",
+  "next": "Author source/staticREADY no native/Docker/Git/HANDOFF/newagent. ROOTadopts/sourcepin/freeze/rebindstrictV5 and actualcoldpositive once; inspectthennegative onlyaftersharedstartupestablished. Independent samebatchreview carriedbeforemerge, requiredauthoritativegates/SIZEactualsplit/manualclassifier/SI925/verifiedmerge/release/deploy/target/P0/fullphaseOPEN.",
+  "Gate71": "Currentmain PR71 verified13db/Gate178b integration stillOPEN. Isolatedcausalrepair first keeps frozenfc59 for attributedcomponentproof, notcurrentwholegate/releasequalification. Ordinarymainimport+affectedarchitecture/sourceinputchecks required before authoritativefullgates/target/release; ClaudeownsGate, no edit here.",
+  "effective_scope": "ExistingPhase6 Linux IMAGE helperstartup/custody, BrainAMENDMENT6/SI4.7/nativeacceptance. ActualRED repair withinclaimedRoot6; no Phase5/Phase9 takeover/capability expansion, no credentials/paid/model/LIVE/RouterOS changes."
+}

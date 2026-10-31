@@ -1,0 +1,119 @@
+{
+  "status": "ACTUAL_DIAGNOSTIC_D2_VERIFIED_IR23_OPEN_NO_NATIVE_ACCEPTANCE",
+  "at_utc": "2026-10-31T09:29:33.577007+00:00",
+  "reviewer": "/root/p7_integrated_review SAME independent integrated batch",
+  "finding": {
+    "id": "P6-IR23",
+    "severity": "MAJOR_AVAILABILITY_BOOTSTRAP",
+    "status": "OPEN_CONFIRMED_NATIVE_COLD_BOOTSTRAP_MODE_MISMATCH",
+    "title": "Kernel-launched helper cannot initialize missing calls directory under its real umask077.",
+    "source_head": "18c626f10464b4ae83a642239598b9bf2eff711a",
+    "path": "deploy/router/brain_spawn_helper.py",
+    "lines": [
+      57,
+      602,
+      608,
+      610,
+      2678,
+      2681,
+      2682,
+      2683,
+      2684,
+      2686
+    ],
+    "source_sha256": "884f72664d482a874d90b0f7fd162b7b4fcc05087448e7b60617ef939cc4d1f7",
+    "companion_source": {
+      "deploy/router/supervisor.py": {
+        "sha256": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+        "lines": [
+          740,
+          747,
+          768,
+          1412,
+          1448,
+          1911,
+          1918,
+          1926,
+          1950
+        ]
+      },
+      "tests/unit/deploy/test_brain_clock_daemon_relay.py": {
+        "sha256": "bda59945e56725e85b42dd09e1e043b966b29aeed538bb38ac23af9e91669644",
+        "lines": [
+          111,
+          337,
+          345,
+          707,
+          735,
+          738,
+          739,
+          744,
+          748,
+          750,
+          784,
+          790,
+          792,
+          802,
+          967,
+          1001,
+          1042,
+          1043,
+          1076
+        ]
+      }
+    },
+    "causal_path": "Real fixture Supervisor.start(brain-helper) -> _start_helper -> _fork_exec -> _child_exec setsid/umask077 then execve helper entry; _helper_entry loads exact protected helper884 and calls actual serve_forever. It validates existing /run/brain711, creates absent calls with mkdir711, then immediately applies unchanged exact711 guard. Native observed new calls is Root0:0 directory040700, matching0711 & ~0077. The strict mode predicate necessarily refuses before daemon lock/listen/readiness; native fixture observes helper terminal before ready.",
+    "native_facts": "D2 actual calls ABSENT before, DIRECTORY after with full9 [84,235037,16832,0,0,2,4096,1793438543334646853,1793438543334646853];16832=040700. Actual preconditions RootUID/GID0/defaultcaps; no staffGID or syntheticstat patch. Raw native diagnostic/pre/final exactly match result JSON.",
+    "no_alternate_creator": "Executed fixture.start creates only IMAGE755,RUN711,private700 plus run/logs/state700. _directory normalizes only those newly-created fixture paths; no calls precreation. budget.publish operates fixed runtime-policy.json under held existing parent; no mkdir or calls mutation. _helper_entry/_root/_ClockEngineData do not create calls or reset umask. Frozen wrapper diagnostic_paths only lstats calls; stage_coordinator is not invoked to pre-stage this fixture. In the executed owned single-helper startup path, serve_forever2683 is the sole calls creator. Cleanup lstat fails identity comparison before rmdir and never chmods it; no cleanup-generated mode.",
+    "secondary_failure": "Fixture.runtime_paths records calls identity only after readiness802. Early helper failure leaves no owned-runtime-path record; close1001 -> _remove_runtime967 refuses existing unrecorded calls. This masks the original helper-before-ready error but does not explain away its independent mode mismatch. Native stage cleanup remains false and no product/stage audit marker appears.",
+    "minimal_required_fix": "Normalize only this helper-invocation newly-created calls inode to intended0711 using held native Root-owned nofollow directory FD and path/FD/parent identity fences, then retain unchanged strict _directory validation. Preserve existing-path handling as strict refusal; do not chmod/heal existing700/foreign/symlink/replacement, allow700, change global umask, pre-stage calls, grant authority, or alter caps/budgets/deadlines. Review actual implementation and source-pin companions separately after fresh claim.",
+    "required_checks": [
+      "Actual changed-source Root cold start under real Kernel umask077 reaches existing readiness with calls exact0711 and genuine native identity; no fixture umask/stat/UID/ready override",
+      "New/existing unsafe-path and replacement controls keep existing700/symlink/foreign objects untouched and HELD; newly-created nofollow FD cleanup/failure identity fences held",
+      "Same independent batch source delta/pin closure plus genuinely affected ordinary/native/target scopes; failed actual relay positive remains prerequisite and negative remainsUNRUN until initialization established",
+      "Keep Source18c original positive7cfb/D1d8a8/D2775e failures/flags unchanged; actual new-source full relay/worker/daemon/centralreaper/P0/full gates remain separate"
+    ]
+  },
+  "actual_result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\clock-relay18c-d2\\bound\\P6-CLOCK-ROOT-DIAG2-18c-calls\\result.json",
+    "sha256": "775e2ef7e12ac3a269b233e660ac7c809f59071dbafc7e2ceb69161d1759f314",
+    "raw_sha256": "759b36ac5de0dc6476bd25baf9df79d8df1cd16cb46de79e3d77b5a8a8471777",
+    "state": "DIAGNOSTIC_CAPTURE_ONLY_NO_ACCEPTANCE",
+    "exit": 1,
+    "qualified": false,
+    "phase_ready": false,
+    "diagnostic_only": true,
+    "diagnostic_captured": true,
+    "resources_held": true,
+    "driver_held": false,
+    "authored_proof_held": false,
+    "causal_evidence_held": false,
+    "root_proofs": [],
+    "control": "Same one failed positive only, negative/group/birth-gap controlUNRUN",
+    "root_stage_native_cleanup_complete": false,
+    "owned_container_removed": true
+  },
+  "identity_and_resources": {
+    "source": "18c/2031/ZIP6def; same oldGatefc59, original unmodified source bda/Helper884, SourceZIPimageinstrumentation beforeafterheld. Prepared full2031+ZIP/control/15pins reviewed7bd0588e; actual binding exact. New main71/Gate178b is separate open integration debt, not source of this run.",
+    "native": "x86_64/Python3.14.8, snapshot2031/skipped0; actualRootUID/GID0,capsa80425fb. Actual owned64hex26a5182b... inspected exited1/noOOM/no timeout/user0:0/netnone/memory4g/noprivileged/no capAdd/securityopt/auto_removefalse, originalsameimageb04; /src+manifest bindRO,/scratchvolumeRW/privateRWrootfs. remove_exit0/removedtrue/cleanup_completedtrue/foreign_touches0. Native FD/process/children/source/mount guards held; fixed stage not natively removed, only owned-container cleanup held."
+  },
+  "diagnostic_observation": {
+    "chain": [
+      "RAISED FIXTURE_CALLS_DIRECTORY_CHANGED at_fixture_close/remove_runtime967",
+      "CONTEXT ACTUAL_HELPER_EXITED_BEFORE_READY at_start792"
+    ],
+    "chain_truncated": false,
+    "calls_before": "ABSENT",
+    "calls_after": "Root0:0 DIRECTORY040700",
+    "staff_GID_hypothesis": "DISPROVED for all measured fixed paths",
+    "actual_helper_exception_trace": "Not captured from helper itself; causal conclusion uses actual creation metadata plus the pinned deterministic strict mode predicate and sole source creator. Do not invent a native HelperError message/errno."
+  },
+  "qualification_boundary": "Independent confirmed cold-start source finding from native observations; NOT wrapper worker-birth-gap causal_evidence_held, which staysfalse. No qualifiedRoot/relay/observer/negative/target/fullfactory/P0/wholephase proof. Original result unchanged.",
+  "review_operations": "Read-only raw/result/UTF8 AST/source/hash inspection and cache receipts/report only. No native/tests/Docker/router/Git/source/docs/HANDOFF actions; no repair-source review.",
+  "reviewer_excerpt_stop": {
+    "kind": "READONLY_DISPLAY_QUERY_ONLY",
+    "detail": "One numbered excerpt loop requested2 lines beyond runtime-policy EOF and stopped after printing publish. Corrected using AST extraction for remaining functions; no proof/source/native failure or source mutation."
+  },
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

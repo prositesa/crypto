@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import io
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 import pytest
 from pydantic import BaseModel, ConfigDict
@@ -17,7 +18,7 @@ from tests.unit.ctl.risk_support import ScenarioRiskWiring, scenario_intent
 from trader.admin.ctl.output import StreamSink
 from trader.admin.ctl.risk import OfflineLimitsWiring, StreamConsole, run_risk
 from trader.admin.ctl.risk_wiring import R12CheckWiring
-from trader_domain.market_quality import LinkPhase
+from trader_domain.market_quality import LinkPhase, WindowStats
 from trader_domain.risk_codes import RiskCode
 
 if TYPE_CHECKING:
@@ -108,6 +109,14 @@ class Session(Closed):
     other_subscriptions: int
 
 
+class KeeperCounts(Closed):
+    reads_started: int
+    reads_done: int
+    bootstraps_started: int
+    bootstraps_complete: int
+    bootstrap_pages: int
+
+
 class Snapshot(Closed):
     phase: Literal["inputs_ready", "before_preview", "after_preview"]
     as_of_mono_ns: int
@@ -132,6 +141,13 @@ class Snapshot(Closed):
     crash_count: int
     job_restarts: int
     publisher_passes: int
+    resumes: int
+    invalidation_kind: Literal["LATE_TICK", "CLOCK_STEP", "OTHER"] | None
+    invalidation_mono_ns: int | None
+    invalidation_wall_delta_ms: int | None
+    loop_lag: WindowStats | None
+    keeper: KeeperCounts | None
+    history_elapsed_ns: int | None
 
 
 class Report(Closed):
@@ -161,6 +177,16 @@ def _snapshot(
     assert streams is not None
     health, diagnostics = hub.health(), hub.diagnostics()
     current = hub.view.symbol(symbol)
+    invalidation = hub._store.last_invalidation  # Read-only native diagnostic.
+    finding = (
+        None
+        if invalidation is None
+        else re.fullmatch(
+            r"LOOP_STARVED_OR_RESUMED (LATE_TICK|CLOCK_STEP): wall ([0-9]+) ms", invalidation.reason
+        )
+    )
+    keeper = hub._candle_keeper  # Read-only native diagnostic.
+    history = None if keeper is None else keeper.last_report
     sessions = []
     for index, session in enumerate(streams.sessions):
         subscriptions = tuple(session.peer.subscriptions)
@@ -229,6 +255,22 @@ def _snapshot(
         crash_count=diagnostics.crash_count,
         job_restarts=sum(diagnostics.job_restarts.values()),
         publisher_passes=diagnostics.publisher_passes,
+        resumes=diagnostics.resumes,
+        invalidation_kind=None
+        if invalidation is None
+        else cast(
+            'Literal["LATE_TICK", "CLOCK_STEP", "OTHER"]',
+            "OTHER" if finding is None else finding[1],
+        ),
+        invalidation_mono_ns=None if invalidation is None else invalidation.at_mono_ns,
+        invalidation_wall_delta_ms=None if finding is None else int(finding[2]),
+        loop_lag=health.loop_lag,
+        keeper=None
+        if diagnostics.keeper is None
+        else KeeperCounts.model_validate(
+            {name: getattr(diagnostics.keeper, name) for name in KeeperCounts.model_fields}
+        ),
+        history_elapsed_ns=None if history is None else history.elapsed_ns,
     )
 
 
@@ -326,6 +368,9 @@ def test_native_arm_risk_stream_input_observer(capsys: pytest.CaptureFixture[str
         assert all(
             value >= 0 for link in snapshot.links for value in link.counters.model_dump().values()
         )
+        assert snapshot.resumes >= 0
+        assert (snapshot.invalidation_kind is None) == (snapshot.invalidation_mono_ns is None)
+        assert snapshot.history_elapsed_ns is None or snapshot.history_elapsed_ns >= 0
         assert snapshot.feeds_dropped >= 0
         assert snapshot.feeds_conflated >= 0
         assert all(s.frames_received >= 0 for s in snapshot.sessions)

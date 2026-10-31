@@ -1,0 +1,117 @@
+complex-structure: `_flush` is too complex (14 > 12)
+    --> src\trader\agent\brain\runtime.py:1689:15
+     |
+1687 |             self._begin_status(view)
+1688 |
+1689 |     async def _flush(self) -> None:
+     |               ^^^^^^
+1690 |         self._expire_statuses()
+1691 |         for _index in range(len(self._outbox)):
+     |
+
+too-many-branches: Too many branches (13 > 12)
+    --> src\trader\agent\brain\runtime.py:1689:15
+     |
+1687 |             self._begin_status(view)
+1688 |
+1689 |     async def _flush(self) -> None:
+     |               ^^^^^^
+1690 |         self._expire_statuses()
+1691 |         for _index in range(len(self._outbox)):
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> src\trader\agent\brain\runtime.py:1879:15
+     |
+1877 |             queued.future.set_exception(RuntimeRefusedError(code))
+1878 |
+1879 |     async def _one(self, queued: _Queued) -> bool:
+     |               ^^^^
+1880 |         request = queued.job.request
+1881 |         try:
+     |
+
+unused-import: [*] `tests.unit.brain.test_admin.request` imported but unused
+  --> tests\unit\service\test_brain_account_status_transport.py:23:49
+   |
+22 | from tests.unit.brain import record_builders as old
+23 | from tests.unit.brain.test_admin import action, request
+   |                                                 ^^^^^^^
+24 | from tests.unit.brain.test_admin_accounts import add, applied, model_base, state_of
+25 | from tests.unit.brain.test_budget import P
+   |
+help: Remove unused import: `tests.unit.brain.test_admin.request`
+   |
+22 | from tests.unit.brain import record_builders as old
+   - from tests.unit.brain.test_admin import action, request
+23 + from tests.unit.brain.test_admin import action
+24 | from tests.unit.brain.test_admin_accounts import add, applied, model_base, state_of
+   |
+
+invalid-function-name: Function name `cancel_and_ack_DATA` should be lowercase
+   --> tests\unit\service\test_brain_account_status_transport.py:162:15
+    |
+160 |         self.runtime.signin_event(self.current, self.event(bw.SignInState.DONE_OK))
+161 |
+162 |     async def cancel_and_ack_DATA(self) -> None:
+    |               ^^^^^^^^^^^^^^^^^^^
+163 |         self.runtime.signin_cancel(P, self.sid)
+164 |         await self.runtime._flush()
+    |
+help: Consider adding `@typing.override` if this method overrides a method from a superclass
+
+pytest-assert-in-except: Found assertion on exception `error` in `except` block, use `pytest.raises()` instead
+   --> tests\unit\service\test_brain_account_status_transport.py:232:21
+    |
+230 |                   except RuntimeRefusedError as error:
+231 |                       # Never erase unknown physical work to make a fixture close.
+232 | /                     assert (
+233 | |                         (error.code == "STATUS_CLEANUP_UNCONFIRMED" and runtime._status_exchanges)
+234 | |                         or runtime._status_context_failed
+235 | |                         or runtime._login_context_failed
+236 | |                     )
+    | |_____________________^
+237 |           finally:
+238 |               settings_file.close()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_account_status_transport.py:290:13
+    |
+288 |             assert not (status_files / "login" / f"{P.value}.json").exists()
+289 |             completed = value.runtime._completed_status(value.current, value.account)
+290 |             assert completed == report and completed is not report
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+291 |             assert state_of(value.runtime, value.account) is ProviderBookState.CHECKING
+292 |             assert value.runtime._canaries == set()
+    |
+help: Break down assertion into multiple parts
+    |
+289 |             completed = value.runtime._completed_status(value.current, value.account)
+    -             assert completed == report and completed is not report
+290 +             assert completed == report
+291 +             assert completed is not report
+292 |             assert state_of(value.runtime, value.account) is ProviderBookState.CHECKING
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\service\test_brain_account_status_transport.py:597:13
+    |
+595 |             assert not value.runtime.available
+596 |             view = value.runtime.signin_view(value.sid)
+597 |             assert view is not None and view.state is bw.SignInState.VERIFYING
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+598 |
+599 |     asyncio.run(run())
+    |
+help: Break down assertion into multiple parts
+    |
+596 |             view = value.runtime.signin_view(value.sid)
+    -             assert view is not None and view.state is bw.SignInState.VERIFYING
+597 +             assert view is not None
+598 +             assert view.state is bw.SignInState.VERIFYING
+599 |
+    |
+
+Found 8 errors.
+[*] 3 fixable with the `--fix` option.

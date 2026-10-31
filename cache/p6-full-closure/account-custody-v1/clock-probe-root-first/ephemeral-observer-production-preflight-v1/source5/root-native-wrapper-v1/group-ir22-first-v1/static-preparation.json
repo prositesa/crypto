@@ -1,0 +1,57 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "runner.template.py",
+      "container_driver.template.py",
+      "frozen_inputs.py",
+      "finalize.py"
+    ],
+    "exit": 0,
+    "stdout": "4 files reformatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--select",
+      "E9,F",
+      "runner.template.py",
+      "container_driver.template.py",
+      "frozen_inputs.py",
+      "finalize.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "runner.template.py",
+      "container_driver.template.py",
+      "frozen_inputs.py",
+      "finalize.py"
+    ],
+    "exit": 0,
+    "stdout": "4 files already formatted\n",
+    "stderr": ""
+  }
+]

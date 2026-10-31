@@ -1,0 +1,60 @@
+{
+  "state": "PURE_STATIC_DATA_ONLY_NATIVE_UNRUN",
+  "helpers_AST_exact": {
+    "inner": [
+      "digest",
+      "root_identity",
+      "children",
+      "no_waitable_children",
+      "descriptors",
+      "file_stamp",
+      "_private_rootfs_view",
+      "inventory",
+      "processes",
+      "directory_stamp",
+      "stage_coordinator",
+      "stage_check",
+      "stage_remove",
+      "loaded_sources",
+      "worker",
+      "run_control",
+      "closed_hook"
+    ],
+    "runner": [
+      "sha",
+      "load",
+      "image_id",
+      "envelope",
+      "strict_mounts",
+      "instrumentation_inventory"
+    ],
+    "inputs": [
+      "sha",
+      "literal"
+    ],
+    "finalize": [
+      "sha",
+      "replace"
+    ]
+  },
+  "resource_driver_passed_AST_exact": true,
+  "original_group_guard_conjuncts_retained": [
+    "Compare(left=Call(func=Name(id='set', ctx=Load()), args=[Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load())]), ops=[Eq()], comparators=[Set(elts=[Constant(value='status'), Constant(value='root_uid'), Constant(value='leader'), Constant(value='observer'), Constant(value='original_peer_alive'), Constant(value='group_members_reaped_before_leader'), Constant(value='observer_was_stopped_before_pdeath'), Constant(value='native_terminal_status'), Constant(value='synthetic_process_DATA'), Constant(value='P0_or_phase_acceptance')])])",
+    "Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='leader'), ctx=Load())]), ops=[Is()], comparators=[Name(id='int', ctx=Load())])",
+    "Compare(left=Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='leader'), ctx=Load()), ops=[Gt()], comparators=[Constant(value=0)])",
+    "Compare(left=Call(func=Name(id='type', ctx=Load()), args=[Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='observer'), ctx=Load())]), ops=[Is()], comparators=[Name(id='int', ctx=Load())])",
+    "Compare(left=Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='observer'), ctx=Load()), ops=[Gt()], comparators=[Constant(value=0)])",
+    "Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='original_peer_alive'), ctx=Load())",
+    "Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='group_members_reaped_before_leader'), ctx=Load())",
+    "Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='observer_was_stopped_before_pdeath'), ctx=Load())",
+    "Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='synthetic_process_DATA'), ctx=Load())",
+    "Compare(left=Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='native_terminal_status'), ctx=Load()), ops=[Eq()], comparators=[Constant(value=9)])",
+    "Compare(left=Subscript(value=Subscript(value=Name(id='groups', ctx=Load()), slice=Constant(value=0), ctx=Load()), slice=Constant(value='P0_or_phase_acceptance'), ctx=Load()), ops=[Is()], comparators=[Constant(value=False)])"
+  ],
+  "one_group_zero_observer_cardinality": true,
+  "DATA_positive": 1,
+  "DATA_negative_refused": 24,
+  "DATA_is_native_evidence": false,
+  "Gate_imported": false,
+  "Source_or_native_or_Docker_changed_or_executed": false
+}

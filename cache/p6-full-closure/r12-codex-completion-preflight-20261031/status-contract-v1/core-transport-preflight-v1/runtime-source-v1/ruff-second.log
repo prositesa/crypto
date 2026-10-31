@@ -1,0 +1,30 @@
+complex-structure: `_prepare` is too complex (13 > 12)
+    --> src\trader\agent\brain\runtime.py:1766:9
+     |
+1764 |         raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+1765 |
+1766 |     def _prepare(self, queued: _Queued) -> tuple[Session, AiDispatchRecord, OutputCheck | None]:
+     |         ^^^^^^^^
+1767 |         job, request = queued.job, queued.job.request
+1768 |         provider = job.provider_id
+     |
+
+unused-import: [*] `tests.unit.brain.test_admin.request` imported but unused
+  --> tests\unit\service\test_brain_account_status_transport.py:23:49
+   |
+22 | from tests.unit.brain import record_builders as old
+23 | from tests.unit.brain.test_admin import action, request
+   |                                                 ^^^^^^^
+24 | from tests.unit.brain.test_admin_accounts import add, applied, model_base, state_of
+25 | from tests.unit.brain.test_budget import P
+   |
+help: Remove unused import: `tests.unit.brain.test_admin.request`
+   |
+22 | from tests.unit.brain import record_builders as old
+   - from tests.unit.brain.test_admin import action, request
+23 + from tests.unit.brain.test_admin import action
+24 | from tests.unit.brain.test_admin_accounts import add, applied, model_base, state_of
+   |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

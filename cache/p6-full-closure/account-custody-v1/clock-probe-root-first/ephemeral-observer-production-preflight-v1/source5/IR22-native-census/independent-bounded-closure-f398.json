@@ -1,0 +1,103 @@
+{
+  "state": "CLOSED_BOUNDED_IR22_GUARDED_CENSUS_SOURCE_AND_BOTH_NATIVE_COMPONENTS_WITH_REACHED_RETARGET3",
+  "at_utc": "2026-10-31T06:00:49.301140+00:00",
+  "reviewer": "/root/p7_integrated_review same one integrated PR48 batch",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\source5\\IR22-native-census\\independent-integrated-source-si5-review-1e1b.json",
+    "sha256": "dfc5d2a092cb0e45ebcdfe624ad8b815b3911214aaa04a9fd03afe4fb8626d40",
+    "verdict": "CLOSED0 exact native read-layer increment/Image companion/new83 and immutable retarget03f. All other Group/Supervisor/originalreader/strictdecoder/reaper/admission AST preserved. No source blocker identified."
+  },
+  "census_implementation_source": {
+    "head": "1e1b410ce3032420ea82fda2d3e31c4e89b2b2d3",
+    "files": 2030,
+    "ZIP": "8e749d26bbf94e29e251b08575603d3f6784898ab27c13404af2d0cbb69626e3",
+    "kernel": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "Image": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b",
+    "new_test": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05"
+  },
+  "retarget_scoped_source": {
+    "head": "f3988d512916b49c0e88bd9d9b192388b81bb266",
+    "files": 2030,
+    "ZIP": "24cadd39f8b94931d8f92e266b885d2dd196179071660ab6f6be207f86a36804",
+    "test": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+    "READY": "b8db5f39817beca759366390dc79c1653f17a8db10dd27653f7494f3f145718f",
+    "claim": "4e044bc972fe71a6a9dcdd012951c1319d4a6c7e83fd8e7d3eedb2629c9900f5",
+    "actual_manifest_delta_from_1e1": [
+      "docs/HANDOFF.md",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+    ]
+  },
+  "actual_evidence": {
+    "new83_x86": {
+      "receipt": "eb8631896a2f79d6905b1b2f8567dfac534f69dcc2254415cfa9195286a58318",
+      "raw": "364682fdadab83c651f9d3c2e2474925668455141a51ef45b5cf46304131141d",
+      "passed": 83
+    },
+    "new83_ARM": {
+      "receipt": "d0575b43aacb5fb927d875fce5f3b93d680a394e3509e58e68db9902b40bb786",
+      "raw": "4badadc0a1d5dda665010bb62a11b970eb6d694a7ee0c44186f1ce9b5f04a95c",
+      "passed": 83
+    },
+    "affected38_x86": {
+      "receipt": "b98cbe777bcbbd79b0e3ded721ed2273236c048a260bda53f44c3773ba55c9e8",
+      "raw": "51dd9e93ae190f881911ddae0735ea6463299827db5cdd4eeea1064d04305f01",
+      "passed": 38
+    },
+    "affected38_ARM": {
+      "receipt": "c87b5b2df6c5a971bc2f87cae3b684566ad255ad574bbb154918446a306a5b16",
+      "raw": "a9bbd7203775b756f4973c5236ead68527da300bd660cea75246ee67b0e012bf",
+      "passed": 38
+    },
+    "diagnostic1_ARM": {
+      "receipt": "f498e7585bdb93fb8d680b4dd1d68d115cf151d6f21dc44e0e516bd2ce82497f",
+      "raw": "cc786e0f77425c98a12cfa6ccc67063193dab5676584f3f8dc717c1c8d46cb6f",
+      "passed": 1
+    },
+    "retarget3_x86": {
+      "receipt": "b415b66093ee39e83bb81a17ac0310f61f2190cd5933b6553f48d1a78cfee4b1",
+      "raw": "cc8520c4cdf4c89916259a47e900003e97eb245e5b00d3e5c1913dc87326cd32",
+      "passed": 3,
+      "qualified_focused_only": true
+    },
+    "retarget3_ARM": {
+      "receipt": "34fbcd40d3dc465be6dd5531a743bc9f57d670b7884350124af4ce10f86e6cd1",
+      "raw": "e940334185a2f4aae12fc1ae4ee993ebaa160f9a0704dfc8f65f34ce7760b8f7",
+      "passed": 3,
+      "qualified_native_component_only": true
+    }
+  },
+  "actual_review_extent": {
+    "each_scope": "Native Python3.14.8, x86_64/aarch64 as named; strict actual expected count, zero failures/errors/skips/deselection, exact source/ZIP beforeafter held. X86 sameb04 image. ARM official .3 broker/job/pack2029+known source bootstrap refusal/venv/removal held.",
+    "independently_verified": "Read/hash actual qualified result artifacts and strict counts/source/native/cleanup metadata; x86 new83/affected38/retarget3 raw file hashes independently matched. Read full retarget bridge and compared actual old/new frozen manifests. ARM raw IDs remain official/ROOT-provided references with original summary.head unknown; no outgoing tarSHA or stronger remote individual-file attestation invented.",
+    "negative_reachability": "Same3 distinct defect labels and old raises->_native_children subtree held, now native source03f actualpasses all3 onboth architectures. hits==[defect], native still-owned/unconsumed/live pidfd asserts passed, so wrong-parent confirming read/actual duplicate PIDentry/malformed actualstat guards were reached. Oldgetpid100/preempted children-reader inputs remain UNQUALIFIED_OBSOLETE_PRODUCER_INPUT, never inherited."
+  },
+  "prior_input_reuse": {
+    "bridge_sha256": "0534dc9ed4011573e32a495739935b8148bb5fda5f3ad3774f4ebcffb46c5a53",
+    "manifest_delta_independently_compared": true,
+    "production_packages_grants_config_native_fixture_same": true,
+    "proof": "Only lifecycle named negative body plus pure typing/contextmanager/existing_child import and HANDOFF differ. Whole other module AST, declarations/defaults/decorators/global data and all other tests held. Imported7cc8 module has definitions/pureDATA decorators, no native/module-time work/autouse. Only named negative executes _child and function-scoped monkeypatch, which restores after actual child fixture sole cleanup. Existing genuinepending and other lifecycle globals used by prior38 unchanged; namespace/mount/ownership reader itself byteidentical.",
+    "applicability": "Prior83/38/diagnostic1 stay attached to source1e1/ZIP8e74; applicability to unchanged census onf398 is qualified through explicit input/lifetime/import bridge. No rerun or metadata rewrite and no fresh124/125/all64 assertion."
+  },
+  "bounded_disposition": {
+    "finding": "P6-IR22",
+    "status": "CLOSED_BOUNDED_SOURCE_AND_NATIVE_X86_ARM_CENSUS_AND_REACHED_NEGATIVES",
+    "meaning": "The guarded native census replacement, actual availability on the target/currentUID view, own live/zombie/thread-created process+heldGroup/nonconsuming ownership and selected affected native-owner cases are supported by exact source and actual scoped evidence. Complete/unfiltered view unknown remains HELD; no empty-onunknown fallback, consumed waiter, UID sweep or new signal authority.",
+    "not_proven": [
+      "Actual Root daemon/private relay/worker lifecycle or whole central reaper fault matrix",
+      "Separate pre-PDEATH own-worker-PGID lifecycle candidate",
+      "Dedicated native non-SIGCHLD custom-clone lifecycle (cross-thread posix_spawn and source__WALL are not that witness)",
+      "Privileged target hidden/cross-mounted proc mutation/P0/full deployment acceptance",
+      "Whole Phase6 authoritative fullgates/mutation/final merged release acceptance"
+    ]
+  },
+  "preserved": "Original ARM21eb9872/rawb91b and ece125a0/raw045b, old64RED and originalRoot/otherRED/UNQUAL/obsolete negative evidence keep original source and flags. Earlier IR20/21 bounded closures preserved; new read-layer changed input was actually requalified rather than assuming AST behavior unchanged. No PR70DATA133 counted.",
+  "SI5_oracle": "Prior same-source-review receipt retains bounded actualnative2/stale exact pin oracle repair and its manual TEST_WEAKENING rationale. No final classifier flag is cleared or two-review requirement waived. CurrentIR22 architecture integration/fullgate prerequisites are separate.",
+  "open_mandatory_flags": [
+    "Initial IR22 four-file832-line SIZE is actual; final split/classification remains mandatory and is not waived by chunks/commits, tests or this source review",
+    "Manual IMAGE/SI925/final-bundle classification, future authoritative classifier unavailable; if finalTEST_WEAKENING remains two-review debt still applies",
+    "Full Root/daemon/P0/remaining genuine Phase6/R12 coupled producers, authoritative gates and required verified merge/release/deploy"
+  ],
+  "reviewer_operations": "Cache-only source/evidence review/write; no source/test/docs/Git/native/Docker/router/provider/credential action, no new reviewer or agent, no R12 WIP read.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN"
+}

@@ -1,0 +1,126 @@
+{
+  "state": "SAME_BATCH_IR22_SOURCE_CLOSED0_COMPONENT83_38_PASS_RETARGET3_REACHABILITY_PENDING_SI5_ORACLE_BOUNDED_REVIEW",
+  "at_utc": "2026-10-31T05:57:25.298072+00:00",
+  "reviewer": "/root/p7_integrated_review same one integrated PR48 batch; no new agent/reviewer",
+  "source_head": "1e1b410ce3032420ea82fda2d3e31c4e89b2b2d3",
+  "source_pins": {
+    "deploy/router/supervisor.py": "e9aa036273214a4932883cea8b8300589e45e9ab1b922c58ef611241e8b65594",
+    "tests/unit/deploy/test_brain_child_census.py": "7cc8e8d8c919278bb38ea6f08ee5f6c5e2624549f8684764ffa5449b6efb5f05",
+    "deploy/router/supervisor_image.py": "76f81778225865f1ac3a1333518af6e2f06d957e8ea1de70f54c949ba07a551b"
+  },
+  "IR22": {
+    "id": "P6-IR22",
+    "severity": "MAJOR_AVAILABILITY_REPAIR",
+    "status": "OPEN_SOURCE_CLOSED0_RETARGET3_NATIVE_REACHABILITY_PENDING",
+    "source_review": "CLOSED0 for exact guarded native census production increment and exact Image pin; no blocking new source finding identified. Actual native/final acceptance separate.",
+    "READY_sha256": "4cb0f467ec17a622701e2c21fecc502e6c52721b52596bdb4a1e024024f8ba7b",
+    "claim_sha256": "e3df0e3cc941b80ee139e3f9b78f0043c6abbb82dcadc8e84280d1847261ed7a",
+    "ROOT_source_adoption_sha256": "9ccf94e2a0b5c602922eef5f31c8b214096e710579df724d38e3cdd7c8c44d84",
+    "preimage_kernel": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d",
+    "scope": "Only old _native_children authority is replaced, old strict _proc_group_record decoder is extracted identically and its wrapper still reads stat then calls it. New private native proc view/read/parser helpers and errno import; Group/Supervisor/admission/reaper/signalling/deadlines and original _proc_group_read bodies unchanged.",
+    "independent_AST_and_hash_proof": "Actual cached before/after modules and held source hashes match READY; entire old module restores exactly after only two seams/new declared definitions/constants/errno removed. Old strict parser body byte-AST identical after data acquisition extraction. Image whole old AST restores after ONLY KERNEL_SHA literal e9aa. All declared source/static artifact hashes and24 functions/83 literal cases/no reserved request verified.",
+    "read_guards": {
+      "authority": "Always fresh native /proc enumeration, not optional task/<tid>/children fastpath and not a silent fallback. Canonical positive numeric PID entries only; duplicate/malformed identity unavailable is HELD, not empty.",
+      "view": "LP64 native procfs fstatfs; root heldFD/path dev/ino/fullmode/uid/gid pre/post, only volatile root nlink excluded. Actual self link, native getpid/PPID/PGRP/SID and singleton Pid/Tgid/NSpid/NStgid identify current active PID namespace; Threads count not an admission limit.",
+      "mount": "Actual heldFD mnt_id and current own mountinfo/device/root=/, exact/proc/proc type; ambiguous/filtered/masked PID/self/thread-self mount entries and unknown visibility options denied. hidepid absent0/off accepted; unrelated standard /proc/sys masks do not hide process directory census. Mount bytes/ID/root native metadata rechecked.",
+      "path": "Linux native openat2 fixed syscall437 on x86_64/aarch64; NO_XDEV|NO_MAGICLINKS|NO_SYMLINKS|BENEATH and nofollow/cloexec for every descendant, held/reopened parent+file native procfs identity checked beforeafter; closed self/status/mountinfo/fdinfo(this rootFD)/canonicalPIDstat vocabulary and fixed caps, never generic credential/memory/environment/cmdline reader.",
+      "selection": "Raw comm opaque, PPID parsed before strict selected own-child group/session/start decode, so unrelated kernel tasks with group/session0 do not poison own-child census. Own records stable across two real reads; native P_PID WEXITED|WNOHANG|WNOWAIT|__WALL proves unreaped ownership without consuming wait.",
+      "unknown": "Only actual ChildProcessError errnoECHILD may exclude a vanished ENOENT/ESRCH candidate. Known live/zombie owned child with unavailable/changed/denied evidence or unknown mount/ns/ownership raises and retains debt. No EACCES/unknownerrno ignore or empty result on missing API.",
+      "no_new_authority": "No consuming wait, scanned numeric PID signal, UID sweep, caller-supplied PID authority, dumpable/fsuid/setns/cap change, readiness flag, default, timer, public protocol/MATRIX/grant change."
+    },
+    "coverage_limits": "83 tests contain actual current-UID fork/live/zombie, thread-created posix_spawn, held leader plus unrelated child, real ECHILD after reap, actual wrong filesystem/symlink and negative availability/DATA paths. __WALL implementation is present; cross-thread posix_spawn is NOT a dedicated native non-SIGCHLD custom-clone lifecycle witness. No such custom-clone/Root/daemon/P0 claim is made.",
+    "native_component_inputs": {
+      "source": "1e1b410ce3032420ea82fda2d3e31c4e89b2b2d3",
+      "files": 2030,
+      "ZIP": "8e749d26bbf94e29e251b08575603d3f6784898ab27c13404af2d0cbb69626e3",
+      "new83_summary_sha256": "b1c3dbf1389b6945c96fe37e5a8fdcff315831127383a85abe4b13b126a8cf64",
+      "affected38_summary_sha256": "520150365c7c084321ac8c9bb24f622a2aee90f20d6048486393ec683fad8236",
+      "x86_new83": {
+        "receipt_sha256": "eb8631896a2f79d6905b1b2f8567dfac534f69dcc2254415cfa9195286a58318",
+        "raw_sha256": "364682fdadab83c651f9d3c2e2474925668455141a51ef45b5cf46304131141d",
+        "passed": 83
+      },
+      "ARM_new83": {
+        "receipt_sha256": "d0575b43aacb5fb927d875fce5f3b93d680a394e3509e58e68db9902b40bb786",
+        "raw_sha256": "4badadc0a1d5dda665010bb62a11b970eb6d694a7ee0c44186f1ce9b5f04a95c",
+        "passed": 83
+      },
+      "x86_affected38": {
+        "receipt_sha256": "b98cbe777bcbbd79b0e3ded721ed2273236c048a260bda53f44c3773ba55c9e8",
+        "raw_sha256": "51dd9e93ae190f881911ddae0735ea6463299827db5cdd4eeea1064d04305f01",
+        "passed": 38
+      },
+      "ARM_affected38": {
+        "receipt_sha256": "c87b5b2df6c5a971bc2f87cae3b684566ad255ad574bbb154918446a306a5b16",
+        "raw_sha256": "a9bbd7203775b756f4973c5236ead68527da300bd660cea75246ee67b0e012bf",
+        "passed": 38
+      },
+      "review_extent": "Read actual four result JSONs and matched their SHA256s, strict0other/skip/deselect/error counts, exact1e1 source, Python3.14.8 and native machines. X86 local source/ZIP/image before[]after[] held; ARM external local source2030/ZIP binding and official authenticated pack2029/known bootstrap filter, native job/venv/removal metadata held. Recorded raw IDs are the result/ROOT-provided evidence references; no outgoing tar SHA or stronger remote byte attestation is invented.",
+      "ARM_diagnostic1": {
+        "receipt_sha256": "f498e7585bdb93fb8d680b4dd1d68d115cf151d6f21dc44e0e516bd2ce82497f",
+        "raw_sha256": "cc786e0f77425c98a12cfa6ccc67063193dab5676584f3f8dc717c1c8d46cb6f",
+        "passed": 1,
+        "scope": "Current-UID direct census/owned fixtureGroup only. Root@172.31.0.3 is authenticated transport, not test Root authority. Official summary.head unknown remains; external source/ZIP expected pack bridge applies only stated component scope."
+      }
+    },
+    "old_failure_preservation": "Original actualARM21eb9872/rawb91b and diagnostic ece125a0/raw045b fixed children leaf ENOENT2 remain RED/UNQUAL as recorded by claim/READY. Current component passes do not rewrite them or qualify old64/whole phase."
+  },
+  "old3_negative_retarget": {
+    "old_source_sha256": "8eaf503d2aa35d2894609baab008e3961fcb0cabd2c9b8a55118ec6dfaff626b",
+    "old_AST_sha256": "99ba55b56985dad84394f6b999e4e73e5cadd8fdc12b44d08657872369eddf68",
+    "old_status": "UNQUALIFIED_OBSOLETE_PRODUCER_INPUT, not inherited PASS. Old getpid100 self-view fence preempts injected children-list payload; that cannot prove any new payload guard.",
+    "required_semantics": "Wrong-parent means confirming record of an already classified genuine own child drifts, not a normal unrelated PPID in full /proc scan. Duplicate targets actual canonical PID directory enumeration; malformed targets owned-child stat record. Preserve raises and add hit/actual owner/liveness evidence.",
+    "new_source_head": "f3988d512916b49c0e88bd9d9b192388b81bb266",
+    "new_source_sha256": "03f419044b2f2327a91a1507bfc4f97b4b07cda840ef3c3bfc6dc02da0e46ebf",
+    "READY_sha256": "b8db5f39817beca759366390dc79c1653f17a8db10dd27653f7494f3f145718f",
+    "source_verdict": "CLOSED0 exact retarget addition to SAME batch; native3 reachability remains pending ROOT actual receipts at current task input.",
+    "source_review": "Same3 labels/signature/decorators and exact old raises->_native_children subtree independently held. Genuine existing _child7cc8 owns real fork/pidfd/fixture waiter and native self/ns/mount evidence; only second actual own stat PPID corrupts to0, actual owned stat LF removed, or real own DirEntry yielded twice. hits==[defect] plus native still-owned/live pidfd checks prevent early-fence/consumed-wait/vacuous PASS. No supplied getpid/UID/stat positive or flag.",
+    "reuse_limit": "Only new type/contextmanager/existing _child import; imported module definitions and pure DATA decorators perform no process work/auto fixture. Entire other module AST held. Need actual source/import/cleanup delta bridge before retaining83/38 on new source; no fresh124 claim or old3 pass inheritance.",
+    "live_copy_stop_preserved": "Initial affected-selector AST verification saw current lifecycle03f changed from frozen8eaf while owner active; proof stopped, no acceptance inferred. Old3 disposition used pinned8eaf preimage; new03f read only after immutable READY. This is not a production/source test failure."
+  },
+  "SI5_oracle_repair": {
+    "state": "CLOSED_BOUNDED_STALE_ORACLE_SOURCE_NATIVE2_INPUT_BRIDGE_ONLY",
+    "claim_sha256": "157f8bbd8c1be714f9862d0c519853bdd9c2777c5d26d36bbcdff0d310b07f9c",
+    "READY_sha256": "42261f7680685f519dc1f59f5c8feaed4abedea87b2d430cb1baed20da5b1914",
+    "path": "tests/unit/boundary/test_scope_kr_rule.py",
+    "final_source_sha256": "1f93bf6d5b94d4ab41895df3908f7902e37ab28010aa2c9ead269c3fa2a0b08e",
+    "preimage": "e3e0d7b8b56ae1508ea042ab8b03b93666d5e1a9e9724411665cebcc86e4895c",
+    "source_verdict": "CLOSED0 narrowly reflecting existing identity-owned SI7 local SQLite DELETE grant. Only same-already-imported scope_sb names added and failed aggregate oracle includes exact existing consent tuple; all old7 asserts/functions/signature/decorators held, new3 exactliteral/count1/copiedrow rejection asserts added. No grant/row/scanner/production change.",
+    "initial_stop": "Sourceproof1a09 after52b is preserved initial preformat code stopped by Ruff102char/format. Ready4226 final1f93 and actual nativebfd0 input match; not an identity mismatch or upgraded initial failure.",
+    "native2": {
+      "source": "bfd0faf7de635f376c51b52c03ab149f9b5ba0b2",
+      "files": 2029,
+      "ZIP": "eec8ba7812d21821631e7f07c21fd0693e6af7ca8727c21831809b963f10bbed",
+      "receipt_sha256": "e23de0ea9d8427c5023331a78661b8f79534807a87f80f30b637ab6000e504ee",
+      "raw_sha256": "29be0e78fc3d8b3694c3f6ed47f457d1e2ce47d951575d2d9b2174714ba074ce",
+      "passed": 2,
+      "failed_skipped_deselected_error": 0,
+      "qualified_focused_only": true,
+      "raw_hash_and_exact_outcomes_independently_checked": true
+    },
+    "input_bridge_sha256": "c0da7e41e2d5941f8793d80ca341e6b0db9a9baf34627a2812b21e7f0712f31e",
+    "bridge": "Independent dep8->dep9 frozen manifest diff is exactly boundarytest+HANDOFF, packages/grants/scanners/config unchanged. New imports are pure names from same already imported module, all other test/import/fixture/runtime paths held. Original architecture681P1F e6b90/logf34 staysRED; bounded prior681 retain atbfd0 plus repaired2 with existing overlapping consent-control, NOT fresh682/683. No blanket inheritance of681 onto later IR22 production changes without affected architecture qualification.",
+    "TEST_WEAKENING": {
+      "reported_mechanical_flag": "Retained as reported review fact, not silently cleared by statics",
+      "manual_step_disposition": "Supported stale exact-pin oracle correction, no substantive weakening: no deleted function/fewer asserts/skip/xfail/lower propertybudget/mutation/conftest change under SI947, old assertions strengthened by exactliteral/count/copy rejection.",
+      "normative_lines": "SI_PLAN fef0 lines925/947/955/958",
+      "final_classifier": "Unavailable future SI12; no authoritative final-bundle flag/class PASS invented. If final candidate still carries TEST_WEAKENING, SI925 requires two reviewers; ROOT authored this test and cannot count as an independent second reviewer. This report is one independent review, no per-slice blocking request or waiver."
+    }
+  },
+  "flags_and_limits": {
+    "SIZE": "Actual IR22 four-file832changed-line verification candidate triggers SIZE under SI955. Final candidate must be split/disposed as required; committing in chunks or native passing does not waive it. No test/assert reduction allowed as a shortcut.",
+    "classification": "Private IMAGE native metadata read refinement, manual IMAGE/SI925/finalbundle facts remainOPEN; no new public grant/MATRIX/UID/cap/ceiling authority or token/release acceptance. Future classifier not implemented.",
+    "still_open": [
+      "Old3 actual new producer native reachability + exact retained-input bridge",
+      "Full affected architecture/integration after current production changes; authoritative fullgates/mutation/phase acceptance",
+      "Actual Root helper daemon/central reaper/birth/worker prePDEATH gap and target/P0 acceptance",
+      "Finalsplit/SIZE/manualclassification/any actual flagged-review requirements",
+      "WholePhase6 genuine remaining producers/coupled STATUS/release/verified merge/deploy"
+    ]
+  },
+  "preserved_bounded_reviews": "IR19/20/21 source and actual scoped evidence remain valid at their stated inputs; changed native producer must be qualified rather than treating unchanged AST as unchanged behavior. No old pass replay was run by reviewer. PR70 DATA133 is separate/outside this PR48 increment and not counted.",
+  "reviewer_actions": "Read-only source/AST/artifact metadata review, cache-only report writes. No source/test/docs/Git/native/Docker/router/provider/credential actions; no new agents or mapping task.",
+  "merge_ready": false,
+  "whole_phase6": "OPEN",
+  "previous_report_sha256": "193e7f5fbe919cdd9ff5b97736aacded8674a8fd14cf2e5f502e66416b67d62a"
+}

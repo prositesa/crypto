@@ -18,10 +18,11 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.brain import record_builders as old
 from tests.unit.brain.test_admin import action, request
-from tests.unit.brain.test_admin_accounts import add, applied, model_base, state_of
+from tests.unit.brain.test_admin_accounts import activate, add, applied, model_base, state_of
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import TREE, Channel, hello, probe
 from tests.unit.service.test_brain_account_context import IdentityData
@@ -171,7 +172,12 @@ class Pipeline:
 
 @asynccontextmanager
 async def pipeline(
-    tmp_path: Path, root: Path, *, bound: bool = True, clock: Clock | None = None
+    tmp_path: Path,
+    root: Path,
+    *,
+    bound: bool = True,
+    clock: Clock | None = None,
+    active_spare: bool = False,
 ) -> AsyncIterator[Pipeline]:
     selected = SystemClock() if clock is None else clock
     directory = tmp_path / "status-owner-journal"
@@ -206,6 +212,13 @@ async def pipeline(
             controller = admin.BrainAdmin(base, runtime, settings_file, contexts=publisher)
             channel = PublishedChannel(journal, root)
             current = runtime.attach(RUNNER_UID_OF[P], hello(), channel)
+            if active_spare:
+                # Real HUMAN setup before the target's add/sign-in. The target
+                # remains unactivated at generation0 for its own canary context.
+                spare = add(controller)
+                activated = applied(activate(controller, spare))
+                assert activated.account_id == spare
+                assert activated.state == "APPLIED"
             account = add(controller)
             start = applied(controller.handle(action(AdminVerb.SIGNIN_START, account=account)))
             assert start.session_id is not None
@@ -386,8 +399,13 @@ def test_foreign_report_bindings_do_not_consume_current_pending_status(
                 changes["observed_utc_ns"] = 0
             else:
                 object.__setattr__(value.current.hello, "start_nonce", "f" * 32)
-            with pytest.raises(RuntimeRefusedError):
-                value.runtime.account_status(value.current, value.report(**changes))
+            if fault == "unbound-account":
+                # The exact wire schema rejects None before a Runtime call.
+                with pytest.raises(ValidationError):
+                    value.report(**changes)
+            else:
+                with pytest.raises(RuntimeRefusedError):
+                    value.runtime.account_status(value.current, value.report(**changes))
             assert value.runtime._status_completed == {}
             assert value.runtime._status_exchanges[value.sid].report is None
 
@@ -706,7 +724,7 @@ def test_completed_current_receipt_preserves_real_added_account_probe_and_budget
     status_files: Path, tmp_path: Path
 ) -> None:
     async def run() -> None:
-        async with pipeline(tmp_path, status_files) as value:
+        async with pipeline(tmp_path, status_files, active_spare=True) as value:
             value.verify()
             await value.deliver()
             value.runtime.account_status(value.current, value.report())

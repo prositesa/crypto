@@ -2,6 +2,11 @@
 
 # User answers to the README open questions (RD-Q-nn)
 
+## 2026-10-31 — Kimi independent partial work17–20 only
+
+User directs Kimi to independent components in this order:17 fixtures/logical gates;19 outage/resume and20 wizard/release logical contracts;18 registration/monitoring gates. This supersedes earlier P5/P6 prerequisite priority and B10/SI5 continuation for Kimi. Do not touch P5/P6 files; preserve existing work and reuse qualified evidence without duplicate GREEN.11–16 require producers/runtime and are excluded from this assignment. Runtime integration, router/LIVE, final acceptance and deployment for all11–20 are excluded; no whole-phase closure claims. Claim only unowned files against current plans/amendments and board, use existing PRs, continue next permitted independent component after a delivery/blocker. Existing external follow-up remains every five hours.
+
+
 ## 2026-10-30 — Parallel Kimi supervision and quota resumption
 
 Latest continuation decision: after each completed component or dependency blocker, Kimi proactively checks the current board/plans, claims a useful independent unowned scope and continues implementation/checks without a routine handoff request. Respect other owners and prioritize P5/P6 prerequisites; preserve unfinished PRs and evidence, no duplicate GREEN. External supervision remains every five hours.

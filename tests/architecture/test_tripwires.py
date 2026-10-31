@@ -570,7 +570,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 61
+    assert len(PHASE_5_GRANTS) == 62
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-NET",
         "SCOPE-TRADE",
@@ -2389,7 +2389,13 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
 
 
 def test_e7_unix_grant_is_exact_live_and_context_bounded() -> None:
-    grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET")
+    network = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-NET")
+    assert {(item.path, item.detail) for item in network} == {
+        ("src/trader/adapters/base/sbox_client.py", "imports socket"),
+        ("src/trader/adapters/base/sbox_client.py", "calls open_unix_connection"),
+        ("src/trader/admin/ctl/core.py", "calls open_unix_connection"),  # E17 ctl core client
+    }
+    grants = tuple(item for item in network if item.path.endswith("/sbox_client.py"))
     assert len(grants) == 2
     grant = next(item for item in grants if item.detail == "imports socket")
     assert {(item.path, item.rule, item.detail) for item in grants} == {

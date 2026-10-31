@@ -10,6 +10,7 @@ from trader_domain.admin_wire import (
     AccountSnapshotRequest,
     AccountSubscribeRequest,
     AccountUpdate,
+    AdminReply,
     AdminRequest,
     AdminVerb,
     Confirmation,
@@ -224,7 +225,7 @@ def test_a_typed_reason_is_required_and_bounded() -> None:
     for reason in ("", "short", "x" * 281):
         with pytest.raises(WireError):
             decode_request(frame({**base, "reason": reason}))
-    assert decode_request(frame({**base, "reason": "x" * 280}))
+    assert decode_request(frame({**base, "reason": "x" * 280})).verb == "recon.resolve"
 
 
 def test_limits_set_needs_the_key_typed_again() -> None:
@@ -239,7 +240,7 @@ def test_noncanonical_frames_are_refused() -> None:
 
 
 def test_replies_round_trip_and_hold_closed_codes_only() -> None:
-    replies = [
+    replies: list[AdminReply] = [
         ReadReply(
             v=1,
             request_id="r1",

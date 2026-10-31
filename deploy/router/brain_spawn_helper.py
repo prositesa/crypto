@@ -320,6 +320,7 @@ class _Child:
     wait_status: int | None = None
     cli_uid: int | None = None
     peak_rss_bytes: int = 0
+    control_consumed: bool = False
 
 
 @dataclass(slots=True)
@@ -332,6 +333,7 @@ class _Exchange:
     receipt_started: bool = False
     child: _Child | None = None
     metadata: bool = False
+    request_received: bool = False
 
 
 class ClockOperation(Protocol):
@@ -1423,6 +1425,7 @@ def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit
         if readable:
             # Only an explicit cancel or EOF is valid after descriptor handoff.
             reason = _control_reason(connection)
+            child.control_consumed = True
             return Exit(reason, _terminate(child, clock), peak)
 
 
@@ -1526,7 +1529,7 @@ def _serve_connection(
     if type(request_timeout_ms) is not int or not 0 < request_timeout_ms <= CLOUD_CEILING_MS:
         raise HelperError("invalid root request deadline")
     deadline = _now(clock) + request_timeout_ms * _MILLISECONDS
-    request = _receive_request(connection, clock, deadline)
+    request, exchange.request_received = _receive_request(connection, clock, deadline), True
     observation = _clock_operation(
         connection, request, peer, policy, exchange, deadline_ns=deadline
     )
@@ -2000,6 +2003,49 @@ def _finish_stage(
         raise BaseExceptionGroup("IMAGE owned cleanup failed", errors)
 
 
+def _completed_control_input(connection: socket.socket, *, allow_cancel: bool) -> None:
+    """Seal accepted input, validate it, then permit a terminal write.
+
+    READ shutdown does not expose write EOF. Already queued Linux AF_UNIX data
+    and rights must still be received/validated; future writes are rejected by
+    the kernel. Never shutdown WRITE before validation. Late rejected C keeps
+    the unchanged client's UNKNOWN behavior rather than becoming an ACK.
+    """
+    if type(allow_cancel) is not bool:
+        raise HelperError("invalid completed control state")
+    connection.shutdown(socket.SHUT_RD)
+    for _ in range(2):
+        data, ancillary, flags, _address = connection.recvmsg(
+            2,
+            socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES),
+            socket.MSG_CMSG_CLOEXEC | socket.MSG_DONTWAIT,
+        )
+        _close(_extract_rights(ancillary))
+        if ancillary or flags & ~int(socket.MSG_CMSG_CLOEXEC):
+            raise HelperError("invalid completed control ancillary or flags")
+        if not data:
+            return
+        if data != _CANCEL or not allow_cancel:
+            raise HelperError("invalid or repeated completed control")
+        allow_cancel = False
+    raise HelperError("completed control input did not end")
+
+
+def _completion_input(connection: socket.socket, exchange: _Exchange) -> None:
+    if (
+        exchange.metadata
+        or not exchange.authenticated
+        or not exchange.request_received
+        or exchange.receipt_started
+    ):
+        return
+    child = exchange.child
+    _completed_control_input(
+        connection,
+        allow_cancel=exchange.granted and child is not None and not child.control_consumed,
+    )
+
+
 def serve_connection(
     connection: socket.socket,
     *,
@@ -2027,6 +2073,7 @@ def serve_connection(
             )
         except BaseException as error:
             try:
+                _completion_input(connection, exchange)
                 _send_error(connection, exchange, error)
             except (OSError, HelperError) as receipt_error:
                 raise BaseExceptionGroup(
@@ -2039,6 +2086,7 @@ def serve_connection(
             exchange.receipt_started = True
             _send_frame(connection, result.payload())
             return result
+        _completion_input(connection, exchange)
         if exchange.version == 1 or exchange.interactive:
             exchange.receipt_started = True
             _send_exit(connection, result, protocol_version=exchange.version)

@@ -1543,3 +1543,15 @@ entries and the detail of fully closed phases (1-4) are removed; their record st
 superseded and duplicated text and states the current ownership by phase. This replaces the 2026-10-24 practice of
 keeping old checkpoints in HANDOFF marked historical. Open work, active claims with their exact next steps, open PRs
 and open debts stay.
+
+## 2026-10-31 — SafeBox latency acceptance runs on the router only (lead, from the user's router-testing decision)
+
+Applying the user's decisions above ("Tests on the router itself, never emulated"; "SafeBox gate latency target p99
+raised to 5 ms") to si-design PLAN 4.4 "Latency targets on the router": the SI5 latency acceptance
+`tests/safebox/gate/test_si5c_system.py::test_the_gate_adds_at_most_5_ms_p99_and_6_ms_p999` runs, and must pass, only
+in router runs on trader-test (`scripts/linux_gate.py router-pytest` / `router-gate`), whose parts alone carry the one
+marker `LINUX_GATE_TARGET=trader-test`. On the laptop's native Docker legs A and B it is skipped with the one exact
+reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOWED_NONWINDOWS_SKIPS`, approved for that
+node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
+run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
+every other test are unchanged.

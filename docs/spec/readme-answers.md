@@ -1560,3 +1560,9 @@ reason `ROUTER_ONLY_REASON`, the only entry of the gate's strict allowset `ALLOW
 node id alone; there the laptop measured its Docker disk (journal write(2) stalls of 5-22 ms), not the target. A router
 run allows no skip at all, so a skipped or failing latency test there is RED. The 5 ms p99 and 6 ms p99.9 limits and
 every other test are unchanged.
+
+## 2026-11-01 — Resume the saved independent logical scope after the usage window
+
+At 01:19 Riyadh time the user asked Kimi Code to continue the same saved session and branches after the five-hour usage stop. Continue the CODE_TEXT claim `972dbffa` or the current independent part after checking HANDOFF, plans/amendments and ownership: Phase 17 fixtures/contracts and logical gates, then Phase 19/20 models, then Phase 18 registration/monitoring only. Preserve completed work and qualified GREEN checks; claim exclusive files, implement, test and document each missing part, then continue to the next.
+
+No Phase 5/6, B10/SI5 or 11–16 files, real runtime, router, LIVE, deployment or full-phase acceptance claim is authorized. Do not purchase usage, switch accounts or create another follow-up schedule. If the provider limit persists, record its time and save the state without retrying around it.

@@ -1,0 +1,15 @@
+{
+  "format": "p6.IR22-native-child-census-source-finding.v1",
+  "owner": "ROOT01a187fc/win-naji",
+  "severity": "MAJOR",
+  "actual": "Official ARM diagnostic1 on sourcee96f/2029/ZIP4cd7: self native PPID/PGID/SID view passed, UID/GID1000 allslots/dumpableGET1/ownprocowner matching. _native_children->_proc_group_read failed at fixed own task children leaf os.open with ENOENT2. No primitive fork occurred. Nativejob/venv/sourcebeforeafter/removal held. This confirms missing runtime interface, not a credential/permission failure, unsupported-kernel-config remains inference/not measured.",
+  "result_sha256": "ece125a036a849f04fba886f9a049ccb63977c7bf58d1fd8165c177e1cd461b4",
+  "raw_sha256": "045bdfb5f86770892d493a605acb0a2c7f286f63b49f8b091bdff6abbb00de4a",
+  "prior_ARM64": "21eb9872/rawb91b53callPASS7callFAIL38ERROR preserved; no accepted target component pass",
+  "primary_sources": {
+    "https://www.man7.org/linux/man-pages/man5/proc_tid_children.5.html": "The file is optional under CONFIG_PROC_CHILDREN in newer kernels; it can omit still-live children during exits unless tasks are frozen. Do not rely on it as complete census in this running supervisor.",
+    "https://docs.kernel.org/filesystems/proc.html": "Native procfs metadata must stay tied to its mount and PID namespace. hidepid1/2/4 can conceal records; no complete-census conclusion on filtered views. An open dead-process FD cannot silently refer to a new reused PID."
+  },
+  "repair_required": "Replace optional/racy children authority with a complete guarded native procfs own-child census; never return empty or clear debt because enumeration is unsupported/denied/unknown. Preserve held leader, pidfds, actual central reaper and all admission/UID/grant/cap/time limits.",
+  "phase_or_merge_ready": false
+}

@@ -1,0 +1,38 @@
+{
+  "format": "p6.IR22-guarded-native-proc-census-production-claim.v1",
+  "owner": "ROOT01a187fc / p6_core_invocation / win-naji",
+  "base": "5ebde5478c0b928faa5f79e97a1284ae170f053c",
+  "effective_inputs": {
+    "Brain_PLAN": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+    "SI_PLAN": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+    "answers": "89ace83befa8af2e4f7bebdb061983affca4d34db6fd252a6bc35541ed216c74",
+    "precedence": "ebf5124fe6c341c28a9df99a0bc61149d7ff9dc16a6e804531ca6e9ff2f074fe",
+    "amendments": "Current6 takeover/priority, actualrouter tests only, SI3 A3 interimCorevault preserved; newer Kimi17-20 scope has no Root6 effect. No new capabilities, no sourceRootMATRIX/grant/UID/cap/ceiling or publicprotocol expansion."
+  },
+  "actual_failure": {
+    "ARM64": "21eb9872/rawb91b",
+    "diagnostic1": "ece125a0/raw045b",
+    "cause": "fixed children leaf ENOENT2 onactualaarch64, selfnativeview/uid1000/dumpable1/procowner good, source/job/removal held"
+  },
+  "write_preimage": {
+    "deploy/router/supervisor.py": "ed092982bec018a29bde526e90c1447018a54c1fdc6293b54466951ed648c74d"
+  },
+  "new_test": "tests/unit/deploy/test_brain_child_census.py",
+  "agent_scope": "Only native child-census layer: replace _native_children authority; narrow _proc_group_read enhancement and new fixed native/pure helpers as required to attest proc view/mount/records. Do not change _HelperGroup/Supervisor admission/reap/kill/birth semantics, timers or other production. All existing tests incldiagnosticab493 frozen; newtestmodule only. ROOT alone updates supervisor_image.KERNEL_SHA exact newkernel after READY.",
+  "design": [
+    "Use guarded complete native procfs enumeration as authoritative own-child census, not optional/racy children file. Kernel docs say it can omit living children during exits; no Linux-only fastpath relying on it. No UID-wide sweeps or candidate-supplied PID authority.",
+    "Hold /proc native nofollow dirFD, fstatfs PROC_MAGIC and 64bitABI, stable FD/path structural dev/ino/mode/uid/gid before-after (not mutable root nlink). Verify this proc view is the actual PID namespace: fixed proc self link/native own stat PPID/PGRP/SID must agree with OS getters. Do not follow arbitrary user links or paths.",
+    "Require a demonstrably complete/unfiltered proc mount: correlate held FD mnt_id and current matching mountinfo with root=/, mountpoint=/proc, proc type/device; reject missing/ambiguous/changed/hidden/masked/hidepid1/2/4/unknown filtered views. hidepid absent or0/off only, with exact stable native mount/source fences; unknown never means empty. Fixed self mountinfo/fdinfo reads need the same nofollow/procfs/FD-path protections, no broad reader API.",
+    "Enumerate canonical numeric PID entries from held native rootFD. Parse raw stat with opaque comm, numeric PPID first so unrelated kernel threads with PGID/SID0 do not poison census. Fully validate selected own child tuple with existing strict record decoder, PPID=current native owner, stable identity/start and nonconsuming wait ownership. No live PID/start/UID/FD/stat facts mocked in a positive native witness.",
+    "A candidate that vanishes may be skipped only with native P_PID WNOWAIT observation proving ECHILD/not this owner's unreaped child. If an owned live/zombie child has unavailable/changed/denied metadata, or any completeness/namespace/mount fact is unknown, raise and retain debt. Never consume waits here; actual Supervisor remains sole consumer, PIDfd/held leader and group authority stay intact. Do not merely ignore ENOENT/EACCES or return empty.",
+    "Keep PID/group/session authority bounded to the existing exact birth and current native own children. No new signal by scanned numeric PID; _HelperGroup's existing verified pidfd path stays sole owner. Existing static pre-PDEATHSIG worker gap is separate, not scope expansion here."
+  ],
+  "primary_sources": [
+    "https://www.man7.org/linux/man-pages/man5/proc_tid_children.5.html",
+    "https://docs.kernel.org/filesystems/proc.html"
+  ],
+  "tests": "New meaningful native unprivileged own-child/zombie/group regression and negative completeness/namespace/mount/ownership/denied/vanished/unknown tests. DATA seams may model unavailable interfaces or malformed mount records only, never fake native PID/stat/UID/pidfd/ready/emptiness authority. Literal AST/reservedrequest preflight, scopedRuff/format/strictmypy, full oldAST held outside this layer. No production fakes/config/mutation waiver.",
+  "native_by": "ROOT only after static review/pins/coherent freeze. First actualrouter diagnostic1 and impactednativegroup scope on newsource; affectedARM64 after primary fix and correct jointinputs. X86/newnegative controls +affectedhelpers as changedinput. Preserve allredoriginals; oldx86IR20/21 remainbounded. SI5/main merge5eb changedGate/manifest/etc requires separate architecture/composition qualification before expensivegates.",
+  "classification": "Existing IMAGE lifecycle correctness/native platform producer. Private semantic refinement/manualclassifier and existing SIZE/SI925/fullgates/batchreview debt remainopen; not a new public API/privileged permission. No dumpable/fsuid/credential setters or extra caps to make proofs pass.",
+  "native_or_phase_ready": false
+}

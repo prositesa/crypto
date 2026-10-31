@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "task": "Phase17 FN0 portal_codes current native emitters",
+  "source_commit": "eea60c035a75a278130a6b51c883f44aa95106a7",
+  "source_sha256": {
+    "src/trader_domain/portal_codes.py": "3e1cf8681e591b4255dbc38273270f7b0c8210f34cc74fdb1c6957db63830d1e",
+    "tests/unit/domain/test_portal_codes.py": "152f2ee80400bc52876eda6546ea71ed8421aa29029364665c0b465f2e28205b"
+  },
+  "selector_preflight": "AST functions present; no reserved pytest request parameter",
+  "leg_A": {
+    "label": "P17-PORTAL-CODES-A",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1393, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "scope": "tests/unit/domain/test_portal_codes.py + tests/architecture",
+    "seconds_pytest": 321.63,
+    "snapshot": {"files": 1843, "directories": 174, "skipped": 0},
+    "log": ".cache/linux-gate/P17-PORTAL-CODES-A"
+  },
+  "leg_B": {
+    "label": "P17-PORTAL-CODES-B",
+    "status": "GREEN",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "outcomes": {"passed": 1393, "failed": 0, "errors": 0, "skipped": 0, "deselected": 0},
+    "scope": "tests/unit/domain/test_portal_codes.py + tests/architecture",
+    "seconds_pytest": 297.14,
+    "snapshot": {"files": 1843, "directories": 174, "skipped": 0},
+    "log": ".cache/linux-gate/P17-PORTAL-CODES-B"
+  },
+  "acceptance": "focused changed-source checks only; full FN0 remains blocked by absent LEARN emitter vocabulary; no runtime/phase acceptance"
+}

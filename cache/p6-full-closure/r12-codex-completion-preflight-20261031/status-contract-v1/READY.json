@@ -1,0 +1,31 @@
+{
+  "claim_order": "ROOT may claim only the proposed three Core paths first on a separate reviewable goal/branch. CLOCK/IMAGE files remain readonly. Operational R12/coupled API/gates/review/merge/Phase6 acceptance remains OPEN.",
+  "files_sha256": {
+    "contract.json": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+    "core-first-slice.json": "240be04b381017aee70718e2a60c8fc56b6f7a2ce19eedb6be7cf86ef2bef885",
+    "coupled-callgraph.json": "b102c604f4ebc665fbc0e406dcc4230aba67b682456e8468156379fa5bb37c53",
+    "current-input-pins.json": "b593f077c24e8c59f02426ec48a2d0f7f1f6c82dbcad011d8884d3fcf78eca7e",
+    "synthetic-grammar-data.json": "66b521d0dadc96a4e7d36c279008e6a656439f19888275ea20c629687ed8f18e"
+  },
+  "format": "p6.post-signin-status-contract-ready.v1",
+  "frozen_worker_source_unchanged": {
+    "deploy/router/brain_startup_coordinator.py": {
+      "earlier": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "now": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+      "unchanged": true
+    },
+    "deploy/router/supervisor.py": {
+      "earlier": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+      "now": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+      "unchanged": true
+    },
+    "tests/unit/deploy/test_brain_version_cold_start.py": {
+      "earlier": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "now": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc",
+      "unchanged": true
+    }
+  },
+  "read_diagnostic": "Initial read-only SI excerpt output failed cp1256 on Unicode; repeated exact excerpts with stdout UTF8 successfully. No source decoding repair or dependent implementation followed the failed read.",
+  "state": "READY_CACHE_ONLY_REVIEWABLE_UNCLAIMED_PROPOSAL",
+  "static": "All JSON parses; exact synthetic example keysets match proposal, canonical ASCII/no model/new metadata bounded, deterministic id and context SHA independently recomputed. No production/test imports or execution. Proposed test selectors are intentionally nonexistent until a separately claimed implementation."
+}

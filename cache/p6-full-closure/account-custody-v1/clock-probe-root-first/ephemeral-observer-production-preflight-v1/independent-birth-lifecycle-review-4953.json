@@ -1,0 +1,222 @@
+{
+  "state": "CONDITIONAL_SUPPORTED_IMAGE_SOURCE5_DESIGN_NO_CODE_OR_NATIVE_ACCEPTANCE",
+  "at_utc": "2026-10-31T00:57:46.936830+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "source_head": "4953d9b2d38a9502e846601499ea42a0acb554a8",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\birth-generation-contract-v3.json",
+    "sha256": "7e319b342d81b53cf0f0781c6a79cd02413219937f4f4eaffa47a731680a9a9f"
+  },
+  "AST_path_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\birth-generation-AST-proof.json",
+    "sha256": "533e849094edfd6710dd19c323a20186582d04feae194f7e660b5c30aa9e4a0a"
+  },
+  "prior_independent_v1_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\account-custody-v1\\clock-probe-root-first\\ephemeral-observer-production-preflight-v1\\independent-contract-review.json",
+    "sha256": "78b440f1479f46149b818af249b2664f275232dee4b768c615b4a3901ad1d80b"
+  },
+  "source7_and23_function_AST_pins_independently_verified_against_frozen4953": true,
+  "disposition": "The v3 contract resolves the earlier worker-birth/postfork-registration and daemon-loss ownership gaps as an engineering design. Daemon-owned original view + guarded Root stamp + direct observer fork is coherent; persistent helper-generation lease in actual live Kernel is required. ROOT may claim the exact bounded IMAGE implementation under current P6 authority. This review is not an implementation lease, acceptance of unwritten source, native proof, a new confirmed IR, operator approval, merge or phase readiness.",
+  "source_pins": {
+    "deploy/router/supervisor.py": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "deploy/router/supervisor_image.py": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+    "deploy/router/brain_spawn_helper.py": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+    "deploy/router/brain_clock_probe.py": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+    "deploy/router/brain_root_policy.py": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+    "deploy/router/brain_account_homes.py": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+    "deploy/router/brain_runtime_policy.py": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59"
+  },
+  "exact_source_scope": {
+    "source5": [
+      "deploy/router/brain_clock_probe.py",
+      "deploy/router/brain_spawn_helper.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/supervisor.py"
+    ],
+    "ROOT_companion": {
+      "path": "deploy/router/supervisor_image.py",
+      "only_literal": "KERNEL_SHA at44 to actual final frozen Kernel SHA"
+    },
+    "RootPolicy_internal_pin_companions": [
+      "actual _PRODUCTION_PROBE_SHA90",
+      "actual _PRODUCTION_HOME_SHA88 if Home forwarding changes"
+    ],
+    "read_only_invariants": [
+      "deploy/router/brain_startup_coordinator.py native guard1354689f unchanged",
+      "brain_runtime_policy965ec580 defaults unchanged",
+      "SafeBox source/public CLOCK request3+reply13/CallRun6/R7/MATRIX/UID/capability/CLI lease unchanged"
+    ],
+    "new_tests_proposed_only": [
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+    ],
+    "source_lease_owner": "ROOT must publish exact claim before edits; no new source lease is issued by this review."
+  },
+  "actual_code_basis": [
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        737,
+        743,
+        778,
+        810,
+        825,
+        828,
+        840,
+        846,
+        2009,
+        2011
+      ],
+      "finding": "Actual Kernel hardens subreaper before production start. Helper child setsid before executable. Parent can observe child before setsid, so expected helper group cannot be assumed at fork. Existing failure rollback kills/reaps only leader."
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        2192,
+        2193,
+        2376,
+        2379,
+        2426,
+        2493
+      ],
+      "finding": "Worker changes its own PGID; daemon direct fork is the birth membership mechanism. Daemon is nested subreaper; actual outer Kernel is adoption owner only after daemon native death."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        995,
+        1003,
+        1607,
+        1625,
+        1631,
+        1792,
+        1795,
+        1815,
+        1816,
+        1826,
+        1831
+      ],
+      "finding": "Barrier closes original child pidfd. Old reaper consumes helper leader before adopted group is proved clear, and row-only cleanup can forget children. New lease must own independent anchor/debt."
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "lines": [
+        850,
+        859,
+        1779,
+        1957,
+        2009,
+        2027,
+        2038,
+        2053
+      ],
+      "finding": "Best-effort proc scan skips errors. Existing serve/finally/close managed-row predicates do not establish strict helper-group completion. All must retain/check the same narrow debt."
+    }
+  ],
+  "required_implementation_contracts": [
+    {
+      "id": "CLOCK-DESIGN-BIRTH",
+      "contract": "GROUP_UNBOUND lease pins real own leader/unreaped PID/pidfd from fork. Never signal observed inherited parent PGID. Bind only actual helper PID==PGID==SID after trusted setsid/exec/ready. Helper-only setup/pidfd/constructor rollback retains anchor and cleans eventual owned group; generic service behavior unchanged."
+    },
+    {
+      "id": "CLOCK-DESIGN-ORIGINAL-VIEW",
+      "contract": "Daemon captures actual accept-time same-socket SO_PEERCRED and opens/holds original peer pidfd/proc/ns before its direct observer fork. It also owns guarded Root boot/domain/mount/mono/PRE/POST checks. Worker relays canonical nonce only and enforces its own final socket/deadline checks. No backwards inheritance, requester PID/namespace/FD authority or sibling wait."
+    },
+    {
+      "id": "CLOCK-DESIGN-HARDENING",
+      "contract": "One noexec/nofork/nosetsid/nosetpgid observer per exact worker. Close unrelated Root/helper/lock/socket/key/lease FDs; actual 1120 real/effective/saved/fs UID/GID, supplementary groups empty, all caps0, nnp1/core0/077 and natural GET-dumpable0. No dumpable/fsuid setter, privilege gain, namespace switch or imported SafeBox native escape. Child only reads original peer; Root stamp never uses child own domain/mono."
+    },
+    {
+      "id": "CLOCK-DESIGN-PRIVATE-PHASE",
+      "contract": "Closed correlated inherited Root control phases; daemon validates owned worker and stored public peer. Observer PRE/POST authenticate actual per-message SCM_CREDENTIALS PID/UID/GID; cached Root0 SO_PEERCRED is not child1120 evidence. Reject extra/unknown/truncated/replayed/right-bearing packets. Legacy raw four-byte UID1120 notice remains refused. Once observer intent/fork exists, worker EOF cannot become NO_LAUNCH/cleanup proof."
+    },
+    {
+      "id": "CLOCK-DESIGN-NORMAL-REAP",
+      "contract": "Daemon sole waiter while alive; Root worker never consumes sibling status. Begin/poll state machine services other UID ACKs/exits. Metadata lease and max3 slot survive worker EOF/reap until exact observer status0/reap (or retained failure debt). POST may race with expected child exit; readable pidfd then is normal, but original peer stays alive through final fences. No stamp before true daemon terminal receipt."
+    },
+    {
+      "id": "CLOCK-DESIGN-ANCHOR-REAP",
+      "contract": "Actual live Kernel owns transferred group only after native daemon death/adoption proof. Independent leader anchor survives barrier close; retain WNOWAIT leader until all other exact same group/session members actually consumed. While anchor held, no generic P_ALL repeated-leader loop: bounded exact owned/adopted PID/pidfd observations and ONE central consuming dispatcher must progress all known ready other children. Strict incomplete/denied census holds helper admission, never silently becomes absence or starves unrelated exits. Reap leader last; never numeric group operations after anchor lost."
+    },
+    {
+      "id": "CLOCK-DESIGN-TERMINAL-DEBT",
+      "contract": "Same debt survives _exited/_helper_tick/_helper_allows/_stop_tick/stop/abort/close/serve-return/finally and helper-only fork rollback. No helper/new consumer/installation admission or clean close/return while debt live/unknown. No UID1120 sweep, public/global process registry, synthetic wait status or ECHILD-as-reap."
+    }
+  ],
+  "deadlines": {
+    "existing_constants": {
+      "helper_request_ms": 5000,
+      "max_workers": 3,
+      "worker_grace_seconds": 16,
+      "TERM_grace_seconds": 5,
+      "Kernel_application_stop_seconds": 25,
+      "Kernel_SSH_stop_seconds": 3,
+      "protected_helper_cleanup_default_ms": 120000
+    },
+    "source_refs": {
+      "helper": [
+        68,
+        69,
+        74,
+        1499,
+        2217,
+        2328,
+        2343
+      ],
+      "Kernel": [
+        55,
+        56,
+        1602,
+        1753,
+        1779
+      ],
+      "runtime_policy": [
+        99,
+        101,
+        106
+      ]
+    },
+    "contract": "Carry original worker absolute deadline computed before receive1499, never reset on nonce/registration/ACK/PRE/POST/receipt. Daemon has earlier own-local existing5s accept deadline; never compare unqualified cross-namespace absolute mono. Both final result bounds and protected frame clamp apply. Cleanup uses remaining protected and already-active stop-stage deadlines; 120s does not enlarge 16s/5s/25s windows. Timeout retains HELD debt, not late READY/clock stamp or fake cleanup. No new performance default; SI5 signing p99 targets are not silently reassigned to CLOCK."
+  },
+  "plan_authority": {
+    "plan_pins": {
+      "Brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d",
+      "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da"
+    },
+    "SI922": "LOCKED includes adding a verb/peer/mail-recipient field to SafeBox data tables, loosening maxima/defaults or frozen-test/kind-tag changes. The proposed inherited private Root-only metadata control does none of those; no new SafeBox table/MATRIX/public grant is permitted.",
+    "SI924": "IMAGE explicitly owns supervisors and brain CLI spawn/fd-handoff helper. These five production paths plus one Image literal companion fall there.",
+    "SI925": "A widened contract is classified PERMISSION_WIDENING/CORE. Record the exact private phase/NO_LAUNCH semantic delta in claim and run normal classifier/required gates; this review does not suppress that classification or grant an exemption.",
+    "SF0_SF1_lines": [
+      340,
+      343,
+      345,
+      348
+    ],
+    "SF_boundary": "No new shared-folder producer/category/trust anchor is proposed. Existing protected pinned IMAGE/guard reads and original hostile-input policies stay unchanged.",
+    "user_permission": "Existing whole-P6 continuation authorizes this bounded engineering work. No routine new approval or LOCKED exception is inferred. Actual image import/RouterOS/deployment remains the user/ROOT-owned established boundary."
+  },
+  "future_native_proof_required": [
+    "Actual live Kernel subreaper, daemon direct fork and real adopted PPid/group/session/start/pidfd transfer; ordinary mocks/ROOT_REQUIRED metadata are not OS proof.",
+    "Root helper original exec peer + child natural1120/caps0/dumpable0 + guarded original PRE/Root mono/POST + actual terminal reap; nondumpable/denied/partial/ns/source/mount mutations remain HELD.",
+    "SIGSTOP at first observer instruction plus worker/daemon SIGKILL before bookkeeping, pre/postdrop/PRE/stamp/POST/wait windows; original unrelated1120 peer untouched, exact child consumed once.",
+    "Kernel GROUP_UNBOUND/setsid/pidfd acquisition failure rollback keeps parent group alive; held WNOWAIT leader cannot spin P_ALL or starve unrelated ready service exit; all close/stop/serve/finally debt predicates exercised.",
+    "Worker EOF/reap with observer debt still holds max3 and prevents late fork/READY/new helper; actual final group reap permits fresh genuine generation.",
+    "Exact changed/failed/affected source checks and target qualification, then required full integrated gates/release/P0 acceptance. Preserve every old RED/UNQUALIFIED; do not replay old passed Root2/12 merely for wrapper GREEN."
+  ],
+  "lifetime_limit": "Guarantee depends on actual live outer Kernel. Kernel SIGKILL/PID1/full-container recovery and next boot remain separate existing stop/P0/target acceptance; v3 does not prove those or fabricate a higher owner.",
+  "findings": "No additional design blocker beyond the explicit v3 implementation/native conditions. Earlier design gaps are resolved in the written contract, not in production code. No new IR number/native success is claimed.",
+  "source_accepted": false,
+  "native_qualified": false,
+  "Root_CLOCK_positive_accepted": false,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "reviewer_operations": {
+    "source_test_docs_edits": 0,
+    "Git_mutations": 0,
+    "native_or_Docker_or_router_actions": 0,
+    "new_reviewers": 0,
+    "writes": "cache-only independent review + exact integrated-report backup/update"
+  }
+}

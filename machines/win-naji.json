@@ -7,7 +7,9 @@
   "sync-backup/win-naji/c85-pr41-mut",
   "sync-backup/win-naji/c85-pr41fix",
   "sync-backup/win-naji/c85-pr49",
+  "sync-backup/win-naji/c85-pr49-ws",
   "sync-backup/win-naji/c85-pr52",
+  "sync-backup/win-naji/c85-pr69-uid",
   "sync-backup/win-naji/e12-fix-r18",
   "sync-backup/win-naji/e13-fix",
   "sync-backup/win-naji/e16-fix",
@@ -75,6 +77,7 @@
   "sync-backup/win-naji/work9",
   "sync-backup/win-naji/worktree-agent-a15a1020deff3b318",
   "sync-backup/win-naji/worktree-agent-a2206f88b177877a0",
+  "sync-backup/win-naji/worktree-agent-a694022ceb8436b38",
   "sync-backup/win-naji/worktree-agent-aa4e87b59b7782929",
   "sync-backup/win-naji/worktree-agent-ab75704756c399869",
   "sync-backup/win-naji/worktree-agent-aceeef5c7d19ece3c",
@@ -218,7 +221,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "5b184f50ea9dfc17bd5ed8c02c99e0406e52b22e",
+ "commit": "474e926f59f9c0a44ec483a10c76280e590f3621",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -141392,6 +141395,11 @@
    "reason": "possible secret (private key)"
   },
   {
+   "bytes": 10299,
+   "path": "cache/p6-full-closure/installed-projection-v1/source6-ir18-signin-withdrawal-v1/independent-bounded-closure-3c0.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
    "bytes": 1699840,
    "path": "cache/p6-full-closure/installed-projection-v1/source6-ir18-signin-withdrawal-v1/mypy-cache/3.13/cache.0.db",
    "reason": "excluded suffix"
@@ -142595,6 +142603,36 @@
    "bytes": 745472,
    "path": "cache/p6-full-closure/ir03-stdin/rev2/mypy/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 9532737,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/expected-pack.tar.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2609,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/official-results/router-pytest-B.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 1059,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/official-results/router-result.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2510,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/official-results/summary.json",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2927,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/official-router.log",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9403,
+   "path": "cache/p6-full-closure/ir17-arm10-4953/execution/result.json",
+   "reason": "possible secret (secret assignment)"
   },
   {
    "bytes": 1351680,
@@ -158067,11 +158105,6 @@
    "reason": "excluded directory"
   },
   {
-   "bytes": 112850,
-   "path": "claude-memory/project_pr-workflow.md",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 0,
    "path": "wip/claude/preserve-lanes-20261023/pytest-of-NSDAA/pytest-4/test_windows_takes_ssh_and_scp0/Windows/System32/OpenSSH/scp.exe",
    "reason": "excluded suffix"
@@ -158115,7 +158148,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "5b184f50ea9dfc17bd5ed8c02c99e0406e52b22e",
+   "commit": "474e926f59f9c0a44ec483a10c76280e590f3621",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -158133,7 +158166,7 @@
   },
   {
    "branch": "",
-   "commit": "3c0897b8da96a2b9a2729e347906678d48b03319",
+   "commit": "4953d9b2d38a9502e846601499ea42a0acb554a8",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-native-validation\\CRYPTO"
   },
@@ -158156,6 +158189,12 @@
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-si4-signing-keys\\CRYPTO"
   },
   {
+   "branch": "codex/p6-status-intent",
+   "commit": "edbdb3b2a45bbb35d95564b83a8962c5d55eea2a",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-status-intent\\CRYPTO"
+  },
+  {
    "branch": "codex/p8-gemini-provider",
    "commit": "e337e85d5c54ca1f9d9400accc3248916392bce6",
    "dirty": false,
@@ -158172,6 +158211,12 @@
    "commit": "5b4689b09b17641d2e3dbffd422ae698f5eff51f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a2206f88b177877a0"
+  },
+  {
+   "branch": "c85-pr69-uid",
+   "commit": "5b4689b09b17641d2e3dbffd422ae698f5eff51f",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\agent-a694022ceb8436b38"
   },
   {
    "branch": "c85-pr41-mut",
@@ -158210,10 +158255,16 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pr41"
   },
   {
-   "branch": "c85-pr49",
+   "branch": "",
    "commit": "c8d6f3b28cccef08398bd13e8eedf5d61d3ed84f",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pr49"
+  },
+  {
+   "branch": "c85-pr49-ws",
+   "commit": "c8d6f3b28cccef08398bd13e8eedf5d61d3ed84f",
+   "dirty": false,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\c85-pr49-ws"
   },
   {
    "branch": "c85-pr52",
@@ -159075,7 +159126,7 @@
   },
   {
    "branch": "claude/p6-attestd-runkinds",
-   "commit": "4953d9b2d38a9502e846601499ea42a0acb554a8",
+   "commit": "f4979eac0aaceee0cede08dee47fc382378007ca",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9"
   },

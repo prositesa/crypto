@@ -1,0 +1,172 @@
+{
+  "Core_followup": [
+    {
+      "change": "Exact alternative operation bodies under existing account.check/status.report only; global WIRE_VERSION/CallRun unchanged.",
+      "methods": [
+        "AccountStatusCheckV1 NEW",
+        "AccountStatusReportV1 NEW",
+        "LinkFrame.__post_init__",
+        "_body_model"
+      ],
+      "path": "src/trader_domain/brain_wire.py"
+    },
+    {
+      "change": "Actual exact new correlated status body -> Core Runtime pending-status consumer. Current783 only recognizes old ProviderStatusReport; codec alone is unreachable.",
+      "methods": [
+        "BrainServer._application"
+      ],
+      "path": "src/trader/sys/service/server.py"
+    },
+    {
+      "change": "Publish actual pending operation, queue exact new AccountCheck body, reject legacy completion/foreign reports, permit DONE_OK only after current positive matched status; CHECKING only.",
+      "methods": [
+        "signin_event",
+        "status/pending-status completion",
+        "_relay/_RELAY_VERBS",
+        "_finish_signin",
+        "central status retirement"
+      ],
+      "path": "src/trader/agent/brain/runtime.py"
+    },
+    {
+      "change": "Root binds actual same-Clock/Journal publisher and recovers status permits before real admission only after coupled clients exist. No READY or default model.",
+      "methods": [
+        "production_brain"
+      ],
+      "path": "src/trader/sys/service/brain.py"
+    }
+  ],
+  "IMAGE_SHARED_CLOCK_DEPENDENCIES_DO_NOT_EDIT_NOW": [
+    {
+      "change": "Exact STATUS14-field context, existing registered home only, distinct STATUS nonce claim. Native measurement/clock/ancestor/mode/custody predicates held.",
+      "methods": [
+        "decode_context",
+        "_operation_reference/AccountContext.operation_id",
+        "AccountHomes.resolve/open_existing",
+        "durable claim"
+      ],
+      "path": "deploy/router/brain_account_homes.py"
+    },
+    {
+      "change": "Model-free frozen STATUS only +new Core context. LOGOUT/REMOVE held, VERSION unchanged.",
+      "methods": [
+        "resolve",
+        "_call",
+        "_bound_launch/prepare_account",
+        "verify_tree"
+      ],
+      "path": "deploy/router/brain_root_policy.py"
+    },
+    {
+      "change": "Existing verify_tree calls are prelaunch only; narrow actual current tree/policy/HOME fence before status helper.exit. Dispatcher/CLOCK/native UID lease/worker lifecycle/v1 raw status/cleanup remain held.",
+      "methods": [
+        "status-only post-completion verification fence while custody held"
+      ],
+      "path": "deploy/router/brain_spawn_helper.py"
+    }
+  ],
+  "ROOT_only_closure": "Exact ABI/source ownership, production glue, source/table/subset/literal pins, context/image/MANIFEST/grants classification, independent batch review/native/gates/target/release. No actual clock predicate, peer/capacity, paid call or new grant implied.",
+  "SAFE_BOX": [
+    {
+      "change": "Own existing SlotPool/pipe drainer/sealed output and one C cancel while waiting for genuine Root receipt+EOF. No import from Core or SERVICE.",
+      "methods": [
+        "closed request/output/refusal codecs",
+        "StatusExecution operation owner"
+      ],
+      "path": "NEW src/trader_safebox/attestd/account_status.py"
+    },
+    {
+      "change": "Add exact local account.status type with independent codec; keep existing CallRun/R7 bytes and MATRIX unchanged.",
+      "methods": [
+        "AttestRequest union",
+        "decode_request"
+      ],
+      "path": "src/trader_safebox/attestd/protocol.py"
+    },
+    {
+      "change": "Reachable native peer-derived profile dispatch, existing lease capacities, bounded cancel/debt cleanup.",
+      "methods": [
+        "_authenticated",
+        "new _status_connection"
+      ],
+      "path": "src/trader_safebox/attestd/server.py"
+    },
+    {
+      "change": "Actual CoreRO14-field purpose/SID/hash/clock/custody binding; no LOGIN replay and no caller HOME.",
+      "methods": [
+        "for_status",
+        "revalidate_status",
+        "strict STATUS reader branch"
+      ],
+      "path": "src/trader_safebox/attestd/accounts.py"
+    },
+    {
+      "change": "Only exact model-free STATUS private shape; real Root EOF/trailing-rights fence currently absent from wait; preserve v1 handoff/receipt ABI.",
+      "methods": [
+        "start_status",
+        "new status private encoder",
+        "HelperSession.wait_closed"
+      ],
+      "path": "src/trader_safebox/attestd/helper_client.py"
+    },
+    {
+      "change": "Root supplies actual status owner from same HelperClient/AccountBindings/Clock, existing protected budgets, never generic fake port.",
+      "methods": [
+        "_production_composition",
+        "serve wiring"
+      ],
+      "path": "src/trader_safebox/attestd/runtime.py"
+    }
+  ],
+  "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "coupled_control_names_NOT_DECLARED_SELECTORS_YET": [
+    "real_verify_status_done_ok_stays_checking",
+    "no_model_no_prompt_frozen_status_argv",
+    "real_exit_channel_and_contradiction_refusal",
+    "root_receipt_without_eof_or_with_trailing_rights_refuses",
+    "core_sid_op_hash_and_new_runner_nonce_correlate",
+    "cancel_race_cannot_promote_late_clean_exit0",
+    "durable_nonce_replay_no_second_spawn",
+    "registered_home_only_after_uid_notice_ack_sweep",
+    "native_clock_or_common_tree_policy_loss_holds",
+    "status_failure_cannot_inject_email_canary_or_active_account"
+  ],
+  "coupled_proposed_test_files": [
+    "tests/unit/brain/test_account_status_worker.py",
+    "tests/safebox/attestd/test_account_status.py",
+    "tests/unit/deploy/test_brain_account_status.py",
+    "Root-owned actual native UID/CoreRO/1120/1103/EOF/cancel/FD/reap controls"
+  ],
+  "format": "p6.post-signin-status-coupled-callgraph.v1",
+  "lease_status": "PROPOSAL_ONLY_CHECK_ACTIVE_OWNERS_BEFORE_ANY_CLAIM",
+  "legacy_qualification": "Exact old inputs may be affected when these actual new source functions change. Keep current qualified results; author identifies actual changed dependency/function branches before ROOT selects old cases. No broad old R12/gate replay from this cache plan.",
+  "runner": [
+    {
+      "change": "Model-free native same-peer bounded status transport, sealed FD/raw receipt/EOF verification, no HOME/provider spawn.",
+      "methods": [
+        "encode/decode closed metadata",
+        "AttestAccountStatusClient.start",
+        "StatusConnection.result/cancel_and_wait",
+        "Codex status interpretation"
+      ],
+      "path": "NEW src/trader_harness/supervisor/account_status.py"
+    },
+    {
+      "change": "Only current VERIFYING pair accepts strict new AccountCheck, owns status cancel+wait, sends correlated report then current-SID DONE_OK/cleaned failure; no retry.",
+      "methods": [
+        "_dispatch",
+        "_advance",
+        "_Pair status ownership",
+        "_close_pair"
+      ],
+      "path": "src/trader_harness/supervisor/control_worker.py"
+    },
+    {
+      "change": "Root wires concrete status client using existing actual transport budgets; optional only if default construction does not already use it. No new startup flags/model/port.",
+      "methods": [
+        "bootstrap"
+      ],
+      "path": "src/trader_harness/supervisor/startup.py"
+    }
+  ]
+}

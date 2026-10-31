@@ -1,0 +1,222 @@
+{
+  "format": "p6.clock.daemon-direct-observer.birth-generation-contract.v3",
+  "state": "READ_ONLY_FINAL_SOURCE5_DESIGN_FOR_SAME_INDEPENDENT_REVIEW_BEFORE_CLAIM",
+  "supersedes": "v1 postfork ACK ownership was insufficient. v2 same-worker stamp/fd orchestration is replaced by daemon-owned original view AND stamp. All previous reports/diagnostics retained byteexact.",
+  "prior_report_sha256": "fa615ab6a436b626d40bce648f2758bdbbd6d57eba5bb941d70a6537d775a69e",
+  "independent_review_sha256": "78b440f1479f46149b818af249b2664f275232dee4b768c615b4a3901ad1d80b",
+  "AST_proof_sha256": "533e849094edfd6710dd19c323a20186582d04feae194f7e660b5c30aa9e4a0a",
+  "source_pins": {
+    "deploy/router/supervisor.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor.py",
+      "sha256": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+      "bytes": 82062
+    },
+    "deploy/router/supervisor_image.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor_image.py",
+      "sha256": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+      "bytes": 65213
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_spawn_helper.py",
+      "sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "bytes": 90932
+    },
+    "deploy/router/brain_clock_probe.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_clock_probe.py",
+      "sha256": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+      "bytes": 15057
+    },
+    "deploy/router/brain_root_policy.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_root_policy.py",
+      "sha256": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+      "bytes": 50638
+    },
+    "deploy/router/brain_account_homes.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_account_homes.py",
+      "sha256": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+      "bytes": 31632
+    },
+    "deploy/router/brain_runtime_policy.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_runtime_policy.py",
+      "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "bytes": 13201
+    }
+  },
+  "decision": "Daemon opens/owns the genuine original-peer view, directly forks one observer, owns the guarded Root stamp and is sole native observer waiter while alive. Root worker is a bounded protocol relay only. Kernel helper-generation group lease owns adoption/debt after daemon death; helper leader stays WNOWAIT until final group cleanup.",
+  "why_existing_group_is_real_but_not_sufficient": [
+    {
+      "file": "deploy/router/supervisor_image.py",
+      "lines": "1509-1542",
+      "proof": "Production brain path calls real Kernel.Supervisor.serve, not a synthetic external reaper."
+    },
+    {
+      "file": "deploy/router/supervisor.py",
+      "lines": "840-847,2009-2030,1276-1315,737-767",
+      "proof": "Kernel installs actual CHILD_SUBREAPER before any serve tick/start; helper fork executes setsid before helper executable. Helper session/PGID is its native leader PID."
+    },
+    {
+      "file": "deploy/router/brain_spawn_helper.py",
+      "lines": "2376-2381,2435-2478,2192-2199",
+      "proof": "Daemon is nested subreaper; existing connection workers call setpgid(0,0). Observer must be a DIRECT daemon child and never enter _worker_identity or CLI bridge/setsid/setpgid code."
+    },
+    {
+      "file": "deploy/router/supervisor.py",
+      "lines": "1792-1824",
+      "proof": "waitid(WNOWAIT) keeps helper zombie leader unreaped, then killpg before waitpid. Direct daemon observer remains in this group even if SIGSTOP before its first instruction/PDEATHSIG/hardening. After daemon dies, its direct children are adopted by still-live nearest outer Kernel subreaper; native PPid/own-child membership must confirm actual transfer before Kernel consumes observer status."
+    },
+    {
+      "file": "deploy/router/supervisor.py",
+      "lines": "1826-1844,1625-1646",
+      "gap": "Current clearing of row.child and managed-row-only cleanup predicate can forget still-live adopted group. Signals and pidfd readiness are not final cleanup."
+    },
+    {
+      "file": "deploy/router/supervisor.py",
+      "lines": "995-1010",
+      "gap": "Barrier close consumes original Child pidfd, so group lease must hold independent pidfd/start/native identity before invalidation; never retain a borrowed fd number."
+    }
+  ],
+  "one_goal_lifecycle": [
+    "Kernel establishes a helper-specific birth lease before starting brain-helper. It pins the native own child/unreaped PID and independent pidfd/start anchor, but is initially GROUP_UNBOUND. The new child may still have Kernel parent PGID before _child_exec743 setsid. NEVER signal that observed inherited parent group. Bind exact helper PGID/SID==native helperPID only after actual trusted setsid/exec/ready evidence. No observer can exist before daemon exec, which follows setsid. Helper-only fork/pidfd/constructor rollback keeps the unreaped anchor and cleans its eventual exact group before releasing pending ownership; generic service behavior is unchanged.",
+    "At real daemon accept, retain actual same-socket SO_PEERCRED peer in the exact Root worker lease, an own-local absolute existing5s acceptance deadline, and no observer. Existing max3 counts this lease until metadata descendants have been truly reaped, even after worker EOF/reap. Worker computes and carries its same absolute scheduling deadline BEFORE receive1499; canonical CLOCK request supplies nonce only, no PID/path/UID/domain/deadline authority.",
+    "Root worker requests the metadata operation via its inherited Root-only control. Daemon validates actual owned requester/phase/aliveness and its own captured peer identity. Daemon opens and HOLDS the ORIGINAL _PeerView/pidfd/proc/ns/fstatfs/openat2/start/status anchors itself, before daemon fork. It does not attempt to inherit worker-created FDs or trust a raw requester PID/pidfd. No worker\u2192daemon peer-view FD transfer is needed.",
+    "Daemon creates a PREPARING metadata intent and fixed private observer channel before native fork; block catchable shutdown signals across fork/pidfd/bookkeeping. It forks observer directly and is its actual native parent/sole waiter. Child cannot start PRE until local lease bookkeeping/handoff is complete. Daemon SIGKILL/SIGSTOP at any birth instruction is covered by inherited exact helper group and live Kernel birth/group lease, not a register/ACK/PDEATHSIG promise.",
+    "Observer code is held/pinned IMAGE code, no exec/setsid/setpgid/further fork. It inherits the ORIGINAL daemon-held peer view and exact private channel, closes every unrelated Root/helper/worker/socket/lock/key/run fd, clears supplementary groups and all capability sets, drops real/effective/saved/fs uid/gid1120, sets nnp1/core0/077, and requires actual PR_GET_DUMPABLE0 naturally after drop. No dumpable/fsuid setter, capability raise or namespace switch. Source and native group/session remain exact helper generation.",
+    "Observer reads ORIGINAL peer only using unchanged native proc/mount/source/openat2/fstatfs/NO_XDEV/NO_SYMLINKS/BENEATH/held path-fd/status/start/pidfd/time-feature predicates. Daemon Root retains and validates its OWN mountinfo, boot/current-domain/source/FD fences; observer never replaces them with /proc/self or child current/time_for_children/mono.",
+    "Daemon integrates a bounded nonblocking begin/poll observation state machine into the EXISTING accept/reap loop. A denied/slow observer or cleanup debt cannot block other ready UID-control ACKs or unrelated child exit dispatch. Private PRE/POST packets are closed/bounded/correlated with kernel per-message SCM_CREDENTIALS matching actual owned child PID1120; cached Root socketpair SO_PEERCRED is not relabeled. Reject rights/truncation/replay/extra/out-of-phase/unknown input.",
+    "Daemon, as actual Root stamp owner, checks original PRE against its retained native original view and its OWN current boot/domain, requires peer-current==Root-current before guard._mono, takes the only certified mono, and asks for POST. There is no worker mono or sibling-wait proof. Child own clocks/domains never authorize the stamp. Current three-feature native all-absent-twice rule and all denied/partial/unknown fallback refusals stay exact.",
+    "After POST, observer intentionally exits. Daemon requires exact terminal waitpid exit0+actual reap, not alive-after-POST/pidfd-nonreadability. It validates original authenticated peer STILL alive and all final PRE==POST/Root native/source/mount/FD fences, then sends a closed Root-owned completed observation to requester. Worker only relays CLOCK13 after daemon true terminal receipt, its original deadline and existing same-socket peer/quiet checks. Public request3/reply13 unchanged.",
+    "Worker EOF/death at any phase aborts only its exact observer; daemon remains sole waiter and retains metadata debt/slot after worker reap until observer actual reap. Existing CLI raw four-byte UID1120 notice remains refused; metadata states are disjoint, never UID1120 sweep or fake NO_LAUNCH/cleanup. Normal daemon stop clamps observer waits to existing stage deadlines and preserves debt if unconfirmed.",
+    "Daemon death transfers no synthetic status. Live outer Kernel actual subreaper adopts direct observer; native own-child membership/PPid/start/group/session/fd facts establish that adoption. Kernel sees helper leader WNOWAIT, invalidates all helper-dependent admission and kills only anchored owned helper group. Capture and retain exact adopted group debt; Kernel central reaper alone consumes adopted statuses. No Root worker waitpid of a sibling, no concurrent daemon/Kernel waiter.",
+    "While helper anchor is held, Kernel does NOT call P_ALL repeatedly. It makes bounded exact per-owned/adopted-PID/pidfd WNOWAIT probes and dispatches all ready non-anchor exits through ONE central consuming path. Unknown/denied group census retains helper admission HELD, but does not prevent unrelated already-known ready exits progressing. When complete native group/session census proves only held leader remains and every other recorded group member has been actually consumed, reap leader LAST. No numeric killpg/group probe after losing anchor.",
+    "Persistent group lease owns independent descriptor identity across barrier.close, worker/helper row cleanup, _helper_tick, _helper_allows, _stop_tick, close2053, serve normal return/finally and _abort. No new helper/consumer/installation admission or clean close/serve-return while any old group debt exists. Finite cleanup wait or ECHILD/empty best-effort _descendants is never cleanup proof."
+  ],
+  "central_reaper_progress_contract": {
+    "must_not": "Do not continue P_ALL waitid repeatedly on the same WNOWAIT helper zombie. Do not add a second consuming waiter or treat ECHILD/empty dictionary/_descendants skipped-errors as cleanup.",
+    "required_algorithm": "While held helper leader exists, never call P_ALL. One bounded central pass probes exact owned/adopted child pidfds/identities with WNOWAIT, consumes ready non-anchor statuses through the SAME central dispatch, and advances all other known managed/adopted exits. A denied/unknown census entry holds helper group cleanup/admission only, never stops unrelated known exit progress. Return without spinning if group live/unknown. After complete native group/session membership census says only held leader remains and all other member statuses were consumed, consume leader last and then resume generic P_ALL.",
+    "absence_proof": "Use a strict actual own-child/proc/group/session/start/fd identity census with errors -> HELD. Existing _descendants850 silently skipped errors is advisory only. Group membership and native subreaper adoption must be validated before wait-owner transfer. Foreign existing attestd is a different session/PGID and must never be signalled or reaped by this lease.",
+    "ownership": "Daemon is sole waiter while alive; Kernel only after actual daemon terminal state/native adoption. A Root worker never consumes observer status. Records survive worker/helper row reap, barrier.close, constructor/fork rollback, _abort, stop and serve-return until exact cleanup.",
+    "lifetime_edges": [
+      "Independent leader pidfd survives _HelperBarrier.close995/_close_child_channels1003",
+      "_stop_tick1779 and its application25s/SSH3s stages retain/check group debt",
+      "serve2010 normal return guard AND finally must include group lease debt, not only best-effort _descendants/managed rows",
+      "close2053 must refuse while group debt or retained anchor exists before closing control/selector/logs/keys",
+      "_abort1957 must retain/dispatch exact group ownership; errors/timeout cannot discard descriptors or imply complete"
+    ]
+  },
+  "deadline_contract": {
+    "observation": "Capture worker same absolute Root scheduling deadline BEFORE receive1499 and carry it through existing internal chain/relay with no per-phase timer reset. Registration/PRE/POST/terminal/reply all use remaining existing5s limit intersected with real protected frame bound. No caller payload budget.",
+    "daemon_clock_domain_safety": "Daemon also captures its own-local absolute existing5s deadline at actual accept, BEFORE worker fork/receive; all daemon dispatch/fork/PRE/POST/reap-result work uses its remaining earlier window. Worker still enforces its original absolute deadline before/after relay. Compare each deadline only with its native owner Clock; do not compare arbitrary cross-time-namespace mono or reset a fresh timeout at request/ACK/PRE/POST. Daemon is the guarded certificate stamp owner; observer own clock never used.",
+    "cleanup": "Use min(actual protected helper cleanup deadline, any already-active daemon worker-stop16s stage/TERM5s deadline, Kernel application25s plus its existing SSH3s stop stage). Policy120s does not extend any earlier stop bound. Overdue cleanup remains retained exact debt/HELD with no late stamp, READY, close/serve-return or fresh helper generation.",
+    "latency": "Canonical readme1530-1536 user amendment p99=5ms/p99.9=6ms applies SI5 write-signing. CLOCK remains startup/account-cache before credentials, not hot signing. Measure observer/queue/reap overhead under actual concurrency and SI5 load; no new numeric performance target/timeout, no imported SAFE_BOX native code."
+  },
+  "smallest_exact_source_scope": {
+    "agent_source5_after_claim": [
+      "deploy/router/brain_clock_probe.py",
+      "deploy/router/brain_spawn_helper.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_account_homes.py",
+      "deploy/router/supervisor.py"
+    ],
+    "exact_kernel_scope": "Brain-helper pending birth/group binding + persistent group debt; held-anchor bounded central reaper branch that services unrelated ready exits; helper admission/cleanup/stop/_stop_tick/abort/close/serve/finally only. Keep leader WNOWAIT until final group cleanup. Narrow helper-only _fork_exec setup/rollback, never kill inherited Kernel parent group; unrelated VPS/Core/general service semantics unchanged.",
+    "ROOT_companion_literal_only": {
+      "path": "deploy/router/supervisor_image.py",
+      "literal": "KERNEL_SHA44 current b8b0cc4... -> actual final frozen Kernel SHA; Root-owned, no other Image source expansion",
+      "current_image_sha256": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4"
+    },
+    "other_transitive_literals": {
+      "path": "deploy/router/brain_root_policy.py",
+      "literals": [
+        "_PRODUCTION_PROBE_SHA90 -> actual final Probe",
+        "_PRODUCTION_HOME_SHA88 -> actual final Home if private forwarding changes"
+      ]
+    },
+    "new_tests_proposed": [
+      "tests/unit/deploy/test_brain_clock_observer.py",
+      "tests/unit/deploy/test_brain_clock_observer_lifecycle.py"
+    ],
+    "ROOT_owned_required_integration": "Claim and pin actual new source/helper/Kernel Image literals/MANIFEST/cold image context independently; grants classification IMAGE only, no new SafeBox peer/verb/MATRIX field, no new public ABI/service/UID/capability. No current source lease has been taken from frozen Kernel4953/ARM10."
+  },
+  "lifecycle_windows_before_source": [
+    {
+      "window": "Kernel child forked but before setsid; helper pidfd/setup acquisition fails before ready",
+      "oracle": "Native own leader lease from birth, GROUP_UNBOUND; parent Kernel group is never signalled. No observer exists pre-exec; helper-only eventual group rollback preserves anchor until exact cleanup. Pending lease survives start exception and cannot admit a second helper."
+    },
+    {
+      "window": "requester killed before metadata request / after request before daemon fork",
+      "oracle": "Before fork no child exists, strict daemon owned requester/EOF/deadline prevents late fork; no fake successful clock or UID lease."
+    },
+    {
+      "window": "requester SIGKILL immediately after daemon direct fork but before any channel/ACK/PDEATH setup",
+      "oracle": "Daemon native parent owns child from birth; exact child killed/reaped, original peer alive. No worker-side fork/register gap."
+    },
+    {
+      "window": "observer SIGSTOP at first instruction before hardening/PDEATH, then requester SIGKILL",
+      "oracle": "Daemon exact own child pidfd handles stopped observer, native reap before metadata entry release."
+    },
+    {
+      "window": "daemon SIGKILL immediately after native fork before Python PID/pidfd assignment/book/ACK",
+      "oracle": "Still-live Kernel helper PGID/session lease covers observer inherited group from birth; WNOWAIT leader retained, native adoption confirmed, only owned child killed/reaped; original actual1120 peer alive."
+    },
+    {
+      "window": "observer SIGSTOP before drop/PDEATH and daemon SIGKILL or daemon SIGSTOP->Kernel stop",
+      "oracle": "Kill anchored helper group works without PDEATH; no late restart/consumer admission and no false group-empty from leader reap."
+    },
+    {
+      "window": "daemon kill after PRE/before Root stamp, after stamp/before POST, after POST/before daemon wait",
+      "oracle": "No certificate without correct PRE/POST and native terminal receipt; Kernel owns actual adopted child; old leader anchor retained until final group cleanup."
+    },
+    {
+      "window": "intentional child POST+exit races ahead of Root worker reading buffered packet",
+      "oracle": "Observer terminal pidfd is expected; accept only exact exit0+actual daemon reap. Original peer pidfd must remain alive, no alive-after-POST race."
+    },
+    {
+      "window": "owned child timeout, denied native read, malformed/replay/truncated/right-bearing private packet, source/ns/start/mount mutation",
+      "oracle": "Remaining5s budget used, no stamp; exact cleanup owner retained. No fallback, UID sweep or fake process facts."
+    },
+    {
+      "window": "worker reaped while observer live; daemon shutdown16s/TERM5s; Kernel application stop25s with policy120s",
+      "oracle": "Metadata debt survives dictionaries/row clearing, clamp deadlines not extend them; no observer left unowned, no READY/new helper/installation or serve-return while debt unknown."
+    },
+    {
+      "window": "held helper zombie repeatedly available to P_ALL; observer and unrelated service zombie ready",
+      "oracle": "Bounded per-owned-PID central reaper branch makes progress without spin/starvation; observer consumed once and helper leader last; unrelated peer untouched."
+    },
+    {
+      "window": "own-child/proc census read denied/malformed/transient mismatch / ECHILD / barrier closes original pidfd",
+      "oracle": "Unknown is HELD/debt, never empty. Independent native leader lease survives close and same old group cannot be reused before final leader reap."
+    },
+    {
+      "window": "new helper attempt during old observer pending vs after all native reaps",
+      "oracle": "Old pending blocks helper/consumers/installation; actual terminal group closure permits fresh generation and real HELLO only. No general Phase6 acceptance inferred."
+    },
+    {
+      "window": "one held/denied census child plus unrelated ready managed/adopted exits; close/serve-finally called while observer debt remains",
+      "oracle": "No P_ALL zombie spin or unrelated EXIT starvation; close/serve-return refused, exact descriptors retained. Capacity max3 still counts old debt."
+    }
+  ],
+  "acceptance_honesty": "These are proposed causal/native fixture windows, not native results or a new confirmed production IR. Actual source4953 Kernel10 and current ARM10 remain separate frozen evidence. New Root-native first route will need actual original exec peer read/native observer hardening, exact group adoption/reap/FD cleanup and original peer alive; peer nondumpable/LSM denial stays HELD. Unit schedule seams must be labelled synthetic, never promoted to OS proof.",
+  "no_user_permission_or_privilege_change_required": true,
+  "no_source_test_docs_Git_native_Docker_router_network_provider_credentials_actions": true,
+  "qualified": false,
+  "phase_ready": false,
+  "source_bytes_before_after_held": true,
+  "prior_v2_sha256": "1d0c1f6531b80de7fb65aa45dd7c9e16b95141e6a7d5113109f7dd1897bb1a20",
+  "original_peer_handle_ownership": {
+    "owner": "Daemon is the original-view owner, protected observer fork parent, guarded Root stamp owner and normal native waiter.",
+    "source": "Use daemon-captured actual SO_PEERCRED tuple saved with exact connection/worker lease at accept, and validate worker internal request against that live lease. Public CLOCK carries nonce only. Native tuple connect-generation limitation and client ownPID/start/anchors/nonce proof remain unchanged.",
+    "no_implicit_inheritance": "Daemon opens/holds exact peer view before its direct fork; child inherits those actual descriptors. Worker-opened fds cannot be inherited backwards and are not assumed. No worker\u2192daemon raw PID/pidfd/namespace authority or peer-FD transfer.",
+    "worker_role": "Worker bounded Root protocol relay, no sibling wait. It emits existing13-field observation only after daemon genuine POST+exit0+reap result plus own deadline/socket checks.",
+    "daemon_progress": "Native operation is begin/poll, no blocking5s/cleanup120s call in accept loop; all ready UID controls/worker exits continue to progress."
+  },
+  "max3_and_lifetime_limits": {
+    "capacity": "One observer per exact existing Root worker lease, total max3 includes observer-bearing metadata debt after worker EOF/reap. No slot released solely because a dict/worker leader disappears; no new queue, capacity, service or CLI slot.",
+    "higher_owner_lifetime": "This source5 contract relies on actual live Kernel subprocess parent/subreaper with pinned helper generation and retained WNOWAIT leader. Kernel itself SIGKILL, PID1/full-container recovery and next boot are separate existing stop/P0/deployment acceptance scope; not proved here. No global registry/recovery flag invented."
+  },
+  "clarifications_from_same_reviewer": [
+    "Original view and guarded Root stamp both daemon-owned; no worker FD inheritance backwards",
+    "Same central reaper services all ready known exits; denied census holds helper admission only",
+    "Root worker metadata debt counts max3 until actual observer reap",
+    "Kernel live-parent scope stated; own Kernel death/PID1 recovery not claimed",
+    "Kernel fork GROUP_UNBOUND until actual setsid/exec/ready; never signal parent inherited PGID"
+  ]
+}

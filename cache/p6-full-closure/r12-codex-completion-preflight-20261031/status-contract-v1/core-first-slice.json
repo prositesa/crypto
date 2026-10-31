@@ -1,0 +1,49 @@
+{
+  "authoring_controls": "Real existing BrainJournal, AccountBook add/signin admin lineage, actual temp filesystem/custody/syscalls and existing ManualClock/ContextIdentity declared DATA fixtures only. No credential reads/CLI/provider, no fake stat/UID as Root acceptance, no direct canary/readiness injection. First native belongs to ROOT after exact source/AST freeze. Old assertions initially read-only; any actual affected fixture repair must be claimed separately.",
+  "concrete_Core_API": {
+    "bind": "BrainRuntime.bind_status_contexts(owner: StatusContextOwner) -> None before sessions/tasks, same owned Clock and Journal, single binding; production Root glue later supplies actual AccountContextPublisher, never caller boolean.",
+    "completion_boundary": "Core-only slice cannot accept a real STATUS completion yet. No positive correlated-status receipt means incoming DONE_OK cannot complete the current production sign-in. Existing legacy status reports cannot be promoted by this new intent. Final correlated completion consumer/codec is integrated in the later closed-body/server claim.",
+    "pending": "BrainRuntime.pending_status(session: Session, core_signin_session_id: str) -> StatusIntent | None, current-session/SID checks and finite freshness; exposes only actual returned bound metadata for later concrete transport adapter. Never queues a fabricated old AccountCheck or a CallRun/model.",
+    "publisher": "AccountContextPublisher.publish_post_signin_status(runner: Session, core_signin_session_id: str) -> StatusIntent; independently reads its protected LOGIN lineage and genuine Journal entries, captures fresh native identity/time and emits strict new14-field document. Runtime alone verifies current native Session/_SignIn VERIFYING before invoking.",
+    "recover": "AccountContextPublisher.recover_statuses() -> None, same exclusive real Journal/native Core owner, prove old status document lineage/custody then retire before later explicit admission, never auto START/status replay. Root production_brain invocation is a later coupled glue dependency.",
+    "retire": "AccountContextPublisher.retire_status(provider, core_signin_session_id, operation_id, context_sha256) -> None; exact protected held-file matching, no foreign deletion; runtime central signin/session/account lifecycle calls only its actual pending binding.",
+    "runtime_data": "StatusIntent(provider_id, account_id, session_id, operation_id, context_ref, context_sha256, start_nonce, issued_mono_ns, expires_mono_ns), immutable DATA from the concrete publisher, no proof/ready flag. Define in runtime Core layer so service publisher may reuse without reverse importing service into agent."
+  },
+  "contract_sha256": "511cc4f38e1a1b2ed39546bda094d88735db68e095b3516891894793d682ea65",
+  "excluded_until_coupled_claim": [
+    "brain_wire.py/server.py/brain.py and runner/SBox/IMAGE source; especially current CLOCK-owned brain_root_policy.py/brain_account_homes.py/brain_spawn_helper.py/brain_clock_probe.py.",
+    "Kernel/coordinator/coldtest and literal pin changes.",
+    "Production factory binding/account.check emission, real command execution or account readiness."
+  ],
+  "first_slice_behavior": [
+    "If no concrete status publisher is bound, actual default production remains VERIFYING/HELD; create no permission/file/control frame/model call and no fake DONE_OK. Do not hide absence behind a factory success flag.",
+    "When the concrete publisher is bound in its authored component path, only genuine current VERIFYING mints/fsyncs one real intent and stores immutable pending identity. No account.check frame is emitted until the strict new body and actual runner/SBox/IMAGE consumer exist. This is a bounded implemented producer component, not operational R12 completion.",
+    "Duplicate VERIFYING does not renew/reissue/requeue or create a second intent. Late/foreign/cancelled/current-session-replaced events refuse before file side effects.",
+    "Cancellation/detach/replacement/stop/account switch retires exact pending intent; preserve known current lifecycle cleanup and explicit retirement debt. Missing/newer/unsafe foreign files are not removed.",
+    "Fresh factory recovery is implemented as a method/tested concrete primitive, but current production factory is unchanged until Root owns integration. Keep that reachability debt explicit; no component merge/phase acceptance from these tests alone.",
+    "The separate reviewable branch/claim must name this bounded goal and keep eventual coupled ABI/production qualification as merge prerequisite, per ROOT queue. This cache document creates no branch or ownership."
+  ],
+  "format": "p6.post-signin-status-core-first-slice-proposal.v1",
+  "goal": "Actual Core-only protected STATUS intent producer and pending/retirement lifecycle from genuine VERIFYING; no claim that official STATUS can run before the coupled consumers are implemented.",
+  "not_done": "No source, test, ABI decoder, factory, branch, Git, native or provider action in this preparation.",
+  "proposed_new_selectors_NOT_EXISTING_NOT_RUN": [
+    "tests/unit/service/test_brain_account_status.py::test_real_current_verifying_publishes_fresh_status_intent",
+    "tests/unit/service/test_brain_account_status.py::test_duplicate_verifying_keeps_original_intent_without_control_frame",
+    "tests/unit/service/test_brain_account_status.py::test_foreign_or_retired_session_cannot_publish_status",
+    "tests/unit/service/test_brain_account_status.py::test_real_journal_signin_and_add_lineage_are_mandatory",
+    "tests/unit/service/test_brain_account_status.py::test_status_file_requires_actual_protected_custody_and_canonical_bytes",
+    "tests/unit/service/test_brain_account_status.py::test_unknown_or_newer_status_permit_is_preserved",
+    "tests/unit/service/test_brain_account_status.py::test_actual_cancel_retires_only_its_pending_status_intent",
+    "tests/unit/service/test_brain_account_status.py::test_session_loss_or_switch_retires_pending_status_without_adoption",
+    "tests/unit/service/test_brain_account_status.py::test_retirement_io_uncertainty_blocks_new_admission",
+    "tests/unit/service/test_brain_account_status.py::test_restart_retires_proven_status_intent_before_explicit_new_start",
+    "tests/unit/service/test_brain_account_status.py::test_restart_preserves_wrong_lineage_or_unsafe_status_permit",
+    "tests/unit/service/test_brain_account_status.py::test_missing_status_completion_never_becomes_done_ok_or_ready"
+  ],
+  "proposed_write_paths_only": [
+    "src/trader/sys/service/brain_account_context.py",
+    "src/trader/agent/brain/runtime.py",
+    "NEW tests/unit/service/test_brain_account_status.py"
+  ],
+  "state": "CACHE_ONLY_UNCLAIMED_NO_IMPLEMENTATION"
+}

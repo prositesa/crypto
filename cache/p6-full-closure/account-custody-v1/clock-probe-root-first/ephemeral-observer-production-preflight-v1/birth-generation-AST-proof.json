@@ -1,0 +1,203 @@
+{
+  "state": "READ_ONLY_AST_PATH_PROVEN_NOT_NATIVE_ACCEPTANCE",
+  "source_pins": {
+    "deploy/router/supervisor.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor.py",
+      "sha256": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+      "bytes": 82062
+    },
+    "deploy/router/supervisor_image.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\supervisor_image.py",
+      "sha256": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+      "bytes": 65213
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_spawn_helper.py",
+      "sha256": "8d14ef14c623aa941fb83135bb16ad5978c9d043be5a9905fb2435b0eae4ff8f",
+      "bytes": 90932
+    },
+    "deploy/router/brain_clock_probe.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_clock_probe.py",
+      "sha256": "25e0bbd1070fd2979fe12eeac5190eb730c35ce59f3c8e78e3f37a5c2fc2dd8d",
+      "bytes": 15057
+    },
+    "deploy/router/brain_root_policy.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_root_policy.py",
+      "sha256": "01b2f1d8477308d577ef76c02c1bff2b5d248c8569b5bafc7d93464bf8c2b0ef",
+      "bytes": 50638
+    },
+    "deploy/router/brain_account_homes.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_account_homes.py",
+      "sha256": "55fcccbc4c4ee6122328d29d0d5586543663525d89654feab32946c8599e9c08",
+      "bytes": 31632
+    },
+    "deploy/router/brain_runtime_policy.py": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\wf_9d669769-6a3-9\\deploy\\router\\brain_runtime_policy.py",
+      "sha256": "965ec5801a1e2a48e27971c843867e3c15dcb36c6aaa0c45c0e0dd2f6d108d59",
+      "bytes": 13201
+    }
+  },
+  "function_AST_pins": {
+    "deploy/router/supervisor.py": [
+      {
+        "name": "_child_exec",
+        "line": 737,
+        "end_line": 767,
+        "AST_sha256": "4c3d80fab998eaf68b3989e2a7f5b4e3fc901356ee53ae8b000d41766a8072b0"
+      },
+      {
+        "name": "_fork_exec",
+        "line": 778,
+        "end_line": 832,
+        "AST_sha256": "b5f8f95f34531f7ae30aae3630134f97638c8e3fd457eee2201a4127c9504374"
+      },
+      {
+        "name": "_signal_group",
+        "line": 835,
+        "end_line": 837,
+        "AST_sha256": "f4d9546de73e3d1ecdc1431d35c3feb6d77c6a31da40ffb22d4acef2146f30f7"
+      },
+      {
+        "name": "harden_root",
+        "line": 840,
+        "end_line": 847,
+        "AST_sha256": "19f266f56b81457b70cd5f90060c1b835d6e279398e05ee5c9390e2c89ab7423"
+      },
+      {
+        "name": "_descendants",
+        "line": 850,
+        "end_line": 868,
+        "AST_sha256": "3843ee3775e80b7767645936a412afb5bc7c75048aba7ab55534116a10e95a44"
+      },
+      {
+        "name": "_close_child_channels",
+        "line": 1003,
+        "end_line": 1008,
+        "AST_sha256": "c9139b1fbc7567cb948e07d187b1079da2bb72eb75485773911f8a274db173ae"
+      },
+      {
+        "name": "_invalidate_helper",
+        "line": 1607,
+        "end_line": 1623,
+        "AST_sha256": "33a90fef60973cd24107a26a41ec191042fed01aca307fa019f3877b23c56451"
+      },
+      {
+        "name": "_helper_tick",
+        "line": 1625,
+        "end_line": 1646,
+        "AST_sha256": "f18148902f250ec48f6ec5af9f07372a461b49fcc13aa9021e27c72d18080eb4"
+      },
+      {
+        "name": "_helper_allows",
+        "line": 1648,
+        "end_line": 1680,
+        "AST_sha256": "8fe1e7192aa7208512340a88ef989a64adea9f17411a2bf98be60e961c295ea6"
+      },
+      {
+        "name": "_stop_tick",
+        "line": 1779,
+        "end_line": 1790,
+        "AST_sha256": "606855a15f87ea346ea273cb1f9de5af0f4a01ac567e8935733975a7df7d905e"
+      },
+      {
+        "name": "_reap",
+        "line": 1792,
+        "end_line": 1824,
+        "AST_sha256": "f5d1172b96312e58c47435d600c7b139423c1b7a324d9b45c7a9fa1f51f6def2"
+      },
+      {
+        "name": "_exited",
+        "line": 1826,
+        "end_line": 1844,
+        "AST_sha256": "4a9b9c7cd779449b40a22265930396ecd2b05a58a2f36f23c8f0ed817c8c10b4"
+      },
+      {
+        "name": "_abort",
+        "line": 1957,
+        "end_line": 1987,
+        "AST_sha256": "1692ff8df9eee2d711c441b5746f78a4acf252a9e75802c444bd464cdca07d8e"
+      },
+      {
+        "name": "serve",
+        "line": 2009,
+        "end_line": 2047,
+        "AST_sha256": "526ee9cf17700ab4c47c9a7865d178238ad23b9dfebb9661500d8b13eb5c90a5"
+      }
+    ],
+    "deploy/router/brain_spawn_helper.py": [
+      {
+        "name": "_worker_identity",
+        "line": 2192,
+        "end_line": 2199,
+        "AST_sha256": "91650d74cc926e161a4091e9d2ac15156271fb06d61328c34336f5a42103fff0"
+      },
+      {
+        "name": "_reap_workers",
+        "line": 2262,
+        "end_line": 2278,
+        "AST_sha256": "4672a42796e6cfc9226ab461806662129369364c3f3627f2bf002a9a4d0dad05"
+      },
+      {
+        "name": "_wait_workers",
+        "line": 2328,
+        "end_line": 2340,
+        "AST_sha256": "6908d4e965d8b59d33f0baea1dfd2fbce341680388a49f93118fe3394af26800"
+      },
+      {
+        "name": "_stop_workers",
+        "line": 2343,
+        "end_line": 2360,
+        "AST_sha256": "17defebbd782a92f5feb1721cd3dc6f01713708e8a6d4ad84afed9bac9d4b0ef"
+      },
+      {
+        "name": "_daemon_startup",
+        "line": 2376,
+        "end_line": 2381,
+        "AST_sha256": "f0fc5c2ee0d76ae014e3d023a5d3954f8555ee8db45bb03912b77d9a6c7707a5"
+      },
+      {
+        "name": "_accept_loop",
+        "line": 2426,
+        "end_line": 2490,
+        "AST_sha256": "dda284c87d3cfd50a351b13e6a91effab1467dcfd372144eb2214c1b2a5d0efc"
+      },
+      {
+        "name": "_fork_worker",
+        "line": 2493,
+        "end_line": 2519,
+        "AST_sha256": "64a5381a7cedb5cd754d334c13f3e427f3b9001166ce985b7087417e9a78a357"
+      }
+    ],
+    "deploy/router/supervisor_image.py": [
+      {
+        "name": "load_kernel",
+        "line": 285,
+        "end_line": 307,
+        "AST_sha256": "d819dbd1b5db6224ce2d25a25108fac3155fadf52c8538050acdf3b3404826d1"
+      },
+      {
+        "name": "run_brain_services",
+        "line": 1509,
+        "end_line": 1548,
+        "AST_sha256": "7b2710b1b8092b253facef8feb565d45462bcb1d11a2c9a6b56467fd50fa5473"
+      }
+    ]
+  },
+  "production_path": [
+    "supervisor_image.run_brain_services constructs Kernel.Supervisor then instance.serve",
+    "Supervisor.serve calls harden_root before tick; harden_root actual prctl CHILD_SUBREAPER1 raises on failure",
+    "Supervisor.start brain-helper -> _fork_exec -> _child_exec setsid BEFORE prlimit/helper exec",
+    "helper daemon _main -> serve_forever -> _accept_loop -> _daemon_startup actual CHILD_SUBREAPER1 before accept/fork",
+    "current worker _worker_identity creates separate PGID, so worker-born observer is outside daemon group",
+    "daemon-direct observer with no setsid/setpgid/exec necessarily inherits daemon group from fork birth; Kernel actual live outer subreaper is adoption owner after daemon exits"
+  ],
+  "current_existing_coverage": "Kernel _reap waitid WNOWAIT then killpg before waitpid means leader anchor pins numeric group at signal; this is not actual child cleanup/restart proof.",
+  "current_missing_coverage": [
+    "Kernel _exited clears helper child before all adopted members terminal/reaped; _helper_tick only checks managed rows/installation_run",
+    "_descendants silently skips errors and cannot prove group absence",
+    "barrier.close995 calls _close_child_channels1003 including original Child.pid_fd; persistent lease must own an independent fd",
+    "P_ALL loop cannot simply continue past a held zombie; exact per-PID bounded progress branch required"
+  ],
+  "native_execution": false,
+  "source_test_doc_Git_changes": false
+}

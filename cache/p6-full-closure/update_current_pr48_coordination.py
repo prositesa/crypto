@@ -29,6 +29,8 @@ for prefix in (
     "| P6 model-independent local VERSION observer |",
     "| P6 observed-install cold startup and Core live refresh |",
     "| P6 IR18 source withdrawal during real signin |",
+    "| P6 R12 protected Core STATUS intent |",
+    "| P6 CLOCK ephemeral observer lifetime |",
 ):
     values[prefix] = next(line for line in source if line.startswith(prefix))
 for prefix, value in values.items():

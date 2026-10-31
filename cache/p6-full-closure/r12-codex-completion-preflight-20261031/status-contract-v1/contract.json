@@ -1,0 +1,315 @@
+{
+  "Codex_interpretation": {
+    "facts": "The captured status can be positive with revoked token. It is local authentication presence, not server validity/inference/quota/email/plan.",
+    "pass": "Only terminal.reason EXITED, actual WIFEXITED(raw) with exit0, cleanup COMPLETE, no output_stop, sealed stdout length0, strict UTF8 stderr whose normalized nonempty lines contain ONLY one anchored Logged in using ChatGPT line. Reuse existing terminal stripping/anchoring and parser; independently refuse both known lines or extra unknown content before parser chooses a positive. Match actual output caps/hash and current CLI/tree.",
+    "profile_facts": "0.162.1; frozen status argv(login,status); captured output channel stderr, stdout empty; current parse_codex_login_status is reused.",
+    "signed_out": "Only same completed/no-stop/channel guards with actual exit1 and exactly one normalized Not logged in line. signed_in=false, auth_method=null, reason PROV.NOT_SIGNED_IN. Never infer from missing credential file or parser text with mismatching native exit.",
+    "unknown": "Any mixed known lines/other mode/text/stdout/signal/truncation/timing/unknown EOF => no signed-in pass. A known fully cleaned execution can report signed_in=null with fixed PROV.CLI_ERROR or matching existing stop reason and terminal FAILED; an unconfirmed cleanup cannot emit a successful/final cleaned operation and retains debt."
+  },
+  "Core_status_intent": {
+    "constants": {
+      "format": "brain.account-status-context.v1",
+      "purpose": "POST_SIGNIN_STATUS"
+    },
+    "fields": [
+      "format",
+      "purpose",
+      "operation_id",
+      "provider_id",
+      "runner_uid",
+      "account_id",
+      "core_signin_session_id",
+      "account_add_record_hash",
+      "signin_admin_record_hash",
+      "boot_id",
+      "time_namespace",
+      "issued_mono_ns",
+      "expires_mono_ns",
+      "start_nonce"
+    ],
+    "new_data_result": "PublishedStatusContext(operation_id:str, context_ref:str, context_sha256:str), returned by the concrete publisher; no verified flag or fabricated HOME.",
+    "operation_identity": "Lowercase SHA256 of canonical ASCII compact sorted JSON WITHOUT LF: {format:\"brain.post-signin-status-id.v1\",provider_id,account_id,core_signin_session_id,signin_admin_record_hash,start_nonce}. All values come from the actual current Core session/journal. One deterministic operation per genuine SID/current runner nonce; never a new attempt/counter/random brain-id/credential-generation claim.",
+    "producer_preconditions": [
+      "Only BrainRuntime.signin_event after the native BrainServer authenticated current Session receives exact correlated VERIFYING and its current _SignIn is not final/cancelled. No public new Admin action and no actor=HUMAN for this automatic step.",
+      "Existing R7 _Connection.receive already consumed terminal relay EOF before ControlWorker projects VERIFYING; SignInRelay emits it only after actual helper cleanup and slot release. Preserve that ordering; do not mint from PTY text or child exit alone.",
+      "AccountContextPublisher reads its OWN protected LOGIN document solely as existing lineage, validates exact provider/account/SID/start_nonce + actual current runner UID, actual journal membership/order, actual ACCOUNT_ADD and SIGNIN_START admin record hashes, SID derivation and no removal/cancel/new sign-in/switch defeating this session. It must not reuse the LOGIN permit as the STATUS execution permission.",
+      "Core runtime additionally verifies exact identity of its current _sessions[provider] and _signins[SID], actual available installation/current account eligibility and no existing different pending status. A missing or expired LOGIN staging window is not extended: the new STATUS intent is separately authorized by the actual current VERIFYING event and current durable lineage, not by treating the old LOGIN as still executable.",
+      "Fresh actual Core native boot/domain/monotonic measurement; expires=min(issued+existing300000ms staging ceiling, any genuinely available stricter operation/session deadline). There is no fabricated original Core LOGIN deadline, and no increase to R7 TTL900s/idle600s.",
+      "Publish/fsync exact immutable STATUS intent BEFORE queuing account.check. Save actual returned operation_id/context SHA in the current Core pending-status entry. Duplicate VERIFYING while that exact pending entry exists is idempotent in memory only; no second publish/queue/spawn or expiry rewrite.",
+      "Unknown pre-existing/different status permit holds; only exact proven retirement followed by a new genuine Core SID may create another operation. Existing native exclusive Core Journal owner/atomic no-replace/temp ownership rules apply."
+    ],
+    "proposed_API": [
+      "AccountContextPublisher.publish_post_signin_status(runner: Session, core_signin_session_id: str) -> PublishedStatusContext",
+      "AccountContextPublisher.retire_status(provider: ProviderId, core_signin_session_id: str, operation_id: str, context_sha256: str) -> None",
+      "AccountContextPublisher.recover_statuses() -> None (startup retirement only, never relaunch/adoption)",
+      "BrainRuntime.signin_event(...) owns the current-view precondition and exact pending entry; concrete publisher reads journal/LOGIN lineage, no runner-supplied record hashes."
+    ]
+  },
+  "Core_to_runner": {
+    "LinkVerb": "account.check",
+    "bindings": "provider derived from actual current Core Session; account/SID equal current VERIFYING _Pair, operation_id and context SHA equal actual returned Core publication. Only this new exact body is executable. The old account.check{account_id} body remains non-executable/held, not an unbound fallback.",
+    "codec_change": "Add exact alternative model ONLY for LinkVerb.ACCOUNT_CHECK and STATUS_REPORT. Select by presence of operation_version, then validate exact int1 and exact schema; wrong/missing extra fields never fall back. LinkFrame type checks allow only the exact declared alternatives. All other verb/body AST and canonical envelope remain unchanged.",
+    "constant": {
+      "operation_version": 1
+    },
+    "fields": [
+      "operation_version",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_sha256"
+    ],
+    "model": "AccountStatusCheckV1"
+  },
+  "Root_private_status": {
+    "EOF_gap": "Current HelperSession.wait/_terminal only reads the framed receipt; helper_client.py:230-244 and801-821 do NOT prove Root EOF. New required HelperSession.wait_closed()->TerminalReceipt validates same Root peer, complete strict v1 receipt, then bounded actual EOF with no trailing bytes/SCM_RIGHTS. Unknown/failed EOF holds helper/operation; do not mark it complete because wait() returned.",
+    "account_binding": "AccountContext may retain existing internal mode CALL with kind STATUS and model empty; its exact STATUS branch parses only the new14-field status document. operation_id uses that document field, never call_id or LOGIN SID fallback. open_existing permits this exact context and opens the already registered native HOME only. No STATUS provisioning/adoption.",
+    "constants": {
+      "helper_mode": "CALL",
+      "helper_version": 2,
+      "kind": "STATUS",
+      "prompt": "",
+      "schema": "",
+      "schema_id": "",
+      "system": ""
+    },
+    "fields": [
+      "helper_mode",
+      "provider",
+      "kind",
+      "system",
+      "prompt",
+      "schema_id",
+      "schema",
+      "timeout_ms",
+      "helper_version",
+      "account_id",
+      "context_ref",
+      "context_sha256"
+    ],
+    "no_model": "model is FORBIDDEN, not empty/default/sentinel. Root explicitly admits this exact model-free frozen STATUS shape only. Both argv and env templates must have no model placeholder; otherwise HELD. CallRun6 untouched.",
+    "ordering": [
+      "Root resolve only selection/read-only protected context; fixed authenticated peer1120 remains required.",
+      "Existing dedicated provider UID lease + parent notice/ACK + orphan sweep BEFORE account side effects.",
+      "Revalidate context/native clock; actual registered per-account HOME/catalog/heldFD chain; durable one-shot claim STATUS:<provider>:<operation_id> with exact context ref/hash, fsync BEFORE spawn; existing replay/uncertainty refusal unchanged.",
+      "Existing exact tree/binary/env/credential METADATA guards, run staging, RSS/limits and three-pipe SCM_RIGHTS; only frozen profile.status_argv. Codex is exactly login,status; no app-server/logout or caller flags.",
+      "Close stdin without model prompt; SBox owns/drains actual stdout/stderr under existing caps; Root owns process-group/escaped UID cleanup and all actual raw wait facts.",
+      "Before emitting a successful status helper.exit, a status-only RootPolicy tree/current release/table/HOME/context fence runs while native custody descriptors remain held. Failure uses existing strict helper.failure/refusal machinery and no status pass; no change to cleanup facts/enum/wire. This fence is an explicit proposed helper.py dependency, not assumed to exist today."
+    ],
+    "provider_binding": "SBox profile from actual runner UID; Root independently chooses frozen profile, validates Core context provider/runnerUID/account/purpose/operation/current native boot/domain and exact context SHA. context_ref must equal status/<that provider>.json. No arbitrary path.",
+    "timeout_ms": "Required native positive int computed by trusted SBox as min(profile.outer_timeout_ms, existing outer-exchange ceiling, floor(actual context remaining ns/1e6)); it can only narrow trusted bounds. Root independently narrows again to frozen ceiling and actual context remaining immediately before spawn. No new numeric budget.",
+    "wire_unchanged": "Same bR +exact3pipe FDs, then existing canonical helper.exit v1 fields and no extra Root reply fields. Same bC cancellation. No interactive PTY handoff change."
+  },
+  "attestd_to_runner": {
+    "cancellation": "On Core SIGNIN_CANCEL for the same pending pair, client sends exactly single C on its owned status stream, continues reading under existing cancel/cleanup ceilings and validates final native cleanup proof/EOF. Server cancels Root through existing HelperSession.cancel_and_wait and completes cleanup before reply/lease release. A race may return real EXITED0, but the locally cancelled/current-Core-retired operation cannot emit report/DONE_OK. No second socket/UID/slot/worker or new sign-in wire frame.",
+    "output": {
+      "cli_identity": "From ready signed profile whose exact root-validated current version/tree match the same installed runner HELLO; unavailable pins hold, never desired-pin-as-measurement.",
+      "constants": {
+        "type": "account.status.output",
+        "version": "1"
+      },
+      "fields": [
+        "type",
+        "version",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "session_id",
+        "operation_id",
+        "context_sha256",
+        "cli_version",
+        "tree_sha256",
+        "terminal",
+        "output_stop",
+        "stdout_bytes",
+        "stderr_bytes",
+        "stdout_sha256",
+        "stderr_sha256"
+      ],
+      "model": "AccountStatusOutputV1",
+      "output_stop": "null or existing OutputStop enum TIMEOUT/CANCELLED/RSS_LIMIT/OUTPUT_LIMIT/SIGN_IN_PROMPT/SPAWN_ERROR. Non-null or non-EXITED reason can never produce signed-in pass. No truncation represented as success.",
+      "terminal": {
+        "constants": {
+          "cleanup": "COMPLETE",
+          "type": "helper.exit",
+          "version": 1
+        },
+        "fields": [
+          "type",
+          "version",
+          "reason",
+          "wait_status",
+          "peak_rss_bytes",
+          "cleanup"
+        ],
+        "provenance": "Construct only after actual root-authenticated helper terminal receipt + Root EOF, all owned pipes drained/closed, and actual common/policy fences. A JSON COMPLETE string without this native chain is no authority.",
+        "reason_enum": [
+          "EXITED",
+          "RSS_LIMIT",
+          "TIMEOUT",
+          "CANCELLED",
+          "DISCONNECTED",
+          "INVALID_CONTROL"
+        ],
+        "wait_status": "Native int0..65535, actual terminal WIFEXITED or valid WIFSIGNALED only, existing strict codec. Derive exit_code/signal from raw status; no independently supplied exit_code/signal fields. peak_rss_bytes nonnegative bounded native int."
+      },
+      "transport": "Exactly1 read-only memfd carrying stdout then stderr, sealed WRITE/GROW/SHRINK/SEAL. Metadata frame<=8192, existing stdout4MiB/stderr256KiB caps, exact file size and section SHA256; fd path/inode/read-only/seals verified using existing output.py primitives independently mirrored by client. Close every unexpected/duplicate/truncated FD. One final reply then actual EOF and same peer identity."
+    },
+    "refusal": {
+      "codes": [
+        "NOT_SIGNED_IN",
+        "ACCOUNT_METADATA_REFUSED",
+        "PROFILE_HELD",
+        "SLOT_BUSY",
+        "SIGN_IN_IN_PROGRESS",
+        "CANCELLED"
+      ],
+      "constants": {
+        "type": "account.status.refused",
+        "version": "1"
+      },
+      "fields": [
+        "type",
+        "version",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "session_id",
+        "operation_id",
+        "context_sha256",
+        "code"
+      ],
+      "model": "AccountStatusRefusedV1",
+      "transport": "No FDs, canonical bounded metadata + actual EOF. Emit only for valid fully correlated request and locally known no helper request/spawn, or actual Root helper.refusal with cleanup COMPLETE before a child existed. No fabricated raw wait or cleanup fields. Unknown Root execution/cleanup, FAILED or untyped error is HELD/unconfirmed, not this no-child variant. Native auth/schema failure may close with no reply and must never imply no child or success."
+    }
+  },
+  "authority": {
+    "NOT_LOCKED_change": "No addition to safe-box data-table verbs/peers/recipients, denylist or ceiling. Adding a type to the existing attestd-local request union follows the already-added R7 local request pattern; it does not expand the external sbox.sock/attest.sock MATRIX. If implementation would require such a change, stop and report it instead of treating this proposal as authorization.",
+    "citations": [
+      "Brain B6:890-902; AMENDMENT6:1565-1569; B13:1236-1253",
+      "P78 R12:440 and corrected post-sign-in sequence448-451",
+      "SI4.7:786-798 root helper/local socket/owned pipes; SI6A:1982-2006",
+      "LX AMENDMENT6:789-800 native role separation"
+    ],
+    "classification": "An implementation refinement of the existing Phase6 official STATUS/R12 task, classified CORE/SERVICE+SAFE_BOX+IMAGE by affected paths. It requires claimed source ownership and applicable review/gates/release approvals; it grants no bypass merely because this cache contract exists.",
+    "plan_pins": {
+      "Brain": "854c7307d482689a702533fac15ff865ad89749dada4db6f35532d8b91f8b2aa",
+      "Linux": "39918b4daaacbcf41361c751b203d5510f044552c6d5f105a37810fe41c552da",
+      "P78": "ec553275fe00f37c485b55cbb387e190e1bcf9bece4f83bfff293a4cd0426f55",
+      "SI": "fef05b2e40ea02e62e37617df66406fcff3d31e87b0574bfb7145f1d9bbddd9d"
+    }
+  },
+  "budgets": "Reuse existing protected actual factory values: core frame5000ms/exchange300000ms/cancel30000ms, helper frame5000ms/cleanup120000ms, existing profile outer<=300000ms, operation context ceiling300000ms, unchanged max3/provider1/RSS1536MiB and actual output caps. New metadata is narrowed to8KiB. Missing producer/budget/clock/pin is HELD; no new sleep/retry loop or HUMAN budget/model.",
+  "canonical_rules": {
+    "Core_link": "Existing !I payload length + existing canonical {body,v:1,verb} frame. New account.check/status.report operation bodies require native integer operation_version=1. Metadata body <=8192 bytes, outer existing512KiB maximum unchanged; no new verb/global version.",
+    "all": "Exact field sets below. Canonical sorted compact ensure_ascii JSON; duplicate/unknown/missing fields, invalid UTF8/ASCII, numbers where strings required, bool where int required, float/NaN/Infinity, leading/trailing data, extra nesting or noncanonical bytes refuse. No fallback parser for an envelope that has an operation version/type but fails its schema.",
+    "context_file": "Canonical ASCII compact sorted JSON plus EXACT one LF, <=existing8192 cap; SHA256 includes LF. Fixed /run/trader-brain-context/status/<provider>.json. Existing root0:0/0755 export root, Core1001:1001/0755 status dir, Core1001:1001/0444 regular file/nlink1, nofollow held-dir/path+FD full identity excluding ONLY atime, fsync/atomic initial no-replace. CoreRW, attestdRO and IMAGErootRO real mounts. No symlink/hardlink/foreign-file recovery or blind overwrite.",
+    "identifiers": {
+      "account_id": "acc_[0-9A-HJKMNP-TV-Z]{26}",
+      "boot_and_time_domain": "Existing genuine native Core/Root/SBox ContextIdentity codecs and equality rules; never a caller-claimed namespace. Native measurement failure holds.",
+      "operation_id_and_sha": "[0-9a-f]{64}",
+      "provider_id": "Frozen profile/provider UID map only; Codex codex_cli -> brn1133/ai1103. No new provider row.",
+      "session_id": "sgn_[0-9A-HJKMNP-TV-Z]{26}",
+      "times": "Native type int, 0<=issued<expires<=2**63-1 and issued<=actual same-domain now<expires. UTC report follows existing UtcNs/current attached session constraints."
+    },
+    "local_attestd": "Existing !I length prefix, canonical compact ASCII JSON WITHOUT LF. New status request and metadata reply <=existing8192-byte R7 metadata cap. Exactly one request followed only by optional single C cancellation byte; exactly one terminal reply and actual EOF. No caller-supplied provider, UID, timeout, model or path in the local request."
+  },
+  "format": "p6.post-signin-status-contract-proposal.v1",
+  "goal": "Exactly one local official STATUS after the current Core sign-in reaches VERIFYING; correlated DONE_OK/CHECKING or explicit refusal/failure. No inference/active-account/email claim.",
+  "later_profile_work": {
+    "canary": "Separate Core-owned actual BrainJob PROBE producer after DONE_OK and real manual brain.test, actual configured model/charter/budget/current account context/fresh nonce. No paid execution in this task; no full B8/B9/Phase7/8 takeover.",
+    "email": "Current frozen login-status has no email/plan => UNKNOWN. Official app-server account/read documents nullable email/planType, but pinned0.162.1 support, launcher/init/read-only request/output/limit/cleanup contract are uncaptured/unapproved; not added by this STATUS contract. KNOWN only genuine official metadata, ABSENT only genuine explicit no-email; unsupported remains UNKNOWN. Never auth/JWT/token-file parsing, usernames/account labels or model refresh. Display-only current-context projection later with escaping/bidi/no-store, no email in general SSE/prompt/log/journal.",
+    "logout": "Official current docs describe codex logout, but current pinned CODEX_SPEC.logout_argv/logout_menu_key=None and no deciders logout row. Still HELD. Later separately claimed pinned public help/capture + exact output/native cleanup contract + table and brain_specs subset pin in one change, fresh durable ACCOUNT_SIGNOUT purpose context and paired completion; no app-server substitution or HOME remove before completed logout."
+  },
+  "nonchanges": [
+    "No public safe-box MATRIX/peers.toml verb, peer, recipient or policy change.",
+    "CallRun remains its exact six fields and existing bytes. STATUS here is an additive separately typed LOCAL account operation, not a fake-model CallRun.",
+    "R7 signin.start/code/cancel request/relay bodies remain byteexact. No new sign-in success state in the R7 relay.",
+    "Core brain.sock uses existing account.check and status.report LinkVerb names and existing WIRE_VERSION1 envelope; new strict additive operation bodies are specified below.",
+    "Root helper retains helper_version2 account envelope, v1 bR/three-pipe handoff, v1 terminal/refusal frame and existing C cancellation. CLOCK/helper worker count/UID ACK/lease cleanup unchanged.",
+    "No charter/model/argv/env/UID/home path/credential bytes sent by caller; no model fallback or app-server launcher."
+  ],
+  "not_executed": "No code/tests/docs/HANDOFF/Git/native/Docker/CLI/provider/credential operation. This contract is a reviewable cache proposal; exact source ownership/release is still required.",
+  "predecessor_report_sha256": "d0d854ca315c8285a1485d6faf41db81151d6b5f03fbcccc6b9ffddfddfa309a",
+  "primary_refs": [
+    {
+      "supports": "Current login status / logout command semantics only; not pinned-profile authorization.",
+      "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli"
+    },
+    {
+      "supports": "Current official auth/device-auth descriptions only; credential copy/env suggestions are not used.",
+      "url": "https://learn.chatgpt.com/docs/auth"
+    },
+    {
+      "supports": "Separate account/read nullable email/plan and logout JSON-RPC; DOC-only candidate, not authorized launcher.",
+      "url": "https://learn.chatgpt.com/docs/app-server"
+    }
+  ],
+  "retirement": [
+    "Exactly one STATUS intent/Root one-shot claim/result per genuine current SID and start_nonce. No runner retry or timestamp refresh after no-child, failure, timeout or uncertain delivery.",
+    "Core terminal/signin cancel/session detach/current runner replacement/account switch/provider disable/signout/stop retires ONLY exact protected provider/SID/op/context SHA permit after native heldFD/custody validation and directory fsync. Foreign/newer/malformed/hardlinked/symlink/mode owner mismatches remain untouched and HELD; no broad directory deletion.",
+    "Actual retirement failure retains explicit existing context-retirement debt and blocks new admission; it is never cleared by socket EOF or a guessed successful logout/cleanup. Preserve IR18 separation between transient admission holds and genuine uncertain publication/retirement I/O.",
+    "If installation/current anchors withdraw after STATUS publication before control queue effect, compensate by retiring exactly the returned STATUS permit, never another session; preserve genuine uncertain I/O debt.",
+    "On factory restart, same exclusive real Journal owner validates durable add/signin lineage and exact status document identity, then retires proven unfinished STATUS permits BEFORE admitting new explicit sign-in. No automatic START/adoption/status replay, no credential readiness or old CLI cleanup claim.",
+    "Root durable nonce claim/catalog persists independently. Core deleting its permit never certifies CLI cleanup and never refunds/reuses a Root nonce. Known cancelled session cannot be revived by a late real cleaned status result."
+  ],
+  "runner_to_Core": {
+    "LinkVerb": "status.report",
+    "constant": {
+      "operation_version": 1
+    },
+    "fields": [
+      "operation_version",
+      "session_id",
+      "operation_id",
+      "context_sha256",
+      "provider_id",
+      "account_id",
+      "installed",
+      "cli_version",
+      "tree_sha256",
+      "version_ok",
+      "signed_in",
+      "auth_method",
+      "reason",
+      "observed_utc_ns"
+    ],
+    "legacy": "Old ProviderStatusReport and AccountCheck models may remain decodable for retained fixtures/other existing code facts, but can never authorize production account STATUS completion or signed-in admission without the concrete pending-status producer. Any compatibility adapter must be a declared DATA fixture, not a caller flag/default permissive path. Root must qualify genuinely affected existing tests under separately claimed fixture work if required.",
+    "model": "AccountStatusReportV1",
+    "ordered_completion": [
+      "Runner validates full STATUS result native peer/closed schema/correlation/sealed bytes/Root raw completion and both EOF fences, then sends new correlated status.report. No report before known output/cleaned refusal.",
+      "Core matches actual current Session object/start_nonce and its actual pending entry/account/SID/op/context SHA, installation identity and UTC interval. It accepts a report exactly once; any legacy account-only report, wrong/late/duplicate/newer-session report cannot satisfy this production pending operation.",
+      "Runner sends existing SignInEvent DONE_OK for exactly that SID/account ONLY after a positive status.report send, or FAILED with existing reason after known cleaned false/unknown/no-child refusal. Empty URL/code/needs_paste=false; no raw output.",
+      "Core requires the positive current correlated status receipt before accepting DONE_OK, and rechecks current session/pending operation. _finish_signin remains CHECKING, retires exact STATUS and LOGIN permits and clears sensitive transient data. No canary injection/auto account activation or inference readiness.",
+      "Before any model call the existing actual installation/account/configured model/budget/charter/current-canary guards remain. Core-owned actual canary producer is a separate next goal."
+    ],
+    "values": "Existing ProviderStatusReport value validators + mandatory actual account, exact pending session/op/context SHA. Signed-in result uses actual measured version/tree and signed_in=true/auth_method=chatgpt. No email/plan/raw output/terminal strings enter Core journal or report. Report is current native runner observation, not a SafeBox authority attestation."
+  },
+  "runner_to_attestd": {
+    "constant": {
+      "type": "account.status",
+      "version": "1"
+    },
+    "consumer_API": [
+      "AttestAccountStatusClient.start(check: AccountStatusCheckV1) -> StatusConnection",
+      "StatusConnection.result() -> StatusOutput | StatusRefused",
+      "StatusConnection.cancel_and_wait() -> StatusOutput | StatusRefused",
+      "AccountBindings.for_status(profile: LaunchProfile, account_id: str, core_signin_session_id: str, operation_id: str, context_sha256: str) -> StatusBinding",
+      "AccountBindings.revalidate_status(binding: StatusBinding, profile: LaunchProfile) -> StatusBinding (cached native proof only after helper connect)"
+    ],
+    "context_read": "SBox constructs fixed status/<profile.provider>.json itself, verifies SHA/canonical/protected RO/native identity before and after, all14 fields/purpose/current request binding and exact deterministic operation hash. It refreshes native CLOCK proof BEFORE credential helper connect; after root auth only existing cached proof within frame age, no nested CLOCK.",
+    "disconnect": "After one request, same connection optional C means cancel; EOF/any other extra data triggers cancel+cleanup and no success. A disconnected receiver cannot receive a terminal proof; absence/EOF alone is unconfirmed at runner. Server retains debt/held client if owned Root cleanup cannot be proved.",
+    "fields": [
+      "type",
+      "version",
+      "account_id",
+      "session_id",
+      "operation_id",
+      "context_sha256"
+    ],
+    "model": "AccountStatusRequestV1",
+    "native": "Runner actual UID1133 for Codex; authenticate same local server UID1120 before any bytes and after reply. Server maps actual SO_PEERCRED runner UID to ready frozen profile; no body provider/UID/argv/environment/model/path authority.",
+    "slot": "Existing host-wide3/provider1 SlotPool held through final cleanup; R7 active conflict is typed refusal. No fourth operation capacity or parallel status/login/call on a provider."
+  },
+  "state": "FROZEN_REVIEWABLE_PROPOSAL_ONLY_NOT_SOURCE_LEASE_OR_APPROVED_WIRE"
+}

@@ -1,0 +1,132 @@
+{
+  "state": "CLOSED0_NARROW_KERNEL_SOURCE_REVIEW_X86_10_QUALIFIED_ARM10_PENDING",
+  "at_utc": "2026-10-31T00:46:09.514429+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent Phase6 batch)",
+  "finding": "P6-IR-17 retention-token composition addendum",
+  "source_head": "4953d9b2d38a9502e846601499ea42a0acb554a8",
+  "file_count": 2022,
+  "archive_sha256": "ceb5452be72874375d8f2517b40235e37dc8c72078d49c849cb063a0f5aa1789",
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-repair\\manifest.json",
+    "sha256": "f396bff27bb7786c19c25cd5da0e29e875ac579e16d4fd130530b9a8262743f4"
+  },
+  "source_pins": {
+    "deploy/router/supervisor.py": "b8b0cc4bfb5b36ebaaaf585489fe11169ed79b2daf849238569cb1eb0276b7f5",
+    "deploy/router/supervisor_image.py": "f37ae7835783efd45b635618789fcc4c3091f9866570090fe50798121ab863a4",
+    "deploy/router/brain_startup_coordinator.py": "1354689f8e0a3b00317fc172b6eb945da001b2ab5f5cd41afcd7492b8bc9041f",
+    "tests/unit/deploy/test_brain_version_cold_start.py": "fd3739922b2040fd8415c09e341dea675814527f49f57e1dd48db6d87721afbc"
+  },
+  "source_READY": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\READY.json",
+    "sha256": "cf4a5adda1d21ff56825eb04426f24e659c4d75d1e8c565e7051a9da98eef70a"
+  },
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\source-proof.json",
+    "sha256": "8679270dd851c7495300bfbdfe397952126540d128233e567da423767094f020"
+  },
+  "native10_dispatch_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\native10-dispatch-proof.json",
+    "sha256": "d1690c888a07104bf10432a6b67cb4fad13f17735ea77a16bccccf1e69e85ff8"
+  },
+  "independent_source_review": {
+    "findings": [],
+    "unchanged_module_AST_outside_six_Kernel_methods": true,
+    "changed_methods": [
+      "__init__",
+      "_installation_begin",
+      "_installation_finish",
+      "_installation_invalidate",
+      "_installation_tick",
+      "close"
+    ],
+    "Image_only_KERNEL_SHA_literal_changed": true,
+    "test_remainder_AST_held_except_claimed_fresh_generation_helper_and_new_recovery_test": true,
+    "unchanged_admission_due_poll_reap_cancel_stop_abort": true,
+    "coordinator135_held": true,
+    "lifecycle": [
+      {
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          1271,
+          1339,
+          1346
+        ],
+        "assessment": "Private last accepted publication initialized None. Central invalidation clears admission/publication/generation BEFORE cancellation; no constructor adoption of an existing file."
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          1396,
+          1427
+        ],
+        "assessment": "Mismatch invalidates retained provenance before genuine common/start. Only same-generation previously accepted bytes are supplied as revocation expectation."
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          1441,
+          1485
+        ],
+        "assessment": "All terminal paths check actual current generation and common custody. Unknown/nonzero holds admission without forgetting genuine same-generation publication. Candidate stays local until accept, final common and exact current-run/cancellation/generation fence. EMPTY clears provenance; late stale/cancelled callbacks cannot restore it."
+      },
+      {
+        "path": "deploy/router/supervisor.py",
+        "lines": [
+          1573,
+          1574,
+          2060
+        ],
+        "assessment": "Missing generation and final close clear provenance through central invalidation."
+      }
+    ],
+    "authority_guard": "Revocation provenance is not an admission lease: _require_installation/_installation_due exact AST, no held-token fallback, expiry rewrite, public wire/FD3 header/UID/cap/grant/model/budget/schema/clock change."
+  },
+  "fixture_review": {
+    "original_causal_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-proof\\P6-TOKEN-CAUSAL-0d6-result.json",
+      "sha256": "4c5fbb4ebb91c24bcb14e3c6dbac3f88c0346d6ff83bd94044c7ec11506f55a1"
+    },
+    "original_raw_sha256": "819213f534e881a42f6eda8d7b7c8893ec4c920c39c42746c4ca0a27a0a8479f",
+    "original_outcomes": {
+      "failed": 2,
+      "passed": 6
+    },
+    "classification": "One product causal failure: good->unknown-prepublication->confirmed sole-provider failure left Core old pin readable. The other failure was fixture asserting an already-closed original pidfd still exists; not a second product defect. Original result remains RED.",
+    "helper_lines": [
+      1064,
+      1095
+    ],
+    "helper_contract": "Temporary real WNOWAIT-owned pidfd only signals/waits for death; actual Kernel remains sole raw-status reaper. Original closed pidfd stays closed. Finite native lifecycle loop, no wait-status spoof or second consuming waiter.",
+    "new_recovery_test_lines": [
+      1158,
+      1186
+    ],
+    "new_recovery_contract": "Actual good->unknown->withdraw->new genuine accepted measurement; no new admission from retained bytes before real accept.",
+    "existing_causal_asserts_held": true
+  },
+  "x86_focused_native10": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-repair\\P6-IR17-KERNEL10-4953-result.json",
+    "sha256": "fa7adaa31348f0dea30d8a2ba069992e9ea358c56e0a37c0edd523f039d47790",
+    "qualified": true,
+    "exit": 0,
+    "actual_outcomes": {
+      "passed": 10
+    },
+    "log_sha256": "74ef5d1dba85f444589529ad203132500e7b31a926b688f3b485b5bbe4ed4d9d",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "deselected": 0,
+    "skips": {},
+    "source_ZIP_image_before_after_held": true,
+    "all2022_frozen_source_and_ZIP_members_independently_verified": true,
+    "literal7_functions_10_cases_AST_verified": true,
+    "scope": "Failed2 + new recovery1 + affected token/common boundaries5 + old actual active-consumer renewal/unknown2. No old Root12/Root2/primitive replay."
+  },
+  "IR17_disposition": "OPEN_PENDING_AFFECTED_ARM10_AND_FINAL_INTEGRATED_DISPOSITION; source repair CLOSED0 and focused x8610 GREEN are bounded. Prior Root12 primitive actual12PASS extent remains strictly UNQUALIFIED due source PYC identity failure; no retroactive upgrade or replay merely for wrapper GREEN.",
+  "merge_ready": false,
+  "phase6_ready": false,
+  "Root_P0_acceptance": false,
+  "reviewer_native_runs": 0,
+  "source_edits": 0,
+  "git_mutations": 0
+}

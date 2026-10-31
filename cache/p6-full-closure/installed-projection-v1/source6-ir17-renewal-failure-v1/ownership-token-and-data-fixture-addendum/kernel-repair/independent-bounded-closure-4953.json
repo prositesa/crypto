@@ -1,0 +1,127 @@
+{
+  "state": "CLOSED_BOUNDED_IR17_CAUSAL_SOURCE_AND_FOCUSED_X86_ARM10_REVIEW_ONLY",
+  "at_utc": "2026-10-31T00:49:16.574218+00:00",
+  "reviewer": "/root/p7_integrated_review (same independent integrated Phase6 batch)",
+  "finding": "P6-IR-17 (renewal/zero-row withdrawal and intervening-unknown ownership sequence)",
+  "source_head": "4953d9b2d38a9502e846601499ea42a0acb554a8",
+  "file_count": 2022,
+  "archive_sha256": "ceb5452be72874375d8f2517b40235e37dc8c72078d49c849cb063a0f5aa1789",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\ownership-token-and-data-fixture-addendum\\kernel-repair\\independent-source-review-4953.json",
+    "sha256": "a01fd002cb8d5942f405a4b40b232ea994cd181b45ed02d709ecdd9ad16233ea"
+  },
+  "source_review_disposition": "CLOSED0 narrow source repair. Coordinator135 removes only completed failed due rows and guarded exact-retained withdrawal proves protected absence before EMPTY. Kernelb8b0 keeps same-generation accepted publication provenance separately from admission, requires common/current-run/final fences, clears on trust/generation loss or EMPTY, and never admits from held ownership bytes. Image companion only pins actual Kernel; no new authority/schema/public wire.",
+  "causal_evidence": {
+    "originals_preserved": "Original3 renewal failures and sole-provider public reader failure remain unchanged. Token-sequence actual0d6 result2FAIL6PASS retained; one failure is genuine old Core pin remaining after unknown->known-failure, other is the corrected closed-pidfd fixture precondition. No RED receipt upgraded.",
+    "token_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-proof\\P6-TOKEN-CAUSAL-0d6-result.json",
+      "sha256": "4c5fbb4ebb91c24bcb14e3c6dbac3f88c0346d6ff83bd94044c7ec11506f55a1"
+    },
+    "token_raw_sha256": "819213f534e881a42f6eda8d7b7c8893ec4c920c39c42746c4ca0a27a0a8479f",
+    "x86_repair10": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\token-repair\\P6-IR17-KERNEL10-4953-result.json",
+      "sha256": "fa7adaa31348f0dea30d8a2ba069992e9ea358c56e0a37c0edd523f039d47790"
+    },
+    "x86_repair10_log_sha256": "74ef5d1dba85f444589529ad203132500e7b31a926b688f3b485b5bbe4ed4d9d",
+    "actual_x86_outcomes": {
+      "passed": 10
+    },
+    "all_source_ZIP_image_held": true
+  },
+  "ARM10_external_identity_review": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\execution\\result.json",
+      "sha256": "786cd3d0e0c3bc14b2fcb846d5a272693a3444c368dc3249619c0054064fb14d"
+    },
+    "runner": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\runner.py",
+      "sha256": "5896e54062570130eaef7c90602a14d08e3f69cc4b7e8476c654bdeae316a77c"
+    },
+    "PREPARED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\PREPARED.json",
+      "sha256": "3bd4dbb14a0a11aac9f283053996d30729db9393967c8a678b09f2ced1646e56"
+    },
+    "selectors": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\selectors.json",
+      "sha256": "322eef23626651c6639f11aaf2d6ba81426ecb682a99093613fa113b5f591414"
+    },
+    "expected_pack": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\execution\\expected-pack.tar.gz",
+      "sha256": "0c9524edc63e3afc4c78505cf5592f8b281f72620515612fb5658a77392c9300"
+    },
+    "official_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\execution\\official-router.log",
+      "sha256": "6b4f4b49b8e66895fc63d33fc12facfb0f323fd64984b6836973918016787cb0"
+    },
+    "official_summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\ir17-arm10-4953\\execution\\official-results\\summary.json",
+      "sha256": "01775581ec6fb50d12d4b3af6a3927c66a0e812cfca72508ba633762ab483141"
+    },
+    "state": "QUALIFIED_BOUNDED_FOCUSED_TARGET10_EXTERNAL_SOURCE_BRIDGE",
+    "qualified": true,
+    "actual_outcomes": {
+      "passed": 10
+    },
+    "exit": 0,
+    "seconds": 21.541121600021143,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "deselected": 0,
+    "skips": {},
+    "failures": [],
+    "all_steps_exit0": true,
+    "target": "trader@172.31.0.3",
+    "removed": true,
+    "stale_lock": "",
+    "swept": [],
+    "source_before_after_exact": true,
+    "instrumentation_before_after_exact": true,
+    "official_runner_sha256": "d51039f5b44fdb679f97dad2514e31e743c3b43f137c94e1c1e529c00b830b67",
+    "all2022_frozen_source_and_ZIP_members_independently_verified": true,
+    "expected_pack_all2021_source_members_independently_verified": true,
+    "expected_pack_directories": 175,
+    "skipped": 0,
+    "only_refused": {
+      "deploy/router/bootstrap.toml": "secret name"
+    },
+    "exact_job_and7_selector_AST_hashes_10_cases_verified": true,
+    "locked_venv_independently_recomputed": "de24d827a1395d018160d884b365a90acb0975079a319207077012c2e089c817",
+    "summary_head": "unknown",
+    "official_summary_unchanged": true,
+    "external_identity_basis": "Recorded real clean detached4953 HEAD/all2022 tracked SHA/ZIP/manifest and unchanged official snapshot/pack/execution code before+after. Same external source method417a. Expected pack/job/venv independently verified; strict actual native summary/log matched.",
+    "actual_upload_archive_sha256": null,
+    "actual_upload_archive_hash_claimed": false,
+    "caveat": "Actual upload archive hash was not retained and is not invented. This is explicit external identity qualification of bounded focused target, not replacement of official summary metadata."
+  },
+  "bounded_disposition": "P6-IR17 causal source finding closed on exact reviewed repair and x86/ARM10 actual affected controls. This does not declare the whole runtime/release/root acceptance complete. No new production defect found in stated delta.",
+  "preserved_mandatory_qualification_debt": {
+    "Root12": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\finalized-114dc7082558-v2\\P6-IR17-ROOT-WITHDRAWAL-114dc7082558\\independent-native-primitive-extent.json",
+      "sha256": "8b54318e9e9d13decc06963b28df32d69e04593af639d455c06a7ff1d52f42d8",
+      "qualified": false,
+      "actual_controls_passed": 12,
+      "original_result_UNQUALIFIED_preserved": true,
+      "strict_identity_failure_not_waived": true,
+      "future_host_contract": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\installed-projection-v1\\source6-ir17-renewal-failure-v1\\root-native-driver\\future-host-no-bytecode-contract.json",
+        "sha256": "15aaf66014afda6bae1eb5394ac9e1e6d948b9a7acb73f64c7a4a5fb2279c6d9"
+      },
+      "disposition": "Actual12 primitive PASS extent retained only; original strict wrapper/source identity failure remains UNQUALIFIED. Extra host-generated linux_gate pyc preserved; no relaxed inventory or retrospective GREEN. Root required full acceptance remains open."
+    },
+    "Root2": "Original ec703/Source5V3 and Source6b10 wrapper UNQUALIFIED/missing observed host predicates remain unchanged. Native function PASS extent is not a qualified release/root gate.",
+    "CLOCK": "Actual positive refusal and lifecycle/authority proposal review remain open, no source implementation acceptance.",
+    "P0_target_fullgates_release_deployment": "OPEN"
+  },
+  "bounded_finding_closed": true,
+  "whole_component_acceptance": false,
+  "merge_ready": false,
+  "phase6_ready": false,
+  "production_Root_P0_acceptance": false,
+  "reviewer_actions": {
+    "source_edits": 0,
+    "git_mutations": 0,
+    "native_tests_or_Docker_or_router": 0,
+    "new_reviewers": 0,
+    "writes": "Cache-only receipt and exact integrated report backup/update."
+  }
+}

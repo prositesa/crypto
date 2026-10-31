@@ -271,6 +271,63 @@ def test_heartbeat_is_atomic_owned_and_records_both_clocks(tmp_path: Path) -> No
         beat.write(health.read())
 
 
+class Protection:
+    def __init__(self, *, non_flat: object, verified: object, fail: bool = False) -> None:
+        self.values = (non_flat, verified)
+        self.fail = fail
+
+    def non_flat(self) -> bool | None:
+        if self.fail:
+            raise RuntimeError("PRIVATE-ERROR position read")
+        return self.values[0]  # type: ignore[return-value]
+
+    def last_protect_verified_ns(self) -> int | None:
+        return self.values[1]  # type: ignore[return-value]
+
+
+def test_e16_heartbeat_reports_unknown_protection_without_an_account(tmp_path: Path) -> None:
+    ports = make_ports([])
+    assert ports.protection is None
+    beat = app.Heartbeat(tmp_path)
+    try:
+        beat.write(app.HealthState(ports).read())
+        record = CoreHealth.model_validate_json((tmp_path / "core.alive").read_bytes())
+    finally:
+        beat.close()
+    assert (record.non_flat, record.last_protect_verified_ns) == (None, None)
+    assert set(CoreHealth.model_fields) >= {"non_flat", "last_protect_verified_ns"}
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            Protection(non_flat=True, verified=1_800_000_000_000_000_000),
+            (True, 1_800_000_000_000_000_000),
+        ),
+        (Protection(non_flat=False, verified=None), (False, None)),
+        (Protection(non_flat=1, verified=-5), (None, None)),  # a non-native answer is unknown
+        (Protection(non_flat=True, verified=7, fail=True), (None, None)),  # a failing read
+    ],
+)
+def test_e16_heartbeat_carries_the_composed_protection_facts(
+    source: Protection, expected: tuple[bool | None, int | None]
+) -> None:
+    ports = make_ports([])
+    ports = app.ServicePorts(
+        clock=ports.clock,
+        store=ports.store,
+        wiring=ports.wiring,
+        vault=ports.vault,
+        socket_gid=ports.socket_gid,
+        log=ports.log,
+        server_factory=ports.server_factory,
+        protection=source,
+    )
+    health = app.HealthState(ports).read()
+    assert (health.non_flat, health.last_protect_verified_ns) == expected
+
+
 @pytest.mark.parametrize("attack", ["symlink", "hardlink", "mode"])
 def test_heartbeat_refuses_unsafe_existing_target(tmp_path: Path, attack: str) -> None:
     victim = tmp_path / "victim"

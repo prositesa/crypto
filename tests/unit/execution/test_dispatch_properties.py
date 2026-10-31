@@ -53,6 +53,8 @@ from hypothesis.stateful import RuleBasedStateMachine, invariant, precondition, 
 from tests.contract.venue.faults import FaultKind
 from tests.contract.venue.wire_facts import ScriptFill
 from tests.unit.execution.e11_support import CrashPoint, MemoryJournal, SimulatedCrash, sim_clock
+from tests.unit.execution.e12_support import KEYS, filled_rig
+from tests.unit.execution.e12_support import TRADE_ID as E12_TRADE
 from tests.unit.execution.face_support import (
     BOUNDS,
     FaceRig,
@@ -61,9 +63,12 @@ from tests.unit.execution.face_support import (
     face_entry,
     fake_binance,
 )
+from trader.adapters.sim.scripts import FaultKind as SimFault
 from trader.execution.dispatch import send_window
 from trader.execution.engine import ExecEngine, ExecStatus, ExecutionReport
+from trader.execution.protection import CloseRole, ProtectionStatus
 from trader_domain.clock import NS_PER_MS
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
 from trader_domain.exec_machine import OrderState
 from trader_domain.risk_codes import RiskCode
@@ -400,3 +405,143 @@ def test_the_machine_reaches_writes_netting_crashes_restarts_fills_and_o2() -> N
         assert machine.rig.venue.positions["fapi", "ETHUSDT"] > 0
     finally:
         machine.teardown()
+
+
+# --- P5 E12: the protection invariants -----------------------------------------------------------
+# A second machine drives the E12 ProtectionDesk over the real ExecEngine system path and the
+# SimExchange (e12_support): ticks and time, stop and close faults (GATE_DOWN), a close the venue
+# accepts but never books, every close role, a reduction, a coexistence move and verification.
+# Invariants, read from the venue and the journal after every step:
+# - PI-1 the position never flips and never grows (every protective write reduces);
+# - PI-2 every close row is reduce-only and a safety exit;
+# - PI-3 at most one whole-position close order of the trade is working on the venue;
+# - PI-4 the desk is CLOSING exactly while one whole-position close is in flight;
+# - PI-5 no stop is placed once the trade is flat or while its close is in flight;
+# - PI-6 one venue POST per close client id (a key's row is never sent twice).
+_WHOLE = ("emg", "bkp", "brc", "kfl")
+_CLOSE_PURPOSES = (
+    DispatchPurpose.EMERGENCY,
+    DispatchPurpose.KILL_FLATTEN,
+    DispatchPurpose.LIQ_REDUCE,
+)
+_OPEN_ORDER = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+
+
+class ProtectionMachine(RuleBasedStateMachine):
+    def __init__(self) -> None:
+        super().__init__()
+        self.rig = filled_rig(facade=True)
+        self.entry = self.rig.position().signed_quantity
+        self.stops_at_flat: int | None = None
+        self.stops_at_closing: int | None = None
+        asyncio.run(self.rig.desk.protect(self.rig.binding, self.rig.fills))
+
+    def _stops(self) -> int:
+        return len(self.rig.rows(DispatchPurpose.PROTECT_STOP))
+
+    @rule(milliseconds=st.integers(min_value=0, max_value=3000))
+    def tick(self, milliseconds: int) -> None:
+        self.rig.advance_ms(milliseconds)
+        asyncio.run(self.rig.desk.tick())
+
+    @rule(count=st.integers(min_value=1, max_value=3), operation=st.sampled_from(("a", "o")))
+    def gate_down(self, count: int, operation: str) -> None:
+        name = "submit_algo" if operation == "a" else "submit_order"
+        self.rig.faults(*((SimFault.GATE_DOWN, name),) * count)
+
+    @rule(on=st.booleans())
+    def unbooked_closes(self, on: bool) -> None:
+        facade = self.rig.facade
+        assert facade is not None
+        if on:
+            facade.noop.add("submit_order")
+        else:
+            facade.noop.discard("submit_order")
+
+    @rule(
+        role=st.sampled_from(tuple(role for role in CloseRole if role is not CloseRole.LIQ_REDUCE))
+    )
+    def close(self, role: CloseRole) -> None:
+        asyncio.run(self.rig.desk.emergency(E12_TRADE, role))
+
+    @rule()
+    def reduce(self) -> None:
+        asyncio.run(
+            self.rig.desk.emergency(E12_TRADE, CloseRole.LIQ_REDUCE, fraction=Decimal("0.5"))
+        )
+
+    @rule(step=st.integers(min_value=1, max_value=50))
+    def move(self, step: int) -> None:
+        trigger = self.rig.desk.cover(E12_TRADE).trade.stop.trigger_price + Decimal(step)
+        asyncio.run(
+            self.rig.desk.move_stop(E12_TRADE, trigger, mark=Decimal("82760.00"), coexistence=True)
+        )
+
+    @rule()
+    def verify(self) -> None:
+        asyncio.run(self.rig.desk.verify(E12_TRADE))
+
+    @invariant()
+    def protection_never_raises_risk_and_one_close_flies(self) -> None:
+        rig = self.rig
+        held = rig.position().signed_quantity
+        assert 0 <= held <= self.entry  # PI-1
+        for record in rig.rows(*_CLOSE_PURPOSES):
+            assert record.reduce_only is True  # PI-2
+            assert record.safety_exit is True  # PI-2
+        core = rig.venue.cores[rig.binding.trade.key]
+        working = [
+            row
+            for row in core.orders.values()
+            if row.request.client_id.startswith(_WHOLE) and row.status in _OPEN_ORDER
+        ]
+        assert len(working) <= 1  # PI-3
+        cover = rig.desk.cover(E12_TRADE)
+        assert (cover.status is ProtectionStatus.CLOSING) == (cover.closing is not None)  # PI-4
+        if cover.status is ProtectionStatus.FLAT and self.stops_at_flat is None:
+            self.stops_at_flat = self._stops()
+        if self.stops_at_flat is not None:
+            assert self._stops() == self.stops_at_flat  # PI-5
+        if cover.closing is not None:
+            if self.stops_at_closing is None:
+                self.stops_at_closing = self._stops()
+            assert self._stops() == self.stops_at_closing  # PI-5
+        else:
+            self.stops_at_closing = None
+        posts = [c for c in rig.calls("submit_order") if c and c.startswith(_WHOLE)]
+        executed = [c for c in rig.executed("submit_order") if c and c.startswith(_WHOLE)]
+        assert len(set(executed)) == len(executed)  # PI-6
+        assert len(posts) >= len(executed)
+
+
+ProtectionMachine.TestCase.settings = settings(
+    max_examples=20, stateful_step_count=10, deadline=None
+)
+TestProtectionProperties = ProtectionMachine.TestCase
+
+
+def test_the_protection_machine_reaches_retries_inflight_closes_and_flat() -> None:
+    """A fixed walk: the protection invariants are not vacuous (an owed close after GATE_DOWN, a
+    close accepted but never booked, KILL while it flies, its next attempt, flat)."""
+    machine = ProtectionMachine()
+    check = machine.protection_never_raises_risk_and_one_close_flies
+    steps: tuple[Callable[[], None], ...] = (
+        lambda: machine.gate_down(2, "o"),
+        lambda: machine.close(CloseRole.EMERGENCY),
+        lambda: machine.unbooked_closes(on=True),
+        lambda: machine.tick(0),
+        lambda: machine.close(CloseRole.KILL),
+        machine.reduce,
+        lambda: machine.unbooked_closes(on=False),
+        lambda: machine.tick(KEYS.settle_window_ms),
+        lambda: machine.tick(0),
+    )
+    for step in steps:
+        step()
+        check()
+    cover = machine.rig.desk.cover(E12_TRADE)
+    assert cover.status is ProtectionStatus.FLAT
+    assert machine.rig.position().signed_quantity == 0
+    attempts = [r.key.attempt for r in machine.rig.rows(*_CLOSE_PURPOSES)]
+    assert attempts == [0, 1, 2, 3]
+    assert machine.stops_at_flat == 1

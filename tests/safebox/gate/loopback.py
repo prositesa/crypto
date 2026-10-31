@@ -27,7 +27,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 from urllib.parse import parse_qsl
 
 from cryptography import x509
@@ -446,13 +446,28 @@ def okx_model(book: VenueBook) -> Model:
 # ---------------------------------------------------------------------------------------------
 
 
+SUBSCRIBE_REFUSED: Final = "refused"
+"""WsFake answers the subscribe with the venue's refusal (OKX error event, Bybit success false)."""
+CONN_COUNT_ERROR: Final = "conn-count"
+"""WsFake acknowledges the OKX subscribe, then sends channel-conn-count-error (OKX's 30-connection
+limit per channel: "the usual subscription acknowledgement followed by" the error, doc copy)."""
+
+
 class WsFake:
-    """A TLS WebSocket loopback server with one venue's private-stream logon."""
+    """A TLS WebSocket loopback server with one venue's private-stream logon. It answers each
+    subscribe as the venue does (Bybit one answer per frame, OKX one event per channel), or with
+    the refusal ``refuse`` names."""
 
     def __init__(
-        self, certs: Certs, venue: Venue, *, listen_keys: Callable[[], set[str]] | None = None
+        self,
+        certs: Certs,
+        venue: Venue,
+        *,
+        listen_keys: Callable[[], set[str]] | None = None,
+        refuse: str | None = None,
     ) -> None:
         self.venue = venue
+        self.refuse = refuse
         self.received: list[str] = []
         self.paths: list[str] = []
         self.subscribed = threading.Event()
@@ -500,7 +515,11 @@ class WsFake:
         self.paths.append(path)
         if self.venue is Venue.BINANCE:
             keys = self._listen_keys() if self._listen_keys is not None else set()
-            return path.startswith("/ws/") and path.removeprefix("/ws/") in keys
+            # USD-M /private/ws/<key>, COIN-M /ws/<key> (p5 PLAN E9, DOC)
+            for prefix in ("/private/ws/", "/ws/"):
+                if path.startswith(prefix):
+                    return path.removeprefix(prefix) in keys
+            return False
         if self.venue is Venue.BYBIT:
             auth = self._recv(connection)
             api_key, expires, signature = auth["args"]
@@ -510,6 +529,9 @@ class WsFake:
             )
             connection.send(json.dumps({"success": ok, "op": "auth", "conn_id": "c1"}))
             self._recv(connection)  # subscribe
+            refused = self.refuse == SUBSCRIBE_REFUSED
+            answer = {"success": not refused, "ret_msg": "x" if refused else "", "conn_id": "c1"}
+            connection.send(json.dumps({**answer, "req_id": "", "op": "subscribe"}))
             return ok
         if self.venue is Venue.OKX:
             login = self._recv(connection)
@@ -518,7 +540,7 @@ class WsFake:
             ok = bool(fields["sign"] == expected and fields["passphrase"] == OKX_PHRASE.decode())
             answer = {"event": "login", "code": "0"} if ok else {"event": "error", "code": "60009"}
             connection.send(json.dumps(answer))
-            self._recv(connection)  # subscribe
+            self._okx_answers(connection, self._recv(connection))  # subscribe
             return ok
         self._recv(connection)  # challenge
         connection.send(json.dumps({"event": "challenge", "message": KRAKEN_CHALLENGE}))
@@ -533,6 +555,18 @@ class WsFake:
             echo = {name: frame.get(name) for name in KRAKEN_SUBSCRIBE_ECHO}
             connection.send(json.dumps({"event": "subscribed", **echo}))
         return ok
+
+    def _okx_answers(self, connection: ServerConnection, subscribe: Any) -> None:
+        if self.refuse == SUBSCRIBE_REFUSED:
+            refusal = {"event": "error", "code": "60012", "msg": "Invalid request", "connId": "c1"}
+            connection.send(json.dumps(refusal))
+            return
+        for arg in subscribe["args"]:
+            connection.send(json.dumps({"event": "subscribe", "arg": arg, "connId": "c1"}))
+        if self.refuse == CONN_COUNT_ERROR:
+            channel = subscribe["args"][0]["channel"]
+            error = {"event": "channel-conn-count-error", "channel": channel, "connCount": "30"}
+            connection.send(json.dumps({**error, "connId": "c1"}))
 
     def _handle(self, connection: ServerConnection) -> None:
         try:

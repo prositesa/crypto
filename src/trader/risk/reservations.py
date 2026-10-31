@@ -8,6 +8,8 @@ holds remain separate integration debt: ReservationView.margin is initial margin
 The lifecycle events are the ledger shell of P4 R11 (H-1): each names exactly
 one pure L0 transition and carries its original arguments. Producing them from
 real order facts, and auditing them, is Phase 5 (E8, H5-08); nothing here sends.
+Slice and End are the TWAP schedule's (P5 E14): one more slice order bound under its
+reservation, and the end of the schedule that releases its unsent remainder.
 """
 
 from dataclasses import dataclass
@@ -28,7 +30,9 @@ from trader_domain.risk_reservations import (
     ReservationTransition,
     apply_fill,
     confirm_terminal,
+    end_schedule,
     mark_dispatched,
+    mark_slice,
     mark_unknown,
     revoke,
 )
@@ -76,7 +80,23 @@ class Revoke:
     now_utc_ns: int
 
 
-type LifecycleEvent = Dispatch | Fill | Unknown | Terminal | Revoke
+@dataclass(frozen=True, slots=True)
+class Slice:
+    """L0 mark_slice: bind one TWAP slice order and its share BEFORE its write; sends nothing."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class End:
+    """L0 end_schedule: the schedule ended; its unsent remainder is released."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+type LifecycleEvent = Dispatch | Fill | Unknown | Terminal | Revoke | Slice | End
 
 
 def lifecycle_transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
@@ -96,6 +116,14 @@ def lifecycle_transition(ledger: ReservationLedger, event: LifecycleEvent) -> Re
         return confirm_terminal(ledger, event.reservation_id, event.event)
     if type(event) is Revoke:
         return revoke(ledger, event.reservation_id, event.now_utc_ns)
+    return _schedule_transition(ledger, event)
+
+
+def _schedule_transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
+    if type(event) is Slice:
+        return mark_slice(ledger, event.reservation_id, event.event)
+    if type(event) is End:
+        return end_schedule(ledger, event.reservation_id, event.event)
     raise ReservationInputError("exact lifecycle event required")
 
 

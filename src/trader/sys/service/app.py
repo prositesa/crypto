@@ -33,6 +33,7 @@ from trader.config.settings import Settings, load_settings
 from trader.store import DatabaseSettings, SqliteGradeRecord, core_database_settings
 from trader.store.migrate import SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.control.emergency_mode import FLAG as EMERGENCY_FLAG
 from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
@@ -69,6 +70,13 @@ class VaultAssessment(Protocol):
 class ServerPort(Protocol):
     async def start(self) -> None: ...
     async def close(self) -> None: ...
+
+
+class ProtectionHeartbeat(Protocol):
+    """P5 E16 heartbeat facts of the composed account; None is unknown (never invented)."""
+
+    def non_flat(self) -> bool | None: ...
+    def last_protect_verified_ns(self) -> int | None: ...
 
 
 class ServerFactory(Protocol):
@@ -168,6 +176,8 @@ class ServicePorts:
     log: JsonLog
     server_factory: ServerFactory = CoreServer
     brain_factory: BrainFactory | None = None
+    # No exchange account is composed in this L8 service yet: both heartbeat facts are unknown.
+    protection: ProtectionHeartbeat | None = None
 
 
 def _journal_timeout_ms(settings: Settings) -> int:
@@ -297,7 +307,22 @@ class HealthState:
     ports: ServicePorts
     service_state: Literal["STARTING", "RUNNING", "STOPPING"] = "STARTING"
 
+    def _protection(self) -> tuple[bool | None, int | None]:
+        """The E16 heartbeat facts; an absent or failing source is unknown, never a guess."""
+        source = self.ports.protection
+        if source is None:
+            return None, None
+        try:
+            raw_flat: object = source.non_flat()
+            raw_verified: object = source.last_protect_verified_ns()
+        except Exception:  # noqa: BLE001 - a failing read is reported as unknown
+            return None, None
+        flat_state = raw_flat if type(raw_flat) is bool else None
+        verified = raw_verified if type(raw_verified) is int and raw_verified >= 0 else None
+        return flat_state, verified
+
     def read(self) -> CoreHealth:
+        non_flat, verified = self._protection()
         return CoreHealth(
             ts_utc_ns=self.ports.clock.now_utc_ns(),
             ts_mono_ns=self.ports.clock.monotonic_ns(),
@@ -305,6 +330,8 @@ class HealthState:
             store_state=self.ports.store.grade().grade.value,
             vault_state=self.ports.vault.state(),
             preflight_state="UNVERIFIED",
+            non_flat=non_flat,
+            last_protect_verified_ns=verified,
         )
 
 
@@ -478,7 +505,15 @@ def _load_configuration(parsed: Arguments) -> Settings:
 
 
 def main(arguments: Sequence[str]) -> int:
-    """Called by the already hardened entry; never log source exceptions or master material."""
+    """Called by the already hardened entry; never log source exceptions or master material.
+
+    ``--emergency STOP|CLOSE_ALL --bootstrap PATH`` is P5 E16 emergency mode: it never opens
+    core.db and never starts this service (trader.sys.service.emergency_entry).
+    """
+    if EMERGENCY_FLAG in tuple(arguments):
+        from trader.sys.service.emergency_entry import main as emergency  # noqa: PLC0415
+
+        return emergency(tuple(arguments), JsonLog(sys.stdout))
     log = JsonLog(sys.stdout)
     descriptor = KeyDescriptor(None)
     try:

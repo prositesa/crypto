@@ -34,12 +34,28 @@ One submit (P5 section 2 steps 3-7):
    answer the E2 machine cannot settle, stays SENT for reconciliation (UNKNOWN_OUTCOME with the
    cid); a REST answer that the E2 machine settles is committed by the OMS (ACKED) or by the
    native outcome publisher (REJECTED/CANCELED/EXPIRED/UNKNOWN). Nothing is retried here.
+
+TWAP (P5 E14, books in exec.twap.books only, composed through the optional ``twap`` port,
+trader.execution.tools.TwapRunner): inside the admission, step 3 asks the port for a schedule
+of the planned entry. With slices, the stored request is slice 0's (the same key, an
+exec_plan.slice_request of the planned request) and the admission's TX1 commits it: the
+admission reserves the whole approval once and slice 0's row is committed under it. The port's
+SliceReservation then opens the schedule on the native risk ledger before slice 0 leaves (a
+refused open sends nothing: slice 0 is settled never-sent) and commits every later slice row
+under that SAME reservation, never above the approval; when the run ends (or raises) its END
+releases the unsent remainder. Each later slice runs through ``dispatch_slice``: the SAME
+stored-request helper, per-instrument lock, dispatcher, O2 and OMS steps and the SAME in-flight
+flag that refuses ``resume``. A stored slice-0 row makes the intent a DUPLICATE, so a restart
+never re-slices; ``resume`` hands the TWAP port its restart step (``TwapPort.restart``).
 """
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
+from functools import partial
 from typing import Final, Protocol
 
 from trader.execution.dispatch import (
@@ -58,12 +74,13 @@ from trader.execution.intake import (
     ownership_refusal,
 )
 from trader.execution.oms import OrderOutcomeTransition, OrderTransition
+from trader.execution.system import SystemLedger, SystemReport, SystemStatus, SystemWrite
 from trader_domain.binance_write import WriteBuildError, build_write_request, frame_sha256
 from trader_domain.clock import NS_PER_MS, Clock
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
-from trader_domain.exec_journal import DispatchRecord
+from trader_domain.exec_journal import DispatchRecord, JournalConflictError
 from trader_domain.exec_machine import (
     EvidenceSource,
     LocalAction,
@@ -73,13 +90,21 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
-from trader_domain.exec_plan import PlanFacts, Refusal, plan_dispatch
-from trader_domain.guard_wire import GateOrigin, encode
+from trader_domain.exec_plan import PlanFacts, Refusal, TwapSlice, plan_dispatch
+from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, encode
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, TradeIntent
 from trader_domain.risk_verdict import ApprovedOrderIntent
-from trader_domain.venue_models import OrderRequest, VenueOrder, VenueResult
+from trader_domain.venue_models import (
+    AlgoRequest,
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    SettingRequest,
+    VenueOrder,
+    VenueResult,
+)
 from trader_domain.venue_ports import VenueWrites
 from trader_domain.venue_write_binding import WriteOperation, WriteRow
 from trader_domain.venues import InstrumentKey
@@ -238,11 +263,197 @@ class OutcomePublisher(Protocol):
     ) -> OrderOutcomeTransition: ...
 
 
+_SYSTEM_PURPOSES: Final = frozenset(
+    {
+        DispatchPurpose.PROTECT_STOP,
+        DispatchPurpose.PROTECT_TP,
+        DispatchPurpose.PROTECT_TRAIL,
+        DispatchPurpose.CANCEL_ENTRY,
+        DispatchPurpose.CLEANUP,
+        DispatchPurpose.SETTING_MARGIN,
+        DispatchPurpose.SETTING_LEVERAGE,
+        DispatchPurpose.EMERGENCY,
+        DispatchPurpose.OUTAGE_CLOSE,
+        DispatchPurpose.KILL_FLATTEN,
+        DispatchPurpose.LIQ_REDUCE,
+        # P5 E13, N12 (RC-O11): reconciliation's reduce-only close of exactly an excess, role xsc.
+        DispatchPurpose.EXCESS_CLOSE,
+    }
+)
+_SETTING_PURPOSES: Final = {
+    WriteOperation.LEVERAGE: DispatchPurpose.SETTING_LEVERAGE,
+    WriteOperation.MARGIN_TYPE: DispatchPurpose.SETTING_MARGIN,
+}
+
+
+def _system_operation(request: SystemWrite) -> WriteOperation:
+    """The one native verb of a system write; an entry (PRIMARY) never takes this path."""
+    if type(request) is OrderRequest:
+        operation = WriteOperation.ORDER_NEW
+    elif type(request) is AlgoRequest:
+        operation = WriteOperation.ALGO_NEW
+    elif type(request) is CancelRequest:
+        operation = (
+            WriteOperation.ALGO_CANCEL
+            if request.store is OrderStore.ALGO
+            else WriteOperation.ORDER_CANCEL
+        )
+    elif type(request) is SettingRequest:
+        operation = (
+            WriteOperation.LEVERAGE if request.leverage is not None else WriteOperation.MARGIN_TYPE
+        )
+    else:
+        raise ExecEngineError("EXEC_SYSTEM_WRITE_REQUIRED")
+    purpose = request.dispatch_key.purpose
+    if purpose is DispatchPurpose.PRIMARY:
+        raise ExecEngineError("EXEC_SYSTEM_PRIMARY_REFUSED")
+    if purpose not in _SYSTEM_PURPOSES:
+        raise ExecEngineError("EXEC_SYSTEM_PURPOSE_REFUSED")
+    setting = _SETTING_PURPOSES.get(operation)
+    if (setting is not None) != (purpose in _SETTING_PURPOSES.values()) or (
+        setting is not None and purpose is not setting
+    ):
+        raise ExecEngineError("EXEC_SYSTEM_PURPOSE_REFUSED")
+    return operation
+
+
+def _system_envelope(
+    request: SystemWrite, envelope: GateEnvelope | None, origin: GateOrigin
+) -> None:
+    """A system placement only reduces; a setting declares SETTING; a cancel declares nothing."""
+    if type(origin) is not GateOrigin:
+        raise ExecEngineError("EXEC_SYSTEM_ORIGIN_REFUSED")
+    if isinstance(request, OrderRequest | AlgoRequest):
+        reducing = request.reduce_only or (
+            isinstance(request, AlgoRequest) and request.close_position
+        )
+        if (
+            not reducing
+            or envelope is None
+            or envelope != request.envelope
+            or envelope.effect is not GateEffect.RISK_REDUCING
+            or envelope.origin is not origin
+        ):
+            raise ExecEngineError("EXEC_SYSTEM_RISK_INCREASE_REFUSED")
+    elif isinstance(request, SettingRequest):
+        if envelope is None or envelope.effect is not GateEffect.SETTING:
+            raise ExecEngineError("EXEC_SYSTEM_SETTING_ENVELOPE_REFUSED")
+        if envelope.origin is not origin:
+            raise ExecEngineError("EXEC_SYSTEM_ORIGIN_REFUSED")
+    elif envelope is not None:
+        raise ExecEngineError("EXEC_SYSTEM_CANCEL_ENVELOPE_REFUSED")
+
+
+@dataclass(frozen=True, slots=True)
+class _SystemBinding:
+    family: ContractFamily
+    envelope: GateEnvelope | None
+    origin: GateOrigin
+    trade_id: str | None
+    safety_exit: bool
+
+
+class SliceAdmission(Protocol):
+    """One admitted schedule's hold on the native risk ledger (tools.SliceReservation)."""
+
+    def open(self) -> RiskCode | None:
+        """Slice 0's share under the admission's reservation, before slice 0 leaves."""
+        ...
+
+    def commit(self, record: DispatchRecord) -> RiskCode | None:
+        """TX1 of one later slice row under its intent's reservation; None once committed."""
+        ...
+
+    def release(self, record: DispatchRecord, filled: Decimal) -> RiskCode | None:
+        """The TERMINAL of one settled slice order of this schedule."""
+        ...
+
+    def end(self) -> RiskCode | None:
+        """The schedule's END: its unsent remainder is released."""
+        ...
+
+
+class SliceSender(Protocol):
+    async def dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport: ...
+
+
+class TwapResult(Protocol):
+    @property
+    def report(self) -> ExecutionReport:
+        """The whole schedule's verified report (the intent's answer to the caller)."""
+        ...
+
+
+class TwapPort(Protocol):
+    """P5 E14 TWAP (trader.execution.tools.TwapRunner); the engine branches to it inside its
+    admission and sends every slice itself."""
+
+    def applies(self, approved: ApprovedOrderIntent) -> bool:
+        """True only for a book in exec.twap.books (never LIVE)."""
+        ...
+
+    async def schedule(
+        self,
+        approved: ApprovedOrderIntent,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+        *,
+        deadline_ns: int,
+    ) -> tuple[TwapSlice, ...] | Refusal | None:
+        """The slices of this approval, None when it is sent whole, or the refusal."""
+        ...
+
+    def shape(
+        self,
+        approved: ApprovedOrderIntent,
+        planned: OrderRequest,
+        quantity: Decimal,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> OrderRequest | Refusal:
+        """One slice of a planned request, capped and never above the planned quantity."""
+        ...
+
+    def reservation(self, approved: ApprovedOrderIntent, first: DispatchRecord) -> SliceAdmission:
+        """The later slices' TX1 under the reservation the admission made with ``first``."""
+        ...
+
+    def restart(self) -> tuple[str, ...]:
+        """The restart scan's TWAP step: release the NOT_SENT slices' shares, END every
+        schedule no run holds; the intent ids ended."""
+        ...
+
+    async def run(
+        self,
+        sender: SliceSender,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        *,
+        first: ExecutionReport,
+        handoff_ns: int,
+        reservation: SliceAdmission,
+    ) -> TwapResult:
+        """Settle slice 0 (``first``) and send the rest through ``sender``."""
+        ...
+
+
+_Shaped = tuple[OrderRequest, tuple[TwapSlice, ...]] | RiskCode
+_Shape = Callable[[OrderRequest, InstrumentRiskSpec, PlanFacts], Awaitable[_Shaped]]
+
+
 @dataclass(frozen=True, slots=True)
 class _Stored:
     request: OrderRequest
     record: DispatchRecord
     bounds: AcceptanceBounds
+    slices: tuple[TwapSlice, ...] = ()
 
 
 class ExecEngine:
@@ -265,6 +476,8 @@ class ExecEngine:
         intake: IntentIntake,
         timing: ExecTiming,
         boot_id: str,
+        system: SystemLedger | None = None,
+        twap: TwapPort | None = None,
     ) -> None:
         if (
             type(intake) is not IntentIntake
@@ -290,11 +503,15 @@ class ExecEngine:
         self._timing = timing
         self._bounds = acceptance_bounds(timing)
         self._boot_id = boot_id
+        self._system = system
         # This process instance has begun a submit: from then on a row may be in flight, so
         # resume() is refused. The kernel boot id cannot tell this (a supervisor restart of
         # core keeps it), so it never decides which rows resume may settle.
         self._submitted = False
         self._locks: dict[InstrumentKey, asyncio.Lock] = {}
+        self._twap = twap
+        # The SliceAdmission of each schedule this instance admitted, while its run lasts.
+        self._reservations: dict[str, SliceAdmission] = {}
 
     @property
     def bounds(self) -> AcceptanceBounds:
@@ -322,10 +539,12 @@ class ExecEngine:
             raise ExecEngineError("EXEC_ENTRY_INTENT_REQUIRED")
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        handoff_ns = deadline_ns - self._now()
         key = DispatchKey(intent.intent_id, DispatchPurpose.PRIMARY, 0, 0)
         lock = self._locks.setdefault(InstrumentKey(intent.venue, intent.symbol), asyncio.Lock())
         async with lock:
             if self._journal.dispatch_state(key) is not None:
+                # A stored slice-0 row included: a TWAP is never re-sliced after a restart.
                 return ExecutionReport(
                     key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
                 )
@@ -354,12 +573,143 @@ class ExecEngine:
                     return ExecutionReport(
                         key.intent_id, ExecStatus.REFUSED, code=RiskCode.CALC_FAILURE
                     )
-                stored = await self._stored(intent, approved, key, deadline_ns)
+                stored = await self._stored(
+                    GateOrigin(intent.origin.value),
+                    approved,
+                    key,
+                    deadline_ns,
+                    partial(self._entry_request, approved, deadline_ns),
+                )
                 if isinstance(stored, RiskCode):
                     return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
-                code = admitted.commit(stored.record)
-                if code is not None:
-                    return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
+                refused = self._commit(admitted, approved, stored)
+                if refused is not None:
+                    return refused
+            first = await self._handoff(stored)
+        if not stored.slices:
+            return first
+        return await self._schedule(approved, stored.slices, first, handoff_ns)
+
+    def _commit(
+        self, admitted: AdmittedEntry, approved: ApprovedOrderIntent, stored: _Stored
+    ) -> ExecutionReport | None:
+        """TX1 under the admission, and a TWAP schedule's opening on the ledger; the report
+        that ends the submit, or None when the stored row may be handed off."""
+        record = stored.record
+        code = admitted.commit(record)
+        if code is not None:
+            return ExecutionReport(record.key.intent_id, ExecStatus.REFUSED, code=code)
+        if not stored.slices:
+            return None
+        # The admission reserved the whole approval with slice 0's row; the schedule opens
+        # under that reservation before slice 0 can leave, and every later slice row is
+        # committed under it, never above it.
+        reservation = self._twap_port().reservation(approved, record)
+        code = reservation.open()
+        if code is None:
+            self._reservations[record.key.intent_id] = reservation
+            return None
+        # No schedule on the ledger: slice 0 is never sent (O2 releases its reservation).
+        unsent = self._never_sent(record)
+        return ExecutionReport(
+            record.key.intent_id,
+            ExecStatus.NOT_SENT,
+            client_id=unsent.client_id,
+            order_state=unsent.order_state,
+            code=code,
+        )
+
+    def _twap_port(self) -> TwapPort:
+        twap = self._twap
+        if twap is None:
+            raise ExecEngineError("EXEC_TWAP_NOT_COMPOSED")
+        return twap
+
+    async def _schedule(
+        self,
+        approved: ApprovedOrderIntent,
+        slices: tuple[TwapSlice, ...],
+        first: ExecutionReport,
+        handoff_ns: int,
+    ) -> ExecutionReport:
+        """The admitted schedule's later slices, each through ``dispatch_slice``; slice 0 is
+        ``first``. The reservation ends with the run: no slice is committed after it, and its
+        END releases the unsent remainder (a refused END keeps the whole approval held until
+        the restart step ends it). A process death ends nothing here: the restart does."""
+        reservation = self._reservations[approved.intent_id]
+        try:
+            result = await self._twap_port().run(
+                self,
+                approved,
+                slices,
+                first=first,
+                handoff_ns=max(handoff_ns, 1),
+                reservation=reservation,
+            )
+        except (Exception, asyncio.CancelledError):
+            # A run that raised or was cancelled stopped: its unsent remainder is released.
+            reservation.end()
+            raise
+        finally:
+            self._reservations.pop(approved.intent_id, None)
+        reservation.end()
+        report = result.report
+        if type(report) is not ExecutionReport or report.intent_id != approved.intent_id:
+            raise ExecEngineError("EXEC_TWAP_REPORT_REFUSED")
+        return report
+
+    async def dispatch_slice(
+        self,
+        approved: ApprovedOrderIntent,
+        key: DispatchKey,
+        quantity: Decimal,
+        *,
+        deadline_ns: int,
+    ) -> ExecutionReport:
+        """One later slice of a schedule this instance admitted (the TwapPort's SliceSender).
+
+        The same steps as ``submit`` after its admission: the per-instrument lock, the duplicate
+        check, the stored request (the slice of a fresh plan), TX1 under the admitted
+        reservation, one dispatch and the OMS outcome. It sets the in-flight flag, so
+        ``resume`` is refused while a slice may be in flight. Nothing is retried.
+        """
+        self._submitted = True
+        twap = self._twap
+        if (
+            twap is None
+            or type(approved) is not ApprovedOrderIntent
+            or type(key) is not DispatchKey
+            or key.intent_id != approved.intent_id
+            or key.purpose is not DispatchPurpose.PRIMARY
+            or key.attempt != 0
+            or key.slice < 1
+            or approved.provenance is None
+            or not twap.applies(approved)
+        ):
+            raise ExecEngineError("EXEC_SLICE_BINDING_REFUSED")
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        origin = GateOrigin(approved.provenance.origin.value)
+        lock = self._locks.setdefault(
+            InstrumentKey(approved.venue, approved.symbol), asyncio.Lock()
+        )
+        async with lock:
+            if self._journal.dispatch_state(key) is not None:
+                return ExecutionReport(
+                    key.intent_id, ExecStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT
+                )
+            reservation = self._reservations.get(key.intent_id)
+            if reservation is None:
+                # Only a run this instance admitted sends a slice: a restart never re-slices.
+                raise ExecEngineError("EXEC_SLICE_NOT_ADMITTED")
+            stored = await self._stored(
+                origin, approved, key, deadline_ns, partial(self._slice, twap, approved, quantity)
+            )
+            if isinstance(stored, RiskCode):
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=stored)
+            code = reservation.commit(stored.record)
+            if code is not None:
+                return ExecutionReport(key.intent_id, ExecStatus.REFUSED, code=code)
             return await self._handoff(stored)
 
     async def _preconditions(self, intent: TradeIntent) -> ApprovedOrderIntent | RiskCode:
@@ -383,13 +733,58 @@ class ExecEngine:
             prior = await self._intake.recheck(prior, occupancy)
         return _answered(prior)
 
+    async def _entry_request(
+        self,
+        approved: ApprovedOrderIntent,
+        deadline_ns: int,
+        planned: OrderRequest,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> _Shaped:
+        """The whole entry's request (identity), or slice 0 of the TWAP port's schedule."""
+        twap = self._twap
+        if twap is None or not twap.applies(approved):
+            return planned, ()
+        slices = await twap.schedule(approved, spec, facts, deadline_ns=deadline_ns)
+        if slices is None:
+            return planned, ()
+        if isinstance(slices, Refusal):
+            return slices.code
+        if (
+            type(slices) is not tuple
+            or not slices
+            or any(type(item) is not TwapSlice for item in slices)
+            or slices[0].key != planned.dispatch_key
+        ):
+            raise ExecEngineError("EXEC_TWAP_SCHEDULE_REFUSED")
+        shaped = twap.shape(approved, planned, slices[0].quantity, spec, facts)
+        if isinstance(shaped, Refusal):
+            return shaped.code
+        return shaped, slices
+
+    async def _slice(
+        self,
+        twap: TwapPort,
+        approved: ApprovedOrderIntent,
+        quantity: Decimal,
+        planned: OrderRequest,
+        spec: InstrumentRiskSpec,
+        facts: PlanFacts,
+    ) -> _Shaped:
+        shaped = twap.shape(approved, planned, quantity, spec, facts)
+        return shaped.code if isinstance(shaped, Refusal) else (shaped, ())
+
     async def _stored(
         self,
-        intent: TradeIntent,
+        origin: GateOrigin,
         approved: ApprovedOrderIntent,
         key: DispatchKey,
         deadline_ns: int,
+        shape: _Shape,
     ) -> _Stored | RiskCode:
+        """The ONE stored-request step of a whole entry and of every TWAP slice: K3, the fresh
+        plan of ``key``, the request ``shape`` gives (identity, or a slice), its wire build and
+        its dispatch row."""
         bounds = self._bounds
         uncertainty = self._uncertainty.uncertainty_ns()
         # K3: no entry is stored while the clock is untrusted or beyond the bounded cap.
@@ -408,7 +803,12 @@ class ExecEngine:
         planned = plan_dispatch(approved, spec, facts)
         if isinstance(planned, Refusal):
             return planned.code
-        request = planned.request
+        shaped = await shape(planned.request, spec, facts)
+        if isinstance(shaped, RiskCode):
+            return shaped
+        request, slices = shaped
+        if type(request) is not OrderRequest or request.dispatch_key != key:
+            raise ExecEngineError("EXEC_SHAPE_KEY_REFUSED")
         row = self._row(WriteOperation.ORDER_NEW, request.scope.segment)
         try:
             wire = build_write_request(
@@ -435,7 +835,7 @@ class ExecEngine:
             side=request.side,
             quantity=request.quantity,
             reduce_only=request.reduce_only,
-            origin=GateOrigin(intent.origin.value),
+            origin=origin,
             trade_id=None,
             safety_exit=False,
             journal_source="DB",
@@ -445,7 +845,7 @@ class ExecEngine:
             tx2_boot_id=self._boot_id,
             sign_ts_ms=None,
         )
-        return _Stored(request, record, bounds)
+        return _Stored(request, record, bounds, slices)
 
     async def _handoff(self, stored: _Stored) -> ExecutionReport:
         record = stored.record
@@ -483,8 +883,8 @@ class ExecEngine:
     async def resume(self) -> tuple[ExecutionReport, ...]:
         """Restart scan of the PRIMARY entry rows earlier engine instances left (P5 S3; O2
         "restart finds no tx2"). It runs at start, before this instance's first submit, and is
-        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit began, because a row of THIS instance
-        may then be in flight.
+        refused (EXEC_RESUME_AFTER_SUBMIT) once a submit or a TWAP slice began, because a row of
+        THIS instance may then be in flight.
 
         Before the first submit no row is in flight: the instance that stored it is gone (the
         Store has one writer process), whether the kernel boot changed (a host reboot) or not
@@ -497,7 +897,9 @@ class ExecEngine:
         reservation. A SENT row stays for reconciliation (UNKNOWN_OUTCOME with its cid): nothing
         is sent, resent or released here. A settled row, a reduce-only row (the Guard's) and
         every other purpose, kind or sink is never touched. Repeating the scan before the first
-        submit is idempotent (an O2 row is settled, a SENT row is reported again).
+        submit is idempotent (an O2 row is settled, a SENT row is reported again). Then the TWAP
+        port's restart step releases the shares of the slice rows settled NOT_SENT and ENDs every
+        schedule (no run of this instance holds one, and a schedule is never re-sliced).
         """
         if self._submitted:
             raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
@@ -522,7 +924,209 @@ class ExecEngine:
                     reports.append(self._never_sent(record))
                 elif state == "SENT":
                     reports.append(self._unknown(record))
+        if self._twap is not None:
+            self._twap.restart()
         return tuple(reports)
+
+    async def resume_system(self) -> tuple[SystemReport, ...]:
+        """Restart scan of the system rows (P5 E12) earlier instances left, before this
+        instance's first write (refused EXEC_RESUME_AFTER_SUBMIT afterwards, as resume()).
+
+        A CREATED system row never committed TX2, so no byte of it can have left: the ledger
+        settles it never-sent and the Guard decides again (a stop is re-placed under a new
+        attempt). A SENT row is reported UNKNOWN_OUTCOME with its client id for the Guard's
+        query and for reconciliation; nothing is sent or resent here.
+        """
+        if self._submitted:
+            raise ExecEngineError("EXEC_RESUME_AFTER_SUBMIT")
+        if self._system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        reports: list[SystemReport] = []
+        for key in self._journal.load_keys():
+            if key.purpose not in _SYSTEM_PURPOSES:
+                continue
+            record = self._journal.record(key)
+            if type(record) is not DispatchRecord or record.key != key:
+                continue
+            lock = self._locks.setdefault(record.instrument, asyncio.Lock())
+            async with lock:
+                state = self._journal.dispatch_state(key)
+                if state == "CREATED":
+                    self._system.never_sent(key)
+                    reports.append(SystemReport(key, SystemStatus.NOT_SENT, record.client_id))
+                elif state == "SENT":
+                    reports.append(
+                        SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, record.client_id)
+                    )
+        return tuple(reports)
+
+    async def submit_system(
+        self,
+        request: SystemWrite,
+        *,
+        family: ContractFamily,
+        envelope: GateEnvelope | None,
+        origin: GateOrigin,
+        trade_id: str | None,
+        safety_exit: bool,
+        deadline_ns: int,
+    ) -> SystemReport:
+        """One protective, closing, cancel or setting write (P5 E12), never an entry.
+
+        The Guard and the settings writer build the native request; the engine stores it once
+        (TX1 through the SystemLedger, with the same canonical builder as an entry), claims TX2
+        and hands exactly one write to the venue under the per-instrument lock. A key that
+        already has a row is a DUPLICATE and nothing is sent again. No risk is evaluated here:
+        a system placement only reduces (reduce-only or whole-position), and a setting carries
+        its SETTING envelope. Nothing is retried; the caller's machine reads the result.
+        """
+        if self._system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        operation = _system_operation(request)
+        _system_envelope(request, envelope, origin)
+        if (type(family), type(safety_exit)) != (ContractFamily, bool) or not (
+            family.is_known and (trade_id is None or type(trade_id) is str)
+        ):
+            raise ExecEngineError("EXEC_SYSTEM_BINDING_REFUSED")
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ExecEngineError("EXEC_DEADLINE_REFUSED")
+        self._submitted = True
+        key = request.dispatch_key
+        lock = self._locks.setdefault(request.key, asyncio.Lock())
+        async with lock:
+            state = self._journal.dispatch_state(key)
+            if state is not None:
+                # The row's own state tells the caller whether its NEXT attempt may decide
+                # again (NOT_SENT) or the write may be in flight (CREATED, SENT, OUTCOME).
+                return SystemReport(
+                    key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state=state
+                )
+            uncertainty = self._uncertainty.uncertainty_ns()
+            if (
+                type(uncertainty) is not int
+                or uncertainty < 0
+                or uncertainty > self._bounds.clock_uncertainty_ns
+            ):
+                return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CLOCK_SKEW)
+            record = self._system_record(
+                operation,
+                request,
+                _SystemBinding(family, envelope, origin, trade_id, safety_exit),
+                deadline_ns,
+            )
+            if record is None:
+                return SystemReport(key, SystemStatus.REFUSED, code=RiskCode.CALC_FAILURE)
+            try:
+                self._system.reserve(record)
+            except JournalConflictError:
+                # The key or the placement id already has a row: nothing is sent again.
+                return SystemReport(
+                    key,
+                    SystemStatus.DUPLICATE,
+                    code=RiskCode.DUPLICATE_INTENT,
+                    row_state=self._journal.dispatch_state(key),
+                )
+            return await self._system_handoff(operation, request, record)
+
+    def _system_record(
+        self,
+        operation: WriteOperation,
+        request: SystemWrite,
+        binding: _SystemBinding,
+        deadline_ns: int,
+    ) -> DispatchRecord | None:
+        key = request.dispatch_key
+        envelope = binding.envelope
+        placement: OrderRequest | AlgoRequest | None = (
+            request if isinstance(request, OrderRequest | AlgoRequest) else None
+        )
+        if isinstance(request, OrderRequest | AlgoRequest | CancelRequest):
+            wire_client: str | None = request.client_id
+        else:
+            wire_client = request_id(key)
+        if wire_client is None:
+            return None
+        try:
+            wire = build_write_request(
+                operation,
+                request,
+                endpoint_id=self._row(operation, request.scope.segment).endpoint_id,
+                request_id=request_id(key),
+                client_id=wire_client,
+                envelope=envelope,
+            )
+        except WriteBuildError:
+            # A shape the gate refuses categorically is never stored or sent.
+            return None
+        digest = frame_sha256(wire)
+        kind: JournalOrderKind | None = None
+        if isinstance(placement, OrderRequest):
+            kind = JournalOrderKind.ORDER
+        elif isinstance(placement, AlgoRequest):
+            kind = JournalOrderKind.ALGO
+        return DispatchRecord(
+            key=key,
+            scope=request.scope,
+            instrument=request.key,
+            family=binding.family,
+            kind=kind,
+            client_id=None if placement is None else placement.client_id,
+            canonical_request=encode(wire),
+            request_hash=digest,
+            side=None if placement is None else placement.side,
+            quantity=None if placement is None else placement.quantity,
+            reduce_only=False if placement is None else placement.reduce_only,
+            origin=binding.origin,
+            trade_id=binding.trade_id,
+            safety_exit=binding.safety_exit,
+            journal_source="DB",
+            recv_window_ms=self._timing.recv_window_write_ms,
+            horizon_local_ns=stored_horizon_ns(deadline_ns, self._timing, self._bounds),
+            gate_request_sha256=digest,
+            tx2_boot_id=self._boot_id,
+            sign_ts_ms=None,
+        )
+
+    async def _system_handoff(
+        self, operation: WriteOperation, request: SystemWrite, record: DispatchRecord
+    ) -> SystemReport:
+        key = record.key
+        system = self._system
+        if system is None:
+            raise ExecEngineError("EXEC_SYSTEM_LEDGER_MISSING")
+        _, latest_sign = send_window(record, self._bounds)
+        try:
+            observation = await dispatch(
+                self._journal,
+                self._writes,
+                operation,
+                self._row(operation, record.scope.segment),
+                request,
+                record,
+                self._clock,
+                boot_id=self._boot_id,
+                deadline_ns=latest_sign,
+                bounds=self._bounds,
+            )
+        except DispatchBindingError:
+            if self._journal.dispatch_state(key) == "CREATED":
+                system.never_sent(key)
+                return SystemReport(key, SystemStatus.NOT_SENT, client_id=record.client_id)
+            return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
+        if observation.stage is DispatchStage.NOT_SENT:
+            system.never_sent(key)
+            return SystemReport(
+                key, SystemStatus.NOT_SENT, client_id=record.client_id, result=observation.result
+            )
+        if observation.stage is DispatchStage.ALREADY_HANDED:
+            return SystemReport(
+                key, SystemStatus.DUPLICATE, code=RiskCode.DUPLICATE_INTENT, row_state="SENT"
+            )
+        if observation.stage is DispatchStage.CLAIMED_NOT_SENT or observation.result is None:
+            return SystemReport(key, SystemStatus.UNKNOWN_OUTCOME, client_id=record.client_id)
+        return SystemReport(
+            key, SystemStatus.RECORDED, client_id=record.client_id, result=observation.result
+        )
 
     def _unknown(self, record: DispatchRecord) -> ExecutionReport:
         return ExecutionReport(

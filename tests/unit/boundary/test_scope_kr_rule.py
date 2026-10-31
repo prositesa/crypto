@@ -52,14 +52,16 @@ from tests.architecture.rules.scope_kr import (
     PINNED_KR_STREAM,
     pinned_kraken_stream_grants,
 )
-from tests.architecture.rules.scope_mv import MV_GRANTS
+from tests.architecture.rules.scope_mv import MV_GRANTS, pinned_mv_stream_grants
 from tests.architecture.rules.scope_sb import (
     PINNED_SB_CONSENT_STREAM,
     PINNED_SB_GATE_STREAM,
+    PINNED_SB_GUARD_STREAM,
     PINNED_SB_SIGNING_STREAM,
     SB_GRANTS,
     pinned_safe_box_consent_stream_grants,
     pinned_safe_box_gate_stream_grants,
+    pinned_safe_box_guard_stream_grants,
     pinned_safe_box_signing_stream_grants,
 )
 from tests.architecture.rules.sources import rules_of, scan_files, scan_text
@@ -573,9 +575,10 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     signing = pinned_safe_box_signing_stream_grants()
     gate = pinned_safe_box_gate_stream_grants()
     consent = pinned_safe_box_consent_stream_grants()
+    guard = pinned_safe_box_guard_stream_grants()
     assert len(kraken) == len(PINNED_KR_STREAM) == 2
     assert len(signing) == len(PINNED_SB_SIGNING_STREAM) == 9
-    assert len(gate) == len(PINNED_SB_GATE_STREAM) == 31
+    assert len(gate) == len(PINNED_SB_GATE_STREAM) == 32
     assert all(row.path.startswith("src/trader_safebox/gate/") for row in gate)
     assert pinned_safe_box_gate_stream_grants(tuple(dataclasses.replace(r) for r in gate)) == ()
     assert PINNED_SB_CONSENT_STREAM == (
@@ -585,6 +588,12 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     assert (
         pinned_safe_box_consent_stream_grants(tuple(dataclasses.replace(r) for r in consent)) == ()
     )
-    exempt = signing + gate + consent + kraken
+    assert len(guard) == len(PINNED_SB_GUARD_STREAM) == 7
+    assert all(row.path == "src/trader_safebox/guard/shell.py" for row in guard)
+    assert pinned_safe_box_guard_stream_grants(tuple(dataclasses.replace(r) for r in guard)) == ()
+    # SI5 owns the identity-pinned gate stream rows, SI6 the guard read rows, and MV17/MV18 the
+    # write tables' and the Bybit recon's rows (the tripwires pin all of them the same way); every
+    # other stream row is Kraken's.
+    exempt = pinned_mv_stream_grants() + signing + gate + guard + consent + kraken
     assert len(stream_rows) == len(exempt)
-    assert all(row is grant for row, grant in zip(stream_rows, exempt, strict=True))
+    assert all(sum(row is grant for grant in exempt) == 1 for row in stream_rows)

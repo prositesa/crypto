@@ -777,6 +777,9 @@ class VenueRuntime:
     round_equity_ns: int | None = None
     round_positions_ns: int | None = None
     switch: VenueSwitchState = VenueSwitchState.STARTED
+    switch_reason: str | None = None
+    """SI7's durable venue switch, bound by sbx after every act of his consent book: STOPPED
+    carries NOT_CONNECTED, HIS_STOP or HUMAN_ONLY_TRIP; STARTED carries None."""
     equity_at_ns: int | None = None
     positions_at_ns: int | None = None
     protect_at_ns: int | None = None
@@ -1826,6 +1829,7 @@ class GuardRuntime:
         return VenueView(
             venue=item.venue,
             switch=item.switch,
+            switch_reason=item.switch_reason,
             permission=self.permissions.state(item.venue, now),
             fingerprint_approved=self.permissions.approved(item.venue),
             freshness=freshness,

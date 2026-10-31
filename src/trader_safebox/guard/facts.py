@@ -102,12 +102,19 @@ class FactsPublisher:
         self._hashes: deque[tuple[int, str]] = deque()
         self._last_ns: int | None = None
         self._last_body: bytes | None = None
+        self._last_gap_usd: Decimal | None = None
         self.consent_id: str | None = None
 
     @property
     def facts_seq(self) -> int:
         with self._lock:
             return self._seq
+
+    @property
+    def gap_exposure_usd(self) -> Decimal | None:
+        """The gap exposure of the last published GuardFacts (None before the first)."""
+        with self._lock:
+            return self._last_gap_usd
 
     def due(self, now_ns: int, *, changed: bool = False) -> bool:
         """Every 1 s, and on every change."""
@@ -194,7 +201,7 @@ class FactsPublisher:
             headroom_fast_usd=Decimal(0),
             withdrawal_permission=item.permission,
             permission_read_at_ns=runtime.permissions.read_at_ns(venue),
-            venue_switch=wire.VenueSwitch(state=item.switch, reason=None),
+            venue_switch=wire.VenueSwitch(state=item.switch, reason=item.switch_reason),
             steps=wire.VenueSteps(
                 risk_per_trade=risk_step, daily_loss=daily_step, drawdown=dd_step, last_up_ns=None
             ),
@@ -312,7 +319,7 @@ class FactsPublisher:
             self._snapshots[digest, seq] = (now_ns, cited)
             self._hashes.append((now_ns, digest))
             self._expire(now_ns)
-            self._last_ns, self._last_body = now_ns, raw
+            self._last_ns, self._last_body, self._last_gap_usd = now_ns, raw, gap_total
         return Published(facts=facts, raw=raw, sha256=digest, cited=cited)
 
     def _expire(self, now_ns: int) -> None:
